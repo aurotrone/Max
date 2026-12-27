@@ -15,6 +15,7 @@ import datetime
 import hashlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))  # imports repo-root se, wahi asli proof
 PROOF = ROOT / "IMPORT-PROOF.md"
 
 MUST_IMPORT = [
@@ -44,6 +45,7 @@ def sh(cmd, **kw):
 def main():
     lines = []
     fail = False
+    fail_reasons = []
 
     now = datetime.datetime.now(datetime.timezone.utc)
     ist = now + datetime.timedelta(hours=5, minutes=30)
@@ -59,12 +61,14 @@ def main():
         import_results[mod] = (r.returncode == 0)
         if r.returncode != 0:
             fail = True
+            fail_reasons.append(f"import FAIL: {mod}: {r.stderr.strip()[-120:]}")
     for mod in MUST_FAIL_IMPORT:
         r = sh(f"{sys.executable} -c 'import {mod}'")
         ok = r.returncode != 0
         import_results[f"{mod} (deleted, import FAIL hona chahiye)"] = ok
         if not ok:
             fail = True
+            fail_reasons.append(f"deleted-glue import PASS hone laga: {mod}")
 
     # (2) poora suite, har test ka naam
     r = sh(f"{sys.executable} -m pytest tests -v "
@@ -77,6 +81,7 @@ def main():
     failed = sum(1 for l in test_rows if "FAILED" in l)
     if r.returncode != 0 or failed or not test_rows:
         fail = True
+        fail_reasons.append(f"suite: rc={r.returncode} failed={failed} rows={len(test_rows)}")
     summary = [l.strip() for l in suite_out.splitlines() if l.startswith("=") and "passed" in l]
     suite_summary = summary[-1] if summary else "summary missing"
 
@@ -99,6 +104,7 @@ def main():
         skill_section = skill_path
     except Exception as exc:
         fail = True
+        fail_reasons.append(f"skills evidence: {exc}")
         skill_section = [f"- SKILLS LOADER EVIDENCE FAIL: {exc}"]
 
     # (4) clean tree - sirf IMPORT-PROOF.md khula chalne deta hai
@@ -106,6 +112,7 @@ def main():
     dirty = [l for l in status if not l.endswith("IMPORT-PROOF.md")]
     if dirty:
         fail = True
+        fail_reasons.append("tree dirty: " + " | ".join(dirty[:3]))
         dirty_note = "CLEAN NAHI: " + " | ".join(dirty[:5])
     else:
         dirty_note = "clean (sirf IMPORT-PROOF.md update hoga, wahi expected)"
@@ -113,6 +120,8 @@ def main():
     if fail:
         PROOF.unlink(missing_ok=True)
         print("PROOF BAND: proof file nahi banegi")
+        for why in fail_reasons:
+            print(" -", why)
         if test_rows:
             print("\n".join(test_rows[-10:]))
         sys.exit(1)
