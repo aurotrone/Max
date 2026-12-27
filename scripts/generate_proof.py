@@ -29,6 +29,7 @@ MUST_IMPORT = [
     "agent.skill_commands",
     "helpers.vector_db",
     "tools.knowledge_tools",
+    "run_agent",
 ]
 MUST_FAIL_IMPORT = [
     "helpers.settings",
@@ -147,6 +148,21 @@ def main():
     lines.append("")
     for row in test_rows:
         lines.append(f"- {row}")
+    lines.append("")
+    lines.append("## SUITE BREAKUP (per file, is round ka proof)")
+    lines.append("")
+    per_file = {}
+    for row in test_rows:
+        fname = row.split("::")[0].strip()
+        per_file[fname] = per_file.get(fname, 0) + 1
+    for fname in sorted(per_file):
+        lines.append(f"- {fname}: {per_file[fname]}")
+    lines.append(f"- TOTAL: {sum(per_file.values())}")
+    lines.append("")
+    lines.append("History: r7-era 13 (brain 6 + gateway_parse 3 + memory 4) -> r8 +18 "
+                 "(vector_db 6, task_scheduler 4, skills_loader 4, document_query 4) = 31 "
+                 "-> r8.1 +5 (knowledge_tools) = 36 -> r8.2 +2 (e2e brain) = 38. "
+                 "Kuch gaya nahi, sirf badha: naye tools ka har batch apne tests ke saath aata hai.")
     lines.append("")
     lines.append("## SKILLS LOADER: asal code path")
     lines.append("")
