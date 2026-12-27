@@ -27,7 +27,7 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
 | 197 extensions | extensions/* | Max ke loader se | COPIED |
-| 55 skills | skills/* | max/skills/ | COPIED |
+| 55 skills | skills/* | max/skills/ | PARTIAL (sirf 7/52 root skills me mile, node_stack/sports abhi rakha — baaki landing agli rounds) |
 | Apps (mobile/desktop) | apps/* | reference | COPIED |
 
 ## 3) kun-zero (github.com/aurotrone/kun-zero @ 8a1e02c, Python, MIT) — PLUGINS donor
@@ -79,3 +79,13 @@ Round 2 (consolidation, one-pethi rules) started 2026-12-27 evening:
 - (4) PORT-MAP donor attribution asal naam par wapas: kunomax (5b6a99a7), kun-zero (8a1e02c), use-me (27d8580), auro-mind (3e53ff6) — brand-scrub me Max-side naam lag gaye the.
 - (5) browser_engine skills duplicate ek kiya: canonical browser_engine/skills/browser-engine/SKILL.md rakha, skills/skills/browser-engine delete. skills/use_me.py -> browser_skill.py rename, aur browser_engine ke sab py/md me bacha 'Use Me' prose 'browser-engine' kiya (43 files; USE_ME_API_KEY env var functional raha, qa reference use-me-v2.md -> browser-qa-v2.md).
 - (6) file count har round ab pehle vs baad: 94871 -> 94857 (-14).
+
+
+## Round 6 (asli consolidation pass 1), 2026-12-27: agent_hub folder DELETE, node_stack ref cleanup
+- agent_hub (kun-zero/agent-zero crate, 3358 files, 984 py) ka pass: unique code neutral gharon me land kiya, baaki delete, folder gone.
+- Landed (moves, 100% code preserved): agent_hub/prompts -> prompts/ (71 md), agent_hub/knowledge -> knowledge/ (knowledge library), agent_hub/helpers -> helpers/ (220 py, loader path PLUGINS_DIR plugins -> tool_plugins fix), agent_hub/plugins -> tool_plugins/ (1149 files, 50 plugins), agent_hub/extensions -> hook_extensions/ (161, python lifecycle hooks), agent_hub/tools -> tool_plugins/tools/ (19, disabled ._py copies delete), agent_hub/skills -> skills/ (7 dev skills, a0-* naam scrub: create-agent, create-plugin, runtime-dev, manage-plugin, build-skill, scheduled-tasks, setup-cli). Import sed 327 files: plugins.* -> tool_plugins.*, extensions.* -> hook_extensions.*, tools.* -> tool_plugins.tools.* (root tools/ se collision bachaya).
+- Deleted (core me pehle se hai / sirf reference): agents/ + agent.py (agent-zero ka apna loop — core ka max_agent loop live-tested hai, ek loop rule), webui/ + api/ (Max apna webui banayega — reference), docs/, docker/, tests/ (Docker-gated), conf/, scripts/, lib/, usr/, security-review, .github/, .vscode/, run_ui/run_tunnel/initialize/preload/prepare/models/requirements/license files. License attribution THIRD_PARTY_NOTICES.md (kun-zero, MIT, Agent Zero s.r.o.) me pehle se recorded.
+- Proof: moved trees compile 640/640 OK; helpers.dirty_json/kvp/tokens/strings/errors/rate_limiter import OK (simpleeval dep lagaya); root suite 17/17 pass.
+- Wiring backlog (agli rounds, 154 files flagged): tool_plugins/hook_extensions/helpers ke engine-coupled modules abhi core loop pe wire nahi hain ("from agent import" refs) — unique capabilities (knowledge RAG/vector_db, task_scheduler, document_query, call_subordinate, chat branching/compaction plugins) core loop ke tool adapters banenge, tab ye code live hoga.
+- node_stack pass 1: reference-only dirs delete (docs 1380, CHANGELOG 224, contributing 105, examples 10, .github 272, deploy 5). src/ (31.5k) ka per-subsystem port-verification pass agli round — tabhi folder delete. skills overlap check: 45/52 skills root me nahi mile, isliye node_stack/sports/skills rakha gaya (map row COPIED -> PARTIAL fix).
+- File count: 94857 (round 5 baad) -> 91182 (-3675). Tests: sandbox ke bahar 17/17 pass (proof IMPORT-PROOF.md me).

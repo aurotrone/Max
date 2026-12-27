@@ -59,7 +59,7 @@ Poora tests/ suite bhi chalaya: sirf tests/mindflow/sandbox ke 7 failed + 18 err
 
 ```
 $ git ls-files | wc -l
-94857
+91182 (round 6 consolidation ke baad; round 5 ke baad 94857, pehle 94871)
 ```
 
 Per top-level dir:
