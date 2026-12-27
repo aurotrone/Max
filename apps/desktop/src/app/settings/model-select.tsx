@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'

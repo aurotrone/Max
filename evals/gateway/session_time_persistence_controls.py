@@ -14,19 +14,19 @@ from types import SimpleNamespace
 repo = Path(sys.argv[1]).resolve()
 home = Path(tempfile.mkdtemp(prefix="idle-controls-"))
 for key in list(os.environ):
-    if key.startswith("KUNOMAX_") or key.endswith(("_API_KEY", "_TOKEN")):
+    if key.startswith("MAX_") or key.endswith(("_API_KEY", "_TOKEN")):
         os.environ.pop(key, None)
-os.environ.update(HOME=str(home), KUNOMAX_HOME=str(home / ".kunomax"), SESSION_IDLE_MINUTES="1", SESSION_RESET_HOUR="0")
+os.environ.update(HOME=str(home), MAX_HOME=str(home / ".max"), SESSION_IDLE_MINUTES="1", SESSION_RESET_HOUR="0")
 sys.path.insert(0, str(repo))
-import kunomax_yaml as yaml
+import max_yaml as yaml
 from gateway.config import load_gateway_config, GatewayConfig, Platform
 from gateway.session import SessionStore, SessionSource
 from gateway.run import GatewayRunner
 from gateway.agent_cache_pressure import AgentCacheBounds
 from tests.fixtures.storage_holder import raw_holder
 
-Path(os.environ["KUNOMAX_HOME"]).mkdir(exist_ok=True)
-Path(os.environ["KUNOMAX_HOME"], "config.yaml").write_text(yaml.safe_dump({"session_reset": {"mode": "both", "idle_minutes": 1}, "gateway": {"session_reset": {"mode": "daily", "at_hour": 0}}}), encoding="utf-8")
+Path(os.environ["MAX_HOME"]).mkdir(exist_ok=True)
+Path(os.environ["MAX_HOME"], "config.yaml").write_text(yaml.safe_dump({"session_reset": {"mode": "both", "idle_minutes": 1}, "gateway": {"session_reset": {"mode": "daily", "at_hour": 0}}}), encoding="utf-8")
 config = load_gateway_config()
 assert "default_reset_policy" not in config.to_dict()
 source = SessionSource(platform=Platform.TELEGRAM, chat_id="cache", user_id="control")
@@ -101,7 +101,7 @@ store.close_all_db_handles()
 
 from contextlib import redirect_stdout
 from io import StringIO
-from kunomax_cli.cli_info_mixin import CLIInfoMixin
+from max_cli.cli_info_mixin import CLIInfoMixin
 status_output = StringIO()
 with redirect_stdout(status_output):
     CLIInfoMixin._show_gateway_status(object.__new__(CLIInfoMixin))

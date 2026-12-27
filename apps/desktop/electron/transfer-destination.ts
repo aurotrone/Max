@@ -29,15 +29,15 @@ interface SshSourceRow {
   host?: string
   kind?: string
   port?: null | number
-  remoteKunomaxPath?: string
+  remoteMaxPath?: string
   remoteProfile?: string
   user?: string
 }
 
-// An SSH source has no URL: the saved fields choose the machine and the Kunomax it reads.
+// An SSH source has no URL: the saved fields choose the machine and the Max it reads.
 export function sshTransferSource(row?: SshSourceRow) {
   return row?.kind === 'ssh'
-    ? JSON.stringify([row.host, row.port, row.user, row.remoteKunomaxPath, row.remoteProfile])
+    ? JSON.stringify([row.host, row.port, row.user, row.remoteMaxPath, row.remoteProfile])
     : undefined
 }
 

@@ -167,13 +167,13 @@ test('Portal custom skin keeps split-pane backdrops uniform, scales composer tex
     provider.script('U1-split', [{ text: ['Top conversation ready.'] }])
 
     seedUiPreferences(
-      sandbox.kunomaxHome,
+      sandbox.maxHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'kunomax-desktop-mode-v1': 'light',
-        'kunomax-desktop-theme-v2': 'noir',
-        'kunomax.desktop.chat-text-scale.v1': '110',
-        'kunomax.desktop.interfaceMode.v1': 'advanced'
+        'max-desktop-mode-v1': 'light',
+        'max-desktop-theme-v2': 'noir',
+        'max.desktop.chat-text-scale.v1': '110',
+        'max.desktop.interfaceMode.v1': 'advanced'
       },
       { overwrite: true }
     )
@@ -185,7 +185,7 @@ test('Portal custom skin keeps split-pane backdrops uniform, scales composer tex
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()
@@ -308,7 +308,7 @@ test('Portal custom skin keeps split-pane backdrops uniform, scales composer tex
 
     try {
       await touchContext.addInitScript(() => {
-        localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+        localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
       })
       const touchPage = await touchContext.newPage()
       await touchPage.goto(webappLaunchLink(sandbox))

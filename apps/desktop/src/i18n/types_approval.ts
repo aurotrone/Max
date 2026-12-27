@@ -43,7 +43,7 @@ export interface ApprovalCopy {
   boundary: ApprovalBoundaryCopy
 }
 
-/** The facts under the runs-on line (approval/boundary.py), each labelled by how Kunomax knows it. */
+/** The facts under the runs-on line (approval/boundary.py), each labelled by how Max knows it. */
 export interface ApprovalBoundaryCopy {
   hostLabel: string
   toolHost: string

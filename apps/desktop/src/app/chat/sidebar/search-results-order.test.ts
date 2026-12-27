@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { makeSessionInfo } from '@/test/session-info'
-import type { SessionInfo, SessionSearchResult } from '@/types/kunomax'
+import type { SessionInfo, SessionSearchResult } from '@/types/max'
 
 import { mergeSearchResults } from './index'
 

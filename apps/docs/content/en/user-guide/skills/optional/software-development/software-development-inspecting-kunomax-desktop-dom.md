@@ -1,23 +1,23 @@
 ---
-title: "Inspecting Kunomax Desktop Dom — Read the live Kunomax desktop DOM/CSS over CDP"
-sidebar_label: "Inspecting Kunomax Desktop Dom"
-description: "Read the live Kunomax desktop DOM/CSS over CDP"
+title: "Inspecting Max Desktop Dom — Read the live Max desktop DOM/CSS over CDP"
+sidebar_label: "Inspecting Max Desktop Dom"
+description: "Read the live Max desktop DOM/CSS over CDP"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
-# Inspecting Kunomax Desktop Dom
+# Inspecting Max Desktop Dom
 
-Read the live Kunomax desktop DOM/CSS over CDP.
+Read the live Max desktop DOM/CSS over CDP.
 
 ## Skill metadata
 
 | | |
 |---|---|
-| Source | Optional — install with `kunomax skills install official/software-development/inspecting-kunomax-desktop-dom` |
-| Path | `optional-skills/software-development/inspecting-kunomax-desktop-dom` |
+| Source | Optional — install with `max skills install official/software-development/inspecting-max-desktop-dom` |
+| Path | `optional-skills/software-development/inspecting-max-desktop-dom` |
 | Version | `1.0.0` |
-| Author | Kunomax Agent |
+| Author | Max Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `desktop`, `electron`, `cdp`, `dom`, `ui-verification`, `self-inspection` |
@@ -26,10 +26,10 @@ Read the live Kunomax desktop DOM/CSS over CDP.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Kunomax loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that Max loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
-# Inspecting the live Kunomax desktop DOM
+# Inspecting the live Max desktop DOM
 
 ## Overview
 
@@ -57,7 +57,7 @@ CDP; hand aesthetics to the user.
 - Reading renderer console errors the user mentions but can't copy out
 
 **Don't use for:** perf profiling or heap work (`node-inspect-debugger`,
-`debugging-kunomax-desktop`), or anything where the real question is "does this
+`debugging-max-desktop`), or anything where the real question is "does this
 look right".
 
 ## The port
@@ -66,15 +66,15 @@ Open on `127.0.0.1:9222` for any dev-server run. Closed in exactly two cases
 (`apps/desktop/electron/dev-cdp.ts`):
 
 - **packaged builds** — always, and no environment value overrides it;
-- **no `KUNOMAX_DESKTOP_DEV_SERVER`** — an unpackaged `electron .` against
+- **no `MAX_DESKTOP_DEV_SERVER`** — an unpackaged `electron .` against
   `dist/` is how the packaged app gets smoke tested, so it behaves like one.
 
-`KUNOMAX_DESKTOP_CDP_PORT` moves the port (`=9333`) or disables it (`=off`).
+`MAX_DESKTOP_CDP_PORT` moves the port (`=9333`) or disables it (`=off`).
 
 Check before doing anything else:
 
 ```bash
-curl -s --max-time 3 http://127.0.0.1:${KUNOMAX_DESKTOP_CDP_PORT:-9222}/json/version
+curl -s --max-time 3 http://127.0.0.1:${MAX_DESKTOP_CDP_PORT:-9222}/json/version
 ```
 
 Empty → no port. Do not guess another port silently.
@@ -140,18 +140,18 @@ When there is no port, or you must not disturb the user's window:
 
 ```bash
 cd apps/desktop
-KUNOMAX_HOME=$HOME/.kunomax/cache/scratch/cdp-probe-home \
-KUNOMAX_DESKTOP_DEV_SERVER=http://127.0.0.1:5174 \
-KUNOMAX_DESKTOP_CDP_PORT=9333 \
-  pnpm exec electron . --user-data-dir=$HOME/.kunomax/cache/scratch/cdp-probe-userdata
+MAX_HOME=$HOME/.max/cache/scratch/cdp-probe-home \
+MAX_DESKTOP_DEV_SERVER=http://127.0.0.1:5174 \
+MAX_DESKTOP_CDP_PORT=9333 \
+  pnpm exec electron . --user-data-dir=$HOME/.max/cache/scratch/cdp-probe-userdata
 ```
 
 The separate `--user-data-dir` dodges Electron's single-instance lock, so it
-cannot collide with a running `hgui`; the separate `KUNOMAX_HOME` keeps it away
+cannot collide with a running `hgui`; the separate `MAX_HOME` keeps it away
 from real sessions. Pick a port other than 9222 for the same reason. Run it in
 the background and kill it when done.
 
-`pnpm run perf:serve` does the same with a temp `KUNOMAX_HOME` baked in, if you
+`pnpm run perf:serve` does the same with a temp `MAX_HOME` baked in, if you
 also want the perf harness.
 
 ## Pitfalls
@@ -159,8 +159,8 @@ also want the perf harness.
 - **Never kill the user's dev server or app to "free" anything.** A mid-serve
   kill nukes Chromium's socket pool, and the resulting `ERR_NETWORK_CHANGED`
   gets blamed on whatever you just changed.
-- **A throwaway `KUNOMAX_HOME` has no backend.** The app logs `ECONNREFUSED` for
-  `kunomax:api` and may exit on its own. The renderer still mounts and the DOM is
+- **A throwaway `MAX_HOME` has no backend.** The app logs `ECONNREFUSED` for
+  `max:api` and may exit on its own. The renderer still mounts and the DOM is
   readable — read promptly, and don't mistake a self-exited probe for a broken
   port. Chromium logs `DevTools listening on ws://127.0.0.1:<port>/…` when it
   binds; that line is the proof the port opened.

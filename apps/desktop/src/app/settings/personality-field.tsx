@@ -12,10 +12,10 @@ import {
 import { Field, FieldHint } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import { useI18n } from '@/i18n'
 import { confirm } from '@/store/confirm'
-import type { KunomaxConfigRecord } from '@/types/kunomax'
+import type { MaxConfigRecord } from '@/types/max'
 
 import { useHostSupport } from '../hooks/use-host-support'
 
@@ -36,11 +36,11 @@ import {
 const CUSTOM_OPTION = '__custom_personality__'
 
 interface PersonalityFieldProps extends Omit<ConfigFieldProps, 'onChange'> {
-  config: KunomaxConfigRecord
+  config: MaxConfigRecord
   /** The agent whose backend saves the edit: it decides whether Delete can work. */
   profile?: ProfileScope
   /** Applies an edit to the page draft; *removed* names the entries a Delete dropped. */
-  onConfigChange: (next: KunomaxConfigRecord, removed?: readonly string[][]) => void
+  onConfigChange: (next: MaxConfigRecord, removed?: readonly string[][]) => void
 }
 
 /** `display.personality`: the picker plus a "Custom…" entry, and Edit/Delete for the selected
@@ -121,7 +121,7 @@ export function PersonalityField({ config, onConfigChange, profile, ...props }: 
 }
 
 interface PersonalityDialogProps {
-  config: KunomaxConfigRecord
+  config: MaxConfigRecord
   editing?: CustomPersonality
   onClose: () => void
   onSave: (draft: PersonalityDraft) => void

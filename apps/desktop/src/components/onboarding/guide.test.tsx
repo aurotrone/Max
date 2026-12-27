@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
-import type * as KunomaxApi from '@/kunomax'
+import type * as MaxApi from '@/max'
 import { enFirstRun } from '@/i18n/en_first_run'
 import { $composerDraft, $freshDraftKey, mainComposerScope, setComposerDraft } from '@/store/composer'
 import { $localModelsEnabled } from '@/store/local-models-flag'
@@ -26,9 +26,9 @@ import { DesktopOnboardingOverlay } from '.'
 
 const transport = vi.hoisted(() => ({ request: vi.fn(), ready: false }))
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
-  listOAuthProviders: vi.fn(async () => ({ providers: [makeOAuthProvider('nous', 'Kunomax Portal')] })),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
+  listOAuthProviders: vi.fn(async () => ({ providers: [makeOAuthProvider('nous', 'Max Portal')] })),
   getGlobalModelOptions: vi.fn(async () => ({ providers: [] }))
 }))
 vi.mock('@/store/onboarding-scope', async importOriginal => ({
@@ -69,7 +69,7 @@ beforeEach(() => {
     configured: false,
     flow: { status: 'idle' },
     mode: 'oauth',
-    providers: [makeOAuthProvider('nous', 'Kunomax Portal')],
+    providers: [makeOAuthProvider('nous', 'Max Portal')],
     reason: null,
     requested: false,
     firstRunSkipped: false,
@@ -147,7 +147,7 @@ it('puts Use free model last, after Check readiness and Connect a provider (HADE
           available: true,
           enabled: true,
           has_guest: false,
-          label: 'Kunomax · free tier',
+          label: 'Max · free tier',
           model: 'free',
           notice_pending: false
         }

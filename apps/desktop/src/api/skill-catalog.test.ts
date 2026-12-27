@@ -10,7 +10,7 @@ afterEach(() => vi.restoreAllMocks())
 it('serializes searches across queries and releases the queue after a real rejection', async () => {
   let reject!: (error: Error) => void
   const api = vi.fn().mockImplementationOnce(() => new Promise((_, fail) => { reject = fail })).mockResolvedValue({ results: [] })
-  window.kunomaxDesktop = { api } as unknown as typeof window.kunomaxDesktop
+  window.maxDesktop = { api } as unknown as typeof window.maxDesktop
   const first = searchProvider(scope, 'one', 'old query', null).catch(error => error)
   const second = searchProvider(scope, 'two', 'new query', null)
   await vi.waitFor(() => expect(api).toHaveBeenCalled())
@@ -25,7 +25,7 @@ it('serializes searches across queries and releases the queue after a real rejec
 it('keeps independent connection and profile search queues', async () => {
   const releases: (() => void)[] = []
   const api = vi.fn().mockImplementation(() => new Promise(resolve => { releases.push(() => resolve({ results: [] })) }))
-  window.kunomaxDesktop = { api } as unknown as typeof window.kunomaxDesktop
+  window.maxDesktop = { api } as unknown as typeof window.maxDesktop
   const pending = [scope, { ...scope, profile: 'bob' }, { ...scope, connectionId: 'other' }].map(pin => searchProvider(pin, 'one', '', null))
   await vi.waitFor(() => expect(api).toHaveBeenCalledTimes(3))
   releases.forEach(release => release())

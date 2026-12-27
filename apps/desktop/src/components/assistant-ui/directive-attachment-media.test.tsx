@@ -4,18 +4,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DirectiveContent } from './directive-content'
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
 const PNG = 'data:image/png;base64,iVBORw0KGgo='
 
 afterEach(() => {
   cleanup()
-  delete desktopWindow.kunomaxDesktop
+  delete desktopWindow.maxDesktop
 })
 
 function installBridge(readFileDataUrl: (path: string) => Promise<unknown>) {
   const openExternal = vi.fn().mockResolvedValue(undefined)
 
-  desktopWindow.kunomaxDesktop = { openExternal, readFileDataUrl } as unknown as Window['kunomaxDesktop']
+  desktopWindow.maxDesktop = { openExternal, readFileDataUrl } as unknown as Window['maxDesktop']
 
   return openExternal
 }

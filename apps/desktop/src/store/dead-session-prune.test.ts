@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxModule from '@/kunomax'
-import type { ProfileInfo, SessionInfo } from '@/types/kunomax'
+import type * as MaxModule from '@/max'
+import type { ProfileInfo, SessionInfo } from '@/types/max'
 
 const getSessionMock = vi.fn<(id: string, profile?: null | string) => Promise<SessionInfo>>()
 
-vi.mock('@/kunomax', async importOriginal => {
-  const actual = await importOriginal<typeof KunomaxModule>()
+vi.mock('@/max', async importOriginal => {
+  const actual = await importOriginal<typeof MaxModule>()
 
   return {
     ...actual,
@@ -42,7 +42,7 @@ const notFound = () => new Error('404: {"detail":"Session not found"}')
 
 beforeAll(() => {
   ;(globalThis as { window?: unknown }).window ??= {}
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {}
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {}
 })
 
 beforeEach(() => {

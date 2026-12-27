@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { $queuedPromptsBySession } from '@/store/composer-queue'

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as notifications from '@/store/notifications'
 import { markOnboardingDecided } from '@/store/onboarding-presence'
 import { makeOAuthProvider } from '@/test/oauth-provider'
-import type { AppHandoffStatus, OAuthProvider } from '@/types/kunomax'
+import type { AppHandoffStatus, OAuthProvider } from '@/types/max'
 
 import {
   $desktopOnboarding,
@@ -25,7 +25,7 @@ import {
 markOnboardingDecided()
 
 const NOT_CONNECTED =
-  'Kunomax is not connected to any AI provider yet. Run `kunomax model` to pick one, or `kunomax auth add <provider>`.'
+  'Max is not connected to any AI provider yet. Run `max model` to pick one, or `max auth add <provider>`.'
 
 function baseState(overrides: Partial<DesktopOnboardingState> = {}): DesktopOnboardingState {
   return {
@@ -44,7 +44,7 @@ function baseState(overrides: Partial<DesktopOnboardingState> = {}): DesktopOnbo
 }
 
 function installApiMock(api: (request: { path: string }) => Promise<unknown>) {
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: { api }
   })
@@ -236,7 +236,7 @@ describe('refreshOnboarding', () => {
     }
 
     expect(await refreshOnboarding(onboardingContext(unconfigured))).toBe(false)
-    expect($desktopOnboarding.get().reason).not.toContain('kunomax model')
+    expect($desktopOnboarding.get().reason).not.toContain('max model')
   })
 
   it('keeps cached providers when onboarding was not re-requested', async () => {
@@ -269,7 +269,7 @@ describe('refreshOnboarding', () => {
 
     installApiMock(api)
     // Simulate a returning user: cache is set and store is configured.
-    window.localStorage.setItem('kunomax-desktop-onboarded-v1', '1')
+    window.localStorage.setItem('max-desktop-onboarded-v1', '1')
     $desktopOnboarding.set(
       baseState({
         configured: true,
@@ -286,7 +286,7 @@ describe('refreshOnboarding', () => {
     expect($desktopOnboarding.get().configured).toBe(true)
     expect($desktopOnboarding.get().reason).toBeNull()
     // The cache must survive the refresh — proving we didn't downgrade.
-    expect(window.localStorage.getItem('kunomax-desktop-onboarded-v1')).toBe('1')
+    expect(window.localStorage.getItem('max-desktop-onboarded-v1')).toBe('1')
   })
 
   it('keeps an unknown readiness notice temporary and clears it on recovery (#124545)', async () => {
@@ -330,7 +330,7 @@ describe('refreshOnboarding', () => {
 
     expect(ready).toBe(false)
     expect($desktopOnboarding.get().configured).toBeNull()
-    expect(window.localStorage.getItem('kunomax-desktop-onboarded-v1')).toBeNull()
+    expect(window.localStorage.getItem('max-desktop-onboarded-v1')).toBeNull()
     // Nothing was ever verified, so there is no outage worth a toast.
     expect(notifySpy).not.toHaveBeenCalled()
   })
@@ -343,7 +343,7 @@ describe('refreshOnboarding', () => {
     // setup.ready bumped the boot generation moments ago. The runtime_check
     // answers ok:false because the external secret source (BWS) has not
     // hydrated yet — a hydration race, not a credential verdict (#124939).
-    window.localStorage.setItem('kunomax-desktop-onboarded-v1', '1')
+    window.localStorage.setItem('max-desktop-onboarded-v1', '1')
     $desktopOnboarding.set(baseState({ configured: true, providers: null, requested: false }))
 
     notifySetupReady()
@@ -352,14 +352,14 @@ describe('refreshOnboarding', () => {
 
     expect(ready).toBe(false)
     expect($desktopOnboarding.get().configured).toBe(true)
-    expect(window.localStorage.getItem('kunomax-desktop-onboarded-v1')).toBe('1')
+    expect(window.localStorage.getItem('max-desktop-onboarded-v1')).toBe('1')
   })
 
   it('still downgrades when the same ok:false arrives long after boot', async () => {
     const { notifySetupReady } = await import('@/store/live-sync')
 
     installApiMock(vi.fn())
-    window.localStorage.setItem('kunomax-desktop-onboarded-v1', '1')
+    window.localStorage.setItem('max-desktop-onboarded-v1', '1')
     $desktopOnboarding.set(baseState({ configured: true, providers: null, requested: false }))
 
     // Boot happened, then the grace window elapsed: an ok:false now is a real
@@ -372,29 +372,29 @@ describe('refreshOnboarding', () => {
 
       expect(ready).toBe(false)
       expect($desktopOnboarding.get().configured).toBe(false)
-      expect(window.localStorage.getItem('kunomax-desktop-onboarded-v1')).toBeNull()
+      expect(window.localStorage.getItem('max-desktop-onboarded-v1')).toBeNull()
     } finally {
       clock.mockRestore()
     }
   })
 
   it('keeps a persisted "choose later" when a passive round completes onboarding', () => {
-    window.localStorage.setItem('kunomax-onboarding-skipped-v1', '1')
+    window.localStorage.setItem('max-onboarding-skipped-v1', '1')
     $desktopOnboarding.set(baseState({ configured: null, firstRunSkipped: true }))
 
     completeDesktopOnboarding()
 
-    expect(window.localStorage.getItem('kunomax-onboarding-skipped-v1')).toBe('1')
+    expect(window.localStorage.getItem('max-onboarding-skipped-v1')).toBe('1')
     expect($desktopOnboarding.get().firstRunSkipped).toBe(true)
   })
 
   it('clears the skip only when the user actually connected a provider', () => {
-    window.localStorage.setItem('kunomax-onboarding-skipped-v1', '1')
+    window.localStorage.setItem('max-onboarding-skipped-v1', '1')
     $desktopOnboarding.set(baseState({ configured: null, firstRunSkipped: true }))
 
     completeDesktopOnboarding(true)
 
-    expect(window.localStorage.getItem('kunomax-onboarding-skipped-v1')).toBeNull()
+    expect(window.localStorage.getItem('max-onboarding-skipped-v1')).toBeNull()
     expect($desktopOnboarding.get().firstRunSkipped).toBe(false)
   })
 
@@ -402,7 +402,7 @@ describe('refreshOnboarding', () => {
     // Outside the boot window: no setup.ready bump precedes the round, so an
     // answered ok:false is a real verdict, not a hydration race.
     installApiMock(vi.fn())
-    window.localStorage.setItem('kunomax-desktop-onboarded-v1', '1')
+    window.localStorage.setItem('max-desktop-onboarded-v1', '1')
     $desktopOnboarding.set(
       baseState({
         configured: true,
@@ -417,7 +417,7 @@ describe('refreshOnboarding', () => {
     expect(ready).toBe(false)
     expect($desktopOnboarding.get().configured).toBe(false)
     expect($desktopOnboarding.get().reason).toContain('No usable credentials found for openrouter.')
-    expect(window.localStorage.getItem('kunomax-desktop-onboarded-v1')).toBeNull()
+    expect(window.localStorage.getItem('max-desktop-onboarded-v1')).toBeNull()
   })
 
   it('keeps a keyless custom runtime out of setup', async () => {
@@ -529,7 +529,7 @@ describe('OAuth onboarding', () => {
     vi.restoreAllMocks()
   })
 
-  it('a Kunomax sign-in shows its account and what moved on the confirm screen, not in a dialog after it', async () => {
+  it('a Max sign-in shows its account and what moved on the confirm screen, not in a dialog after it', async () => {
     const { startProviderOAuth } = await import('./onboarding')
     const { $freeTierSignIn } = await import('./free-tier-sign-in')
     const { setOnboardingSurfaceActive } = await import('./onboarding-presence')
@@ -545,7 +545,7 @@ describe('OAuth onboarding', () => {
       }
 
       if (path.startsWith('/api/model/options')) {
-        return { providers: [{ models: ['nous/m'], name: 'Kunomax Portal', slug: 'nous' }] }
+        return { providers: [{ models: ['nous/m'], name: 'Max Portal', slug: 'nous' }] }
       }
 
       return path.startsWith('/api/model/recommended-default') ? { model: 'nous/m' } : { ok: true }
@@ -553,7 +553,7 @@ describe('OAuth onboarding', () => {
     vi.spyOn(window, 'open').mockReturnValue(null)
     setOnboardingSurfaceActive('onboarding', true)
 
-    await startProviderOAuth(makeOAuthProvider('nous', 'Kunomax Portal'), {
+    await startProviderOAuth(makeOAuthProvider('nous', 'Max Portal'), {
       requestGateway: async method =>
         // SAFETY: onboarding reads only `provider_configured` from setup.status and `ok` from the rest.
         (method === 'setup.status' ? { provider_configured: true } : { ok: true }) as never
@@ -580,7 +580,7 @@ describe('OAuth onboarding', () => {
         return {
           providers: [
             {
-              name: 'Kunomax Portal',
+              name: 'Max Portal',
               slug: 'nous',
               models: [model]
             }
@@ -621,7 +621,7 @@ describe('OAuth onboarding', () => {
       baseState({
         flow: {
           status: 'awaiting_user',
-          provider: makeOAuthProvider('nous', 'Kunomax Portal'),
+          provider: makeOAuthProvider('nous', 'Max Portal'),
           start: {
             auth_url: 'https://portal.example/auth',
             expires_in: 600,
@@ -631,7 +631,7 @@ describe('OAuth onboarding', () => {
           code: 'fresh-code'
         },
         reason:
-          'No access token found for Kunomax Portal login. setup.status reports configured credentials, but runtime resolution still failed.',
+          'No access token found for Max Portal login. setup.status reports configured credentials, but runtime resolution still failed.',
         requested: true
       })
     )
@@ -643,7 +643,7 @@ describe('OAuth onboarding', () => {
     expect(state.flow.status).toBe('confirming_model')
 
     if (state.flow.status === 'confirming_model') {
-      expect(state.flow.label).toBe('Kunomax Portal')
+      expect(state.flow.label).toBe('Max Portal')
       expect(state.flow.currentModel).toBe(model)
     }
 
@@ -658,7 +658,7 @@ describe('OAuth onboarding', () => {
       }
 
       if (path.startsWith('/api/model/options')) {
-        return { providers: [{ name: 'Kunomax Portal', slug: 'nous', models: [model] }] }
+        return { providers: [{ name: 'Max Portal', slug: 'nous', models: [model] }] }
       }
 
       if (path.startsWith('/api/model/recommended-default?')) {
@@ -691,7 +691,7 @@ describe('OAuth onboarding', () => {
       baseState({
         flow: {
           status: 'awaiting_user',
-          provider: makeOAuthProvider('nous', 'Kunomax Portal'),
+          provider: makeOAuthProvider('nous', 'Max Portal'),
           start: {
             auth_url: 'https://portal.example/auth',
             expires_in: 600,
@@ -719,7 +719,7 @@ describe('OAuth onboarding', () => {
 
     installApiMock(async ({ body, path }: { body?: unknown; path: string }) => {
       if (path.startsWith('/api/model/options')) {
-        // `kunomax model` already saved a named endpoint; its catalog row spells the slug differently.
+        // `max model` already saved a named endpoint; its catalog row spells the slug differently.
         return {
           model: 'qwen3-coder-plus',
           provider: 'custom:qwen-proxy',
@@ -748,7 +748,7 @@ describe('OAuth onboarding', () => {
 
     const qwen: OAuthProvider = {
       ...makeOAuthProvider('qwen-oauth', 'Qwen (legacy Qwen CLI login, discontinued)'),
-      cli_command: 'kunomax model',
+      cli_command: 'max model',
       completion: 'saved_model',
       flow: 'external'
     }
@@ -761,7 +761,7 @@ describe('OAuth onboarding', () => {
     expect(JSON.stringify(checked)).not.toContain('qwen-oauth')
     expect($desktopOnboarding.get().flow).toMatchObject({
       currentModel: 'qwen3-coder-plus',
-      // The title names the provider `kunomax model` saved, not the discontinued login's card.
+      // The title names the provider `max model` saved, not the discontinued login's card.
       label: 'Qwen Proxy',
       providerSlug: 'custom:qwen-proxy',
       status: 'confirming_model'
@@ -783,7 +783,7 @@ describe('a CLI provider whose CLI is not installed', () => {
 
       return { ok: true } as never
     }
-    const sentence = "Claude Code (subscription) needs the `claude` command, and Kunomax can't find it. Install it."
+    const sentence = "Claude Code (subscription) needs the `claude` command, and Max can't find it. Install it."
     const claude: OAuthProvider = {
       ...makeOAuthProvider('claude-cli', 'Claude Code (subscription)'),
       cli_command: 'claude auth login',
@@ -807,7 +807,7 @@ describe('a CLI provider whose CLI is not installed', () => {
 
   it('Try again after "not installed" reads the card again, so an install the user just did is seen', async () => {
     const { retryFailedSignIn } = await import('./onboarding')
-    const sentence = "Claude Code (subscription) needs the `claude` command, and Kunomax can't find it. Install it."
+    const sentence = "Claude Code (subscription) needs the `claude` command, and Max can't find it. Install it."
     const base: OAuthProvider = {
       ...makeOAuthProvider('claude-cli', 'Claude Code (subscription)'),
       cli_command: 'claude auth login',
@@ -834,7 +834,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
   })
 
   it('does not flip the global default until the user confirms on the confirm card', async () => {
-    const model = 'nous/kunomax-5'
+    const model = 'nous/max-5'
     const calls: { body?: unknown; path: string }[] = []
 
     installApiMock(async ({ body, path }: { body?: unknown; path: string }) => {
@@ -845,7 +845,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
       }
 
       if (path.startsWith('/api/model/options')) {
-        return { providers: [{ name: 'Kunomax Portal', slug: 'nous', models: [model] }] }
+        return { providers: [{ name: 'Max Portal', slug: 'nous', models: [model] }] }
       }
 
       if (path.startsWith('/api/model/recommended-default?')) {
@@ -881,14 +881,14 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
     }
 
     // The user already has a working, different default configured — the
-    // exact scenario from the bug report (anthropic default, connecting Kunomax
+    // exact scenario from the bug report (anthropic default, connecting Max
     // Portal as an *additional* provider from Settings).
     $desktopOnboarding.set(
       baseState({
         manual: true,
         flow: {
           status: 'awaiting_user',
-          provider: makeOAuthProvider('nous', 'Kunomax Portal'),
+          provider: makeOAuthProvider('nous', 'Max Portal'),
           start: {
             auth_url: 'https://portal.example/auth',
             expires_in: 600,
@@ -915,7 +915,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
   })
 
   it('persists the confirmed model only when the user clicks Begin, in the profile it was started for', async () => {
-    const model = 'nous/kunomax-5'
+    const model = 'nous/max-5'
     const calls: { body?: unknown; path: string; profile?: string }[] = []
 
     installApiMock(async ({ body, path, profile }: { body?: unknown; path: string; profile?: string }) => {
@@ -936,7 +936,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
           status: 'confirming_model',
           providerSlug: 'nous',
           currentModel: model,
-          label: 'Kunomax Portal',
+          label: 'Max Portal',
           saving: false
         },
         targetScope: { connectionId: null, profile: 'work' }
@@ -953,7 +953,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
     expect(onCompleted).toHaveBeenCalledTimes(1)
   })
 
-  it('Begin on a saved_model card writes nothing: `kunomax model` already saved the pair (#161244)', async () => {
+  it('Begin on a saved_model card writes nothing: `max model` already saved the pair (#161244)', async () => {
     const { recheckExternalSignin } = await import('./onboarding')
     const assigned: unknown[] = []
 
@@ -975,7 +975,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
 
     const qwen: OAuthProvider = {
       ...makeOAuthProvider('qwen-oauth', 'Qwen (legacy Qwen CLI login, discontinued)'),
-      cli_command: 'kunomax -p work model',
+      cli_command: 'max -p work model',
       completion: 'saved_model',
       flow: 'external'
     }
@@ -1313,7 +1313,7 @@ describe('device-code poll expiry', () => {
   function deviceCodeProvider() {
     // makeOAuthProvider builds a pkce provider; device-code flows need the
     // device_code branch instead.
-    return { ...makeOAuthProvider('nous', 'Kunomax Portal'), flow: 'device_code' as const }
+    return { ...makeOAuthProvider('nous', 'Max Portal'), flow: 'device_code' as const }
   }
 
   function deviceStart(expiresIn: number) {
@@ -1423,7 +1423,7 @@ describe('setOnboardingModel', () => {
     })
     $desktopOnboarding.set(confirmingModelState())
 
-    await setOnboardingModel('deepseek/deepseek-v4-flash-0731', 'nous', 'Kunomax Portal')
+    await setOnboardingModel('deepseek/deepseek-v4-flash-0731', 'nous', 'Max Portal')
 
     const flow = $desktopOnboarding.get().flow
     expect(flow.status).toBe('confirming_model')

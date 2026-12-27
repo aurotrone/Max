@@ -20,22 +20,22 @@ export const enErrorCard: Pick<ThreadCopy, ErrorCardCopyKey> = {
     disk: 'Disk full',
     endpoint: "Can't reach your model server",
     gateway: "Couldn't send your message",
-    generic: "Kunomax couldn't finish this reply",
+    generic: "Max couldn't finish this reply",
     provider: 'The AI service returned an error',
-    runtime: 'Kunomax hit a problem',
+    runtime: 'Max hit a problem',
     streaming: 'The reply was cut off'
   },
   errorLayerBodies: {
     auth: 'The AI service rejected your sign-in. Check the credentials for this provider, then send your message again.',
     billing: 'Your account has no credits left for this provider. Top up or switch provider, then send again.',
-    disk: 'Your disk is full, so Kunomax could not save this conversation. Free some space, then retry.',
-    endpoint: "Kunomax can't reach your custom model server. Check that it is running, then send your message again.",
+    disk: 'Your disk is full, so Max could not save this conversation. Free some space, then retry.',
+    endpoint: "Max can't reach your custom model server. Check that it is running, then send your message again.",
     gateway:
-      'Kunomax hit an internal problem starting this reply. Send your message again; if it keeps happening, send diagnostics.',
-    generic: 'Something went wrong while Kunomax was replying. Retry, or copy the details if it keeps happening.',
+      'Max hit an internal problem starting this reply. Send your message again; if it keeps happening, send diagnostics.',
+    generic: 'Something went wrong while Max was replying. Retry, or copy the details if it keeps happening.',
     provider: 'The AI service could not complete this request. Retry in a moment or switch provider.',
     runtime:
-      'Kunomax hit an internal problem starting this reply. Send your message again; if it keeps happening, send diagnostics.',
+      'Max hit an internal problem starting this reply. Send your message again; if it keeps happening, send diagnostics.',
     streaming: 'The connection dropped before the reply finished. Retry to send it again.'
   }
 }

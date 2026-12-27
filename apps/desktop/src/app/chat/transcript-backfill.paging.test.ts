@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { type ChatMessage, toChatMessages } from '@/lib/chat-messages'
 import { $transcriptTailBySessionId, recordTranscriptTail, rewindTranscriptTail } from '@/store/transcript-tail'
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
 import {
   _resetTranscriptBackfillForTests,
@@ -13,12 +13,12 @@ import {
   transcriptBackfillAvailable
 } from './transcript-backfill'
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getOlderSessionMessages: vi.fn(),
   getSessionMessages: vi.fn()
 }))
 
-const { getOlderSessionMessages, getSessionMessages } = await import('@/kunomax')
+const { getOlderSessionMessages, getSessionMessages } = await import('@/max')
 
 // A stored SessionMessage row: distinct timestamps keep toChatMessages ids
 // unique and the row id survives as ChatMessage.rowId.

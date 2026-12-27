@@ -1,9 +1,9 @@
-"""Native-Electron Kunomax Desktop surface for overhead.py (``run --surface desktop``).
+"""Native-Electron Max Desktop surface for overhead.py (``run --surface desktop``).
 
 Self-contained rig, started and torn down (by PID / process group) inside ``drive_desktop``:
 
   private Xvnc display -> worktree Vite renderer (dev React) -> native Electron 44 (arm64 dist unzipped
-  from ~/.cache/electron) with HOME/KUNOMAX_HOME = the run's probe home, so the app's ``gateway ensure``
+  from ~/.cache/electron) with HOME/MAX_HOME = the run's probe home, so the app's ``gateway ensure``
   ATTACHES to the gateway ``overhead.py gateway start`` launched (gateway.pid is checked before and after).
 
 The driver talks raw CDP (sync ``websockets``) to the main page target:
@@ -183,7 +183,7 @@ def free_display(start=150):
 
 def node_bin(tree):
     """The worktree's pinned node (via ./activate in a clean subshell; never exported into ours)."""
-    out = subprocess.run(["bash", "-c", "unset PYTHONPATH VIRTUAL_ENV KUNOMAX_PYTHON __KUNOMAX_ACTIVATED; "
+    out = subprocess.run(["bash", "-c", "unset PYTHONPATH VIRTUAL_ENV MAX_PYTHON __MAX_ACTIVATED; "
                           "source ./activate >/dev/null 2>&1; dirname \"$(command -v node)\""],
                          cwd=tree, capture_output=True, text=True, timeout=120, check=False).stdout.strip().splitlines()
     if not out or not os.path.exists(os.path.join(out[-1], "node")):
@@ -247,7 +247,7 @@ def build_main(tree, nodedir, log, owned_root):
     require_owned(tree, owned_root, "run tsc/bundle")
     desk = Path(tree) / "apps/desktop"
     env = {**os.environ, "PATH": f"{nodedir}:/usr/bin:/bin"}
-    for k in ("PYTHONPATH", "VIRTUAL_ENV", "KUNOMAX_PYTHON", "__KUNOMAX_ACTIVATED"):
+    for k in ("PYTHONPATH", "VIRTUAL_ENV", "MAX_PYTHON", "__MAX_ACTIVATED"):
         env.pop(k, None)
     for cmd in (["./node_modules/.bin/tsc", "--build", "tsconfig.electron.json"],
                 [f"{nodedir}/node", "scripts/bundle-electron-main.mjs", "--dev"]):
@@ -357,29 +357,29 @@ class Rig:
         # the first request after a cold start waits for Vite's dependency optimizer (can take minutes)
         wait_until(lambda: b"/@vite/client" in urllib.request.urlopen(f"http://127.0.0.1:{vite}/", timeout=30).read(),
                    300, step=1, what=f"vite on :{vite} (see vite.log)")
-        # 3. python shim: whatever Desktop spawns with KUNOMAX_DESKTOP_PYTHON (gateway ensure, and a backend if
+        # 3. python shim: whatever Desktop spawns with MAX_DESKTOP_PYTHON (gateway ensure, and a backend if
         #    it ever started one) gets the witness env, because Desktop scrubs PYTHONPATH for its children.
         shim = self.scratch / "pyw"
         shim.write_text("#!/bin/sh\n"
                         f"export PYTHONPATH='{self.tree}:{overhead.WITNESS}'\n"
                         f"export FTO_WITNESS='{p['witness']}' FTO_BODIES='{p['bodies']}'\n"
-                        f"export KUNOMAX_GATEWAY_LOCK_DIR='{p['locks']}' KUNOMAX_RUNTIME_DIR='{p['tools']}'\n"
+                        f"export MAX_GATEWAY_LOCK_DIR='{p['locks']}' MAX_RUNTIME_DIR='{p['tools']}'\n"
                         f"exec '{a.python}' \"$@\"\n")
         shim.chmod(0o755)
         ud = self.scratch / "ud"
         ud.mkdir(exist_ok=True)
-        env = overhead.kunomax_env(p, self.tree)
+        env = overhead.max_env(p, self.tree)
         env.pop("PYTHONPATH")
         env.update({"DISPLAY": f":{disp}", "XDG_SESSION_TYPE": "x11", "ELECTRON_OVERRIDE_DIST_PATH": str(dist),
-                    "KUNOMAX_DESKTOP_USER_DATA_DIR": str(ud), "KUNOMAX_DESKTOP_IGNORE_EXISTING": "1",
-                    "KUNOMAX_DESKTOP_APP_NAME": f"KunomaxFTO{os.getpid()}",
-                    "KUNOMAX_DESKTOP_KUNOMAX_ROOT": self.tree, "KUNOMAX_DESKTOP_PYTHON": str(shim),
-                    "KUNOMAX_DESKTOP_DEV_SERVER": f"http://127.0.0.1:{vite}", "KUNOMAX_DESKTOP_CDP_PORT": str(cdp),
+                    "MAX_DESKTOP_USER_DATA_DIR": str(ud), "MAX_DESKTOP_IGNORE_EXISTING": "1",
+                    "MAX_DESKTOP_APP_NAME": f"MaxFTO{os.getpid()}",
+                    "MAX_DESKTOP_MAX_ROOT": self.tree, "MAX_DESKTOP_PYTHON": str(shim),
+                    "MAX_DESKTOP_DEV_SERVER": f"http://127.0.0.1:{vite}", "MAX_DESKTOP_CDP_PORT": str(cdp),
                     "XDG_RUNTIME_DIR": str(self.scratch / "xdg-run")})
         (self.scratch / "xdg-run").mkdir(mode=0o700, exist_ok=True)
         # Chromium's SingletonSocket lives in TMPDIR and must fit sockaddr_un (108 bytes): the run's tmp is too
         # deep, so Electron gets a short dir directly under the scratch root (removed at teardown).
-        env.update({"TMPDIR": str(self.short_tmp), "KUNOMAX_DESKTOP_TMPDIR": str(p["tmp"])})
+        env.update({"TMPDIR": str(self.short_tmp), "MAX_DESKTOP_TMPDIR": str(p["tmp"])})
         gw_before = self.gateway_pid()
         self.spawn("electron", [str(dist / "electron"), str(desk), "--no-sandbox", "--ozone-platform=x11",
                                 f"--user-data-dir={ud}", "--disable-renderer-backgrounding",
@@ -415,12 +415,12 @@ class Rig:
         # process identity via the canonical token matchers on the FULL command line (AGENTS.md HX003)
         overhead.tree_on_path()
         from gateway.status import looks_like_gateway_runtime_command_line
-        from kunomax_cli.update_cmd_windows import _kunomax_holder_subcommand
-        kunomax_kids = [(k, proc_cmd(k)) for k in kids]
-        kunomax_kids = [(k, c, _kunomax_holder_subcommand(c)) for k, c in kunomax_kids if _kunomax_holder_subcommand(c)]
-        backends = [(k, c) for k, c, sub in kunomax_kids
+        from max_cli.update_cmd_windows import _max_holder_subcommand
+        max_kids = [(k, proc_cmd(k)) for k in kids]
+        max_kids = [(k, c, _max_holder_subcommand(c)) for k, c in max_kids if _max_holder_subcommand(c)]
+        backends = [(k, c) for k, c, sub in max_kids
                     if looks_like_gateway_runtime_command_line(c) or sub == "serve"]
-        proof["electron_kunomax_descendants"] = [(k, sub, c[:160]) for k, c, sub in kunomax_kids]
+        proof["electron_max_descendants"] = [(k, sub, c[:160]) for k, c, sub in max_kids]
         # socket-level proof: Electron-tree TCP connections whose peer is a port OUR gateway pid listens on
         gw_tree = {ours, *descendants(ours)}
         el_tree = {e.pid, *kids} if e else set()
@@ -648,7 +648,7 @@ def drive_desktop(a, p):
                                                                          indent=1))
         print(json.dumps({"desktop_backend": {k: proof[k] for k in ("overhead_gateway_pid", "home_gateway_pid_file",
                                                                      "gateway_listen_ports", "electron_conns_to_our_gateway",
-                                                                     "attached_to_ours", "electron_kunomax_descendants")}}),
+                                                                     "attached_to_ours", "electron_max_descendants")}}),
               flush=True)
     finally:
         if c is not None:

@@ -1,6 +1,6 @@
-import type { SlashExecResponse } from '@kunomax/shared/gateway-types'
-import { lookupSlashName, parseCommandDispatch, parseSlashCommand } from '@kunomax/shared/slash'
-import { scoreSlashMenuItem } from '@kunomax/shared/slash-score'
+import type { SlashExecResponse } from '@max/shared/gateway-types'
+import { lookupSlashName, parseCommandDispatch, parseSlashCommand } from '@max/shared/slash'
+import { scoreSlashMenuItem } from '@max/shared/slash-score'
 
 import type { GatewayClient } from '../gatewayClient.js'
 import { rpcErrorMessage } from '../lib/rpc.js'
@@ -123,7 +123,7 @@ export function createSlashHandler(ctx: SlashHandlerContext): SlashHandler {
     }
 
     // Registry-first fallback: widget apps registered AFTER the static
-    // command table was built (user widgets from $KUNOMAX_HOME/tui-widgets,
+    // command table was built (user widgets from $MAX_HOME/tui-widgets,
     // /widgets-reload) dispatch straight off the live registry.
     if (getWidgetApp(parsed.name)) {
       countTyped()

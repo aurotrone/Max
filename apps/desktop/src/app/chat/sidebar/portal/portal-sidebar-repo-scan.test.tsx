@@ -24,9 +24,9 @@ vi.mock('@/store/projects', async importOriginal => {
   }
 })
 
-vi.mock('@/plugins/kunomax-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
-vi.mock('@/plugins/kunomax-bots/create-dialog', () => ({ CreateGroupChatDialog: () => null }))
-vi.mock('@/plugins/kunomax-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
+vi.mock('@/plugins/max-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
+vi.mock('@/plugins/max-bots/create-dialog', () => ({ CreateGroupChatDialog: () => null }))
+vi.mock('@/plugins/max-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
 
 import { PortalSidebar } from './portal-sidebar'
 

@@ -1,4 +1,4 @@
-import { gaugeTitle, type ModelOptionsResult } from '@kunomax/shared'
+import { gaugeTitle, type ModelOptionsResult } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useMemo, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router'
@@ -91,7 +91,7 @@ import {
   openUpdateOverlayFor,
   versionScopeKey
 } from '@/store/updates'
-import type { FreeTierStatus, StatusResponse, UsageStats } from '@/types/kunomax'
+import type { FreeTierStatus, StatusResponse, UsageStats } from '@/types/max'
 
 import { CRON_ROUTE, SETTINGS_ROUTE, WEBHOOKS_ROUTE } from '../../routes'
 import { STATUSBAR_WAITING, type StatusbarItem } from '../statusbar-controls'
@@ -180,7 +180,7 @@ function buildBackendVersionItem({
   waitingCount,
   waitingForIdle
 }: BackendVersionItemInput): StatusbarItem | null {
-  // Kunomax Cloud updates its agents itself: no backend pill, as outside remote mode.
+  // Max Cloud updates its agents itself: no backend pill, as outside remote mode.
   if (connectionMode !== 'remote' || cloudOwnsBackend) {
     return null
   }
@@ -249,7 +249,7 @@ export function useStatusbarItems({
   const sessionsShowing = useStore($paneVisible('sessions'))
   const profileRailVisible = useStore($profileRailVisible)
   const simplifiedAgents = usePortalShell()
-  const botsShowing = useStore($paneVisible('kunomax-bots:pane'))
+  const botsShowing = useStore($paneVisible('max-bots:pane'))
   const primaryBusy = useStore($busy)
   // Draft / primary composer atom — used only while the focused surface is the
   // primary (or a draft with no runtime slice yet). A focused TILE keeps its
@@ -450,7 +450,7 @@ export function useStatusbarItems({
   // A resumed/idle chat has no reply headers in this gateway process yet, so
   // its usage payload carries no plan gauge until the first turn. The composer
   // already cached this session's model catalog — with the account's window
-  // gauges on a Kunomax usage-window plan — so read that cache (never fetch) and
+  // gauges on a Max usage-window plan — so read that cache (never fetch) and
   // fall back to it; the right-click menu's Plan usage row follows the same
   // gauge, so it does not silently disappear while the chat sits idle.
   // Read the exact entry the focused chat's composer fills: a tile's catalog lives under its own
@@ -567,7 +567,7 @@ export function useStatusbarItems({
       version: desktopVersion?.appVersion
     })
 
-    // A Webapp served by Kunomax Cloud: Cloud updates it, so there is no version/update pill to open.
+    // A Webapp served by Max Cloud: Cloud updates it, so there is no version/update pill to open.
     return versionItem('client', status, applying, copy.toggleVersion, cloudOwnsUpdates.client)
   }, [
     cloudOwnsUpdates.client,

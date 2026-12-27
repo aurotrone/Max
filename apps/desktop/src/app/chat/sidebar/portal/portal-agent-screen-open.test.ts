@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
-import { host } from '@kunomax/plugin-sdk'
+import { host } from '@max/plugin-sdk'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { $lastRoster } from '@/plugins/kunomax-bots/data'
+import { $lastRoster } from '@/plugins/max-bots/data'
 import { $notifications } from '@/store/notifications'
 
 import { openAgentScreen } from './portal-agent-screen'
 
 const opened = vi.hoisted(() => vi.fn())
 
-vi.mock('@/plugins/kunomax-bots/screen-open', () => ({ openBotScreen: opened }))
-vi.mock('@/plugins/kunomax-bots/screen-hero', () => ({ ScreenHero: () => null }))
+vi.mock('@/plugins/max-bots/screen-open', () => ({ openBotScreen: opened }))
+vi.mock('@/plugins/max-bots/screen-hero', () => ({ ScreenHero: () => null }))
 
 beforeEach(() => {
   opened.mockReset()

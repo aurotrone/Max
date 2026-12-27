@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { $sessions } from '@/store/session'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { listTileSessionRow } from './session-tile-actions'
 

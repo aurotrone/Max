@@ -26,7 +26,7 @@ const ctx: OnboardingContext = {
 }
 
 function installApi(submit: () => Promise<unknown>) {
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: {
       api: async ({ path }: { path: string }) => {

@@ -1,12 +1,12 @@
-import { type GatewayEvent, JsonRpcGatewayClient } from '@kunomax/shared'
+import { type GatewayEvent, JsonRpcGatewayClient } from '@max/shared'
 import { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { KunomaxGateway } from '@/api/client'
+import type { MaxGateway } from '@/api/client'
 import { reconcileActiveTranscript } from '@/app/contrib/hooks/use-background-sync'
-import { getLatestSessionMessages } from '@/kunomax'
+import { getLatestSessionMessages } from '@/max'
 import { chatMessageText, toChatMessages } from '@/lib/chat-messages'
 import { resetInFlightTurnJournalStateForTests } from '@/lib/inflight-turn-journal'
 import { setPrimaryGateway } from '@/store/gateway'
@@ -23,13 +23,13 @@ import {
   setSessions
 } from '@/store/session'
 import { clearAllSessionStates } from '@/store/session-states'
-import type { SessionMessage, SessionResumeResult } from '@/types/kunomax'
+import type { SessionMessage, SessionResumeResult } from '@/types/max'
 
 import { useMessageStream } from './use-message-stream'
 import { useSessionActions } from './use-session-actions'
 import { useSessionStateCache } from './use-session-state-cache'
 
-vi.mock('@/kunomax', async original => ({
+vi.mock('@/max', async original => ({
   ...(await original<Record<string, unknown>>()),
   getLatestSessionMessages: vi.fn()
 }))
@@ -118,7 +118,7 @@ async function mountWithPendingReplay() {
       ...cache,
       queryClient,
       hydrateFromStoredSession: noop,
-      refreshKunomaxConfig: noop,
+      refreshMaxConfig: noop,
       refreshSessions: noop
     })
 
@@ -139,7 +139,7 @@ async function mountWithPendingReplay() {
   })
 
   // The store types the primary as the desktop subclass; the barrier under test lives on the shared base.
-  setPrimaryGateway(client as unknown as KunomaxGateway)
+  setPrimaryGateway(client as unknown as MaxGateway)
   client.onEvent(gatewayEvent => hook.result.current.stream.handleGatewayEvent(gatewayEvent))
 
   const connect = async () => {

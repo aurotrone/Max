@@ -1,5 +1,5 @@
-import { Box, useStdout } from '@kunomax/ink'
-import type { ImageRenderResult } from '@kunomax/shared/gateway-events'
+import { Box, useStdout } from '@max/ink'
+import type { ImageRenderResult } from '@max/shared/gateway-events'
 import { useStore } from '@nanostores/react'
 import { memo, useEffect, useState } from 'react'
 

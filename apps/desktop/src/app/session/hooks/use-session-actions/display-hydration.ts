@@ -1,6 +1,6 @@
 import type { MutableRefObject } from 'react'
 
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { isSessionRemovalPending } from '@/store/session-removal'
 
 import type { ClientSessionState } from '../../../types'

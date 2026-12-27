@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 
 import { CloudRestError, cloudRestError, createCloudMachinesClient, ROUTE_MISSING_CODE } from './cloud-machines-client'
 
@@ -29,10 +29,10 @@ const wireSnapshot = {
   self: { machineId: 'm1' }
 }
 
-function fakeApi(answer: (request: KunomaxApiRequest) => unknown) {
-  return vi.fn(async (request: KunomaxApiRequest) => answer(request)) as unknown as (<T>(
-    request: KunomaxApiRequest
-  ) => Promise<T>) & { mock: { calls: [KunomaxApiRequest][] } }
+function fakeApi(answer: (request: MaxApiRequest) => unknown) {
+  return vi.fn(async (request: MaxApiRequest) => answer(request)) as unknown as (<T>(
+    request: MaxApiRequest
+  ) => Promise<T>) & { mock: { calls: [MaxApiRequest][] } }
 }
 
 describe('createCloudMachinesClient', () => {
@@ -67,7 +67,7 @@ describe('createCloudMachinesClient', () => {
   it('turns a refused route into its code and minimum balance, across an IPC prefix', async () => {
     const api = fakeApi(() => {
       throw new Error(
-        'Error invoking remote method \'kunomax:api\': Error: 402: {"detail":{"code":"insufficient_balance","message":"Low","minBalanceUsd":5}}'
+        'Error invoking remote method \'max:api\': Error: 402: {"detail":{"code":"insufficient_balance","message":"Low","minBalanceUsd":5}}'
       )
     })
     const client = createCloudMachinesClient({ api })

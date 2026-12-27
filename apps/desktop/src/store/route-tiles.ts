@@ -18,7 +18,7 @@ export interface RouteTile {
   dir?: SplitDir
 }
 
-const TILES_KEY = 'kunomax.desktop.routeTiles.v1'
+const TILES_KEY = 'max.desktop.routeTiles.v1'
 
 /** A page tile's layout-tree pane id is `${ROUTE_TILE_PREFIX}:${path}`. */
 export const ROUTE_TILE_PREFIX = 'route-tile'

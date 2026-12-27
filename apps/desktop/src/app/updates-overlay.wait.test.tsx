@@ -18,26 +18,26 @@ import {
 import { UpdatesOverlay } from './updates-overlay'
 
 const openSessionMock = vi.fn()
-const updateKunomaxMock = vi.fn()
+const updateMaxMock = vi.fn()
 const getActionStatusMock = vi.fn()
 const getUpdateActiveWorkMock = vi.fn()
-const cancelKunomaxUpdateMock = vi.fn()
-const checkKunomaxUpdateMock = vi.fn()
+const cancelMaxUpdateMock = vi.fn()
+const checkMaxUpdateMock = vi.fn()
 
 vi.mock('@/app/open-session', () => ({
   openSession: (...args: unknown[]) => openSessionMock(...args)
 }))
 
-vi.mock('@/kunomax', async importOriginal => {
+vi.mock('@/max', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>()
 
   return {
     ...actual,
-    cancelKunomaxUpdate: (...args: unknown[]) => cancelKunomaxUpdateMock(...args),
-    checkKunomaxUpdate: (...args: unknown[]) => checkKunomaxUpdateMock(...args),
+    cancelMaxUpdate: (...args: unknown[]) => cancelMaxUpdateMock(...args),
+    checkMaxUpdate: (...args: unknown[]) => checkMaxUpdateMock(...args),
     getActionStatus: (...args: unknown[]) => getActionStatusMock(...args),
     getUpdateActiveWork: (...args: unknown[]) => getUpdateActiveWorkMock(...args),
-    updateKunomax: (...args: unknown[]) => updateKunomaxMock(...args)
+    updateMax: (...args: unknown[]) => updateMaxMock(...args)
   }
 })
 
@@ -103,7 +103,7 @@ describe('UpdatesOverlay backend active-work wait UX (HADESK-425)', () => {
             current_tool: 'process_manage',
             elapsed_s: 1500,
             kind: 'chat',
-            profile: 'kunomax-contributor',
+            profile: 'max-contributor',
             session_id: 'local-abc',
             title: 'Long PR verification',
             waiting_for_user: true
@@ -272,15 +272,15 @@ describe('UpdatesOverlay backend active-work wait UX (HADESK-425)', () => {
       supported: true,
       updateAvailable: true
     })
-    const prevDesktop = window.kunomaxDesktop
-    window.kunomaxDesktop = {
+    const prevDesktop = window.maxDesktop
+    window.maxDesktop = {
       ...prevDesktop,
       updates: {
         ...prevDesktop?.updates,
         apply: applyClientMock,
         check: checkClientMock
       }
-    } as typeof window.kunomaxDesktop
+    } as typeof window.maxDesktop
 
     const { $updateStatus, requestActiveUpdate } = await import('@/store/updates')
     $connection.set({ connectionId: 'remote-1', mode: 'remote' } as never)
@@ -310,14 +310,14 @@ describe('UpdatesOverlay backend active-work wait UX (HADESK-425)', () => {
       requestActiveUpdate()
 
       await vi.waitFor(() => expect(applyClientMock).toHaveBeenCalledTimes(1))
-      expect(updateKunomaxMock).not.toHaveBeenCalled()
+      expect(updateMaxMock).not.toHaveBeenCalled()
     } finally {
-      window.kunomaxDesktop = prevDesktop
+      window.maxDesktop = prevDesktop
     }
   })
 
   it('shows busy confirmation independently when remote status has behind: null and waits for user confirmation', async () => {
-    const prevDesktop = window.kunomaxDesktop
+    const prevDesktop = window.maxDesktop
     const { $updateEverything, $updateStatus, requestActiveUpdate } = await import('@/store/updates')
 
     $connection.set({ connectionId: 'remote-1', mode: 'remote' } as never)
@@ -343,7 +343,7 @@ describe('UpdatesOverlay backend active-work wait UX (HADESK-425)', () => {
       count: 1
     })
 
-    updateKunomaxMock.mockResolvedValueOnce({
+    updateMaxMock.mockResolvedValueOnce({
       message: 'Backend unavailable',
       ok: false
     })
@@ -354,14 +354,14 @@ describe('UpdatesOverlay backend active-work wait UX (HADESK-425)', () => {
 
       // Busy confirmation renders even when the version check errored — NO update POST until confirmed!
       expect(await screen.findByText('Unknown backend task')).toBeTruthy()
-      expect(updateKunomaxMock).not.toHaveBeenCalled()
+      expect(updateMaxMock).not.toHaveBeenCalled()
 
       // Clicking "Update when idle" confirms and starts the backend leg (plus remaining everything-flow legs).
       fireEvent.click(screen.getByRole('button', { name: 'Update when idle' }))
-      await vi.waitFor(() => expect(updateKunomaxMock).toHaveBeenCalledTimes(1))
+      await vi.waitFor(() => expect(updateMaxMock).toHaveBeenCalledTimes(1))
       await vi.waitFor(() => expect($updateEverything.get().running).toBe(false))
     } finally {
-      window.kunomaxDesktop = prevDesktop
+      window.maxDesktop = prevDesktop
     }
   })
 

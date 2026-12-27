@@ -5,7 +5,7 @@ const host = vi.hoisted(() => ({
   exposeInMainWorld: vi.fn(),
   send: vi.fn<(channel: string, line: string) => void>(),
   sendSync: vi.fn((channel: string): unknown =>
-    channel === 'kunomax:feature-flags' ? { localModels: true, assumeFreshInstall: true } : {}
+    channel === 'max:feature-flags' ? { localModels: true, assumeFreshInstall: true } : {}
   )
 }))
 
@@ -18,28 +18,28 @@ vi.mock('electron', () => ({
 
 it('publishes the feature flags answered by main before the renderer starts', async (): Promise<void> => {
   await import('./preload')
-  const registration = host.exposeInMainWorld.mock.calls.find(([name]): boolean => name === 'kunomaxDesktop')
+  const registration = host.exposeInMainWorld.mock.calls.find(([name]): boolean => name === 'maxDesktop')
 
   expect(registration).toBeDefined()
   expect(registration![1]).toMatchObject({ localModelsEnabled: true, assumeFreshInstall: true })
-  expect(host.sendSync).toHaveBeenCalledWith('kunomax:feature-flags')
+  expect(host.sendSync).toHaveBeenCalledWith('max:feature-flags')
 })
 
 it('forwards full renderer error lines through the exposed bridge', async (): Promise<void> => {
   await import('./preload')
-  const registration = host.exposeInMainWorld.mock.calls.find(([name]): boolean => name === 'kunomaxDesktop')
+  const registration = host.exposeInMainWorld.mock.calls.find(([name]): boolean => name === 'maxDesktop')
   const bridge = registration?.[1] as { logLine?: (line: string) => void } | undefined
   const line: string = '[renderer error:main] Prompt failed: database is locked\n    at saveSession (session.ts:12)'
 
   expect(bridge?.logLine).toBeTypeOf('function')
   bridge?.logLine?.(line)
-  expect(host.send).toHaveBeenCalledExactlyOnceWith('kunomax:logs:renderer-line', line)
+  expect(host.send).toHaveBeenCalledExactlyOnceWith('max:logs:renderer-line', line)
 })
 
 it('delivers a window sign-out that preceded renderer startup', async () => {
   await import('./preload')
-  const listener = host.on.mock.calls.find(([channel]) => channel === 'kunomax:remote-logout')![1]
-  const bridge = host.exposeInMainWorld.mock.calls.find(([name]) => name === 'kunomaxDesktop')![1]
+  const listener = host.on.mock.calls.find(([channel]) => channel === 'max:remote-logout')![1]
+  const bridge = host.exposeInMainWorld.mock.calls.find(([name]) => name === 'maxDesktop')![1]
   const observe = vi.fn()
 
   listener({}, 'one')

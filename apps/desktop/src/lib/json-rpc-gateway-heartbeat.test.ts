@@ -1,4 +1,4 @@
-import { JsonRpcGatewayClient } from '@kunomax/shared'
+import { JsonRpcGatewayClient } from '@max/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 interface ListenerEntry {

@@ -1,6 +1,6 @@
 /** Manage members offers Bots that load after the dialog opens, not only the roster it opened with. */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -11,8 +11,8 @@ import { translateBots } from './i18n-test-helper'
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
   const { en } = await import('@/i18n/en')
 
   return {
@@ -28,7 +28,7 @@ const binding = { connectionId: 'local', profile: 'default', roomId: 'team' }
 const room = {
   room_id: 'team', name: 'Team', revision: 1, latest_seq: 0,
   members: [
-    { member_id: 'default', profile: 'default', handle: 'kunomax', target: { kind: 'local', profile: 'default' } },
+    { member_id: 'default', profile: 'default', handle: 'max', target: { kind: 'local', profile: 'default' } },
     { member_id: 'alpha', profile: 'alpha', handle: 'alpha', target: { kind: 'local', profile: 'alpha' } }
   ]
 } as unknown as CanonicalRoom

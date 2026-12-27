@@ -14,7 +14,7 @@
  * Two delivery doors, complementary by design:
  *  - `host.notify` — the in-app toast, covers the foreground case;
  *  - `ctx.os.notify` (when bound) — the native OS notification, which the
- *    desktop shell fires only while the user is AWAY from Kunomax. This is the
+ *    desktop shell fires only while the user is AWAY from Max. This is the
  *    door that covers "walked away and the worker hit a blocker".
  *
  * Cursor contract: first observation of a board baselines
@@ -27,7 +27,7 @@
  * classified so none is notified. Empty slug ('') suppressed.
  */
 
-import { host, type PluginOs, type PluginRestOptions, type PluginTranslate } from '@kunomax/plugin-sdk'
+import { host, type PluginOs, type PluginRestOptions, type PluginTranslate } from '@max/plugin-sdk'
 
 import { en } from './i18n'
 
@@ -172,7 +172,7 @@ function notifyOne(kind: string, spec: { titleKey: string; toast: ToastKind }, e
   })
 
   // Native OS notification — the desktop shell fires it only while the user
-  // is away from Kunomax (the toast above covers the foreground case). Isolated:
+  // is away from Max (the toast above covers the foreground case). Isolated:
   // a missing/broken shell must not mark the toast as unfired.
   try {
     osDoor?.notify({ title, body: [message, detail].filter(Boolean).join('\n') })

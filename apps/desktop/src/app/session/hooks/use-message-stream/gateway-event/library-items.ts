@@ -1,7 +1,7 @@
 import { activeItemIndexOwner, recordChatMessages } from '@/store/item-index'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $portalShell } from '@/store/shell-variant'
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
 import type { GatewayEventContext } from './types'
 

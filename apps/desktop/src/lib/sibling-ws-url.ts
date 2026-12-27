@@ -11,7 +11,7 @@
  * way chat does.
  */
 
-import { resolveGatewayWsUrl } from '@kunomax/shared'
+import { resolveGatewayWsUrl } from '@max/shared'
 
 const RESOLVE_TIMEOUT_MS = 15_000
 
@@ -52,10 +52,10 @@ export async function resolveSiblingWsUrl(
   path: string,
   options: { stripGatewayCredential?: boolean } = {}
 ): Promise<string> {
-  const desktop = window.kunomaxDesktop
+  const desktop = window.maxDesktop
 
   if (!desktop?.getConnection) {
-    throw new Error('Kunomax Desktop connection bridge unavailable')
+    throw new Error('Max Desktop connection bridge unavailable')
   }
 
   const connectionId = route.connectionId?.trim() || null

@@ -17,12 +17,12 @@ import '@/store/windows'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { DesktopConnectionKind, DesktopConnectionsRegistry, KunomaxConnection } from '@/global'
+import type { DesktopConnectionKind, DesktopConnectionsRegistry, MaxConnection } from '@/global'
 import type { OnboardingRequest } from '@/store/onboarding-run'
 
 type HostWindow = Window & {
-  __KUNOMAX_AUTH_REQUIRED__?: boolean
-  __KUNOMAX_UI_SURFACE__?: string
+  __MAX_AUTH_REQUIRED__?: boolean
+  __MAX_UI_SURFACE__?: string
 }
 
 const { FakeGateway } = vi.hoisted(() => ({
@@ -49,7 +49,7 @@ interface RecordedCall {
   timeoutMs: number | undefined
 }
 
-function makeConnection(mode: 'local' | 'remote', connectionId?: string, profile = 'default'): KunomaxConnection {
+function makeConnection(mode: 'local' | 'remote', connectionId?: string, profile = 'default'): MaxConnection {
   return {
     authMode: mode === 'local' ? 'native' : 'token',
     baseUrl: mode === 'local' ? 'http://127.0.0.1:8642' : 'https://remote.example',
@@ -65,19 +65,19 @@ function makeConnection(mode: 'local' | 'remote', connectionId?: string, profile
   }
 }
 
-vi.mock('@/kunomax', async importOriginal => {
+vi.mock('@/max', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>()
 
   return {
     ...actual,
-    KunomaxGateway: FakeGateway
+    MaxGateway: FakeGateway
   }
 })
 
 const HMR_STATE_KEYS = [
-  Symbol.for('kunomax.desktop.gatewayRegistryState'),
-  Symbol.for('kunomax.desktop.primaryGatewayRoute'),
-  Symbol.for('kunomax.desktop.gatewayActivationEpoch')
+  Symbol.for('max.desktop.gatewayRegistryState'),
+  Symbol.for('max.desktop.primaryGatewayRoute'),
+  Symbol.for('max.desktop.gatewayActivationEpoch')
 ]
 
 async function loadFresh() {
@@ -192,15 +192,15 @@ const openChat = vi.fn(async (): Promise<void> => undefined)
 
 function resetHostGlobals(): void {
   const win = window as HostWindow
-  delete win.__KUNOMAX_AUTH_REQUIRED__
-  delete win.__KUNOMAX_UI_SURFACE__
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
-  globalThis.document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  delete win.__MAX_AUTH_REQUIRED__
+  delete win.__MAX_UI_SURFACE__
+  Reflect.deleteProperty(window, 'maxDesktop')
+  globalThis.document.documentElement.removeAttribute('data-max-desktop-host')
   window.history.replaceState({}, '', '/')
 }
 
-function setDesktopBridge(bridge: Partial<Window['kunomaxDesktop']>): void {
-  Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: bridge })
+function setDesktopBridge(bridge: Partial<Window['maxDesktop']>): void {
+  Object.defineProperty(window, 'maxDesktop', { configurable: true, value: bridge })
 }
 
 beforeEach(() => {
@@ -231,19 +231,19 @@ describe('useFirstRunOnboarding', () => {
     [
       'webapp surface',
       () => {
-        ;(window as HostWindow).__KUNOMAX_UI_SURFACE__ = 'webapp'
+        ;(window as HostWindow).__MAX_UI_SURFACE__ = 'webapp'
       }
     ],
     [
       'gated auth host',
       () => {
-        ;(window as HostWindow).__KUNOMAX_AUTH_REQUIRED__ = true
+        ;(window as HostWindow).__MAX_AUTH_REQUIRED__ = true
       }
     ],
     [
       'browser host marker',
       () => {
-        globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+        globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
       }
     ]
   ])(
@@ -700,7 +700,7 @@ describe('useFirstRunOnboarding', () => {
   })
 
   it('also skips setup-guide onboarding.state on Webapp and remote gateways in redesign mode', async () => {
-    ;(window as HostWindow).__KUNOMAX_UI_SURFACE__ = 'webapp'
+    ;(window as HostWindow).__MAX_UI_SURFACE__ = 'webapp'
     const { gateway, hook, presence, session, shellVariant } = await loadFresh()
     shellVariant.$shellChoice.set(true)
     const backend = makeBackend({ eligible: false, run: false })

@@ -11,7 +11,7 @@ export interface PluginProfileRoute {
   primary?: true
   /** Desktop profile used to select the connection route. */
   profile: string
-  /** Backend Kunomax profile served by that route. */
+  /** Backend Max profile served by that route. */
   targetProfile: string
 }
 
@@ -58,7 +58,7 @@ export async function requestPluginProfile<T>(
       : requestGatewayForAgent<T>(route.connectionId, route.profile, method, params, timeoutMs)
   }
 
-  const getAgentRoster = window.kunomaxDesktop?.getAgentRoster
+  const getAgentRoster = window.maxDesktop?.getAgentRoster
 
   if (!getAgentRoster) {
     return dialProfile(route)
@@ -93,7 +93,7 @@ export const pluginRouteGoneMessage = (profile: string) =>
  *  no longer authority to touch that backend, even when its labels still look
  *  identical. */
 export async function pluginRouteStillRegistered(route: PluginProfileRoute): Promise<boolean> {
-  const getProfileRoutes = window.kunomaxDesktop?.getProfileRoutes
+  const getProfileRoutes = window.maxDesktop?.getProfileRoutes
 
   if (!getProfileRoutes) {
     return false
@@ -115,11 +115,11 @@ export async function pluginRouteStillRegistered(route: PluginProfileRoute): Pro
 
 /** Credential-free route discovery, optionally limited to one captured connection. */
 export async function pluginProfileRoutes(connectionId?: string) {
-  const desktop = window.kunomaxDesktop
+  const desktop = window.maxDesktop
   const getProfileRoutes = desktop?.getProfileRoutes
 
   if (!getProfileRoutes) {
-    throw new Error('Kunomax Desktop connection routing unavailable')
+    throw new Error('Max Desktop connection routing unavailable')
   }
 
   let profiles = $profiles.get()

@@ -52,6 +52,6 @@ class VoiceLevelProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('kunomax-voice-level', VoiceLevelProcessor)
+registerProcessor('max-voice-level', VoiceLevelProcessor)
 
 export {}

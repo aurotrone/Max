@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cloudSignInIpcSentinel, GatewayReauthRequiredError, unwrapCloudSignInIpc } from '@kunomax/shared'
+import { cloudSignInIpcSentinel, GatewayReauthRequiredError, unwrapCloudSignInIpc } from '@max/shared'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { en } from '@/i18n/en'
@@ -83,9 +83,9 @@ it('applies a saved startup reauth error on finishBootOverlay for foreground pri
   expect(state.failDesktopBoot).toHaveBeenCalledWith(WEBAPP_LAUNCH_REQUIRED)
 })
 
-// A Cloud machine as the window's primary: its refused Kunomax login (Desktop's IPC message) stops the
+// A Cloud machine as the window's primary: its refused Max login (Desktop's IPC message) stops the
 // automatic redials as a sign-in verdict and shows the one Sign in again prompt, not a lost connection.
-it("latches a Cloud machine's refused Kunomax login on the primary and offers the Kunomax sign-in", async () => {
+it("latches a Cloud machine's refused Max login on the primary and offers the Max sign-in", async () => {
   const { listenForCloudSignIn } = await import('@/lib/cloud-signin')
   const stop = listenForCloudSignIn(() => undefined)
   const reauth = createPrimaryReauthState({
@@ -104,7 +104,7 @@ it("latches a Cloud machine's refused Kunomax login on the primary and offers th
   const latched = reauth.recordFailure(rejection)
 
   expect(latched).toMatchObject({ connectionId: 'owl', name: 'CloudSignInRequiredError' })
-  expect($notifications.get().map(n => [n.id, n.action?.label])).toEqual([['cloud-signin:owl', 'Sign in to Kunomax']])
+  expect($notifications.get().map(n => [n.id, n.action?.label])).toEqual([['cloud-signin:owl', 'Sign in to Max']])
   // Parked: every automatic redial reads this verdict and stays off until the user's own open.
   expect(reauth.getError()).toBeTruthy()
   expect(reauth.getCauseError()).toBe(latched)

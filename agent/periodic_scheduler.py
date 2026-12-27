@@ -31,8 +31,8 @@ from typing import Callable, Optional
 
 logger = logging.getLogger(__name__)
 
-_THREAD_NAME = "kunomax-periodic-scheduler"
-_CALLBACK_THREAD_PREFIX = "kunomax-periodic-callback"
+_THREAD_NAME = "max-periodic-scheduler"
+_CALLBACK_THREAD_PREFIX = "max-periodic-callback"
 
 
 class ScheduledHandle:

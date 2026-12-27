@@ -4,8 +4,8 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
-import { renameProfile } from '@/kunomax'
-import type * as KunomaxApi from '@/kunomax'
+import { renameProfile } from '@/max'
+import type * as MaxApi from '@/max'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { selectConnection } from '@/store/connections'
 import type * as ConnectionsStore from '@/store/connections'
@@ -36,7 +36,7 @@ vi.mock('@tanstack/react-query', async importOriginal => ({
         }
       : {}
 }))
-vi.mock('../hooks/use-config-record', () => ({ useKunomaxConfigRecord: () => ({}) }))
+vi.mock('../hooks/use-config-record', () => ({ useMaxConfigRecord: () => ({}) }))
 vi.mock('../capabilities/skills/skills-data', () => ({ useSkillsQuery: () => ({}) }))
 vi.mock('../capabilities/toolsets/toolsets-data', () => ({ useToolsetsQuery: () => ({}) }))
 vi.mock('@/store/connections', async importOriginal => ({
@@ -57,8 +57,8 @@ vi.mock('@/store/profile', async importOriginal => ({
   ...(await importOriginal<typeof ProfileStore>()),
   refreshProfiles: vi.fn(async () => undefined)
 }))
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   renameProfile: vi.fn()
 }))
 
@@ -230,14 +230,14 @@ it('follows a renamed agent the window was only viewing without activating it', 
   await renameSettled()
 })
 
-// Every machine's default agent is "Kunomax": another machine's agent page names it the
+// Every machine's default agent is "Max": another machine's agent page names it the
 // way the Agents list does and says which machine it is on, before the user opens it.
 it("names another machine's agent and its machine before it is opened", () => {
   mount('/settings?agentProfile=default&connection=remote')
   const state = screen.getByRole('button', { name: 'Open agent' }).closest('[data-slot="empty-state"]')
   const title = state?.querySelector('[data-slot="empty-state-title"]')
 
-  expect(title?.textContent).toBe('KunomaxRemote')
+  expect(title?.textContent).toBe('MaxRemote')
   expect(title?.querySelector('.agent-management-machine')?.textContent).toBe('Remote')
 })
 

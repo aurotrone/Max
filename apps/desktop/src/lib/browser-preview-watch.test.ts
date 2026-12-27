@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { DesktopConnectionsRegistry, DesktopRegistryConnection, KunomaxPreviewFileChanged } from '@/global'
+import type { DesktopConnectionsRegistry, DesktopRegistryConnection, MaxPreviewFileChanged } from '@/global'
 import { $connection } from '@/store/session'
 import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
 type MutableWindow = Window & {
-  __KUNOMAX_AUTH_REQUIRED__?: boolean
-  __KUNOMAX_BASE_PATH__?: string
-  __KUNOMAX_UI_SURFACE__?: string
-  kunomaxDesktop?: Window['kunomaxDesktop']
+  __MAX_AUTH_REQUIRED__?: boolean
+  __MAX_BASE_PATH__?: string
+  __MAX_UI_SURFACE__?: string
+  maxDesktop?: Window['maxDesktop']
 }
 
 const win = window as unknown as MutableWindow
@@ -69,12 +69,12 @@ afterEach(() => {
   Object.defineProperty(hide, 'persisted', { value: false })
   window.dispatchEvent(hide)
   window.dispatchEvent(new Event('beforeunload'))
-  delete win.__KUNOMAX_AUTH_REQUIRED__
-  delete win.__KUNOMAX_BASE_PATH__
-  delete win.__KUNOMAX_UI_SURFACE__
+  delete win.__MAX_AUTH_REQUIRED__
+  delete win.__MAX_BASE_PATH__
+  delete win.__MAX_UI_SURFACE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'kunomaxDesktop')
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  Reflect.deleteProperty(win, 'maxDesktop')
+  document.documentElement.removeAttribute('data-max-desktop-host')
   $connection.set(null)
   setVisibilityState('visible')
   vi.useRealTimers()
@@ -103,8 +103,8 @@ describe('browser-hosted preview file watching', () => {
     )
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.kunomaxDesktop!
-    const events: KunomaxPreviewFileChanged[] = []
+    const desktop = win.maxDesktop!
+    const events: MaxPreviewFileChanged[] = []
     const unsubscribe = desktop.onPreviewFileChanged(payload => events.push(payload))
 
     const watch = await desktop.watchPreviewFile('file:///srv/report.html')
@@ -158,8 +158,8 @@ describe('browser-hosted preview file watching', () => {
     )
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.kunomaxDesktop!
-    const events: KunomaxPreviewFileChanged[] = []
+    const desktop = win.maxDesktop!
+    const events: MaxPreviewFileChanged[] = []
     const unsubscribe = desktop.onPreviewFileChanged(payload => events.push(payload))
 
     const watch = await desktop.watchPreviewFile('file:///srv/notes.md')
@@ -204,8 +204,8 @@ describe('browser-hosted preview file watching', () => {
     )
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.kunomaxDesktop!
-    const events: KunomaxPreviewFileChanged[] = []
+    const desktop = win.maxDesktop!
+    const events: MaxPreviewFileChanged[] = []
     const unsubscribe = desktop.onPreviewFileChanged(payload => events.push(payload))
 
     const watch = await desktop.watchPreviewFile('file:///srv/live.html')
@@ -238,7 +238,7 @@ describe('browser-hosted preview file watching', () => {
 
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.kunomaxDesktop!
+    const desktop = win.maxDesktop!
 
     await expect(desktop.watchPreviewFile('https://example.com/page.html')).resolves.toMatchObject({
       error: 'EINVAL',
@@ -267,7 +267,7 @@ describe('browser-hosted preview file watching', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.kunomaxDesktop!
+    const desktop = win.maxDesktop!
 
     const watch = await desktop.watchPreviewFile('file:///srv/old-gateway.html')
     expect('id' in watch).toBe(true)
@@ -278,20 +278,20 @@ describe('browser-hosted preview file watching', () => {
   })
 
   it('routes relayed secondary gateway preview watches through /api/relay/<id>/api/fs/stat', async () => {
-    win.__KUNOMAX_AUTH_REQUIRED__ = true
-    win.__KUNOMAX_BASE_PATH__ = '/kunomax'
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_AUTH_REQUIRED__ = true
+    win.__MAX_BASE_PATH__ = '/max'
+    win.__MAX_UI_SURFACE__ = 'webapp'
 
     let stamp = 'mini-v1'
     const statRequests: URL[] = []
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/kunomax/api/gateway-connections') {
+        if (url.pathname === '/max/api/gateway-connections') {
           return jsonResponse(REGISTRY)
         }
 
-        if (url.pathname === '/kunomax/api/relay/mini/api/fs/stat') {
+        if (url.pathname === '/max/api/relay/mini/api/fs/stat') {
           statRequests.push(url)
 
           return jsonResponse({ mtimeMs: 2000, path: '/remote/dashboard.html', size: 32, stamp })
@@ -302,11 +302,11 @@ describe('browser-hosted preview file watching', () => {
     )
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.kunomaxDesktop!
+    const desktop = win.maxDesktop!
     await desktop.connections!.list()
     $connection.set({ ...(await desktop.getConnectionFor!({ connectionId: 'mini', profile: 'research' })) })
 
-    const events: KunomaxPreviewFileChanged[] = []
+    const events: MaxPreviewFileChanged[] = []
     const unsubscribe = desktop.onPreviewFileChanged(payload => events.push(payload))
 
     const watch = await desktop.watchPreviewFile('file:///remote/dashboard.html')
@@ -318,7 +318,7 @@ describe('browser-hosted preview file watching', () => {
     await vi.advanceTimersByTimeAsync(2_000)
 
     expect(statRequests.length).toBeGreaterThanOrEqual(2)
-    expect(statRequests.every(u => u.pathname === '/kunomax/api/relay/mini/api/fs/stat')).toBe(true)
+    expect(statRequests.every(u => u.pathname === '/max/api/relay/mini/api/fs/stat')).toBe(true)
     expect(statRequests.every(u => u.searchParams.get('profile') === 'research')).toBe(true)
     expect(events).toHaveLength(1)
 
@@ -362,8 +362,8 @@ describe('browser-hosted preview file watching', () => {
     )
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.kunomaxDesktop!
-    const events: KunomaxPreviewFileChanged[] = []
+    const desktop = win.maxDesktop!
+    const events: MaxPreviewFileChanged[] = []
     const unsubscribe = desktop.onPreviewFileChanged(payload => events.push(payload))
 
     // Start flaky watch, let it fail twice so it backs off past 1.5s.
@@ -446,8 +446,8 @@ describe('browser-hosted preview file watching', () => {
     )
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.kunomaxDesktop!
-    const events: KunomaxPreviewFileChanged[] = []
+    const desktop = win.maxDesktop!
+    const events: MaxPreviewFileChanged[] = []
     const unsubscribe = desktop.onPreviewFileChanged(payload => events.push(payload))
 
     const slowWatch = await desktop.watchPreviewFile('file:///srv/slow.html')
@@ -517,8 +517,8 @@ describe('browser-hosted preview file watching', () => {
     )
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.kunomaxDesktop!
-    const events: KunomaxPreviewFileChanged[] = []
+    const desktop = win.maxDesktop!
+    const events: MaxPreviewFileChanged[] = []
     const unsubscribe = desktop.onPreviewFileChanged(payload => events.push(payload))
 
     // Initial 503 must NOT permanently fail the watch; it resolves a live watch handle armed with backoff.
@@ -570,8 +570,8 @@ describe('browser-hosted preview file watching', () => {
     )
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.kunomaxDesktop!
-    const events: KunomaxPreviewFileChanged[] = []
+    const desktop = win.maxDesktop!
+    const events: MaxPreviewFileChanged[] = []
     const unsubscribe = desktop.onPreviewFileChanged(payload => events.push(payload))
 
     const watch = await desktop.watchPreviewFile('file:///srv/bfcache.html')

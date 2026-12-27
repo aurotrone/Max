@@ -2,7 +2,7 @@
  * Bounded, force-redacted in-memory client log capture for the browser Webapp.
  *
  * Native Electron captures renderer errors, `[boot]` timings, `notifyError`
- * details, and identity traces into `KUNOMAX_HOME/logs/desktop.log`. A browser
+ * details, and identity traces into `MAX_HOME/logs/desktop.log`. A browser
  * tab has no main process or local log file, so `getRecentLogs()` previously
  * returned `[]` and omitted browser-side diagnostics from both Send Diagnostics
  * and the boot-failure recovery log view.
@@ -40,12 +40,12 @@ export interface BrowserClientLogsOptions {
 }
 
 export interface BrowserClientLogsController {
-  bridge: Pick<Window['kunomaxDesktop'], 'getRecentLogs' | 'logLine' | 'reportRendererError'>
+  bridge: Pick<Window['maxDesktop'], 'getRecentLogs' | 'logLine' | 'reportRendererError'>
   clear: () => void
   dispose: () => void
   getLines: () => string[]
   logLine: (line: string) => void
-  reportRendererError: NonNullable<Window['kunomaxDesktop']['reportRendererError']>
+  reportRendererError: NonNullable<Window['maxDesktop']['reportRendererError']>
 }
 
 let activeGlobalController: BrowserClientLogsController | null = null
@@ -243,7 +243,7 @@ export function createBrowserClientLogs(options: BrowserClientLogsOptions = {}):
     recordSafely('[browser]', () => line.slice(0, 6_000))
   }
 
-  const reportRendererError: NonNullable<Window['kunomaxDesktop']['reportRendererError']> = report => {
+  const reportRendererError: NonNullable<Window['maxDesktop']['reportRendererError']> = report => {
     if (!report || typeof report !== 'object') {
       return
     }

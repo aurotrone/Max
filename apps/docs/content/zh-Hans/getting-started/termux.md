@@ -1,14 +1,14 @@
 ---
 sidebar_position: 3
 title: "Android / Termux"
-description: "通过签名 APT 仓库安装适用于 aarch64 Android 的 Kunomax 预发布软件包"
+description: "通过签名 APT 仓库安装适用于 aarch64 Android 的 Max 预发布软件包"
 ---
 
 # 在 Android 上使用 Termux
 
-Kunomax 的 Termux 软件包适用于 aarch64（arm64-v8a）设备，目前处于预发布测试阶段。
+Max 的 Termux 软件包适用于 aarch64（arm64-v8a）设备，目前处于预发布测试阶段。
 它包含 Python、Node.js、npm、uv、ripgrep、FFmpeg 和核心 Python 依赖。
-首次运行 `kunomax dashboard` 时会下载 pnpm，并安装 Web UI 的 JavaScript 依赖。
+首次运行 `max dashboard` 时会下载 pnpm，并安装 Web UI 的 JavaScript 依赖。
 安装时无需在手机上编译核心依赖或组装 Python 环境。
 
 请使用标准 Termux 应用和前缀 `/data/data/com.termux/files/usr`。
@@ -28,14 +28,14 @@ Kunomax 的 Termux 软件包适用于 aarch64（arm64-v8a）设备，目前处�
    ```bash
    mkdir -p "$PREFIX/etc/apt/keyrings"
    curl -fsSL \
-     https://assets.kunomax.cc.cd/releases/termux/canary/key.asc \
-     -o "$PREFIX/etc/apt/keyrings/kunomax-agent.asc"
+     https://assets.max.cc.cd/releases/termux/canary/key.asc \
+     -o "$PREFIX/etc/apt/keyrings/max-agent.asc"
    ```
 
 3. 检查主密钥指纹：
 
    ```bash
-   gpg --show-keys --with-fingerprint "$PREFIX/etc/apt/keyrings/kunomax-agent.asc"
+   gpg --show-keys --with-fingerprint "$PREFIX/etc/apt/keyrings/max-agent.asc"
    ```
 
    预期指纹：
@@ -50,45 +50,45 @@ Kunomax 的 Termux 软件包适用于 aarch64（arm64-v8a）设备，目前处�
 
    ```bash
    printf '%s\n' \
-     "deb [signed-by=$PREFIX/etc/apt/keyrings/kunomax-agent.asc] https://assets.kunomax.cc.cd/releases/termux/canary kunomax-canary main" \
-     > "$PREFIX/etc/apt/sources.list.d/kunomax-agent.list"
+     "deb [signed-by=$PREFIX/etc/apt/keyrings/max-agent.asc] https://assets.max.cc.cd/releases/termux/canary max-canary main" \
+     > "$PREFIX/etc/apt/sources.list.d/max-agent.list"
    ```
 
 5. 安装并配置：
 
    ```bash
    pkg update
-   pkg install kunomax-agent
-   kunomax setup
-   kunomax --tui
+   pkg install max-agent
+   max setup
+   max --tui
    ```
 
 ## 数据、更新和卸载
 
-软件包位于 `$PREFIX/lib/kunomax-agent/`。
-`$PREFIX/bin/` 中的 `kunomax`、`kunomax-agent` 和 `kunomax-acp` 链接使用包内运行时。
+软件包位于 `$PREFIX/lib/max-agent/`。
+`$PREFIX/bin/` 中的 `max`、`max-agent` 和 `max-acp` 链接使用包内运行时。
 它们不依赖 Termux 的 Python 或 Node.js 软件包。
-数据位于 `~/.kunomax/`，或所选 `KUNOMAX_HOME`。
+数据位于 `~/.max/`，或所选 `MAX_HOME`。
 
 ```bash
 pkg update
-pkg upgrade kunomax-agent
+pkg upgrade max-agent
 ```
 
-`kunomax update` 拒绝修改 APT 所有的代码，改由包管理器更新。
+`max update` 拒绝修改 APT 所有的代码，改由包管理器更新。
 Canary 版本带有 `~canary.TIMESTAMP`，排序低于对应的正式版本。
 
 卸载应用软件包：
 
 ```bash
-pkg uninstall kunomax-agent
+pkg uninstall max-agent
 ```
 
 APT 移除软件包和命令链接，但保留用户配置、会话、技能和记忆。
 
 ## Gateway 和限制
 
-使用 `kunomax gateway run` 在 Termux 会话中运行 gateway。
+使用 `max gateway run` 在 Termux 会话中运行 gateway。
 当前 APT 路径不提供 systemd、launchd 或 Windows 计划任务。
 Android 可能挂起或终止后台进程；唤醒锁不保证持续运行。
 
@@ -97,5 +97,5 @@ Android 可能挂起或终止后台进程；唤醒锁不保证持续运行。
 桌面控制、Docker daemon 和音频设备集成不能因核心 CLI 可运行就视为可用。
 第三方插件仍可能需要 Android 不支持的依赖。
 
-故障排查时运行 `kunomax doctor`，并提供 `kunomax --version` 和完整错误。
+故障排查时运行 `max doctor`，并提供 `max --version` 和完整错误。
 缺少包内核心库或 TUI 输出属于软件包问题，不应要求用户重新编译。

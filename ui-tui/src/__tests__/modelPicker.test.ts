@@ -1,7 +1,7 @@
 import { PassThrough } from 'stream'
 
-import { renderSync } from '@kunomax/ink'
-import type { ModelOptionProvider } from '@kunomax/shared/gateway-events'
+import { renderSync } from '@max/ink'
+import type { ModelOptionProvider } from '@max/shared/gateway-events'
 import React from 'react'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 

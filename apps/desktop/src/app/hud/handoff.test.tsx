@@ -17,14 +17,14 @@ import { useHudHandoff } from './handoff'
 
 type HudChanged = (state: { open: boolean; sessionId: null | string }) => void
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-const initialKunomaxDesktop = desktopWindow.kunomaxDesktop
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+const initialMaxDesktop = desktopWindow.maxDesktop
 let emitHudChanged: HudChanged | null = null
 
 beforeEach(() => {
   requestComposerFocus.mockClear()
   emitHudChanged = null
-  desktopWindow.kunomaxDesktop = {
+  desktopWindow.maxDesktop = {
     hud: {
       onChanged: (listener: HudChanged) => {
         emitHudChanged = listener
@@ -32,14 +32,14 @@ beforeEach(() => {
         return () => undefined
       }
     }
-  } as unknown as Window['kunomaxDesktop']
+  } as unknown as Window['maxDesktop']
 })
 
 afterEach(() => {
-  if (initialKunomaxDesktop) {
-    desktopWindow.kunomaxDesktop = initialKunomaxDesktop
+  if (initialMaxDesktop) {
+    desktopWindow.maxDesktop = initialMaxDesktop
   } else {
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
   }
 })
 

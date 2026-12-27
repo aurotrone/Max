@@ -8,14 +8,14 @@ import type { QuickEntryStatePush } from '@/store/quick-entry'
 
 import { QuickEntryApp } from './quick-entry-app'
 
-const initialKunomaxDesktop = window.kunomaxDesktop
+const initialMaxDesktop = window.maxDesktop
 
 describe('QuickEntryApp', () => {
   let pushState: ((payload: QuickEntryStatePush) => void) | undefined
 
   beforeEach(() => {
     pushState = undefined
-    window.kunomaxDesktop = {
+    window.maxDesktop = {
       quickEntry: {
         dismiss: vi.fn(),
         onShown: vi.fn(() => vi.fn()),
@@ -32,7 +32,7 @@ describe('QuickEntryApp', () => {
 
   afterEach(() => {
     cleanup()
-    window.kunomaxDesktop = initialKunomaxDesktop
+    window.maxDesktop = initialMaxDesktop
     vi.restoreAllMocks()
   })
 
@@ -42,7 +42,7 @@ describe('QuickEntryApp', () => {
       .mockResolvedValueOnce({ ok: false, reason: 'unavailable' })
       .mockResolvedValueOnce({ ok: true, attachmentId: 'image', label: 'Notes', preview: 'preview' })
     const submit = vi.fn(async () => ({ ok: true }))
-    Object.assign(window.kunomaxDesktop!.quickEntry!, {
+    Object.assign(window.maxDesktop!.quickEntry!, {
       captureWindow,
       listWindows: vi
         .fn()
@@ -84,7 +84,7 @@ describe('QuickEntryApp', () => {
     let finish!: (value: unknown) => void
     const releaseWindow = vi.fn()
     const submit = vi.fn(async () => ({ ok: true }))
-    Object.assign(window.kunomaxDesktop!.quickEntry!, {
+    Object.assign(window.maxDesktop!.quickEntry!, {
       captureWindow: () =>
         new Promise(resolve => {
           finish = resolve
@@ -119,7 +119,7 @@ describe('QuickEntryApp', () => {
   })
 
   it('uses the primary locale for the picker and an expired capture without resetting the draft', async () => {
-    Object.assign(window.kunomaxDesktop!.quickEntry!, {
+    Object.assign(window.maxDesktop!.quickEntry!, {
       listWindows: async () => ({ ok: true, windows: [] }),
       submit: async () => ({ code: 'window-expired', ok: false, message: 'That window capture expired.' })
     })

@@ -1,6 +1,6 @@
 """Cron calls for plugins: schedule one named job, and read where cron delivers a job's output.
 
-Published as a whole module (``kunomax_cli/data/plugin_api.json``), so a dashboard route or a
+Published as a whole module (``max_cli/data/plugin_api.json``), so a dashboard route or a
 standalone process without a ``ctx`` can use it too. Each function uses the scheduler's own job
 and delivery logic. Guide: plugins/index.md § Schedule a job once and read where cron
 delivers it.
@@ -41,7 +41,7 @@ def _home_scope(home: _Optional[str | _Path]):
 
     ``home`` is bound whole (home, secrets and terminal policy, as core binds a profile) with its
     cron store. A profile other than this process's own also runs under multiplex semantics, as a
-    cron fire for it does, so a process-wide setting (``KUNOMAX_TIMEZONE``) never speaks for it."""
+    cron fire for it does, so a process-wide setting (``MAX_TIMEZONE``) never speaks for it."""
     if home is None:
         yield
         return
@@ -57,12 +57,12 @@ def _home_scope(home: _Optional[str | _Path]):
 
 
 def _expanded(home: _Optional[str | _Path]) -> _Optional[_Path]:
-    """*home* read the way Kunomax reads a home path (``~`` and environment variables expanded), so
+    """*home* read the way Max reads a home path (``~`` and environment variables expanded), so
     the existence check, the profile bind and the cron store all name one directory."""
     if home is None:
         return None
-    from kunomax_constants import _expand_kunomax_home
-    return _expand_kunomax_home(str(home))
+    from max_constants import _expand_max_home
+    return _expand_max_home(str(home))
 
 
 def ensure_named_job(
@@ -80,7 +80,7 @@ def ensure_named_job(
     Every job counts, disabled ones included. Two or more with that name raise
     ``AmbiguousJobReference`` and create nothing. An existing enabled job has its trigger registered
     with the active scheduler provider again and is returned as stored, in the shape a new job has:
-    its prompt and schedule are not updated. A new job is created and registered the way ``kunomax cron add`` does it. A
+    its prompt and schedule are not updated. A new job is created and registered the way ``max cron add`` does it. A
     registration that fails, for a new job or an existing one, raises that command's
     ``CronSchedulerRegistrationError`` (a ``RuntimeError`` with the saved job as ``.job``).
 
@@ -103,7 +103,7 @@ def ensure_named_job(
             f"job name must be non-empty with no leading or trailing whitespace, got {name!r}")
     home = _expanded(home)
     if home is not None and not home.is_dir():
-        raise FileNotFoundError(f"Kunomax home does not exist: {home}")
+        raise FileNotFoundError(f"Max home does not exist: {home}")
     with _home_scope(home):
         matches = [job for job in map(_normalize_job_record, load_jobs()) if job.get("name") == name]
         if len(matches) > 1:
@@ -189,19 +189,19 @@ def agent_scheduling_allowed(*, home: _Optional[str | _Path] = None) -> bool:
     answers only for its own profile, from its config snapshot; another ``home`` returns ``False``.
     """
     from agent.safe_worker_policy import worker_config_snapshot
-    from kunomax_cli.config_backend import ConfigBackendUnavailable, config_exists
-    from kunomax_constants import get_kunomax_home
+    from max_cli.config_backend import ConfigBackendUnavailable, config_exists
+    from max_constants import get_max_home
 
     home = _expanded(home)
     if home is not None and not home.is_dir():
         return False
     try:
         if (home is not None and worker_config_snapshot() is not None
-                and home.resolve() != get_kunomax_home().resolve()):
+                and home.resolve() != get_max_home().resolve()):
             return False  # a frozen worker must not read another profile's files
         with _config_only_scope(home):
-            from kunomax_cli.config import get_config_path
-            from kunomax_cli.config_effective import load_user_config_effective
+            from max_cli.config import get_config_path
+            from max_cli.config_effective import load_user_config_effective
             cfg_path = get_config_path()
             if not config_exists(str(cfg_path)):
                 return False  # same scheduling opt-in rule as cron/scheduler.py

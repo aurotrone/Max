@@ -55,11 +55,11 @@ function memoryStore(initial: null | Record<string, string>) {
   return { bridge, external, snapshot, writes }
 }
 
-const DENSITY = 'kunomax.desktop.sessionListDensity'
-const MODE = 'kunomax-desktop-mode-v1'
-const DRAFT = 'kunomax.desktop.composerQueue.v1'
-const EDGE_HOVER = 'kunomax.desktop.edgeHoverReveal.v1'
-const COMPOSER_AUTOPREDICT = 'kunomax.desktop.composerAutopredict.v1'
+const DENSITY = 'max.desktop.sessionListDensity'
+const MODE = 'max-desktop-mode-v1'
+const DRAFT = 'max.desktop.composerQueue.v1'
+const EDGE_HOVER = 'max.desktop.edgeHoverReveal.v1'
+const COMPOSER_AUTOPREDICT = 'max.desktop.composerAutopredict.v1'
 
 describe('machine UI preferences sync', () => {
   let stop: () => void = () => undefined
@@ -242,7 +242,7 @@ describe('machine UI preferences sync', () => {
 
   it('reads the store before the first write made on a host snapshot, retrying while it is unreachable', async () => {
     const store = memoryStore({ [DENSITY]: 'compact' })
-    window.localStorage.setItem('kunomax:ui-preferences:generation', 'g1')
+    window.localStorage.setItem('max:ui-preferences:generation', 'g1')
     window.localStorage.setItem(DENSITY, 'compact')
     const read = vi.fn(store.bridge.read).mockRejectedValueOnce(new Error('offline'))
 
@@ -264,7 +264,7 @@ describe('machine UI preferences sync', () => {
   })
 })
 
-const OUTBOX_PREFIX = 'kunomax:ui-preferences:outbox:'
+const OUTBOX_PREFIX = 'max:ui-preferences:outbox:'
 
 /** The values still saved in this origin's outbox, null when it holds nothing. */
 function savedOutboxValues(): null | Record<string, null | string> {

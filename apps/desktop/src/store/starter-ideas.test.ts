@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import {
   bindDesktopMetrics,
@@ -59,7 +59,7 @@ describe('a newcomer’s ideas state', () => {
     expect($landingMoment.get()).toBe('back')
   })
 
-  it('are not there for anyone who used Kunomax before, whose finished tasks are not counted', () => {
+  it('are not there for anyone who used Max before, whose finished tasks are not counted', () => {
     $guidanceLedger.set({ renameSplash: 'seen' })
 
     noteTaskFinished('chat-a')

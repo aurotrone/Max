@@ -1,6 +1,6 @@
 import { atom, computed, onStop, type ReadableAtom } from 'nanostores'
 
-import type { KunomaxGitWorktree, KunomaxRepoStatus } from '@/global'
+import type { MaxGitWorktree, MaxRepoStatus } from '@/global'
 import { desktopGit } from '@/lib/desktop-git'
 
 import { $projectScope, ALL_PROJECTS } from './project-scope'
@@ -35,13 +35,13 @@ const REPO_STATUS_REFRESH_DEBOUNCE_MS = 100
 
 const normalizeCwd = (cwd?: null | string): null | string => cwd?.trim() || null
 
-const EMPTY_WORKTREES: KunomaxGitWorktree[] = []
+const EMPTY_WORKTREES: MaxGitWorktree[] = []
 
 // Status + worktrees per normalized cwd. Entries outlive their surface (the
 // map stays bounded by the worktrees touched this run) so re-opening a tile
 // paints its last-known status instantly while the fresh probe runs.
-export const $repoStatusByCwd = atom<Record<string, KunomaxRepoStatus | null>>({})
-export const $repoWorktreesByCwd = atom<Record<string, KunomaxGitWorktree[]>>({})
+export const $repoStatusByCwd = atom<Record<string, MaxRepoStatus | null>>({})
+export const $repoWorktreesByCwd = atom<Record<string, MaxGitWorktree[]>>({})
 
 // The PRIMARY (main pane) view — the active session's slice of the per-cwd
 // truth. Existing consumers (keybind gate, base-branch picker, file tree) keep
@@ -50,7 +50,7 @@ export const $repoWorktreesByCwd = atom<Record<string, KunomaxGitWorktree[]>>({}
 // can still name the previous conversation's path, so ownership hides only this
 // primary slice; the per-cwd cache stays available to any tile that genuinely
 // owns that worktree (#71254).
-export const $repoStatus: ReadableAtom<KunomaxRepoStatus | null> = computed(
+export const $repoStatus: ReadableAtom<MaxRepoStatus | null> = computed(
   [$repoStatusByCwd, $currentCwd, $selectedStoredSessionId, $workspaceCwdOwner],
   (byCwd, cwd) => (workspaceCwdBelongsToSelectedSession() ? (byCwd[normalizeCwd(cwd) ?? ''] ?? null) : null)
 )
@@ -59,7 +59,7 @@ export const $repoStatusLoading = atom(false)
 
 // The repo's real worktrees (for the coding rail's "jump to a worktree" menu).
 // Refreshed on the same edges as the status probe; empty off a repo.
-export const $repoWorktrees: ReadableAtom<KunomaxGitWorktree[]> = computed(
+export const $repoWorktrees: ReadableAtom<MaxGitWorktree[]> = computed(
   [$repoWorktreesByCwd, $currentCwd, $selectedStoredSessionId, $workspaceCwdOwner],
   (byCwd, cwd) =>
     workspaceCwdBelongsToSelectedSession() ? (byCwd[normalizeCwd(cwd) ?? ''] ?? EMPTY_WORKTREES) : EMPTY_WORKTREES
@@ -67,10 +67,10 @@ export const $repoWorktrees: ReadableAtom<KunomaxGitWorktree[]> = computed(
 
 // Reference-stable per-cwd slices, so any number of rails can each subscribe
 // to their own worktree's status without re-deriving atoms per render.
-const statusAtomByCwd = new Map<string, ReadableAtom<KunomaxRepoStatus | null>>()
-const worktreesAtomByCwd = new Map<string, ReadableAtom<KunomaxGitWorktree[]>>()
-const $noRepoStatus = atom<KunomaxRepoStatus | null>(null)
-const $noWorktrees = atom<KunomaxGitWorktree[]>(EMPTY_WORKTREES)
+const statusAtomByCwd = new Map<string, ReadableAtom<MaxRepoStatus | null>>()
+const worktreesAtomByCwd = new Map<string, ReadableAtom<MaxGitWorktree[]>>()
+const $noRepoStatus = atom<MaxRepoStatus | null>(null)
+const $noWorktrees = atom<MaxGitWorktree[]>(EMPTY_WORKTREES)
 
 // One slice per cwd while any rail listens; released when the last one unmounts.
 function cwdSlice<T>(cache: Map<string, ReadableAtom<T>>, key: string, make: () => ReadableAtom<T>) {
@@ -91,7 +91,7 @@ function cwdSlice<T>(cache: Map<string, ReadableAtom<T>>, key: string, make: () 
 }
 
 /** Reactive status for one repo cwd (a tile's worktree). Stable per cwd. */
-export function repoStatusForCwd(cwd?: null | string): ReadableAtom<KunomaxRepoStatus | null> {
+export function repoStatusForCwd(cwd?: null | string): ReadableAtom<MaxRepoStatus | null> {
   const key = normalizeCwd(cwd)
 
   if (!key) {
@@ -130,7 +130,7 @@ export async function isGitRepoPath(cwd: string): Promise<boolean> {
 }
 
 /** Reactive worktree list for one repo cwd. Stable per cwd. */
-export function repoWorktreesForCwd(cwd?: null | string): ReadableAtom<KunomaxGitWorktree[]> {
+export function repoWorktreesForCwd(cwd?: null | string): ReadableAtom<MaxGitWorktree[]> {
   const key = normalizeCwd(cwd)
 
   if (!key) {
@@ -237,7 +237,7 @@ export function registerRepoStatusCwd(cwd?: null | string): (() => void) | undef
   }
 }
 
-function setRepoStatusEntry(target: string, status: KunomaxRepoStatus | null): void {
+function setRepoStatusEntry(target: string, status: MaxRepoStatus | null): void {
   const byCwd = $repoStatusByCwd.get()
 
   // Skip the no-op null→null write so a repeated failed probe doesn't churn
@@ -249,7 +249,7 @@ function setRepoStatusEntry(target: string, status: KunomaxRepoStatus | null): v
   $repoStatusByCwd.set({ ...byCwd, [target]: status })
 }
 
-function setRepoWorktreesEntry(target: string, worktrees: KunomaxGitWorktree[]): void {
+function setRepoWorktreesEntry(target: string, worktrees: MaxGitWorktree[]): void {
   const byCwd = $repoWorktreesByCwd.get()
 
   if (target in byCwd && byCwd[target] === worktrees) {
@@ -260,7 +260,7 @@ function setRepoWorktreesEntry(target: string, worktrees: KunomaxGitWorktree[]):
 }
 
 interface RepoStatusRefreshRequest {
-  probe: (cwd: string) => Promise<KunomaxRepoStatus | null>
+  probe: (cwd: string) => Promise<MaxRepoStatus | null>
   seq: number
   target: string
 }

@@ -260,7 +260,7 @@ describe('live turn event silence', () => {
     publishSessionState('rt-down', partial('partial', { storedSessionId: 's-down' }))
 
     const request = backend(async () => {
-      throw new Error('Kunomax gateway unavailable')
+      throw new Error('Max gateway unavailable')
     })
 
     noteSessionEvent('rt-down')

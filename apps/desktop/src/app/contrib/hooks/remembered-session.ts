@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 /**
  * Returns the session safe to remember/restore: a delegate child

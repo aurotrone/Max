@@ -5,12 +5,12 @@ import { createElement, type ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope, setApiRequestConnection } from '@/api/client'
-import type * as Kunomax from '@/kunomax'
+import type * as Max from '@/max'
 import { queryClient as sharedQueryClient } from '@/lib/query-client'
 import { $connection } from '@/store/session'
-import type { StatusResponse, TerminalBackendInfo, TerminalBackendsResponse } from '@/types/kunomax'
+import type { StatusResponse, TerminalBackendInfo, TerminalBackendsResponse } from '@/types/max'
 
-const DETAIL = 'Kunomax runs inside a container with no Docker engine attached.'
+const DETAIL = 'Max runs inside a container with no Docker engine attached.'
 
 const row = (name: string, label: string, status: TerminalBackendInfo['status'], detail = ''): TerminalBackendInfo => ({
   active: name === 'local',
@@ -29,8 +29,8 @@ const mocks = vi.hoisted(() => ({
   getTerminalBackends: vi.fn<(...args: unknown[]) => Promise<TerminalBackendsResponse>>()
 }))
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof Kunomax>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof Max>()),
   getStatus: (...args: unknown[]) => mocks.getStatus(...args),
   getTerminalBackends: (...args: unknown[]) => mocks.getTerminalBackends(...args)
 }))

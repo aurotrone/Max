@@ -19,7 +19,7 @@ import { PrimaryProfilePin } from './primary-profile-pin'
 // An endpoint another host advertised over SSH: its paths and origin are that host's. Every
 // local-only action must refuse it before touching this machine (socket, disk, owner restart).
 const local: GatewayEndpoint = {
-  profile_id: '/home/me/.kunomax',
+  profile_id: '/home/me/.max',
   instance_id: 'inst-1',
   authority_epoch: 1,
   runtime_protocol: 1,
@@ -72,10 +72,10 @@ describe('local-only gateway actions refuse a remote endpoint', () => {
   })
 
   test('local profile routing and resolution refuse', async () => {
-    expect(() => routedGatewayEndpoint(remote, 'work', '/home/me/.kunomax')).toThrow(REFUSED)
-    await expect(routedTicketEndpoint(remote, 'work', '/home/me/.kunomax')).rejects.toThrow(REFUSED)
+    expect(() => routedGatewayEndpoint(remote, 'work', '/home/me/.max')).toThrow(REFUSED)
+    await expect(routedTicketEndpoint(remote, 'work', '/home/me/.max')).rejects.toThrow(REFUSED)
     // The same routes still work for this machine's endpoint.
-    expect(routedGatewayEndpoint(local, 'work', '/home/me/.kunomax').profile_id).toBe('/home/me/.kunomax/profiles/work')
+    expect(routedGatewayEndpoint(local, 'work', '/home/me/.max').profile_id).toBe('/home/me/.max/profiles/work')
   })
 
   test('the baseUrl === api_origin rule never accepts a remote endpoint, even when the origins match', async () => {
@@ -92,7 +92,7 @@ describe('local-only gateway actions refuse a remote endpoint', () => {
     await expect(localGatewayDial({
       ensure: async () => ({ baseUrl: remote.api_origin, gatewayEndpoint: remote }),
       forget: () => undefined,
-      launchHome: '/home/me/.kunomax',
+      launchHome: '/home/me/.max',
       mint,
       prepare: (_origin, ticket) => ticket,
       profile: ''

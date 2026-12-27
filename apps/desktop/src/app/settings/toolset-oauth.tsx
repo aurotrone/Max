@@ -2,10 +2,10 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/ui/copy-button'
-import { cancelOAuthSession, pollOAuthSession, type ProfileScope, startOAuthLogin } from '@/kunomax'
+import { cancelOAuthSession, pollOAuthSession, type ProfileScope, startOAuthLogin } from '@/max'
 import { Loader2 } from '@/lib/icons'
 import { notify } from '@/store/notifications'
-import type { ToolProviderStatus } from '@/types/kunomax'
+import type { ToolProviderStatus } from '@/types/max'
 
 /** Credential-bootstrap post_setup keys handled in-app via device-code OAuth
  *  instead of spawning an interactive CLI prompt with stdin=DEVNULL. */
@@ -32,9 +32,9 @@ export interface ToolsetOAuthCopy {
 }
 
 async function openOAuthUrl(url: string): Promise<void> {
-  if (window.kunomaxDesktop?.openExternal) {
+  if (window.maxDesktop?.openExternal) {
     try {
-      await window.kunomaxDesktop.openExternal(url)
+      await window.maxDesktop.openExternal(url)
       return
     } catch {
       // Fall through to browser open.
@@ -103,7 +103,7 @@ function notifyOAuthFailure(
   })
 }
 
-/** Owns the device-code OAuth sign-in lifecycle for ToolsetConfigPanel (Kunomax Portal,
+/** Owns the device-code OAuth sign-in lifecycle for ToolsetConfigPanel (Max Portal,
  *  xAI Grok OAuth, OpenAI Codex): start → open verification URL → poll, cancelling
  *  any unfinished backend session on poll error, timeout, re-entry, unmount, or
  *  toolset/profile change. */
@@ -125,7 +125,7 @@ export function useToolsetOAuth({
   const activeOAuthRef = useRef<{ generation: number; profile?: ProfileScope; sessionId?: string } | null>(null)
   const oauthGenRef = useRef(0)
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- cleanup ref for an async OAuth poll loop, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- cleanup ref for an async OAuth poll loop, not an atom mirror
   useEffect(() => {
     return () => {
       oauthGenRef.current += 1

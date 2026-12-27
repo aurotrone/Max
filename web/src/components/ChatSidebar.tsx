@@ -434,7 +434,7 @@ export function ChatSidebar({
 
   // Event subscriber WebSocket — receives the rebroadcast of every
   // dispatcher emit from the PTY child's gateway.  See /api/pub +
-  // /api/events in kunomax_cli/web_server.py for the broadcast hop.
+  // /api/events in max_cli/web_server.py for the broadcast hop.
   //
   // Framing, dispatch and connect timeout come from the shared JSON-RPC
   // client (`EventsFeedClient`); this effect owns only the retry policy and

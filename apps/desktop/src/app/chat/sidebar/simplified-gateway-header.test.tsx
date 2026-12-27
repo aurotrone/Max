@@ -52,7 +52,7 @@ function LocationProbe() {
 /** The header for one listed machine, as the sidebar hands it over. */
 function Header({
   connectionId = null,
-  label = 'Kunomax host',
+  label = 'Max host',
   selected = true,
   open = true,
   agentCount = 0,
@@ -92,9 +92,9 @@ function mount(props: Mounted = {}) {
   )
 }
 
-const heading = (label = 'Kunomax host') => screen.getByRole('group', { name: label })
-const statusButton = (label = 'Kunomax host') => screen.getByRole('button', { name: copy.deviceActions(label) })
-const toggleLabel = (label = 'Kunomax host', open = true) =>
+const heading = (label = 'Max host') => screen.getByRole('group', { name: label })
+const statusButton = (label = 'Max host') => screen.getByRole('button', { name: copy.deviceActions(label) })
+const toggleLabel = (label = 'Max host', open = true) =>
   open ? copy.collapseAgentsFor(label) : copy.expandAgentsFor(label)
 const popover = () => screen.queryByRole('dialog')
 
@@ -177,7 +177,7 @@ describe('the device row’s resting and folded states', () => {
                 agentCount={1}
                 machine={{
                   connectionId: 'local',
-                  label: 'Kunomax host',
+                  label: 'Max host',
                   owner: { connectionId: 'local', profile: 'default' },
                   selected: true,
                   state: 'open',
@@ -228,7 +228,7 @@ describe('the device row’s resting and folded states', () => {
     cleanup()
     onToggle.mockReset()
     mount({ open: false })
-    const [collapsedRow, collapsedCaret] = screen.getAllByRole('button', { name: toggleLabel('Kunomax host', false) })
+    const [collapsedRow, collapsedCaret] = screen.getAllByRole('button', { name: toggleLabel('Max host', false) })
     expect(collapsedRow!.getAttribute('aria-expanded')).toBe('false')
     expect(collapsedCaret!.getAttribute('aria-expanded')).toBe('false')
   })
@@ -243,7 +243,7 @@ describe('the device row’s resting and folded states', () => {
       expect(button.querySelector('button')).toBeNull()
     }
 
-    fireEvent.click(screen.getByRole('button', { name: `${en.profiles.newProfile}: Kunomax host` }))
+    fireEvent.click(screen.getByRole('button', { name: `${en.profiles.newProfile}: Max host` }))
     expect(onNewAgent).toHaveBeenCalledWith({ connectionId: 'local', profile: 'default' })
     expect(onToggle).not.toHaveBeenCalled()
   })
@@ -320,7 +320,7 @@ describe('the unified device dropdown', () => {
 describe('the dropdown’s mode-appropriate contents', () => {
   beforeEach(() => {
     $connectionsRegistry.set({
-      connections: [{ id: null, kind: 'local', label: 'Kunomax host', url: 'https://kunomax.local' }],
+      connections: [{ id: null, kind: 'local', label: 'Max host', url: 'https://max.local' }],
       primary: 'local',
       version: 1
     } as never)
@@ -330,7 +330,7 @@ describe('the dropdown’s mode-appropriate contents', () => {
     mount()
     fireEvent.click(statusButton())
 
-    expect(screen.queryByText('kunomax.local')).toBeNull()
+    expect(screen.queryByText('max.local')).toBeNull()
     expect(screen.getByRole('button', { name: copy.viewActivity })).toBeTruthy()
     expect(screen.getByRole('button', { name: copy.reconnectDevice })).toBeTruthy()
     expect(screen.queryByRole('button', { name: copy.openSystem })).toBeNull()
@@ -342,7 +342,7 @@ describe('the dropdown’s mode-appropriate contents', () => {
     mount()
     fireEvent.click(statusButton())
 
-    expect(screen.getByText('kunomax.local')).toBeTruthy()
+    expect(screen.getByText('max.local')).toBeTruthy()
     expect(screen.getByRole('button', { name: copy.openSystem })).toBeTruthy()
     expect(screen.getByRole('button', { name: en.commandCenter.restartGateway })).toBeTruthy()
     expect(screen.getByRole('button', { name: copy.viewActivity })).toBeTruthy()
@@ -412,7 +412,7 @@ describe('an inactive device', () => {
   })
 })
 
-describe('the machine name of a Kunomax Cloud machine', () => {
+describe('the machine name of a Max Cloud machine', () => {
   // Every shape the canonical Cloud predicate accepts: a synced row, and a hand-saved remote the sync
   // adopted (kind stays `remote`, the Cloud link is what marks it). A plain remote is the control.
   const synced = { cloudAccountId: 'acct', cloudMachineId: 'm1', id: 'owl', kind: 'cloud', label: 'Night owl' }
@@ -433,8 +433,8 @@ describe('the machine name of a Kunomax Cloud machine', () => {
   it.each([
     ['synced Cloud row', synced],
     ['remote the Cloud sync adopted', adopted]
-  ])('says Kunomax Cloud Machine on hovering the name of a %s', async (_kind, row) => {
-    expect((await hoverName(row)).tip).toBe('Kunomax Cloud Machine')
+  ])('says Max Cloud Machine on hovering the name of a %s', async (_kind, row) => {
+    expect((await hoverName(row)).tip).toBe('Max Cloud Machine')
   })
 
   it('leaves the name of any other machine without a tooltip', async () => {

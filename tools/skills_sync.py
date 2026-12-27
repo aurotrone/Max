@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Skills Sync -- manifest-based seeding and updating of bundled skills. Copies repo skills/ into
-~/.kunomax/skills/, tracking each synced skill's origin hash in .bundled_manifest (v2 "name:hash"
+~/.max/skills/, tracking each synced skill's origin hash in .bundled_manifest (v2 "name:hash"
 lines; v1 plain names auto-migrate). NEW skills are copied and recorded; EXISTING skills update
 only when bundled changed AND the user copy matches the origin hash apart from local-only
 references (else user-customized -> SKIP). Additions survive updates; user-DELETED skills are not
@@ -26,7 +26,7 @@ for _stream in (sys.stdout, sys.stderr):
     if callable(_reconfigure):
         with suppress(ValueError, TypeError):
             _reconfigure(encoding="utf-8", errors="replace")
-from kunomax_constants import get_bundled_skills_dir, get_kunomax_home, get_optional_skills_dir
+from max_constants import get_bundled_skills_dir, get_max_home, get_optional_skills_dir
 from agent.skill_utils import ESSENTIAL_SKILLS, is_excluded_skill_path
 from tools.skill_usage import read_skill_name
 from tools.skills_sync_optional import (
@@ -36,19 +36,19 @@ from utils import atomic_write_text
 
 logger = logging.getLogger(__name__)
 
-KUNOMAX_HOME = get_kunomax_home()
-SKILLS_DIR = KUNOMAX_HOME / "skills"
+MAX_HOME = get_max_home()
+SKILLS_DIR = MAX_HOME / "skills"
 MANIFEST_FILE = SKILLS_DIR / ".bundled_manifest"
 
 # Import-time snapshots backing the call-time accessors: long-lived multi-profile runtimes
-# retarget KUNOMAX_HOME after import, and frozen constants would resolve (and for
+# retarget MAX_HOME after import, and frozen constants would resolve (and for
 # reset_bundled_skill() DELETE) against the wrong profile. Accessors honor an explicitly
 # patched module global and otherwise re-resolve on every call.
 # Same bug class and same fix as skills_tool (f8723c478) and skill_manager_tool (c6a3d412d): long-lived
 # multi-profile runtimes (Dashboard console, TUI/Desktop backend, cron, kanban workers) import this module
-# once under the launch KUNOMAX_HOME and later scope requests to a different profile via
-# set_kunomax_home_override(). See #65828.
-_KUNOMAX_HOME_AT_IMPORT = KUNOMAX_HOME
+# once under the launch MAX_HOME and later scope requests to a different profile via
+# set_max_home_override(). See #65828.
+_MAX_HOME_AT_IMPORT = MAX_HOME
 _SKILLS_DIR_AT_IMPORT = SKILLS_DIR
 _MANIFEST_FILE_AT_IMPORT = MANIFEST_FILE
 
@@ -58,30 +58,30 @@ def _live(configured, at_import: Path, fallback) -> Path:
     return Path(configured) if Path(configured) != at_import else fallback()
 
 
-def _kunomax_home() -> Path:
-    return _live(KUNOMAX_HOME, _KUNOMAX_HOME_AT_IMPORT, get_kunomax_home)
+def _max_home() -> Path:
+    return _live(MAX_HOME, _MAX_HOME_AT_IMPORT, get_max_home)
 
 
 def _skills_dir() -> Path:
-    return _live(SKILLS_DIR, _SKILLS_DIR_AT_IMPORT, lambda: _kunomax_home() / "skills")
+    return _live(SKILLS_DIR, _SKILLS_DIR_AT_IMPORT, lambda: _max_home() / "skills")
 
 
 def _manifest_file() -> Path:
     return _live(MANIFEST_FILE, _MANIFEST_FILE_AT_IMPORT, lambda: _skills_dir() / ".bundled_manifest")
 
 
-# Written by `kunomax profile create --no-skills` / installer `--no-skills`: sync seeds only
-# essential skills. Mirrors kunomax_cli.profiles.NO_BUNDLED_SKILLS_MARKER (no CLI import here).
+# Written by `max profile create --no-skills` / installer `--no-skills`: sync seeds only
+# essential skills. Mirrors max_cli.profiles.NO_BUNDLED_SKILLS_MARKER (no CLI import here).
 NO_BUNDLED_SKILLS_MARKER = ".no-bundled-skills"
 
 
-def _get_bundled_dir() -> Path:  # KUNOMAX_BUNDLED_SKILLS env first, then repo-relative
-    from kunomax_cli._startup_fast import project_root_str
+def _get_bundled_dir() -> Path:  # MAX_BUNDLED_SKILLS env first, then repo-relative
+    from max_cli._startup_fast import project_root_str
     return get_bundled_skills_dir(Path(project_root_str()) / "skills")
 
 
 def _get_optional_dir() -> Path:
-    from kunomax_cli._startup_fast import project_root_str
+    from max_cli._startup_fast import project_root_str
     return get_optional_skills_dir(Path(project_root_str()) / "optional-skills")
 
 
@@ -139,7 +139,7 @@ def _read_suppressed_names() -> set:
     """Built-in skills the curator pruned — must NOT be re-seeded on sync.
 
     Delegates to ``tools.skill_usage`` (single source of truth) and falls back
-    to reading ``~/.kunomax/skills/.curator_suppressed`` directly if that import
+    to reading ``~/.max/skills/.curator_suppressed`` directly if that import
     is unavailable in a packaged/update context.
     """
     try:
@@ -163,8 +163,8 @@ def _read_suppressed_names() -> set:
 
 def _write_manifest(entries: dict[str, str]):
     """Atomic v2 write, preserving an existing file's mode/owner (not mkstemp's 0600)."""
-    from kunomax_constants import mkdir_under_kunomax_home
-    mkdir_under_kunomax_home(_manifest_file().parent)
+    from max_constants import mkdir_under_max_home
+    mkdir_under_max_home(_manifest_file().parent)
     try:
         data = "".join(f"{n}:{h}\n" for n, h in sorted(entries.items()))
         atomic_write_text(_manifest_file(), data, tmp_prefix=".bundled_manifest_", preserve_mode=True)
@@ -340,7 +340,7 @@ def _recover_renamed_skill(
             st.say(
                 f"  ⚠ {skill_name}: upstream moved this skill to {_rel_skills_posix(dest)}, but your "
                 f"modified copy at {rel} was kept — it will not receive updates. "
-                f"Run `kunomax skills reset {skill_name} --restore` to move to the new location.")
+                f"Run `max skills reset {skill_name} --restore` to move to the new location.")
             continue
         try:
             _move_dir(candidate, dest)
@@ -411,7 +411,7 @@ def _install_new_skill(st: _SyncState, skill_name: str, skill_src: Path, dest: P
             else:
                 st.say(
                     f"  ⚠ {skill_name}: bundled version shipped but you already have a local skill "
-                    f"by this name — yours was kept. Run `kunomax skills reset {skill_name}` to "
+                    f"by this name — yours was kept. Run `max skills reset {skill_name}` to "
                     f"replace it with the bundled version.")
         else:
             _copy_dir(skill_src, dest)
@@ -500,10 +500,10 @@ def _seed_category_descriptions(bundled_dir: Path, only_dirs: Optional[set[Path]
 
 
 def sync_skills(quiet: bool = False) -> dict:
-    """Sync bundled skills into ~/.kunomax/skills/ using the manifest; returns the per-category
+    """Sync bundled skills into ~/.max/skills/ using the manifest; returns the per-category
     result dict. Opted-out profiles seed ONLY ESSENTIAL_SKILLS (the system prompt always
-    points at ``kunomax-agent``)."""
-    essential_only = (_kunomax_home() / NO_BUNDLED_SKILLS_MARKER).exists()
+    points at ``max-agent``)."""
+    essential_only = (_max_home() / NO_BUNDLED_SKILLS_MARKER).exists()
     if essential_only and not quiet:
         print("  (profile opted out of bundled skills via .no-bundled-skills — seeding essential skills only)")
     bundled_dir = _get_bundled_dir()
@@ -584,7 +584,7 @@ def sync_skills(quiet: bool = False) -> dict:
 def _rmtree_writable(path: Path) -> None:
     """rmtree that first makes read-only entries writable (Nix/deb/rpm keep r-x dirs; unlinking
     a child needs a writable parent, so chmod both). Scope guard: refuses anything not a STRICT
-    child of the active skills root (bad join / missing KUNOMAX_HOME / malicious manifest entry).
+    child of the active skills root (bad join / missing MAX_HOME / malicious manifest entry).
 
     Handles immutable package sources (Nix store, deb/rpm installs) that preserve read-only permissions on
     copied files *and* directories (``r-xr-xr-x``). Removing a child requires write permission on its parent
@@ -608,7 +608,7 @@ def _rmtree_writable(path: Path) -> None:
 
 
 if __name__ == "__main__":
-    print("Syncing bundled skills into ~/.kunomax/skills/ ...")
+    print("Syncing bundled skills into ~/.max/skills/ ...")
     result = sync_skills(quiet=False)
     parts = [f"{len(result['copied'])} new", f"{len(result['updated'])} updated", f"{result['skipped']} unchanged"]
     if names := result["user_modified"]:

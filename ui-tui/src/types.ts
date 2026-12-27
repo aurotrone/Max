@@ -1,6 +1,6 @@
-import type { SharedControl } from '@kunomax/shared/gateway-canonical'
-import type { ProjectInfo, SubagentStatus, ToolLabel } from '@kunomax/shared/gateway-events'
-import type { SessionInfo, SlashCategory } from '@kunomax/shared/gateway-types'
+import type { SharedControl } from '@max/shared/gateway-canonical'
+import type { ProjectInfo, SubagentStatus, ToolLabel } from '@max/shared/gateway-events'
+import type { SessionInfo, SlashCategory } from '@max/shared/gateway-types'
 
 export interface ActiveTool {
   context?: string

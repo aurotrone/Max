@@ -10,8 +10,8 @@
  * goes through the object-aware `botRosterMeta`.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
-import { translateNow, useI18n } from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
+import { translateNow, useI18n } from '@max/plugin-sdk'
 import { cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -33,8 +33,8 @@ const { notify, request } = vi.hoisted(() => ({
   request: vi.fn(async (_method: string, _params: Record<string, unknown>) => ({}))
 }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   return {
     ...sdk,

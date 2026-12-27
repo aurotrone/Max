@@ -216,10 +216,10 @@ def _mirror_result_onto_live_lists(agent, result, messages, *, direct_path: bool
 
 def _rebind_caller_session_context(agent) -> None:
     """Propagate a rotated session id to the CALLER's thread/ContextVar (idempotent otherwise).
-    The worker thread rotated kunomax_logging's thread-local id; post-compression tools must resolve
-    KUNOMAX_SESSION_ID to the child id."""
+    The worker thread rotated max_logging's thread-local id; post-compression tools must resolve
+    MAX_SESSION_ID to the child id."""
     with contextlib.suppress(Exception):
-        from kunomax_logging import set_session_context
+        from max_logging import set_session_context
         set_session_context(agent.session_id)
     try:
         from gateway.session_context import set_current_session_id

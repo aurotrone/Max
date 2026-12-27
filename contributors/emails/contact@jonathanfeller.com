@@ -1,2 +1,2 @@
 JonathanFeller
-# plugin-catalog: kunomax-impossibl
+# plugin-catalog: max-impossibl

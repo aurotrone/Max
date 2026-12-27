@@ -28,7 +28,7 @@ const onBrowserZoomSettledSpy = vi.hoisted(() =>
   })
 )
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { useStore } = await import('@nanostores/react')
   const { onGatewayEvent } = await import('../../contrib/events')
 
@@ -145,7 +145,7 @@ const status: DisplayStatus = {
   missing: [],
   pid: 42,
   profile: 'default',
-  profile_key: '/synthetic/agent/.kunomax',
+  profile_key: '/synthetic/agent/.max',
   running: true,
   socket: '/synthetic/runtime/rfb.sock',
   supported: true
@@ -158,7 +158,7 @@ beforeEach(() => {
   zoomUnsubscribes.length = 0
   onBrowserZoomSettledSpy.mockClear()
   createFallbackCursor.enabled = false
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
   vi.mocked(displayRequest)
     .mockReset()
     .mockResolvedValue({ ...status, ticket: 'test-ticket', viewer_id: 'this-viewer' })
@@ -172,13 +172,13 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
 it('tags noVNC fallback cursor canvases on document.body under browser host without tagging unrelated canvases', async () => {
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
 
   const unrelated = window.document.createElement('canvas')
   unrelated.style.position = 'fixed'
@@ -202,7 +202,7 @@ it('tags noVNC fallback cursor canvases on document.body under browser host with
 })
 
 it('writes scaleViewport=true on browser zoom settle and unsubscribes on disconnect', async () => {
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
 
   const view = render(<BotScreenPane bot={bot} />)
   await waitFor(() => expect(rfbs).toHaveLength(1))
@@ -227,7 +227,7 @@ it('writes scaleViewport=true on browser zoom settle and unsubscribes on disconn
 })
 
 it('skips browser zoom subscription and cursor tagging on native Electron host', async () => {
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'electron'
+  window.document.documentElement.dataset.maxDesktopHost = 'electron'
   createFallbackCursor.enabled = true
 
   const view = render(<BotScreenPane bot={bot} />)

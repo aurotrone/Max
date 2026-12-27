@@ -58,8 +58,8 @@ div/*<body>*/.compound-row { border-left: 6px solid rgb(54, 249, 246); padding-l
 </html>
 `
 
-function seedStyledHtmlSession(kunomaxHome: string, env: Record<string, string>, cwd: string, htmlPath: string): void {
-  const python = process.env.KUNOMAX_E2E_PYTHON || 'python3'
+function seedStyledHtmlSession(maxHome: string, env: Record<string, string>, cwd: string, htmlPath: string): void {
+  const python = process.env.MAX_E2E_PYTHON || 'python3'
   const script = `
 import sys
 from pathlib import Path
@@ -88,7 +88,7 @@ with open_persistence(profile_scope(home=Path(home))) as db:
     ]])
 `
 
-  execFileSync(python, ['-c', script, kunomaxHome, SESSION_ID, SESSION_TITLE, cwd, htmlPath], {
+  execFileSync(python, ['-c', script, maxHome, SESSION_ID, SESSION_TITLE, cwd, htmlPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env,
@@ -124,7 +124,7 @@ test('HADESK-610: Webapp HTML file preview preserves inline styles with tag-like
     const htmlPath = path.join(workspace, 'status-report.html')
     fs.writeFileSync(htmlPath, STYLED_REPORT_HTML, 'utf8')
 
-    seedStyledHtmlSession(sandbox.kunomaxHome, coreAppEnv(sandbox), workspace, htmlPath)
+    seedStyledHtmlSession(sandbox.maxHome, coreAppEnv(sandbox), workspace, htmlPath)
 
     const context = await browser.newContext({
       reducedMotion: 'reduce',

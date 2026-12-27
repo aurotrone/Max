@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 
-import { renderSync, Text } from '@kunomax/ink'
-import { RECONNECT_BASE_MS } from '@kunomax/shared/gateway-client'
+import { renderSync, Text } from '@max/ink'
+import { RECONNECT_BASE_MS } from '@max/shared/gateway-client'
 import React from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -76,9 +76,9 @@ let home = ''
 
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), 'ink-clarify-batch-reconnect-'))
-  vi.stubEnv('KUNOMAX_HOME', home)
-  delete process.env.KUNOMAX_TUI_GATEWAY_URL
-  delete process.env.KUNOMAX_TUI_SIDECAR_URL
+  vi.stubEnv('MAX_HOME', home)
+  delete process.env.MAX_TUI_GATEWAY_URL
+  delete process.env.MAX_TUI_SIDECAR_URL
   ;(globalThis as { WebSocket?: unknown }).WebSocket = FakeWebSocket as unknown as typeof WebSocket
   FakeWebSocket.serve = frame =>
     frame.method === 'runtime.describe'

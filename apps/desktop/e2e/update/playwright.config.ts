@@ -7,19 +7,19 @@ import { defineConfig } from '@playwright/test'
  *
  * Every spec drives the packaged app a real install built, against that
  * install's real backend, and updates it through the app's own "Update now".
- * globalSetup builds the install once (scripts/install.sh + `kunomax desktop
+ * globalSetup builds the install once (scripts/install.sh + `max desktop
  * --build-only`); each spec restores that snapshot, so specs run serially.
  *
  *  - retries: 0 (a required lane must expose flake, not hide it);
  *  - one worker: specs share one install path (absolute paths are baked in);
- *  - per-test budget covers a real `kunomax update` (git pull + product builds +
+ *  - per-test budget covers a real `max update` (git pull + product builds +
  *    packaging) and the app's relaunch;
  *  - each failure's errors print as it happens, as the core lane's do: a job
  *    cancelled mid-test still shows what failed. (No maxFailures: each matrix
  *    cell runs one or two of these long tests.)
  */
 // Local parallel runs against different install roots need separate output dirs.
-const OUT = process.env.KUNOMAX_E2E_UPDATE_OUT ?? 'update'
+const OUT = process.env.MAX_E2E_UPDATE_OUT ?? 'update'
 
 export default defineConfig({
   testDir: '.',

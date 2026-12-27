@@ -1,4 +1,4 @@
-import type { GatewayEvent } from '@kunomax/shared'
+import type { GatewayEvent } from '@max/shared'
 
 /**
  * Cross-socket duplicate gate for backend events (#120005 / #120007).

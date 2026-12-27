@@ -8,8 +8,8 @@ const { prepareWindowForInput } = createRequire(import.meta.url)(
 
 test('does not finish when IPC reports 100% before the window factor settles', async () => {
   let observations = 0
-  const previous = (globalThis as any).kunomaxDesktop
-  ;(globalThis as any).kunomaxDesktop = { zoom: {
+  const previous = (globalThis as any).maxDesktop
+  ;(globalThis as any).maxDesktop = { zoom: {
     setPercent: () => undefined,
     get: async () => ({ percent: 100 }),
   } }
@@ -24,7 +24,7 @@ test('does not finish when IPC reports 100% before the window factor settles', a
     await prepareWindowForInput({ browserWindow: async () => appWindow }, page)
     expect(observations).toBeGreaterThan(1)
   } finally {
-    ;(globalThis as any).kunomaxDesktop = previous
+    ;(globalThis as any).maxDesktop = previous
   }
 })
 
@@ -32,9 +32,9 @@ test('reapplies zoom when startup overwrites the first request', async () => {
   let requests = 0
   let factor = 0.9
 
-  const previous = (globalThis as any).kunomaxDesktop
+  const previous = (globalThis as any).maxDesktop
 
-  ;(globalThis as any).kunomaxDesktop = { zoom: {
+  ;(globalThis as any).maxDesktop = { zoom: {
     setPercent: () => { requests++;
 
  if (requests > 1) {factor = 1} },
@@ -53,7 +53,7 @@ test('reapplies zoom when startup overwrites the first request', async () => {
     await prepareWindowForInput({ browserWindow: async () => window }, page)
     expect(requests).toBeGreaterThan(1)
   } finally {
-    ;(globalThis as any).kunomaxDesktop = previous
+    ;(globalThis as any).maxDesktop = previous
   }
 })
 
@@ -72,9 +72,9 @@ test('awaits the zoom response instead of accepting a truthy Promise', async () 
     },
   }
 
-  const previous = (globalThis as any).kunomaxDesktop
+  const previous = (globalThis as any).maxDesktop
 
-  ;(globalThis as any).kunomaxDesktop = { zoom }
+  ;(globalThis as any).maxDesktop = { zoom }
   const window = { evaluate: async (fn: any) => fn({ webContents: { getZoomFactor: () => factor } }) }
 
   const page = {
@@ -89,6 +89,6 @@ test('awaits the zoom response instead of accepting a truthy Promise', async () 
     expect(reads).toBeGreaterThan(1)
     expect(factor).toBe(1)
   } finally {
-    ;(globalThis as any).kunomaxDesktop = previous
+    ;(globalThis as any).maxDesktop = previous
   }
 })

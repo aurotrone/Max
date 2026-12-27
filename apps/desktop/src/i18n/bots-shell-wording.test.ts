@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { BOTS_LOCALES } from '@/plugins/kunomax-bots/i18n'
-import { BOTS_REDESIGN_WORDING } from '@/plugins/kunomax-bots/redesign-wording'
-import { ID } from '@/plugins/kunomax-bots/shared'
+import { BOTS_LOCALES } from '@/plugins/max-bots/i18n'
+import { BOTS_REDESIGN_WORDING } from '@/plugins/max-bots/redesign-wording'
+import { ID } from '@/plugins/max-bots/shared'
 
 import { registerPluginLocales, translatePlugin } from './plugin-i18n'
 

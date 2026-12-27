@@ -21,7 +21,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   $shellChoice.set(false)
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: { chatOnboarding: { size } }
   })

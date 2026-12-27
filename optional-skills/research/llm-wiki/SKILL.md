@@ -2,11 +2,11 @@
 name: llm-wiki
 description: "Karpathy's LLM Wiki: build/query interlinked markdown KB."
 version: 2.2.0
-author: Kunomax Agent
+author: Max Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [wiki, knowledge-base, research, notes, markdown, rag-alternative]
     category: research
     related_skills: [obsidian, arxiv]
@@ -37,7 +37,7 @@ Use this skill when the user:
 
 ## Wiki Location
 
-**Location:** Set via `WIKI_PATH` environment variable (e.g. in `${KUNOMAX_HOME:-~/.kunomax}/.env`).
+**Location:** Set via `WIKI_PATH` environment variable (e.g. in `${MAX_HOME:-~/.max}/.env`).
 
 If unset, defaults to `~/wiki`.
 

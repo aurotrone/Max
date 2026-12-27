@@ -80,9 +80,9 @@ export function usePortalAnnouncements({
     previous.current.busy = busy
 
     if (busy && !wasBusy) {
-      announce(c.kunomaxWorking)
+      announce(c.maxWorking)
     }
-  }, [announce, busy, c.kunomaxWorking])
+  }, [announce, busy, c.maxWorking])
 
   useEffect(() => {
     const wasActive = previous.current.conversationActive
@@ -98,7 +98,7 @@ export function usePortalAnnouncements({
 
     if (conversationActive && wasActive) {
       if (conversationMuted && !wasMuted) {
-        announce(c.kunomaxMuted(agentName))
+        announce(c.maxMuted(agentName))
       }
 
       if (!conversationMuted && wasMuted) {

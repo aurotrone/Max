@@ -25,14 +25,14 @@ describe('resolveSiblingWsUrl', () => {
     }))
     getGatewayWsUrl = vi.fn(async () => ({ ok: true, wsUrl: localWsUrl }))
     getGatewayWsUrlFor = vi.fn(async () => ({ ok: true, wsUrl: remoteWsUrl }))
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       value: { getConnection, getConnectionFor, getGatewayWsUrl, getGatewayWsUrlFor }
     })
   })
 
   afterEach(() => {
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
   })
 
   it('routes a registry-scoped profile through the *For bridges and swaps only the path', async () => {

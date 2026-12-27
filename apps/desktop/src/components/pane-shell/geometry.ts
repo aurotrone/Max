@@ -74,7 +74,7 @@ export function windowControlsAreCustom(connection: ConnectionLike | null): bool
     return connection.customWindowControls
   }
 
-  return typeof window !== 'undefined' && window.kunomaxDesktop?.windowControls?.custom === true
+  return typeof window !== 'undefined' && window.maxDesktop?.windowControls?.custom === true
 }
 
 /**
@@ -93,7 +93,7 @@ export function windowControlsDragOverlap(overlap: Rect | null): Rect | null {
  * hidden controls).
  */
 export function windowControlsRect(connection: ConnectionLike | null, viewportWidth: number): Rect | null {
-  const inElectron = typeof window !== 'undefined' && 'kunomaxDesktop' in window
+  const inElectron = typeof window !== 'undefined' && 'maxDesktop' in window
 
   if (!inElectron) {
     return null

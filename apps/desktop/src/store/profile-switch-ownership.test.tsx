@@ -78,7 +78,7 @@ import {
 import { requestForSessionProfile } from '@/store/session-request-router'
 import { knownOwnerForSession } from '@/store/session-states'
 
-const originalBridge = window.kunomaxDesktop
+const originalBridge = window.maxDesktop
 const created = { session_id: 'created-runtime', stored_session_id: 'created-stored', info: {} }
 
 function connection(profile: string, connectionId?: string) {
@@ -178,7 +178,7 @@ beforeEach(() => {
   setSelectedStoredSessionId(null)
   setConnection(connection('default') as never)
   window.history.replaceState(null, '', '/')
-  window.kunomaxDesktop = {
+  window.maxDesktop = {
     getConnection: vi.fn(async (profile: string) => connection(profile)),
     getConnectionFor: vi.fn(async ({ connectionId, profile }: { connectionId: string; profile: string }) => connection(profile, connectionId)),
     getConnectionConfig: vi.fn(async () => ({ mode: 'remote' }))
@@ -199,7 +199,7 @@ afterEach(async () => {
   setSelectedStoredSessionId(null)
   setConnection(null)
   setSessions([])
-  window.kunomaxDesktop = originalBridge
+  window.maxDesktop = originalBridge
 })
 
 describe('switch assurances follow the send owner', () => {
@@ -333,7 +333,7 @@ describe('retry belongs to its fresh-draft intent', () => {
     $activeGatewayProfile.set('personal')
     setConnection(connection('personal') as never)
     $defaultProfileRoute.set({ connectionId: null, profile: 'personal' })
-    window.kunomaxDesktop = { ...window.kunomaxDesktop, getConnectionConfig: vi.fn(async () => ({ mode: 'local' })) } as never
+    window.maxDesktop = { ...window.maxDesktop, getConnectionConfig: vi.fn(async () => ({ mode: 'local' })) } as never
     const actions = mountActions()
     const fail = door === 'per-profile +' ? fixture.ensureProfile : fixture.ensureAgent
     fail.mockRejectedValueOnce(new Error('ops unavailable'))

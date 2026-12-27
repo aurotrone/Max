@@ -70,9 +70,9 @@ describe('preview annotate host', () => {
   it.each([false, true])(
     'keeps a hidden crop awake through both real paint waits and cleanup (failure=%s)',
     async fail => {
-      const previousDesktop = window.kunomaxDesktop
-      const guestWindow = window as Window & { __kunomaxAnnotate?: AnnotateInPage }
-      const previousOverlay = guestWindow.__kunomaxAnnotate
+      const previousDesktop = window.maxDesktop
+      const guestWindow = window as Window & { __maxAnnotate?: AnnotateInPage }
+      const previousOverlay = guestWindow.__maxAnnotate
       let awake = false
 
       const begin = vi.fn(async () => {
@@ -85,10 +85,10 @@ describe('preview annotate host', () => {
         awake = false
       })
 
-      window.kunomaxDesktop = {
+      window.maxDesktop = {
         beginPreviewGuestActivity: begin,
         endPreviewGuestActivity: end
-      } as unknown as Window['kunomaxDesktop']
+      } as unknown as Window['maxDesktop']
       let callbacks: FrameRequestCallback[] = []
 
       const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => {
@@ -99,7 +99,7 @@ describe('preview annotate host', () => {
 
       const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
       const api = annotateInPage(document)
-      guestWindow.__kunomaxAnnotate = api
+      guestWindow.__maxAnnotate = api
       const captured = deferred<string>()
       const cleaned = deferred<void>()
 
@@ -148,7 +148,7 @@ describe('preview annotate host', () => {
         api.showPins([{ kind: 'area', number: 1, rect: { height: 20, width: 40, x: 10, y: 10 } }])
 
         const pins = document
-          .querySelector('kunomax-annotate')!
+          .querySelector('max-annotate')!
           .shadowRoot!.querySelector('[data-annotate-pin="1"]')!.parentElement!
 
         const waiting = waitAnnotateEvent(guest)
@@ -185,8 +185,8 @@ describe('preview annotate host', () => {
         api.teardown()
         raf.mockRestore()
         visibility.mockRestore()
-        window.kunomaxDesktop = previousDesktop
-        guestWindow.__kunomaxAnnotate = previousOverlay
+        window.maxDesktop = previousDesktop
+        guestWindow.__maxAnnotate = previousOverlay
       }
     }
   )

@@ -91,17 +91,17 @@ class AccountUsagePolicy(TypedDict, total=False):
 
 
 def _profile_user_agent() -> str:
-    """Return a ``kunomax-cli/<version>`` UA string, with a stable fallback.
+    """Return a ``max-cli/<version>`` UA string, with a stable fallback.
 
     Used by ``ProviderProfile.fetch_models`` so the catalog probe is not
     served the default ``Python-urllib/<ver>`` UA — some providers
     (OpenCode Zen, etc.) sit behind a WAF that returns 403 for that.
     """
     try:
-        from kunomax_cli.version_info import get_version_info  # lazy: avoid layer cycle at import time
-        return f"kunomax-cli/{get_version_info().base_version}"
+        from max_cli.version_info import get_version_info  # lazy: avoid layer cycle at import time
+        return f"max-cli/{get_version_info().base_version}"
     except Exception:
-        return "kunomax-cli"
+        return "max-cli"
 
 
 _RESOLVE_LOCK = threading.RLock()  # re-entrant: a callback may read another LazyHeaders
@@ -111,7 +111,7 @@ class LazyHeaders(dict[str, str]):
     """``default_headers`` whose callable values (a User-Agent carrying the release) run on first read.
 
     A source checkout resolves the release from git, and every CLI start imports all provider plugins
-    (``kunomax_cli.config`` lists their env vars), so headers built at import made every command pay git
+    (``max_cli.config`` lists their env vars), so headers built at import made every command pay git
     subprocesses for a request it may never send. Keys are stored up front, so ``in``/``len`` stay lazy,
     and the class stays a real ``dict``: plugins copy, merge, mutate and serialize ``default_headers``.
 
@@ -220,7 +220,7 @@ class ProviderProfile:
     # True when the provider is pre-release / not for public listing. Discovery surfaces (provider
     # pickers, the setup provider list, the dashboard accounts tab) skip it unless ``listed()``
     # says otherwise; resolution by name is untouched, so an explicit ``model.provider`` /
-    # ``kunomax auth add <name>`` keeps working.
+    # ``max auth add <name>`` keeps working.
     hidden: bool = False
 
     # ── Auth & endpoints ─────────────────────────────────────
@@ -236,11 +236,11 @@ class ProviderProfile:
     supports_model_listing: bool = True
 
     # ── Provider-owned auth (optional; non-api-key plugins) ──────────
-    # ``auth_handler(action, args) -> bool``: ``kunomax auth add|status|logout|refresh <name>`` calls it
+    # ``auth_handler(action, args) -> bool``: ``max auth add|status|logout|refresh <name>`` calls it
     # FIRST with the parsed CLI namespace; truthy = the plugin owned the action, falsy = built-in path.
     # ``refresh_credential(entry) -> Mapping | None``: the credential pool's refresh of a pooled OAuth
     # row — return the rotated fields (``access_token``, ``refresh_token``, ``expires_at_ms`` …) or raise.
-    # Both own their own token endpoints; Kunomax passes no secrets beyond the pooled row itself.
+    # Both own their own token endpoints; Max passes no secrets beyond the pooled row itself.
     # ``classify_api_error(error, *, status_code, error_code, message, body, model) -> Mapping | None``:
     # consulted by ``agent.error_classifier.classify_api_error`` for THIS provider's failures only, after
     # the generic ``transform_api_error_classification`` plugin hooks and before the built-in pipeline.
@@ -271,7 +271,7 @@ class ProviderProfile:
     # top-level fields rather than ignoring them.
     supports_prompt_cache_key: bool = False
 
-    # Longest prompt-cache tier this route actually keeps ("5m" | "1h"). Kunomax clamps the requested
+    # Longest prompt-cache tier this route actually keeps ("5m" | "1h"). Max clamps the requested
     # tier to it, and the prompt-cache clock declares the sent tier up to it; None leaves a 1h ask on
     # an Anthropic-wire gateway unproven (no keep-alive, compaction or cold-return pruning).
     # Config ``prompt_caching.route_ttl_ceilings`` overrides it per provider. Keyword-only so
@@ -281,11 +281,11 @@ class ProviderProfile:
     # The route's ``/models`` catalog says which models take explicit ``cache_control`` markers: a
     # model priced with a cache-write rate (``input_cache_write``) gets markers (Anthropic spec, the
     # tier asked for, up to ``prompt_cache_max_ttl``); one without caches automatically (OpenAI spec).
-    # Read from the catalog Kunomax already fetches; when it is unreachable the built-in policy applies.
+    # Read from the catalog Max already fetches; when it is unreachable the built-in policy applies.
     prompt_cache_markers_from_catalog: bool = field(default=False, kw_only=True)
 
     # The prompt-cache spec ("anthropic_spec" | "openai_spec") of a route whose own runtime places the
-    # cache markers, so Kunomax' payload carries none: Claude Code behind an external-process provider
+    # cache markers, so Max' payload carries none: Claude Code behind an external-process provider
     # asks Anthropic for its own 5m/1h tiers. The prompt-cache clock applies that spec to the route's
     # marker-less requests, and keeps it on that spec's clock although a ``process://<name>`` base URL
     # reads as a local host. None: markers on the wire mean Anthropic spec, none OpenAI spec, and a
@@ -299,7 +299,7 @@ class ProviderProfile:
 
     # ── External-process providers (auth_type="external_process") ──
     # An agent CLI driven over stdio (ACP) rather than an HTTP endpoint. These
-    # describe how to launch it; kunomax_cli/auth.py's
+    # describe how to launch it; max_cli/auth.py's
     # resolve_external_process_provider_credentials() reads them instead of
     # hardcoding one vendor's binary. Env vars are checked in order and win
     # over the static defaults, so an operator can point at a custom build.
@@ -308,7 +308,7 @@ class ProviderProfile:
     process_command_env_vars: tuple = ()  # env overrides for the binary, in priority order
     process_args_env_var: str = ""       # env override for argv (shlex-split)
     # The CLI's own sign-in, as an argv tail after the resolved binary, e.g. ("auth", "login"). Sign-in
-    # hints (error copy, cron notices, the Desktop card) show it; empty keeps ``kunomax model``. Declared,
+    # hints (error copy, cron notices, the Desktop card) show it; empty keeps ``max model``. Declared,
     # not probed: hints are built on the gateway's event loop, so they never run ``setup_status()``.
     # Keyword-only so a plugin subclass's own positional option keeps its slot.
     login_args: tuple = field(default=(), kw_only=True)
@@ -318,7 +318,7 @@ class ProviderProfile:
     _acp_env: EnvBuilder | None = field(default=None, init=False, kw_only=True, repr=False, compare=False)
     # The env var naming a separate directory the CLI keeps one login in (e.g. "CLAUDE_CONFIG_DIR"). Declaring
     # it lets the app add accounts: the login runs against a fresh directory under the profile's home, and the
-    # profile's ``auth_handler("add")`` gets that directory as the typed value (the `kunomax auth add` row).
+    # profile's ``auth_handler("add")`` gets that directory as the typed value (the `max auth add` row).
     login_dir_env_var: str = field(default="", kw_only=True)
     # CLI logins this provider serves itself, by credential-source id (``"claude_code"``). While it is
     # registered, built-in providers stop borrowing that login, so it neither shows them as signed in
@@ -392,7 +392,7 @@ class ProviderProfile:
     # The provider rotates refresh tokens on every use: its pool rows get the same single-grant,
     # no-profile-fork handling as the built-in single-use-refresh providers.
     single_use_refresh_token: bool = False
-    # ``model_setup_flow(config, current_model, args)``: this provider's own ``kunomax model`` step
+    # ``model_setup_flow(config, current_model, args)``: this provider's own ``max model`` step
     # (credential prompt, catalog, persist); None = the generic flow for its auth_type.
     model_setup_flow: Callable[[Any, str, Any], Any] | None = None
     # ``setup_reasoning_efforts(model) -> tuple | None``: levels the setup effort picker offers for
@@ -612,12 +612,12 @@ class ProviderProfile:
         """Whether discovery surfaces may offer this provider.
 
         Every non-``hidden`` profile is listed. A ``hidden`` (pre-release) one surfaces once the user
-        opted in by name (``kunomax auth add <name>`` put a row in its credential pool), so the
+        opted in by name (``max auth add <name>`` put a row in its credential pool), so the
         pickers can then offer it. Reads auth.json only: it runs on every picker build.
         """
         if not self.hidden:
             return True
-        from kunomax_cli.auth import read_credential_pool  # lazy: providers/ must not import kunomax_cli at load
+        from max_cli.auth import read_credential_pool  # lazy: providers/ must not import max_cli at load
         return bool(read_credential_pool(self.name))
 
     def create_client(self, **client_kwargs: Any) -> Any | None:
@@ -639,7 +639,7 @@ class ProviderProfile:
         through to its existing construction path.
 
         This is the hook that lets a provider ship *outside* this tree: with it,
-        a profile registered from ``~/.kunomax/plugins/model-providers/`` or a
+        a profile registered from ``~/.max/plugins/model-providers/`` or a
         pip entry point can supply its own transport without any core edit. See
         ``apps/docs/content/en/developer-guide/model-provider-plugin.md``.
         """
@@ -722,7 +722,7 @@ class ProviderProfile:
         import json
         import urllib.request
 
-        from kunomax_cli.urllib_security import open_credentialed_url
+        from max_cli.urllib_security import open_credentialed_url
 
         req = urllib.request.Request(url)
         if api_key:
@@ -730,7 +730,7 @@ class ProviderProfile:
         req.add_header("Accept", "application/json")
         # Some providers (e.g. OpenCode Zen) sit behind a WAF that blocks
         # the default ``Python-urllib/<ver>`` User-Agent.  Set a generic
-        # kunomax-cli UA so the catalog endpoint is reachable.
+        # max-cli UA so the catalog endpoint is reachable.
         req.add_header("User-Agent", _profile_user_agent())
         for k, v in self.default_headers.items():
             req.add_header(k, v)
@@ -739,7 +739,7 @@ class ProviderProfile:
             with open_credentialed_url(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode())
             items = data if isinstance(data, list) else data.get("data", [])
-            from kunomax_cli.chat_catalog import chat_catalog_ids
+            from max_cli.chat_catalog import chat_catalog_ids
 
             return chat_catalog_ids(items)
         except Exception as exc:
@@ -787,13 +787,13 @@ class ProviderProfile:
     def seed_pool_credentials(self, *, suppressed_sources: frozenset[str],
                               explicitly_configured: bool) -> list[dict] | None:
         """Pool rows ``{source, access_token, base_url, label}`` this provider seeds itself; skip any source in
-        ``suppressed_sources`` (``kunomax auth remove``). Plain data, so it crosses ``plugins.isolation: host``.
+        ``suppressed_sources`` (``max auth remove``). Plain data, so it crosses ``plugins.isolation: host``.
         Overriding it replaces generic env seeding (that loop would overwrite exchanged tokens with the raw env
         value), so an override returns ``[]`` for none; only the base implementation keeps generic env seeding."""
         return None
 
     def remove_credential_source(self, source: str) -> tuple[tuple[str, ...], tuple[str, ...]] | None:
-        """``kunomax auth remove`` of *source*: ``(sources_to_suppress, hints)``; None = generic removal."""
+        """``max auth remove`` of *source*: ``(sources_to_suppress, hints)``; None = generic removal."""
         return None
 
     def refresh_runtime_credentials(self, *, reason: str) -> tuple[str, str | None] | None:
@@ -894,13 +894,13 @@ class ProviderProfile:
     picker_group: tuple = ()  # (group_id, label, description): fold with same-group rows in interactive pickers
     catalog_aliases: bool = False  # ``aliases`` also normalize in the model catalog (``/model``, pickers)
     aggregator: bool = False  # catalog re-exposes many vendors' models (vendor/family ids, alias resolution)
-    # KunomaxOverlay fields (transport, auth_type, extra_env_vars, base_url_override, base_url_env_var) for
+    # MaxOverlay fields (transport, auth_type, extra_env_vars, base_url_override, base_url_env_var) for
     # the provider's models.dev-keyed definition, keyed by ``models_dev_id`` or ``name``; {} = none.
     provider_overlay: dict = field(default_factory=dict)
     # Extra names that normalize to the ``provider_overlay`` definition (its id, else ``name``); () = none.
     overlay_aliases: tuple = ()
 
-    # --- I2-auth: kunomax-auth registry row mirrored from this profile (kunomax_cli/auth_plugin_providers.py) ---
+    # --- I2-auth: max-auth registry row mirrored from this profile (max_cli/auth_plugin_providers.py) ---
     # auth_type of the registry row when credential resolution differs from the setup flow ``auth_type`` names
     # (an env-token provider with its own login); "" = ``auth_type``.
     registry_auth_type: str = ""

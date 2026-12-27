@@ -139,7 +139,7 @@ export interface Translations {
     sharedMetricsOff?: string;
     sharedMetricsDetails?: string;
     sharedMetricsSaveFailed?: string;
-    /** Kunomax Cloud "dashboard is moving" modal — optional, English fallback. */
+    /** Max Cloud "dashboard is moving" modal — optional, English fallback. */
     dashboardMovingMeta?: string;
     dashboardMovingNotice?: string;
     dashboardMovingTitle?: string;
@@ -198,11 +198,11 @@ export interface Translations {
     starting: string;
     startedInBackground: string;
     stopped: string;
-    updateKunomax: string;
-    updateKunomaxConfirmMessage?: string;
-    updateKunomaxConfirmNow?: string;
-    updateKunomaxConfirmTitle?: string;
-    updatingKunomax: string;
+    updateMax: string;
+    updateMaxConfirmMessage?: string;
+    updateMaxConfirmNow?: string;
+    updateMaxConfirmTitle?: string;
+    updatingMax: string;
     waitingForOutput: string;
   };
 
@@ -674,7 +674,7 @@ export interface Translations {
     fontMono?: string;
   };
 
-  // ── Achievements plugin (plugins/kunomax-achievements) ──
+  // ── Achievements plugin (plugins/max-achievements) ──
   achievements: {
     hero: {
       kicker: string;

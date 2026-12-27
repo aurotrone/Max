@@ -1,4 +1,4 @@
-# Kunomax documentation app
+# Max documentation app
 
 The documentation app uses [Fumadocs](https://fumadocs.dev/) with the Next.js
 App Router. English content lives in `content/en`, and Simplified Chinese
@@ -6,7 +6,7 @@ translations live in `content/zh-Hans`. Public URLs remain under `/docs/` and
 `/docs/zh-Hans/`.
 
 This app has its own npm lockfile and is deliberately excluded from the root
-product workspaces. Installing Kunomax does not install the docs toolchain.
+product workspaces. Installing Max does not install the docs toolchain.
 
 ## Local development
 
@@ -77,8 +77,8 @@ uv run --no-project --with griffelib==2.4.1 python -IB apps/docs/scripts/generat
 ```
 
 Add `--offline` after `uv run` to use a cached copy of Griffe. The generator
-reads Python source without importing Kunomax. It uses the modules listed in
-`kunomax_cli/data/plugin_api.json` and each module's `__all__` or public declarations.
+reads Python source without importing Max. It uses the modules listed in
+`max_cli/data/plugin_api.json` and each module's `__all__` or public declarations.
 
 The generator owns `content/en/developer-guide/plugins/sdk/`. Keep the tutorial
 in `plugins/sdk-guide.md`. Run `--check` before regeneration to find missing,
@@ -101,7 +101,7 @@ tables instead of ASCII box diagrams.
 
 ## Search verification
 
-The search page, dialog and MCP `search` tool query `kunomax-docs-fumadocs-v1`
+The search page, dialog and MCP `search` tool query `max-docs-fumadocs-v1`
 with a locale filter. MCP includes the page title before the section heading.
 Run `npm run search:sync -- --dry-run` to build the index without contacting
 Algolia. Pull requests run this check. The pinned Pages site keeps its own DocSearch setup.
@@ -112,7 +112,7 @@ index for both languages using the latest `main`, even on a rerun. Set the
 GitHub Actions variable `NEXT_PUBLIC_ALGOLIA_APP_ID` to the app ID used by the
 site. Store `ALGOLIA_WRITE_KEY` as an Actions secret, separate from the public
 search key. The job fails if either value is missing. Allow the writer to update
-the index and its temporary copies (`kunomax-docs-fumadocs-v1_tmp_*`).
+the index and its temporary copies (`max-docs-fumadocs-v1_tmp_*`).
 After publication, search for a phrase from the changed article and open the result.
 
 Run `node scripts/check-live-search.mjs` to check the deployed index, both

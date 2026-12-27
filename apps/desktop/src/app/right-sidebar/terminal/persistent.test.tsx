@@ -78,11 +78,11 @@ function installRaf() {
   }
 }
 
-/** Fake `kunomaxDesktop.zoom`; `fire()` delivers one zoom change to the tracker. */
+/** Fake `maxDesktop.zoom`; `fire()` delivers one zoom change to the tracker. */
 function installZoomBridge() {
   let zoomListener: (() => void) | null = null
-  ;(window as unknown as { kunomaxDesktop?: Record<string, unknown> }).kunomaxDesktop = {
-    ...((window as unknown as { kunomaxDesktop?: Record<string, unknown> }).kunomaxDesktop ?? {}),
+  ;(window as unknown as { maxDesktop?: Record<string, unknown> }).maxDesktop = {
+    ...((window as unknown as { maxDesktop?: Record<string, unknown> }).maxDesktop ?? {}),
     zoom: {
       onChanged: vi.fn((callback: () => void) => {
         zoomListener = callback
@@ -160,7 +160,7 @@ describe('PersistentTerminal rect tracking', () => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
     setDocumentHidden(false)
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   })
 
   it('hides immediately on close even before the slot geometry catches up, keeping the shell mounted', () => {

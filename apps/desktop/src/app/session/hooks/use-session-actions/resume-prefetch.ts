@@ -1,6 +1,6 @@
-import { getLatestSessionMessages, type ProfileScope } from '@/kunomax'
+import { getLatestSessionMessages, type ProfileScope } from '@/max'
 import { sameTranscriptScope, type TranscriptTailScope } from '@/store/transcript-tail-cache'
-import type { SessionMessagesResponse } from '@/types/kunomax'
+import type { SessionMessagesResponse } from '@/types/max'
 
 export interface HoistedTranscriptPrefetch {
   promise: Promise<SessionMessagesResponse | null>

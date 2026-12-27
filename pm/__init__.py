@@ -1,6 +1,6 @@
-"""pm: the kunomax package system.
+"""pm: the max package system.
 
-Everything kunomax depends on — tool binaries, the python venv, node_modules
+Everything max depends on — tool binaries, the python venv, node_modules
 dirs, plugins — is a package in one dependency tree. Package definitions
 (pm/packages.py) say what a package IS. The lockfile (pm/lock.json,
 machine-written) says exactly which versions and hashes. The installed-state

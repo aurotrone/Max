@@ -1,4 +1,4 @@
-import { computed } from '@kunomax/plugin-sdk'
+import { computed } from '@max/plugin-sdk'
 
 import { botRosterKey } from './data'
 import { $groupChats } from './group-chat'

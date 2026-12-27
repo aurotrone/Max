@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 import { useState } from 'react'
 
 import { findCatalogProvider } from '@/lib/model-options'

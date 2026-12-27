@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 
-import { saveKunomaxConfigRecord } from '@/kunomax'
-import type { KunomaxConfigRecord } from '@/types/kunomax'
+import { saveMaxConfigRecord } from '@/max'
+import type { MaxConfigRecord } from '@/types/max'
 
-import { kunomaxConfigKey, useKunomaxConfigRecord } from '../hooks/use-config-record'
+import { maxConfigKey, useMaxConfigRecord } from '../hooks/use-config-record'
 import { getNested, setNested } from '../settings/helpers'
 
 import type { AgentRouteOwner } from './data'
@@ -19,30 +19,30 @@ export interface ConfigFieldWrite {
  *  failure puts the previous record back, and the caller decides what to say. Choice sheets and
  *  collection switches both write through this, so a revert is the same operation everywhere. */
 export function useConfigFieldSave(owner: AgentRouteOwner) {
-  const config = useKunomaxConfigRecord(owner)
+  const config = useMaxConfigRecord(owner)
   const client = useQueryClient()
-  const key = kunomaxConfigKey(owner)
+  const key = maxConfigKey(owner)
 
   const saveFields = useCallback(
     async (writes: readonly ConfigFieldWrite[]) => {
-      const previous = client.getQueryData<KunomaxConfigRecord>(key)
+      const previous = client.getQueryData<MaxConfigRecord>(key)
 
       if (!previous) {
         throw new Error('The agent config is still loading.')
       }
 
-      const next = writes.reduce<KunomaxConfigRecord>(
+      const next = writes.reduce<MaxConfigRecord>(
         (current, write) => setNested(current, write.key, write.value),
         previous
       )
 
       await client.cancelQueries({ queryKey: key, exact: true })
-      client.setQueryData<KunomaxConfigRecord>(key, next)
+      client.setQueryData<MaxConfigRecord>(key, next)
 
       try {
-        await saveKunomaxConfigRecord(next, owner)
+        await saveMaxConfigRecord(next, owner)
       } catch (error) {
-        client.setQueryData<KunomaxConfigRecord>(key, previous)
+        client.setQueryData<MaxConfigRecord>(key, previous)
         throw error
       }
 

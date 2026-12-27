@@ -17,9 +17,9 @@ from contextlib import contextmanager, suppress
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Dict, List, Optional, Tuple
 
-from kunomax_constants import get_kunomax_home
+from max_constants import get_max_home
 from tools.registry import registry, tool_error
-from kunomax_cli.config import cfg_get
+from max_cli.config import cfg_get
 from agent.skill_utils import (
     EXCLUDED_SKILL_DIRS as _EXCLUDED_SKILL_DIRS,
     SKILL_SUPPORT_DIRS as _SKILL_SUPPORT_DIRS,
@@ -37,7 +37,7 @@ from tools.skills_tool_plugin import (
 from tools.skills_tool_dedup import dedup_skill_view, reset_skill_view_dedup
 from tools.gateway_skills import list_gateway_skills, resolve_gateway_skill_view
 from tools.skill_provenance import is_background_review
-from kunomax_cli.profile_env import load_env_file
+from max_cli.profile_env import load_env_file
 
 logger = logging.getLogger(__name__)
 
@@ -196,16 +196,16 @@ def _skills_scan_signature(dirs_to_scan, disabled) -> tuple:
     return (tuple(sig), frozenset(disabled), platform)
 
 
-KUNOMAX_HOME = get_kunomax_home()  # all skills live in ~/.kunomax/skills/ (seeded from bundled)
-SKILLS_DIR = KUNOMAX_HOME / "skills"
+MAX_HOME = get_max_home()  # all skills live in ~/.max/skills/ (seeded from bundled)
+SKILLS_DIR = MAX_HOME / "skills"
 _SKILLS_DIR_AT_IMPORT = SKILLS_DIR
 
 
 def _skills_dir() -> Path:
     """Active profile's skills dir at call time: the patched ``SKILLS_DIR`` when a patcher changed
-    it, else live profile-scoped KUNOMAX_HOME (long-lived runtimes may import before profile set)."""
+    it, else live profile-scoped MAX_HOME (long-lived runtimes may import before profile set)."""
     configured = Path(SKILLS_DIR)
-    return configured if configured != _SKILLS_DIR_AT_IMPORT else get_kunomax_home() / "skills"
+    return configured if configured != _SKILLS_DIR_AT_IMPORT else get_max_home() / "skills"
 
 
 _secret_capture_callback = None
@@ -227,15 +227,15 @@ def skill_lookup_path_error(name: str) -> Optional[str]:
 
 
 def load_env() -> dict[str, str]:
-    """Snapshot of KUNOMAX_HOME/.env for the post-skill secret-capture diff (same tokenizer that
+    """Snapshot of MAX_HOME/.env for the post-skill secret-capture diff (same tokenizer that
     installs the profile scope, so a captured value never differs from the served one). A frozen-policy
-    worker never opens the profile ``.env``: ``kunomax_cli.config.load_env`` owns that short-circuit."""
+    worker never opens the profile ``.env``: ``max_cli.config.load_env`` owns that short-circuit."""
     from agent.safe_worker_policy import worker_config_snapshot
 
     if worker_config_snapshot() is not None:
         return {}
 
-    return load_env_file(get_kunomax_home() / ".env")
+    return load_env_file(get_max_home() / ".env")
 
 
 def set_secret_capture_callback(callback) -> None:
@@ -288,7 +288,7 @@ def _category_search_dirs() -> list[Path]:
 
 
 def _get_category_from_path(skill_path: Path, *, roots: list[Path] | None = None) -> Optional[str]:
-    """``~/.kunomax/skills/mlops/axolotl/SKILL.md`` -> ``"mlops"``; active profile dir first
+    """``~/.max/skills/mlops/axolotl/SKILL.md`` -> ``"mlops"``; active profile dir first
     (respects test monkeypatching), then skills.external_dirs."""
     for skills_dir in _category_search_dirs() if roots is None else roots:
         with suppress(ValueError):
@@ -365,16 +365,16 @@ def _parse_tags(tags_value) -> list[str]:
 
 def _is_skill_disabled(*names: str, platform: str | None = None) -> bool:
     """Any of *names* disabled in config (one config load)? Platform precedence: explicit arg,
-    ``KUNOMAX_PLATFORM``, session ``KUNOMAX_SESSION_PLATFORM``. A globally-disabled skill stays disabled on every platform
+    ``MAX_PLATFORM``, session ``MAX_SESSION_PLATFORM``. A globally-disabled skill stays disabled on every platform
     (keep in sync with agent.skill_utils.get_disabled_skill_names)."""
     try:
-        from kunomax_cli.config import load_config
+        from max_cli.config import load_config
         skills_cfg = load_config().get("skills", {})
-        resolved_platform = platform or os.getenv("KUNOMAX_PLATFORM")
+        resolved_platform = platform or os.getenv("MAX_PLATFORM")
         if not resolved_platform:
             with suppress(Exception):
                 from gateway.session_context import get_session_env
-                resolved_platform = get_session_env("KUNOMAX_SESSION_PLATFORM") or ""
+                resolved_platform = get_session_env("MAX_SESSION_PLATFORM") or ""
         platform_disabled = None
         if resolved_platform:
             platform_disabled = cfg_get(skills_cfg, "platform_disabled", resolved_platform)
@@ -501,7 +501,7 @@ def skills_list(category: str | None = None, task_id: str | None = None) -> str:
         _skills_dir().mkdir(parents=True, exist_ok=True)
         all_skills = find_all_skills()
         try:
-            from kunomax_cli.plugins import discover_plugins, get_plugin_manager
+            from max_cli.plugins import discover_plugins, get_plugin_manager
             discover_plugins()
             for plugin_skill in get_plugin_manager().list_plugin_skill_metadata():
                 frontmatter = plugin_skill.pop("frontmatter", {})
@@ -554,7 +554,7 @@ def _resolve_plugin_skill(name, file_path, task_id, preprocess):
     local_category_name)`` to fall through to the flat-tree scan — categorized local skills also use
     ``category:skill`` in config/gateway prompts, so the on-disk ``category/skill`` form returns."""
     from agent.skill_utils import is_valid_namespace, parse_qualified_name
-    from kunomax_cli.plugins import discover_plugins, get_plugin_manager
+    from max_cli.plugins import discover_plugins, get_plugin_manager
     namespace, bare = parse_qualified_name(name)
     if namespace == "plugin" and ":" in bare:
         # The skills index lists plugin skills under a "plugin" heading, and models write that
@@ -781,7 +781,7 @@ def _skill_readiness(frontmatter: dict[str, Any], skill_name: str) -> tuple[dict
         extras["gateway_setup_hint"] = capture_result["gateway_setup_hint"]
     if refused:  # otherwise the skill's commands fail auth with no hint why
         extras["env_passthrough_refused"] = (
-            f"{', '.join(refused)} is a Kunomax-managed credential and is never passed to the "
+            f"{', '.join(refused)} is a Max-managed credential and is never passed to the "
             "terminal or execute_code; commands in this skill that need it will not see it.")
     missing_items = [f"env ${n}" for n in remaining] + [f"file {p}" for p in missing_cred_files]
     if setup_needed and (setup_note := _build_setup_note(status, missing_items, setup_help)):
@@ -845,7 +845,7 @@ def locate_skill(name: str, local_category_name: Optional[str], roots):
                 f"Project skill '{name}' is quarantined: the security scan flagged its content as "
                 "dangerous. It will not load until the repo's skill content changes and passes a re-scan.",
                 hint="Inspect the skill in the repo checkout, or untrust the repo with "
-                "`kunomax skills untrust`."), None, None
+                "`max skills untrust`."), None, None
     if not skill_md or not skill_md.exists():
         available = [s["name"] for s in sort_skills(find_all_skills())[:20]]
         return _fail(f"Skill '{name}' not found.", available_skills=available,
@@ -870,7 +870,7 @@ def _log_security_warnings(name: str, skill_md: Path, content: str, all_dirs, ac
         trusted_dirs.extend(d.resolve() for d in all_dirs)
     warnings = []
     if not _under_any(skill_md, trusted_dirs):
-        warnings.append(f"skill file is outside the trusted skills directory (~/.kunomax/skills/): {skill_md}")
+        warnings.append(f"skill file is outside the trusted skills directory (~/.max/skills/): {skill_md}")
     if any(p in content.lower() for p in _INJECTION_PATTERNS):
         warnings.append("skill content contains patterns that may indicate prompt injection")
     if warnings:
@@ -917,16 +917,16 @@ def skill_view(
         rel = _owned_relative(skill_dir, skill_md, all_dirs)
         if _is_skill_disabled(resolved_name, rel) and (_is_skill_disabled(resolved_name) or any(
                 e["path"] == skill_md and e["load_name"] == rel for e in _skill_catalog(skip_disabled=True, include_hidden=True))):
-            return _fail(f"Skill '{resolved_name}' is disabled. Enable it with `kunomax skills` or inspect the files directly on disk.")
+            return _fail(f"Skill '{resolved_name}' is disabled. Enable it with `max skills` or inspect the files directly on disk.")
         if file_path and skill_dir:
             return _serve_skill_file(
                 skill_dir, file_path, name, list_available=True, mark_read=True,
                 hint="Use a relative path within the skill directory")
-        # tags/related_skills: metadata.kunomax.* (agentskills.io) first, then top-level.
+        # tags/related_skills: metadata.max.* (agentskills.io) first, then top-level.
         metadata = frontmatter.get("metadata")
-        kunomax_meta = (metadata.get("kunomax", {}) or {}) if isinstance(metadata, dict) else {}
+        max_meta = (metadata.get("max", {}) or {}) if isinstance(metadata, dict) else {}
         tags, related_skills = (
-            _parse_tags(kunomax_meta.get(k) or frontmatter.get(k, "")) for k in ("tags", "related_skills"))
+            _parse_tags(max_meta.get(k) or frontmatter.get(k, "")) for k in ("tags", "related_skills"))
         linked_files = _skill_linked_files(skill_dir)
         try:
             rel_path = str(skill_md.relative_to(active_skills_dir))
@@ -958,7 +958,7 @@ def skill_view(
                 deps_note = (
                     "Tool dependencies could not be installed — "
                     + "; ".join(failed_deps)
-                    + ". Run `kunomax pm install "
+                    + ". Run `max pm install "
                     + " ".join(str(d) for d in declared_deps)
                     + "` and reload."
                 )

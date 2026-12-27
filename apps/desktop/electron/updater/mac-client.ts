@@ -138,7 +138,7 @@ export function createMacStrategy(
   return new MacStrategy({
     ...deps,
     updater,
-    // .../Kunomax.app/Contents/MacOS/Kunomax -> .../Kunomax.app
+    // .../Max.app/Contents/MacOS/Max -> .../Max.app
     bundlePath: path.resolve(process.execPath, '..', '..', '..'),
     prepareInstall: () => prepareMacInstall(nativeUpdater)
   })

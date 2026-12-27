@@ -2,11 +2,11 @@
 name: youtube-content
 description: "YouTube transcripts to summaries, threads, blogs."
 version: 1.0.0
-author: Teknium (teknium1), Kunomax Agent
+author: Teknium (teknium1), Max Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [YouTube, Video, Transcripts, Media]
     related_skills: []
 ---
@@ -21,12 +21,12 @@ Extract transcripts from YouTube videos and convert them into useful formats.
 
 ## Setup
 
-Use `terminal` with the Python from a PM-prepared Kunomax source checkout. The
+Use `terminal` with the Python from a PM-prepared Max source checkout. The
 `youtube` extra declares the helper's dependency; do not install packages into
-Kunomax with raw pip or project-discovering `uv run`.
+Max with raw pip or project-discovering `uv run`.
 
 From that checkout, first follow the isolated development-home setup in
-[Package Management](https://kunomax.cc.cd/docs/reference/package-management#developer-workflow),
+[Package Management](https://max.cc.cd/docs/reference/package-management#developer-workflow),
 then prepare the extra and reactivate before running the helper:
 
 ```bash

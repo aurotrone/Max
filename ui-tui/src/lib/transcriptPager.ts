@@ -1,4 +1,4 @@
-import { stringWidth, wrapAnsi } from '@kunomax/ink'
+import { stringWidth, wrapAnsi } from '@max/ink'
 
 import type { Msg } from '../types.js'
 

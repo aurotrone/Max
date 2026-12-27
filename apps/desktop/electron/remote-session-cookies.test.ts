@@ -2,30 +2,30 @@ import { describe, expect, it } from 'vitest'
 
 import { cookiePathMatches, originKeyFor, parseSetCookie, RemoteSessionCookieStore } from './remote-session-cookies'
 
-const LEGACY = 'persist:kunomax-remote-oauth'
-const CONN_A = 'persist:kunomax-remote-oauth-conn-a'
-const CONN_B = 'persist:kunomax-remote-oauth-conn-b'
+const LEGACY = 'persist:max-remote-oauth'
+const CONN_A = 'persist:max-remote-oauth-conn-a'
+const CONN_B = 'persist:max-remote-oauth-conn-b'
 
 describe('parseSetCookie', () => {
   it('takes the first Name=Value pair and keeps the effective path', () => {
-    expect(parseSetCookie('kunomax_session=abc123; Path=/; HttpOnly; SameSite=Lax')).toEqual({
-      name: 'kunomax_session',
+    expect(parseSetCookie('max_session=abc123; Path=/; HttpOnly; SameSite=Lax')).toEqual({
+      name: 'max_session',
       value: 'abc123',
       path: '/',
       expired: false
     })
-    expect(parseSetCookie('kunomax_session=abc; Path=/gw-a; HttpOnly')?.path).toBe('/gw-a')
+    expect(parseSetCookie('max_session=abc; Path=/gw-a; HttpOnly')?.path).toBe('/gw-a')
     // A missing or non-absolute Path falls back to "/".
     expect(parseSetCookie('a=1')?.path).toBe('/')
     expect(parseSetCookie('a=1; Path=relative')?.path).toBe('/')
   })
 
   it('flags deletions: Max-Age<=0, a past Expires, or an empty value', () => {
-    expect(parseSetCookie('kunomax_session=; Path=/; Max-Age=0')?.expired).toBe(true)
-    expect(parseSetCookie('kunomax_session=x; Max-Age=-1')?.expired).toBe(true)
-    expect(parseSetCookie('kunomax_session=x; Expires=Thu, 01 Jan 1970 00:00:00 GMT')?.expired).toBe(true)
-    expect(parseSetCookie('kunomax_session=x; Max-Age=900')?.expired).toBe(false)
-    expect(parseSetCookie('kunomax_session=; Path=/')?.expired).toBe(true)
+    expect(parseSetCookie('max_session=; Path=/; Max-Age=0')?.expired).toBe(true)
+    expect(parseSetCookie('max_session=x; Max-Age=-1')?.expired).toBe(true)
+    expect(parseSetCookie('max_session=x; Expires=Thu, 01 Jan 1970 00:00:00 GMT')?.expired).toBe(true)
+    expect(parseSetCookie('max_session=x; Max-Age=900')?.expired).toBe(false)
+    expect(parseSetCookie('max_session=; Path=/')?.expired).toBe(true)
   })
 
   it('returns null for unparsable headers', () => {
@@ -59,11 +59,11 @@ describe('RemoteSessionCookieStore', () => {
   it('records Set-Cookie headers and serializes a Cookie header per partition+origin', () => {
     const store = new RemoteSessionCookieStore()
 
-    store.record(LEGACY, 'https://gw.example.com/api/auth/login', 'kunomax_session=abc; Path=/; HttpOnly')
+    store.record(LEGACY, 'https://gw.example.com/api/auth/login', 'max_session=abc; Path=/; HttpOnly')
     store.record(LEGACY, 'https://gw.example.com/api/other', ['refresh=xyz; Path=/', 'broken'])
 
     expect(store.cookieHeaderFor(LEGACY, 'https://gw.example.com/api/auth/ws-ticket')).toBe(
-      'kunomax_session=abc; refresh=xyz'
+      'max_session=abc; refresh=xyz'
     )
     // Origin-scoped: another gateway sees nothing.
     expect(store.cookieHeaderFor(LEGACY, 'https://other.example.com/api')).toBeNull()
@@ -76,26 +76,26 @@ describe('RemoteSessionCookieStore', () => {
     const a = 'https://gw.example.com/gw-a/api/auth/ws-ticket'
     const b = 'https://gw.example.com/gw-b/api/auth/ws-ticket'
 
-    store.record(CONN_A, a, 'kunomax_session=session-a; Path=/')
-    store.record(CONN_B, b, 'kunomax_session=session-b; Path=/')
+    store.record(CONN_A, a, 'max_session=session-a; Path=/')
+    store.record(CONN_B, b, 'max_session=session-b; Path=/')
     // Back to A: B's later credential must not have replaced A's.
-    expect(store.cookieHeaderFor(CONN_A, a)).toBe('kunomax_session=session-a')
-    expect(store.cookieHeaderFor(CONN_B, b)).toBe('kunomax_session=session-b')
+    expect(store.cookieHeaderFor(CONN_A, a)).toBe('max_session=session-a')
+    expect(store.cookieHeaderFor(CONN_B, b)).toBe('max_session=session-b')
 
     // A B-only 401 clears only B.
     store.clear(CONN_B, b)
     expect(store.cookieHeaderFor(CONN_B, b)).toBeNull()
-    expect(store.cookieHeaderFor(CONN_A, a)).toBe('kunomax_session=session-a')
+    expect(store.cookieHeaderFor(CONN_A, a)).toBe('max_session=session-a')
   })
 
   it('honours cookie Path scope within one partition+origin', () => {
     const store = new RemoteSessionCookieStore()
 
-    store.record(LEGACY, 'https://gw.example.com/gw-a/', 'kunomax_session=scoped; Path=/gw-a')
+    store.record(LEGACY, 'https://gw.example.com/gw-a/', 'max_session=scoped; Path=/gw-a')
     store.record(LEGACY, 'https://gw.example.com/', 'shared=1; Path=/')
 
     expect(store.cookieHeaderFor(LEGACY, 'https://gw.example.com/gw-a/api/status')).toBe(
-      'kunomax_session=scoped; shared=1'
+      'max_session=scoped; shared=1'
     )
     expect(store.cookieHeaderFor(LEGACY, 'https://gw.example.com/gw-b/api/status')).toBe('shared=1')
   })
@@ -103,11 +103,11 @@ describe('RemoteSessionCookieStore', () => {
   it('overwrites a cookie when the gateway rotates it and deletes it on an expiring Set-Cookie', () => {
     const store = new RemoteSessionCookieStore()
 
-    store.record(LEGACY, 'https://gw.example.com', 'kunomax_session=old; Path=/')
-    store.record(LEGACY, 'https://gw.example.com', 'kunomax_session=new; Path=/')
-    expect(store.cookieHeaderFor(LEGACY, 'https://gw.example.com/')).toBe('kunomax_session=new')
+    store.record(LEGACY, 'https://gw.example.com', 'max_session=old; Path=/')
+    store.record(LEGACY, 'https://gw.example.com', 'max_session=new; Path=/')
+    expect(store.cookieHeaderFor(LEGACY, 'https://gw.example.com/')).toBe('max_session=new')
 
-    store.record(LEGACY, 'https://gw.example.com', 'kunomax_session=; Path=/; Max-Age=0')
+    store.record(LEGACY, 'https://gw.example.com', 'max_session=; Path=/; Max-Age=0')
     expect(store.cookieHeaderFor(LEGACY, 'https://gw.example.com/')).toBeNull()
   })
 
@@ -115,14 +115,14 @@ describe('RemoteSessionCookieStore', () => {
     const store = new RemoteSessionCookieStore()
 
     store.recordFromJar(LEGACY, 'https://gw.example.com', [
-      { name: 'kunomax_session', value: 'jar-value', path: '/' },
+      { name: 'max_session', value: 'jar-value', path: '/' },
       { name: 'scoped', value: 's', path: '/gw-a' },
       { name: '', value: 'x' },
       { value: 'no-name' }
     ])
 
-    expect(store.cookieHeaderFor(LEGACY, 'https://gw.example.com/x')).toBe('kunomax_session=jar-value')
-    expect(store.cookieHeaderFor(LEGACY, 'https://gw.example.com/gw-a/x')).toBe('kunomax_session=jar-value; scoped=s')
+    expect(store.cookieHeaderFor(LEGACY, 'https://gw.example.com/x')).toBe('max_session=jar-value')
+    expect(store.cookieHeaderFor(LEGACY, 'https://gw.example.com/gw-a/x')).toBe('max_session=jar-value; scoped=s')
   })
 
   it('clear drops the target partition+origin, a whole partition, or everything', () => {

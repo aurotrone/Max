@@ -1,5 +1,5 @@
-import type { SubagentStatus } from '@kunomax/shared/gateway-events'
-import type { SpawnTreeLoadResponse } from '@kunomax/shared/gateway-types'
+import type { SubagentStatus } from '@max/shared/gateway-events'
+import type { SpawnTreeLoadResponse } from '@max/shared/gateway-types'
 import { atom } from 'nanostores'
 
 import type { SubagentProgress } from '../types.js'

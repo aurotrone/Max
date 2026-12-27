@@ -12,12 +12,12 @@ from starlette.responses import JSONResponse
 
 from gateway.pool_claim.apply import apply_claim
 from gateway.run_api import _read_bounded_http_body
-from kunomax_cli import managed_scope
-from kunomax_cli.config import (
+from max_cli import managed_scope
+from max_cli.config import (
     _deep_merge, env_write_refusal, is_managed, require_readable_config_before_write, save_config, save_env_value)
-from kunomax_cli.config_backend import CONFIG_MUTATION_LOCK, ConfigBackendUnavailable
-from kunomax_cli.pool_claim import available_claim_secret, claim_started
-from kunomax_constants import get_process_kunomax_home
+from max_cli.config_backend import CONFIG_MUTATION_LOCK, ConfigBackendUnavailable
+from max_cli.pool_claim import available_claim_secret, claim_started
+from max_constants import get_process_max_home
 
 
 class PoolClaimBody(BaseModel):
@@ -31,7 +31,7 @@ class PoolClaimBody(BaseModel):
 
 def _persist(body: PoolClaimBody) -> str | None:
     """Return a refusal before reservation. Any failure after it retires the slot."""
-    from kunomax_cli.auth import _auth_store_lock, _save_auth_store
+    from max_cli.auth import _auth_store_lock, _save_auth_store
     from utils import atomic_write_text
 
     # The writers below refuse a locked setting by returning, which would read as a claim that worked.
@@ -56,7 +56,7 @@ def _persist(body: PoolClaimBody) -> str | None:
         with CONFIG_MUTATION_LOCK:
             save_config(_deep_merge(require_readable_config_before_write(), body.config))
     if body.soul is not None:
-        atomic_write_text(get_process_kunomax_home() / "SOUL.md", body.soul)
+        atomic_write_text(get_process_max_home() / "SOUL.md", body.soul)
     return None
 
 

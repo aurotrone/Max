@@ -40,7 +40,7 @@ const { hostMock } = vi.hoisted(() => ({
   }
 }))
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { atom: nanoAtom } = await import('nanostores')
 
   return {
@@ -52,7 +52,7 @@ vi.mock('@kunomax/plugin-sdk', async () => {
   }
 })
 
-vi.mock('./shared', () => ({ getPluginCtx: () => null, ID: 'kunomax-bots' }))
+vi.mock('./shared', () => ({ getPluginCtx: () => null, ID: 'max-bots' }))
 
 /** Gateway rows carry a session id on `last_session` that the plugin's
  *  `SessionPreview` type deliberately does not model; the fixtures keep it so
@@ -72,8 +72,8 @@ beforeEach(() => {
 })
 
 describe('the @handle a bot answers to', () => {
-  it('presents the primary profile as @kunomax — "default" never surfaces in the UI', () => {
-    expect(botHandle('default')).toBe('kunomax')
+  it('presents the primary profile as @max — "default" never surfaces in the UI', () => {
+    expect(botHandle('default')).toBe('max')
     expect(botHandle('ops')).toBe('ops')
   })
 
@@ -84,7 +84,7 @@ describe('the @handle a bot answers to', () => {
 
 describe('renamed bots stay taggable', () => {
   it('drops reserved tokens so a rename cannot hijack a built-in tag', () => {
-    expect(mentionNameForms('Kunomax')).toEqual([])
+    expect(mentionNameForms('Max')).toEqual([])
     expect(mentionNameForms('@everyone')).toEqual([])
     expect(mentionNameForms('')).toEqual([])
   })
@@ -94,20 +94,20 @@ describe('renamed bots stay taggable', () => {
 
     expect(botMentionTag(row({ name: 'writer' }))).toBe('research-buddy')
     expect(botMentionTag(row({ name: 'ops' }))).toBe('ops')
-    expect(botMentionTag(row({ name: 'default' }))).toBe('kunomax')
-    // display_name (`kunomax profile rename`) drives the tag too.
+    expect(botMentionTag(row({ name: 'default' }))).toBe('max')
+    // display_name (`max profile rename`) drives the tag too.
     expect(botMentionTag(row({ display_name: 'Deal Finder', name: 'scout' }))).toBe('deal-finder')
   })
 
-  it('tags an untitled default by its real machine name and still resolves kunomax/default', () => {
-    const spark = row({ connectionId: 'cloud', connectionLabel: 'Spark', handle: 'kunomax', name: 'default', remoteSource: true })
+  it('tags an untitled default by its real machine name and still resolves max/default', () => {
+    const spark = row({ connectionId: 'cloud', connectionLabel: 'Spark', handle: 'max', name: 'default', remoteSource: true })
 
     expect(botMentionTag(spark)).toBe('spark')
     expect(resolveRosterMentions('@spark', [spark])).toEqual([spark])
-    expect(resolveRosterMentions('@kunomax', [spark])).toEqual([spark])
+    expect(resolveRosterMentions('@max', [spark])).toEqual([spark])
     expect(resolveRosterMentions('@default', [spark])).toEqual([spark])
     // A generic label never becomes the tag.
-    expect(botMentionTag(row({ connectionLabel: 'This device', name: 'default' }))).toBe('kunomax')
+    expect(botMentionTag(row({ connectionLabel: 'This device', name: 'default' }))).toBe('max')
   })
 
   it('resolves a renamed bot by its friendly tag AND its old handle', () => {
@@ -142,11 +142,11 @@ describe('resolving @mentions against the roster', () => {
     expect(resolveRosterMentions('ping @bob-mac-mini', roster, live).map(bot => bot.name)).toEqual(['bob'])
   })
 
-  it('never treats @kunomax in your own chat as a handoff to yourself', () => {
-    expect(resolveRosterMentions('@kunomax do it', roster, { connectionId: 'local', name: 'default' })).toEqual([])
+  it('never treats @max in your own chat as a handoff to yourself', () => {
+    expect(resolveRosterMentions('@max do it', roster, { connectionId: 'local', name: 'default' })).toEqual([])
     // From ANOTHER bot's chat the same tag is a real handoff.
     expect(
-      resolveRosterMentions('@kunomax do it', roster, { connectionId: 'mac-mini', name: 'dixie' }).map(bot => bot.name)
+      resolveRosterMentions('@max do it', roster, { connectionId: 'mac-mini', name: 'dixie' }).map(bot => bot.name)
     ).toEqual(['default'])
   })
 
@@ -264,7 +264,7 @@ describe('roster search narrows without re-ranking', () => {
       'agency-audio-designer',
       'agency-ai-engineer'
     ])
-    expect(filterBots(roster, meta, '@kunomax').map(bot => bot.name)).toEqual(['default'])
+    expect(filterBots(roster, meta, '@max').map(bot => bot.name)).toEqual(['default'])
     expect(filterBots(roster, meta, 'default').map(bot => bot.name)).toEqual(['default'])
   })
 
@@ -348,7 +348,7 @@ describe('needs-attention badge (#93091 item 3)', () => {
         'Error code: 401 - {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}'
       )
     ).toBe('provider_auth_or_access')
-    expect(reasonFor('No LLM provider configured. Run kunomax model to pick one.')).toBe('missing_config')
+    expect(reasonFor('No LLM provider configured. Run max model to pick one.')).toBe('missing_config')
     expect(reasonFor('No access token found for profile')).toBe('missing_config')
     expect(reasonFor('Your account is out of funds')).toBe('provider_quota_limit')
     expect(reasonFor('quota exceeded for this billing period')).toBe('provider_quota_limit')

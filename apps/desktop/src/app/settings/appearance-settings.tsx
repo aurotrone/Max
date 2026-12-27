@@ -9,7 +9,7 @@ import { SearchField } from '@/components/ui/search-field'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Slider } from '@/components/ui/slider'
 import type { DesktopMarketplaceSearchItem } from '@/global'
-import { saveKunomaxConfig } from '@/kunomax'
+import { saveMaxConfig } from '@/max'
 import { useWheelHandoff } from '@/hooks/use-wheel-handoff'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
@@ -78,7 +78,7 @@ import { installVscodeThemeFromMarketplace } from '@/themes/install'
 import type { DesktopTheme } from '@/themes/types'
 import { $marketplaceInstalls, isUserTheme, removeUserTheme } from '@/themes/user-themes'
 
-import { setKunomaxConfigCache, useKunomaxConfigRecord } from '../hooks/use-config-record'
+import { setMaxConfigCache, useMaxConfigRecord } from '../hooks/use-config-record'
 
 import { appearanceAdvancedCopy, type AppearanceAdvancedCopy, readingWidthLabels } from './appearance-advanced-copy'
 import { AppearanceExtraSlot } from './appearance-contrib'
@@ -117,7 +117,7 @@ import { useSettingDeepLink } from './use-setting-deep-link'
 function ResumeLastSessionSetting() {
   const { t } = useI18n()
   const a = t.settings.appearance
-  const configQuery = useKunomaxConfigRecord()
+  const configQuery = useMaxConfigRecord()
   const config = configQuery.data
   const writeScope = configQuery.writeScope
   const checked = (config?.display as { resume_last_session?: unknown } | undefined)?.resume_last_session !== false
@@ -128,17 +128,17 @@ function ResumeLastSessionSetting() {
     }
 
     const next = setNested(config, 'display.resume_last_session', on)
-    setKunomaxConfigCache(next)
+    setMaxConfigCache(next)
     // Sparse patch: PUT /api/config deep-merges, and echoing the cached
     // snapshot would overwrite keys other surfaces changed since it loaded.
-    void saveKunomaxConfig(setNested({}, 'display.resume_last_session', on), writeScope)
+    void saveMaxConfig(setNested({}, 'display.resume_last_session', on), writeScope)
       .then(result => {
         if (!result.ok) {
           throw new Error(t.settings.config.autosaveFailed)
         }
       })
       .catch(error => {
-        setKunomaxConfigCache(config)
+        setMaxConfigCache(config)
         notifyError(error, t.settings.config.autosaveFailed)
       })
   }
@@ -225,7 +225,7 @@ function MarketplaceThemeResults({
 
   const search = useQuery({
     enabled: debounced.length > 0,
-    queryFn: () => window.kunomaxDesktop?.themes?.searchMarketplace(debounced) ?? Promise.resolve([]),
+    queryFn: () => window.maxDesktop?.themes?.searchMarketplace(debounced) ?? Promise.resolve([]),
     queryKey: ['marketplace-themes-settings', debounced],
     staleTime: 5 * 60 * 1000
   })
@@ -854,7 +854,7 @@ function WindowDeviceRows() {
     <>
       {!portal && <TabStripRow />}
       {!portal && <AppActionsRow />}
-      {Boolean(window.kunomaxDesktop?.minimizeToTray) && (
+      {Boolean(window.maxDesktop?.minimizeToTray) && (
         <div id={settingElementId(ids.minimizeToTray)}>
           <MinimizeToTraySetting />
         </div>

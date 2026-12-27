@@ -95,8 +95,8 @@ export function useRemoteOAuth(options: RemoteOAuthOptions): RemoteOAuth {
       const identity = oauthLoginIdentity?.()
 
       const result = identity
-        ? await window.kunomaxDesktop.oauthLoginConnectionConfig(url, identity)
-        : await window.kunomaxDesktop.oauthLoginConnectionConfig(url)
+        ? await window.maxDesktop.oauthLoginConnectionConfig(url, identity)
+        : await window.maxDesktop.oauthLoginConnectionConfig(url)
 
       if (!current()) {
         return
@@ -144,7 +144,7 @@ export function useRemoteOAuth(options: RemoteOAuthOptions): RemoteOAuth {
     setSigningIn(true)
 
     try {
-      const result = await window.kunomaxDesktop.oauthLogoutConnectionConfig(url)
+      const result = await window.maxDesktop.oauthLogoutConnectionConfig(url)
       // The signed-out account's chats must not paint on the next launch.
       clearAllSidebarSnapshots()
 

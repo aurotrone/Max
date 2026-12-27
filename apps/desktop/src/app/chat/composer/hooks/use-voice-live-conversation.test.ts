@@ -253,7 +253,7 @@ describe('Voice-live toast copy', () => {
   })
 })
 
-describe('GPT-Live delegation → Kunomax turn', () => {
+describe('GPT-Live delegation → Max turn', () => {
   it('sends the latest user words as the turn and the exchange as model-only context', () => {
     // The delegation event carries no text: both are reconstructed from
     // transcript deltas, fragments of one speaker concatenated as received.
@@ -450,7 +450,7 @@ describe('Gemini Live mode in useVoiceLiveConversation', () => {
     expect(hook.result.current.status).toBe('listening')
   })
 
-  // Recorded live (lvf-s2-04): Gemini called ask_kunomax, then the same request again 0.92 s later
+  // Recorded live (lvf-s2-04): Gemini called ask_max, then the same request again 0.92 s later
   // while the turn ran. The second one interrupted the first ("Your request was not processed")
   // and the chat showed the request twice.
   it('the same request handed off twice while its turn runs is that turn, not a newer one', async () => {
@@ -515,7 +515,7 @@ describe('Gemini Live mode in useVoiceLiveConversation', () => {
   })
 })
 
-describe('Grok Voice delegation → Kunomax turn', () => {
+describe('Grok Voice delegation → Max turn', () => {
   beforeEach(resetToasts)
   afterEach(() => {
     cleanup()
@@ -611,7 +611,7 @@ describe('Live engine work outlives the call', () => {
   beforeEach(resetToasts)
   afterEach(cleanup)
 
-  it('hanging up closes the voice only: a delegated Kunomax turn still running is not interrupted', async () => {
+  it('hanging up closes the voice only: a delegated Max turn still running is not interrupted', async () => {
     const onInterrupt = vi.fn()
     const onSubmit = vi.fn()
     const hook = renderHook(({ busy }) =>
@@ -808,7 +808,7 @@ describe('Each live call starts clean', () => {
   })
 })
 
-describe('Live voice while Kunomax works', () => {
+describe('Live voice while Max works', () => {
   beforeEach(() => {
     resetToasts()
     transport.sessions.length = 0
@@ -879,7 +879,7 @@ describe('Live voice while Kunomax works', () => {
     expect(session.speak).not.toHaveBeenCalled()
   })
 
-  it('status notes carry the milestones: planned steps, the current step, what Kunomax is doing', async () => {
+  it('status notes carry the milestones: planned steps, the current step, what Max is doing', async () => {
     const turn: Turn = {
       reply: null,
       steps: 7,
@@ -920,7 +920,7 @@ describe('Live voice while Kunomax works', () => {
     expect(session.progress).toHaveBeenCalledTimes(2)
   })
 
-  it("holds Kunomax' reply while the user talks and while the voice answers them, then speaks it in a quiet moment", async () => {
+  it("holds Max' reply while the user talks and while the voice answers them, then speaks it in a quiet moment", async () => {
     const turn: Turn = { reply: null, tool: null }
     const { handlers, hook, session, wait } = await delegating(turn)
 
@@ -1043,7 +1043,7 @@ describe('Live voice while Kunomax works', () => {
     expect(note).not.toMatch(/(finished|done|completed) \d+ step/i)
   })
 
-  it('nothing the voice is told while it works names Kunomax or a helper as a separate worker', async () => {
+  it('nothing the voice is told while it works names Max or a helper as a separate worker', async () => {
     const turn: Turn = {
       reply: null,
       steps: 4,
@@ -1059,10 +1059,10 @@ describe('Live voice while Kunomax works', () => {
 
     const told = [...session.think.mock.calls, ...session.progress.mock.calls].map(([, text]) => String(text))
     expect(told.length).toBeGreaterThan(2)
-    expect(told.filter(text => /\bKunomax\b|\bagent\b|\bhelper\b/i.test(text))).toEqual([])
+    expect(told.filter(text => /\bMax\b|\bagent\b|\bhelper\b/i.test(text))).toEqual([])
   })
 
-  it('a finished answer the voice never got to say rides the next request, so Kunomax can include it', async () => {
+  it('a finished answer the voice never got to say rides the next request, so Max can include it', async () => {
     // GPT-Live e-bike run: the comparison and pick finished while the voice was still talking, the
     // user's add-on ("make sure it says whether each one has a throttle") came as a new delegation,
     // and the pick was never heard.
@@ -1108,7 +1108,7 @@ describe('Live voice while Kunomax works', () => {
     expect(context).toContain('never spoken')
   })
 
-  /** A GPT-Live call that handed Kunomax the hike plan, with the submit and interrupt seams recorded. */
+  /** A GPT-Live call that handed Max the hike plan, with the submit and interrupt seams recorded. */
   async function hikePlan() {
     const onSubmit = vi.fn()
     const onInterrupt = vi.fn()
@@ -1159,9 +1159,9 @@ describe('Live voice while Kunomax works', () => {
     return { asksStatus, hook, onInterrupt, onSubmit, session, turn, userSays, wait }
   }
 
-  it('a status question asked as the answer lands starts no second Kunomax turn: the answer is said once', async () => {
+  it('a status question asked as the answer lands starts no second Max turn: the answer is said once', async () => {
     // hl3/hl7: the answer finished while the user asked "How far along are you?"; the question went to
-    // Kunomax with the unheard answer attached, and the chat ended with the same answer twice.
+    // Max with the unheard answer attached, and the chat ended with the same answer twice.
     const { asksStatus, hook, onInterrupt, onSubmit, session, turn, userSays, wait } = await hikePlan()
     const answer = 'Saturday is the better day. I saved three trails to your hike plan.'
 
@@ -1197,7 +1197,7 @@ describe('Live voice while Kunomax works', () => {
     ])
   })
 
-  it('a status question while Kunomax works neither interrupts the task nor starts another', async () => {
+  it('a status question while Max works neither interrupts the task nor starts another', async () => {
     const { asksStatus, hook, onInterrupt, onSubmit, session, turn, wait } = await hikePlan()
 
     await wait(5_000)
@@ -1215,7 +1215,7 @@ describe('Live voice while Kunomax works', () => {
   it.each([
     ["Use Rome. How's it going?", [['Use Rome.']]],
     ["Thanks. How's it going?", []]
-  ])('a short change said with a status question mid-task still reaches Kunomax: %s', async (said, asides) => {
+  ])('a short change said with a status question mid-task still reaches Max: %s', async (said, asides) => {
     // Review of the status split: judged on the change alone, a 2-word correction was too short to
     // read as one and was lost; a reaction plus a status question is still the voice's to answer.
     const onAside = vi.fn(async () => true)
@@ -1253,9 +1253,9 @@ describe('Live voice while Kunomax works', () => {
     expect(onAside.mock.calls).toEqual(asides)
   })
 
-  it('a status question said right after a change mid-task reaches Kunomax without the status question', async () => {
+  it('a status question said right after a change mid-task reaches Max without the status question', async () => {
     // Live (GPT-Live, lvf-gpt-02 / lvf-s3-01): "Actually, swap Paris for Rome." then "How's it going?"
-    // 1.4 s later settle as ONE aside; the whole of it went to Kunomax, which answered "I'm doing well".
+    // 1.4 s later settle as ONE aside; the whole of it went to Max, which answered "I'm doing well".
     const onAside = vi.fn(async () => true)
     const onSubmit = vi.fn()
     const hook = renderHook(() =>
@@ -1496,7 +1496,7 @@ describe('Live voice while Kunomax works', () => {
     hook.rerender({ busy: true })
     await wait(3_000)
 
-    // Steered while Kunomax was still searching: no answer text exists yet.
+    // Steered while Max was still searching: no answer text exists yet.
     act(() => {
       handlers.onDelegation('d1', [], { action: 'steer', request: 'Swap Paris for Rome' })
     })
@@ -1675,7 +1675,7 @@ describe('Live voice while Kunomax works', () => {
     hook.rerender({ busy: true })
     await wait(3_000)
 
-    // While Kunomax still works, the change joins the running task as a note.
+    // While Max still works, the change joins the running task as a note.
     await keptToItself('Actually, swap Paris for Rome.', 'Okay, checking Lisbon, Madrid and Rome.')
     expect(onAside).toHaveBeenCalledWith('Actually, swap Paris for Rome.')
     expect(onSubmit).toHaveBeenCalledTimes(1)

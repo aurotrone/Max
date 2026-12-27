@@ -1,7 +1,7 @@
 import { PassThrough } from 'node:stream'
 
-import { renderSync } from '@kunomax/ink'
-import type { LoopSnapshot } from '@kunomax/shared/gateway-events'
+import { renderSync } from '@max/ink'
+import type { LoopSnapshot } from '@max/shared/gateway-events'
 import React from 'react'
 import stripAnsi from 'strip-ansi'
 import { expect, it, vi } from 'vitest'

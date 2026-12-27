@@ -8,7 +8,7 @@ const state = {
   sshUser: 'operator',
   sshPort: 2222,
   sshKeyPath: '/keys/linux',
-  sshRemoteKunomaxPath: '/opt/kunomax'
+  sshRemoteMaxPath: '/opt/max'
 }
 
 describe('selectSshHost', () => {
@@ -19,7 +19,7 @@ describe('selectSshHost', () => {
       sshUser: '',
       sshPort: null,
       sshKeyPath: '',
-      sshRemoteKunomaxPath: ''
+      sshRemoteMaxPath: ''
     })
   })
 
@@ -33,11 +33,11 @@ describe('selectSshHost', () => {
       enrichSelectedSshHost(selected, 'mac-box', {
         identityFile: '~/.ssh/id_ed25519',
         port: 22,
-        user: 'kunomax'
+        user: 'max'
       })
     ).toMatchObject({
       sshHost: 'mac-box',
-      sshUser: 'kunomax',
+      sshUser: 'max',
       sshPort: null,
       sshKeyPath: '~/.ssh/id_ed25519'
     })

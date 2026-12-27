@@ -12,8 +12,8 @@ const mocks = vi.hoisted(() => ({
   sync: vi.fn()
 }))
 
-vi.mock('@/kunomax', () => ({
-  saveKunomaxConfigRecord: async (config: Record<string, unknown>) => {
+vi.mock('@/max', () => ({
+  saveMaxConfigRecord: async (config: Record<string, unknown>) => {
     mocks.order.push(`save:${JSON.stringify(config)}`)
 
     return mocks.save(config)
@@ -55,8 +55,8 @@ vi.mock('@/store/notifications', () => ({
 }))
 
 vi.mock('../hooks/use-config-record', () => ({
-  kunomaxConfigCacheWriter: () => () => undefined,
-  useKunomaxConfigRecord: () => ({ data: mocks.loadedConfig, writeScope: { profile: 'work' } })
+  maxConfigCacheWriter: () => () => undefined,
+  useMaxConfigRecord: () => ({ data: mocks.loadedConfig, writeScope: { profile: 'work' } })
 }))
 
 describe('BrowserRealProfilePanel in-app browser sign-ins', () => {
@@ -68,7 +68,7 @@ describe('BrowserRealProfilePanel in-app browser sign-ins', () => {
 
       return { status: 'imported', imported: 2, skipped: 0, failed: 0, cleared: 0 }
     })
-    window.kunomaxDesktop = { syncPreviewSignins: mocks.sync } as unknown as typeof window.kunomaxDesktop
+    window.maxDesktop = { syncPreviewSignins: mocks.sync } as unknown as typeof window.maxDesktop
   })
 
   afterEach(() => {

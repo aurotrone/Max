@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { KunomaxConfigRecord } from '@/types/kunomax'
+import type { MaxConfigRecord } from '@/types/max'
 
 import { BUILTIN_PERSONALITIES, ENUM_OPTIONS } from './constants'
 import { defineFieldCopy, fieldCopyForSchemaKey } from './field-copy'
@@ -76,7 +76,7 @@ describe('settings helpers', () => {
   })
 
   it('reads and writes nested config paths', () => {
-    const config: KunomaxConfigRecord = { display: { theme: 'mono' } }
+    const config: MaxConfigRecord = { display: { theme: 'mono' } }
     const next = setNested(config, 'display.theme', 'slate')
 
     expect(getNested(next, 'display.theme')).toBe('slate')
@@ -85,7 +85,7 @@ describe('settings helpers', () => {
 
   it('Reasoning Blocks shows and writes the local key a local /reasoning saved', () => {
     // After a local `/reasoning hide`: the local key wins on every local surface.
-    const config: KunomaxConfigRecord = { display: { show_reasoning: true, platforms: { cli: { show_reasoning: false } } } }
+    const config: MaxConfigRecord = { display: { show_reasoning: true, platforms: { cli: { show_reasoning: false } } } }
 
     expect(configFieldValue(config, 'display.show_reasoning')).toBe(false)
     const next = setConfigField(config, 'display.show_reasoning', true)
@@ -101,7 +101,7 @@ describe('settings helpers', () => {
 
   it('Reasoning Blocks reads a quoted local value as the gateway does', () => {
     const shown = (value: unknown) =>
-      configFieldValue({ display: { show_reasoning: true, platforms: { cli: { show_reasoning: value } } } } as KunomaxConfigRecord, 'display.show_reasoning')
+      configFieldValue({ display: { show_reasoning: true, platforms: { cli: { show_reasoning: value } } } } as MaxConfigRecord, 'display.show_reasoning')
 
     for (const off of ['false', 'False', '0', 'no', 'off', ' false ']) {
       expect(shown(off)).toBe(false)
@@ -115,7 +115,7 @@ describe('settings helpers', () => {
   })
 
   it('rejects prototype-polluting config paths', () => {
-    const config: KunomaxConfigRecord = {}
+    const config: MaxConfigRecord = {}
 
     expect(() => setNested(config, '__proto__.polluted', true)).toThrow('Unsafe config path')
     expect(() => setNested(config, 'constructor.prototype.polluted', true)).toThrow('Unsafe config path')
@@ -144,8 +144,8 @@ describe('settings helpers', () => {
       // KIMI_CN_ likewise must beat KIMI_.
       expect(providerGroup('KIMI_CN_API_KEY')).toBe('Kimi (China)')
       expect(providerGroup('KIMI_API_KEY')).toBe('Kimi / Moonshot')
-      // KUNOMAX_QWEN_ shares the KUNOMAX_ stem with other integrations.
-      expect(providerGroup('KUNOMAX_QWEN_BASE_URL')).toBe('DashScope (Qwen)')
+      // MAX_QWEN_ shares the MAX_ stem with other integrations.
+      expect(providerGroup('MAX_QWEN_BASE_URL')).toBe('DashScope (Qwen)')
       expect(providerGroup('GEMINI_API_KEY')).toBe('Gemini')
     })
 
@@ -155,7 +155,7 @@ describe('settings helpers', () => {
   })
 
   describe('enumOptionsFor — backend selector dropdowns', () => {
-    const config: KunomaxConfigRecord = {}
+    const config: MaxConfigRecord = {}
 
     it('merges backend voice providers without duplicates or changing model-specific voices', () => {
       for (const kind of ['tts', 'stt'] as const) {
@@ -163,7 +163,7 @@ describe('settings helpers', () => {
         const builtins = ENUM_OPTIONS[key]
         const plugin = kind === 'tts' ? 'fish-audio' : 'plugin-asr'
 
-        const withCommand: KunomaxConfigRecord = {
+        const withCommand: MaxConfigRecord = {
           [kind]: { providers: { custom: { type: 'command', command: 'voice-command' } } }
         }
 
@@ -203,10 +203,10 @@ describe('settings helpers', () => {
       expect(voices).not.toContain('marin')
     })
 
-    it('keeps the managed Kunomax subscription selectable for TTS and STT', () => {
+    it('keeps the managed Max subscription selectable for TTS and STT', () => {
       // The runtime routes ``nous`` through its OpenAI audio path, so it is a
       // real selection even though it is not a native OpenAI provider name.
-      // Without it in the display list, switching away from Kunomax erased the
+      // Without it in the display list, switching away from Max erased the
       // option for good (the select could only show the current value).
       expect(enumOptionsFor('tts.provider', 'edge', config)).toContain('nous')
       expect(enumOptionsFor('stt.provider', 'local', config)).toContain('nous')
@@ -240,7 +240,7 @@ describe('settings helpers', () => {
     })
 
     it('surfaces user-defined command-type TTS providers (canonical providers nesting + legacy)', () => {
-      const withCustom: KunomaxConfigRecord = {
+      const withCustom: MaxConfigRecord = {
         tts: {
           provider: 'neutts',
           // canonical location the runtime resolves first: tts.providers.<name>
@@ -273,7 +273,7 @@ describe('settings helpers', () => {
     })
 
     it('surfaces command-type STT providers too (canonical providers nesting)', () => {
-      const withCustom: KunomaxConfigRecord = {
+      const withCustom: MaxConfigRecord = {
         stt: {
           provider: 'local',
           providers: { myasr: { type: 'command', command: 'curl …' } }
@@ -292,7 +292,7 @@ describe('settings helpers', () => {
     // STT), where filtering on ENUM_OPTIONS instead of the runtime's built-in set
     // would wrongly offer a provider that can never dispatch.
     it('never offers a built-in name as a command provider, even one absent from the dropdown list', () => {
-      const shadowing: KunomaxConfigRecord = {
+      const shadowing: MaxConfigRecord = {
         tts: {
           provider: 'edge',
           providers: {
@@ -314,7 +314,7 @@ describe('settings helpers', () => {
     })
 
     it('never offers a built-in STT name absent from the dropdown list as a command provider', () => {
-      const shadowing: KunomaxConfigRecord = {
+      const shadowing: MaxConfigRecord = {
         stt: {
           provider: 'local',
           providers: {
@@ -334,9 +334,9 @@ describe('settings helpers', () => {
     })
   })
 
-  describe('voiceFieldVisible — managed Kunomax subscription', () => {
-    it('shows the openai TTS fields while Kunomax is selected', () => {
-      const config: KunomaxConfigRecord = {
+  describe('voiceFieldVisible — managed Max subscription', () => {
+    it('shows the openai TTS fields while Max is selected', () => {
+      const config: MaxConfigRecord = {
         tts: { provider: 'nous', openai: { model: 'gpt-4o-mini-tts', voice: 'alloy' }, edge: {} }
       }
 
@@ -345,8 +345,8 @@ describe('settings helpers', () => {
       expect(voiceFieldVisible('tts.edge.voice', config)).toBe(false)
     })
 
-    it('shows the openai STT fields while Kunomax is selected', () => {
-      const config: KunomaxConfigRecord = {
+    it('shows the openai STT fields while Max is selected', () => {
+      const config: MaxConfigRecord = {
         stt: { enabled: true, provider: 'nous', openai: { model: 'whisper-1' }, local: {} }
       }
 
@@ -356,8 +356,8 @@ describe('settings helpers', () => {
       expect(voiceFieldVisible('stt.local.model', config)).toBe(false)
     })
 
-    it('still hides every STT sub-field when Kunomax is selected but STT is off', () => {
-      const config: KunomaxConfigRecord = { stt: { enabled: false, provider: 'nous', openai: {} } }
+    it('still hides every STT sub-field when Max is selected but STT is off', () => {
+      const config: MaxConfigRecord = { stt: { enabled: false, provider: 'nous', openai: {} } }
 
       expect(voiceFieldVisible('stt.openai.model', config)).toBe(false)
     })
@@ -365,10 +365,10 @@ describe('settings helpers', () => {
 
   describe('enumOptionsFor — display.personality dropdown', () => {
     it('lists a root-level `personalities` block alongside the built-ins (#123297)', () => {
-      // The Python spec (`kunomax_cli.personality.available_personalities`) overlays
+      // The Python spec (`max_cli.personality.available_personalities`) overlays
       // the built-ins with the root `personalities` block then `agent.personalities`;
       // the dropdown must surface a root-registered persona the CLI/gateway resolve.
-      const config: KunomaxConfigRecord = { personalities: { root_persona: { prompt: 'hi' } } }
+      const config: MaxConfigRecord = { personalities: { root_persona: { prompt: 'hi' } } }
       const opts = enumOptionsFor('display.personality', '', config)
 
       // Derive the expected built-ins from the source of truth, per the repo's
@@ -382,7 +382,7 @@ describe('settings helpers', () => {
     })
 
     it('merges root and agent personalities, deduping a clashing name', () => {
-      const config: KunomaxConfigRecord = {
+      const config: MaxConfigRecord = {
         personalities: { root_persona: {}, shared: {} },
         agent: { personalities: { agent_persona: {}, shared: {} } }
       }
@@ -396,7 +396,7 @@ describe('settings helpers', () => {
 
     it('ignores a non-object or array `personalities` block', () => {
       for (const bad of [[], 'nope', 42, null]) {
-        const opts = enumOptionsFor('display.personality', '', { personalities: bad } as KunomaxConfigRecord)!
+        const opts = enumOptionsFor('display.personality', '', { personalities: bad } as MaxConfigRecord)!
         // still the built-ins + empty sentinel, no crash on a malformed block
         expect(opts).toContain('')
 
@@ -411,9 +411,9 @@ describe('settings helpers', () => {
       // spellings; without matching that, the dropdown offers a case-variant duplicate,
       // a whitespace-padded name, or a neutral name the runtime canonicalises away —
       // rows the user can pick but that never load the definition shown (#123297).
-      const config: KunomaxConfigRecord = {
+      const config: MaxConfigRecord = {
         personalities: { Catgirl: {}, '  Spaced  ': {}, none: {}, Default: {}, NEUTRAL: {} }
-      } as KunomaxConfigRecord
+      } as MaxConfigRecord
 
       const opts = enumOptionsFor('display.personality', '', config)!
 
@@ -433,7 +433,7 @@ describe('settings helpers', () => {
 
   describe('sectionFieldEntries', () => {
     it('infers the field type from the config value when the schema omits the key', () => {
-      const config: KunomaxConfigRecord = { memory: { provider: '', memory_enabled: true, memory_char_limit: 2200 } }
+      const config: MaxConfigRecord = { memory: { provider: '', memory_enabled: true, memory_char_limit: 2200 } }
 
       const fields = new Map(sectionFieldEntries({}, config).get('memory') ?? [])
 
@@ -444,7 +444,7 @@ describe('settings helpers', () => {
 
     it('prefers the backend schema entry over inference when both exist', () => {
       const schema = { 'memory.provider': { type: 'select' as const, options: ['honcho'] } }
-      const config: KunomaxConfigRecord = { memory: { provider: 'honcho' } }
+      const config: MaxConfigRecord = { memory: { provider: 'honcho' } }
 
       const field = new Map(sectionFieldEntries(schema, config).get('memory') ?? []).get('memory.provider')
 
@@ -459,8 +459,8 @@ describe('settings helpers', () => {
 
   describe('clearsEnabledToolsets', () => {
     it('flags a non-empty → empty transition', () => {
-      const prev: KunomaxConfigRecord = { toolsets: ['memory', 'terminal', 'web_search'] }
-      const next: KunomaxConfigRecord = { toolsets: [] }
+      const prev: MaxConfigRecord = { toolsets: ['memory', 'terminal', 'web_search'] }
+      const next: MaxConfigRecord = { toolsets: [] }
 
       expect(clearsEnabledToolsets(prev, next)).toBe(true)
     })
@@ -469,22 +469,22 @@ describe('settings helpers', () => {
       // PUT /api/config deep-merges the override onto the stored config, so an
       // import that omits `toolsets` keeps the existing list — no wipe happens,
       // so there is nothing to confirm.
-      const prev: KunomaxConfigRecord = { toolsets: ['memory'] }
-      const next: KunomaxConfigRecord = {}
+      const prev: MaxConfigRecord = { toolsets: ['memory'] }
+      const next: MaxConfigRecord = {}
 
       expect(clearsEnabledToolsets(prev, next)).toBe(false)
     })
 
     it('does not flag when at least one toolset remains', () => {
-      const prev: KunomaxConfigRecord = { toolsets: ['memory', 'terminal'] }
-      const next: KunomaxConfigRecord = { toolsets: ['memory'] }
+      const prev: MaxConfigRecord = { toolsets: ['memory', 'terminal'] }
+      const next: MaxConfigRecord = { toolsets: ['memory'] }
 
       expect(clearsEnabledToolsets(prev, next)).toBe(false)
     })
 
     it('does not flag when the list was already empty', () => {
-      const prev: KunomaxConfigRecord = { toolsets: [] }
-      const next: KunomaxConfigRecord = { toolsets: [] }
+      const prev: MaxConfigRecord = { toolsets: [] }
+      const next: MaxConfigRecord = { toolsets: [] }
 
       expect(clearsEnabledToolsets(prev, next)).toBe(false)
     })
@@ -493,38 +493,38 @@ describe('settings helpers', () => {
   describe('diffConfig', () => {
     it('omits a top-level key the draft never touched', () => {
       // The autosave baseline is a snapshot taken when Settings opened. A key
-      // an agent set via `kunomax config set` while the page sat open must not
+      // an agent set via `max config set` while the page sat open must not
       // come back in the patch just because it's still present in the draft.
-      const baseline: KunomaxConfigRecord = { fallback_providers: ['nara1'], timezone: 'UTC' }
-      const draft: KunomaxConfigRecord = { fallback_providers: ['nara1'], timezone: 'America/New_York' }
+      const baseline: MaxConfigRecord = { fallback_providers: ['nara1'], timezone: 'UTC' }
+      const draft: MaxConfigRecord = { fallback_providers: ['nara1'], timezone: 'America/New_York' }
 
       expect(diffConfig(baseline, draft)).toEqual({ timezone: 'America/New_York' })
     })
 
     it('includes a nested key only when it actually changed, leaving siblings out', () => {
-      const baseline: KunomaxConfigRecord = { display: { personality: 'default', show_reasoning: true } }
-      const draft: KunomaxConfigRecord = { display: { personality: 'default', show_reasoning: false } }
+      const baseline: MaxConfigRecord = { display: { personality: 'default', show_reasoning: true } }
+      const draft: MaxConfigRecord = { display: { personality: 'default', show_reasoning: false } }
 
       expect(diffConfig(baseline, draft)).toEqual({ display: { show_reasoning: false } })
     })
 
     it('sends a new key that was absent from the baseline', () => {
-      const baseline: KunomaxConfigRecord = {}
-      const draft: KunomaxConfigRecord = { timezone: 'UTC' }
+      const baseline: MaxConfigRecord = {}
+      const draft: MaxConfigRecord = { timezone: 'UTC' }
 
       expect(diffConfig(baseline, draft)).toEqual({ timezone: 'UTC' })
     })
 
     it('returns an empty object when the draft matches the baseline exactly', () => {
-      const baseline: KunomaxConfigRecord = { toolsets: ['memory'], display: { personality: 'default' } }
-      const draft: KunomaxConfigRecord = { toolsets: ['memory'], display: { personality: 'default' } }
+      const baseline: MaxConfigRecord = { toolsets: ['memory'], display: { personality: 'default' } }
+      const draft: MaxConfigRecord = { toolsets: ['memory'], display: { personality: 'default' } }
 
       expect(diffConfig(baseline, draft)).toEqual({})
     })
 
     it('treats an array as a whole value, not diffed element by element', () => {
-      const baseline: KunomaxConfigRecord = { toolsets: ['memory', 'terminal'] }
-      const draft: KunomaxConfigRecord = { toolsets: ['memory'] }
+      const baseline: MaxConfigRecord = { toolsets: ['memory', 'terminal'] }
+      const draft: MaxConfigRecord = { toolsets: ['memory'] }
 
       expect(diffConfig(baseline, draft)).toEqual({ toolsets: ['memory'] })
     })

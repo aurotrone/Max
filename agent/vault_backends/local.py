@@ -23,7 +23,7 @@ def _store():
 
 class LocalLoginBackend(LoginBackend):
     name = "local"
-    display_name = "Kunomax vault"
+    display_name = "Max vault"
     prefix = "vault_"
 
     @contextmanager

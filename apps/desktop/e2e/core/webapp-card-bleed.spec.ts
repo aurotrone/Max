@@ -403,17 +403,17 @@ test('HADESK-379: shared bleeding borderless cards and one text edge across widt
   }
 
   await withWebapp('webapp-card-bleed', async (sandbox, provider, browser) => {
-    seedUiPreferences(sandbox.kunomaxHome, { 'kunomax.desktop.guidance.v1': JSON.stringify(GUIDANCE) })
+    seedUiPreferences(sandbox.maxHome, { 'max.desktop.guidance.v1': JSON.stringify(GUIDANCE) })
 
     // Seed a second agent profile so Agents renders 2 cards in its 2-column grid.
-    const secondProfile = join(sandbox.kunomaxHome, 'profiles', 'research')
+    const secondProfile = join(sandbox.maxHome, 'profiles', 'research')
     mkdirSync(secondProfile, { recursive: true })
     writeFileSync(join(secondProfile, 'config.yaml'), 'model:\n  default: mock-model\n')
     writeFileSync(join(secondProfile, 'SOUL.md'), 'You are a focused research assistant.\n')
-    writeFileSync(join(sandbox.kunomaxHome, 'SOUL.md'), 'You are Kunomax, a careful engineering partner.\n')
+    writeFileSync(join(sandbox.maxHome, 'SOUL.md'), 'You are Max, a careful engineering partner.\n')
 
     // Seed two cron routines (one active, one paused) so Routines & Agent Settings › Routines have real rows.
-    const cronDir = join(sandbox.kunomaxHome, 'cron')
+    const cronDir = join(sandbox.maxHome, 'cron')
     mkdirSync(cronDir, { recursive: true })
     writeFileSync(
       join(cronDir, 'jobs.json'),
@@ -451,13 +451,13 @@ test('HADESK-379: shared bleeding borderless cards and one text edge across widt
     )
 
     provider.script('U1-lib', [
-      { text: ['LIBRARY_SEED_OK see https://kunomax.cc.cd/docs and `/tmp/notes.md`.'] }
+      { text: ['LIBRARY_SEED_OK see https://max.cc.cd/docs and `/tmp/notes.md`.'] }
     ])
 
     const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1440, height: 900 } })
 
     await context.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()

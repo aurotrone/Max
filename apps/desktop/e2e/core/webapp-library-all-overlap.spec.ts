@@ -63,8 +63,8 @@ interface SiblingPageReport {
   }>
 }
 
-function seedRoutines(kunomaxHome: string) {
-  const cronDir = join(kunomaxHome, 'cron')
+function seedRoutines(maxHome: string) {
+  const cronDir = join(maxHome, 'cron')
   mkdirSync(cronDir, { recursive: true })
   writeFileSync(
     join(cronDir, 'jobs.json'),
@@ -455,8 +455,8 @@ test('HADESK-423: Library All tab sections keep full content height without File
   }
 
   await withWebapp('webapp-library-all-overlap', async (sandbox, provider, browser) => {
-    seedUiPreferences(sandbox.kunomaxHome, { 'kunomax.desktop.guidance.v1': JSON.stringify(GUIDANCE) })
-    seedRoutines(sandbox.kunomaxHome)
+    seedUiPreferences(sandbox.maxHome, { 'max.desktop.guidance.v1': JSON.stringify(GUIDANCE) })
+    seedRoutines(sandbox.maxHome)
 
     const { files, images } = writeLibraryFixtures(sandbox.root)
     const mediaLines = [...images, ...files].map(file => `MEDIA:${file}`).join('\n')
@@ -464,7 +464,7 @@ test('HADESK-423: Library All tab sections keep full content height without File
     provider.script('U1-liboverlap', [
       {
         text: [
-          `${mediaLines}\n\nReferences: https://kunomax.cc.cd/docs and https://portal.nousresearch.com/ds\n\nLIBRARY_OVERLAP_SEED_OK`
+          `${mediaLines}\n\nReferences: https://max.cc.cd/docs and https://portal.nousresearch.com/ds\n\nLIBRARY_OVERLAP_SEED_OK`
         ]
       }
     ])
@@ -476,7 +476,7 @@ test('HADESK-423: Library All tab sections keep full content height without File
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()

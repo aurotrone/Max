@@ -2,7 +2,7 @@
 import { atom } from 'nanostores'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxModule from '@/kunomax'
+import type * as MaxModule from '@/max'
 import { $activeGatewayProfile } from '@/store/profile'
 
 // Voice mode and the Appearance display toggles write `config.set` for the
@@ -13,9 +13,9 @@ import { $activeGatewayProfile } from '@/store/profile'
 
 const sockets = vi.hoisted(() => [] as Array<{ requests: Array<[string, unknown]>; wsUrl: string }>)
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxModule>()),
-  KunomaxGateway: class {
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxModule>()),
+  MaxGateway: class {
     connectionState = 'closed'
     record = { requests: [] as Array<[string, unknown]>, wsUrl: '' }
     constructor() {
@@ -47,7 +47,7 @@ const { setVoiceChatMode } = await import('./voice-live')
 const { mirrorDisplayToggle } = await import('./display-toggles')
 
 const $toggle = atom(true)
-mirrorDisplayToggle('display.in_app_tips', 'kunomax.desktop.route-test-toggle.v1', $toggle)
+mirrorDisplayToggle('display.in_app_tips', 'max.desktop.route-test-toggle.v1', $toggle)
 
 const boxGamma = {
   authMode: 'token',
@@ -63,7 +63,7 @@ afterEach(() => {
   closeSecondaryGateways()
   sockets.length = 0
   $activeGatewayProfile.set('default')
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('config writes on a remote-only profile', () => {
@@ -78,7 +78,7 @@ describe('config writes on a remote-only profile', () => {
 
     const primaryRequest = vi.fn(async () => ({}))
 
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {
       getConnection,
       getConnectionFor: vi.fn(async () => boxGamma)
     }
@@ -114,7 +114,7 @@ describe('config writes on a remote-only profile', () => {
       wsUrl: profile === 'gamma' ? boxGamma.wsUrl : `ws://box.invalid/api/ws?profile=${profile}`
     }))
 
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {
       getConnection: vi.fn(async () => ({ mode: 'local', port: 4242, token: 'primary-token' })),
       getConnectionFor
     }
@@ -122,7 +122,7 @@ describe('config writes on a remote-only profile', () => {
     configureGatewayRegistry({ onActiveRouteChanged: profile => $activeGatewayProfile.set(profile), onEvent: vi.fn() })
     setPrimaryGateway({ connectionState: 'open', request: primaryRequest } as never, 'default')
     // The user touched the toggle earlier: every socket change re-sends it.
-    localStorage.setItem('kunomax.desktop.route-test-toggle.v1', 'true')
+    localStorage.setItem('max.desktop.route-test-toggle.v1', 'true')
 
     try {
       await expect(ensureGatewayForAgent('box', 'gamma')).resolves.toBe(true)
@@ -139,7 +139,7 @@ describe('config writes on a remote-only profile', () => {
       expect(sockets.filter(socket => socket !== box).flatMap(socket => socket.requests)).toEqual([])
       expect(primaryRequest).not.toHaveBeenCalledWith('config.set', expect.anything())
     } finally {
-      localStorage.removeItem('kunomax.desktop.route-test-toggle.v1')
+      localStorage.removeItem('max.desktop.route-test-toggle.v1')
     }
   })
 })

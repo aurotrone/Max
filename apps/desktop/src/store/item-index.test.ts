@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { chatKey, decodeSnapshot, encodeSnapshot, ITEM_INDEX_VERSION } from '@/app/artifacts/item-index-snapshot'
-import type { KunomaxConnection } from '@/global'
-import type { SessionInfo } from '@/types/kunomax'
+import type { MaxConnection } from '@/global'
+import type { SessionInfo } from '@/types/max'
 
 import {
   $itemIndex,
@@ -21,14 +21,14 @@ import { $removedSessionIds } from './session-removal'
 const listAllProfileSessions = vi.fn()
 const getSessionMessages = vi.fn()
 
-vi.mock('@/kunomax', async () => ({
-  ...(await vi.importActual('@/kunomax')),
+vi.mock('@/max', async () => ({
+  ...(await vi.importActual('@/max')),
   listAllProfileSessions: (...args: unknown[]) => listAllProfileSessions(...args),
   getSessionMessages: (...args: unknown[]) => getSessionMessages(...args)
 }))
 
 const machine = (connectionId: string) =>
-  ({ baseUrl: 'http://127.0.0.1:1', connectionId, isFullscreen: false, mode: 'remote' }) as KunomaxConnection
+  ({ baseUrl: 'http://127.0.0.1:1', connectionId, isFullscreen: false, mode: 'remote' }) as MaxConnection
 
 const row = (id: string, lastActive = 100, overrides: Partial<SessionInfo> = {}): SessionInfo =>
   ({
@@ -154,13 +154,13 @@ describe('item index', () => {
     await refreshItemIndex()
     persistOwner('local')
 
-    const staleOtherWindow = window.localStorage.getItem('kunomax:item-index:v1:local')
+    const staleOtherWindow = window.localStorage.getItem('max:item-index:v1:local')
 
     $removedSessionIds.set(new Set(['gone']))
     expect(values()).toEqual(['/work/keep.md'])
 
     persistOwner('local')
-    window.localStorage.setItem('kunomax:item-index:v1:local', staleOtherWindow!)
+    window.localStorage.setItem('max:item-index:v1:local', staleOtherWindow!)
     persistOwner('local')
     _resetItemIndexForTests()
 
@@ -197,7 +197,7 @@ describe('item index', () => {
   })
 
   it('ignores a stored snapshot of another version, a corrupt one, and a malformed chat', () => {
-    const key = 'kunomax:item-index:v1:local'
+    const key = 'max:item-index:v1:local'
 
     window.localStorage.setItem(key, '{not json')
     expect(values()).toEqual([])
@@ -236,7 +236,7 @@ describe('item index', () => {
 
   it('discards a v1 snapshot, which may list read paths, and rebuilds from the transcripts', async () => {
     window.localStorage.setItem(
-      'kunomax:item-index:v1:local',
+      'max:item-index:v1:local',
       JSON.stringify({
         v: 1,
         checkedAt: 1,
@@ -303,7 +303,7 @@ describe('item index', () => {
 })
 
 describe('item index writes while a chat streams', () => {
-  const KEY = 'kunomax:item-index:v1:local'
+  const KEY = 'max:item-index:v1:local'
   const live = { connectionId: 'local', profile: 'default', sessionId: 'live' }
 
   const streamFile = (name: string) =>

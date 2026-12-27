@@ -53,11 +53,11 @@ export function readDesktopSshBudgets(
 
     if (ms === undefined) {
       log.warn(
-        `[kunomax] config.yaml: desktop.${key} was ignored. It takes a whole number of seconds (up to 120); keeping 15.`
+        `[max] config.yaml: desktop.${key} was ignored. It takes a whole number of seconds (up to 120); keeping 15.`
       )
     } else {
       budgets[KEYS[key as keyof typeof KEYS]] = ms
-      log.log(`[kunomax] desktop.${key} from config.yaml: ${ms / 1000}s`)
+      log.log(`[max] desktop.${key} from config.yaml: ${ms / 1000}s`)
     }
   }
 

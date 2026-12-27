@@ -174,15 +174,15 @@ export function restoreDescriptors(target: object, descriptors: Map<string, Save
   }
 }
 
-export function clearKunomaxGlobalKeys(target: object): void {
+export function clearMaxGlobalKeys(target: object): void {
   for (const sym of Object.getOwnPropertySymbols(target)) {
-    if (sym.description?.startsWith('kunomax.')) {
+    if (sym.description?.startsWith('max.')) {
       Reflect.deleteProperty(target, sym)
     }
   }
 
   for (const key of Object.getOwnPropertyNames(target)) {
-    if (key.startsWith('__KUNOMAX_') || key.startsWith('__kunomax')) {
+    if (key.startsWith('__MAX_') || key.startsWith('__max')) {
       Reflect.deleteProperty(target, key)
     }
   }

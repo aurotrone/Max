@@ -13,17 +13,17 @@ import { $desktopOnboarding, startCloudNousSignIn } from '@/store/onboarding'
 import { isAuxiliaryWindow } from '@/store/windows'
 
 /**
- * The one Kunomax Cloud sign-in prompt, for Desktop and the Webapp alike: a Cloud machine whose pass
- * the Kunomax that owns Cloud machines (this computer's gateway on Desktop, the serving one in the
- * Webapp) cannot mint for its Kunomax login. Both shells deliver that refusal as the one typed error
+ * The one Max Cloud sign-in prompt, for Desktop and the Webapp alike: a Cloud machine whose pass
+ * the Max that owns Cloud machines (this computer's gateway on Desktop, the serving one in the
+ * Webapp) cannot mint for its Max login. Both shells deliver that refusal as the one typed error
  * (`CloudSignInRequiredError`, read by `cloudSignInRefusalOf`); a request the user made announces
  * it (`announceCloudSignIn`) and this prompt answers, worded for the portal's reason, with one
- * action: the Kunomax sign-in on that same gateway (`startCloudNousSignIn`).
+ * action: the Max sign-in on that same gateway (`startCloudNousSignIn`).
  */
 
 const copy = () => cloudMachinesCopy(getRuntimeI18nLocale())
 
-/** The sign-in prompt for a refused Kunomax login (one per machine; a repeat replaces it). Its button
+/** The sign-in prompt for a refused Max login (one per machine; a repeat replaces it). Its button
  *  starts the sign-in and retires the prompt; the machine's next good answer retires it too. */
 export function offerNousSignIn(refusal: CloudSignInRequiredError) {
   const id = cloudSignInNoticeId(refusal.connectionId)
@@ -50,10 +50,10 @@ export function cloudSignInAnswered(connectionId: string) {
   dismissNotification(cloudSignInNoticeId(connectionId))
 }
 
-/** The Kunomax sign-in, where it can run: only the main window mounts onboarding, so a pop-out's
+/** The Max sign-in, where it can run: only the main window mounts onboarding, so a pop-out's
  *  button asks the main window for it (electron/cloud-signin-window.ts). */
 export function runCloudNousSignIn() {
-  const request = window.kunomaxDesktop?.requestCloudSignIn
+  const request = window.maxDesktop?.requestCloudSignIn
 
   if (isAuxiliaryWindow() && request) {
     request()
@@ -67,7 +67,7 @@ function signInToNous() {
 }
 
 /**
- * Every successful Kunomax sign-in in this window, whichever entry point ran it (a prompt, Settings →
+ * Every successful Max sign-in in this window, whichever entry point ran it (a prompt, Settings →
  * Machines, Settings → Providers, onboarding): only the main window mounts the sign-in, and every one
  * settles through the onboarding flow. Each is the one sign-in-success signal: main tells every
  * window (and drops its parked refusals); without Electron (the Webapp) this tab hears it directly.
@@ -82,7 +82,7 @@ function watchNousSignIns(signedIn: () => void): () => void {
     const success = nousSuccess(state)
 
     if (success && !succeeded) {
-      const done = window.kunomaxDesktop?.cloudSignInDone
+      const done = window.maxDesktop?.cloudSignInDone
 
       if (done) {
         done()
@@ -110,12 +110,12 @@ function liftCloudSignInRefusals(): ReadonlySet<string> {
 }
 
 /** Offer the prompt for every refusal a user's request meets (both shells, once, at boot); the main
- *  window also runs a pop-out's sign-in request and watches for every successful Kunomax sign-in.
+ *  window also runs a pop-out's sign-in request and watches for every successful Max sign-in.
  *  *onSignedIn* runs in every window when one succeeds, with the refusals it lifted there (their
  *  prompts retired; main.tsx passes `redialAfterNousSignIn`). */
 export function listenForCloudSignIn(onSignedIn: (refused: ReadonlySet<string>) => void): () => void {
   const offRefused = onCloudSignInRefused(offerNousSignIn)
-  const desktop = window.kunomaxDesktop
+  const desktop = window.maxDesktop
 
   const signedIn = () => onSignedIn(liftCloudSignInRefusals())
 

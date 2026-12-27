@@ -105,7 +105,7 @@ describe('PetSprite RAF scheduling', () => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
     setDocumentHidden(false)
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   })
 
   it('sleeps between visible sprite frames instead of chaining RAFs', () => {

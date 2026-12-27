@@ -11,7 +11,7 @@ export const esNotices = {
   butterbar: {
     goTo: (index, total) => `Mostrar aviso ${index} de ${total}`,
     legal: {
-      before: 'El uso de Kunomax Agent está sujeto a nuestros ',
+      before: 'El uso de Max Agent está sujeto a nuestros ',
       terms: 'Términos del servicio',
       between: ' y a nuestra ',
       privacy: 'Política de privacidad',
@@ -33,16 +33,16 @@ export const esNotices = {
     desktopCommands: esDesktopCommands
   },
   keepAwakeOffer: {
-    title: 'Tu equipo entró en suspensión mientras Kunomax trabajaba',
+    title: 'Tu equipo entró en suspensión mientras Max trabajaba',
     message:
-      'Kunomax puede mantener tu equipo activo mientras se ejecuta una tarea. La pantalla se sigue apagando, y con batería el equipo aún puede entrar en suspensión.',
+      'Max puede mantener tu equipo activo mientras se ejecuta una tarea. La pantalla se sigue apagando, y con batería el equipo aún puede entrar en suspensión.',
     action: 'Mantener activo mientras trabaja'
   },
   freePlanLimit: {
     title: 'Has agotado tu cuota gratuita',
     body: time =>
       (time ? `Próxima renovación de tu cuota gratuita: ${time}. ` : '') +
-      'Los planes cuestan desde 20 USD al mes e incluyen una cuota que puedes usar con cualquier modelo. Kunomax sigue trabajando en la nube aunque apagues el ordenador.',
+      'Los planes cuestan desde 20 USD al mes e incluyen una cuota que puedes usar con cualquier modelo. Max sigue trabajando en la nube aunque apagues el ordenador.',
     status: time => (time ? `Cuota gratuita agotada · Próxima renovación: ${time}` : 'Cuota gratuita agotada'),
     viewPlans: 'Ver planes',
     sendWhenResets: 'Enviar cuando se renueve la cuota',
@@ -51,7 +51,7 @@ export const esNotices = {
     sendPrompt: 'Enviar el mensaje anterior'
   },
   billingBlock: {
-    titleNous: 'Sin créditos de Kunomax',
+    titleNous: 'Sin créditos de Max',
     titleProvider: provider => `Sin créditos — ${provider}`,
     fallbackMessage: 'Tu cuenta se quedó sin créditos. Añade créditos para continuar.',
     openBilling: 'Abrir facturación',

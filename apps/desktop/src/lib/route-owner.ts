@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 
 export const NEW_CHAT_ROUTE = '/'
 

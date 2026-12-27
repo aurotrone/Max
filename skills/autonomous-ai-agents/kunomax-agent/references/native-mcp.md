@@ -1,11 +1,11 @@
 # Native MCP Client
 
-Kunomax Agent has a built-in MCP client that connects to MCP servers at startup, discovers their tools, and makes them available as first-class tools the agent can call directly. No bridge CLI needed -- tools from MCP servers appear alongside built-in tools like `terminal`, `read_file`, etc.
+Max Agent has a built-in MCP client that connects to MCP servers at startup, discovers their tools, and makes them available as first-class tools the agent can call directly. No bridge CLI needed -- tools from MCP servers appear alongside built-in tools like `terminal`, `read_file`, etc.
 
 ## When to Use
 
 Use this whenever you want to:
-- Connect to MCP servers and use their tools from within Kunomax Agent
+- Connect to MCP servers and use their tools from within Max Agent
 - Add external capabilities (filesystem access, GitHub, databases, APIs) via MCP
 - Run local stdio-based MCP servers (npx, uvx, or any command)
 - Connect to remote HTTP/StreamableHTTP MCP servers
@@ -27,7 +27,7 @@ python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 ## Quick Start
 
-Add MCP servers to `~/.kunomax/config.yaml` under the `mcp_servers` key:
+Add MCP servers to `~/.max/config.yaml` under the `mcp_servers` key:
 
 ```yaml
 mcp_servers:
@@ -36,7 +36,7 @@ mcp_servers:
     args: ["mcp-server-time"]
 ```
 
-Restart Kunomax Agent. On startup it will:
+Restart Max Agent. On startup it will:
 1. Connect to the server
 2. Discover available tools
 3. Register them with the prefix `mcp_time_*`
@@ -91,12 +91,12 @@ Note: A server config must have either `command` (stdio) or `url` (HTTP), not bo
 
 ### Startup Discovery
 
-When Kunomax Agent starts, `discover_mcp_tools()` is called during tool initialization:
+When Max Agent starts, `discover_mcp_tools()` is called during tool initialization:
 
-1. Reads `mcp_servers` from `~/.kunomax/config.yaml`
+1. Reads `mcp_servers` from `~/.max/config.yaml`
 2. For each server, spawns a connection in a dedicated background event loop
 3. Initializes the MCP session and calls `list_tools()` to discover available tools
-4. Registers each tool in the Kunomax tool registry
+4. Registers each tool in the Max tool registry
 
 ### Tool Naming Convention
 
@@ -115,7 +115,7 @@ Examples:
 
 ### Auto-Injection
 
-After discovery, MCP tools are automatically injected into all `kunomax-*` platform toolsets (CLI, Discord, Telegram, etc.). This means MCP tools are available in every conversation without any additional configuration.
+After discovery, MCP tools are automatically injected into all `max-*` platform toolsets (CLI, Discord, Telegram, etc.). This means MCP tools are available in every conversation without any additional configuration.
 
 ### Connection Lifecycle
 
@@ -132,7 +132,7 @@ After discovery, MCP tools are automatically injected into all `kunomax-*` platf
 
 ### Stdio Transport
 
-The most common transport. Kunomax launches the MCP server as a subprocess and communicates over stdin/stdout.
+The most common transport. Max launches the MCP server as a subprocess and communicates over stdin/stdout.
 
 ```yaml
 mcp_servers:
@@ -161,7 +161,7 @@ If HTTP support is not available in your installed `mcp` version, the server wil
 
 ### Environment Variable Filtering
 
-For stdio servers, Kunomax does NOT pass your full shell environment to MCP subprocesses. Only safe baseline variables are inherited:
+For stdio servers, Max does NOT pass your full shell environment to MCP subprocesses. Only safe baseline variables are inherited:
 
 - `PATH`, `HOME`, `USER`, `LANG`, `LC_ALL`, `TERM`, `SHELL`, `TMPDIR`
 - Any `XDG_*` variables
@@ -199,7 +199,7 @@ python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 ### "No MCP servers configured"
 
-No `mcp_servers` key in `~/.kunomax/config.yaml`, or it's empty. Add at least one server.
+No `mcp_servers` key in `~/.max/config.yaml`, or it's empty. Add at least one server.
 
 ### "Failed to connect to MCP server 'X'"
 
@@ -217,14 +217,14 @@ next connect attempt, so it recovers without a restart. If the error persists, t
 dependencies are damaged; rebuild the recorded environment through PM:
 
 ```bash
-kunomax pm repair
+max pm repair
 ```
 
 ### Tools not appearing
 
 - Check that the server is listed under `mcp_servers` (not `mcp` or `servers`)
 - Ensure the YAML indentation is correct
-- Look at Kunomax Agent startup logs for connection messages
+- Look at Max Agent startup logs for connection messages
 - Tool names are prefixed with `mcp_{server}_{tool}` -- look for that pattern
 
 ### Connection keeps dropping
@@ -268,7 +268,7 @@ mcp_servers:
     timeout: 60
 ```
 
-`${VAR}` placeholders resolve from the environment (which includes `~/.kunomax/.env`) when the server connects, so the token itself never sits in `config.yaml`.
+`${VAR}` placeholders resolve from the environment (which includes `~/.max/.env`) when the server connects, so the token itself never sits in `config.yaml`.
 
 Registers tools like `mcp_github_list_issues`, `mcp_github_create_pull_request`, etc.
 
@@ -314,7 +314,7 @@ All tools from all servers are registered and available simultaneously. Each ser
 
 ## Sampling (Server-Initiated LLM Requests)
 
-Kunomax supports MCP's `sampling/createMessage` capability — MCP servers can request LLM completions through the agent during tool execution. This enables agent-in-the-loop workflows (data analysis, content generation, decision-making).
+Max supports MCP's `sampling/createMessage` capability — MCP servers can request LLM completions through the agent during tool execution. This enables agent-in-the-loop workflows (data analysis, content generation, decision-making).
 
 Sampling is **enabled by default**. Configure per server:
 
@@ -335,7 +335,7 @@ mcp_servers:
       log_level: "info"       # audit verbosity
 ```
 
-Servers can also include `tools` in sampling requests for multi-turn tool-augmented workflows. The `max_tool_rounds` config prevents infinite tool loops. Kunomax does not advertise the extended `sampling.tools` client capability unless `expose_client_tools: true` is set, because some strict MCP servers reject unknown sampling sub-capabilities during initialization. Most servers only need normal sampling; enable `expose_client_tools` only for servers that explicitly support sampling tool callbacks. Per-server audit metrics (requests, errors, tokens, tool use count) are tracked via `get_mcp_status()`.
+Servers can also include `tools` in sampling requests for multi-turn tool-augmented workflows. The `max_tool_rounds` config prevents infinite tool loops. Max does not advertise the extended `sampling.tools` client capability unless `expose_client_tools: true` is set, because some strict MCP servers reject unknown sampling sub-capabilities during initialization. Most servers only need normal sampling; enable `expose_client_tools` only for servers that explicitly support sampling tool callbacks. Per-server audit metrics (requests, errors, tokens, tool use count) are tracked via `get_mcp_status()`.
 
 Disable sampling for untrusted servers with `sampling: { enabled: false }`.
 

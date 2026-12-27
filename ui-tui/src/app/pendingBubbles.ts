@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@kunomax/shared/gateway-types'
+import type { SessionInfo } from '@max/shared/gateway-types'
 
 export type PendingRow = NonNullable<SessionInfo['pending_submissions']>[number]
 

@@ -3,28 +3,28 @@ title: "Observer Hooks"
 description: "Read-only telemetry contract for plugins: event families, correlation IDs, payload safety"
 ---
 
-# Kunomax Observer Hooks
+# Max Observer Hooks
 
 :::caution[Legacy native API]
 `ctx.register_hook` is deprecated for new Python plugins. Use `@plugin.on(...)` with the [hook targets](./plugins/sdk/hooks.md); start with the [Python SDK guide](./plugins/sdk-guide.md).
 Existing plugins keep loading, and this page documents their API. `llm_http_response` has no SDK target; a plugin that needs it stays on this API.
 :::
 
-Kunomax observer hooks are the read-only telemetry contract for plugins that
+Max observer hooks are the read-only telemetry contract for plugins that
 need to reconstruct agent execution without changing runtime behavior. This
 contract supports trace, metrics, audit, replay, and export integrations such
 as Langfuse, OpenTelemetry-style collectors, and NeMo Relay.
 
 Observer hooks are intentionally backend-neutral. They expose stable lifecycle
 events, correlation IDs, sanitized payloads, timing, status, and error fields.
-They do not replace Kunomax' planner, model providers, memory, tool registry,
+They do not replace Max' planner, model providers, memory, tool registry,
 approval UX, CLI, gateway behavior, or execution semantics.
 
 Behavior-changing request or execution wrappers are outside this observer
 contract. Observer hooks should report what happened; they should not replace
 provider requests, tool arguments, or execution callbacks.
 
-Kunomax also has a first-party NeMo Relay shared-metrics path. It uses these
+Max also has a first-party NeMo Relay shared-metrics path. It uses these
 lifecycle boundaries directly and does not require enabling an observability
 plugin. See [Relay shared metrics](relay-shared-metrics.md).
 
@@ -53,10 +53,10 @@ def on_post_tool_call(**kwargs):
 The plugin manager injects this field into every hook payload:
 
 ```text
-telemetry_schema_version = "kunomax.observer.v1"
+telemetry_schema_version = "max.observer.v1"
 ```
 
-Hook callbacks are fail-open. Kunomax catches callback exceptions, logs a
+Hook callbacks are fail-open. Max catches callback exceptions, logs a
 warning, and keeps the agent loop running.
 
 Most observer hook return values are ignored. The exceptions are older
@@ -279,7 +279,7 @@ two hooks, nothing else.
 
 Use these hooks when you need to answer or track a specific prompt of a
 gateway session (a notification someone answers in place); use
-`on_human_input_request` for a surface-neutral "Kunomax is waiting on you"
+`on_human_input_request` for a surface-neutral "Max is waiting on you"
 signal, which also covers messaging platforms and the CLI's in-process
 prompts but has no answerable id and fires once per `clarify` call. Source:
 `gateway/session_prompt_hooks.py`.
@@ -348,7 +348,7 @@ observability consumers should prefer the sanitized payloads.
 ## Performance
 
 The default uninstrumented path should stay cheap. Expensive request/response
-payload construction is gated behind `has_hook(...)`, so Kunomax only builds
+payload construction is gated behind `has_hook(...)`, so Max only builds
 sanitized API telemetry payloads when at least one plugin registered the
 relevant hook.
 
@@ -412,12 +412,12 @@ nested agent work or security lifecycle events.
 
 ## Existing Consumers
 
-The official [Langfuse catalog plugin](https://github.com/aurotrone/kunomax-official-plugins/tree/main/langfuse) demonstrates direct hook-based
+The official [Langfuse catalog plugin](https://github.com/aurotrone/max-official-plugins/tree/main/langfuse) demonstrates direct hook-based
 observability for turns, provider requests, and tool calls.
 
-The native NeMo Relay SDK integration maps Kunomax session, turn, LLM, and tool
+The native NeMo Relay SDK integration maps Max session, turn, LLM, and tool
 lifecycles to Relay. Relay's discovered user and system configuration, or an
-explicit file selected with `KUNOMAX_NEMO_RELAY_PLUGINS_TOML`, can add
+explicit file selected with `MAX_NEMO_RELAY_PLUGINS_TOML`, can add
 [ATOF, ATIF, or OTEL](https://docs.nvidia.com/nemo/relay/configure-plugins/observability/about)
 exporters and execution middleware; see
 [Relay shared metrics](relay-shared-metrics.md).

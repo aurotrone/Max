@@ -162,7 +162,7 @@ describe('ReportExportMenu', () => {
     render(<ReportExportMenu filePath="/r/report.md" text="x" />)
 
     open()
-    expect(await screen.findByText('This backend cannot export reports. Update Kunomax to enable it.')).toBeTruthy()
+    expect(await screen.findByText('This backend cannot export reports. Update Max to enable it.')).toBeTruthy()
     expect(screen.queryByTestId('report-export-run')).toBeNull()
   })
 })

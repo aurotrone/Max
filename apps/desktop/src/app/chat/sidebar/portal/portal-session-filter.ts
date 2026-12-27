@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { isMessagingSource } from '@/lib/session-source'
 import type { AgentChatOrder } from '@/store/agent-sidebar-preferences'
 import type { SidebarOrdering } from '@/store/layout'

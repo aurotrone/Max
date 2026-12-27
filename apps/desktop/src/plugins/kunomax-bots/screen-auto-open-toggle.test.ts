@@ -15,7 +15,7 @@ const calls = vi.hoisted(() => ({
   fail: false
 }))
 
-vi.mock('@kunomax/plugin-sdk', async original => ({
+vi.mock('@max/plugin-sdk', async original => ({
   ...(await original<object>()),
   host: { notify: calls.notify, notifyError: calls.notifyError }
 }))

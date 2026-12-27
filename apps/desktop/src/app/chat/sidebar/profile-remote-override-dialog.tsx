@@ -80,7 +80,7 @@ export function ProfileRemoteOverrideDialog({ profileNames }: { profileNames: st
     setError(null)
     setCollision(null)
 
-    window.kunomaxDesktop
+    window.maxDesktop
       ?.getConnectionConfig?.(profile)
       .then(config => {
         if (cancelled) {
@@ -101,7 +101,7 @@ export function ProfileRemoteOverrideDialog({ profileNames }: { profileNames: st
       })
       .catch(err => !cancelled && setError(err instanceof Error ? err.message : String(err)))
 
-    window.kunomaxDesktop?.connections
+    window.maxDesktop?.connections
       ?.list()
       .then(registry => {
         if (cancelled) {
@@ -144,7 +144,7 @@ export function ProfileRemoteOverrideDialog({ profileNames }: { profileNames: st
     setError(null)
 
     try {
-      await window.kunomaxDesktop.applyConnectionConfig({
+      await window.maxDesktop.applyConnectionConfig({
         mode: 'remote',
         profile,
         remoteAuthMode: 'token',
@@ -193,7 +193,7 @@ export function ProfileRemoteOverrideDialog({ profileNames }: { profileNames: st
     setError(null)
 
     try {
-      await window.kunomaxDesktop.applyConnectionConfig({ mode: 'local', profile })
+      await window.maxDesktop.applyConnectionConfig({ mode: 'local', profile })
       notify({ kind: 'success', title: p.removedTitle, message: p.removedMessage(profile) })
       await refreshProfileRemoteOverrides(profileNames)
       closeRemoteOverrideDialog()

@@ -28,15 +28,15 @@ function request(sequence: number = 65536, token: string = 'ab12cd34ef56ab78'): 
     windowsVersion: `0.${Math.floor(sequence / 65536)}.${sequence % 65536}.0`,
     identity: {
       token,
-      displayName: 'Kunomax no-registry-needed',
-      appId: `com.kunomaxagent.kunomax-channel-${token}`,
-      appNamePascal: `KunomaxChannel${token}`,
-      artifactNamePascal: `KunomaxChannel${token}`,
-      cliName: 'kunomax-no-registry-needed',
-      windowsExecutableName: 'kunomax-no-registry-needed',
-      msixAppIdWithOrg: `NousResearch.KunomaxChannel${token}`
+      displayName: 'Max no-registry-needed',
+      appId: `com.maxagent.max-channel-${token}`,
+      appNamePascal: `MaxChannel${token}`,
+      artifactNamePascal: `MaxChannel${token}`,
+      cliName: 'max-no-registry-needed',
+      windowsExecutableName: 'max-no-registry-needed',
+      msixAppIdWithOrg: `NousResearch.MaxChannel${token}`
     },
-    bundleEnv: { KUNOMAX_PREVIEW_FULL_CONNECTORS: '1' },
+    bundleEnv: { MAX_PREVIEW_FULL_CONNECTORS: '1' },
     publicBase: 'https://builds.example.test'
   }
 }
@@ -46,12 +46,12 @@ interface PackagingFacts {
   config: Configuration
 }
 interface StampPayload {
-  runtime: { repoDir: string; commands: { kunomax: string } }
+  runtime: { repoDir: string; commands: { max: string } }
 }
 
 function load(build: ChannelBuildRequest): PackagingFacts {
-  process.env.KUNOMAX_DESKTOP_VARIANT = 'bundled'
-  process.env._KUNOMAX_CHANNEL_REQUEST_JSON = JSON.stringify(build)
+  process.env.MAX_DESKTOP_VARIANT = 'bundled'
+  process.env._MAX_CHANNEL_REQUEST_JSON = JSON.stringify(build)
 
   for (const file of ['../product-identity.cjs', '../electron-builder.config.cjs']) {
     delete require.cache[require.resolve(file)]
@@ -62,10 +62,10 @@ function load(build: ChannelBuildRequest): PackagingFacts {
 
 afterEach((): void => {
   for (const key of [
-    '_KUNOMAX_CHANNEL_REQUEST_JSON',
-    'KUNOMAX_DESKTOP_VARIANT',
-    'KUNOMAX_BUILD_COMMIT',
-    'KUNOMAX_PAYLOAD_TAG'
+    '_MAX_CHANNEL_REQUEST_JSON',
+    'MAX_DESKTOP_VARIANT',
+    'MAX_BUILD_COMMIT',
+    'MAX_PAYLOAD_TAG'
   ]) {
     delete process.env[key]
   }
@@ -136,7 +136,7 @@ test('channel packaging reuses admitted identity and rejects unsupported or unsa
       channel: 'latest'
     }
   ])
-  process.env.KUNOMAX_DESKTOP_VARIANT = 'light'
+  process.env.MAX_DESKTOP_VARIANT = 'light'
   delete require.cache[require.resolve('../product-identity.cjs')]
   assert.throws((): void => {
     require('../product-identity.cjs')
@@ -154,7 +154,7 @@ test('channel packaging reuses admitted identity and rejects unsupported or unsa
 })
 
 test('a channel that copies the stable identity packages and runs as the regular app', (): void => {
-  process.env.KUNOMAX_DESKTOP_VARIANT = 'bundled'
+  process.env.MAX_DESKTOP_VARIANT = 'bundled'
 
   for (const file of ['../product-identity.cjs', '../electron-builder.config.cjs']) {
     delete require.cache[require.resolve(file)]
@@ -245,13 +245,13 @@ test('channel stamps verify the real checkout and retain source version and nati
 
     const env: NodeJS.ProcessEnv = {
       ...process.env,
-      KUNOMAX_DESKTOP_VARIANT: 'bundled',
-      _KUNOMAX_CHANNEL_REQUEST_JSON: JSON.stringify(build),
+      MAX_DESKTOP_VARIANT: 'bundled',
+      _MAX_CHANNEL_REQUEST_JSON: JSON.stringify(build),
       GITHUB_SHA: 'd'.repeat(40)
     }
 
     const provenance: InstallStamp = resolveStamp({ env, repoRoot: dir })
-    const payload: StampPayload = { runtime: { repoDir: 'repo', commands: { kunomax: 'bin/kunomax' } } }
+    const payload: StampPayload = { runtime: { repoDir: 'repo', commands: { max: 'bin/max' } } }
     const built: InstallStamp = buildStampPayload(provenance, env, 'darwin', payload)
     assert.throws(() => buildStampPayload(provenance, env, 'linux', payload), /native update owner/)
     assert.equal(built.source, 'channel-build')
@@ -268,13 +268,13 @@ test('channel stamps verify the real checkout and retain source version and nati
       JSON.parse(fs.readFileSync(path.join(dir, 'out/agent-payload/repo/install-stamp.json'), 'utf8'))
     )
     assert.throws((): void => {
-      resolveStamp({ env: { ...env, _KUNOMAX_CHANNEL_REQUEST_JSON: JSON.stringify(request()) }, repoRoot: dir })
+      resolveStamp({ env: { ...env, _MAX_CHANNEL_REQUEST_JSON: JSON.stringify(request()) }, repoRoot: dir })
     }, /checkout/)
-    delete process.env._KUNOMAX_CHANNEL_REQUEST_JSON
-    process.env.KUNOMAX_PAYLOAD_TAG = 'v0.0.1'
+    delete process.env._MAX_CHANNEL_REQUEST_JSON
+    process.env.MAX_PAYLOAD_TAG = 'v0.0.1'
     delete require.cache[require.resolve('../product-identity.cjs')]
     const official: ProductIdentity = require('../product-identity.cjs')
-    delete process.env.KUNOMAX_PAYLOAD_TAG
+    delete process.env.MAX_PAYLOAD_TAG
 
     const receiver: ChannelBuildRequest = {
       ...build,
@@ -289,7 +289,7 @@ test('channel stamps verify the real checkout and retain source version and nati
       identity: { ...official, token: build.identity.token }
     }
 
-    const receiverEnv: NodeJS.ProcessEnv = { ...env, _KUNOMAX_CHANNEL_REQUEST_JSON: JSON.stringify(receiver) }
+    const receiverEnv: NodeJS.ProcessEnv = { ...env, _MAX_CHANNEL_REQUEST_JSON: JSON.stringify(receiver) }
 
     const stable: InstallStamp = buildStampPayload(
       resolveStamp({ env: receiverEnv, repoRoot: dir }),
@@ -329,7 +329,7 @@ test('channel stamps verify the real checkout and retain source version and nati
       verifyBundleStamp(built, { commit: receiver.commit, platform: 'darwin', channelRequest: receiver })
     })
     execFileSync(
-      process.env.KUNOMAX_PYTHON || 'python3',
+      process.env.MAX_PYTHON || 'python3',
       [
         '-c',
         `
@@ -387,10 +387,10 @@ test('actual MSIX manifest writer consumes the channel quad across rollover inst
       'scripts/release-content-types.json',
       'scripts/build/python.mjs',
       'scripts/bundles/desktop_prepare.py',
-      'kunomax_cli/update_channel.py',
-      'kunomax_cli/release_channels.py',
-      'kunomax_cli/__init__.py',
-      'kunomax_constants.py'
+      'max_cli/update_channel.py',
+      'max_cli/release_channels.py',
+      'max_cli/__init__.py',
+      'max_constants.py'
     ]) {
       const destination: string = path.join(root, file)
       fs.mkdirSync(path.dirname(destination), { recursive: true })
@@ -422,7 +422,7 @@ test('actual MSIX manifest writer consumes the channel quad across rollover inst
     fs.mkdirSync(path.join(app, 'build/agent-payload'), { recursive: true })
     fs.writeFileSync(
       path.join(app, 'build/agent-payload/manifest.json'),
-      JSON.stringify({ launchers: ['kunomax-no-registry-needed', 'kunomax-no-registry-needed-acp'] })
+      JSON.stringify({ launchers: ['max-no-registry-needed', 'max-no-registry-needed-acp'] })
     )
     const facts: ManifestFacts[] = []
 
@@ -457,7 +457,7 @@ test('actual MSIX manifest writer consumes the channel quad across rollover inst
       const output: string = execFileSync(process.execPath, ['-e', script], {
         cwd: root,
         encoding: 'utf8',
-        env: { ...process.env, KUNOMAX_DESKTOP_VARIANT: 'bundled', _KUNOMAX_CHANNEL_REQUEST_JSON: JSON.stringify(build) }
+        env: { ...process.env, MAX_DESKTOP_VARIANT: 'bundled', _MAX_CHANNEL_REQUEST_JSON: JSON.stringify(build) }
       })
 
       const row: ManifestFacts = JSON.parse(output.trim().split('\n').at(-1)!)
@@ -465,7 +465,7 @@ test('actual MSIX manifest writer consumes the channel quad across rollover inst
       assert.equal(row.semver, build.version)
       assert.match(row.xml, new RegExp(`Version="${build.windowsVersion.replaceAll('.', '\\.')}"`))
       assert.equal((row.xml.match(/Category="windows.appExecutionAlias"/g) || []).length, 2)
-      assert.match(row.xml, /KunomaxChannelab12cd34ef56ab78Cli1/)
+      assert.match(row.xml, /MaxChannelab12cd34ef56ab78Cli1/)
 
       const recordScript: string = `
 import json, pathlib, sys, zipfile, xml.etree.ElementTree as ET
@@ -493,7 +493,7 @@ print(out.read_text(encoding='utf-8'))
 `
 
       const recorded: string = execFileSync(
-        process.env.KUNOMAX_PYTHON || 'python3',
+        process.env.MAX_PYTHON || 'python3',
         ['-c', recordScript, repo, root, JSON.stringify(build)],
         { encoding: 'utf8' }
       )

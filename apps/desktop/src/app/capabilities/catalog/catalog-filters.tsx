@@ -1,4 +1,4 @@
-import { compactNumber } from '@kunomax/shared'
+import { compactNumber } from '@max/shared'
 import type { ReactNode } from 'react'
 
 import { SidebarDateDivider, SidebarSectionMeta } from '@/app/chat/sidebar/chrome'

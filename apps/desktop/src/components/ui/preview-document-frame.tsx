@@ -18,7 +18,7 @@ export function PreviewDocumentFrame({ frameRef, srcDoc, sandbox, ...props }: Pr
 
   const send = useCallback(() => {
     if (browser) {
-      frame.current?.contentWindow?.postMessage({ type: 'kunomax-preview-document', html: srcDoc, scripts }, '*')
+      frame.current?.contentWindow?.postMessage({ type: 'max-preview-document', html: srcDoc, scripts }, '*')
     }
   }, [browser, frame, srcDoc, scripts])
 

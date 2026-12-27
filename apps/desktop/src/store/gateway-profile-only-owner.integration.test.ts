@@ -11,10 +11,10 @@ const gatewayMocks = vi.hoisted(() => {
   return { instances }
 })
 
-vi.mock('@/kunomax', async importActual => ({
+vi.mock('@/max', async importActual => ({
   ...(await importActual<Record<string, unknown>>()),
   setApiRequestConnection: vi.fn(),
-  KunomaxGateway: class {
+  MaxGateway: class {
     connectionState = 'closed'
     private eventHandlers = new Set<
       (event: { payload?: Record<string, unknown>; session_id?: string; type: string }) => void
@@ -80,7 +80,7 @@ const {
 const { isSessionOwnerResolutionError } = await import('./session-owner-resolution')
 
 function installDesktop(): void {
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {
     getConnection: vi.fn(async (profile: string) => ({
       authMode: 'token',
       mode: 'local',
@@ -126,7 +126,7 @@ afterEach(() => {
   clearAllPrompts()
   $activeSessionId.set(null)
   $gateway.set(null)
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('profile-only secondary approval ownership', () => {
@@ -185,7 +185,7 @@ describe('profile-only secondary approval ownership', () => {
     expect(knownOwnerForSession('rt-retired')).toBeUndefined()
     expect(knownOwnerForSession('rt-durable')).toEqual(exact)
     expect(knownOwnerForSession('rt-remote')).toEqual(exact)
-    const getConnection = window.kunomaxDesktop!.getConnection
+    const getConnection = window.maxDesktop!.getConnection
     vi.mocked(getConnection).mockClear()
     await expect(requestForOwnedSession('rt-retired', vi.fn() as never, 'approval.respond', {})).rejects.toSatisfy(
       isSessionOwnerResolutionError

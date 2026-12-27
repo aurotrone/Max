@@ -49,7 +49,7 @@ describe('createBudgetedLoop', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   })
 
   it('enforces the fps budget: frames inside the interval reschedule without drawing', () => {

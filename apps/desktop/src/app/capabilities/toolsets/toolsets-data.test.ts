@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { EnvVarInfo, ToolsetInfo } from '@/types/kunomax'
+import type { EnvVarInfo, ToolsetInfo } from '@/types/max'
 
 import { enabledToolsetSummary, toolsetKeyGroup } from './toolsets-data'
 

@@ -1,16 +1,16 @@
-import { resolveGatewayWsUrl } from '@kunomax/shared'
+import { resolveGatewayWsUrl } from '@max/shared'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 
 export function resolveDesktopGatewayWsUrl(
-  desktop: Window['kunomaxDesktop'],
-  connection: KunomaxConnection,
+  desktop: Window['maxDesktop'],
+  connection: MaxConnection,
   /** `wake`: the user's own reconnect, whose fresh ticket may re-ask a refused Cloud sign-in (main
    *  parks every other mint behind the Sign in again prompt). */
   options?: { signal?: AbortSignal; wake?: boolean }
 ): Promise<string> {
   // Only a registry-scoped descriptor may use the *For bridge (see
-  // KunomaxConnection.registryScoped); an absent bridge fails closed rather
+  // MaxConnection.registryScoped); an absent bridge fails closed rather
   // than minting the peer's URL against the local pool.
   const { connectionId, profile, registryScoped } = connection
 

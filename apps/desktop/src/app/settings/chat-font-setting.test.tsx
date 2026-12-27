@@ -16,8 +16,8 @@ const mocks = vi.hoisted(() => ({
   writeScope: { connectionId: 'connection-a', profile: 'default' }
 }))
 
-vi.mock('@/kunomax', () => ({
-  saveKunomaxConfig: (config: Record<string, unknown>, scope?: unknown) => mocks.save(config, scope)
+vi.mock('@/max', () => ({
+  saveMaxConfig: (config: Record<string, unknown>, scope?: unknown) => mocks.save(config, scope)
 }))
 
 vi.mock('@/i18n', () => ({
@@ -43,8 +43,8 @@ vi.mock('@/store/notifications', () => ({
 }))
 
 vi.mock('../hooks/use-config-record', () => ({
-  setKunomaxConfigCache: (config: Record<string, unknown>) => mocks.cache(config),
-  useKunomaxConfigRecord: () => ({
+  setMaxConfigCache: (config: Record<string, unknown>) => mocks.cache(config),
+  useMaxConfigRecord: () => ({
     data: mocks.loadedConfig,
     dataUpdatedAt: mocks.configUpdatedAt,
     writeScope: mocks.writeScope

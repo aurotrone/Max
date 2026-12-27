@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { hudResizeBounds, hudResizeDirections, useHudResizeHandle } from './resize-handle'
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-const initialKunomaxDesktop = desktopWindow.kunomaxDesktop
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+const initialMaxDesktop = desktopWindow.maxDesktop
 const setBounds = vi.fn()
 
 function setWindowBounds(x: number, y: number, width: number, height: number): void {
@@ -28,16 +28,16 @@ function resizeTarget(): HTMLElement {
 beforeEach(() => {
   setBounds.mockClear()
   setWindowBounds(100, 200, 620, 320)
-  desktopWindow.kunomaxDesktop = { hud: { setBounds } } as unknown as Window['kunomaxDesktop']
+  desktopWindow.maxDesktop = { hud: { setBounds } } as unknown as Window['maxDesktop']
 })
 
 afterEach(() => {
   document.body.innerHTML = ''
 
-  if (initialKunomaxDesktop) {
-    desktopWindow.kunomaxDesktop = initialKunomaxDesktop
+  if (initialMaxDesktop) {
+    desktopWindow.maxDesktop = initialMaxDesktop
   } else {
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
   }
 })
 

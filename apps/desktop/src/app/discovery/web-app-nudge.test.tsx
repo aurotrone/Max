@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { DesktopConnectionsRegistry, DesktopRegistryConnection, KunomaxConnection } from '@/global'
+import type { DesktopConnectionsRegistry, DesktopRegistryConnection, MaxConnection } from '@/global'
 import { isSharedPreferenceKey } from '@/lib/ui-preferences/keys'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $firstTimeSplashPlace } from '@/store/first-time-splash'
@@ -19,10 +19,10 @@ import { firstTimeCopy } from './first-time-copy'
 import { FirstTimeSplash } from './first-time-splash'
 
 const copy = firstTimeCopy('en').splash
-const CLOUD = 'https://atlas.agents.kunomax.cc.cd'
+const CLOUD = 'https://atlas.agents.max.cc.cd'
 
-function live(patch: Partial<KunomaxConnection>): KunomaxConnection {
-  return { baseUrl: 'http://127.0.0.1:9119', mode: 'local', token: '', wsUrl: '', logs: [], ...patch } as KunomaxConnection
+function live(patch: Partial<MaxConnection>): MaxConnection {
+  return { baseUrl: 'http://127.0.0.1:9119', mode: 'local', token: '', wsUrl: '', logs: [], ...patch } as MaxConnection
 }
 
 function entry(patch: Partial<DesktopRegistryConnection> & Pick<DesktopRegistryConnection, 'id' | 'kind'>) {
@@ -52,9 +52,9 @@ let openExternal: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
   window.localStorage.clear()
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
   openExternal = vi.fn(() => Promise.resolve())
-  vi.stubGlobal('kunomaxDesktop', { openExternal })
+  vi.stubGlobal('maxDesktop', { openExternal })
   $webAppNudgeDismissed.set(false)
   $firstTimeSplashPlace.set(null)
   $connection.set(live({}))
@@ -65,11 +65,11 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
 })
 
 describe('which cloud machine the nudge opens', () => {
-  it('takes the live cloud connection first, by its kind or its Kunomax Cloud host', () => {
+  it('takes the live cloud connection first, by its kind or its Max Cloud host', () => {
     expect(cloudWebAppUrl(live({ baseUrl: 'https://my.box.example/', mode: 'remote', remoteKind: 'cloud' }), null)).toBe(
       'https://my.box.example'
     )
@@ -77,9 +77,9 @@ describe('which cloud machine the nudge opens', () => {
   })
 
   it('falls back to a saved cloud machine: the primary, then the last used, then the first', () => {
-    const a = entry({ id: 'a', kind: 'cloud', url: 'https://a.agents.kunomax.cc.cd' })
-    const b = entry({ id: 'b', kind: 'cloud', url: 'https://b.agents.kunomax.cc.cd' })
-    const c = entry({ id: 'c', kind: 'cloud', url: 'https://c.agents.kunomax.cc.cd' })
+    const a = entry({ id: 'a', kind: 'cloud', url: 'https://a.agents.max.cc.cd' })
+    const b = entry({ id: 'b', kind: 'cloud', url: 'https://b.agents.max.cc.cd' })
+    const c = entry({ id: 'c', kind: 'cloud', url: 'https://c.agents.max.cc.cd' })
 
     expect(cloudWebAppUrl(live({}), registry([LOCAL, a, b, c], { primary: 'c', lastUsed: 'b' }))).toBe(c.url)
     expect(cloudWebAppUrl(live({}), registry([LOCAL, a, b, c], { lastUsed: 'b' }))).toBe(b.url)
@@ -88,7 +88,7 @@ describe('which cloud machine the nudge opens', () => {
     expect(cloudWebAppUrl(live({ mode: 'remote', remoteKind: 'ssh' }), registry([SSH, b]))).toBe(b.url)
   })
 
-  it('counts a remote entry cloud sync adopted, or one saved by hand at a Kunomax Cloud address', () => {
+  it('counts a remote entry cloud sync adopted, or one saved by hand at a Max Cloud address', () => {
     const adopted = entry({
       cloudAccountId: 'acct',
       cloudMachineId: 'machine',
@@ -107,14 +107,14 @@ describe('which cloud machine the nudge opens', () => {
   it('has none for local only, SSH only, or a cloud entry without an http(s) address', () => {
     expect(cloudWebAppUrl(live({}), registry([LOCAL]))).toBeNull()
     expect(cloudWebAppUrl(live({ baseUrl: 'http://127.0.0.1:9200', mode: 'remote', remoteKind: 'ssh' }), registry([SSH]))).toBeNull()
-    expect(cloudWebAppUrl(live({ baseUrl: 'ftp://x.agents.kunomax.cc.cd', mode: 'remote', remoteKind: 'cloud' }), null)).toBeNull()
+    expect(cloudWebAppUrl(live({ baseUrl: 'ftp://x.agents.max.cc.cd', mode: 'remote', remoteKind: 'cloud' }), null)).toBeNull()
     expect(cloudWebAppUrl(live({}), registry([entry({ id: 'x', kind: 'cloud', url: 'not a url' })]))).toBeNull()
     expect(cloudWebAppUrl(live({}), registry([entry({ id: 'x', kind: 'cloud' })]))).toBeNull()
     expect(cloudWebAppUrl(null, null)).toBeNull()
   })
 
   it('normalizes the address like a saved remote URL', () => {
-    expect(webAppUrl(' https://atlas.agents.kunomax.cc.cd/app//?x=1#y ')).toBe(`${CLOUD}/app`)
+    expect(webAppUrl(' https://atlas.agents.max.cc.cd/app//?x=1#y ')).toBe(`${CLOUD}/app`)
     expect(webAppUrl('javascript:alert(1)')).toBeNull()
   })
 })
@@ -161,7 +161,7 @@ describe('the Web app nudge on the Welcome screen', () => {
   })
 
   it('stays hidden inside the browser-hosted Webapp', () => {
-    window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    window.document.documentElement.dataset.maxDesktopHost = 'browser'
     $connection.set(live({ baseUrl: CLOUD, mode: 'remote', remoteKind: 'cloud' }))
     renderSplash()
 

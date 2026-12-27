@@ -7,9 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // a different backend, and keying it under the new primary would merge two
 // owners into one roster source and skip a backend.
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   setApiRequestConnection: vi.fn(),
-  KunomaxGateway: class {
+  MaxGateway: class {
     connectionState = 'closed'
     connect = vi.fn()
     close = vi.fn()
@@ -37,12 +37,12 @@ const primary = () => ({ connectionState: 'open', request: vi.fn(async () => ({}
 
 beforeEach(() => {
   configureGatewayRegistry({ onEvent: vi.fn(), primaryProfile: 'default' } as never)
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = shared()
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = shared()
 })
 
 afterEach(() => {
   closeSecondaryGateways()
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('primary rider hint', () => {
@@ -70,7 +70,7 @@ describe('primary rider hint', () => {
   })
 
   it('normalizes bare and composite scopes for the primary connection without colliding across connections', async () => {
-    const { registryBackendScopeKey } = await import('@kunomax/shared')
+    const { registryBackendScopeKey } = await import('@max/shared')
     const { isPrimaryRider, notePrimaryRider, primaryIdentity } = await import('./gateway-shared-route')
     const gw = primary()
     setPrimaryGateway(gw as never, 'default')
@@ -93,7 +93,7 @@ describe('primary rider hint', () => {
   })
 
   it('forgetPrimaryRiders with a bare local profile does not drop an unrelated remote primary rider or bump state', async () => {
-    const { registryBackendScopeKey } = await import('@kunomax/shared')
+    const { registryBackendScopeKey } = await import('@max/shared')
     const { forgetPrimaryRiders, isPrimaryRider, notePrimaryRider, primaryIdentity } = await import('./gateway-shared-route')
     const { $gatewaySocketStates } = await import('./gateway-socket-states')
     const gw = primary()

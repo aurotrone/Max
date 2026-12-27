@@ -1,4 +1,4 @@
-import { coarseElapsed } from '@kunomax/plugin-sdk'
+import { coarseElapsed } from '@max/plugin-sdk'
 
 import type { SidebarRowLabels } from './types'
 

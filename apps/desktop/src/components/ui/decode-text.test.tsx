@@ -25,21 +25,21 @@ afterEach(() => {
 })
 
 it('resolves once and stops ticking by default', () => {
-  const { container } = render(<DecodeText prefix={1} text="KUNOMAX" />)
+  const { container } = render(<DecodeText prefix={1} text="MAX" />)
 
-  act(() => vi.advanceTimersByTime(settleTicks('KUNOMAX') * TICK_MS))
-  expect(container.textContent).toBe('KUNOMAX')
+  act(() => vi.advanceTimersByTime(settleTicks('MAX') * TICK_MS))
+  expect(container.textContent).toBe('MAX')
 
   // Fully resolved and held: the timer must be gone, not replaying.
   expect(vi.getTimerCount()).toBe(0)
   act(() => vi.advanceTimersByTime(TICK_MS * 40))
-  expect(container.textContent).toBe('KUNOMAX')
+  expect(container.textContent).toBe('MAX')
 })
 
 it('keeps replaying only when the caller asks for loop', () => {
-  const { container } = render(<DecodeText loop prefix={1} text="KUNOMAX" />)
+  const { container } = render(<DecodeText loop prefix={1} text="MAX" />)
 
-  act(() => vi.advanceTimersByTime(settleTicks('KUNOMAX') * TICK_MS))
+  act(() => vi.advanceTimersByTime(settleTicks('MAX') * TICK_MS))
   expect(vi.getTimerCount()).toBe(1)
 
   // The replay scrambles the tail again at some point after the hold.

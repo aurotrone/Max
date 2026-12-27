@@ -15,7 +15,7 @@ import {
   selectToolsetModel,
   selectToolsetProvider,
   setEnvVar
-} from '@/kunomax'
+} from '@/max'
 import { useI18n } from '@/i18n'
 import { Check, Loader2, Save, Terminal } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -29,7 +29,7 @@ import type {
   ToolProviderStatus,
   ToolsetConfig,
   ToolsetModelsResponse
-} from '@/types/kunomax'
+} from '@/types/max'
 
 import { EnvVarActionsMenu, EnvVarActionsTrigger, EnvVarContextMenu } from './env-var-actions-menu'
 import { prettyName } from './helpers'
@@ -97,7 +97,7 @@ function providerConfigured(provider: ToolProvider, envState: Record<string, boo
 
 /**
  * Resolve the readiness pill state for a provider row. The server-computed
- * `status` (keys ∧ Kunomax entitlement ∧ post-setup install state) is
+ * `status` (keys ∧ Max entitlement ∧ post-setup install state) is
  * authoritative on load: it resolves credential aliases the panel cannot see
  * (a working `OPENAI_API_KEY` satisfies the voice row's display key) and
  * optional entries (keyless tiers). A strict `env_vars.every(is_set)` check
@@ -142,7 +142,7 @@ function providerStatus(
 
 /**
  * Whether a web provider row serves a capability right now. The managed
- * "Kunomax Subscription" row and the BYOK Firecrawl rows resolve to the same
+ * "Max Subscription" row and the BYOK Firecrawl rows resolve to the same
  * backend name, so the server's `*_via_nous` flag decides which one is lit.
  */
 function capabilityServedBy(provider: ToolProvider, backend: null | string | undefined, viaNous?: boolean): boolean {
@@ -317,7 +317,7 @@ interface PostSetupRunnerProps {
 /**
  * Runs a provider's post-setup install hook (npm / pip / binary) via the
  * `/api/tools/toolsets/{name}/post-setup` spawn-action and tails the resulting
- * log inline — the GUI equivalent of the install step `kunomax tools` runs
+ * log inline — the GUI equivalent of the install step `max tools` runs
  * after you pick a backend that needs extra dependencies.
  *
  * Idempotent UX: when the backend's readiness status says the install is
@@ -339,7 +339,7 @@ export function PostSetupRunner({
   // Guard against overlapping polls / state updates after unmount.
   const activeRef = useRef(false)
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     return () => {
       activeRef.current = false
@@ -401,7 +401,7 @@ export function PostSetupRunner({
                 message: copy.postSetupErrorMessage(prettyName(postSetupKey)),
                 action: {
                   label: copy.postSetupOpenLogs,
-                  onClick: () => void window.kunomaxDesktop?.revealLogs?.().catch(() => undefined)
+                  onClick: () => void window.maxDesktop?.revealLogs?.().catch(() => undefined)
                 },
                 secondaryAction: { label: copy.postSetupRunAgain, onClick: () => void run() }
               }
@@ -469,7 +469,7 @@ interface ModelCatalogPickerProps {
 }
 
 /**
- * Backend model catalog — the GUI counterpart of the model picker `kunomax
+ * Backend model catalog — the GUI counterpart of the model picker `max
  * tools` runs after you choose an image/video generation backend (e.g. FAL's
  * multi-model catalog). Renders speed / strengths / price per model as a
  * radio-card list and persists the choice to `image_gen.model` /
@@ -648,9 +648,9 @@ export function ToolsetConfigPanel({ toolset, onConfiguredChange, profile }: Too
   // Default the expanded provider to the one actually active in config
   // (`is_active` / `cfg.active_provider`, mirroring the CLI picker), then the
   // first fully-configured provider, else the first provider. Without this the
-  // panel highlighted the first keyless provider (e.g. Kunomax Portal) even when
+  // panel highlighted the first keyless provider (e.g. Max Portal) even when
   // the user had already selected another (e.g. DuckDuckGo).
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- one-shot provider-choice claim flag, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- one-shot provider-choice claim flag, not an atom mirror
   useEffect(() => {
     if (providerChoiceClaimedRef.current || expandedProvider || providers.length === 0) {
       return
@@ -693,10 +693,10 @@ export function ToolsetConfigPanel({ toolset, onConfiguredChange, profile }: Too
       )
 
       if (result.needs_nous_auth) {
-        // Managed Kunomax row selected without Portal entitlement: the config
+        // Managed Max row selected without Portal entitlement: the config
         // keys are written but the backend won't activate until the user
         // signs in (the CLI runs this gate inline; the GUI surfaces it as a
-        // sign-in action). Reuses the existing Kunomax Portal device-code flow.
+        // sign-in action). Reuses the existing Max Portal device-code flow.
         notify({
           kind: 'warning',
           title: copy.nousAuthNeededTitle,
@@ -740,7 +740,7 @@ export function ToolsetConfigPanel({ toolset, onConfiguredChange, profile }: Too
         return
       }
 
-      // Refetch rather than mirror: whether the capability now rides the Kunomax
+      // Refetch rather than mirror: whether the capability now rides the Max
       // Tool Gateway or the user's own key is resolved server-side (the
       // managed and BYOK Firecrawl rows share one web_backend).
       await refresh()

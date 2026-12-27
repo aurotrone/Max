@@ -25,7 +25,7 @@ async function startVite(
   logger.warn = (msg) => void printed.push(msg);
   const wasTTY = process.stdout.isTTY;
   Object.defineProperty(process.stdout, "isTTY", { configurable: true, value: terminal });
-  process.env.KUNOMAX_DASHBOARD_SESSION_TOKEN = token;
+  process.env.MAX_DASHBOARD_SESSION_TOKEN = token;
   try {
     const vite = await createServer({
       root: webRoot,
@@ -39,48 +39,48 @@ async function startVite(
     return { vite, origin, printed };
   } finally {
     Object.defineProperty(process.stdout, "isTTY", { configurable: true, value: wasTTY });
-    process.env.KUNOMAX_DASHBOARD_SESSION_TOKEN = MARKER;
+    process.env.MAX_DASHBOARD_SESSION_TOKEN = MARKER;
   }
 }
 
 const printedTicket = (printed: string[]) =>
-  printed.join("\n").match(/\/__kunomax\/dev-launch#ticket=([\w-]+)/)?.[1];
+  printed.join("\n").match(/\/__max\/dev-launch#ticket=([\w-]+)/)?.[1];
 
 const redeem = (origin: string, ticket: string) =>
-  fetch(`${origin}/__kunomax/dev-session`, { method: "POST", headers: { Origin: origin, "X-Kunomax-Dev-Ticket": ticket } });
+  fetch(`${origin}/__max/dev-session`, { method: "POST", headers: { Origin: origin, "X-Max-Dev-Ticket": ticket } });
 
 beforeAll(async () => {
   backend = createHttpServer((_req, res) => res.end("<head></head><body>backend</body>"));
   await new Promise<void>((resolve) => backend.listen(0, "127.0.0.1", resolve));
-  process.env.KUNOMAX_DASHBOARD_SESSION_TOKEN = MARKER;
-  process.env.KUNOMAX_DASHBOARD_URL = `http://127.0.0.1:${(backend.address() as AddressInfo).port}`;
+  process.env.MAX_DASHBOARD_SESSION_TOKEN = MARKER;
+  process.env.MAX_DASHBOARD_URL = `http://127.0.0.1:${(backend.address() as AddressInfo).port}`;
 });
 
 afterAll(async () => {
   await new Promise((resolve) => backend?.close(resolve));
-  delete process.env.KUNOMAX_DASHBOARD_SESSION_TOKEN;
-  delete process.env.KUNOMAX_DASHBOARD_URL;
+  delete process.env.MAX_DASHBOARD_SESSION_TOKEN;
+  delete process.env.MAX_DASHBOARD_URL;
 });
 
 it("signs a tab in once through the link printed to the terminal, and no page carries the token", async () => {
   const { vite, origin, printed } = await startVite(true);
   try {
-    for (const page of ["/", "/sessions", "/__kunomax/dev-launch"]) {
+    for (const page of ["/", "/sessions", "/__max/dev-launch"]) {
       const html = await (await fetch(`${origin}${page}`)).text();
       expect(html).not.toContain(MARKER);
-      expect(html).not.toContain("__KUNOMAX_SESSION_TOKEN__");
+      expect(html).not.toContain("__MAX_SESSION_TOKEN__");
     }
-    const link = printed.join("\n").match(/http:\/\/\S+\/__kunomax\/dev-launch#ticket=[\w-]+/)?.[0];
+    const link = printed.join("\n").match(/http:\/\/\S+\/__max\/dev-launch#ticket=[\w-]+/)?.[0];
     expect(link, printed.join("\n")).toBeTruthy();
     const url = new URL(link!);
     expect(url.origin).toBe(origin);
     const ticket = new URLSearchParams(url.hash.slice(1)).get("ticket")!;
 
     const post = (headers: Record<string, string>) =>
-      fetch(`${origin}/__kunomax/dev-session`, { method: "POST", headers });
+      fetch(`${origin}/__max/dev-session`, { method: "POST", headers });
     expect((await post({ Origin: origin })).status).toBe(403); // no ticket
-    expect((await post({ Origin: "http://evil.example", "X-Kunomax-Dev-Ticket": ticket })).status).toBe(403);
-    expect((await fetch(`${origin}/__kunomax/dev-session`, { headers: { "X-Kunomax-Dev-Ticket": ticket } })).status)
+    expect((await post({ Origin: "http://evil.example", "X-Max-Dev-Ticket": ticket })).status).toBe(403);
+    expect((await fetch(`${origin}/__max/dev-session`, { headers: { "X-Max-Dev-Ticket": ticket } })).status)
       .toBe(403); // not a POST
 
     // The launch page's own script, as the browser runs it.
@@ -102,9 +102,9 @@ it("signs a tab in once through the link printed to the terminal, and no page ca
     await expect.poll(() => navigated || status).toBeTruthy();
     expect(status).toBe("");
     expect(navigated).toBe("/");
-    expect(saved).toEqual({ [`kunomax.webapp.session.v1:${JSON.stringify([origin, ""])}`]: MARKER });
+    expect(saved).toEqual({ [`max.webapp.session.v1:${JSON.stringify([origin, ""])}`]: MARKER });
 
-    expect((await post({ Origin: origin, "X-Kunomax-Dev-Ticket": ticket })).status).toBe(403); // one use
+    expect((await post({ Origin: origin, "X-Max-Dev-Ticket": ticket })).status).toBe(403); // one use
   } finally {
     await vite.close();
   }
@@ -132,7 +132,7 @@ it("refuses to start with a file: token instead of serving the token file", asyn
       });
     });
     await expect(startVite(true, { host: "0.0.0.0", port, token: `file:${tokenFile}` }))
-      .rejects.toThrow(/KUNOMAX_DASHBOARD_SESSION_TOKEN is a file: path.*export the plain token value/);
+      .rejects.toThrow(/MAX_DASHBOARD_SESSION_TOKEN is a file: path.*export the plain token value/);
     // No listener came up, so nothing can serve the token file.
     await expect(fetch(`http://127.0.0.1:${port}/${path.basename(tokenFile)}`)).rejects.toThrow();
   } finally {

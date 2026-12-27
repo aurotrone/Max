@@ -43,7 +43,7 @@ afterEach((): void => {
   Reflect.deleteProperty(process, 'resourcesPath')
 })
 
-const IMAGE = '/home/u/Applications/Kunomax-0.99.0-linux-arm64.AppImage'
+const IMAGE = '/home/u/Applications/Max-0.99.0-linux-arm64.AppImage'
 
 /** The packaged build's resources: electron-builder writes app-update.yml only when the build had a feed. */
 function packagedResources(feedUrl: string | null): void {
@@ -122,17 +122,17 @@ describe('AppImage client wiring', () => {
 })
 
 describe('relaunchUpdatedAppImage', () => {
-  const mount = '/tmp/.mount_KunomaxAb12'
+  const mount = '/tmp/.mount_MaxAb12'
 
   function launch(env: NodeJS.ProcessEnv) {
     const dir: string = fs.mkdtempSync(path.join(os.tmpdir(), 'appimage-relaunch-'))
-    const target: string = path.join(dir, 'Kunomax-0.99.1-linux-arm64.AppImage')
+    const target: string = path.join(dir, 'Max-0.99.1-linux-arm64.AppImage')
     fs.writeFileSync(target, '#!/bin/sh\n', { mode: 0o755 })
     const spawn = vi.fn() as unknown as RelaunchHost['spawn']
 
     relaunchUpdatedAppImage(target, env, {
-      argv: [`${mount}/kunomax`, '--no-sandbox', '--remote-debugging-port=9222', 'kunomax://open'],
-      execPath: `${mount}/kunomax`,
+      argv: [`${mount}/max`, '--no-sandbox', '--remote-debugging-port=9222', 'max://open'],
+      execPath: `${mount}/max`,
       spawn
     })
 
@@ -145,18 +145,18 @@ describe('relaunchUpdatedAppImage', () => {
       APPDIR: mount,
       PATH: `${mount}/usr/bin:/usr/bin`,
       LD_LIBRARY_PATH: `${mount}/usr/lib`,
-      KUNOMAX_DESKTOP_READY_FD: '5',
+      MAX_DESKTOP_READY_FD: '5',
       APPIMAGE_SILENT_INSTALL: 'true'
     })
 
     expect(spawn).toHaveBeenCalledTimes(1)
     const [file, args, env] = spawn.mock.calls[0]
     expect(file).toBe(target)
-    expect(args).toEqual(['--no-sandbox', 'kunomax://open'])
+    expect(args).toEqual(['--no-sandbox', 'max://open'])
     expect(env).toMatchObject({ PATH: '/usr/bin', APPIMAGE_SILENT_INSTALL: 'true' })
     expect(env).not.toHaveProperty('APPDIR')
     expect(env).not.toHaveProperty('LD_LIBRARY_PATH')
-    expect(env).not.toHaveProperty('KUNOMAX_DESKTOP_READY_FD')
+    expect(env).not.toHaveProperty('MAX_DESKTOP_READY_FD')
     expect(env).not.toHaveProperty('APPIMAGE_EXTRACT_AND_RUN')
   })
 
@@ -170,11 +170,11 @@ describe('relaunchUpdatedAppImage', () => {
     const spawn = vi.fn() as unknown as RelaunchHost['spawn']
     expect(() =>
       relaunchUpdatedAppImage(
-        '/nonexistent/Kunomax.AppImage',
+        '/nonexistent/Max.AppImage',
         { APPIMAGE: IMAGE, APPDIR: mount },
         {
           argv: [],
-          execPath: `${mount}/kunomax`,
+          execPath: `${mount}/max`,
           spawn
         }
       )

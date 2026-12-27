@@ -11,7 +11,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Union
 from urllib.parse import unquote, urlsplit
 
 import httpx
-import kunomax_yaml as yaml
+import max_yaml as yaml
 from agent.skill_utils import EXCLUDED_SKILL_DIRS
 
 logger = logging.getLogger("tools.skills_hub")
@@ -186,11 +186,11 @@ def _parse_frontmatter(content: str) -> dict:
         return {}
 
 
-def _kunomax_tags(fm: dict) -> Any:
-    """``metadata.kunomax.tags`` from parsed frontmatter, or ``[]`` (unvalidated type)."""
+def _max_tags(fm: dict) -> Any:
+    """``metadata.max.tags`` from parsed frontmatter, or ``[]`` (unvalidated type)."""
     metadata = fm.get("metadata", {})
-    kunomax_meta = metadata.get("kunomax", {}) if isinstance(metadata, dict) else None
-    return kunomax_meta.get("tags", []) if isinstance(kunomax_meta, dict) else []
+    max_meta = metadata.get("max", {}) if isinstance(metadata, dict) else None
+    return max_meta.get("tags", []) if isinstance(max_meta, dict) else []
 
 
 def source_url_for_bundle(bundle: SkillBundle) -> str:

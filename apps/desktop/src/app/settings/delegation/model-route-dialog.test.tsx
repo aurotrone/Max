@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { DelegationModelRoute } from '@/api/delegation'
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 import { queryClient } from '@/lib/query-client'
 import { stubMenuDomApis, stubResizeObserver } from '@/test/jsdom'
 
@@ -30,16 +30,16 @@ beforeEach(() => {
   stubMenuDomApis()
   stubResizeObserver()
   queryClient.clear()
-  window.kunomaxDesktop = {
-    ...window.kunomaxDesktop,
-    api: async (request: KunomaxApiRequest) => {
+  window.maxDesktop = {
+    ...window.maxDesktop,
+    api: async (request: MaxApiRequest) => {
       if (request.path.startsWith('/api/model/options')) {
         return structuredClone(CATALOG)
       }
 
       throw new Error('404: Not Found')
     }
-  } as typeof window.kunomaxDesktop
+  } as typeof window.maxDesktop
 })
 
 afterEach(cleanup)

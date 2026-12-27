@@ -3,7 +3,7 @@ import { useCallback } from 'react'
 
 import { refChipLabel } from '@/components/assistant-ui/directive-text'
 import { useContributions } from '@/contrib/react/use-contributions'
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import { cachedPathCompletion, hasCachedPathCompletion } from '@/lib/slash-completion-cache'
 import { normalize } from '@/lib/text'
 
@@ -125,7 +125,7 @@ function classify(entry: CompletionEntry): {
  *  contributed sources (composer.atCompletions — e.g. Bot Mode agent handles)
  *  merged ahead of the path results. */
 export function useAtCompletions(options: {
-  gateway: KunomaxGateway | null
+  gateway: MaxGateway | null
   sessionId: string | null
   cwd: string | null
 }): { adapter: Unstable_TriggerAdapter; loading: boolean } {

@@ -10,11 +10,11 @@ goals, notifications, shutdown, ...), sessions in `session*.py`, slash handlers 
 `slash_commands_*.py` mixins, authorization in `authz_mixin.py`, adapters in `platforms/<name>.py`
 over `platforms/base.py`. The gateway reads user YAML **raw** (`run.py` + `config.py`), not through
 `DEFAULT_CONFIG` — a key the CLI sees but the gateway doesn't means you're on the wrong loader
-(`kunomax_cli/AGENTS.md`). Each adapter picks a base toolset (Telegram → `"messaging"`).
+(`max_cli/AGENTS.md`). Each adapter picks a base toolset (Telegram → `"messaging"`).
 
 Slash commands: handlers are looked up by name through `_command_handler_table`; a command is
 listed in `_IDLE_COMMANDS` or `_PLAIN_COMMANDS` (works mid-run) in `run_busy.py`. No
-`if canonical == ...` chains. Registry + adding a command: `kunomax_cli/AGENTS.md`.
+`if canonical == ...` chains. Registry + adding a command: `max_cli/AGENTS.md`.
 
 ## The gateway has TWO message guards — both must bypass approval/control commands
 
@@ -30,7 +30,7 @@ lifecycle.
 
 Adapters with `draft_stream_is_message = True` (relay Slack native streaming) keep ONE cumulative
 native stream per turn; the stream IS the final message. Four invariants, each from a live
-duplicate-final incident (NS-658 canary ledger, kunomax#85796 / gateway-gateway#210); violating any
+duplicate-final incident (NS-658 canary ledger, max#85796 / gateway-gateway#210); violating any
 re-creates a duplicate or frozen stream:
 
 1. **Draft frames are prefix-stable.** Frame N must be a string prefix of frame N+1. Never mutate
@@ -57,7 +57,7 @@ MagicMock adapters in older tests auto-create truthy attributes.
 
 ## No user content in INFO+ logs
 
-Logs reach `kunomax debug share` uploads: never log bodies, subjects, display names, addresses or
+Logs reach `max debug share` uploads: never log bodies, subjects, display names, addresses or
 phones at INFO+. Log `len(text)`, an id, `hash_for_log(chat_id)` or `redact_phone(...)`; the raw
 value goes to DEBUG (HX017).
 
@@ -89,8 +89,8 @@ services dormant while unclaimed. Share their startup with `gateway/pool_claim/a
 reruns neither gateway startup nor the HTTP lifespan. Extend the shared assertions in
 `tests/gateway/test_pool_claim_lifecycle.py` for cold boot, live claim and restart.
 
-**Desktop:** `kunomax serve` dies with the app. Its `/api/gateway/*` endpoints spawn `gateway run`
-detached (`_spawn_kunomax_action`: `start_new_session` / `DETACHED_PROCESS`) so bots survive
+**Desktop:** `max serve` dies with the app. Its `/api/gateway/*` endpoints spawn `gateway run`
+detached (`_spawn_max_action`: `start_new_session` / `DETACHED_PROCESS`) so bots survive
 `before-quit` SIGTERM. Never re-parent the gateway or widen the Windows update tree-kill
 (`taskkill /T /F` on venv-shim holders, #85265; replaced by `pause-for-update`, #92091).
 `status.py` stamps `code_sha`/`code_version` in `gateway_state.json` for fleet verification.
@@ -215,13 +215,13 @@ detached (`_spawn_kunomax_action`: `start_new_session` / `DETACHED_PROCESS`) so 
   bridge its own pidfile (pid + start time + port) does not identify. `needs_attention` is
   set and cleared at the single writer (`_update_platform_runtime_status`) on the connect path.
 - **One launch-home identity.** "Does this task serve a routed profile?" compares the override
-  with `kunomax_constants.get_routing_process_kunomax_home()` (`agent/secret_scope.py::
-  serves_routed_profile`, `kunomax_cli/profile_env.py::is_process_home`, `terminal_backends/local.py::_is_routed_home`,
-  `kunomax_cli/env_loader.py::_process_kunomax_home`), never with `os.environ["KUNOMAX_HOME"]` read
-  live: an embedding host that mirrors the served profile into the env var per turn (Kunomax
-  WebUI) pins its own home with `pin_process_kunomax_home()`, and without a pin the resolver is
-  `get_process_kunomax_home()` unchanged. Do not add another routing decision that compares
-  against `get_process_kunomax_home()` directly; that resolver is for process-level assets.
+  with `max_constants.get_routing_process_max_home()` (`agent/secret_scope.py::
+  serves_routed_profile`, `max_cli/profile_env.py::is_process_home`, `terminal_backends/local.py::_is_routed_home`,
+  `max_cli/env_loader.py::_process_max_home`), never with `os.environ["MAX_HOME"]` read
+  live: an embedding host that mirrors the served profile into the env var per turn (Max
+  WebUI) pins its own home with `pin_process_max_home()`, and without a pin the resolver is
+  `get_process_max_home()` unchanged. Do not add another routing decision that compares
+  against `get_process_max_home()` directly; that resolver is for process-level assets.
 
 ## Tests
 

@@ -60,17 +60,17 @@ function seedProfileProject(
   const script = `
 import os
 from pathlib import Path
-from kunomax_constants import set_kunomax_home_override, reset_kunomax_home_override
-from kunomax_cli import projects_db as pdb
+from max_constants import set_max_home_override, reset_max_home_override
+from max_cli import projects_db as pdb
 
-token = set_kunomax_home_override(Path(os.environ["SEED_PROFILE_HOME"]))
+token = set_max_home_override(Path(os.environ["SEED_PROFILE_HOME"]))
 try:
     with pdb.connect_closing() as conn:
         pdb.create_project(conn, name=os.environ["SEED_NAME"], folders=[os.environ["SEED_FOLDER"]])
 finally:
-    reset_kunomax_home_override(token)
+    reset_max_home_override(token)
 `
-  execFileSync(process.env.KUNOMAX_E2E_PYTHON || 'python3', ['-c', script], {
+  execFileSync(process.env.MAX_E2E_PYTHON || 'python3', ['-c', script], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env: {
@@ -85,17 +85,17 @@ finally:
 
 test('New chat in another agent’s folder-backed project updates the composer model in both directions', async () => {
   await withWebapp('project-owner-model', async (sandbox, provider, browser) => {
-    const researchHome = path.join(sandbox.kunomaxHome, 'profiles', 'research')
-    setDefaultProfileModel(sandbox.kunomaxHome, DEFAULT_MODEL_ID)
+    const researchHome = path.join(sandbox.maxHome, 'profiles', 'research')
+    setDefaultProfileModel(sandbox.maxHome, DEFAULT_MODEL_ID)
     writeProfileWithModel(researchHome, provider.url, RESEARCH_MODEL_ID)
 
     seedUiPreferences(
-      sandbox.kunomaxHome,
+      sandbox.maxHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'kunomax-desktop-mode-v1': 'dark',
-        'kunomax-desktop-tips-enabled-v1': 'false',
-        'kunomax.desktop.guidance.v1': JSON.stringify({
+        'max-desktop-mode-v1': 'dark',
+        'max-desktop-tips-enabled-v1': 'false',
+        'max.desktop.guidance.v1': JSON.stringify({
           firstTimeSplash: 'seen',
           renameSplash: 'not_applicable',
           usageStatsOffer: 'cleared'
@@ -106,7 +106,7 @@ test('New chat in another agent’s folder-backed project updates the composer m
 
     const atlasDir = path.join(sandbox.root, 'atlas-repo')
     const beaconDir = path.join(sandbox.root, 'beacon-repo')
-    seedProfileProject(sandbox, sandbox.kunomaxHome, 'Atlas App', atlasDir)
+    seedProfileProject(sandbox, sandbox.maxHome, 'Atlas App', atlasDir)
     seedProfileProject(sandbox, researchHome, 'Beacon Lab', beaconDir)
 
     const context = await browser.newContext({ viewport: { width: 1280, height: 860 } })

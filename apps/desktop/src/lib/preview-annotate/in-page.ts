@@ -13,7 +13,7 @@
 import { secretKit } from '../preview-secret'
 import type { SecretKit } from '../preview-secret'
 
-export const ANNOTATE_HOST_TAG = 'kunomax-annotate'
+export const ANNOTATE_HOST_TAG = 'max-annotate'
 
 export interface AnnotatePageRect {
   height: number
@@ -506,13 +506,13 @@ function annotateInPageCore(doc: Document, secrets: SecretKit): AnnotateInPage {
       return
     }
 
-    const stale = doc.querySelectorAll('kunomax-annotate')
+    const stale = doc.querySelectorAll('max-annotate')
 
     for (let i = 0; i < stale.length; i++) {
       stale[i].remove()
     }
 
-    host = doc.createElement('kunomax-annotate')
+    host = doc.createElement('max-annotate')
     host.setAttribute('aria-hidden', 'true')
     host.setAttribute('data-annotate-host', 'true')
     style(host, {

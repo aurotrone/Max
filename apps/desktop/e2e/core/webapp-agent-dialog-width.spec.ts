@@ -81,11 +81,11 @@ test('New agent and Edit agent keep their width when Advanced opens', async () =
   test.setTimeout(240_000)
 
   await withWebapp('webapp-agent-dialog-width', async (sandbox, provider, browser) => {
-    writeProviderHome(path.join(sandbox.kunomaxHome, 'profiles', 'analyst'), provider.url)
-    seedUiPreferences(sandbox.kunomaxHome, {
-      'kunomax.desktop.agentShell.v1': 'true',
-      'kunomax.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'kunomax.desktop.interfaceMode.v1': 'advanced'
+    writeProviderHome(path.join(sandbox.maxHome, 'profiles', 'analyst'), provider.url)
+    seedUiPreferences(sandbox.maxHome, {
+      'max.desktop.agentShell.v1': 'true',
+      'max.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'max.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({ viewport: { height: 900, width: 1600 } })

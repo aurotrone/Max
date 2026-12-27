@@ -84,14 +84,14 @@ export function PetOverlayApp() {
   const setIgnore = (ignore: boolean) => {
     if (ignoreRef.current !== ignore) {
       ignoreRef.current = ignore
-      window.kunomaxDesktop?.petOverlay?.setIgnoreMouse(ignore)
+      window.maxDesktop?.petOverlay?.setIgnoreMouse(ignore)
     }
   }
 
   // Mirror pushed state into the shared atoms so PetSprite/PetBubble just work.
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
-    const off = window.kunomaxDesktop?.petOverlay?.onState(payload => {
+    const off = window.maxDesktop?.petOverlay?.onState(payload => {
       setPetInfo(payload.info)
       $petActivity.set(payload.activity ?? {})
       setBusy(Boolean(payload.busy))
@@ -115,7 +115,7 @@ export function PetOverlayApp() {
 
     // Tell the main renderer we're mounted so it pushes the current frame (the
     // subscribe-time pushes during open() can land before this view exists).
-    window.kunomaxDesktop?.petOverlay?.control({ type: 'ready' })
+    window.maxDesktop?.petOverlay?.control({ type: 'ready' })
 
     return off
   }, [])
@@ -189,11 +189,11 @@ export function PetOverlayApp() {
   // input keeps focus); focus it on open. The overlay is a non-activating panel
   // (so it never steals the app's cmd/alt-tab anchor) — flip it focusable while
   // the composer needs the keyboard, then back to non-activating when it closes.
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     composerOpenRef.current = composerOpen
 
-    window.kunomaxDesktop?.petOverlay?.setFocusable(composerOpen)
+    window.maxDesktop?.petOverlay?.setFocusable(composerOpen)
 
     if (composerOpen) {
       setIgnore(false)
@@ -231,7 +231,7 @@ export function PetOverlayApp() {
       drag.moved = true
     }
 
-    window.kunomaxDesktop?.petOverlay?.setBounds({
+    window.maxDesktop?.petOverlay?.setBounds({
       height: drag.height,
       width: drag.width,
       x: e.screenX - drag.offX,
@@ -256,7 +256,7 @@ export function PetOverlayApp() {
 
       // Remember the spot on the desktop (screen coords) so the pet reopens here
       // next time / after a restart.
-      window.kunomaxDesktop?.petOverlay?.control({
+      window.maxDesktop?.petOverlay?.control({
         bounds: { height: drag.height, width: drag.width, x: e.screenX - drag.offX, y: e.screenY - drag.offY },
         type: 'bounds'
       })
@@ -266,7 +266,7 @@ export function PetOverlayApp() {
 
     // Shift-click always pops the pet back in (no double-click ambiguity).
     if (e.shiftKey) {
-      window.kunomaxDesktop?.petOverlay?.control({ type: 'pop-in' })
+      window.maxDesktop?.petOverlay?.control({ type: 'pop-in' })
 
       return
     }
@@ -276,7 +276,7 @@ export function PetOverlayApp() {
     if (clickTimerRef.current) {
       clearTimeout(clickTimerRef.current)
       clickTimerRef.current = undefined
-      window.kunomaxDesktop?.petOverlay?.control({ type: 'toggle-app' })
+      window.maxDesktop?.petOverlay?.control({ type: 'toggle-app' })
 
       return
     }
@@ -291,7 +291,7 @@ export function PetOverlayApp() {
     const text = draft.trim()
 
     if (text) {
-      window.kunomaxDesktop?.petOverlay?.control({ text, type: 'submit' })
+      window.maxDesktop?.petOverlay?.control({ text, type: 'submit' })
     }
 
     setDraft('')
@@ -301,7 +301,7 @@ export function PetOverlayApp() {
   const openApp = () => {
     // Hide the icon immediately; the main renderer also clears the source flag.
     setUnread(false)
-    window.kunomaxDesktop?.petOverlay?.control({ type: 'open-app' })
+    window.maxDesktop?.petOverlay?.control({ type: 'open-app' })
   }
 
   // Alt+wheel over the popped-out pet resizes it. The overlay has no gateway,
@@ -311,7 +311,7 @@ export function PetOverlayApp() {
   const onScale = useCallback((next: number, anchor: PetZoomAnchor) => {
     zoomAnchorRef.current = anchor
     setPetInfo({ ...$petInfo.get(), scale: next })
-    window.kunomaxDesktop?.petOverlay?.control({ scale: next, type: 'scale' })
+    window.maxDesktop?.petOverlay?.control({ scale: next, type: 'scale' })
   }, [])
 
   usePetZoomGesture(petRef, onScale, Boolean(info.enabled && info.spritesheetBase64))
@@ -322,7 +322,7 @@ export function PetOverlayApp() {
   // wheel anchor we zoom toward the cursor (keep the pixel under it fixed);
   // otherwise we anchor the bottom-center (the pet's feet stay planted). New
   // bounds are persisted so the pet reopens at the right size.
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     if (!info.enabled || !info.spritesheetBase64) {
       return
@@ -360,8 +360,8 @@ export function PetOverlayApp() {
       y: Math.round(window.screenY + ay - (ay - (curH - PET_PADDING_BOTTOM)) * ratio - (height - PET_PADDING_BOTTOM))
     }
 
-    window.kunomaxDesktop?.petOverlay?.setBounds(bounds)
-    window.kunomaxDesktop?.petOverlay?.control({ bounds, type: 'bounds' })
+    window.maxDesktop?.petOverlay?.setBounds(bounds)
+    window.maxDesktop?.petOverlay?.control({ bounds, type: 'bounds' })
   }, [info.enabled, info.spritesheetBase64, info.scale, info.frameW, info.frameH])
 
   if (!info.enabled || !info.spritesheetBase64) {
@@ -449,7 +449,7 @@ export function PetOverlayApp() {
               stopPropagation keeps a click from starting a window drag. */}
           {unread && (
             <button
-              aria-label="Open in Kunomax"
+              aria-label="Open in Max"
               onClick={openApp}
               onPointerDown={e => e.stopPropagation()}
               onPointerUp={e => e.stopPropagation()}

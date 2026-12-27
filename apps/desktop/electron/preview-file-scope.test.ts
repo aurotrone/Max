@@ -27,7 +27,7 @@ vi.mock('node:url', async importOriginal => {
   }
 })
 
-import { setSensitiveKunomaxHome } from './hardening'
+import { setSensitiveMaxHome } from './hardening'
 import {
   fileUrlHostOutsidePin,
   installPreviewFileScope,
@@ -327,30 +327,30 @@ describe('preview file:// gate', () => {
 
 describe('pages opened from a shared folder load only themselves', () => {
   let home: string
-  let kunomaxHome: string
+  let maxHome: string
 
   beforeAll(() => {
     home = at('home')
-    kunomaxHome = at('home', '.kunomax')
+    maxHome = at('home', '.max')
 
     for (const rel of [
       'home/report.html',
       'home/notes.txt',
       'home/docs/a.txt',
-      'home/.kunomax/cache/documents/mail.html',
-      'home/.kunomax/cache/documents/other-chat.pdf',
-      'home/.kunomax/profiles/work/cache/documents/mail.html',
-      'home/.kunomax/profiles/work/cache/documents/other.txt',
-      'home/.kunomax/cache/scratch/page.html',
-      'home/.kunomax/cache/scratch/other.txt',
-      'home/.kunomax/attachments/uploaded.html',
-      'home/.kunomax/attachments/other-chat.pdf',
-      'home/.kunomax/profiles/work/attachments/uploaded.html',
-      'home/.kunomax/profiles/work/attachments/other-chat.txt',
-      'home/.kunomax/uploads/web-page.html',
-      'home/.kunomax/uploads/web-other.txt',
-      'home/.kunomax/cache/images/page.html',
-      'home/.kunomax/cache/images/other.png',
+      'home/.max/cache/documents/mail.html',
+      'home/.max/cache/documents/other-chat.pdf',
+      'home/.max/profiles/work/cache/documents/mail.html',
+      'home/.max/profiles/work/cache/documents/other.txt',
+      'home/.max/cache/scratch/page.html',
+      'home/.max/cache/scratch/other.txt',
+      'home/.max/attachments/uploaded.html',
+      'home/.max/attachments/other-chat.pdf',
+      'home/.max/profiles/work/attachments/uploaded.html',
+      'home/.max/profiles/work/attachments/other-chat.txt',
+      'home/.max/uploads/web-page.html',
+      'home/.max/uploads/web-other.txt',
+      'home/.max/cache/images/page.html',
+      'home/.max/cache/images/other.png',
       'elsewhere/work/attachments/uploaded.html',
       'elsewhere/work/attachments/other-chat.txt'
     ]) {
@@ -358,27 +358,27 @@ describe('pages opened from a shared folder load only themselves', () => {
     }
 
     if (linked) {
-      fs.symlinkSync(at('elsewhere', 'work'), at('home', '.kunomax', 'profiles', 'linked'))
+      fs.symlinkSync(at('elsewhere', 'work'), at('home', '.max', 'profiles', 'linked'))
     }
   })
 
   afterEach(() => {
     vi.unstubAllEnvs()
-    setSensitiveKunomaxHome(null)
+    setSensitiveMaxHome(null)
   })
 
   it.each([
     ['home folder', 'home', 'report.html', 'notes.txt'],
-    ['attachment cache', 'home/.kunomax/cache/documents', 'mail.html', 'other-chat.pdf'],
-    ['profile attachment cache', 'home/.kunomax/profiles/work/cache/documents', 'mail.html', 'other.txt'],
-    ['scratch folder', 'home/.kunomax/cache/scratch', 'page.html', 'other.txt'],
-    ['chat attachments', 'home/.kunomax/attachments', 'uploaded.html', 'other-chat.pdf'],
-    ['profile chat attachments', 'home/.kunomax/profiles/work/attachments', 'uploaded.html', 'other-chat.txt'],
-    ['browser uploads', 'home/.kunomax/uploads', 'web-page.html', 'web-other.txt'],
-    ['gateway image cache', 'home/.kunomax/cache/images', 'page.html', 'other.png']
+    ['attachment cache', 'home/.max/cache/documents', 'mail.html', 'other-chat.pdf'],
+    ['profile attachment cache', 'home/.max/profiles/work/cache/documents', 'mail.html', 'other.txt'],
+    ['scratch folder', 'home/.max/cache/scratch', 'page.html', 'other.txt'],
+    ['chat attachments', 'home/.max/attachments', 'uploaded.html', 'other-chat.pdf'],
+    ['profile chat attachments', 'home/.max/profiles/work/attachments', 'uploaded.html', 'other-chat.txt'],
+    ['browser uploads', 'home/.max/uploads', 'web-page.html', 'web-other.txt'],
+    ['gateway image cache', 'home/.max/cache/images', 'page.html', 'other.png']
   ])('%s', async (_label, dir, page, neighbour) => {
     stubHome(home)
-    setSensitiveKunomaxHome(kunomaxHome)
+    setSensitiveMaxHome(maxHome)
     const { guest, load } = await openedAt(path.join(fixture, dir, page))
 
     expect(await load(path.join(fixture, dir, page), 'subFrame', guest)).toBe(true)
@@ -386,16 +386,16 @@ describe('pages opened from a shared folder load only themselves', () => {
   })
 
   // Trailing spaces are legal in POSIX names (not on Windows); a registered home is never trimmed.
-  it.skipIf(process.platform === 'win32')('a registered Kunomax home whose name ends in a space', async () => {
-    for (const rel of ['spaced/kunomax /attachments/uploaded.html', 'spaced/kunomax /attachments/other-chat.txt']) {
+  it.skipIf(process.platform === 'win32')('a registered Max home whose name ends in a space', async () => {
+    for (const rel of ['spaced/max /attachments/uploaded.html', 'spaced/max /attachments/other-chat.txt']) {
       write(rel)
     }
 
-    setSensitiveKunomaxHome(at('spaced', 'kunomax '))
-    const { guest, load } = await openedAt(at('spaced', 'kunomax ', 'attachments', 'uploaded.html'))
+    setSensitiveMaxHome(at('spaced', 'max '))
+    const { guest, load } = await openedAt(at('spaced', 'max ', 'attachments', 'uploaded.html'))
 
-    expect(await load(at('spaced', 'kunomax ', 'attachments', 'uploaded.html'), 'subFrame', guest)).toBe(true)
-    expect(await load(at('spaced', 'kunomax ', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
+    expect(await load(at('spaced', 'max ', 'attachments', 'uploaded.html'), 'subFrame', guest)).toBe(true)
+    expect(await load(at('spaced', 'max ', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
   })
 
   it('an empty HOME names no shared folder, so a page in the working directory keeps its siblings', async () => {
@@ -435,7 +435,7 @@ describe('pages opened from a shared folder load only themselves', () => {
 
     write('later/attachments/uploaded.html')
     write('later/attachments/other-chat.txt')
-    setSensitiveKunomaxHome(kunomaxHome)
+    setSensitiveMaxHome(maxHome)
     const { load, session } = fakeSession()
     installPreviewFileScope(session)
 
@@ -446,8 +446,8 @@ describe('pages opened from a shared folder load only themselves', () => {
     before.emit('did-navigate', {}, pathToFileURL(outside).href)
     expect(await load(at('later', 'attachments', 'other-chat.txt'), 'xhr', before)).toBe(true)
 
-    fs.symlinkSync(at('later'), at('home', '.kunomax', 'profiles', 'later'))
-    const page = at('home', '.kunomax', 'profiles', 'later', 'attachments', 'uploaded.html')
+    fs.symlinkSync(at('later'), at('home', '.max', 'profiles', 'later'))
+    const page = at('home', '.max', 'profiles', 'later', 'attachments', 'uploaded.html')
     const guest = fakeGuest()
     expect(await load(page, 'mainFrame', guest)).toBe(true)
     guest.emit('did-navigate', {}, pathToFileURL(page).href)
@@ -455,13 +455,13 @@ describe('pages opened from a shared folder load only themselves', () => {
     expect(await load(at('later', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
   })
 
-  it('a profile home linked from outside the Kunomax home', async context => {
+  it('a profile home linked from outside the Max home', async context => {
     if (!linked) {
       context.skip('Windows symlinks require Developer Mode or elevation')
     }
 
-    setSensitiveKunomaxHome(kunomaxHome)
-    const { guest, load } = await openedAt(at('home', '.kunomax', 'profiles', 'linked', 'attachments', 'uploaded.html'))
+    setSensitiveMaxHome(maxHome)
+    const { guest, load } = await openedAt(at('home', '.max', 'profiles', 'linked', 'attachments', 'uploaded.html'))
 
     expect(await load(at('elsewhere', 'work', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
   })

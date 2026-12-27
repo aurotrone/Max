@@ -15,10 +15,10 @@ const gatewayMocks = vi.hoisted(() => ({
   closed: [] as string[]
 }))
 
-vi.mock('@/kunomax', async importActual => ({
+vi.mock('@/max', async importActual => ({
   ...(await importActual<Record<string, unknown>>()),
   setApiRequestConnection: vi.fn(),
-  KunomaxGateway: class {
+  MaxGateway: class {
     connectionState = 'closed'
     wsUrl = ''
     connect = async (wsUrl: string): Promise<void> => {
@@ -54,7 +54,7 @@ const { stampSecondaryProfileOwner } = await import('./session-event-provenance'
 const { $selectedStoredSessionId, $sessions, setActiveSessionId } = await import('@/store/session')
 
 function installDesktop(): void {
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {
     getConnection: vi.fn(async (profile?: string) => ({
       authMode: 'token',
       profile: profile || 'default',
@@ -102,7 +102,7 @@ afterEach(() => {
   setActiveSessionId(null)
   $selectedStoredSessionId.set(null)
   vi.clearAllMocks()
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('foreground tile retention vs. the live-work pruner (#93892)', () => {

@@ -2,11 +2,11 @@
 name: grounded-citations
 description: "Ground answers and documents in cited, verifiable sources."
 version: 1.3.0
-author: Kunomax Agent + Teknium
+author: Max Agent + Teknium
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [Research, Citations, Grounding, Sources, Web, Reports]
     category: research
     related_skills: [arxiv, pdf, reddit-reading, rss-feeds, youtube-content]
@@ -53,15 +53,15 @@ verification), `scripts/citation_reports.py` (report scope and publishing) and
 Retrieval comes from whatever is configured: `web_search`, `web_extract`,
 `browser_exec`, or `terminal` (curl, CLIs).
 
-Ledger location: `$KUNOMAX_HOME/cache/citations/ledger.json` (profile-aware).
-Override per task with `--ledger <path>` or `KUNOMAX_CITATION_LEDGER`. A report
+Ledger location: `$MAX_HOME/cache/citations/ledger.json` (profile-aware).
+Override per task with `--ledger <path>` or `MAX_CITATION_LEDGER`. A report
 written to disk gets its own ledger with `--report <dir>` (stored privately in
 `<dir>/.citations/`), so concurrent reports never share or reset each other's ids.
 
 ## How to Run
 
 ```bash
-S=~/.kunomax/skills/research/grounded-citations/scripts/sources.py
+S=~/.max/skills/research/grounded-citations/scripts/sources.py
 
 python "$S" reset                                  # start a clean ledger
 python "$S" add https://example.com/a --title "A"  # prints: [1]
@@ -155,8 +155,8 @@ with every claim attributed to the platform it came from:
 | X/Twitter | `xurl` (needs API access) | announcements, developer chatter |
 
 The `reddit-reading` and `rss-feeds` skills are optional. If absent, install with
-`kunomax skills install official/social-media/reddit-reading` or
-`kunomax skills install official/research/rss-feeds` before using them.
+`max skills install official/social-media/reddit-reading` or
+`max skills install official/research/rss-feeds` before using them.
 
 Register every URL from every route in the ledger as it arrives (step ②). Keep
 opinion and measurement apart: a Reddit thread is evidence that users *report*

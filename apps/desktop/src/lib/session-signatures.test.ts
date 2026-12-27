@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 
 import { sameCronSignature, sessionMessagesSignature } from './session-signatures'
 

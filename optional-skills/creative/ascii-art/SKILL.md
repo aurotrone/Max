@@ -2,12 +2,12 @@
 name: ascii-art
 description: "ASCII art: pyfiglet, cowsay, boxes, image-to-ascii."
 version: 4.0.0
-author: 0xbyt4, Kunomax Agent
+author: 0xbyt4, Max Agent
 license: MIT
 dependencies: []
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [ASCII, Art, Banners, Creative, Unicode, Text-Art, pyfiglet, figlet, cowsay, boxes]
     related_skills: [excalidraw]
 
@@ -156,9 +156,9 @@ boxes -l                                       # List all 70+ designs
 ### Combine with pyfiglet or asciified
 
 ```bash
-python -m pyfiglet "KUNOMAX" -f slant | boxes -d stone
+python -m pyfiglet "MAX" -f slant | boxes -d stone
 # Or without pyfiglet installed:
-curl -s "https://asciified.thelicato.io/api/v2/ascii?text=KUNOMAX&font=Slant" | boxes -d stone
+curl -s "https://asciified.thelicato.io/api/v2/ascii?text=MAX&font=Slant" | boxes -d stone
 ```
 
 ## Tool 5: TOIlet (Colored Text Art)
@@ -234,14 +234,14 @@ Large collection of classic ASCII art organized by subject. Art is inside HTML `
 **Step 1 — Fetch the page:**
 
 ```bash
-curl -s 'https://ascii.co.uk/art/cat' -o ~/.kunomax/cache/scratch/ascii_art.html
+curl -s 'https://ascii.co.uk/art/cat' -o ~/.max/cache/scratch/ascii_art.html
 ```
 
 **Step 2 — Extract art from pre tags:**
 
 ```python
 import os, re, html
-with open(os.path.expanduser('~/.kunomax/cache/scratch/ascii_art.html')) as f:
+with open(os.path.expanduser('~/.max/cache/scratch/ascii_art.html')) as f:
     text = f.read()
 arts = re.findall(r'<pre[^>]*>(.*?)</pre>', text, re.DOTALL)
 for art in arts:

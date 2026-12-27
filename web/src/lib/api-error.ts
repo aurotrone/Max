@@ -10,7 +10,7 @@
 
 /** The dashboard's own backend could not be reached at all (fetch rejected). */
 export const API_UNREACHABLE_MESSAGE =
-  "Kunomax dashboard cannot reach the Kunomax service. Is `kunomax dashboard` still running?";
+  "Max dashboard cannot reach the Max service. Is `max dashboard` still running?";
 
 /** Status → plain sentence, used when the body carries no usable `detail`. */
 const STATUS_COPY: Record<number, string> = {
@@ -22,14 +22,14 @@ const STATUS_COPY: Record<number, string> = {
   413: "That upload is too large for the server to accept.",
   422: "Some of the entered values are not valid.",
   429: "Too many requests. Wait a moment and try again.",
-  500: "The Kunomax service hit an internal error.",
-  502: "The dashboard proxy could not reach the Kunomax service.",
-  503: "The Kunomax service is not ready yet. Try again in a moment.",
-  504: "The Kunomax service took too long to respond.",
+  500: "The Max service hit an internal error.",
+  502: "The dashboard proxy could not reach the Max service.",
+  503: "The Max service is not ready yet. Try again in a moment.",
+  504: "The Max service took too long to respond.",
 };
 
 export function humanizeStatus(status: number): string {
-  return STATUS_COPY[status] ?? `The Kunomax service answered with an unexpected error (${status}).`;
+  return STATUS_COPY[status] ?? `The Max service answered with an unexpected error (${status}).`;
 }
 
 /** Pull a human sentence out of a FastAPI-style error body, or null. */

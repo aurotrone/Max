@@ -13,7 +13,7 @@ vi.mock('@/themes/context', () => ({
 beforeEach(() => {
   vi.resetModules()
   localStorage.clear()
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
   closeTab.mockClear()
 })
 
@@ -22,7 +22,7 @@ afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
   window.document.body.replaceChildren()
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
 })
 
 async function mountKeybinds(inTerminal = false) {
@@ -328,7 +328,7 @@ it('opens a fresh draft with no redesigned sidebar mounted, so a hidden pane can
   const { $shellChoice } = await import('@/store/shell-variant')
   const flash = vi.fn()
 
-  window.addEventListener('kunomax:new-session-shortcut', flash)
+  window.addEventListener('max:new-session-shortcut', flash)
 
   try {
     $shellChoice.set(true)
@@ -337,7 +337,7 @@ it('opens a fresh draft with no redesigned sidebar mounted, so a hidden pane can
     // The row's own hint ping, sidebar or not: the key visibly belongs to New chat.
     expect(flash).toHaveBeenCalledOnce()
   } finally {
-    window.removeEventListener('kunomax:new-session-shortcut', flash)
+    window.removeEventListener('max:new-session-shortcut', flash)
     $shellChoice.set(false)
   }
 })

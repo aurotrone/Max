@@ -5,7 +5,7 @@ import { test } from 'vitest'
 import { createFirstRunSetupGate } from './first-run-setup-gate'
 
 const bootstrapBackend = {
-  activeRoot: '/tmp/kunomax-home/kunomax-agent',
+  activeRoot: '/tmp/max-home/max-agent',
   kind: 'bootstrap-needed',
   platform: 'linux'
 }

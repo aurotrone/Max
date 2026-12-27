@@ -11,7 +11,7 @@
  * (`app/redesign/tokens/raw.css`), so classic never changes colour.
  */
 
-import { ensureContrast, mix, readableOn } from '@kunomax/shared/color'
+import { ensureContrast, mix, readableOn } from '@max/shared/color'
 import { atom, computed } from 'nanostores'
 
 import { persistentAtom } from '@/lib/persisted'
@@ -26,7 +26,7 @@ export type PortalAccent = (typeof PORTAL_ACCENTS)[number] | CustomAccent
 
 export const isCustomAccent = (value: string): value is CustomAccent => /^#[\da-f]{6}$/i.test(value)
 
-export const PORTAL_ACCENT_KEY = 'kunomax.desktop.portalAccent.v1'
+export const PORTAL_ACCENT_KEY = 'max.desktop.portalAccent.v1'
 
 const isAccent = (value: string): value is PortalAccent =>
   isCustomAccent(value) || (PORTAL_ACCENTS as readonly string[]).includes(value)

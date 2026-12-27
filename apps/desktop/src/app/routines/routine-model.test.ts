@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CronJob, CronRunRow } from '@/kunomax'
+import type { CronJob, CronRunRow } from '@/max'
 
 import {
   deliveryTargets,

@@ -7,7 +7,7 @@ import { isMessagingSource } from '@/lib/session-source'
 import { stableArray } from '@/lib/stable-array'
 import { readKey } from '@/lib/storage'
 import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { $projectTree } from './project-tree'
 import {
@@ -91,13 +91,13 @@ const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
 export const $sessionSeenCounts = persistentAtom<SeenCounts>(
-  'kunomax.desktop.sessionSeenCounts',
+  'max.desktop.sessionSeenCounts',
   {},
   Codecs.json(sanitizeSeenCounts)
 )
 
 export const $unreadFinishedMarkers = persistentAtom<Markers>(
-  'kunomax.desktop.unreadFinishedSessions',
+  'max.desktop.unreadFinishedSessions',
   markerRecord(),
   Codecs.json(sanitizeMarkers)
 )
@@ -1124,7 +1124,7 @@ function rehydrateFromDiskOnce(): void {
   rehydratedFromDisk = true
 
   try {
-    const rawSeen = readKey('kunomax.desktop.sessionSeenCounts')
+    const rawSeen = readKey('max.desktop.sessionSeenCounts')
     const diskSeen = rawSeen ? sanitizeSeenCounts(JSON.parse(rawSeen) as unknown) : {}
     const memorySeen = $sessionSeenCounts.get()
     const mergedSeen: SeenCounts = { ...diskSeen }
@@ -1135,7 +1135,7 @@ function rehydrateFromDiskOnce(): void {
 
     $sessionSeenCounts.set(mergedSeen)
 
-    const rawMarkers = readKey('kunomax.desktop.unreadFinishedSessions')
+    const rawMarkers = readKey('max.desktop.unreadFinishedSessions')
     const diskMarkers = rawMarkers ? sanitizeMarkers(JSON.parse(rawMarkers) as unknown) : {}
     const memoryMarkers = $unreadFinishedMarkers.get()
     const merged = markerRecord(diskMarkers)

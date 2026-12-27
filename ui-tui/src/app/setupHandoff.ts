@@ -1,5 +1,5 @@
-import type { RunExternalProcess } from '@kunomax/ink'
-import type { SetupStatusResponse } from '@kunomax/shared/gateway-types'
+import type { RunExternalProcess } from '@max/ink'
+import type { SetupStatusResponse } from '@max/shared/gateway-types'
 
 import { t } from '../i18n/runtime.js'
 import type { LaunchResult } from '../lib/externalCli.js'

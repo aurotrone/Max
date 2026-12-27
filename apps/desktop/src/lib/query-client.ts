@@ -1,4 +1,4 @@
-import type { ModelOptionProvider, ModelOptionsResult } from '@kunomax/shared'
+import type { ModelOptionProvider, ModelOptionsResult } from '@max/shared'
 import { QueryClient, type QueryKey, replaceEqualDeep } from '@tanstack/react-query'
 
 // Shared React Query client. Lives in its own module (not main.tsx) so non-React
@@ -135,7 +135,7 @@ export function shouldRetryQuery(failureCount: number, error: unknown): boolean 
   return !NON_RETRYABLE_TEXT.some(fragment => text.includes(fragment))
 }
 
-// A cache-only `model.options` read can answer for Kunomax before the backend has re-warmed its catalog /
+// A cache-only `model.options` read can answer for Max before the backend has re-warmed its catalog /
 // entitlement caches (`pricing_pending` / `free_tier_pending`): no multiplier / Free chips and, while the
 // entitlement is unknown, every model locked. The model menu re-reads every 2s until a warm row lands,
 // so a warm reply followed by a pending one made the chips blink off and on. Keep what the last warm row

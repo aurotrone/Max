@@ -1,5 +1,5 @@
 /**
- * The legacy `kunomax:cloud:agent-sign-in` channel: a row the local gateway saved mints
+ * The legacy `max:cloud:agent-sign-in` channel: a row the local gateway saved mints
  * through the coordinator (its gateway token route); every other URL keeps the desktop
  * sign-in's portal-confirmed exchange.
  */
@@ -8,7 +8,7 @@ import os from 'node:os'
 
 import { expect, test, vi } from 'vitest'
 
-import { createKunomaxCloudRuntime, type KunomaxCloudRuntime, registerKunomaxCloudIpc } from './kunomax-cloud-runtime'
+import { createMaxCloudRuntime, type MaxCloudRuntime, registerMaxCloudIpc } from './max-cloud-runtime'
 
 function register(routes: (url: string) => boolean) {
   const handlers = new Map<string, (...args: any[]) => Promise<any>>()
@@ -25,9 +25,9 @@ function register(routes: (url: string) => boolean) {
         return { baseUrl: url, connected: true }
       }
     }
-  } as unknown as KunomaxCloudRuntime
+  } as unknown as MaxCloudRuntime
 
-  registerKunomaxCloudIpc({ handle: (channel, handler) => void handlers.set(channel, handler as any) }, cloud, {
+  registerMaxCloudIpc({ handle: (channel, handler) => void handlers.set(channel, handler as any) }, cloud, {
     portalBaseUrl: () => 'https://portal.example.test',
     clearLegacyPortalCookies: async () => true,
     ensureAgentToken: async url => {
@@ -37,7 +37,7 @@ function register(routes: (url: string) => boolean) {
     }
   })
 
-  const signIn = (url: string, agentId?: string) => handlers.get('kunomax:cloud:agent-sign-in')!({}, url, agentId)
+  const signIn = (url: string, agentId?: string) => handlers.get('max:cloud:agent-sign-in')!({}, url, agentId)
 
   return { signIn, desktopSignIns, ensured }
 }
@@ -67,7 +67,7 @@ test('a hand-saved remote row the gateway adopted (machine link, kind kept) gets
   const link = { cloudAccountId: 'user-1:o1', cloudMachineId: 'm2' }
   let rows: Array<Record<string, unknown>> = [adopted]
 
-  const runtime = createKunomaxCloudRuntime({
+  const runtime = createMaxCloudRuntime({
     userDataDir: () => os.tmpdir(),
     portalBaseUrl: () => 'https://portal.example.test',
     normalizeUrl: url => url.replace(/\/+$/, ''),
@@ -121,7 +121,7 @@ test('a linked row with an unparseable URL matches nothing and hides no other ro
     { id: 'mine', kind: 'remote', url: 'https://two.example.test', ...link }
   ]
 
-  const runtime = createKunomaxCloudRuntime({
+  const runtime = createMaxCloudRuntime({
     userDataDir: () => os.tmpdir(),
     portalBaseUrl: () => 'https://portal.example.test',
     normalizeUrl: url => new URL(url).href.replace(/\/+$/, ''),
@@ -157,7 +157,7 @@ test('a cold-start deferral reaches the roster-ready hook once its listing confi
     const row = { id: 'mine', kind: 'remote', label: 'Mine', url: 'https://two.example.test', ...link }
     let ready = 0
 
-    const runtime = createKunomaxCloudRuntime({
+    const runtime = createMaxCloudRuntime({
       userDataDir: () => os.tmpdir(),
       portalBaseUrl: () => 'https://portal.example.test',
       normalizeUrl: url => new URL(url).href.replace(/\/+$/, ''),

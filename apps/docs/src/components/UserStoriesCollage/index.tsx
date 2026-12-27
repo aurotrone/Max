@@ -176,9 +176,9 @@ export default function UserStoriesCollage(): React.JSX.Element {
       <div className={styles.hero}>
         <h1>User Stories &amp; Use Cases</h1>
         <p>
-          What the Kunomax Agent community is actually building. Every tile
+          What the Max Agent community is actually building. Every tile
           below links to a real post, issue, video, or gist where someone
-          describes how they use Kunomax &mdash; scraped from X, GitHub, Reddit,
+          describes how they use Max &mdash; scraped from X, GitHub, Reddit,
           Hacker News, YouTube, blogs, and podcasts.
         </p>
         <div className={styles.meta}>
@@ -295,17 +295,17 @@ export default function UserStoriesCollage(): React.JSX.Element {
       )}
 
       <div className={styles.footer}>
-        Built something with Kunomax?{' '}
+        Built something with Max?{' '}
         <a
-          href="https://github.com/aurotrone/kunomax/edit/main/apps/docs/src/data/userStories.json"
+          href="https://github.com/aurotrone/max/edit/main/apps/docs/src/data/userStories.json"
           target="_blank"
           rel="noopener noreferrer"
         >
           Add your story to this page
         </a>{' '}
         by editing <code>userStories.json</code>, or post it in the{' '}
-        <a href="https://github.com/aurotrone/kunomax" target="_blank" rel="noopener noreferrer">
-          Kunomax Discord
+        <a href="https://github.com/aurotrone/max" target="_blank" rel="noopener noreferrer">
+          Max Discord
         </a>{' '}
         and we&apos;ll pick it up.
       </div>

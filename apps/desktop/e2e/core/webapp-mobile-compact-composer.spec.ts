@@ -22,10 +22,10 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
   test.setTimeout(180_000)
 
   await withWebapp('webapp-portal-mobile-composer', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.kunomaxHome, {
-      'kunomax.desktop.agentShell.v1': 'true',
-      'kunomax.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'kunomax.desktop.interfaceMode.v1': 'advanced'
+    seedUiPreferences(sandbox.maxHome, {
+      'max.desktop.agentShell.v1': 'true',
+      'max.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'max.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({
@@ -36,7 +36,7 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()

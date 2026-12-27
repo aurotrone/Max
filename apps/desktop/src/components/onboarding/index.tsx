@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
-import { getGlobalModelOptions } from '@/kunomax'
+import { getGlobalModelOptions } from '@/max'
 import { useI18n } from '@/i18n'
 import { Check, ChevronDown, ChevronLeft, KeyRound, Loader2 } from '@/lib/icons'
 import { isSubmitEnter } from '@/lib/ime'
@@ -41,7 +41,7 @@ import { $onboardingSurfaces, onboardingSurfaceActive } from '@/store/onboarding
 import { $guideRecovery, $guideSuspended, suspendOnboarding } from '@/store/setup-guide'
 import { $setupGuideOnboarding } from '@/store/shell-policy'
 import { usePortalShell } from '@/store/shell-variant'
-import type { OAuthProvider } from '@/types/kunomax'
+import type { OAuthProvider } from '@/types/max'
 
 import { DocsLink, FlowPanel, Status } from './flow'
 import { FreeTierSetupNotice } from './free-tier-setup-notice'
@@ -90,7 +90,7 @@ export interface ApiKeyOption {
 }
 
 // Curated order mirrors CANONICAL_PROVIDERS: Fireworks sits #2 overall (after
-// Kunomax Portal OAuth), ahead of OpenRouter and the rest of the key catalog.
+// Max Portal OAuth), ahead of OpenRouter and the rest of the key catalog.
 const API_KEY_OPTIONS: ApiKeyOption[] = [
   {
     id: 'fireworks',
@@ -126,13 +126,13 @@ const API_KEY_OPTIONS: ApiKeyOption[] = [
     id: 'local',
     name: 'Local / custom endpoint',
     envKey: 'OPENAI_BASE_URL',
-    docsUrl: 'https://github.com/aurotrone/kunomax#bring-your-own-endpoint',
+    docsUrl: 'https://github.com/aurotrone/max#bring-your-own-endpoint',
     placeholder: 'http://127.0.0.1:8000/v1'
   }
 ]
 
 // Build the FULL API-key provider catalog from the backend model options so the
-// onboarding / Providers key form lists every `api_key` provider `kunomax model`
+// onboarding / Providers key form lists every `api_key` provider `max model`
 // knows about — not just the hand-curated five. Curated entries keep their
 // richer copy + placeholders and float to the top (recommended defaults); every
 // other api_key provider is appended with a generic "paste {KEY}" affordance.
@@ -593,19 +593,19 @@ function Header({ page }: { page: boolean }) {
 
 export const FEATURED_ID = 'nous'
 
-// Stand-in for the Kunomax row when the OAuth provider list could not be read
+// Stand-in for the Max row when the OAuth provider list could not be read
 // (it failed or came back empty, which drops the picker onto the key form).
 // Starting sign-in only needs the id; the backend's start reply decides the flow.
 const NOUS_FALLBACK: OAuthProvider = {
-  cli_command: 'kunomax auth add nous',
+  cli_command: 'max auth add nous',
   docs_url: 'https://portal.nousresearch.com',
   flow: 'device_code',
   id: FEATURED_ID,
-  name: 'Kunomax Portal',
+  name: 'Max Portal',
   status: { logged_in: false }
 }
 
-const SHOW_ALL_KEY = 'kunomax-onboarding-show-all-v1'
+const SHOW_ALL_KEY = 'max-onboarding-show-all-v1'
 
 const readShowAll = () => {
   try {
@@ -669,7 +669,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
 
   const featured = ordered.find(p => p.id === FEATURED_ID) ?? null
   const rest = featured ? ordered.filter(p => p.id !== FEATURED_ID) : ordered
-  // Collapse the secondary providers behind a disclosure whenever Kunomax Portal
+  // Collapse the secondary providers behind a disclosure whenever Max Portal
   // is present to anchor the choice — otherwise show the full list. The
   // Fireworks/OpenRouter key rows always live behind the disclosure, so the
   // toggle is warranted even when there are no other OAuth providers.
@@ -700,7 +700,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
         {showRest ? (
           <>
             {/* Fireworks leads the expanded list, matching CANONICAL_PROVIDERS
-                (Kunomax → Fireworks), but stays hidden until the user opens it. */}
+                (Max → Fireworks), but stays hidden until the user opens it. */}
             <FireworksProviderRow onClick={() => openKeyForm('FIREWORKS_API_KEY')} />
             {rest.map(p => (
               <ProviderRow key={p.id} onSelect={select} provider={p} />
@@ -734,7 +734,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   )
 }
 
-// The API-key step of the picker. Kunomax stays reachable from it, including when
+// The API-key step of the picker. Max stays reachable from it, including when
 // the provider list failed to load and there is no picker to go back to; the
 // custom-endpoint form (localEndpoint) is a deliberate destination and skips it.
 function KeyFormStep({

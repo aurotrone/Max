@@ -1,4 +1,4 @@
-import { decideLivenessForceClose, LIVENESS_PROBE_FAILURE_STREAK, probeGatewayLiveness } from '@kunomax/shared'
+import { decideLivenessForceClose, LIVENESS_PROBE_FAILURE_STREAK, probeGatewayLiveness } from '@max/shared'
 import { describe, expect, it } from 'vitest'
 
 describe('decideLivenessForceClose', () => {

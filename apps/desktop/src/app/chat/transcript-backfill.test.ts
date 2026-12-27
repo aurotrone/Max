@@ -15,12 +15,12 @@ import {
   unhideOpeningUserRows
 } from './transcript-backfill'
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getOlderSessionMessages: vi.fn(),
   getSessionMessages: vi.fn()
 }))
 
-const { getOlderSessionMessages, getSessionMessages } = await import('@/kunomax')
+const { getOlderSessionMessages, getSessionMessages } = await import('@/max')
 
 const chat = (id: string, rowId?: number): ChatMessage => ({
   id,

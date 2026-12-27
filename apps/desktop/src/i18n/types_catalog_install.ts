@@ -1,4 +1,4 @@
-import type { InstallPhase } from '@kunomax/shared'
+import type { InstallPhase } from '@max/shared'
 
 /** Copy for the desktop catalog-install card (`manage_catalog`) and its Advanced dialog. */
 export interface CatalogInstallTranslations {
@@ -22,7 +22,7 @@ export interface CatalogInstallTranslations {
   securityHeading: string
   scan: { passed: string; warnings: string; failed: string }
   requirementsLabel: string
-  requiresKunomax: (range: string) => string
+  requiresMax: (range: string) => string
   envVar: (name: string) => string
   credentialsHeading: string
   phase: Record<InstallPhase, string>

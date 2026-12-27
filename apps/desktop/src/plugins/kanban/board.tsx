@@ -51,7 +51,7 @@ import {
   useQueryClient,
   useValue,
   WorkspacePageHeaderControl
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 import {
   type CSSProperties,
   type DragEvent as ReactDragEvent,

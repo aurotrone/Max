@@ -93,8 +93,8 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'Add MCP server'
     },
     plugins: {
-      bannerTitle: 'Extend Kunomax with plugins',
-      bannerBody: count => `${count} plugins from Kunomax and the community.`,
+      bannerTitle: 'Extend Max with plugins',
+      bannerBody: count => `${count} plugins from Max and the community.`,
       browse: 'Browse the plugin catalog',
       onAgent: 'On this agent',
       onAgentDesc: 'This agent’s copy of each plugin. Removing one here doesn’t affect other agents.',
@@ -143,8 +143,8 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'Ajouter un serveur MCP'
     },
     plugins: {
-      bannerTitle: 'Étendez Kunomax avec des plugins',
-      bannerBody: count => `${count} plugins de Kunomax et de la communauté.`,
+      bannerTitle: 'Étendez Max avec des plugins',
+      bannerBody: count => `${count} plugins de Max et de la communauté.`,
       browse: 'Parcourir les plugins',
       onAgent: 'Sur cet agent',
       onAgentDesc: 'La copie de chaque plugin pour cet agent. En retirer un n’affecte pas les autres agents.',
@@ -192,8 +192,8 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'MCP-Server hinzufügen'
     },
     plugins: {
-      bannerTitle: 'Erweitere Kunomax mit Plugins',
-      bannerBody: count => `${count} Plugins von Kunomax und der Community.`,
+      bannerTitle: 'Erweitere Max mit Plugins',
+      bannerBody: count => `${count} Plugins von Max und der Community.`,
       browse: 'Plugin-Katalog durchsuchen',
       onAgent: 'Bei diesem Agenten',
       onAgentDesc: 'Die Kopie jedes Plugins für diesen Agenten. Entfernen betrifft keine anderen Agenten.',
@@ -241,8 +241,8 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'Añadir servidor MCP'
     },
     plugins: {
-      bannerTitle: 'Amplía Kunomax con plugins',
-      bannerBody: count => `${count} plugins de Kunomax y la comunidad.`,
+      bannerTitle: 'Amplía Max con plugins',
+      bannerBody: count => `${count} plugins de Max y la comunidad.`,
       browse: 'Explorar plugins',
       onAgent: 'En este agente',
       onAgentDesc: 'La copia de cada plugin para este agente. Quitar uno no afecta a otros agentes.',
@@ -290,8 +290,8 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'MCP サーバーを追加'
     },
     plugins: {
-      bannerTitle: 'プラグインで Kunomax を拡張',
-      bannerBody: count => `Kunomax とコミュニティによる${count}個のプラグイン。`,
+      bannerTitle: 'プラグインで Max を拡張',
+      bannerBody: count => `Max とコミュニティによる${count}個のプラグイン。`,
       browse: 'プラグインカタログを見る',
       onAgent: 'このエージェント',
       onAgentDesc: '各プラグインのこのエージェント用コピー。削除しても他のエージェントには影響しません。',
@@ -338,8 +338,8 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: '添加 MCP 服务器'
     },
     plugins: {
-      bannerTitle: '用插件扩展 Kunomax',
-      bannerBody: count => `来自 Kunomax 和社区的 ${count} 个插件。`,
+      bannerTitle: '用插件扩展 Max',
+      bannerBody: count => `来自 Max 和社区的 ${count} 个插件。`,
       browse: '浏览插件目录',
       onAgent: '此智能体上的插件',
       onAgentDesc: '每个插件在此智能体上的副本。在这里移除不会影响其他智能体。',
@@ -386,8 +386,8 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: '新增 MCP 伺服器'
     },
     plugins: {
-      bannerTitle: '用外掛擴充 Kunomax',
-      bannerBody: count => `來自 Kunomax 和社群的 ${count} 個外掛。`,
+      bannerTitle: '用外掛擴充 Max',
+      bannerBody: count => `來自 Max 和社群的 ${count} 個外掛。`,
       browse: '瀏覽外掛目錄',
       onAgent: '此智慧體上的外掛',
       onAgentDesc: '每個外掛在此智慧體上的副本。在這裡移除不會影響其他智慧體。',
@@ -435,8 +435,8 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'Добавить MCP-сервер'
     },
     plugins: {
-      bannerTitle: 'Расширьте Kunomax плагинами',
-      bannerBody: count => `Плагинов от Kunomax и сообщества: ${count}.`,
+      bannerTitle: 'Расширьте Max плагинами',
+      bannerBody: count => `Плагинов от Max и сообщества: ${count}.`,
       browse: 'Открыть каталог плагинов',
       onAgent: 'У этого агента',
       onAgentDesc: 'Копия каждого плагина для этого агента. Удаление здесь не затронет других агентов.',
@@ -484,8 +484,8 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'إضافة خادم MCP'
     },
     plugins: {
-      bannerTitle: 'وسّع Kunomax بالإضافات',
-      bannerBody: count => `${count} إضافة من Kunomax والمجتمع.`,
+      bannerTitle: 'وسّع Max بالإضافات',
+      bannerBody: count => `${count} إضافة من Max والمجتمع.`,
       browse: 'تصفح كتالوج الإضافات',
       onAgent: 'لدى هذا الوكيل',
       onAgentDesc: 'نسخة هذا الوكيل من كل إضافة. إزالة إحداها هنا لا تؤثر في الوكلاء الآخرين.',

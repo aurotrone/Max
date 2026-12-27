@@ -1,10 +1,10 @@
 import type { TitleFetchTarget } from './link-title-guard'
 import { decodeWebText } from './web-text-decoder'
 
-const CONTENT_TYPE_MARK = 'kunomax-content-type:'
-const URL_EFFECTIVE_MARK = 'kunomax-url-effective:'
-const URL_REDIRECT_MARK = 'kunomax-url-redirect:'
-const HTTP_CODE_MARK = 'kunomax-http-code:'
+const CONTENT_TYPE_MARK = 'max-content-type:'
+const URL_EFFECTIVE_MARK = 'max-url-effective:'
+const URL_REDIRECT_MARK = 'max-url-redirect:'
+const HTTP_CODE_MARK = 'max-http-code:'
 
 // The curl tier follows redirects manually (#126885) so every hop can be
 // re-admitted by the destination guard before it is dialed; %{redirect_url}

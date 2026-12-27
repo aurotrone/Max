@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 import { cleanup, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 

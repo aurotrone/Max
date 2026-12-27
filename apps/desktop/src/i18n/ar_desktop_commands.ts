@@ -22,11 +22,11 @@ export const arDesktopCommands = {
   processesHeader: (count: string) => `عمليات في الخلفية (${count}):`,
   configHeader: 'الإعدادات (العرض والموافقات واللصق والصوت فقط؛ لا يُعرض أي شيء آخر):',
   configDefaults: '(القيم الافتراضية)',
-  configFooter: 'غيّر الإعدادات من الإعدادات، أو حرّر config.yaml باستخدام `kunomax config edit` على مضيف البوابة.',
+  configFooter: 'غيّر الإعدادات من الإعدادات، أو حرّر config.yaml باستخدام `max config edit` على مضيف البوابة.',
   historyHeader: (count: string) => `سجل المحادثة (${count} رسالة):`,
   historyEmpty: 'لا توجد رسائل بعد.',
   historyYou: 'أنت',
-  historyKunomax: 'Kunomax',
+  historyMax: 'Max',
   saveUsage: 'الاستخدام: /save [json|md|html] [filename] [redact]',
   backupUsage: 'الاستخدام: /backup export [profile] | /backup import — يعمل /backup snapshot في الطرفية',
   saveLegacyRefused:
@@ -38,9 +38,9 @@ export const arDesktopCommands = {
   savedTo: (path: string) => `تم حفظ المحادثة في ${path}`,
   saveCancelled: 'لم يتم الحفظ (أُلغي).',
   exportRemote:
-    'يحزم /export ملفًا شخصيًا من مضيف البوابة، وهو ليس هذا الجهاز. شغّل `kunomax profile export` على ذلك المضيف.',
+    'يحزم /export ملفًا شخصيًا من مضيف البوابة، وهو ليس هذا الجهاز. شغّل `max profile export` على ذلك المضيف.',
   importRemote:
-    'يثبّت /import ملفًا شخصيًا على مضيف البوابة، وهو ليس هذا الجهاز. شغّل `kunomax profile import <archive>` على ذلك المضيف.',
+    'يثبّت /import ملفًا شخصيًا على مضيف البوابة، وهو ليس هذا الجهاز. شغّل `max profile import <archive>` على ذلك المضيف.',
   timestampsUsage: 'الاستخدام: /timestamps [on|off|status]',
   timestampsOn: 'الطوابع الزمنية: مفعّلة (هذه النافذة فقط؛ اضبط display.timestamps في config.yaml للاحتفاظ بها)',
   timestampsOff: 'الطوابع الزمنية: معطّلة (هذه النافذة فقط؛ اضبط display.timestamps في config.yaml للاحتفاظ بها)'

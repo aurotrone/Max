@@ -8,9 +8,9 @@
  * `setPluginCtx`, and every reader goes through `getPluginCtx()`.
  */
 
-import { atom, type PluginContext } from '@kunomax/plugin-sdk'
+import { atom, type PluginContext } from '@max/plugin-sdk'
 
-export const ID = 'kunomax-bots'
+export const ID = 'max-bots'
 
 /** Captured in register() so components can reach plugin storage. */
 let pluginCtx: PluginContext | null = null
@@ -55,14 +55,14 @@ export function isRelayedBrowserSecondaryWindow(): boolean {
   }
 
   const globals = window as Window & {
-    __KUNOMAX_AUTH_REQUIRED__?: boolean
-    __KUNOMAX_UI_SURFACE__?: string
-    kunomaxDesktop?: unknown
+    __MAX_AUTH_REQUIRED__?: boolean
+    __MAX_UI_SURFACE__?: string
+    maxDesktop?: unknown
   }
 
   const isBrowserHost =
-    document.documentElement?.dataset?.kunomaxDesktopHost === 'browser' ||
-    (!globals.kunomaxDesktop && (globals.__KUNOMAX_AUTH_REQUIRED__ === true || globals.__KUNOMAX_UI_SURFACE__ === 'webapp'))
+    document.documentElement?.dataset?.maxDesktopHost === 'browser' ||
+    (!globals.maxDesktop && (globals.__MAX_AUTH_REQUIRED__ === true || globals.__MAX_UI_SURFACE__ === 'webapp'))
 
   if (!isBrowserHost) {
     return false

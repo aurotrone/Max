@@ -13,7 +13,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { api, KUNOMAX_BASE_PATH } from "@/lib/api";
+import { api, MAX_BASE_PATH } from "@/lib/api";
 import { dashboardServingProfile } from "@/lib/profile-bootstrap";
 import type { PluginManifest, RegisteredPlugin } from "./types";
 import {
@@ -25,7 +25,7 @@ import {
   setPluginLoadError,
 } from "./registry";
 
-export const MANIFEST_CACHE_KEY = "kunomax:plugin-manifests";
+export const MANIFEST_CACHE_KEY = "max:plugin-manifests";
 
 /** One profile's cached list: another profile's never seeds it. */
 function manifestCacheKey(profile: string): string {
@@ -83,7 +83,7 @@ export function pluginAssetUrl(
   profile: string,
 ): string {
   const scope = profile ? `@${encodeURIComponent(profile)}/` : "";
-  return `${KUNOMAX_BASE_PATH}/dashboard-plugins/${scope}${name}/${file}`;
+  return `${MAX_BASE_PATH}/dashboard-plugins/${scope}${name}/${file}`;
 }
 
 /** The manifests of one profile and whether its plugins are still loading. */
@@ -128,8 +128,8 @@ export function usePlugins(selectedProfile: string) {
   useEffect(() => {
     const loaded = loadedScripts.current;
     return () => {
-      for (const el of document.querySelectorAll("[data-kunomax-profile]")) {
-        if (el.getAttribute("data-kunomax-profile") === profile) el.remove();
+      for (const el of document.querySelectorAll("[data-max-profile]")) {
+        if (el.getAttribute("data-max-profile") === profile) el.remove();
       }
       loaded.clear();
     };
@@ -176,7 +176,7 @@ export function usePlugins(selectedProfile: string) {
           const link = document.createElement("link");
           link.rel = "stylesheet";
           link.href = cssUrl;
-          link.setAttribute("data-kunomax-profile", owner);
+          link.setAttribute("data-max-profile", owner);
           document.head.appendChild(link);
         }
       }
@@ -186,7 +186,7 @@ export function usePlugins(selectedProfile: string) {
       // re-execute a previously cached <script> URL.
       const baseUrl = pluginAssetUrl(manifest.name, manifest.entry, owner);
       const scriptSrc = import.meta.env.DEV
-        ? `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}kunomax_dv=${Date.now()}`
+        ? `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}max_dv=${Date.now()}`
         : baseUrl;
       if (!import.meta.env.DEV) {
         if (loaded.has(baseUrl)) continue;
@@ -194,10 +194,10 @@ export function usePlugins(selectedProfile: string) {
       }
 
       const script = document.createElement("script");
-      script.setAttribute("data-kunomax-plugin", manifest.name);
+      script.setAttribute("data-max-plugin", manifest.name);
       // The registry ignores register() calls from a bundle of a profile no
       // longer selected.
-      script.setAttribute("data-kunomax-profile", owner);
+      script.setAttribute("data-max-profile", owner);
       script.src = scriptSrc;
       script.async = true;
       // SRI integrity verification — defense against compromised plugin

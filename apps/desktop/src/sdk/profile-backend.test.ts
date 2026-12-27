@@ -24,7 +24,7 @@ function installBridge(overrides: Bridge = {}): Bridge {
     ...overrides
   }
 
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = bridge
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = bridge
 
   return bridge
 }
@@ -41,7 +41,7 @@ beforeEach(() => {
 afterEach(() => {
   resetBackendTransitionsForTests()
   $profileRemoteOverrides.set({})
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('host.setProfileBackend', () => {
@@ -130,7 +130,7 @@ describe('host.setProfileBackend', () => {
   it('rejects on a build without the bridge and names what this build supports', async () => {
     await expect(
       setProfileBackend({ plugin: 'acme', profile: 'work', token: 't', url: 'http://127.0.0.1:1' })
-    ).rejects.toThrow('This build of Kunomax Desktop cannot run a profile through a plugin.')
+    ).rejects.toThrow('This build of Max Desktop cannot run a profile through a plugin.')
     expect(profileBackendFeatures).toEqual({ beforeApply: true, prepare: true, purpose: true })
   })
 })

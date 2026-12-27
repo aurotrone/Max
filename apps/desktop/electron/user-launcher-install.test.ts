@@ -14,15 +14,15 @@ afterEach((): void => {
 })
 
 function sourceTree(root: string): void {
-  fs.mkdirSync(path.join(root, 'kunomax_cli'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'max_cli'), { recursive: true })
   fs.mkdirSync(path.join(root, 'pm'))
-  fs.writeFileSync(path.join(root, 'kunomax_cli', 'main.py'), '')
-  fs.writeFileSync(path.join(root, 'kunomax_cli', '_launchers.py'), '')
+  fs.writeFileSync(path.join(root, 'max_cli', 'main.py'), '')
+  fs.writeFileSync(path.join(root, 'max_cli', '_launchers.py'), '')
 }
 
 function publishLauncher(dir: string, reported: string): string {
   fs.mkdirSync(dir, { recursive: true })
-  const launcher: string = path.join(dir, process.platform === 'win32' ? 'kunomax.cmd' : 'kunomax')
+  const launcher: string = path.join(dir, process.platform === 'win32' ? 'max.cmd' : 'max')
 
   const body: string =
     process.platform === 'win32'
@@ -34,8 +34,8 @@ function publishLauncher(dir: string, reported: string): string {
   return launcher
 }
 
-// The reported machine: setup-kunomax.sh published ~/.local/bin/kunomax for a
-// clone outside ~/.kunomax/kunomax-agent, and a Finder/Dock launch inherited
+// The reported machine: setup-max.sh published ~/.local/bin/max for a
+// clone outside ~/.max/max-agent, and a Finder/Dock launch inherited
 // launchd's PATH, which has no ~/.local/bin. Desktop must still find it.
 test.skipIf(process.platform === 'win32')(
   'a ~/.local/bin launcher resolves its non-canonical install on a GUI PATH without ~/.local/bin',
@@ -44,18 +44,18 @@ test.skipIf(process.platform === 'win32')(
 
     try {
       const home: string = path.join(base, 'home')
-      const root: string = path.join(home, 'src', 'kunomax-agent')
+      const root: string = path.join(home, 'src', 'max-agent')
       sourceTree(root)
       const launcher: string = publishLauncher(path.join(home, '.local', 'bin'), root)
       vi.stubEnv('HOME', home)
       vi.stubEnv('PATH', '/usr/bin:/bin:/usr/sbin:/sbin')
 
-      const found = userLauncherInstallRoot(false, path.join(home, '.kunomax'))
+      const found = userLauncherInstallRoot(false, path.join(home, '.max'))
       assert.deepEqual(found, { launcher, root })
 
       const backend = await resolveSourceInstallationBackend(root, ['serve'], {
         isWindows: false,
-        kunomaxHome: path.join(home, '.kunomax')
+        maxHome: path.join(home, '.max')
       })
 
       assert.equal(backend?.command, launcher)
@@ -67,23 +67,23 @@ test.skipIf(process.platform === 'win32')(
   }
 )
 
-test('a user-bin launcher is ignored when it reports no Kunomax source tree', (): void => {
+test('a user-bin launcher is ignored when it reports no Max source tree', (): void => {
   const base: string = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'user-launcher-')))
 
   try {
     const home: string = path.join(base, 'home')
-    const kunomaxHome: string = path.join(home, '.kunomax')
+    const maxHome: string = path.join(home, '.max')
     const notSource: string = path.join(base, 'elsewhere')
     fs.mkdirSync(notSource)
-    publishLauncher(path.join(kunomaxHome, 'bin'), notSource)
+    publishLauncher(path.join(maxHome, 'bin'), notSource)
     vi.stubEnv('HOME', home)
     vi.stubEnv('USERPROFILE', home)
     vi.stubEnv('LOCALAPPDATA', path.join(home, 'AppData', 'Local'))
 
-    assert.equal(userLauncherInstallRoot(process.platform === 'win32', kunomaxHome), null)
+    assert.equal(userLauncherInstallRoot(process.platform === 'win32', maxHome), null)
 
     sourceTree(notSource)
-    assert.equal(userLauncherInstallRoot(process.platform === 'win32', kunomaxHome)?.root, notSource)
+    assert.equal(userLauncherInstallRoot(process.platform === 'win32', maxHome)?.root, notSource)
   } finally {
     fs.rmSync(base, { recursive: true, force: true })
   }
@@ -100,21 +100,21 @@ test.skipIf(process.platform === 'win32')(
 
     try {
       const home: string = path.join(base, 'home')
-      const kunomaxHome: string = path.join(home, '.kunomax')
-      const launcher: string = path.join(kunomaxHome, 'bin', 'kunomax')
+      const maxHome: string = path.join(home, '.max')
+      const launcher: string = path.join(maxHome, 'bin', 'max')
       fs.mkdirSync(path.dirname(launcher), { recursive: true })
       fs.writeFileSync(launcher, '#!/bin/sh\nexec sleep 30\n', { mode: 0o755 })
       vi.stubEnv('HOME', home)
-      vi.stubEnv('KUNOMAX_PROBE_TIMEOUT_MS', '200')
+      vi.stubEnv('MAX_PROBE_TIMEOUT_MS', '200')
 
-      const discovery = discoverUserLauncherInstall(false, kunomaxHome)
+      const discovery = discoverUserLauncherInstall(false, maxHome)
       assert.deepEqual(discovery, { found: null, timedOut: launcher })
       // The boot rung refuses to read this as "not installed"; --ignore-existing still may.
       assert.throws(() => createInstalledRuntimeGate({}, () => {}).refuseUnconfirmed(discovery.timedOut), /Retry/)
-      createInstalledRuntimeGate({ KUNOMAX_DESKTOP_IGNORE_EXISTING: '1' }, () => {}).refuseUnconfirmed(discovery.timedOut)
+      createInstalledRuntimeGate({ MAX_DESKTOP_IGNORE_EXISTING: '1' }, () => {}).refuseUnconfirmed(discovery.timedOut)
 
       publishLauncher(path.dirname(launcher), path.join(base, 'elsewhere'))
-      assert.deepEqual(discoverUserLauncherInstall(false, kunomaxHome), { found: null, timedOut: null })
+      assert.deepEqual(discoverUserLauncherInstall(false, maxHome), { found: null, timedOut: null })
     } finally {
       fs.rmSync(base, { recursive: true, force: true })
     }
@@ -133,10 +133,10 @@ test.skipIf(process.platform === 'win32')(
 
     try {
       const home: string = path.join(base, 'home')
-      const kunomaxHome: string = path.join(home, '.kunomax')
-      const root: string = path.join(base, 'clone', 'kunomax-agent')
+      const maxHome: string = path.join(home, '.max')
+      const root: string = path.join(base, 'clone', 'max-agent')
       const runs: string = path.join(base, 'runs')
-      const launcher: string = path.join(kunomaxHome, 'bin', 'kunomax')
+      const launcher: string = path.join(maxHome, 'bin', 'max')
       sourceTree(root)
       fs.mkdirSync(path.dirname(launcher), { recursive: true })
       // Answers discovery, then stalls on every later run (a machine that froze mid-boot).
@@ -146,12 +146,12 @@ test.skipIf(process.platform === 'win32')(
         { mode: 0o755 }
       )
       vi.stubEnv('HOME', home)
-      vi.stubEnv('KUNOMAX_PROBE_TIMEOUT_MS', '200')
+      vi.stubEnv('MAX_PROBE_TIMEOUT_MS', '200')
 
       await assert.rejects(
         resolvePublishedLauncherInstall(createInstalledRuntimeGate({}, () => {}), ['serve'], {
-          activeRoot: path.join(kunomaxHome, 'kunomax-agent'),
-          kunomaxHome,
+          activeRoot: path.join(maxHome, 'max-agent'),
+          maxHome,
           isWindows: false,
           log: () => {}
         }),

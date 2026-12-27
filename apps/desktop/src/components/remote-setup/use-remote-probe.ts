@@ -43,7 +43,7 @@ export function useRemoteProbe({ enabled, url, revision, onResult, onReset }: Re
   acceptProbeRef.current = acceptProbe
 
   // The debounce depends on the target, not on host render callbacks.
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- request generations, not a reactive value mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- request generations, not a reactive value mirror
   useEffect(() => {
     const seq = ++targetSeq.current
     let timer: number | undefined
@@ -57,13 +57,13 @@ export function useRemoteProbe({ enabled, url, revision, onResult, onReset }: Re
     setProbeStatus('idle')
     callbacks.current.onReset()
 
-    if (!enabled || !/^https?:\/\//i.test(url) || !window.kunomaxDesktop?.probeConnectionConfig) {
+    if (!enabled || !/^https?:\/\//i.test(url) || !window.maxDesktop?.probeConnectionConfig) {
       return cancel
     }
 
     setProbeStatus('probing')
     timer = window.setTimeout(() => {
-      void window.kunomaxDesktop
+      void window.maxDesktop
         .probeConnectionConfig(url)
         .then(result => {
           if (seq === targetSeq.current) {

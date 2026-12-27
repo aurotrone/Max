@@ -1,4 +1,4 @@
-import type { ConnectorAccountRow } from '@kunomax/shared'
+import type { ConnectorAccountRow } from '@max/shared'
 
 import type { McpToolsFilter } from '@/lib/mcp-tool-filter'
 

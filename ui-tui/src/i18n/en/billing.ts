@@ -25,7 +25,7 @@ export const billingEn = {
       needsBillingPermissions:
         'Billing actions need someone with billing permissions (owner, admin, or finance admin).',
       remoteSpendingOff:
-        "Remote spending is off for this org — a billing admin can turn it on from the portal's Kunomax Agent page.",
+        "Remote spending is off for this org — a billing admin can turn it on from the portal's Max Agent page.",
       addFunds: 'Add funds',
       autoReload: 'Auto-reload',
       monthlyLimit: 'Monthly limit',
@@ -56,7 +56,7 @@ export const billingEn = {
       title: 'Confirm purchase',
       total: (amount: string) => `Total: ${amount}`,
       portalCardCharged: 'Your card saved on the portal will be charged.',
-      authorization: 'By confirming, you allow Kunomax to charge your card.',
+      authorization: 'By confirming, you allow Max to charge your card.',
       payNow: (amount: string) => `Pay ${amount} now`,
       hint: '↑/↓ select · Enter confirm · Y/N quick · Esc back'
     },
@@ -64,14 +64,14 @@ export const billingEn = {
     keepGoing: {
       title: 'Keep going on credits?',
       body: 'Use your credits when included usage runs out.',
-      offNote: 'Off: Kunomax waits for the reset.',
+      offNote: 'Off: Max waits for the reset.',
       turnOn: 'Turn on',
       rowTurnOn: 'Keep going on credits: turn on',
       rowTurnOff: 'Keep going on credits: turn off',
       onLine: 'Keep going on credits: on (uses your credits when included usage runs out)',
-      offLine: 'Keep going on credits: off (Kunomax waits for the reset)',
+      offLine: 'Keep going on credits: off (Max waits for the reset)',
       turnedOn: '✅ Keep going on credits: on. Uses your credits when included usage runs out.',
-      turnedOff: '✅ Keep going on credits: off. Kunomax waits for the reset.'
+      turnedOff: '✅ Keep going on credits: off. Max waits for the reset.'
     },
     stepUp: {
       openingBrowser: 'Opening your browser to allow Remote Spending…',
@@ -120,7 +120,7 @@ export const billingEn = {
       thresholdLabel: 'When balance falls below:',
       reloadToLabel: 'Reload balance to:',
       authorization: (card: string) =>
-        `By confirming, you authorize Kunomax to charge ${card} whenever your balance falls below the threshold. Turn off any time here or on the portal.`,
+        `By confirming, you authorize Max to charge ${card} whenever your balance falls below the threshold. Turn off any time here or on the portal.`,
       hint: '↑/↓ move · Tab switch field · Enter next/confirm · Esc back'
     },
     limit: {

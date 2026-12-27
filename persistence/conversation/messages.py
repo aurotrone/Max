@@ -778,8 +778,8 @@ class ResumeTooLarge(PersistenceError, ValueError):
         super().__init__(
             f"This session is too long to reload safely ({message_count} messages; limit {limit}). "
             "Start a fresh chat and keep a copy with the dashboard Sessions page's Export action or "
-            "`kunomax sessions export --format md --session-id <id>` (neither is capped), or raise the limit "
-            "with `kunomax config set sessions.max_resume_messages 0`."
+            "`max sessions export --format md --session-id <id>` (neither is capped), or raise the limit "
+            "with `max config set sessions.max_resume_messages 0`."
         )
 
 

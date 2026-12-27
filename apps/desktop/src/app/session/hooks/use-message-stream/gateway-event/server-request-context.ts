@@ -1,4 +1,4 @@
-import { JSON_RPC_INTERNAL_ERROR } from '@kunomax/shared'
+import { JSON_RPC_INTERNAL_ERROR } from '@max/shared'
 
 import type { ScopedServerRequest } from '@/store/gateway'
 

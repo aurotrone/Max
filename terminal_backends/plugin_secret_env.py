@@ -1,5 +1,5 @@
 """Env names plugins keep their own secrets under: a ``config_schema`` ``type: secret`` field's
-``.env`` name (:func:`kunomax_cli.plugins_settings.secret_env_name`) and a non-platform manifest's
+``.env`` name (:func:`max_cli.plugins_settings.secret_env_name`) and a non-platform manifest's
 ``requires_env`` entry marked ``secret``/``password``. Platform manifests are covered by the adapter
 policy (``local_env_policy._home_adapter_secret_env``). The terminal scrub drops these names unless
 ``terminal.env_passthrough`` or a skill's ``required_environment_variables`` passes them through, so
@@ -9,11 +9,11 @@ import os
 from pathlib import Path
 
 from agent.safe_worker_policy import safe_worker_enabled
-from kunomax_cli.config import _platform_manifest_env_entries
-from kunomax_cli.plugin_identity import is_skipped_plugin_dir
-from kunomax_cli.plugins_discovery import scan_directory
-from kunomax_cli.plugins_settings.fields import _field_type, _manifest_config_schema, secret_env_name
-from kunomax_constants import get_kunomax_home, kunomax_home_key
+from max_cli.config import _platform_manifest_env_entries
+from max_cli.plugin_identity import is_skipped_plugin_dir
+from max_cli.plugins_discovery import scan_directory
+from max_cli.plugins_settings.fields import _field_type, _manifest_config_schema, secret_env_name
+from max_constants import get_max_home, max_home_key
 from utils.files import file_signature
 
 _MANIFEST_FILES = ("plugin.yaml", "plugin.yml", "plugin.json")
@@ -62,9 +62,9 @@ def plugin_secret_env() -> frozenset:
     (bundled plugins are not scanned), cached per home on the manifest stamp."""
     if safe_worker_enabled():
         return frozenset()
-    home = get_kunomax_home()
+    home = get_max_home()
     root = str(home / "plugins")
-    key, stamp = kunomax_home_key(home), _manifest_stamp(root)
+    key, stamp = max_home_key(home), _manifest_stamp(root)
     cached = _HOME_CACHE.get(key)
     if cached is not None and cached[0] == stamp:
         return cached[1]

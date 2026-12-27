@@ -1,4 +1,4 @@
-import { JsonRpcRequestChannel } from '@kunomax/shared'
+import { JsonRpcRequestChannel } from '@max/shared'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -181,7 +181,7 @@ describe('PromptOverlays', () => {
     expect(sent).toEqual([])
     expect($sudoRequest.get()).toMatchObject({ requestId: 'sudo-1' })
     expect(hasOpenServerRequest('sudo-1')).toBe(true)
-    expect(String(vi.mocked(notifyError).mock.calls[0][0])).toContain('Kunomax is offline right now')
+    expect(String(vi.mocked(notifyError).mock.calls[0][0])).toContain('Max is offline right now')
 
     channel.attach(transport)
     fireEvent.change(screen.getByPlaceholderText('sudo password'), { target: { value: 'pw' } })

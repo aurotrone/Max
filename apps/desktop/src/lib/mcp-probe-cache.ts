@@ -1,4 +1,4 @@
-import type { McpTestResult } from '@/kunomax'
+import type { McpTestResult } from '@/max'
 
 // ---------------------------------------------------------------------------
 // Shared MCP probe cache for the MCP surfaces: a probe is a REAL

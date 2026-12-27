@@ -3,18 +3,18 @@
 // self-accept so this module's own reload doesn't reset the cache. Prod strips
 // import.meta.hot → byte-for-byte unchanged live unmount.
 
-import type { KunomaxConnection } from '@/global'
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxConnection } from '@/global'
+import type { MaxGateway } from '@/max'
 
 export interface GatewaySurvivor {
-  gateway: KunomaxGateway
+  gateway: MaxGateway
   profile: string
-  connection: KunomaxConnection | null
+  connection: MaxConnection | null
 }
 
 // One slot on globalThis, keyed by a process-stable Symbol so repeated imports
 // (across hot reloads) resolve the exact same store.
-const SURVIVOR_KEY = Symbol.for('kunomax.desktop.gatewaySurvivor')
+const SURVIVOR_KEY = Symbol.for('max.desktop.gatewaySurvivor')
 
 interface SurvivorGlobal {
   [SURVIVOR_KEY]?: GatewaySurvivor | null

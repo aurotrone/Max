@@ -68,16 +68,16 @@ interface FilePasteDetail {
   surfaceId: string
 }
 
-const FOCUS_EVENT = 'kunomax:composer-focus'
-const FILE_PASTE_EVENT = 'kunomax:composer-file-paste'
-const INSERT_EVENT = 'kunomax:composer-insert'
-const INSERT_REPLY_EVENT = 'kunomax:composer-insert-reply'
-const ATTACH_IMAGES_EVENT = 'kunomax:composer-attach-images'
-const INSERT_REFS_EVENT = 'kunomax:composer-insert-refs'
-const SUBMIT_EVENT = 'kunomax:composer-submit'
-const VOICE_TOGGLE_EVENT = 'kunomax:composer-voice-toggle'
-const DICTATION_EVENT = 'kunomax:composer-dictation'
-const MODEL_MENU_EVENT = 'kunomax:composer-model-menu'
+const FOCUS_EVENT = 'max:composer-focus'
+const FILE_PASTE_EVENT = 'max:composer-file-paste'
+const INSERT_EVENT = 'max:composer-insert'
+const INSERT_REPLY_EVENT = 'max:composer-insert-reply'
+const ATTACH_IMAGES_EVENT = 'max:composer-attach-images'
+const INSERT_REFS_EVENT = 'max:composer-insert-refs'
+const SUBMIT_EVENT = 'max:composer-submit'
+const VOICE_TOGGLE_EVENT = 'max:composer-voice-toggle'
+const DICTATION_EVENT = 'max:composer-dictation'
+const MODEL_MENU_EVENT = 'max:composer-model-menu'
 
 /** Inline edit composer root — mounted only while a user bubble is being edited. */
 export const EDIT_COMPOSER_ROOT = '[data-slot="aui_edit-composer-root"]'
@@ -582,9 +582,9 @@ interface DraftReplyDetail {
   token: number
 }
 
-const GET_DRAFT_EVENT = 'kunomax:composer-get-draft'
-const SET_DRAFT_EVENT = 'kunomax:composer-set-draft'
-const DRAFT_REPLY_EVENT = 'kunomax:composer-draft-reply'
+const GET_DRAFT_EVENT = 'max:composer-get-draft'
+const SET_DRAFT_EVENT = 'max:composer-set-draft'
+const DRAFT_REPLY_EVENT = 'max:composer-draft-reply'
 const DRAFT_REPLY_TIMEOUT_MS = 50
 
 let draftToken = 0

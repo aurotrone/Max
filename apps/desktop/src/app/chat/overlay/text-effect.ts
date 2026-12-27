@@ -13,8 +13,8 @@ const TARGETS =
 const EXCLUDED =
   '[data-tool-row], [data-tool-group], [data-slot="chat-overlay"], a, button, input, textarea, select, option, label, summary, pre, code, kbd, samp, svg, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [hidden], [aria-hidden="true"], [inert]'
 
-const CREST = 'kunomax-text-effect-crest'
-const WAKE = 'kunomax-text-effect-wake'
+const CREST = 'max-text-effect-crest'
+const WAKE = 'max-text-effect-wake'
 const DEFAULT_RADIUS = 160
 const MAX_RADIUS = 480
 const DEFAULT_DURATION_MS = 900

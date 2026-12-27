@@ -55,7 +55,7 @@ export function useElapsedSeconds(active = true, timerKey?: string, since?: numb
     lastKey.current = timerKey
   }
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- timer origin is imperative state, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- timer origin is imperative state, not an atom mirror
   useEffect(() => {
     if (since !== undefined) {
       start.current = since

@@ -133,8 +133,8 @@ def strip_leading_message_timestamps(content: str, tz=None) -> tuple[str, Option
     return text, embedded_epoch
 
 
-# Epoch coercion, as kunomax_cli.timefmt does it.
-logger = logging.getLogger("kunomax_cli.timefmt")
+# Epoch coercion, as max_cli.timefmt does it.
+logger = logging.getLogger("max_cli.timefmt")
 
 
 EPOCH_MIN = 0.0

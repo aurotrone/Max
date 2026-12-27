@@ -35,7 +35,7 @@ export interface VoiceMenuProps {
 
 /**
  * Every voice control behind one trigger: dictation, spoken replies, the
- * "hey kunomax" wake word, and starting a full conversation.
+ * "hey max" wake word, and starting a full conversation.
  *
  * The bar carried four separate icon buttons — mic, speaker, ear, and the
  * voice-conversation primary — which is most of a Spotlight-width composer
@@ -106,7 +106,7 @@ export function VoiceMenu({
   const wake = useStore($wakeWord)
   const wakeNotice = useWakeNotice(wake.notice)
 
-  const phrase = wake.phrase || 'hey kunomax'
+  const phrase = wake.phrase || 'hey max'
   const dictating = state.voice.active || voiceStatus !== 'idle'
   const wakeListening = wake.listening
   // Anything live keeps the trigger lit, so a folded menu can never look idle

@@ -1,4 +1,4 @@
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
@@ -8,8 +8,8 @@ import { CanonicalGroupWorkspace } from './canonical-group-workspace'
 import { translateBotsIn } from './i18n-test-helper'
 
 const { request, locale } = vi.hoisted(() => ({ request: vi.fn(), locale: { value: 'en' } }))
-vi.mock('@kunomax/plugin-sdk', async importOriginal =>
-  localGatewaySdkMock(await importOriginal<typeof KunomaxSdk>(), request, () => translateBotsIn(locale.value)))
+vi.mock('@max/plugin-sdk', async importOriginal =>
+  localGatewaySdkMock(await importOriginal<typeof MaxSdk>(), request, () => translateBotsIn(locale.value)))
 afterEach(() => { cleanup(); request.mockReset(); localStorage.clear() })
 
 it.each(['en', 'de'] as const)('retries both state and history on Refresh (%s)', async language => {

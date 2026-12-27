@@ -2,11 +2,11 @@
 name: decision-questionnaire
 description: "Turn an unanswerable decision into a questionnaire doc."
 version: 1.0.0
-author: "Matt Pocock (mattpocock/skills, to-questionnaire) + Kunomax Agent"
+author: "Matt Pocock (mattpocock/skills, to-questionnaire) + Max Agent"
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [questionnaire, decision, async, stakeholder, discovery, communication]
     related_skills: [meeting-action-items, document-to-action-items]
 ---

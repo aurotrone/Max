@@ -1,5 +1,5 @@
-name: kunomax-windows-firewall
-repo: https://github.com/Yicheng-Mark/kunomax-windows-plugins
+name: max-windows-firewall
+repo: https://github.com/Yicheng-Mark/max-windows-plugins
 sha: c1068129808a6945879bc07a83b999220e3c5158
 subdir: windows-firewall
 description: >-
@@ -27,8 +27,8 @@ description: >-
 maintainer: Yicheng-Mark
 tier: community
 category: tools
-requires_kunomax: ">=0.21.4"
-docs_url: https://github.com/Yicheng-Mark/kunomax-windows-plugins/tree/main/windows-firewall
+requires_max: ">=0.21.4"
+docs_url: https://github.com/Yicheng-Mark/max-windows-plugins/tree/main/windows-firewall
 version: "0.1.0"
 platforms:
 - windows

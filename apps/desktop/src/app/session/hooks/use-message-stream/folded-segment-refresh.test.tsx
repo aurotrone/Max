@@ -1,11 +1,11 @@
-import type { GatewayEventName } from '@kunomax/shared'
+import type { GatewayEventName } from '@max/shared'
 import { act, cleanup } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 
 import type { ClientSessionState } from '@/app/types'
 import { type ChatMessage, chatMessageText, toChatMessages } from '@/lib/chat-messages'
 import { createClientSessionState } from '@/lib/chat-runtime'
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
 import { preserveLocalPendingTurnMessages } from '../use-session-actions/utils'
 

@@ -59,7 +59,7 @@ beforeEach(() => {
   $awaitingResponse.set(false)
   vi.clearAllMocks()
   api.mockReset().mockImplementation(reply)
-  window.kunomaxDesktop = { api } as never
+  window.maxDesktop = { api } as never
 })
 afterEach(() => {
   cleanup()

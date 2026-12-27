@@ -10,7 +10,7 @@ vi.mock('@/components/ui/tooltip', () => ({
   Tip: ({ children }: { children: React.ReactNode }) => <>{children}</>
 }))
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getLogs: vi.fn().mockResolvedValue({ lines: [] })
 }))

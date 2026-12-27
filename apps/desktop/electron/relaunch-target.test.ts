@@ -18,23 +18,23 @@ describe('ownAppImage', () => {
   // The runtime builds APPDIR from the raw $TMPDIR; process.execPath has its
   // symlinks resolved (TMPDIR=~/tmp on Fedora Atomic, /home -> /var/home).
   it.skipIf(process.platform === 'win32')('follows a symlinked TMPDIR to the mount it names', () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-appdir-link-'))
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'max-appdir-link-'))
 
     try {
-      const mount = path.join(root, 'var-home', '.mount_KunomaxQ7x2Lp')
+      const mount = path.join(root, 'var-home', '.mount_MaxQ7x2Lp')
       fs.mkdirSync(mount, { recursive: true })
-      fs.writeFileSync(path.join(mount, 'kunomax'), '')
-      fs.mkdirSync(path.join(root, 'other', '.mount_KunomaxQ7x2Lp'), { recursive: true })
+      fs.writeFileSync(path.join(mount, 'max'), '')
+      fs.mkdirSync(path.join(root, 'other', '.mount_MaxQ7x2Lp'), { recursive: true })
       fs.symlinkSync(path.join(root, 'var-home'), path.join(root, 'home'))
       fs.symlinkSync(path.join(root, 'other'), path.join(root, 'elsewhere'))
-      const exe = fs.realpathSync(path.join(mount, 'kunomax'))
-      const appImage = '/home/u/Apps/Kunomax.AppImage'
+      const exe = fs.realpathSync(path.join(mount, 'max'))
+      const appImage = '/home/u/Apps/Max.AppImage'
 
-      expect(ownAppImage(exe, { APPIMAGE: appImage, APPDIR: path.join(root, 'home', '.mount_KunomaxQ7x2Lp') })).toBe(
+      expect(ownAppImage(exe, { APPIMAGE: appImage, APPDIR: path.join(root, 'home', '.mount_MaxQ7x2Lp') })).toBe(
         appImage
       )
       expect(
-        ownAppImage(exe, { APPIMAGE: appImage, APPDIR: path.join(root, 'elsewhere', '.mount_KunomaxQ7x2Lp') })
+        ownAppImage(exe, { APPIMAGE: appImage, APPDIR: path.join(root, 'elsewhere', '.mount_MaxQ7x2Lp') })
       ).toBeUndefined()
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
@@ -57,8 +57,8 @@ describe('spawnRelaunch', () => {
     'starts the image free of this mount, and stays put when it cannot',
     async () => {
       const saved = { ...process.env }
-      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-relaunch-fds-'))
-      const image = path.join(dir, 'Kunomax.AppImage')
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-relaunch-fds-'))
+      const image = path.join(dir, 'Max.AppImage')
       const report = path.join(dir, 'fds')
       const held = path.join(dir, 'held')
       const events: string[] = []
@@ -99,7 +99,7 @@ describe('spawnRelaunch', () => {
         )
         fs.writeFileSync(held, '')
         // This mount's AppRun prepended it to PATH; the mount is gone soon after the child starts.
-        const mount = path.join(dir, '.mount_KunomaxQ7x2Lp')
+        const mount = path.join(dir, '.mount_MaxQ7x2Lp')
 
         const helper = spawnRelaunch(image, [], {
           ...process.env,
@@ -135,8 +135,8 @@ describe('spawnRelaunch', () => {
 
       return { on: () => undefined, unref: () => undefined } as unknown as ChildProcess
     }) as typeof spawn)
-    const mount = '/run/user/1000/.mount_KunomaxQ7x2Lp'
-    const image = '/home/u/Apps/Kunomax.AppImage'
+    const mount = '/run/user/1000/.mount_MaxQ7x2Lp'
+    const image = '/home/u/Apps/Max.AppImage'
 
     spawnRelaunch(
       image,
@@ -146,7 +146,7 @@ describe('spawnRelaunch', () => {
         LD_LIBRARY_PATH: `${mount}/usr/lib`,
         PATH: `${mount}:${mount}/usr/bin:/tmp/.mount_IdeAbC123/usr/bin:/usr/bin`
       },
-      `${mount}/kunomax`
+      `${mount}/max`
     )
 
     expect(childEnv).toEqual({ APPIMAGE: image, PATH: '/tmp/.mount_IdeAbC123/usr/bin:/usr/bin' })
@@ -157,7 +157,7 @@ describe('spawnRelaunch', () => {
   // and uninstall unable to find the image file.
   it.skipIf(process.platform !== 'linux')('keeps APPDIR for an executable inside it', async () => {
     const appDir = path.join(os.tmpdir(), 'appimage_extracted_0123abcd')
-    const env: NodeJS.ProcessEnv = { APPDIR: appDir, APPIMAGE: '/apps/Kunomax.AppImage', PATH: `${appDir}/usr/bin:/bin` }
+    const env: NodeJS.ProcessEnv = { APPDIR: appDir, APPIMAGE: '/apps/Max.AppImage', PATH: `${appDir}/usr/bin:/bin` }
     const realSpawn = (await vi.importActual<typeof childProcess>('node:child_process')).spawn
     let childEnv: NodeJS.ProcessEnv | undefined
     vi.mocked(spawn).mockImplementationOnce((_file, _args, options) => {
@@ -166,7 +166,7 @@ describe('spawnRelaunch', () => {
       return realSpawn('true', [], { stdio: 'pipe' })
     })
 
-    spawnRelaunch(path.join(appDir, 'kunomax'), [], env).stdin!.end()
+    spawnRelaunch(path.join(appDir, 'max'), [], env).stdin!.end()
 
     expect(childEnv).toMatchObject(env)
   })
@@ -176,19 +176,19 @@ describe('spawnRelaunch', () => {
   it.skipIf(process.platform !== 'linux')(
     'keeps APPDIR when the extracted dir is reached through a symlink',
     async () => {
-      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-extracted-link-'))
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'max-extracted-link-'))
 
       try {
         const realDir = path.join(root, 'var-home', 'appimage_extracted_0123abcd')
         fs.mkdirSync(realDir, { recursive: true })
-        fs.writeFileSync(path.join(realDir, 'kunomax'), '')
+        fs.writeFileSync(path.join(realDir, 'max'), '')
         fs.symlinkSync(path.join(root, 'var-home'), path.join(root, 'home'))
         const appDir = path.join(root, 'home', 'appimage_extracted_0123abcd')
-        const exe = fs.realpathSync(path.join(realDir, 'kunomax'))
+        const exe = fs.realpathSync(path.join(realDir, 'max'))
 
         const env: NodeJS.ProcessEnv = {
           APPDIR: appDir,
-          APPIMAGE: '/apps/Kunomax.AppImage',
+          APPIMAGE: '/apps/Max.AppImage',
           PATH: `${appDir}/usr/bin:/bin`
         }
 
@@ -200,18 +200,18 @@ describe('spawnRelaunch', () => {
           return realSpawn('true', [], { stdio: 'pipe' })
         })
 
-        expect(ownAppImage(exe, env)).toBe('/apps/Kunomax.AppImage')
+        expect(ownAppImage(exe, env)).toBe('/apps/Max.AppImage')
         spawnRelaunch(exe, [], env).stdin!.end()
 
         expect(childEnv).toMatchObject(env)
-        expect(ownAppImage(exe, childEnv!)).toBe('/apps/Kunomax.AppImage')
+        expect(ownAppImage(exe, childEnv!)).toBe('/apps/Max.AppImage')
       } finally {
         fs.rmSync(root, { recursive: true, force: true })
       }
     }
   )
 
-  // Started from another app's AppImage (an AppImage terminal), Kunomax inherits
+  // Started from another app's AppImage (an AppImage terminal), Max inherits
   // that app's APPDIR/APPIMAGE and its mount on PATH and EDITOR; app.relaunch
   // kept them, so a restart must not strip half of that env.
   it.skipIf(process.platform !== 'linux')("keeps another app's AppImage env intact", async () => {
@@ -232,7 +232,7 @@ describe('spawnRelaunch', () => {
       return realSpawn('true', [], { stdio: 'pipe' })
     })
 
-    spawnRelaunch('/opt/Kunomax/kunomax', [], env).stdin!.end()
+    spawnRelaunch('/opt/Max/max', [], env).stdin!.end()
 
     expect(childEnv).toEqual(env)
   })
@@ -241,8 +241,8 @@ describe('spawnRelaunch', () => {
   // (crashpad client socket, DevTools listener, caches); dash, Debian's
   // /bin/sh, cannot close them, and each relaunch carried the last one's.
   it.skipIf(process.platform !== 'linux')('starts the target without an fd above 9 this process holds', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-relaunch-high-fd-'))
-    const exe = path.join(dir, 'kunomax')
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-relaunch-high-fd-'))
+    const exe = path.join(dir, 'max')
     const report = path.join(dir, 'fds')
     const held = path.join(dir, 'held')
     const fd = fs.openSync(held, 'w')
@@ -273,15 +273,15 @@ describe('spawnRelaunch', () => {
 
 describe('mountFreeEnv', () => {
   const env = {
-    APPIMAGE: '/home/x/Kunomax.AppImage',
-    APPDIR: '/tmp/.mount_KunomaxAb12',
-    LD_LIBRARY_PATH: '/tmp/.mount_KunomaxAb12/usr/lib',
-    PATH: '/tmp/.mount_KunomaxAb12:/usr/bin'
+    APPIMAGE: '/home/x/Max.AppImage',
+    APPDIR: '/tmp/.mount_MaxAb12',
+    LD_LIBRARY_PATH: '/tmp/.mount_MaxAb12/usr/lib',
+    PATH: '/tmp/.mount_MaxAb12:/usr/bin'
   }
 
   it('keeps the env whole for a command that still runs from the mount', () => {
     expect(
-      mountFreeEnv(env, '/tmp/.mount_KunomaxAb12/resources/agent-payload/bin/kunomax', '/tmp/.mount_KunomaxAb12/kunomax')
+      mountFreeEnv(env, '/tmp/.mount_MaxAb12/resources/agent-payload/bin/max', '/tmp/.mount_MaxAb12/max')
     ).toBe(env)
   })
 
@@ -289,17 +289,17 @@ describe('mountFreeEnv', () => {
     expect(
       mountFreeEnv(
         env,
-        '/home/x/.local/share/kunomax/bundles/k/agent-payload/bin/kunomax',
-        '/tmp/.mount_KunomaxAb12/kunomax'
+        '/home/x/.local/share/max/bundles/k/agent-payload/bin/max',
+        '/tmp/.mount_MaxAb12/max'
       )
     ).toEqual({
-      APPIMAGE: '/home/x/Kunomax.AppImage',
+      APPIMAGE: '/home/x/Max.AppImage',
       PATH: '/usr/bin'
     })
   })
 
   it('leaves a mount inherited from another AppImage alone', () => {
-    // A .deb Kunomax started from a terminal AppImage inherits the terminal's APPIMAGE and APPDIR.
+    // A .deb Max started from a terminal AppImage inherits the terminal's APPIMAGE and APPDIR.
     const terminal = {
       APPIMAGE: '/home/x/Term.AppImage',
       APPDIR: '/tmp/.mount_TermCd34',
@@ -307,7 +307,7 @@ describe('mountFreeEnv', () => {
       EDITOR: '/tmp/.mount_TermCd34/usr/bin/nvim'
     }
 
-    expect(mountFreeEnv(terminal, '/opt/Kunomax/resources/agent-payload/bin/kunomax', '/opt/Kunomax/kunomax')).toBe(
+    expect(mountFreeEnv(terminal, '/opt/Max/resources/agent-payload/bin/max', '/opt/Max/max')).toBe(
       terminal
     )
   })
@@ -315,6 +315,6 @@ describe('mountFreeEnv', () => {
   it('keeps the env whole outside an AppImage', () => {
     const plain = { PATH: '/tmp/.mount_x:/usr/bin', LD_LIBRARY_PATH: '/opt/lib' }
 
-    expect(mountFreeEnv(plain, '/home/x/.local/share/kunomax/bundles/k/agent-payload/bin/kunomax')).toBe(plain)
+    expect(mountFreeEnv(plain, '/home/x/.local/share/max/bundles/k/agent-payload/bin/max')).toBe(plain)
   })
 })

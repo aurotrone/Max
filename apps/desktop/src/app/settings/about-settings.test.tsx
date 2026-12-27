@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
-import type { DesktopUpdatePrestagePreference, DesktopUpdateStatus, DesktopVersionInfo, KunomaxConnection } from '@/global'
+import type { DesktopUpdatePrestagePreference, DesktopUpdateStatus, DesktopVersionInfo, MaxConnection } from '@/global'
 import { I18nProvider } from '@/i18n'
 import { en } from '@/i18n/en'
 import { $confirmRequest, settleConfirm } from '@/store/confirm'
@@ -34,11 +34,11 @@ import { machineVersionCopy } from './machine-version-copy'
 import { settingsPagesCopy } from './settings-pages-copy'
 
 const machineCopy = machineVersionCopy('en')
-const checkKunomaxUpdate = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<unknown>>())
+const checkMaxUpdate = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<unknown>>())
 
 vi.mock('@/api/system', async (importOriginal): Promise<Record<string, unknown>> => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  checkKunomaxUpdate
+  checkMaxUpdate
 }))
 
 vi.mock('@/store/notifications', () => ({
@@ -49,7 +49,7 @@ vi.mock('@/store/session', async (importOriginal): Promise<Record<string, unknow
   const actual = await importOriginal<typeof SessionStore>()
   const { atom } = await import('nanostores')
 
-  return { ...actual, $connection: atom<KunomaxConnection | null>(null) }
+  return { ...actual, $connection: atom<MaxConnection | null>(null) }
 })
 
 vi.mock('@/store/updates', async (): Promise<Record<string, unknown>> => {
@@ -90,7 +90,7 @@ vi.mock('@/store/updates', async (): Promise<Record<string, unknown>> => {
   }
 })
 
-function connection(mode: 'local' | 'remote'): KunomaxConnection {
+function connection(mode: 'local' | 'remote'): MaxConnection {
   return {
     baseUrl: 'http://gateway:9119',
     isFullscreen: false,
@@ -108,14 +108,14 @@ describe('AboutSettings', (): void => {
     // The classic page; the redesign's Version rows are covered below.
     $shellChoice.set(false)
     vi.clearAllMocks()
-    checkKunomaxUpdate.mockReset().mockResolvedValue({ behind: 0, can_apply: true, current_version: '1.0.3' })
+    checkMaxUpdate.mockReset().mockResolvedValue({ behind: 0, can_apply: true, current_version: '1.0.3' })
     $connection.set(connection('local'))
     $desktopVersion.set({
       appVersion: '1.2.3',
       electronVersion: '40',
       nodeVersion: '26',
       platform: 'linux',
-      kunomaxRoot: '/test/kunomax',
+      maxRoot: '/test/max',
       installId: 'test-install'
     })
     $updateStatus.set({ supported: true, behind: 0 })
@@ -151,8 +151,8 @@ describe('AboutSettings', (): void => {
     expect(checkBackendUpdates).toHaveBeenCalledTimes(2)
   })
 
-  it('hides the Kunomax Cloud backend update card and never checks it', (): void => {
-    $connection.set({ ...connection('remote'), baseUrl: 'https://lab.agents.kunomax.cc.cd', remoteKind: 'cloud' })
+  it('hides the Max Cloud backend update card and never checks it', (): void => {
+    $connection.set({ ...connection('remote'), baseUrl: 'https://lab.agents.max.cc.cd', remoteKind: 'cloud' })
     render(<AboutSettings />)
 
     expect(screen.getByText(en.updates.latestBody)).toBeTruthy()
@@ -241,14 +241,14 @@ describe('AboutSettings', (): void => {
     expect(screen.queryByRole('button', { name: about.stable })).toBeNull()
     expect(screen.queryByRole('button', { name: about.main })).toBeNull()
     expect(screen.getByRole('link', { name: about.downloadCanary }).getAttribute('href')).toBe(
-      'https://assets.kunomax.cc.cd/releases/canary/index.html'
+      'https://assets.max.cc.cd/releases/canary/index.html'
     )
   })
 
   it('shows read-only packaged channel and side-by-side links across standalone Stable, Store, Canary, and custom builds', (): void => {
     const about = en.settings.about.channel
     const openExternal = vi.fn<(url: string) => Promise<void>>().mockResolvedValue(undefined)
-    vi.stubGlobal('kunomaxDesktop', { openExternal })
+    vi.stubGlobal('maxDesktop', { openExternal })
 
     try {
       $desktopVersion.set({
@@ -264,9 +264,9 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText(en.updates.channels.stable)).toBeTruthy()
       expect(screen.getByText(about.packagedStableDescription)).toBeTruthy()
       const canaryLink = screen.getByRole('link', { name: about.downloadCanary })
-      expect(canaryLink.getAttribute('href')).toBe('https://assets.kunomax.cc.cd/releases/canary/index.html')
+      expect(canaryLink.getAttribute('href')).toBe('https://assets.max.cc.cd/releases/canary/index.html')
       fireEvent.click(canaryLink)
-      expect(openExternal).toHaveBeenCalledWith('https://assets.kunomax.cc.cd/releases/canary/index.html')
+      expect(openExternal).toHaveBeenCalledWith('https://assets.max.cc.cd/releases/canary/index.html')
 
       $desktopVersion.set({
         ...$desktopVersion.get()!,
@@ -282,11 +282,11 @@ describe('AboutSettings', (): void => {
       expect(screen.queryByRole('link', { name: about.downloadCanary })).toBeNull()
       const storeCanaryLink = screen.getByRole('link', { name: about.aboutCanary })
       expect(storeCanaryLink.getAttribute('href')).toBe(
-        'https://kunomax.cc.cd/docs/getting-started/updating#canary-nightly-builds'
+        'https://max.cc.cd/docs/getting-started/updating#canary-nightly-builds'
       )
       fireEvent.click(storeCanaryLink)
       expect(openExternal).toHaveBeenCalledWith(
-        'https://kunomax.cc.cd/docs/getting-started/updating#canary-nightly-builds'
+        'https://max.cc.cd/docs/getting-started/updating#canary-nightly-builds'
       )
 
       $desktopVersion.set({
@@ -301,9 +301,9 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText(en.updates.channels.canary)).toBeTruthy()
       expect(screen.getByText(about.packagedCanaryDescription)).toBeTruthy()
       const stableLink = screen.getByRole('link', { name: about.downloadStable })
-      expect(stableLink.getAttribute('href')).toBe('https://kunomax.cc.cd/')
+      expect(stableLink.getAttribute('href')).toBe('https://max.cc.cd/')
       fireEvent.click(stableLink)
-      expect(openExternal).toHaveBeenCalledWith('https://kunomax.cc.cd/')
+      expect(openExternal).toHaveBeenCalledWith('https://max.cc.cd/')
 
       $desktopVersion.set({
         ...$desktopVersion.get()!,
@@ -317,9 +317,9 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText('beta')).toBeTruthy()
       expect(screen.getByText(about.packagedChannelDescription('beta'))).toBeTruthy()
       const customStableLink = screen.getByRole('link', { name: about.downloadStable })
-      expect(customStableLink.getAttribute('href')).toBe('https://kunomax.cc.cd/')
+      expect(customStableLink.getAttribute('href')).toBe('https://max.cc.cd/')
       fireEvent.click(customStableLink)
-      expect(openExternal).toHaveBeenLastCalledWith('https://kunomax.cc.cd/')
+      expect(openExternal).toHaveBeenLastCalledWith('https://max.cc.cd/')
       expect(setUpdateChannel).not.toHaveBeenCalled()
     } finally {
       vi.unstubAllGlobals()
@@ -398,7 +398,7 @@ describe('AboutSettings', (): void => {
     const FLEET = [
       { id: 'studio', kind: 'remote', label: 'Studio box', tokenPreview: null, tokenSet: true, url: 'http://studio:9119' },
       { id: 'local', kind: 'local', label: 'This device', tokenPreview: null, tokenSet: false },
-      { id: 'lab', kind: 'cloud', label: 'Cloud box', tokenPreview: null, tokenSet: true, url: 'https://lab.agents.kunomax.cc.cd' }
+      { id: 'lab', kind: 'cloud', label: 'Cloud box', tokenPreview: null, tokenSet: true, url: 'https://lab.agents.max.cc.cd' }
     ]
 
     const rowTitles = (container: HTMLElement) =>
@@ -428,7 +428,7 @@ describe('AboutSettings', (): void => {
       // The window moves to another machine: the list keeps its order, only the tag moves.
       $connection.set({
         ...connection('remote'),
-        baseUrl: 'https://lab.agents.kunomax.cc.cd',
+        baseUrl: 'https://lab.agents.max.cc.cd',
         connectionId: 'lab',
         remoteKind: 'cloud'
       })
@@ -462,9 +462,9 @@ describe('AboutSettings', (): void => {
 
     it('updates This device through the app’s own update, from whichever machine the window is on', async () => {
       const updateAll = vi.fn()
-      vi.stubGlobal('kunomaxDesktop', { connections: { updateAll } })
+      vi.stubGlobal('maxDesktop', { connections: { updateAll } })
       // A bundled runtime cannot update itself; the app's updater has the release waiting.
-      checkKunomaxUpdate.mockResolvedValue({
+      checkMaxUpdate.mockResolvedValue({
         behind: 0,
         can_apply: false,
         current_version: '1.0.2',
@@ -506,7 +506,7 @@ describe('AboutSettings', (): void => {
         electronVersion: '40',
         nodeVersion: '26',
         platform: 'linux',
-        kunomaxRoot: '/test/kunomax'
+        maxRoot: '/test/max'
       }
       $desktopVersion.set(bare)
       const { rerender } = render(<AboutSettings />)
@@ -527,7 +527,7 @@ describe('AboutSettings', (): void => {
     })
 
     it('shows Restart to update on This device when the release is staged, beside the background-prepare toggle', async () => {
-      checkKunomaxUpdate.mockResolvedValue({ behind: 0, can_apply: false, current_version: '0.23.0' } as never)
+      checkMaxUpdate.mockResolvedValue({ behind: 0, can_apply: false, current_version: '0.23.0' } as never)
       $prestageUpdates.set({ enabled: true, supported: true })
       $updateStatus.set({
         supported: true,

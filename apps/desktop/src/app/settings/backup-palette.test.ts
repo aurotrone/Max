@@ -6,7 +6,7 @@ import { backupPaletteEntries, backupSettingsHrefForLegacy } from './backup-pale
 
 const host = vi.hoisted(() => ({ cloud: false }))
 
-vi.mock('@/lib/kunomax-cloud-host', () => ({ servedByKunomaxCloud: () => host.cloud }))
+vi.mock('@/lib/max-cloud-host', () => ({ servedByMaxCloud: () => host.cloud }))
 
 afterEach(() => {
   host.cloud = false
@@ -17,7 +17,7 @@ describe('Backup & Transfer entry points', () => {
     expect(backupPaletteEntries(en).map(entry => entry.id)).toEqual(['backup-agent', 'transfer-to-cloud'])
   })
 
-  it('offers only the backup row on a Webapp Kunomax Cloud serves', () => {
+  it('offers only the backup row on a Webapp Max Cloud serves', () => {
     host.cloud = true
 
     expect(backupPaletteEntries(en).map(entry => entry.id)).toEqual(['backup-agent'])

@@ -1,10 +1,10 @@
-import type { GatewayEvent } from '@kunomax/shared'
+import type { GatewayEvent } from '@max/shared'
 import { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { getLatestSessionMessages } from '@/kunomax'
+import { getLatestSessionMessages } from '@/max'
 import { type ChatMessage, chatMessageText, toChatMessages } from '@/lib/chat-messages'
 import { resetInFlightTurnJournalStateForTests } from '@/lib/inflight-turn-journal'
 import { $activeGatewayProfile } from '@/store/profile'
@@ -18,13 +18,13 @@ import {
   setSessions
 } from '@/store/session'
 import { clearAllSessionStates } from '@/store/session-states'
-import type { SessionMessage, SessionResumeResult } from '@/types/kunomax'
+import type { SessionMessage, SessionResumeResult } from '@/types/max'
 
 import { useMessageStream } from './use-message-stream'
 import { useSessionActions } from './use-session-actions'
 import { useSessionStateCache } from './use-session-state-cache'
 
-vi.mock('@/kunomax', async original => ({
+vi.mock('@/max', async original => ({
   ...(await original<Record<string, unknown>>()),
   getLatestSessionMessages: vi.fn()
 }))
@@ -117,7 +117,7 @@ function mount() {
       ...cache,
       queryClient,
       hydrateFromStoredSession: noop,
-      refreshKunomaxConfig: noop,
+      refreshMaxConfig: noop,
       refreshSessions: noop
     })
 

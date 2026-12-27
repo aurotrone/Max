@@ -11,16 +11,16 @@ vi.mock('./mac-applications-guard', async importOriginal => {
   return {
     ...actual,
     guardMacApplicationsLaunch: async (deps: { dialog: { showMessageBox: (o: object) => Promise<unknown> } }) => {
-      await deps.dialog.showMessageBox({ message: 'Update installed Kunomax from 1.0.2 to 1.0.3?' })
+      await deps.dialog.showMessageBox({ message: 'Update installed Max from 1.0.2 to 1.0.3?' })
 
       return { action: 'continue' }
     }
   }
 })
 
-const DMG_EXEC = '/Volumes/Kunomax Agent/Kunomax Agent.app/Contents/MacOS/Kunomax Agent'
-const INSTALLED = '/Applications/Kunomax Agent.app'
-const USER_DATA = '/Users/u/Library/Application Support/Kunomax'
+const DMG_EXEC = '/Volumes/Max Agent/Max Agent.app/Contents/MacOS/Max Agent'
+const INSTALLED = '/Applications/Max Agent.app'
+const USER_DATA = '/Users/u/Library/Application Support/Max'
 
 const stamp: InstallStamp = {
   schemaVersion: 1,
@@ -62,7 +62,7 @@ function macSession() {
     handleSecondInstance(argv, {
       mainWindow: primaryWindow,
       launchGuard: { action: 'continue' } as never,
-      deepLinkSchemes: ['kunomax'],
+      deepLinkSchemes: ['max'],
       handleDeepLink: () => undefined,
       createWindow: () => undefined,
       focusWindow: () => {
@@ -86,7 +86,7 @@ function macSession() {
         return true
       }
 
-      deliverSecondInstance(['Kunomax Agent'])
+      deliverSecondInstance(['Max Agent'])
 
       return false
     }
@@ -132,7 +132,7 @@ describe('macOS DMG upgrade prompt stays in front of the running older app', () 
       platform: 'darwin',
       execPath: DMG_EXEC,
       env: {},
-      argv: ['Kunomax Agent'],
+      argv: ['Max Agent'],
       handoffCheck,
       readMacLockOwnerBundle: () => INSTALLED
     })
@@ -144,10 +144,10 @@ describe('macOS DMG upgrade prompt stays in front of the running older app', () 
     await runSecondaryBundleHandoff({
       app: handoffApp as never,
       dialog: dialog as never,
-      appName: 'Kunomax Agent',
+      appName: 'Max Agent',
       isPackaged: true,
       installStamp: stamp,
-      resourcesPath: '/Volumes/Kunomax Agent/Kunomax Agent.app/Contents/Resources',
+      resourcesPath: '/Volumes/Max Agent/Max Agent.app/Contents/Resources',
       log: () => undefined
     })
 
@@ -161,7 +161,7 @@ describe('macOS DMG upgrade prompt stays in front of the running older app', () 
     const { screen, deliverSecondInstance } = macSession()
 
     screen.frontmost = 'handoff'
-    deliverSecondInstance(['Kunomax Agent'])
+    deliverSecondInstance(['Max Agent'])
 
     expect(screen.activations).toBe(1)
     expect(screen.frontmost).toBe('primary')

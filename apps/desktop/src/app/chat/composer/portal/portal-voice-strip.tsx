@@ -10,12 +10,12 @@ import { useI18n } from '@/i18n'
 import { connectionMachineName } from '@/lib/machine-label'
 import { isBrowserHostedDesktop } from '@/lib/platform'
 import { cn } from '@/lib/utils'
-import { $botMeta, type BotMetaSnapshot } from '@/plugins/kunomax-bots/data'
+import { $botMeta, type BotMetaSnapshot } from '@/plugins/max-bots/data'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $activeConnectionId } from '@/store/connections'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $activeProfile, $profiles, defaultAgentDisplayName, profileLabel } from '@/store/profile'
-import type { ProfileInfo } from '@/types/kunomax'
+import type { ProfileInfo } from '@/types/max'
 
 import { GHOST_ICON_BTN } from '../control-classes'
 import type { ConversationStatus } from '../hooks/use-voice-conversation'
@@ -129,7 +129,7 @@ export function PortalVoiceGlow({
   const level = useStore(levelStore)
   const live = active && !muted
   const speaking = status === 'speaking'
-  // The meter follows the INPUT, so it rests at zero while Kunomax speaks. Give the glow a gentle
+  // The meter follows the INPUT, so it rests at zero while Max speaks. Give the glow a gentle
   // floor then (the CSS pulse carries the motion) instead of pinning it at the minimum.
   const normalized = live ? Math.min(1, Math.max(speaking ? 0.3 : 0, level)) : 0
 
@@ -150,15 +150,15 @@ export function PortalVoiceGlow({
 
 type VoiceStripCopy = Pick<
   ReturnType<typeof useI18n>['t']['composer'],
-  'kunomaxListening' | 'kunomaxTalking' | 'thinking' | 'transcribing'
+  'maxListening' | 'maxTalking' | 'thinking' | 'transcribing'
 >
 
 /** The spoken state after the mic: the reply plays, your words are transcribed, or the agent
  *  works on its answer (the same states the classic conversation pill names). */
 const VOICE_STRIP_LABEL: Record<ConversationStatus, (agent: string, c: VoiceStripCopy) => string> = {
-  idle: (agent, c) => c.kunomaxListening(agent),
-  listening: (agent, c) => c.kunomaxListening(agent),
-  speaking: (agent, c) => c.kunomaxTalking(agent),
+  idle: (agent, c) => c.maxListening(agent),
+  listening: (agent, c) => c.maxListening(agent),
+  speaking: (agent, c) => c.maxTalking(agent),
   thinking: (_agent, c) => c.thinking,
   transcribing: (_agent, c) => c.transcribing
 }
@@ -174,13 +174,13 @@ interface PortalVoiceStripProps {
   profile?: null | string
 }
 
-/** Talk to Kunomax while it runs: avatar, spoken state, the mic's waveform, Mute, End. */
+/** Talk to Max while it runs: avatar, spoken state, the mic's waveform, Mute, End. */
 export function PortalVoiceStrip({ connectionId, conversation, disabled, profile }: PortalVoiceStripProps) {
   const { t } = useI18n()
   const c = t.composer
   const agent = useAgentName(profile, connectionId)
   const speaking = conversation.status === 'speaking'
-  const label = conversation.muted ? c.kunomaxMuted(agent) : voiceStripLabel(conversation.status, agent, c)
+  const label = conversation.muted ? c.maxMuted(agent) : voiceStripLabel(conversation.status, agent, c)
 
   return (
     <div

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { ErrorIcon } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
 import { Loader } from '@/components/ui/loader'
-import { getGlobalModelOptions, profileScopeKey } from '@/kunomax'
+import { getGlobalModelOptions, profileScopeKey } from '@/max'
 import { useI18n } from '@/i18n'
 import { handleExternalAnchorAuxClick, handleExternalAnchorClick } from '@/lib/external-open'
 import { ExternalLink, Loader2 } from '@/lib/icons'
@@ -32,7 +32,7 @@ import {
   submitCliSignInCode,
   submitOnboardingCode
 } from '@/store/onboarding'
-import type { OAuthProvider } from '@/types/kunomax'
+import type { OAuthProvider } from '@/types/max'
 
 import { GatewayAutostartCheckbox, useGatewayAutostartOffer } from './gateway-autostart-offer'
 import { DecodedLabel, GlyphText, HackeryButton, useScramble } from './glyph'
@@ -176,7 +176,7 @@ export function FlowPanel({
   )
 }
 
-/** The steps of a CLI provider sign-in Kunomax runs itself (`cli_login` on the card); null for any other flow. */
+/** The steps of a CLI provider sign-in Max runs itself (`cli_login` on the card); null for any other flow. */
 function cliSignInStep(
   flow: OnboardingFlow,
   ctx: OnboardingContext,

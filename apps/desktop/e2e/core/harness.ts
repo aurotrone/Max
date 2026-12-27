@@ -42,24 +42,24 @@ export interface CoreSandbox {
   /** Prepended to PATH: external-platform fakes (see createCoreSandbox). */
   bin: string
   home: string
-  kunomaxHome: string
+  maxHome: string
   userDataDir: string
   cleanup: () => void
 }
 
 /**
- * HOME is faked too, not just KUNOMAX_HOME: profile roots are anchored to
- * `Path.home()/.kunomax`, so a sandbox KUNOMAX_HOME under the real ~/.kunomax
+ * HOME is faked too, not just MAX_HOME: profile roots are anchored to
+ * `Path.home()/.max`, so a sandbox MAX_HOME under the real ~/.max
  * would read and write the real install's profiles/.
  */
 export function createCoreSandbox(label: string): CoreSandbox {
-  const parent = process.env.KUNOMAX_E2E_CORE_ROOT || os.tmpdir()
+  const parent = process.env.MAX_E2E_CORE_ROOT || os.tmpdir()
   fs.mkdirSync(parent, { recursive: true })
   const root = fs.mkdtempSync(path.join(parent, `core-${label}-`))
   const home = path.join(root, 'home')
-  const kunomaxHome = path.join(home, '.kunomax')
+  const maxHome = path.join(home, '.max')
   const userDataDir = path.join(root, 'user-data')
-  fs.mkdirSync(kunomaxHome, { recursive: true })
+  fs.mkdirSync(maxHome, { recursive: true })
   fs.mkdirSync(userDataDir, { recursive: true })
   fs.writeFileSync(
     path.join(userDataDir, 'window-state.json'),
@@ -70,7 +70,7 @@ export function createCoreSandbox(label: string): CoreSandbox {
   // token` for GitHub credentials; with a sandbox HOME a real gh can block on
   // the desktop keyring for ~60 s, and a probe in flight at quit outlives the
   // backend (reported as a finding) — which would make the orphan census
-  // depend on the runner's keyring rather than on Kunomax.
+  // depend on the runner's keyring rather than on Max.
   const bin = path.join(root, 'bin')
   fs.mkdirSync(bin, { recursive: true })
   fs.writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\necho "no oauth token found for github.com" >&2\nexit 1\n', {
@@ -81,14 +81,14 @@ export function createCoreSandbox(label: string): CoreSandbox {
     root,
     bin,
     home,
-    kunomaxHome,
+    maxHome,
     userDataDir,
     cleanup: () => {
       // Attach-mode Desktop never stops the gateway it dialled, so without this
       // every spec left its sandbox `gateway run` behind (~20 per suite run).
-      stopSandboxGatewayDaemons(root, kunomaxHome)
+      stopSandboxGatewayDaemons(root, maxHome)
 
-      if (!process.env.KUNOMAX_E2E_CORE_KEEP) {
+      if (!process.env.MAX_E2E_CORE_KEEP) {
         fs.rmSync(root, { recursive: true, force: true })
       }
     }
@@ -97,7 +97,7 @@ export function createCoreSandbox(label: string): CoreSandbox {
 
 /**
  * Sandbox config: only the scripted provider. The approval prompts under test
- * come from Kunomax's own detector.
+ * come from Max's own detector.
  */
 export function providerConfigYaml(providerUrl: string, extra = '', approvals: 'manual' | 'off' = 'off'): string {
   return `model:
@@ -135,15 +135,15 @@ export function writeProviderHome(
 const CREDENTIAL_RE = /(_API_KEY|_TOKEN|_SECRET|_PASSWORD|_CREDENTIALS|_ACCESS_KEY|_PRIVATE_KEY|_BASE_URL)$/
 
 /**
- * The runner's own env minus credentials and every KUNOMAX_* knob: an agent
- * shell exports KUNOMAX_YOLO_MODE / _KUNOMAX_GATEWAY, which the spawned backend
+ * The runner's own env minus credentials and every MAX_* knob: an agent
+ * shell exports MAX_YOLO_MODE / _MAX_GATEWAY, which the spawned backend
  * would inherit (auto-approving every command, changing the run under test).
  */
 export function coreAppEnv(sandbox: CoreSandbox, extra: Record<string, string> = {}): Record<string, string> {
   const env: Record<string, string> = {}
 
   for (const [key, value] of Object.entries(process.env)) {
-    if (!value || CREDENTIAL_RE.test(key) || /^_?KUNOMAX_/.test(key) || key === 'VIRTUAL_ENV') {
+    if (!value || CREDENTIAL_RE.test(key) || /^_?MAX_/.test(key) || key === 'VIRTUAL_ENV') {
       continue
     }
 
@@ -154,18 +154,18 @@ export function coreAppEnv(sandbox: CoreSandbox, extra: Record<string, string> =
     ...env,
     PATH: `${sandbox.bin}${path.delimiter}${env.PATH ?? ''}`,
     HOME: sandbox.home,
-    KUNOMAX_HOME: sandbox.kunomaxHome,
-    KUNOMAX_DESKTOP_USER_DATA_DIR: sandbox.userDataDir,
-    KUNOMAX_DESKTOP_IGNORE_EXISTING: '1',
-    KUNOMAX_DESKTOP_KUNOMAX_ROOT: REPO_ROOT,
+    MAX_HOME: sandbox.maxHome,
+    MAX_DESKTOP_USER_DATA_DIR: sandbox.userDataDir,
+    MAX_DESKTOP_IGNORE_EXISTING: '1',
+    MAX_DESKTOP_MAX_ROOT: REPO_ROOT,
     // setup-pm exports an install-scoped interpreter, not a checkout .venv.
-    // The Desktop override must be explicit because the sandbox strips KUNOMAX_*.
-    ...(process.env.KUNOMAX_E2E_PYTHON ? { KUNOMAX_DESKTOP_PYTHON: process.env.KUNOMAX_E2E_PYTHON } : {}),
-    KUNOMAX_DESKTOP_APP_NAME: `KunomaxCoreE2E-${path.basename(sandbox.root)}`,
-    KUNOMAX_DESKTOP_SKIP_QUIT_CONFIRM: '1',
-    // Never repoint the user's OS kunomax:// handler (HKCU on Windows) at a test checkout.
-    KUNOMAX_DESKTOP_SKIP_PROTOCOL_REGISTRATION: '1',
-    KUNOMAX_DESKTOP_CDP_PORT: 'off',
+    // The Desktop override must be explicit because the sandbox strips MAX_*.
+    ...(process.env.MAX_E2E_PYTHON ? { MAX_DESKTOP_PYTHON: process.env.MAX_E2E_PYTHON } : {}),
+    MAX_DESKTOP_APP_NAME: `MaxCoreE2E-${path.basename(sandbox.root)}`,
+    MAX_DESKTOP_SKIP_QUIT_CONFIRM: '1',
+    // Never repoint the user's OS max:// handler (HKCU on Windows) at a test checkout.
+    MAX_DESKTOP_SKIP_PROTOCOL_REGISTRATION: '1',
+    MAX_DESKTOP_CDP_PORT: 'off',
     // A partial-clone (blob:none) dev checkout turns some backend git read into
     // a lazy `git fetch origin` over the network, which outlived quit by >60 s
     // (reported as a finding). CI checkouts are not partial; keep dev runs
@@ -187,9 +187,9 @@ export function freePort(): Promise<number> {
   })
 }
 
-/** `kunomax <args>` in the sandbox, as an operator runs it. */
-export function kunomaxCli(sandbox: CoreSandbox, args: string[]): { code: number | null; output: string } {
-  const result = spawnSync(process.env.KUNOMAX_E2E_PYTHON || 'python3', ['-m', 'kunomax_cli.main', ...args], {
+/** `max <args>` in the sandbox, as an operator runs it. */
+export function maxCli(sandbox: CoreSandbox, args: string[]): { code: number | null; output: string } {
+  const result = spawnSync(process.env.MAX_E2E_PYTHON || 'python3', ['-m', 'max_cli.main', ...args], {
     cwd: REPO_ROOT,
     env: coreAppEnv(sandbox),
     encoding: 'utf8',
@@ -199,14 +199,14 @@ export function kunomaxCli(sandbox: CoreSandbox, args: string[]): { code: number
   return { code: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
 }
 
-/** Starts the gateway if needed and returns a one-use launch link for its Webapp (`kunomax -p <profile> webapp`
+/** Starts the gateway if needed and returns a one-use launch link for its Webapp (`max -p <profile> webapp`
  * when a profile is named). */
 export function webappLaunchLink(sandbox: CoreSandbox, profile?: string): string {
   const profileArgs = profile ? ['-p', profile] : []
-  const { code, output } = kunomaxCli(sandbox, [...profileArgs, 'webapp', '--no-open', '--skip-build'])
+  const { code, output } = maxCli(sandbox, [...profileArgs, 'webapp', '--no-open', '--skip-build'])
   const link = /^\s+(http:\/\/127\.0\.0\.1:\d+\/webapp\/launch#\S+)$/m.exec(output)?.[1]
-  expect(code, `kunomax webapp --no-open\n${output.replace(/ticket=\S+/g, 'ticket=<redacted>')}`).toBe(0)
-  expect(link, 'kunomax webapp printed a one-use launch link').toBeTruthy()
+  expect(code, `max webapp --no-open\n${output.replace(/ticket=\S+/g, 'ticket=<redacted>')}`).toBe(0)
+  expect(link, 'max webapp printed a one-use launch link').toBeTruthy()
 
   return link!
 }
@@ -219,7 +219,7 @@ export async function launchCoreChromium(options: Parameters<typeof chromium.lau
   const launchOptions =
     options.channel || options.executablePath !== undefined
       ? options
-      : { ...options, executablePath: process.env.KUNOMAX_E2E_CHROMIUM || undefined }
+      : { ...options, executablePath: process.env.MAX_E2E_CHROMIUM || undefined }
 
   return installLoopbackNavigationRetry(await chromium.launch(launchOptions))
 }
@@ -237,10 +237,10 @@ export async function withWebapp(
 
   const provider = await startScriptedProvider()
   const sandbox = createCoreSandbox(label)
-  writeProviderHome(sandbox.kunomaxHome, provider.url)
+  writeProviderHome(sandbox.maxHome, provider.url)
   // todo_list is deferred behind tool_search by default; the scripted model calls it directly.
   fs.appendFileSync(
-    path.join(sandbox.kunomaxHome, 'config.yaml'),
+    path.join(sandbox.maxHome, 'config.yaml'),
     `\nwebapp:\n  enabled: true\n  port: ${await freePort()}\ntools:\n  tool_search:\n    defer: []\n`
   )
   let browser: Browser | null = null
@@ -310,13 +310,13 @@ export function appLogTail(app: ElectronApplication, n = 60): string {
 
 // ─── Process census ─────────────────────────────────────────────────────
 
-/** Every live process carrying this sandbox's KUNOMAX_HOME (orphans included); see process-census.ts. */
+/** Every live process carrying this sandbox's MAX_HOME (orphans included); see process-census.ts. */
 export function sandboxProcesses(sandbox: CoreSandbox): ProcInfo[] {
-  return sandboxProcessesOf(sandbox.kunomaxHome)
+  return sandboxProcessesOf(sandbox.maxHome)
 }
 
 /**
- * The `kunomax serve` backend(s) spawned for this sandbox.
+ * The `max serve` backend(s) spawned for this sandbox.
  *
  * A child of the backend still shows the backend's argv and environ between
  * fork and exec, and the backend forks ~40 probes per boot (git, ps,
@@ -327,8 +327,8 @@ export function sandboxProcesses(sandbox: CoreSandbox): ProcInfo[] {
  * dead backend is reparented away and still counted.
  */
 export function backendProcesses(sandbox: CoreSandbox): ProcInfo[] {
-  // The local backend is the gateway `kunomax gateway ensure` attached to or started
-  // (`kunomax_cli.main [--profile X] gateway run --quiet`); `serve` covers a pool backend.
+  // The local backend is the gateway `max gateway ensure` attached to or started
+  // (`max_cli.main [--profile X] gateway run --quiet`); `serve` covers a pool backend.
   const serve = sandboxProcesses(sandbox).filter(
     proc =>
       (/ serve( |$)/.test(proc.cmdline) || / gateway run( |$)/.test(proc.cmdline)) &&
@@ -341,7 +341,7 @@ export function backendProcesses(sandbox: CoreSandbox): ProcInfo[] {
 }
 
 /**
- * `kunomax gateway stop` for the sandbox profile, run with the backend's own
+ * `max gateway stop` for the sandbox profile, run with the backend's own
  * interpreter (argv[0] of the live `gateway run`). Attach-mode Desktop never
  * owns the gateway, so this is how a test proves teardown works when asked.
  * `interrupt` passes `--yes`: stop refuses while a turn is live unless told to
@@ -359,7 +359,7 @@ export function stopSandboxGateway(
       ?.slice(1)
       .find(Boolean) || 'python3'
 
-  const args = ['-m', 'kunomax_cli.main', 'gateway', 'stop', ...(interrupt ? ['--yes'] : [])]
+  const args = ['-m', 'max_cli.main', 'gateway', 'stop', ...(interrupt ? ['--yes'] : [])]
 
   const result = spawnSync(python, args, {
     cwd: REPO_ROOT,
@@ -552,7 +552,7 @@ export async function routePrimaryWebSocket(app: ElectronApplication, backendPor
         return value
       }
 
-      for (const channel of ['kunomax:connection', 'kunomax:gateway:ws-url']) {
+      for (const channel of ['max:connection', 'max:gateway:ws-url']) {
         const original = handlers.get(channel)
 
         if (!original) {
@@ -581,21 +581,21 @@ export async function routePrimaryWebSocket(app: ElectronApplication, backendPor
 export async function splitProfileRoute(app: ElectronApplication, profile: string): Promise<void> {
   await app.evaluate(({ ipcMain }, profile) => {
     const handlers = (ipcMain as any)._invokeHandlers as Map<string, (...args: any[]) => Promise<any>>
-    const original = handlers.get('kunomax:connection:for')
+    const original = handlers.get('max:connection:for')
 
     if (!original) {
-      throw new Error('no ipc handler kunomax:connection:for')
+      throw new Error('no ipc handler max:connection:for')
     }
 
-    ipcMain.removeHandler('kunomax:connection:for')
-    ipcMain.handle('kunomax:connection:for', async (event: unknown, payload: any) => {
+    ipcMain.removeHandler('max:connection:for')
+    ipcMain.handle('max:connection:for', async (event: unknown, payload: any) => {
       const result = await original(event, payload)
 
       // Main answers with its IPC envelope (apps/shared/src/cloud-signin-ipc.ts): change only the
       // descriptor inside an `ok` answer, and pass a refusal or not-found variant through.
       if (
         payload?.profile === profile &&
-        result?.kunomaxIpc === 'ok' &&
+        result?.maxIpc === 'ok' &&
         result.value &&
         typeof result.value === 'object'
       ) {
@@ -695,7 +695,7 @@ export async function waitForInteractive(
         let guidanceRaw: null | string = null
 
         try {
-          guidanceRaw = window.localStorage.getItem('kunomax.desktop.guidance.v1')
+          guidanceRaw = window.localStorage.getItem('max.desktop.guidance.v1')
         } catch {
           guidanceRaw = null
         }
@@ -804,8 +804,8 @@ export interface PersistedMessage {
 export function storedSessionForMarker(sandbox: CoreSandbox, profile: string, marker: string): null | string {
   const dbPath =
     profile === 'default'
-      ? path.join(sandbox.kunomaxHome, 'state.db')
-      : path.join(sandbox.kunomaxHome, 'profiles', profile, 'state.db')
+      ? path.join(sandbox.maxHome, 'state.db')
+      : path.join(sandbox.maxHome, 'profiles', profile, 'state.db')
 
   if (!fs.existsSync(dbPath)) {
     return null
@@ -837,7 +837,7 @@ export async function persistedTranscript(
 
   const result = await page.evaluate(
     async ({ sessionId, query }) =>
-      (window as any).kunomaxDesktop.api({ path: `/api/sessions/${sessionId}/messages?order=oldest&limit=500${query}` }),
+      (window as any).maxDesktop.api({ path: `/api/sessions/${sessionId}/messages?order=oldest&limit=500${query}` }),
     { sessionId, query }
   )
 

@@ -1,4 +1,4 @@
-import { getProfiles, getSkills, getToolsets } from '@/kunomax'
+import { getProfiles, getSkills, getToolsets } from '@/max'
 import { queryClient } from '@/lib/query-client'
 import { $activeGatewayProfile } from '@/store/profile'
 

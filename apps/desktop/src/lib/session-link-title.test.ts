@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { getSession } from '@/kunomax'
+import { getSession } from '@/max'
 import { $sessions } from '@/store/session'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { __resetSessionLinkTitleCache, fetchSessionLinkTitle, lookupLocalSessionTitle } from './session-link-title'
 import { sessionRefCacheKey } from './session-refs'
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getSession: vi.fn()
 }))
 

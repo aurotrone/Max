@@ -7,7 +7,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
-import type { KunomaxApiRequest, KunomaxConnection } from '@/global'
+import type { MaxApiRequest, MaxConnection } from '@/global'
 import { $connection } from '@/store/session'
 
 import { LocalFilePreview } from './preview-file'
@@ -19,11 +19,11 @@ vi.mock('@/components/chat/shiki-highlighter', () => ({
 it.each(['connection', 'profile', 'local', 'api-route'] as const)(
   'never retargets a pending preview save after a %s switch and permits retry on its owner',
   async destination => {
-    const directory = await mkdtemp(path.join(tmpdir(), 'kunomax-save-scope-'))
+    const directory = await mkdtemp(path.join(tmpdir(), 'max-save-scope-'))
     const originFile = path.join(directory, 'origin.txt')
     const otherFile = path.join(directory, 'other.txt')
     const logicalPath = '/workspace/note.txt'
-    const origin = { connectionId: 'gateway-a', mode: 'remote', profile: 'default' } as KunomaxConnection
+    const origin = { connectionId: 'gateway-a', mode: 'remote', profile: 'default' } as MaxConnection
 
     const other = {
       connectionId:
@@ -34,7 +34,7 @@ it.each(['connection', 'profile', 'local', 'api-route'] as const)(
             : 'gateway-a',
       mode: destination === 'local' ? 'local' : 'remote',
       profile: destination === 'profile' ? 'other' : 'default'
-    } as KunomaxConnection
+    } as MaxConnection
 
     const rangeDescriptors = Object.getOwnPropertyDescriptors(Range.prototype)
     let releaseRead!: () => void
@@ -66,7 +66,7 @@ it.each(['connection', 'profile', 'local', 'api-route'] as const)(
       return { path: logicalPath }
     }
 
-    const activate = (connection: KunomaxConnection) => {
+    const activate = (connection: MaxConnection) => {
       $connection.set(connection)
       setApiRequestConnection(connection.connectionId ?? null)
       setApiRequestProfile(connection.profile ?? null)
@@ -75,8 +75,8 @@ it.each(['connection', 'profile', 'local', 'api-route'] as const)(
     try {
       await writeFile(originFile, 'origin baseline')
       await writeFile(otherFile, 'unrelated valuable contents')
-      vi.stubGlobal('kunomaxDesktop', {
-        api: async (request: KunomaxApiRequest) => {
+      vi.stubGlobal('maxDesktop', {
+        api: async (request: MaxApiRequest) => {
           const file =
             request.connectionId === origin.connectionId && request.profile === origin.profile ? originFile : otherFile
 

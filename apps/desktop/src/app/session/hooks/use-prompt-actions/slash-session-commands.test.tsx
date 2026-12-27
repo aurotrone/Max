@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -18,7 +18,7 @@ import { truncateRewoundMessages } from './slash-session-commands'
 // /undo, /retry, /steer and /queue run against the session owner's canonical verbs (the Ink TUI's
 // behaviour on the same gateway), never as `slash.exec`, which the shared gateway refuses.
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: 'session' })),
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   getSession: vi.fn(),
@@ -99,7 +99,7 @@ const COMPRESSING = new JsonRpcGatewayError('session_busy', {
 
 beforeEach(() => {
   clearSingleFlightSessionResumeState()
-  window.localStorage.removeItem('kunomax.desktop.composerQueue.v1')
+  window.localStorage.removeItem('max.desktop.composerQueue.v1')
   $queuedPromptsBySession.set({})
   setComposerDraft('')
 })
@@ -361,7 +361,7 @@ function lostRewindReply(transcript = THREE_EXCHANGES) {
     if (loseReply) {
       loseReply = false
 
-      throw new Error('Kunomax gateway connection lost')
+      throw new Error('Max gateway connection lost')
     }
 
     return receipt
@@ -448,7 +448,7 @@ describe('a repeat after a lost rewind reply on a canonical session', () => {
     )
 
     await handle!.submitText('/undo')
-    expect(renderedText(handle!)).toContain('Kunomax gateway connection lost')
+    expect(renderedText(handle!)).toContain('Max gateway connection lost')
 
     await handle!.submitText('/undo')
 

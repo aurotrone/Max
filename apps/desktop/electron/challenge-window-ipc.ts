@@ -2,11 +2,11 @@ import { ipcMain } from 'electron'
 
 import { type ChallengeWindowDependencies, createChallengeWindows, parseChallengeRequest } from './challenge-window'
 
-/** The renderer's `kunomax:freeTierChallenge:run` invoke (preload `freeTierChallenge.run`). */
+/** The renderer's `max:freeTierChallenge:run` invoke (preload `freeTierChallenge.run`). */
 export function registerChallengeWindowIpc(dependencies: ChallengeWindowDependencies): void {
   const windows = createChallengeWindows(dependencies)
 
-  ipcMain.handle('kunomax:freeTierChallenge:run', (_event, payload) => {
+  ipcMain.handle('max:freeTierChallenge:run', (_event, payload) => {
     const request = parseChallengeRequest(payload)
 
     return request ? windows.run(request) : 'refused'

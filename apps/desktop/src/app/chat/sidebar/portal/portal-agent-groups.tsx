@@ -18,17 +18,17 @@ import { Button } from '@/components/ui/button'
 import { FadeScroll } from '@/components/ui/fade-scroll'
 import { Tip } from '@/components/ui/tooltip'
 import { useContributions } from '@/contrib'
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { useI18n } from '@/i18n'
 import { ChevronDown, Loader2, Plus } from '@/lib/icons'
 import { qualifiedAgentLabel } from '@/lib/machine-label'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
-import { $botMeta, $lastRoster, type BotMetaSnapshot } from '@/plugins/kunomax-bots/data'
-import { isBotPinned } from '@/plugins/kunomax-bots/hidden-bots'
-import { useBots } from '@/plugins/kunomax-bots/i18n'
-import { screenBotOwnFirst } from '@/plugins/kunomax-bots/screen-portal'
-import type { RosterRow } from '@/plugins/kunomax-bots/types'
+import { $botMeta, $lastRoster, type BotMetaSnapshot } from '@/plugins/max-bots/data'
+import { isBotPinned } from '@/plugins/max-bots/hidden-bots'
+import { useBots } from '@/plugins/max-bots/i18n'
+import { screenBotOwnFirst } from '@/plugins/max-bots/screen-portal'
+import type { RosterRow } from '@/plugins/max-bots/types'
 import { $hiddenSidebarAgents, agentSidebarKey } from '@/store/agent-sidebar-preferences'
 import { $activeConnectionId } from '@/store/connections'
 import { recordAction } from '@/store/desktop-metrics'
@@ -182,8 +182,8 @@ interface AgentCardOrder {
 const pressOrigins = new WeakMap<Element, Element>()
 
 /** Custom MIME types keep our reorders from claiming a chat row's drag-to-pin. */
-const AGENT_DRAG_TYPE = 'application/x-kunomax-portal-agent'
-const MACHINE_DRAG_TYPE = 'application/x-kunomax-portal-machine'
+const AGENT_DRAG_TYPE = 'application/x-max-portal-agent'
+const MACHINE_DRAG_TYPE = 'application/x-max-portal-machine'
 
 /** Blink starts a native drag at 3–4px, so a press may become one before the pointer leaves the
  *  button. A drag that never travels further is still the click that folds the machine. */

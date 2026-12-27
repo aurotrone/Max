@@ -21,9 +21,9 @@ function makeFakeDesktop(version) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'msix-ident-'))
   fs.writeFileSync(
     path.join(dir, 'product-identity.cjs'),
-    "module.exports = { store: false, light: false, displayName: 'Kunomax', appId: 'com.kunomaxagent.kunomax-bundled', channel: 'latest', artifactNamePascal: 'KunomaxBundled', msixAppIdWithOrg: 'KunomaxAgent.KunomaxBundled' }\n"
+    "module.exports = { store: false, light: false, displayName: 'Max', appId: 'com.maxagent.max-bundled', channel: 'latest', artifactNamePascal: 'MaxBundled', msixAppIdWithOrg: 'MaxAgent.MaxBundled' }\n"
   )
-  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'kunomax-desktop', version }))
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'max-desktop', version }))
   return dir
 }
 

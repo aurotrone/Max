@@ -3,10 +3,10 @@ import type {
   ConnectionSettleReason,
   ConnectionUpdatePayload,
   ConnectorsConnectResult
-} from '@kunomax/shared'
+} from '@max/shared'
 import { atom } from 'nanostores'
 
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import { type ConnectionTarget, parseConnectionTarget } from '@/store/connection-request'
 import { noteFreeTierAppConnected } from '@/store/free-tier-sign-in'
 import { activeGatewayConnectionId } from '@/store/gateway'

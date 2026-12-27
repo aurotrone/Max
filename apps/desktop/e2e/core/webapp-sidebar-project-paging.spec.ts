@@ -140,7 +140,7 @@ function runPythonSeed(
   script: string,
   extraEnv: Record<string, string> = {}
 ): string {
-  return execFileSync(process.env.KUNOMAX_E2E_PYTHON || 'python3', ['-c', script], {
+  return execFileSync(process.env.MAX_E2E_PYTHON || 'python3', ['-c', script], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env: { ...coreAppEnv(sandbox), ...extraEnv },
@@ -152,14 +152,14 @@ function seedLargeProject(sandbox: Parameters<typeof coreAppEnv>[0], repoDir: st
   const script = `
 import json, os, sqlite3
 from pathlib import Path
-from kunomax_constants import set_kunomax_home_override, reset_kunomax_home_override
-from kunomax_cli import projects_db as pdb
+from max_constants import set_max_home_override, reset_max_home_override
+from max_cli import projects_db as pdb
 from persistence_assembly import open_persistence, profile_scope
 
-home = Path(os.environ["KUNOMAX_HOME"])
+home = Path(os.environ["MAX_HOME"])
 repo = os.environ["SEED_REPO"]
 count = int(os.environ["SEED_COUNT"])
-token = set_kunomax_home_override(home)
+token = set_max_home_override(home)
 try:
     with pdb.connect_closing() as conn:
         proj = pdb.create_project(conn, name="Paged Project", folders=[repo])
@@ -194,7 +194,7 @@ try:
             conn.close()
     print(json.dumps({"projectId": pid}))
 finally:
-    reset_kunomax_home_override(token)
+    reset_max_home_override(token)
 `
   const out = runPythonSeed(sandbox, script, {
     SEED_COUNT: String(count),
@@ -215,7 +215,7 @@ function insertFreshChats(
 import os, sqlite3
 from pathlib import Path
 
-home = Path(os.environ["KUNOMAX_HOME"])
+home = Path(os.environ["MAX_HOME"])
 repo = os.environ["SEED_REPO"]
 pid = os.environ["SEED_PID"]
 start = int(os.environ["SEED_START"])
@@ -258,14 +258,14 @@ function measureUnpagedBytes(sandbox: Parameters<typeof coreAppEnv>[0], projectI
   const script = `
 import json, os, sys
 from pathlib import Path
-from kunomax_constants import set_kunomax_home_override, reset_kunomax_home_override
+from max_constants import set_max_home_override, reset_max_home_override
 from tui_gateway import server
 
-home = Path(os.environ["KUNOMAX_HOME"])
+home = Path(os.environ["MAX_HOME"])
 pid = os.environ["SEED_PID"]
-token = set_kunomax_home_override(home)
-prev_home, prev_db = server._kunomax_home, server._db
-server._kunomax_home = home
+token = set_max_home_override(home)
+prev_home, prev_db = server._max_home, server._db
+server._max_home = home
 server._db = None
 try:
     tree = server.handle_request({"jsonrpc": "2.0", "id": 1, "method": "projects.tree", "params": {"per_project_limit": 25}})
@@ -281,8 +281,8 @@ finally:
     if server._db is not None:
         server._db.close()
     server._db = prev_db
-    server._kunomax_home = prev_home
-    reset_kunomax_home_override(token)
+    server._max_home = prev_home
+    reset_max_home_override(token)
 `
   return JSON.parse(runPythonSeed(sandbox, script, { SEED_PID: projectId })) as {
     pagedTreeBytes: number
@@ -386,7 +386,7 @@ test('Webapp sidebar pages 25 chats per project with stable cursors, shelf prese
     const shelfIds = ((projectNode.shelfSessions as Array<{ id: string }>) ?? []).map(s => s.id)
     expect(shelfIds).toEqual(expect.arrayContaining(['paged-002', 'paged-005']))
 
-    const shotDir = process.env.KUNOMAX_E2E_SCREENSHOT_DIR
+    const shotDir = process.env.MAX_E2E_SCREENSHOT_DIR
     if (shotDir) {
       fs.mkdirSync(shotDir, { recursive: true })
     }

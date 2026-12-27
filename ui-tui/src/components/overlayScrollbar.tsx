@@ -1,4 +1,4 @@
-import { Box, type ScrollBoxHandle, Text } from '@kunomax/ink'
+import { Box, type ScrollBoxHandle, Text } from '@max/ink'
 import { type RefObject, useState } from 'react'
 
 import type { Theme } from '../theme.js'

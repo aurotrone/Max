@@ -20,17 +20,17 @@ const mocks = vi.hoisted(() => ({
   }
 }))
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getApiRequestConnection: () => null,
   getApiRequestProfile: () => null,
-  kunomaxApi: mocks.config,
+  maxApi: mocks.config,
   speakText: vi.fn()
 }))
 vi.mock('@/api/client', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   // The conversation probes voice-config for its owner (live-STT capability).
-  kunomaxApiAs: (_owner: unknown, request: unknown) => mocks.config(request),
+  maxApiAs: (_owner: unknown, request: unknown) => mocks.config(request),
   ownerScoped: (value: unknown) => value ?? {},
   profileScoped: (value: unknown) => value
 }))

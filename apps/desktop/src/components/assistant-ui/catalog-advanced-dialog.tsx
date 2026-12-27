@@ -132,7 +132,7 @@ function CatalogAdvancedForm({ entry, fields, kind, onCancel, onInstall }: Catal
   const filesUrl = pluginFilesUrl(entry)
 
   const requirements = [
-    ...(entry.requiresKunomax ? [copy.requiresKunomax(entry.requiresKunomax)] : []),
+    ...(entry.requiresMax ? [copy.requiresMax(entry.requiresMax)] : []),
     ...fields.map(field => copy.envVar(field.name))
   ]
 

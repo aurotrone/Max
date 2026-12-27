@@ -1,6 +1,6 @@
 import { PassThrough } from 'node:stream'
 
-import { renderSync } from '@kunomax/ink'
+import { renderSync } from '@max/ink'
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -35,7 +35,7 @@ const decodeArgv = (seq: string): string[] => {
   return argvPart ? argvPart.slice('argv='.length).split(',').map(b64 => Buffer.from(b64, 'base64').toString('utf8')) : []
 }
 
-const PREFIX = ['/usr/local/bin/kunomax', '-p', 'default', '--tui']
+const PREFIX = ['/usr/local/bin/max', '-p', 'default', '--tui']
 
 // useProgramResume rendered against a TTY stand-in: `writes` collects what reaches the terminal and
 // `settle()` re-renders past the hook's settle delay.
@@ -43,8 +43,8 @@ function mountProbe(env: NodeJS.ProcessEnv = {}) {
   vi.useFakeTimers()
   vi.setSystemTime(SPEC_TIME * 1000)
   consumeProgramResumeEnv({
-    KUNOMAX_TUI_OWNER_PID: String(SPEC_PID),
-    KUNOMAX_TUI_RESUME_ARGV: JSON.stringify(PREFIX),
+    MAX_TUI_OWNER_PID: String(SPEC_PID),
+    MAX_TUI_RESUME_ARGV: JSON.stringify(PREFIX),
     OSC7577_TOKEN: SPEC_TOKEN,
     ...env
   })
@@ -129,21 +129,21 @@ describe('OSC 7577 program resume encoder', () => {
 
     for (const badToken of ['', 'short', 'a'.repeat(65), `${SPEC_TOKEN}\n`, ` ${SPEC_TOKEN}`, 'bad$token_123456789012']) {
       expect(isValidOsc7577Token(badToken)).toBe(false)
-      expect(encodeProgramResume(['kunomax'], { now: 1, pid: 1, token: badToken })).toBeNull()
+      expect(encodeProgramResume(['max'], { now: 1, pid: 1, token: badToken })).toBeNull()
     }
 
-    for (const badArgv of [[], ['./kunomax'], ['bin/kunomax'], ['-kunomax'], [''], ['kunomax', 'x\n'], ['kunomax', 'x\u0085'], Array(65).fill('a')]) {
+    for (const badArgv of [[], ['./max'], ['bin/max'], ['-max'], [''], ['max', 'x\n'], ['max', 'x\u0085'], Array(65).fill('a')]) {
       expect(encodeProgramResume(badArgv, { now: 1, pid: 1, token: SPEC_TOKEN })).toBeNull()
     }
 
-    expect(encodeProgramResume(['kunomax'], { cwd: 'relative', now: 1, pid: 1, token: SPEC_TOKEN })).toBeNull()
-    expect(encodeProgramResume(['kunomax', '--resume', 's'.repeat(2000)], { now: 1, pid: 1, token: SPEC_TOKEN })).toBeNull()
+    expect(encodeProgramResume(['max'], { cwd: 'relative', now: 1, pid: 1, token: SPEC_TOKEN })).toBeNull()
+    expect(encodeProgramResume(['max', '--resume', 's'.repeat(2000)], { now: 1, pid: 1, token: SPEC_TOKEN })).toBeNull()
   })
 
   it('caches env metadata and strips OSC7577_TOKEN from process.env before spawning children', () => {
     const fakeEnv: NodeJS.ProcessEnv = {
-      KUNOMAX_TUI_OWNER_PID: String(SPEC_PID),
-      KUNOMAX_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/kunomax', '-p', 'work', '--tui']),
+      MAX_TUI_OWNER_PID: String(SPEC_PID),
+      MAX_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/max', '-p', 'work', '--tui']),
       OSC7577_TOKEN: SPEC_TOKEN,
       OTHER_VAR: 'keep'
     }
@@ -151,11 +151,11 @@ describe('OSC 7577 program resume encoder', () => {
     consumeProgramResumeEnv(fakeEnv)
 
     expect(fakeEnv.OSC7577_TOKEN).toBeUndefined()
-    expect(fakeEnv.KUNOMAX_TUI_OWNER_PID).toBeUndefined()
-    expect(fakeEnv.KUNOMAX_TUI_RESUME_ARGV).toBeUndefined()
+    expect(fakeEnv.MAX_TUI_OWNER_PID).toBeUndefined()
+    expect(fakeEnv.MAX_TUI_RESUME_ARGV).toBeUndefined()
     expect(fakeEnv.OTHER_VAR).toBe('keep')
 
-    expect(buildTuiResumeArgv('sess-42')).toEqual(['/usr/local/bin/kunomax', '-p', 'work', '--tui', '--resume', 'sess-42'])
+    expect(buildTuiResumeArgv('sess-42')).toEqual(['/usr/local/bin/max', '-p', 'work', '--tui', '--resume', 'sess-42'])
 
     const seq = encodeProgramResume(buildTuiResumeArgv(null)!, { now: SPEC_TIME })
     expect(seq).toContain(`pid=${SPEC_PID}:time=${SPEC_TIME}:`)
@@ -163,15 +163,15 @@ describe('OSC 7577 program resume encoder', () => {
 
   it('a bypass launch reports only a saved session (no bare form)', () => {
     const env: NodeJS.ProcessEnv = {
-      KUNOMAX_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/kunomax', '-p', 'default', '--tui', '--safe-mode']),
-      KUNOMAX_TUI_RESUME_SESSION_ONLY: '1',
+      MAX_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/max', '-p', 'default', '--tui', '--safe-mode']),
+      MAX_TUI_RESUME_SESSION_ONLY: '1',
       OSC7577_TOKEN: SPEC_TOKEN
     }
 
     consumeProgramResumeEnv(env)
-    expect(env.KUNOMAX_TUI_RESUME_SESSION_ONLY).toBeUndefined()
+    expect(env.MAX_TUI_RESUME_SESSION_ONLY).toBeUndefined()
     expect(buildTuiResumeArgv(null)).toBeNull()
-    expect(buildTuiResumeArgv('s1')).toEqual(['/usr/local/bin/kunomax', '-p', 'default', '--tui', '--safe-mode', '--resume', 's1'])
+    expect(buildTuiResumeArgv('s1')).toEqual(['/usr/local/bin/max', '-p', 'default', '--tui', '--safe-mode', '--resume', 's1'])
   })
 
   it('clears on user quit, stays silent on SIGHUP/SIGTERM/EIO, and never throws on dead tty', () => {
@@ -205,18 +205,18 @@ describe('OSC 7577 program resume encoder', () => {
   })
 
   it('argv[0] rules match the Python reporter', () => {
-    // Same table as tests/kunomax_cli/test_program_resume.py ARGV0_CASES.
+    // Same table as tests/max_cli/test_program_resume.py ARGV0_CASES.
     const cases: [string, boolean][] = [
-      ['/usr/local/bin/kunomax', true],
-      ['kunomax', true],
-      ['C:\\Program Files\\kunomax.exe', true],
-      ['c:/kunomax/kunomax.exe', true],
-      ['\\\\server\\share\\kunomax.exe', true],
-      ['\\kunomax.exe', false],
-      ['C:kunomax.exe', true], // no separator: a bare command name
-      ['./kunomax', false],
-      ['bin/kunomax', false],
-      ['-kunomax', false],
+      ['/usr/local/bin/max', true],
+      ['max', true],
+      ['C:\\Program Files\\max.exe', true],
+      ['c:/max/max.exe', true],
+      ['\\\\server\\share\\max.exe', true],
+      ['\\max.exe', false],
+      ['C:max.exe', true], // no separator: a bare command name
+      ['./max', false],
+      ['bin/max', false],
+      ['-max', false],
       ['', false],
       ['/usr/bin/her\x1bmes', false]
     ]
@@ -228,7 +228,7 @@ describe('OSC 7577 program resume encoder', () => {
   })
 
   it('reports nothing without the launcher prefix (a home no command can reach)', () => {
-    const probe = mountProbe({ KUNOMAX_TUI_RESUME_ARGV: '' })
+    const probe = mountProbe({ MAX_TUI_RESUME_ARGV: '' })
     expect(buildTuiResumeArgv('sess-1')).toBeNull()
     $programResumeEnabled.set(true)
     patchUiState({ storedSid: 'sess-1' })
@@ -321,7 +321,7 @@ describe('OSC 7577 program resume encoder', () => {
 
   it('suppresses OSC 7577 completely in DASHBOARD_TUI_MODE and non-TTY streams', async () => {
     vi.useFakeTimers()
-    vi.stubEnv('KUNOMAX_TUI_DASHBOARD', '1')
+    vi.stubEnv('MAX_TUI_DASHBOARD', '1')
     vi.resetModules()
 
     const { useProgramResume: useDashboardResume } = await import('../app/useProgramResume.js')

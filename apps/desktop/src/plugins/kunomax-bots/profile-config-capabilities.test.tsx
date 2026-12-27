@@ -5,7 +5,7 @@
  * (per-server enable + OAuth + API keys) — pinned to the bot's own profile,
  * instead of bare checkbox stand-ins.
  *
- * All three are optional SDK namespace exports (kunomax-agent#87317), so every
+ * All three are optional SDK namespace exports (max-agent#87317), so every
  * use site is feature-detected and older desktop builds keep the staged
  * checklist UI. The sharp edge is a REMOTE bot on a build whose CapabilitiesView
  * predates `supportsFixedConnection`: rendering the live surface there would
@@ -13,7 +13,7 @@
  * the wrong machine — so those builds must fail closed to "staged only".
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
@@ -58,8 +58,8 @@ const sdk = vi.hoisted(() => {
 // The optional exports are read at MODULE scope, so each build's set has to
 // be live at the moment `vi.resetModules()` re-evaluates the editor — a value
 // baked into the factory would freeze the first test's build for the rest.
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const original = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const original = await importOriginal<typeof MaxSdk>()
 
   const mocked: Record<string, unknown> = {
     ...original,

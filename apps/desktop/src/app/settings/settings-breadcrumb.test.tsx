@@ -12,14 +12,14 @@ import { $shellChoice } from '@/store/shell-variant'
 import { SettingsView } from './index'
 
 const disposers: Array<() => void> = []
-const originalDesktop = window.kunomaxDesktop
+const originalDesktop = window.maxDesktop
 
 beforeEach(() => {
   $profiles.set([])
-  window.kunomaxDesktop = {
+  window.maxDesktop = {
     ...originalDesktop,
     api: vi.fn(async () => ({ ok: false, status: 503, error: 'offline' }))
-  } as typeof window.kunomaxDesktop
+  } as typeof window.maxDesktop
 })
 
 afterEach(() => {
@@ -27,7 +27,7 @@ afterEach(() => {
   $shellChoice.set(null)
   $profiles.set([])
   disposers.splice(0).forEach(dispose => dispose())
-  window.kunomaxDesktop = originalDesktop
+  window.maxDesktop = originalDesktop
 })
 
 function LocationProbe() {

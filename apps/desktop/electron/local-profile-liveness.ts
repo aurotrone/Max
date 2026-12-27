@@ -1,10 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-// Port of kunomax_constants._PROFILE_IDENTITY_MARKERS: runtime side-effects
+// Port of max_constants._PROFILE_IDENTITY_MARKERS: runtime side-effects
 // (cron heartbeats, log rotation, caches) create profile dirs carrying none.
 const PROFILE_IDENTITY_MARKERS = ['config.yaml', '.env', 'SOUL.md', 'profile.yaml', 'auth.json', 'state.db']
-// kunomax_constants._DELETED_PROFILES_DIR: `kunomax profile delete` tombstones here.
+// max_constants._DELETED_PROFILES_DIR: `max profile delete` tombstones here.
 const DELETED_PROFILES_DIR = '.deleted'
 
 // Each check fails on its own, like the os.path predicates behind pathlib on the
@@ -19,15 +19,15 @@ const stat = (target: string, follow: boolean): fs.Stats | undefined => {
 }
 
 /**
- * Whether `<kunomaxHome>/profiles/<profile>` is a profile the CLI would start.
- * Mirrors kunomax_constants.named_profile_is_live exactly: an existing
+ * Whether `<maxHome>/profiles/<profile>` is a profile the CLI would start.
+ * Mirrors max_constants.named_profile_is_live exactly: an existing
  * directory with an identity marker (a dangling symlinked marker counts) and
  * no tombstone under `profiles/.deleted/`. A directory-only check would keep a
  * deleted or marker-less profile remembered, and `--profile` would still
  * refuse it on every launch.
  */
-export function localProfileIsLive(kunomaxHome: string, profile: string): boolean {
-  const profilesRoot = path.join(kunomaxHome, 'profiles')
+export function localProfileIsLive(maxHome: string, profile: string): boolean {
+  const profilesRoot = path.join(maxHome, 'profiles')
   const home = path.join(profilesRoot, profile)
 
   if (!stat(home, true)?.isDirectory()) {

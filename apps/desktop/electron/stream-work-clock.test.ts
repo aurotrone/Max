@@ -28,7 +28,7 @@ function fixture() {
     sender,
     delivered,
     request(payload: unknown, frame: object = sender.mainFrame, contents: object = sender) {
-      ipc.emit('kunomax:stream-work-wake', { sender: contents as WebContents, senderFrame: frame }, payload)
+      ipc.emit('max:stream-work-wake', { sender: contents as WebContents, senderFrame: frame }, payload)
     }
   }
 }

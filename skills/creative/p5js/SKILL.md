@@ -2,11 +2,11 @@
 name: p5js
 description: "p5.js sketches: gen art, shaders, interactive, 3D."
 version: 1.0.0
-author: SHL0MS, Kunomax Agent
+author: SHL0MS, Max Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [creative-coding, generative-art, p5js, canvas, interactive, visualization, webgl, shaders, animation]
     related_skills: [ascii-video, manim-video, excalidraw]
 ---

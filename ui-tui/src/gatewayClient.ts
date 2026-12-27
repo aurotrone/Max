@@ -1,6 +1,6 @@
-/** Ink's gateway client: `@kunomax/shared/gateway-client` wired to the `kunomax --tui` launcher (its
- *  bootstrap, `KUNOMAX_TUI_*` overrides, launch tool-progress pin, i18n and crash-log breadcrumbs). */
-import { type ConnectGateway, GatewayClient as SharedGatewayClient } from '@kunomax/shared/gateway-client'
+/** Ink's gateway client: `@max/shared/gateway-client` wired to the `max --tui` launcher (its
+ *  bootstrap, `MAX_TUI_*` overrides, launch tool-progress pin, i18n and crash-log breadcrumbs). */
+import { type ConnectGateway, GatewayClient as SharedGatewayClient } from '@max/shared/gateway-client'
 import { WebSocket as UndiciWebSocket } from 'undici'
 
 import { t } from './i18n/runtime.js'
@@ -8,15 +8,15 @@ import { launchToolProgress } from './launchOptions.js'
 import { recordParentLifecycle } from './lib/parentLog.js'
 import { bootstrapLocalGateway, isTerminalBootstrapFailure } from './localGatewayBootstrap.js'
 
-const STARTUP_TIMEOUT_MS = Math.max(5000, parseInt(process.env.KUNOMAX_TUI_STARTUP_TIMEOUT_MS ?? '15000', 10) || 15000)
-const REQUEST_TIMEOUT_MS = Math.max(30000, parseInt(process.env.KUNOMAX_TUI_RPC_TIMEOUT_MS ?? '120000', 10) || 120000)
+const STARTUP_TIMEOUT_MS = Math.max(5000, parseInt(process.env.MAX_TUI_STARTUP_TIMEOUT_MS ?? '15000', 10) || 15000)
+const REQUEST_TIMEOUT_MS = Math.max(30000, parseInt(process.env.MAX_TUI_RPC_TIMEOUT_MS ?? '120000', 10) || 120000)
 
-const envUrl = (name: 'KUNOMAX_TUI_GATEWAY_URL' | 'KUNOMAX_TUI_SIDECAR_URL') => () => process.env[name]?.trim() || null
+const envUrl = (name: 'MAX_TUI_GATEWAY_URL' | 'MAX_TUI_SIDECAR_URL') => () => process.env[name]?.trim() || null
 
 export class GatewayClient extends SharedGatewayClient {
   constructor(bootstrap: ConnectGateway = bootstrapLocalGateway) {
     super({
-      attachUrl: envUrl('KUNOMAX_TUI_GATEWAY_URL'),
+      attachUrl: envUrl('MAX_TUI_GATEWAY_URL'),
       connect: bootstrap,
       fallbackWebSocket: UndiciWebSocket as unknown as typeof WebSocket,
       terminalConnectFailure: error =>
@@ -24,7 +24,7 @@ export class GatewayClient extends SharedGatewayClient {
       onLifecycle: recordParentLifecycle,
       replySurface: 'tui',
       requestTimeoutMs: REQUEST_TIMEOUT_MS,
-      sidecarUrl: envUrl('KUNOMAX_TUI_SIDECAR_URL'),
+      sidecarUrl: envUrl('MAX_TUI_SIDECAR_URL'),
       startupTimeoutMs: STARTUP_TIMEOUT_MS,
       text: t,
       toolProgress: () => launchToolProgress()

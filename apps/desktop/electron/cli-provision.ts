@@ -166,7 +166,7 @@ export function provisionCliLinks(
       }
 
       // Rename a staged link, never the payload command itself.
-      const staged = `${target}.kunomax-provision-${randomUUID()}`
+      const staged = `${target}.max-provision-${randomUUID()}`
 
       io.symlinkSync(source, staged)
 

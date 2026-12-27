@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { getSkills, type ProfileScope, profileScopeKey } from '@/kunomax'
+import { getSkills, type ProfileScope, profileScopeKey } from '@/max'
 import { normalize } from '@/lib/text'
-import type { OfficialSkillInfo, SkillInfo } from '@/types/kunomax'
+import type { OfficialSkillInfo, SkillInfo } from '@/types/max'
 
 import { asText, includesQuery } from '../../settings/helpers'
 

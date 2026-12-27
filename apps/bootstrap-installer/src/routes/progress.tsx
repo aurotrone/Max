@@ -51,16 +51,16 @@ export default function ProgressScreen({ bootstrap }: ProgressProps) {
   }, [bootstrap.status])
 
   const isUpdate = mode === 'update'
-  const title = bootstrap.status === 'completed' ? 'Done' : isUpdate ? 'Updating Kunomax' : 'Setting up Kunomax Agent'
+  const title = bootstrap.status === 'completed' ? 'Done' : isUpdate ? 'Updating Max' : 'Setting up Max Agent'
 
   const description = isUpdate
-    ? 'Kunomax is updating to the latest version — this only takes a moment.'
-    : 'This is a one-time setup. The Kunomax installer is downloading dependencies and configuring your machine. Subsequent launches will skip this step.'
+    ? 'Max is updating to the latest version — this only takes a moment.'
+    : 'This is a one-time setup. The Max installer is downloading dependencies and configuring your machine. Subsequent launches will skip this step.'
 
   const pct = Math.round(progress.fraction * 100)
 
   return (
-    <div className="kunomax-fade-in flex h-full flex-col">
+    <div className="max-fade-in flex h-full flex-col">
       {/* Header: brand + title + description, matching the desktop install overlay. */}
       <div className="flex shrink-0 items-start gap-4 px-6 pt-6 pb-4">
         <BrandMark className="size-11" />

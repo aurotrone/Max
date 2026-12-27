@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
 import { chatMessageText, toChatMessages } from '.'
 

@@ -30,7 +30,7 @@ export function SyncStatusCard() {
   useEffect(() => {
     let alive = true
 
-    void window.kunomaxDesktop
+    void window.maxDesktop
       ?.getSyncStatus?.()
       .then(receipt => {
         if (alive) {

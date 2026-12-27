@@ -13,7 +13,7 @@
 
 import { PassThrough } from 'stream'
 
-import { Box, renderSync, ScrollBox, type ScrollBoxHandle, Text } from '@kunomax/ink'
+import { Box, renderSync, ScrollBox, type ScrollBoxHandle, Text } from '@max/ink'
 import React, { useLayoutEffect, useRef } from 'react'
 
 import { useVirtualHistory } from '../src/hooks/useVirtualHistory.js'

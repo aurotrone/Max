@@ -1,4 +1,4 @@
-import { DropdownMenu, DropdownMenuContent, ModelCatalogMenu, type ModelMenuController } from '@kunomax/plugin-sdk'
+import { DropdownMenu, DropdownMenuContent, ModelCatalogMenu, type ModelMenuController } from '@max/plugin-sdk'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -21,7 +21,7 @@ beforeAll(() => {
 
 const getGlobalModelOptions = vi.fn()
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getGlobalModelOptions: (...args: unknown[]) => getGlobalModelOptions(...args),
   setApiRequestProfile: vi.fn()
 }))

@@ -13,7 +13,7 @@ import { $shellChoice } from '@/store/shell-variant'
 
 import { BackupSettings } from './backup-settings'
 
-// Settings ▸ Backup & Transfer. Transfer copies this computer's agents into a Kunomax Cloud machine
+// Settings ▸ Backup & Transfer. Transfer copies this computer's agents into a Max Cloud machine
 // beside the agents there; the Replace-the-whole-agent flow is gone from Desktop.
 
 const connection = atom<null | string>(null)
@@ -67,7 +67,7 @@ vi.mock('../hooks/use-host-support', () => ({
   useHostSupport: () => ({ configFile: mocks.configFile, pending: mocks.pending, realBrowserProfile: true })
 }))
 
-vi.mock('@/lib/kunomax-cloud-agents', () => ({
+vi.mock('@/lib/max-cloud-agents', () => ({
   backup: mocks.backup,
   cloudLogin: vi.fn(),
   cloudStatus: async () => {
@@ -106,7 +106,7 @@ afterEach(() => {
   mocks.cloudStatus.mockReset()
   mocks.backup.mockReset()
   $shellChoice.set(null)
-  window.document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  window.document.documentElement.removeAttribute('data-max-desktop-host')
 })
 
 const renderPage = (entry = '/settings?tab=backup') =>
@@ -132,7 +132,7 @@ async function openPick() {
 
 const copyButton = () => screen.getByRole('button', { name: /^Copy \d+ agents? to Agent One$/ })
 
-describe('Transfer to Kunomax Cloud', () => {
+describe('Transfer to Max Cloud', () => {
   it('lists every local agent ticked, with a prefilled rename on each collision', async () => {
     renderPage()
     await openPick()
@@ -208,7 +208,7 @@ describe('Transfer to Kunomax Cloud', () => {
     expect(await screen.findByText(/The agents this transfer added to Agent One are removed/)).toBeTruthy()
   })
 
-  it('uses this Kunomax\'s own Kunomax login: no sign-in card, its machines listed straight away', async () => {
+  it('uses this Max\'s own Max login: no sign-in card, its machines listed straight away', async () => {
     mocks.signedIn = false // the desktop's own portal session is absent: it must not be asked for
     const account = { id: 'acct', label: 'me@example.com' }
     mocks.machines = {
@@ -229,11 +229,11 @@ describe('Transfer to Kunomax Cloud', () => {
     renderPage()
 
     expect(await screen.findByRole('button', { name: /Agent One/ })).toBeTruthy()
-    expect(screen.queryByText('Sign in to Kunomax Cloud')).toBeNull()
+    expect(screen.queryByText('Sign in to Max Cloud')).toBeNull()
     expect(mocks.cloudStatus).not.toHaveBeenCalled()
   })
 
-  it('asks a login without the Kunomax Cloud scope for that access, not for a sign-in', async () => {
+  it('asks a login without the Max Cloud scope for that access, not for a sign-in', async () => {
     mocks.machines = {
       snapshot: async () => ({
         accounts: [{ account: { id: 'acct' }, error: 'scope', errorCode: 'cloud_scope_required', listedAt: null,
@@ -244,8 +244,8 @@ describe('Transfer to Kunomax Cloud', () => {
     }
     renderPage()
 
-    expect(await screen.findByRole('button', { name: 'Allow access to your Kunomax Cloud machines' })).toBeTruthy()
-    expect(screen.queryByText('Sign in to Kunomax Cloud')).toBeNull()
+    expect(await screen.findByRole('button', { name: 'Allow access to your Max Cloud machines' })).toBeTruthy()
+    expect(screen.queryByText('Sign in to Max Cloud')).toBeNull()
   })
 
   it('offers to finish a Webapp sign-in the pick step started, before anything is copied', async () => {
@@ -258,7 +258,7 @@ describe('Transfer to Kunomax Cloud', () => {
 
   it('shows a failed machine listing as an error with Retry, never as an account with no machines', async () => {
     const failed = {
-      accounts: [{ account: { id: 'acct' }, error: 'Kunomax Portal is unreachable', errorCode: 'portal_unreachable',
+      accounts: [{ account: { id: 'acct' }, error: 'Max Portal is unreachable', errorCode: 'portal_unreachable',
                    listedAt: null, machines: [], state: 'error' }],
       portalBaseUrl: '',
       self: { machineId: null }
@@ -266,14 +266,14 @@ describe('Transfer to Kunomax Cloud', () => {
     mocks.machines = { refresh: async () => failed, snapshot: async () => failed }
     renderPage()
 
-    expect(await screen.findByText('Kunomax Portal is unreachable')).toBeTruthy()
+    expect(await screen.findByText('Max Portal is unreachable')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
     expect(screen.queryByText('No cloud machines yet')).toBeNull()
   })
 
   it('leaves the error behind once Retry lists the machines', async () => {
     const failed = {
-      accounts: [{ account: { id: 'acct' }, error: 'Kunomax Portal is unreachable', errorCode: 'portal_unreachable',
+      accounts: [{ account: { id: 'acct' }, error: 'Max Portal is unreachable', errorCode: 'portal_unreachable',
                    listedAt: null, machines: [], state: 'error' }],
       portalBaseUrl: '',
       self: { machineId: null }
@@ -292,7 +292,7 @@ describe('Transfer to Kunomax Cloud', () => {
     fireEvent.click(retry)
 
     expect(await screen.findByRole('button', { name: /Agent One/ })).toBeTruthy()
-    expect(screen.queryByText('Kunomax Portal is unreachable')).toBeNull()
+    expect(screen.queryByText('Max Portal is unreachable')).toBeNull()
   })
 
   it('opens the one agent a copy added, not the machine\'s own default', async () => {
@@ -322,17 +322,17 @@ describe('Transfer to Kunomax Cloud', () => {
 
   it('refuses a cloud agent too old to receive agents side by side, never replacing it', async () => {
     mocks.cloudAgentNames.mockRejectedValueOnce(
-      new Error('This cloud machine needs a Kunomax update to receive agents side by side.')
+      new Error('This cloud machine needs a Max update to receive agents side by side.')
     )
     renderPage()
     fireEvent.click(await screen.findByRole('button', { name: /Agent One/ }))
 
-    expect(await screen.findByText(/needs a Kunomax update to receive agents side by side/)).toBeTruthy()
+    expect(await screen.findByText(/needs a Max update to receive agents side by side/)).toBeTruthy()
     expect(mocks.transferAgents).not.toHaveBeenCalled()
   })
 
   it('sends a signed-out Webapp to Settings ▸ Providers instead of a portal window', async () => {
-    window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    window.document.documentElement.dataset.maxDesktopHost = 'browser'
     mocks.signedIn = false
 
     renderPage()
@@ -395,7 +395,7 @@ describe('Portal shell layout & functionality', () => {
     expect(await screen.findByRole('button', { name: 'Open agent' })).toBeTruthy()
   })
 
-  it('lands on Transfer to Kunomax Cloud, scrolled to and focused, when opened with section=transfer', async () => {
+  it('lands on Transfer to Max Cloud, scrolled to and focused, when opened with section=transfer', async () => {
     $shellChoice.set(true)
     // jsdom has no layout: give the scroll a body to observe.
     Element.prototype.scrollIntoView ??= () => undefined
@@ -405,7 +405,7 @@ describe('Portal shell layout & functionality', () => {
 
     await waitFor(() => expect((window.document.activeElement as HTMLElement | null)?.id).toBe('backup-transfer-to-cloud'))
     const section = window.document.activeElement as HTMLElement
-    expect(within(section).getByText('Transfer to Kunomax Cloud')).toBeTruthy()
+    expect(within(section).getByText('Transfer to Max Cloud')).toBeTruthy()
     expect(within(section).getByText('Choose the cloud machine')).toBeTruthy()
     expect(scrolled.mock.contexts).toContain(section)
     scrolled.mockRestore()

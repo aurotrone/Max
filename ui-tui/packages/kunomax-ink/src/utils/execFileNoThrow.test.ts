@@ -39,7 +39,7 @@ function trackSleeperPid(pidFile: string): void {
 
 beforeEach(() => {
   sleeperPids = []
-  scriptDir = join(tmpdir(), `kunomax-execfile-test-${process.pid}-${Date.now()}`)
+  scriptDir = join(tmpdir(), `max-execfile-test-${process.pid}-${Date.now()}`)
   mkdirSync(scriptDir, { recursive: true })
   daemonScript = join(scriptDir, 'fake-daemonizer.sh')
   // Posix sh: the `sleep 3 &` child inherits stdin/stdout/stderr from the

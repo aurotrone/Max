@@ -6,7 +6,7 @@ import { resolveTerminalConnection, resolveTerminalConnectionForSender } from '.
 
 const ssh = {
   host: 'registry-box.test',
-  user: 'kunomax'
+  user: 'max'
 }
 
 test('terminal start does not invent SSH when canonical routing selects local or remote HTTP', async () => {

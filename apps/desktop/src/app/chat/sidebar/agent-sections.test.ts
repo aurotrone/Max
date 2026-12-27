@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { botMetaKey } from '@/plugins/kunomax-bots/data'
-import { resolveBotConnectionRoute } from '@/plugins/kunomax-bots/routing'
-import type { RosterRow } from '@/plugins/kunomax-bots/types'
+import { botMetaKey } from '@/plugins/max-bots/data'
+import { resolveBotConnectionRoute } from '@/plugins/max-bots/routing'
+import type { RosterRow } from '@/plugins/max-bots/types'
 
 import { agentRosterRow } from './agent-sections'
 import type { SimplifiedAgent } from './use-simplified-agents'

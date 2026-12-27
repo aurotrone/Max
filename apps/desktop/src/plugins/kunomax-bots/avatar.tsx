@@ -6,8 +6,8 @@
  * Render-only. The editor UI that picks these lives in `avatar-picker.tsx`.
  */
 
-import * as sdk from '@kunomax/plugin-sdk'
-import { profileColor } from '@kunomax/plugin-sdk'
+import * as sdk from '@max/plugin-sdk'
+import { profileColor } from '@max/plugin-sdk'
 
 import { isBackfilledFacePng } from './avatar-image'
 import type { AvatarAppearance, AvatarShape, BotMeta, FaceMood } from './types'

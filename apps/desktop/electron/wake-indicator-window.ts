@@ -58,7 +58,7 @@ export function createWakeIndicatorWindowController({
       return
     }
 
-    window.webContents.send('kunomax:wake-indicator:state', state)
+    window.webContents.send('max:wake-indicator:state', state)
   }
 
   const spawn = () => {

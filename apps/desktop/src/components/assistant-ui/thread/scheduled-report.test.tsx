@@ -6,7 +6,7 @@ import { registry } from '@/contrib/registry'
 import { toChatMessages } from '@/lib/chat-messages/hydration'
 import { toRuntimeMessage } from '@/lib/chat-runtime'
 import { TRANSCRIPT_DIRECTIVE_AREA } from '@/lib/transcript-directives'
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
 import { stubThreadEnvironment } from '../test-utils'
 

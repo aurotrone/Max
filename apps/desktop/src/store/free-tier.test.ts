@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import type { FreeTierNotice as WireFreeTierNotice } from '@kunomax/shared'
+import type { FreeTierNotice as WireFreeTierNotice } from '@max/shared'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { FreeTierStatus } from '@/types/kunomax'
+import type { FreeTierStatus } from '@/types/max'
 
 import { $freeTierStatus, type FreeTierRequester, refreshFreeTierStatus, resetFreeTierStatus } from './free-tier'
 import {
@@ -26,7 +26,7 @@ function status(overrides: Record<string, unknown> = {}): FreeTierStatus {
     available: true,
     enabled: true,
     has_guest: true,
-    label: 'Kunomax · free tier',
+    label: 'Max · free tier',
     model: 'nous/welcome',
     notice_pending: false,
     ...overrides

@@ -1,5 +1,5 @@
-import { Box, stringWidth, Text, useStdout } from '@kunomax/ink'
-import { mix } from '@kunomax/shared/color'
+import { Box, stringWidth, Text, useStdout } from '@max/ink'
+import { mix } from '@max/shared/color'
 import { useStore } from '@nanostores/react'
 import { useEffect, useState } from 'react'
 

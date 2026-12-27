@@ -1,6 +1,6 @@
 import { type ChatMessage, type GatewayEventPayload, QUESTION_CARD_TOOLS } from '@/lib/chat-messages'
 import { $clarifyRequests, type ClarifyRequest, clearClarifyRequest } from '@/store/clarify'
-import type { SessionResumeResult } from '@/types/kunomax'
+import type { SessionResumeResult } from '@/types/max'
 
 export interface PendingClarifyResumeState {
   authoritativeAbsent: boolean

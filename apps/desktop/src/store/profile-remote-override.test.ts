@@ -13,7 +13,7 @@ import {
 const getConnectionConfig = vi.fn()
 
 beforeEach(() => {
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: { getConnectionConfig }
   })
@@ -28,9 +28,9 @@ afterEach(() => {
 
 describe('remoteHostLabel', () => {
   it('keeps a non-default port and drops default ones', () => {
-    expect(remoteHostLabel('https://kunomax.example.com:8443/x')).toBe('kunomax.example.com:8443')
-    expect(remoteHostLabel('https://kunomax.example.com:443')).toBe('kunomax.example.com')
-    expect(remoteHostLabel('http://kunomax.example.com:80')).toBe('kunomax.example.com')
+    expect(remoteHostLabel('https://max.example.com:8443/x')).toBe('max.example.com:8443')
+    expect(remoteHostLabel('https://max.example.com:443')).toBe('max.example.com')
+    expect(remoteHostLabel('http://max.example.com:80')).toBe('max.example.com')
   })
 
   it('returns empty for unparseable input', () => {

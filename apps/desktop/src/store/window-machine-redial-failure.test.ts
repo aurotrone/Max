@@ -42,7 +42,7 @@ it("a real failure ends the user's one attempt with its reason, no retry storm",
   // The primary attempt meets a stopped machine (as use-gateway-boot's attemptReconnect records it).
   attempts.fail = () => {
     notePrimaryDialOutcome(
-      new Error('This Kunomax Cloud machine is stopped. Start it in Kunomax Cloud, then try again.'),
+      new Error('This Max Cloud machine is stopped. Start it in Max Cloud, then try again.'),
       'night-owl'
     )
     setGatewayState('closed')

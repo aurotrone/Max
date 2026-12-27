@@ -1,4 +1,4 @@
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -13,8 +13,8 @@ import { $groupChats } from './group-chat'
 import { translateBotsIn } from './i18n-test-helper'
 
 const { request, locale, union } = vi.hoisted(() => ({ request: vi.fn(), locale: { value: 'en' }, union: { profiles: [] as unknown[] } }))
-vi.mock('@kunomax/plugin-sdk', async importOriginal =>
-  localGatewaySdkMock(await importOriginal<typeof KunomaxSdk>(), request, () => translateBotsIn(locale.value)))
+vi.mock('@max/plugin-sdk', async importOriginal =>
+  localGatewaySdkMock(await importOriginal<typeof MaxSdk>(), request, () => translateBotsIn(locale.value)))
 vi.mock('./data', async importOriginal => ({ ...await importOriginal<typeof DataModule>(), cachedUnionRoster: () => union }))
 
 const binding = { connectionId: 'local', profile: 'default', roomId: 'linked' }

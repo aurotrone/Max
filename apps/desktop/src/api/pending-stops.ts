@@ -1,4 +1,4 @@
-import { GatewayTransportError } from '@kunomax/shared'
+import { GatewayTransportError } from '@max/shared'
 
 import { canonicalSessionKey } from './canonical-protocol'
 
@@ -8,10 +8,10 @@ import { canonicalSessionKey } from './canonical-protocol'
  * interrupt-first, `/stop` or a bot round keeps the send-time fence and is never replayed. A symbol key
  * never reaches the wire (JSON ignores it) yet survives the routing layers' `{ ...params }` spreads.
  */
-export const USER_STOP: unique symbol = Symbol('kunomax.userStop')
+export const USER_STOP: unique symbol = Symbol('max.userStop')
 
 /** The click's own params when a routing layer already bound the Stop on its owning client
- *  (`KunomaxGateway.pinRoutedStop`), else null. */
+ *  (`MaxGateway.pinRoutedStop`), else null. */
 export function stopPin(params: Record<string, unknown>): null | object {
   const pin = (params as Record<PropertyKey, unknown>)[USER_STOP]
 

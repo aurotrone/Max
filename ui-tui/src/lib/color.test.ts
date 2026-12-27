@@ -1,4 +1,4 @@
-import { contrastRatio, relativeLuminance } from '@kunomax/shared/color'
+import { contrastRatio, relativeLuminance } from '@max/shared/color'
 import { describe, expect, it } from 'vitest'
 
 import { color } from './color.js'

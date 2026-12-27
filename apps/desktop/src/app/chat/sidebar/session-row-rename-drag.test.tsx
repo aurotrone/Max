@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 
 import { startSessionDrag } from '@/app/chat/session-drag'
 import type * as SessionDrag from '@/app/chat/session-drag'
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import type * as ChatRuntime from '@/lib/chat-runtime'
 import type * as GatewayStore from '@/store/gateway'
 import type * as ProjectsStore from '@/store/projects'
@@ -56,7 +56,7 @@ vi.mock('@/components/pane-shell/tree/store', async importOriginal => {
     treeTabCloseTargets: vi.fn(() => null)
   }
 })
-vi.mock('@/kunomax', async importOriginal => {
+vi.mock('@/max', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>()
 
   return { ...actual, renameSession: vi.fn() }

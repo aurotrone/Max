@@ -14,7 +14,7 @@ import type { DisplayStatus } from './screen-connection'
 import type * as ScreenConnection from './screen-connection'
 import type { RosterRow } from './types'
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { useStore } = await import('@nanostores/react')
   const { onGatewayEvent } = await import('../../contrib/events')
 
@@ -75,7 +75,7 @@ const MINTED = 'srv-viewer-0001'
 
 const status: DisplayStatus = {
   profile: 'default',
-  profile_key: '/home/kunomax/.kunomax',
+  profile_key: '/home/max/.max',
   supported: true,
   installed: true,
   missing: [],

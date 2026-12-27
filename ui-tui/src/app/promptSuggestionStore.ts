@@ -1,5 +1,5 @@
-import type { Key } from '@kunomax/ink'
-import type { AnyGatewayEvent } from '@kunomax/shared/gateway-types'
+import type { Key } from '@max/ink'
+import type { AnyGatewayEvent } from '@max/shared/gateway-types'
 import {
   acceptsPromptSuggestion,
   dismissPromptSuggestion,
@@ -8,7 +8,7 @@ import {
   PROMPT_SUGGESTION_FRAME_TYPES,
   type PromptSuggestionTrack,
   trackPromptSuggestion
-} from '@kunomax/shared/prompt-suggestion'
+} from '@max/shared/prompt-suggestion'
 import { atom } from 'nanostores'
 
 // The gateway's next-prompt suggestion for one session (`prompt.suggestion`), applied through the

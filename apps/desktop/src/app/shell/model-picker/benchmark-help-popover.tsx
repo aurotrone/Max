@@ -1,4 +1,4 @@
-import { randomUuid } from '@kunomax/shared'
+import { randomUuid } from '@max/shared'
 import { ExternalLink, Info } from 'lucide-react'
 import { type KeyboardEvent, type PointerEvent, useEffect, useId, useRef, useState } from 'react'
 

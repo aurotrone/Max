@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 
 import { useI18n } from '@/i18n'
 import { foldIncludes } from '@/lib/text'

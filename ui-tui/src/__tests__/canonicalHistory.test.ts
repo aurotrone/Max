@@ -1,4 +1,4 @@
-import { canonicalResult } from '@kunomax/shared/gateway-canonical'
+import { canonicalResult } from '@max/shared/gateway-canonical'
 import { expect, it } from 'vitest'
 
 import { toTranscriptMessages } from '../domain/messages.js'

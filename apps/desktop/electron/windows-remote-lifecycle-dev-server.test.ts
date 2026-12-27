@@ -8,8 +8,8 @@ import { connectWindowsRemote, decodePowerShellCommand } from './windows-remote-
 const OWNERSHIP_ID = '0123456789abcdef0123456789abcdef'
 const SPAWN_NONCE = '0123456789abcdef'
 const REUSE_TOKEN = 'stored-token'
-const KUNOMAX_PATH = 'C:\\h\\kunomax.exe'
-const KUNOMAX_HOME = 'C:\\h'
+const MAX_PATH = 'C:\\h\\max.exe'
+const MAX_HOME = 'C:\\h'
 
 function fingerprint(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex').slice(0, 32)
@@ -26,8 +26,8 @@ function ownedLock(devServer?: string): Record<string, unknown> {
     creationTimeNs: '1784219690452757504',
     port: 40000,
     profile: '',
-    kunomaxPath: KUNOMAX_PATH,
-    kunomaxHome: KUNOMAX_HOME,
+    maxPath: MAX_PATH,
+    maxHome: MAX_HOME,
     tokenFingerprint: fingerprint(REUSE_TOKEN),
     startedAt: '2026-07-14T00:00:00.000Z',
     ...(devServer === undefined ? {} : { devServer })
@@ -49,22 +49,22 @@ function ownedWindowsSsh(lock: null | Record<string, unknown>) {
     async exec(command: string, options: { stdinData?: string } = {}): Promise<string> {
       const script = decodePowerShellCommand(command)
       execs.push({ script, stdinData: String(options.stdinData ?? '') })
-      const op = (name: string) => script.includes(`'kunomax_cli.windows_ssh_runtime' '${name}'`)
+      const op = (name: string) => script.includes(`'max_cli.windows_ssh_runtime' '${name}'`)
 
       if (op('spawn')) {
         return JSON.stringify({ pid: 890, creationTimeNs: '1784219690452757600' })
       }
 
-      if (script.includes('Get-Command kunomax')) {
-        return JSON.stringify({ os: 'Windows', arch: 'AMD64', kunomaxHome: KUNOMAX_HOME, kunomaxPath: KUNOMAX_PATH, python: 'C:\\h\\python.exe' })
+      if (script.includes('Get-Command max')) {
+        return JSON.stringify({ os: 'Windows', arch: 'AMD64', maxHome: MAX_HOME, maxPath: MAX_PATH, python: 'C:\\h\\python.exe' })
       }
 
-      if (script.includes('.kunomax-update-in-progress')) {
+      if (script.includes('.max-update-in-progress')) {
         return 'CLEAR'
       }
 
       if (op('inspect')) {
-        return JSON.stringify({ path: KUNOMAX_PATH, version: 'Kunomax Agent v1', runtimeBootstrapOwnership: 1, supported: true })
+        return JSON.stringify({ path: MAX_PATH, version: 'Max Agent v1', runtimeBootstrapOwnership: 1, supported: true })
       }
 
       if (op('read-lock')) {
@@ -76,7 +76,7 @@ function ownedWindowsSsh(lock: null | Record<string, unknown>) {
       }
 
       if (op('read-log')) {
-        return JSON.stringify({ content: 'KUNOMAX_DASHBOARD_READY port=52050\n' })
+        return JSON.stringify({ content: 'MAX_DASHBOARD_READY port=52050\n' })
       }
 
       return JSON.stringify({ ok: true })
@@ -94,18 +94,18 @@ function connectAs(ssh: ReturnType<typeof ownedWindowsSsh>, devServer: string) {
     pickLocalPort: async () => 50001,
     forward: async () => {},
     cancelForward: async () => {},
-    waitForKunomax: async () => {},
+    waitForMax: async () => {},
     probeReuseProof: async () => 'authenticated-ok',
     readyTimeoutMs: 2000
   })
 }
 
 const spawnOf = (ssh: ReturnType<typeof ownedWindowsSsh>) =>
-  ssh.execs.find(({ script }) => script.includes("'kunomax_cli.windows_ssh_runtime' 'spawn'"))?.script
+  ssh.execs.find(({ script }) => script.includes("'max_cli.windows_ssh_runtime' 'spawn'"))?.script
 
 const writtenLocks = (ssh: ReturnType<typeof ownedWindowsSsh>) =>
   ssh.execs
-    .filter(({ script }) => script.includes("'kunomax_cli.windows_ssh_runtime' 'write-lock'") && !script.includes("'spawn'"))
+    .filter(({ script }) => script.includes("'max_cli.windows_ssh_runtime' 'write-lock'") && !script.includes("'spawn'"))
     .map(({ stdinData }) => JSON.parse(stdinData))
 
 for (const [label, devServer, expected] of [
@@ -113,7 +113,7 @@ for (const [label, devServer, expected] of [
   ['a packaged build hands the Windows serve no renderer origin', '', '']
 ] as const) {
   test(`Windows spawn: ${label}`, async (): Promise<void> => {
-    // The backend trusts a dev renderer's http origin only when it inherits KUNOMAX_DESKTOP_DEV_SERVER;
+    // The backend trusts a dev renderer's http origin only when it inherits MAX_DESKTOP_DEV_SERVER;
     // windows_ssh_runtime.spawn_backend sets it from the payload's devServer, and only when non-empty.
     const ssh = ownedWindowsSsh(null)
 

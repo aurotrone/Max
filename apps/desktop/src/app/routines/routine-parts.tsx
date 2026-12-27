@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 
 import { Button } from '@/components/ui/button'
-import type { CronJob } from '@/kunomax'
+import type { CronJob } from '@/max'
 import { useI18n } from '@/i18n'
 import { $profiles, profileLabel } from '@/store/profile'
 

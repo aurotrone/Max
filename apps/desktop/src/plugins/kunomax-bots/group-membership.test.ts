@@ -15,7 +15,7 @@ import type { BotMeta, GroupChat, GroupMember, RosterRow } from './types'
 
 const { host } = vi.hoisted(() => ({ host: {} as Record<string, unknown> }))
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { pluginSdkMock } = await import('./group-test-utils')
 
   return pluginSdkMock(host)

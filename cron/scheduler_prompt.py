@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import re
-from kunomax_time import now as _kunomax_now
+from max_time import now as _max_now
 from typing import Optional
 
 from cron.scheduler_failure_copy import script_failure_summary
@@ -301,8 +301,8 @@ def _run_time_line(job: Optional[dict] = None) -> str:
     cron sessions are fresh per fire. A pinned job reads its schedule in its own zone, so its run
     time is stated there too (a 09:00 New York job is not told 06:00 from a Los Angeles profile)."""
     from cron.jobs_time import zone_for_job
-    from kunomax_time import safe_strftime
-    now = _kunomax_now()
+    from max_time import safe_strftime
+    now = _max_now()
     pinned = zone_for_job(job or {})
     if pinned is not None:
         now = now.astimezone(pinned)
@@ -357,7 +357,7 @@ def _build_job_prompt(
             logger.warning("Cron job '%s': pre-run script failed: %s", job.get("id"), script_output)
             heading, intro, body = (
                 "Script Error", "The data-collection script failed. Report this to the user; its "
-                                "full output is in the Kunomax log on this machine (`kunomax logs errors`).",
+                                "full output is in the Max log on this machine (`max logs errors`).",
                 script_failure_summary(script_output))
         prompt = _prepend_context_block(prompt, heading, intro, body)
         has_injected_data = True
@@ -470,7 +470,7 @@ def _block_and_pause_job(
     except Exception:
         logger.exception("Job '%s': failed to auto-pause unrunnable job", job_id)
 
-    now_iso = _kunomax_now().strftime("%Y-%m-%d %H:%M:%S")
+    now_iso = _max_now().strftime("%Y-%m-%d %H:%M:%S")
     doc = (
         f"# Cron Job: {job_name}\n\n"
         f"**Job ID:** {job_id}\n"

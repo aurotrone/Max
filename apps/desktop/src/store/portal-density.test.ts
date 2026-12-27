@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 
-const KEY = 'kunomax.desktop.portalDensity.v1'
+const KEY = 'max.desktop.portalDensity.v1'
 
 /** One page load: the store reads what this browser kept. */
 async function load(stored?: string) {

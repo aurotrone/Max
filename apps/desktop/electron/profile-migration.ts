@@ -15,15 +15,15 @@ export const PROFILE_SCORE_MIN_SIZE_BYTES = 1024
 
 export interface MigrationDeps {
   legacyActivePath: string
-  /** Default profile home (`~/.kunomax`). Default's state.db and gateway.pid live here. */
-  kunomaxHome: string
-  /** Named-profile root (`~/.kunomax/profiles`). Does not contain `default`. */
+  /** Default profile home (`~/.max`). Default's state.db and gateway.pid live here. */
+  maxHome: string
+  /** Named-profile root (`~/.max/profiles`). Does not contain `default`. */
   profilesRoot: string
   existsSync: (path: string) => boolean
   readFileSync: (path: string, encoding: 'utf8') => string
   statSync: (path: string) => { size: number; mtimeMs: number }
   readdirSync: (path: string, options?: { withFileTypes?: boolean }) => Dirent[]
-  isKunomaxProcess: (pid: number) => boolean
+  isMaxProcess: (pid: number) => boolean
   now: () => number
   writeJson: (path: string, payload: MigrationDecision) => void
   isValidProfileName: (name: string) => boolean
@@ -36,23 +36,23 @@ export interface MigrationDecision {
 }
 
 /**
- * Production layout: default IS `kunomaxHome`; named profiles are children of
+ * Production layout: default IS `maxHome`; named profiles are children of
  * `profilesRoot`. There is no `profiles/default` directory on a normal install.
  */
-export function profileStateDbPath(name: string, kunomaxHome: string, profilesRoot: string): string {
-  return name === 'default' ? `${kunomaxHome}/state.db` : `${profilesRoot}/${name}/state.db`
+export function profileStateDbPath(name: string, maxHome: string, profilesRoot: string): string {
+  return name === 'default' ? `${maxHome}/state.db` : `${profilesRoot}/${name}/state.db`
 }
 
-export function profileGatewayPidPath(name: string, kunomaxHome: string, profilesRoot: string): string {
-  return name === 'default' ? `${kunomaxHome}/gateway.pid` : `${profilesRoot}/${name}/gateway.pid`
+export function profileGatewayPidPath(name: string, maxHome: string, profilesRoot: string): string {
+  return name === 'default' ? `${maxHome}/gateway.pid` : `${profilesRoot}/${name}/gateway.pid`
 }
 
-function resolveKunomaxHome(profilesRoot: string, kunomaxHome?: string): string {
-  if (kunomaxHome) {
-    return kunomaxHome
+function resolveMaxHome(profilesRoot: string, maxHome?: string): string {
+  if (maxHome) {
+    return maxHome
   }
 
-  // Tests that predate kunomaxHome pass only profilesRoot.
+  // Tests that predate maxHome pass only profilesRoot.
   for (const suffix of ['/profiles', '\\profiles']) {
     if (profilesRoot.endsWith(suffix)) {
       return profilesRoot.slice(0, -suffix.length)
@@ -97,23 +97,23 @@ export function readLegacyActiveProfile(
 }
 
 /**
- * Return the profile names whose gateway.pid file points to a live kunomax process.
+ * Return the profile names whose gateway.pid file points to a live max process.
  * Tolerates missing/malformed pid files and stale-but-recycled PIDs (the latter is
  * the whole reason we check both liveness AND cmdline identity).
  *
- * `kunomaxHome` is optional so existing call sites that only pass `profilesRoot`
+ * `maxHome` is optional so existing call sites that only pass `profilesRoot`
  * still work: it is derived as the parent of `…/profiles`.
  */
 export function findRunningGatewayProfiles(
   profilesRoot: string,
   allProfiles: string[],
-  deps: Pick<MigrationDeps, 'existsSync' | 'readFileSync' | 'isKunomaxProcess'> & { kunomaxHome?: string }
+  deps: Pick<MigrationDeps, 'existsSync' | 'readFileSync' | 'isMaxProcess'> & { maxHome?: string }
 ): string[] {
-  const kunomaxHome = resolveKunomaxHome(profilesRoot, deps.kunomaxHome)
+  const maxHome = resolveMaxHome(profilesRoot, deps.maxHome)
   const running: string[] = []
 
   for (const name of allProfiles) {
-    const pidFile = profileGatewayPidPath(name, kunomaxHome, profilesRoot)
+    const pidFile = profileGatewayPidPath(name, maxHome, profilesRoot)
 
     if (!deps.existsSync(pidFile)) {
       continue
@@ -133,7 +133,7 @@ export function findRunningGatewayProfiles(
       continue
     }
 
-    if (deps.isKunomaxProcess(pid)) {
+    if (deps.isMaxProcess(pid)) {
       running.push(name)
     }
   }
@@ -190,7 +190,7 @@ export function decideMigration(
   let maxScore = -Infinity
 
   for (const name of candidates) {
-    const s = score(profileStateDbPath(name, deps.kunomaxHome, deps.profilesRoot))
+    const s = score(profileStateDbPath(name, deps.maxHome, deps.profilesRoot))
 
     if (s == null) {
       continue
@@ -227,7 +227,7 @@ export function listProfileDirs(deps: MigrationDeps): string[] {
     .map(e => e.name)
 }
 
-/** Default is always a candidate; it is `$KUNOMAX_HOME`, not `$KUNOMAX_HOME/profiles/default`. */
+/** Default is always a candidate; it is `$MAX_HOME`, not `$MAX_HOME/profiles/default`. */
 export function withDefaultCandidate(named: string[]): string[] {
   return ['default', ...named.filter(name => name !== 'default')]
 }
@@ -288,7 +288,7 @@ export function migrateActiveProfileIfMissing(desktopProfileConfigPath: string, 
   )
 
   // Same as the heuristic rung: pinning `default` into active-profile.json
-  // launches `kunomax --profile default` and is worse than writing nothing
+  // launches `max --profile default` and is worse than writing nothing
   // (legacy sticky / implicit default). Covers a lone default gateway.pid.
   if (!decision || decision.profile === 'default') {
     if (existing?.migrated) {

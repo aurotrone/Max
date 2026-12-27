@@ -43,7 +43,7 @@ const entryFor = (item: CatalogSurfaceItem, category: string): CatalogEntry => (
   sha: '',
   subdir: '',
   version: '',
-  requiresKunomax: '',
+  requiresMax: '',
   tags: [],
   platforms: [],
   requirements: [],

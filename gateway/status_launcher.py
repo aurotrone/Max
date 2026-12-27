@@ -15,14 +15,14 @@ def resolve_cli_launcher_names() -> Callable[[], frozenset[str]]:
         return fn
 
     # v0.23.6 processes cache pm.environments at boot before cli_launcher_names existed,
-    # but already expose cli_command_name(project_root) for named channel builds (e.g. kunomax-canary).
+    # but already expose cli_command_name(project_root) for named channel builds (e.g. max-canary).
     @cache
     def _legacy_cli_launcher_names() -> frozenset[str]:
-        from kunomax_cli._startup_fast import project_root_str
+        from max_cli._startup_fast import project_root_str
         try:
             name = pm_env.cli_command_name(Path(project_root_str())).lower()
         except (AttributeError, RuntimeError, ValueError, OSError):
-            return frozenset({"kunomax", "kunomax.exe"})
-        return frozenset({"kunomax", "kunomax.exe", name, f"{name}.exe"})
+            return frozenset({"max", "max.exe"})
+        return frozenset({"max", "max.exe", name, f"{name}.exe"})
 
     return _legacy_cli_launcher_names

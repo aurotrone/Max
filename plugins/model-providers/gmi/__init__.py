@@ -1,6 +1,6 @@
 """GMI Cloud provider profile."""
 
-from kunomax_cli.version_info import kunomax_user_agent
+from max_cli.version_info import max_user_agent
 from providers import register_provider
 from providers.base import LazyHeaders, ProviderProfile
 
@@ -10,8 +10,8 @@ gmi = ProviderProfile(
     signup_url="https://www.gmicloud.ai/", env_vars=("GMI_API_KEY", "GMI_BASE_URL"),
     base_url="https://api.gmi-serving.com/v1", auth_type="api_key",
     relay_aware_catalog=True,  # its fetcher reads model.base_url via resolve_api_key_provider_credentials
-    # Attribution so GMI can identify Kunomax Agent traffic.
-    default_headers=LazyHeaders({"User-Agent": lambda: kunomax_user_agent("KunomaxAgent")}),
+    # Attribution so GMI can identify Max Agent traffic.
+    default_headers=LazyHeaders({"User-Agent": lambda: max_user_agent("MaxAgent")}),
     default_aux_model="google/gemini-3.1-flash-lite-preview",
     fallback_models=(
         "zai-org/GLM-5.1-FP8", "deepseek-ai/DeepSeek-V3.2", "moonshotai/Kimi-K2.5",

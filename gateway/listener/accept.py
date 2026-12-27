@@ -1,4 +1,4 @@
-"""Isolated Linux accept loop. No Kunomax imports, profile, application state or HTTP parsing."""
+"""Isolated Linux accept loop. No Max imports, profile, application state or HTTP parsing."""
 
 import os
 import selectors

@@ -1,9 +1,9 @@
-import { randomUuid } from '@kunomax/plugin-sdk'
+import { randomUuid } from '@max/plugin-sdk'
 
 import type { CanonicalGroupBinding } from './canonical-groups'
 import { botsText } from './i18n'
 
-const STORAGE_KEY = 'kunomax.desktop.canonicalGroupSends.v1'
+const STORAGE_KEY = 'max.desktop.canonicalGroupSends.v1'
 
 export interface PreparedCanonicalGroupSend {
   binding: CanonicalGroupBinding
@@ -31,7 +31,7 @@ function journalKey(binding: CanonicalGroupBinding): string {
 }
 
 async function readJournal(): Promise<Record<string, PreparedCanonicalGroupSend>> {
-  const native = window.kunomaxDesktop?.preparedSubmissions
+  const native = window.maxDesktop?.preparedSubmissions
 
   const parsed: unknown = JSON.parse(native
     ? await native.read()
@@ -52,7 +52,7 @@ async function compareAndSet(
   expected: string | null,
   entry: string | null
 ): Promise<{ applied: boolean; current: string | null }> {
-  const native = window.kunomaxDesktop?.preparedSubmissions
+  const native = window.maxDesktop?.preparedSubmissions
 
   // Await private atomic-file publication before the caller may send. Never
   // downgrade a native write failure to Chromium's deferred localStorage.

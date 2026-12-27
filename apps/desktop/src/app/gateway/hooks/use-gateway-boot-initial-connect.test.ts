@@ -1,4 +1,4 @@
-import { GatewayReauthRequiredError } from '@kunomax/shared'
+import { GatewayReauthRequiredError } from '@max/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { connectInitialGateway } from './use-gateway-boot'

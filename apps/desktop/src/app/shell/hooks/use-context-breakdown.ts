@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import type { ContextBreakdown } from '@/types/kunomax'
+import type { ContextBreakdown } from '@/types/max'
 
 interface ContextBreakdownOptions {
   busy: boolean

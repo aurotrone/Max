@@ -208,7 +208,7 @@ def _patch_agent(mod):
 
 
 _PATCHES = {"httpx": _patch_httpx, "agent.stream_diag": _patch_turn_trace,
-            "kunomax_cli.gateway_client": _patch_client, "kunomax_cli.gateway_agent": _patch_agent}
+            "max_cli.gateway_client": _patch_client, "max_cli.gateway_agent": _patch_agent}
 
 if _PATH:
     import importlib.abc

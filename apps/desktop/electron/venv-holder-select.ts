@@ -3,9 +3,9 @@
  *
  * Pure Windows venv-holder selection logic (testable without Electron).
  *
- * The pre-update handoff kills Kunomax-OWNED venv daemons (the memory plugin's
+ * The pre-update handoff kills Max-OWNED venv daemons (the memory plugin's
  * hindsight daemon) so the updater never races a mapped shim. External
- * holders (a user terminal running `kunomax`, unrelated scripts) must NOT be
+ * holders (a user terminal running `max`, unrelated scripts) must NOT be
  * killed — current design reports them via scanVenvBlockers and ABORTS the
  * handoff instead (main.ts releaseBackendLock / applyUpdates).
  */
@@ -18,12 +18,12 @@ export function hasWindowsPathPrefix(exePath: string, venvScriptsDir: string): b
 }
 
 /**
- * True when a process is a Kunomax-owned venv daemon: its exe lives under
+ * True when a process is a Max-owned venv daemon: its exe lives under
  * `<venv>\Scripts\` (ordinal case-insensitive prefix) AND its cmdline
  * references `hindsight_api.main` (the memory daemon the memory plugin
- * spawns DETACHED — it outlives Kunomax and holds venv shims mapped).
+ * spawns DETACHED — it outlives Max and holds venv shims mapped).
  */
-export function isKunomaxOwnedVenvDaemon(
+export function isMaxOwnedVenvDaemon(
   exePath: string | null | undefined,
   cmdline: string | null | undefined,
   venvScriptsDir: string
@@ -36,10 +36,10 @@ export function isKunomaxOwnedVenvDaemon(
 }
 
 /**
- * True when a process is an external Kunomax process holding this install's venv
+ * True when a process is an external Max process holding this install's venv
  * (#62311): its exe lives under `<venv>\Scripts\` AND it is unambiguously a
- * Kunomax program — the `kunomax.exe` shim, `python -m kunomax_cli...`, or
- * `python -m kunomax ...`. These are the autostart holders (the gateway Startup
+ * Max program — the `max.exe` shim, `python -m max_cli...`, or
+ * `python -m max ...`. These are the autostart holders (the gateway Startup
  * item, the dashboard Scheduled Task) that neither the desktop's backend
  * teardown nor the hindsight-daemon sweep reach, and that keep the venv shim
  * locked so the update hand-off aborts every time.
@@ -47,7 +47,7 @@ export function isKunomaxOwnedVenvDaemon(
  * Deliberately NARROWER than a bare path/cmdline substring against the install
  * root (the approach that sank #62445): an unrelated process that merely
  * mentions the install root or borrows the venv interpreter for its own script
- * must NOT be tree-killed. Non-Kunomax venv users still abort the hand-off via
+ * must NOT be tree-killed. Non-Max venv users still abort the hand-off via
  * the shim-lock probe instead.
  */
 export function isExternalVenvHolder(
@@ -65,9 +65,9 @@ export function isExternalVenvHolder(
 
   const exeName = exePath.slice(exePath.lastIndexOf('\\') + 1).toLowerCase()
 
-  if (exeName === 'kunomax.exe') {
+  if (exeName === 'max.exe') {
     return true
   }
 
-  return /kunomax_cli/i.test(cmdline) || /(^|\s|")-m\s+kunomax([.\s"']|$)/i.test(cmdline)
+  return /max_cli/i.test(cmdline) || /(^|\s|")-m\s+max([.\s"']|$)/i.test(cmdline)
 }

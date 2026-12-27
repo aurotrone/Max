@@ -1,20 +1,20 @@
-name: kunomax-trajectory
+name: max-trajectory
 title: Trajectory
-repo: https://github.com/beeeeeeef/kunomax-trajectory
+repo: https://github.com/beeeeeeef/max-trajectory
 sha: "d6fad1807d0dae0e0f22bd27d3c88c79fcf96020"
 subdir: ""
 description: "A read-only ledger of the current chat: every message and tool call, with live arguments, result text and duration."
 maintainer: beeeeeef
 tier: community
 category: desktop
-requires_kunomax: ">=0.22.3"
-docs_url: https://github.com/beeeeeeef/kunomax-trajectory#readme
+requires_max: ">=0.22.3"
+docs_url: https://github.com/beeeeeeef/max-trajectory#readme
 version: "1.0.0"
-image: https://raw.githubusercontent.com/beeeeeeef/kunomax-trajectory/d6fad1807d0dae0e0f22bd27d3c88c79fcf96020/docs/banner.png
+image: https://raw.githubusercontent.com/beeeeeeef/max-trajectory/d6fad1807d0dae0e0f22bd27d3c88c79fcf96020/docs/banner.png
 screenshots:
-  - https://raw.githubusercontent.com/beeeeeeef/kunomax-trajectory/d6fad1807d0dae0e0f22bd27d3c88c79fcf96020/docs/screenshots/ledger.png
-  - https://raw.githubusercontent.com/beeeeeeef/kunomax-trajectory/d6fad1807d0dae0e0f22bd27d3c88c79fcf96020/docs/screenshots/tool-detail.png
-  - https://raw.githubusercontent.com/beeeeeeef/kunomax-trajectory/d6fad1807d0dae0e0f22bd27d3c88c79fcf96020/docs/screenshots/plan.png
+  - https://raw.githubusercontent.com/beeeeeeef/max-trajectory/d6fad1807d0dae0e0f22bd27d3c88c79fcf96020/docs/screenshots/ledger.png
+  - https://raw.githubusercontent.com/beeeeeeef/max-trajectory/d6fad1807d0dae0e0f22bd27d3c88c79fcf96020/docs/screenshots/tool-detail.png
+  - https://raw.githubusercontent.com/beeeeeeef/max-trajectory/d6fad1807d0dae0e0f22bd27d3c88c79fcf96020/docs/screenshots/plan.png
 readme: true
 platforms: []
 known_issues:

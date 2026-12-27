@@ -1,5 +1,5 @@
-import { getUsageAnalytics } from '@/kunomax'
-import type { AnalyticsResponse } from '@/types/kunomax'
+import { getUsageAnalytics } from '@/max'
+import type { AnalyticsResponse } from '@/types/max'
 
 import { mergeUsageAnalytics } from './aggregate'
 

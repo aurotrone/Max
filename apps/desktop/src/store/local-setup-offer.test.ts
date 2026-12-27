@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
-import type * as Kunomax from '@/kunomax'
-import type { LocalCatalogModel, LocalModelsStatus } from '@/types/kunomax'
+import type { MaxConnection } from '@/global'
+import type * as Max from '@/max'
+import type { LocalCatalogModel, LocalModelsStatus } from '@/types/max'
 
 const backend = vi.hoisted(() => ({ catalog: vi.fn(), status: vi.fn() }))
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof Kunomax>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof Max>()),
   getLocalCatalog: () => backend.catalog(),
   getLocalModelsStatus: () => backend.status()
 }))
@@ -19,7 +19,7 @@ const row = (id: string, recommended: boolean): LocalCatalogModel =>
 const NO_RUNTIME = { models: [], runtime_installed: false } as unknown as LocalModelsStatus
 
 const connection = (mode: 'local' | 'remote', baseUrl = 'http://127.0.0.1:9') =>
-  ({ baseUrl, isFullscreen: false, mode }) as KunomaxConnection
+  ({ baseUrl, isFullscreen: false, mode }) as MaxConnection
 
 async function connectLocal() {
   const { $localModelsEnabled } = await import('./local-models-flag')

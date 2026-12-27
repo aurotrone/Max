@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { refreshLegacyGoal } = vi.hoisted(() => ({ refreshLegacyGoal: vi.fn() }))

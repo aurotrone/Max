@@ -1,4 +1,4 @@
-import { PLUGIN_CATEGORIES } from '@kunomax/shared'
+import { PLUGIN_CATEGORIES } from '@max/shared'
 import { useCallback, useLayoutEffect, useState } from 'react'
 
 import { PageBreadcrumb } from '@/app/redesign/page-breadcrumb'
@@ -8,7 +8,7 @@ import { type CatalogEntry, type CatalogKind, catalogLabel } from './catalog-dat
 import type { CatalogFacets, CatalogSortChoice } from './catalog-query'
 import { categoryKey, categoryLabel, type SkillCategoryGrouping } from './skills-category-groups'
 
-const MARKET_TITLE = 'Kunomax Market'
+const MARKET_TITLE = 'Max Market'
 
 export interface CatalogDrilldown {
   category: string
@@ -162,7 +162,7 @@ export function useCatalogDrilldown({
   return { active, back, closed, drill, reset }
 }
 
-/** The drilled category's own page head (HADESK-387): Kunomax Market › <Category>, H1 at 48, and
+/** The drilled category's own page head (HADESK-387): Max Market › <Category>, H1 at 48, and
  *  the category's description over the row count. */
 export function CatalogDrilldownHead({
   active,

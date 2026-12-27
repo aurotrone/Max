@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared/gateway-events'
+import type { ModelOptionProvider } from '@max/shared/gateway-events'
 import {
   blockingGauge,
   formatResetsIn,
@@ -9,7 +9,7 @@ import {
   usageBasis,
   usageChip,
   usageTone
-} from '@kunomax/shared/plan-usage'
+} from '@max/shared/plan-usage'
 import { describe, expect, it } from 'vitest'
 
 import { usageLimitDialog } from './billingDialog.js'

@@ -2,11 +2,11 @@ import type { ApprovalCopy } from './types_approval'
 
 export const esApproval: Partial<ApprovalCopy> = {
   gatewayDisconnected:
-    'Kunomax está sin conexión ahora mismo. El comando sigue esperando tu respuesta (hasta que se agote el tiempo de aprobación). Reconéctate y vuelve a enviarla.',
+    'Max está sin conexión ahora mismo. El comando sigue esperando tu respuesta (hasta que se agote el tiempo de aprobación). Reconéctate y vuelve a enviarla.',
   sendFailed: 'No se pudo enviar tu respuesta',
   reconnect: 'Reconectar',
   timedOutSystemLine:
-    'Se agotó el tiempo de aprobación: el comando no se ejecutó. Pide a Kunomax que lo intente de nuevo o sube el límite en Configuración → Seguridad → Tiempo de aprobación.',
+    'Se agotó el tiempo de aprobación: el comando no se ejecutó. Pide a Max que lo intente de nuevo o sube el límite en Configuración → Seguridad → Tiempo de aprobación.',
   openSafetySettings: 'Abrir configuración de seguridad',
   run: 'Ejecutar',
   command: 'Comando',
@@ -17,30 +17,30 @@ export const esApproval: Partial<ApprovalCopy> = {
   reject: 'Rechazar',
   alwaysTitle: '¿Permitir siempre este comando?',
   alwaysDescription: pattern =>
-    `Esto añade el patrón “${pattern}” a tu allowlist permanente (~/.kunomax/config.yaml). Kunomax no volverá a preguntar por comandos como este, ni en esta sesión ni en futuras.`,
+    `Esto añade el patrón “${pattern}” a tu allowlist permanente (~/.max/config.yaml). Max no volverá a preguntar por comandos como este, ni en esta sesión ni en futuras.`,
   alwaysAllow: 'Permitir siempre',
   deny: 'Denegar',
   allow: 'Permitir',
   allowHint: 'Hasta que se desactive el sandbox',
   denyReason: 'Motivo de la denegación',
-  denyReasonPlaceholder: 'Dile a Kunomax por qué (opcional)',
+  denyReasonPlaceholder: 'Dile a Max por qué (opcional)',
   access: {
     title: 'Acceso a carpeta',
     readOnly: 'Solo lectura',
     readWrite: 'Lectura y escritura',
     timedOut: folder =>
-      `Se agotó el tiempo de la solicitud: no se concedió el acceso a la carpeta ${folder}. Pide a Kunomax que lo intente de nuevo.`,
+      `Se agotó el tiempo de la solicitud: no se concedió el acceso a la carpeta ${folder}. Pide a Max que lo intente de nuevo.`,
     alwaysTitle: '¿Permitir siempre esta carpeta?',
     alwaysDescription:
-      'La carpeta se añade al sandbox de este perfil. Kunomax no volverá a preguntar por ella en ningún chat.'
+      'La carpeta se añade al sandbox de este perfil. Max no volverá a preguntar por ella en ningún chat.'
   },
   network: {
     title: 'Acceso a sitio web',
     timedOut: site =>
-      `Se agotó el tiempo de la solicitud: no se concedió el acceso a ${site}. Pide a Kunomax que lo intente de nuevo.`,
+      `Se agotó el tiempo de la solicitud: no se concedió el acceso a ${site}. Pide a Max que lo intente de nuevo.`,
     alwaysTitle: '¿Permitir siempre este sitio?',
     alwaysDescription:
-      'El sitio se añade a los sitios permitidos de este perfil. Kunomax no volverá a preguntar por él en ningún chat.'
+      'El sitio se añade a los sitios permitidos de este perfil. Max no volverá a preguntar por él en ningún chat.'
   },
   device: {
     badge: 'Tu ordenador',
@@ -67,7 +67,7 @@ export const esApproval: Partial<ApprovalCopy> = {
     device: 'Tu ordenador',
     availabilityLabel: 'Disponible',
     availability: { verified: 'Verificado ahora', configured: 'Configurado, aún sin comprobar', unavailable: 'No disponible', unknown: 'Desconocido' },
-    unavailableNotice: 'No disponible ahora. Este comando no se ejecutará y Kunomax no lo ejecutará en otro sitio.',
+    unavailableNotice: 'No disponible ahora. Este comando no se ejecutará y Max no lo ejecutará en otro sitio.',
     filesLabel: 'Archivos',
     files: { host: 'Toda esa máquina', device: 'Todo tu ordenador', unknown: 'No informado' },
     filesNone: 'Ninguna carpeta montada',

@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const request = vi.hoisted(() => vi.fn())
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { pluginSdkMock, createGroupGateway } = await import('./group-test-utils')
   const gateway = createGroupGateway()
   const { en } = await import('@/i18n/en')
@@ -32,15 +32,15 @@ import { CANONICAL_GROUP_LOCALES } from './canonical-group-locales'
 import { prepareCanonicalGroupSend, readCanonicalGroupSend } from './canonical-group-send'
 import { CanonicalGroupWorkspace } from './canonical-group-workspace'
 
-const originalDesktop = window.kunomaxDesktop
+const originalDesktop = window.maxDesktop
 beforeEach(() => {
-  Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, writable: true, value: undefined })
+  Object.defineProperty(window, 'maxDesktop', { configurable: true, writable: true, value: undefined })
 })
 afterEach(() => {
   cleanup()
   request.mockReset()
   localStorage.clear()
-  window.kunomaxDesktop = originalDesktop
+  window.maxDesktop = originalDesktop
   vi.unstubAllGlobals()
 })
 

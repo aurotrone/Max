@@ -8,8 +8,8 @@ import { useHudComposerDrag } from './composer-drag'
 /** Matches LONG_PRESS_MS in composer-drag.ts. */
 const LONG_PRESS_MS = 140
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-const initialKunomaxDesktop = desktopWindow.kunomaxDesktop
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+const initialMaxDesktop = desktopWindow.maxDesktop
 
 const beginMove = vi.fn()
 const endMove = vi.fn()
@@ -39,19 +39,19 @@ beforeEach(() => {
   moveBy.mockClear()
   setWorkspaceTransfer.mockClear()
   setWindowSize(620, 320)
-  desktopWindow.kunomaxDesktop = {
+  desktopWindow.maxDesktop = {
     hud: { beginMove, endMove, moveBy, setWorkspaceTransfer }
-  } as unknown as Window['kunomaxDesktop']
+  } as unknown as Window['maxDesktop']
 })
 
 afterEach(() => {
   vi.useRealTimers()
   document.body.innerHTML = ''
 
-  if (initialKunomaxDesktop) {
-    desktopWindow.kunomaxDesktop = initialKunomaxDesktop
+  if (initialMaxDesktop) {
+    desktopWindow.maxDesktop = initialMaxDesktop
   } else {
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
   }
 })
 

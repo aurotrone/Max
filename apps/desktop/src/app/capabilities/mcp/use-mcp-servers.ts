@@ -2,14 +2,14 @@ import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
-  type KunomaxGateway,
+  type MaxGateway,
   type McpTestResult,
   type ProfileScope,
   profileScopeKey,
   saveMcpServerEnabled,
   saveMcpServers,
   saveMcpServerTools
-} from '@/kunomax'
+} from '@/max'
 import { useI18n } from '@/i18n'
 import { completeMcpOAuth } from '@/lib/mcp-oauth-host'
 import { probeCache, probeKey } from '@/lib/mcp-probe-cache'
@@ -20,9 +20,9 @@ import { queryClient } from '@/lib/query-client'
 import { notify, notifyError } from '@/store/notifications'
 import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
 import { $activeSessionId } from '@/store/session'
-import type { KunomaxConfigRecord } from '@/types/kunomax'
+import type { MaxConfigRecord } from '@/types/max'
 
-import { kunomaxConfigCacheWriter, useKunomaxConfigRecord } from '../../hooks/use-config-record'
+import { maxConfigCacheWriter, useMaxConfigRecord } from '../../hooks/use-config-record'
 import { useOnProfileSwitch } from '../../hooks/use-on-profile-switch'
 import { useProfileSwitchLatch } from '../../hooks/use-profile-switch-latch'
 import { pluginServersQueryKey } from '../connectors/data/keys'
@@ -38,7 +38,7 @@ export interface McpServersController extends McpDraft, PublishedProbes {
   addServerEntry: (name: string, entry: McpServerEntry) => Promise<boolean>
   authing: null | string
   authenticate: (name: string) => Promise<void>
-  config: KunomaxConfigRecord | null
+  config: MaxConfigRecord | null
   configError: unknown
   configFailed: boolean
   configLoading: boolean
@@ -61,7 +61,7 @@ export interface McpServersController extends McpDraft, PublishedProbes {
 }
 
 export interface UseMcpServersOptions {
-  gateway: KunomaxGateway | null
+  gateway: MaxGateway | null
   pluginServers?: readonly { enabled: boolean; name: string }[]
   profile?: ProfileScope
 }
@@ -82,9 +82,9 @@ export function useMcpServers({ gateway, pluginServers, profile }: UseMcpServers
     refetch: refetchConfigQuery,
     dataUpdatedAt: configUpdatedAt,
     errorUpdatedAt: configErroredAt
-  } = useKunomaxConfigRecord(profile)
+  } = useMaxConfigRecord(profile)
 
-  const setConfig = kunomaxConfigCacheWriter(profile)
+  const setConfig = maxConfigCacheWriter(profile)
 
   const { arm: armProfileLatch, pending: profilePending } = useProfileSwitchLatch({
     dataUpdatedAt: configUpdatedAt,

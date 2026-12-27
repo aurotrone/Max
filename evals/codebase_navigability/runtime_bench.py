@@ -1,6 +1,6 @@
 """Runtime benchmarks for one tree. Usage: python runtime_bench.py <tree> <label> [reps]
 
-Each probe runs in a FRESH subprocess with an isolated KUNOMAX_HOME so nothing is cached across reps.
+Each probe runs in a FRESH subprocess with an isolated MAX_HOME so nothing is cached across reps.
 Reports medians + min over reps. Writes <label>.runtime.json.
 """
 import json, os, statistics, subprocess, sys, tempfile, time, shutil
@@ -11,10 +11,10 @@ PY = os.environ.get("NAV_PY", sys.executable)
 HOME = tempfile.mkdtemp(prefix=f"hh_{LABEL}_")
 os.makedirs(f"{HOME}/skills", exist_ok=True)
 open(f"{HOME}/config.yaml", "w", encoding="utf-8").write("model:\n  default: openai/gpt-4o-mini\n  provider: openrouter\nterminal:\n  backend: local\n")
-ENV = {**os.environ, "KUNOMAX_HOME": HOME, "PYTHONPATH": TREE, "PYTHONDONTWRITEBYTECODE": "0", "OPENROUTER_API_KEY": "sk-bench-placeholder",
-       "KUNOMAX_SKIP_UPDATE_CHECK": "1", "NO_COLOR": "1", "TERM": "dumb", "COLUMNS": "120"}
+ENV = {**os.environ, "MAX_HOME": HOME, "PYTHONPATH": TREE, "PYTHONDONTWRITEBYTECODE": "0", "OPENROUTER_API_KEY": "sk-bench-placeholder",
+       "MAX_SKIP_UPDATE_CHECK": "1", "NO_COLOR": "1", "TERM": "dumb", "COLUMNS": "120"}
 for k in list(ENV):
-    if k.startswith(("KUNOMAX_SESSION", "KUNOMAX_PROFILE")): ENV.pop(k)
+    if k.startswith(("MAX_SESSION", "MAX_PROFILE")): ENV.pop(k)
 
 def run(argv, code=None, timeout=300):
     t0 = time.perf_counter()
@@ -38,7 +38,7 @@ for dp, dns, fns in os.walk(TREE):
 results["pyc_files"] = pyc_n; results["pyc_bytes"] = pyc_bytes
 
 # 1. import-time probes: fresh interpreter, measure wall + module count + RSS
-IMPORT_TARGETS = ["run_agent", "cli", "kunomax_cli.main", "gateway.run", "tools.registry", "persistence.sqlite", "tui_gateway.server", "kunomax_cli.web_server", "model_tools", "agent.prompt_builder"]
+IMPORT_TARGETS = ["run_agent", "cli", "max_cli.main", "gateway.run", "tools.registry", "persistence.sqlite", "tui_gateway.server", "max_cli.web_server", "model_tools", "agent.prompt_builder"]
 probe = r'''
 import sys, time, os, resource, json
 t0=time.perf_counter()
@@ -50,7 +50,7 @@ except Exception as e:
     err=repr(e)[:200]
 dt=time.perf_counter()-t0
 rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-tree=os.getcwd(); foreign=[m for m,mod in list(sys.modules.items()) if getattr(mod,"__file__",None) and "kunomax-agent" in mod.__file__ and not mod.__file__.startswith(tree) and "site-packages" not in mod.__file__]
+tree=os.getcwd(); foreign=[m for m,mod in list(sys.modules.items()) if getattr(mod,"__file__",None) and "max-agent" in mod.__file__ and not mod.__file__.startswith(tree) and "site-packages" not in mod.__file__]
 if foreign: err=(err or "")+f" FOREIGN_MODULES:{foreign[:3]}"
 print(json.dumps({"dt":dt,"mods":len(sys.modules)-n0,"rss_kb":rss,"err":err}))
 '''
@@ -68,8 +68,8 @@ for tgt in IMPORT_TARGETS:
                 "err": next((x["err"] for x in rows if x["err"]), None)}
 results["import"] = imp
 
-# 2. CLI end-to-end startup: `kunomax --version`, `kunomax --help`, `kunomax doctor --help`, `kunomax config get model` (no network)
-CLI = {"version": ["kunomax_cli/main.py", "--version"], "help": ["kunomax_cli/main.py", "--help"], "config_get": ["kunomax_cli/main.py", "config", "get", "model"], "tools_list": ["kunomax_cli/main.py", "tools", "--help"], "skills_help": ["kunomax_cli/main.py", "skills", "--help"]}
+# 2. CLI end-to-end startup: `max --version`, `max --help`, `max doctor --help`, `max config get model` (no network)
+CLI = {"version": ["max_cli/main.py", "--version"], "help": ["max_cli/main.py", "--help"], "config_get": ["max_cli/main.py", "config", "get", "model"], "tools_list": ["max_cli/main.py", "tools", "--help"], "skills_help": ["max_cli/main.py", "skills", "--help"]}
 cli = {}
 for name, argv in CLI.items():
     ts = []; rc = None; last = ""
@@ -93,7 +93,7 @@ try:
 except Exception as e: out["tool_definitions_err"]=repr(e)[:160]
 try:
     from tools.toolsets import get_all_toolsets, resolve_toolset
-    T("resolve_toolset_kunomax_default_ms", lambda: resolve_toolset("kunomax-default"), 200)
+    T("resolve_toolset_max_default_ms", lambda: resolve_toolset("max-default"), 200)
 except Exception as e: out["toolsets_err"]=repr(e)[:160]
 try:
     from agent.prompt_builder import build_skills_system_prompt
@@ -126,7 +126,7 @@ try:
     T("approval_detect_120cmds_ms", lambda: [detect_dangerous_command(c) for c in cmds], 20)
 except Exception as e: out["approval_err"]=repr(e)[:160]
 try:
-    from kunomax_cli.config import load_config
+    from max_cli.config import load_config
     T("load_config_ms", lambda: load_config(), 20)
 except Exception as e: out["load_config_err"]=repr(e)[:160]
 try:

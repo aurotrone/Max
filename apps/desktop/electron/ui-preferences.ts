@@ -1,7 +1,7 @@
 // Machine-level UI preferences (#145213): one JSON document beside the ROOT
-// Kunomax home, shared by native Desktop (this module, over the typed preload
+// Max home, shared by native Desktop (this module, over the typed preload
 // capability) and every browser that opens this machine's Webapp (the Python
-// twin `kunomax_cli/ui_preferences.py`, over `/api/ui-preferences`). Not per
+// twin `max_cli/ui_preferences.py`, over `/api/ui-preferences`). Not per
 // profile, not per gateway connection: a Desktop connected to a remote gateway
 // still reads and writes ITS OWN machine's file.
 //
@@ -18,11 +18,11 @@ import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
-// Relative, not `@kunomax/shared`: esbuild bundles electron/ without tsconfig paths.
+// Relative, not `@max/shared`: esbuild bundles electron/ without tsconfig paths.
 import { rebaseWrite } from '../../shared/src/ui-preferences-merge'
 
 export const UI_PREFERENCES_FILE = 'ui-preferences.json'
-const KEY_PREFIXES = ['kunomax.desktop.', 'kunomax-desktop-', 'kunomax-onboarding-']
+const KEY_PREFIXES = ['max.desktop.', 'max-desktop-', 'max-onboarding-']
 const MAX_KEY_CHARS = 256
 const MAX_VALUE_CHARS = 256 * 1024
 const MAX_KEYS = 512
@@ -48,16 +48,16 @@ export interface UiPreferencesWrite {
   values: Record<string, null | string>
 }
 
-export const uiPreferencesPath = (kunomaxHome: string) => path.join(kunomaxHome, UI_PREFERENCES_FILE)
+export const uiPreferencesPath = (maxHome: string) => path.join(maxHome, UI_PREFERENCES_FILE)
 
 /** The store's directory for main's root home, through symlinks, as the Python
  *  writer's `store_path()` resolves it: a symlinked root or profile directory
  *  must not split the machine into two stores. */
-export function uiPreferencesRoot(kunomaxHome: string): string {
+export function uiPreferencesRoot(maxHome: string): string {
   try {
-    return fs.realpathSync.native(kunomaxHome)
+    return fs.realpathSync.native(maxHome)
   } catch {
-    return path.resolve(kunomaxHome)
+    return path.resolve(maxHome)
   }
 }
 
@@ -339,19 +339,19 @@ interface IpcMainLike {
 
 export interface UiPreferencesIpcDeps {
   ipcMain: IpcMainLike
-  kunomaxHome: string
+  maxHome: string
   /** Every app window's webContents; changes are pushed to all of them. */
   broadcast: (snapshot: UiPreferencesSnapshot) => void
 }
 
 /**
- * `kunomax:ui-preferences:*` — the renderer's only door to the store: a
+ * `max:ui-preferences:*` — the renderer's only door to the store: a
  * synchronous first-paint snapshot, a read, and a validated per-key write. A
  * write made here, or by the Webapp's Python process on this machine (seen by
  * a cheap stat poll), is pushed to every window so open ones follow live.
  */
-export function registerUiPreferencesIpc({ ipcMain, kunomaxHome, broadcast }: UiPreferencesIpcDeps): () => void {
-  const file = uiPreferencesPath(uiPreferencesRoot(kunomaxHome))
+export function registerUiPreferencesIpc({ ipcMain, maxHome, broadcast }: UiPreferencesIpcDeps): () => void {
+  const file = uiPreferencesPath(uiPreferencesRoot(maxHome))
 
   const stamp = (snapshot: null | UiPreferencesSnapshot) =>
     snapshot ? `${snapshot.generation ?? ''}:${snapshot.revision}:${snapshot.exists}` : null
@@ -367,11 +367,11 @@ export function registerUiPreferencesIpc({ ipcMain, kunomaxHome, broadcast }: Ui
     }
   }
 
-  ipcMain.on('kunomax:ui-preferences:snapshot', event => {
+  ipcMain.on('max:ui-preferences:snapshot', event => {
     event.returnValue = tryReadUiPreferences(file)
   })
-  ipcMain.handle('kunomax:ui-preferences:read', () => readUiPreferences(file))
-  ipcMain.handle('kunomax:ui-preferences:write', async (_event, payload) => {
+  ipcMain.handle('max:ui-preferences:read', () => readUiPreferences(file))
+  ipcMain.handle('max:ui-preferences:write', async (_event, payload) => {
     const snapshot = await writeUiPreferences(file, parseUiPreferencesWrite(payload))
 
     publish(snapshot)

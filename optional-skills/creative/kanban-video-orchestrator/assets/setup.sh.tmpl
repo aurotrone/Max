@@ -21,11 +21,11 @@ echo "═══ Checking required API keys ═══"
 
 check_key() {
     local var="$1"
-    local kc_account="${2:-kunomax}"
+    local kc_account="${2:-max}"
     local kc_service="${3:-$1}"
-    local _kunomax_env="${KUNOMAX_HOME:-$HOME/.kunomax}/.env"
-    if grep -q "^${var}=" "$_kunomax_env" 2>/dev/null && \
-       [ -n "$(grep "^${var}=" "$_kunomax_env" | cut -d= -f2-)" ]; then
+    local _max_env="${MAX_HOME:-$HOME/.max}/.env"
+    if grep -q "^${var}=" "$_max_env" 2>/dev/null && \
+       [ -n "$(grep "^${var}=" "$_max_env" | cut -d= -f2-)" ]; then
         echo "  ✓ ${var} (env)"
         return 0
     fi
@@ -34,7 +34,7 @@ check_key() {
         echo "  ✓ ${var} (Keychain ${kc_account}/${kc_service})"
         return 0
     fi
-    echo "  ✗ ${var} not set in ${_kunomax_env} or Keychain (${kc_account}/${kc_service})"
+    echo "  ✗ ${var} not set in ${_max_env} or Keychain (${kc_account}/${kc_service})"
     return 1
 }
 
@@ -50,9 +50,9 @@ mkdir -p "$WORKSPACE"/{taste,audio/{voiceover,sfx},assets,scenes,checkpoints,too
 echo "  ✓ $WORKSPACE"
 
 # ─────────────────────────────────────────────────────────────────────
-# 3. Create Kunomax profiles
+# 3. Create Max profiles
 # ─────────────────────────────────────────────────────────────────────
-echo "═══ Creating Kunomax profiles ═══"
+echo "═══ Creating Max profiles ═══"
 
 {{PROFILE_CREATE_COMMANDS}}
 
@@ -66,7 +66,7 @@ configure_profile() {
     local toolsets_json="$2"     # JSON array string, e.g. '["kanban","terminal","file"]'
     local skills_json="$3"       # JSON array string, e.g. '["ascii-video"]'
     python3 - "$profile" "$toolsets_json" "$skills_json" "$WORKSPACE" <<'PY'
-"""Patch a Kunomax profile config.yaml using ruamel.yaml so we don't depend on the
+"""Patch a Max profile config.yaml using ruamel.yaml so we don't depend on the
 exact default-config string format. Validates the patch took effect and exits
 non-zero if anything's off."""
 import json
@@ -88,7 +88,7 @@ profile, toolsets_json, skills_json, workspace = sys.argv[1:5]
 toolsets = json.loads(toolsets_json)
 skills = json.loads(skills_json)
 
-p = os.path.expanduser(f"~/.kunomax/profiles/{profile}/config.yaml")
+p = os.path.expanduser(f"~/.max/profiles/{profile}/config.yaml")
 if not os.path.exists(p):
     print(f"  ✗ profile config not found: {p}", file=sys.stderr)
     sys.exit(1)
@@ -103,7 +103,7 @@ cfg["skills"]["always_load"] = skills
 
 # Note: we do NOT touch cfg["approvals"] — that's a security-sensitive
 # setting (manual confirmation of tool calls). Workspace cwd is overridden
-# per-task by `--workspace dir:<path>` on `kunomax kanban create`, so we
+# per-task by `--workspace dir:<path>` on `max kanban create`, so we
 # don't need to mutate cfg["terminal"]["cwd"] either.
 
 with open(p, "w") as f:
@@ -159,7 +159,7 @@ TEAM_EOF
 # ─────────────────────────────────────────────────────────────────────
 echo "═══ Firing initial kanban task ═══"
 
-kunomax kanban create "Direct production of {{TITLE}}" \
+max kanban create "Direct production of {{TITLE}}" \
     --assignee director \
     --workspace dir:"$WORKSPACE" \
     --tenant "$TENANT" \
@@ -184,8 +184,8 @@ echo ""
 echo "═══ Setup complete ═══"
 echo ""
 echo "Monitor with:"
-echo "  kunomax kanban watch --tenant $TENANT"
-echo "  kunomax kanban list  --tenant $TENANT"
-echo "  kunomax dashboard"
+echo "  max kanban watch --tenant $TENANT"
+echo "  max kanban list  --tenant $TENANT"
+echo "  max dashboard"
 echo ""
 echo "Workspace: $WORKSPACE"

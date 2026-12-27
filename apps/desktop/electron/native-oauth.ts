@@ -2,7 +2,7 @@
  * native-oauth.ts
  *
  * Pure, electron-free helpers for the desktop's RFC 8252 (OAuth 2.0 for Native
- * Apps) login to a gated Kunomax gateway: system-browser + loopback redirect +
+ * Apps) login to a gated Max gateway: system-browser + loopback redirect +
  * PKCE, with tokens returned to the app (never browser session cookies).
  *
  * Kept standalone (no `import 'electron'`) so it unit-tests with `node --test`
@@ -11,7 +11,7 @@
  * safeStorage keychain writes) and calls these helpers for the pure logic.
  *
  * Why the gateway brokers the flow (not a direct desktop→IDP client): the
- * upstream IDP (Kunomax Portal) issues a per-gateway-instance client_id and only
+ * upstream IDP (Max Portal) issues a per-gateway-instance client_id and only
  * accepts a redirect_uri on the gateway's own origin, so a desktop loopback
  * redirect can't be a direct Portal client. Instead the gateway exposes
  * /auth/native/{authorize,token,refresh}: it is the authorization server to
@@ -33,7 +33,7 @@ import { type AdvertisedAuthProvider, oauthGuardMayHardFail } from './native-aut
 import { CLOUD_AGENT_TOKEN_PROVIDER, PORTAL_TOKEN_PROVIDER } from './portal-oauth'
 
 // The gateway status field that lists supported auth flows. See
-// kunomax_cli/web_server.py status handler.
+// max_cli/web_server.py status handler.
 const NATIVE_FLOW_ID = 'native_pkce'
 
 export interface NativePkcePair {
@@ -167,7 +167,7 @@ export function nativeRefreshUrl(baseUrl: string): string {
  * The user backed out of a loopback sign-in: pressed Deny on the
  * authorization server's page (RFC 6749 §4.1.2.1 `error=access_denied`) or
  * cancelled the pending flow from the app. A clean cancel, not a failure —
- * both the Kunomax Cloud login and the gateway `oauth-login` IPC report
+ * both the Max Cloud login and the gateway `oauth-login` IPC report
  * "not signed in" without an error toast.
  */
 export class NativeLoginCancelledError extends Error {

@@ -66,7 +66,7 @@ class ActionResult:
     ``structuredContent`` leaves them ``None``, behavior unchanged.
 
     Beyond the transport-level ``ok`` flag, this carries cua-driver's structured action verdict so the model
-    can follow the documented verify → escalate ladder (aurotrone/kunomax#67052).
+    can follow the documented verify → escalate ladder (aurotrone/max#67052).
     """
 
     ok: bool
@@ -198,7 +198,7 @@ class ComputerUseProvider(ProviderBase):
 
     @abstractmethod
     def create_backend(self, *, permission_mode: str) -> ComputerUseBackend:
-        """A fresh, unstarted backend for one Kunomax session (the tool calls ``start()``/``stop()``).
+        """A fresh, unstarted backend for one Max session (the tool calls ``start()``/``stop()``).
         ``permission_mode`` is ``standard`` | ``bounded`` | ``unrestricted`` (approval bypass active)."""
 
     def is_available(self) -> bool:
@@ -206,6 +206,6 @@ class ComputerUseProvider(ProviderBase):
         return True
 
     def doctor(self) -> Optional[int]:
-        """``kunomax computer-use doctor`` for this backend: print findings, return the exit code.
+        """``max computer-use doctor`` for this backend: print findings, return the exit code.
         ``None`` (default) means the backend ships no doctor."""
         return None

@@ -1,4 +1,4 @@
-import { jsonRpcErrorReason, type PromptReceiptResult } from '@kunomax/shared'
+import { jsonRpcErrorReason, type PromptReceiptResult } from '@max/shared'
 
 import type { GatewayRequest } from '@/app/session/hooks/use-prompt-actions/utils'
 import { $queuedPromptsBySession } from '@/store/composer-queue'

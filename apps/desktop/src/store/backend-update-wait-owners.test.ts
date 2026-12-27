@@ -22,20 +22,20 @@ import {
   startActiveUpdate
 } from '@/store/updates'
 
-const updateKunomaxMock = vi.fn()
+const updateMaxMock = vi.fn()
 const getActionStatusMock = vi.fn()
 const getUpdateActiveWorkMock = vi.fn()
-const checkKunomaxUpdateMock = vi.fn()
+const checkMaxUpdateMock = vi.fn()
 
-vi.mock('@/kunomax', async importOriginal => {
+vi.mock('@/max', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>()
 
   return {
     ...actual,
-    checkKunomaxUpdate: (...args: unknown[]) => checkKunomaxUpdateMock(...args),
+    checkMaxUpdate: (...args: unknown[]) => checkMaxUpdateMock(...args),
     getActionStatus: (...args: unknown[]) => getActionStatusMock(...args),
     getUpdateActiveWork: (...args: unknown[]) => getUpdateActiveWorkMock(...args),
-    updateKunomax: (...args: unknown[]) => updateKunomaxMock(...args)
+    updateMax: (...args: unknown[]) => updateMaxMock(...args)
   }
 })
 
@@ -43,7 +43,7 @@ vi.mock('@/kunomax', async importOriginal => {
 // only the ones behind; here every machine answers that an update is waiting.
 vi.mock('@/api/system', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  checkKunomaxUpdate: () => Promise.resolve({ behind: 2, can_apply: true, current_version: '1.0.2', install_method: 'git', update_available: true })
+  checkMaxUpdate: () => Promise.resolve({ behind: 2, can_apply: true, current_version: '1.0.2', install_method: 'git', update_available: true })
 }))
 
 vi.mock('@/store/gateway-reconnect', () => ({
@@ -69,7 +69,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
     $updateOverlayOpen.set(true)
     resetUpdateApplyState()
     resetBackendUpdateWait()
-    checkKunomaxUpdateMock.mockResolvedValue({
+    checkMaxUpdateMock.mockResolvedValue({
       behind: 0,
       can_apply: true,
       commits: [],
@@ -111,7 +111,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
     expect($backendUpdateWait.get().preflightWork).toEqual([])
 
     await forceBackendUpdate()
-    expect(updateKunomaxMock).not.toHaveBeenCalled()
+    expect(updateMaxMock).not.toHaveBeenCalled()
 
     resolveB({ active_work: [], count: 0 })
     await pendingB
@@ -120,14 +120,14 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
   })
 
   it('preserves a running background backend update wait when closing a client error or manual view', async () => {
-    updateKunomaxMock.mockResolvedValueOnce({ action_id: 'act-bg-keep', name: 'kunomax-update', ok: true, pid: 505 })
+    updateMaxMock.mockResolvedValueOnce({ action_id: 'act-bg-keep', name: 'max-update', ok: true, pid: 505 })
     getActionStatusMock.mockResolvedValue({
       action_id: 'act-bg-keep',
       active_work: [{ kind: 'chat', profile: 'default', session_id: 's-bg', title: 'Long task' }],
       can_cancel: true,
       exit_code: null,
       lines: ['  ⏳ still waiting for idle — 800s left'],
-      name: 'kunomax-update',
+      name: 'max-update',
       pid: 505,
       running: true,
       wait_remaining_s: 800,
@@ -159,8 +159,8 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
     getActionStatusMock.mockResolvedValueOnce({
       action_id: 'act-bg-keep',
       exit_code: 0,
-      lines: ['=== kunomax-update completed act-bg-keep ==='],
-      name: 'kunomax-update',
+      lines: ['=== max-update completed act-bg-keep ==='],
+      name: 'max-update',
       pid: null,
       running: false
     })
@@ -170,15 +170,15 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
 
   it('Update Everything excludes the completed backend leg machine instead of the newly focused machine after switching', async () => {
     const updateAll = vi.fn().mockResolvedValue({ results: [] })
-    const prevDesktop = window.kunomaxDesktop
+    const prevDesktop = window.maxDesktop
     const prevRegistry = $connectionsRegistry.get()
-    window.kunomaxDesktop = {
+    window.maxDesktop = {
       ...prevDesktop,
       connections: {
         ...prevDesktop?.connections,
         updateAll
       }
-    } as typeof window.kunomaxDesktop
+    } as typeof window.maxDesktop
 
     try {
       $connectionsRegistry.set({
@@ -210,7 +210,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       startActiveUpdate()
       await vi.waitFor(() => expect($backendUpdateWait.get().preflightWork).toHaveLength(1))
 
-      updateKunomaxMock.mockResolvedValueOnce({ action_id: 'act-a', name: 'kunomax-update', ok: true, pid: 601 })
+      updateMaxMock.mockResolvedValueOnce({ action_id: 'act-a', name: 'max-update', ok: true, pid: 601 })
       getActionStatusMock
         .mockResolvedValueOnce({
           action_id: 'act-a',
@@ -218,7 +218,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
           can_cancel: true,
           exit_code: null,
           lines: ['  ⏳ still waiting for idle — 800s left'],
-          name: 'kunomax-update',
+          name: 'max-update',
           pid: 601,
           running: true,
           wait_remaining_s: 800,
@@ -227,8 +227,8 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         .mockResolvedValueOnce({
           action_id: 'act-a',
           exit_code: 0,
-          lines: ['=== kunomax-update completed act-a ==='],
-          name: 'kunomax-update',
+          lines: ['=== max-update completed act-a ==='],
+          name: 'max-update',
           pid: null,
           running: false
         })
@@ -259,21 +259,21 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       expect(updateAll).toHaveBeenCalledWith(expect.objectContaining({ excludeIds: ['local', 'conn-a'] }))
     } finally {
       $connectionsRegistry.set(prevRegistry)
-      window.kunomaxDesktop = prevDesktop
+      window.maxDesktop = prevDesktop
     }
   })
 
   it('Update Everything joining an already in-flight backend update excludes the in-flight machine after switching focus', async () => {
     const updateAll = vi.fn().mockResolvedValue({ results: [] })
-    const prevDesktop = window.kunomaxDesktop
+    const prevDesktop = window.maxDesktop
     const prevRegistry = $connectionsRegistry.get()
-    window.kunomaxDesktop = {
+    window.maxDesktop = {
       ...prevDesktop,
       connections: {
         ...prevDesktop?.connections,
         updateAll
       }
-    } as typeof window.kunomaxDesktop
+    } as typeof window.maxDesktop
 
     try {
       $connectionsRegistry.set({
@@ -298,7 +298,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       })
 
       // 1. Machine A starts a standalone backend update and enters wait state.
-      updateKunomaxMock.mockResolvedValueOnce({ action_id: 'act-in-flight-a', name: 'kunomax-update', ok: true, pid: 701 })
+      updateMaxMock.mockResolvedValueOnce({ action_id: 'act-in-flight-a', name: 'max-update', ok: true, pid: 701 })
       getActionStatusMock
         .mockResolvedValueOnce({
           action_id: 'act-in-flight-a',
@@ -306,7 +306,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
           can_cancel: true,
           exit_code: null,
           lines: ['  ⏳ still waiting for idle — 800s left'],
-          name: 'kunomax-update',
+          name: 'max-update',
           pid: 701,
           running: true,
           wait_remaining_s: 800,
@@ -315,8 +315,8 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         .mockResolvedValueOnce({
           action_id: 'act-in-flight-a',
           exit_code: 0,
-          lines: ['=== kunomax-update completed act-in-flight-a ==='],
-          name: 'kunomax-update',
+          lines: ['=== max-update completed act-in-flight-a ==='],
+          name: 'max-update',
           pid: null,
           running: false
         })
@@ -354,21 +354,21 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       expect(updateAll).toHaveBeenCalledWith(expect.objectContaining({ excludeIds: ['local', 'conn-a'] }))
     } finally {
       $connectionsRegistry.set(prevRegistry)
-      window.kunomaxDesktop = prevDesktop
+      window.maxDesktop = prevDesktop
     }
   })
 
-  it('Update Everything awaits an in-flight remote backend update even after focusing a Kunomax Cloud connection', async () => {
+  it('Update Everything awaits an in-flight remote backend update even after focusing a Max Cloud connection', async () => {
     const updateAll = vi.fn().mockResolvedValue({ results: [] })
-    const prevDesktop = window.kunomaxDesktop
+    const prevDesktop = window.maxDesktop
     const prevRegistry = $connectionsRegistry.get()
-    window.kunomaxDesktop = {
+    window.maxDesktop = {
       ...prevDesktop,
       connections: {
         ...prevDesktop?.connections,
         updateAll
       }
-    } as typeof window.kunomaxDesktop
+    } as typeof window.maxDesktop
 
     try {
       $connectionsRegistry.set({
@@ -376,7 +376,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         connections: [
           { id: 'local', label: 'Local', mode: 'local', url: '' },
           { id: 'conn-a', label: 'Machine A', mode: 'remote', url: 'http://machine-a:8443' },
-          { id: 'conn-cloud', kind: 'kunomax-cloud', label: 'Cloud', mode: 'remote', url: 'https://cloud.kunomax.test' }
+          { id: 'conn-cloud', kind: 'max-cloud', label: 'Cloud', mode: 'remote', url: 'https://cloud.max.test' }
         ]
       } as unknown as ReturnType<typeof $connectionsRegistry.get>)
       $connection.set({
@@ -392,7 +392,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         wsUrl: 'ws://machine-a:8443/api/ws'
       })
 
-      updateKunomaxMock.mockResolvedValueOnce({ action_id: 'act-cloud-switch', name: 'kunomax-update', ok: true, pid: 702 })
+      updateMaxMock.mockResolvedValueOnce({ action_id: 'act-cloud-switch', name: 'max-update', ok: true, pid: 702 })
       getActionStatusMock
         .mockResolvedValueOnce({
           action_id: 'act-cloud-switch',
@@ -400,7 +400,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
           can_cancel: true,
           exit_code: null,
           lines: ['  ⏳ still waiting for idle — 800s left'],
-          name: 'kunomax-update',
+          name: 'max-update',
           pid: 702,
           running: true,
           wait_remaining_s: 800,
@@ -409,8 +409,8 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         .mockResolvedValueOnce({
           action_id: 'act-cloud-switch',
           exit_code: 0,
-          lines: ['=== kunomax-update completed act-cloud-switch ==='],
-          name: 'kunomax-update',
+          lines: ['=== max-update completed act-cloud-switch ==='],
+          name: 'max-update',
           pid: null,
           running: false
         })
@@ -418,17 +418,17 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       const runA = applyBackendUpdate()
       await vi.advanceTimersByTimeAsync(1500)
 
-      // Switch foreground to the Kunomax Cloud connection while Machine A is still waiting.
+      // Switch foreground to the Max Cloud connection while Machine A is still waiting.
       $connectionsRegistry.set({
         activeId: 'conn-cloud',
         connections: [
           { id: 'local', label: 'Local', mode: 'local', url: '' },
           { id: 'conn-a', label: 'Machine A', mode: 'remote', url: 'http://machine-a:8443' },
-          { id: 'conn-cloud', kind: 'kunomax-cloud', label: 'Cloud', mode: 'remote', url: 'https://cloud.kunomax.test' }
+          { id: 'conn-cloud', kind: 'max-cloud', label: 'Cloud', mode: 'remote', url: 'https://cloud.max.test' }
         ]
       } as unknown as ReturnType<typeof $connectionsRegistry.get>)
       $connection.set({
-        baseUrl: 'https://cloud.kunomax.test',
+        baseUrl: 'https://cloud.max.test',
         connectionId: 'conn-cloud',
         isFullscreen: false,
         logs: [],
@@ -438,7 +438,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         remoteKind: 'cloud',
         token: 'tok-cloud',
         windowButtonPosition: { x: 0, y: 0 },
-        wsUrl: 'wss://cloud.kunomax.test/api/ws'
+        wsUrl: 'wss://cloud.max.test/api/ws'
       })
       expect(cloudOwnsUpdates('backend')).toBe(true)
 
@@ -452,7 +452,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       expect(updateAll).toHaveBeenCalledWith(expect.objectContaining({ excludeIds: ['local', 'conn-a'] }))
     } finally {
       $connectionsRegistry.set(prevRegistry)
-      window.kunomaxDesktop = prevDesktop
+      window.maxDesktop = prevDesktop
     }
   })
 })

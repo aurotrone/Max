@@ -57,7 +57,7 @@ it('dials the grant, describes the owner, creates a session and redials through 
   vi.stubGlobal('WebSocket', FakeSocket)
 
   const connect = vi.fn(async () => ({
-    url: 'ws://127.0.0.1:9/api/ws', protocols: ['kunomax-gateway-v1', 'kunomax-gateway-ticket.t'],
+    url: 'ws://127.0.0.1:9/api/ws', protocols: ['max-gateway-v1', 'max-gateway-ticket.t'],
     profile_id: '/home/p', instance_id: 'owner'
   }))
 
@@ -71,7 +71,7 @@ it('dials the grant, describes the owner, creates a session and redials through 
   const socket = FakeSocket.instances[0]!
 
   expect(connect).toHaveBeenLastCalledWith(true, false)
-  expect([socket.url, socket.protocols]).toEqual(['ws://127.0.0.1:9/api/ws', ['kunomax-gateway-v1', 'kunomax-gateway-ticket.t']])
+  expect([socket.url, socket.protocols]).toEqual(['ws://127.0.0.1:9/api/ws', ['max-gateway-v1', 'max-gateway-ticket.t']])
   socket.open()
   await vi.waitFor(() => expect(socket.sent.some(frame => frame.method === 'runtime.describe')).toBe(true))
   socket.reply('runtime.describe', { session_create: { sources: ['tui'], parameters: ['request_id', 'source'] } })

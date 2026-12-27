@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { $freeTierRoute, $freeTierStatus, freeTierStripPending } from '@/store/free-tier'
 import { $desktopOnboarding, refreshOnboarding } from '@/store/onboarding'
 import { markOnboardingDecided } from '@/store/onboarding-presence'
-import type { FreeTierStatus } from '@/types/kunomax'
+import type { FreeTierStatus } from '@/types/max'
 
 // The boot due check has run and no first-run onboarding is open.
 markOnboardingDecided()
@@ -13,7 +13,7 @@ const READY: FreeTierStatus = {
   available: true,
   enabled: true,
   has_guest: true,
-  label: 'Kunomax · free tier',
+  label: 'Max · free tier',
   model: 'nous/welcome',
   notice_pending: true
 }

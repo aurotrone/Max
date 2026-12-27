@@ -1,21 +1,21 @@
-import { Codicon, host } from '@kunomax/plugin-sdk'
+import { Codicon, host } from '@max/plugin-sdk'
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { RowButton } from '@/components/ui/row-button'
-import { $lastRoster, botSelectionKey } from '@/plugins/kunomax-bots/data'
-import { botsText, useBots } from '@/plugins/kunomax-bots/i18n'
-import { displayRequest, type DisplayThumbnail } from '@/plugins/kunomax-bots/screen-connection'
-import { ScreenHero } from '@/plugins/kunomax-bots/screen-hero'
-import { openBotScreen } from '@/plugins/kunomax-bots/screen-open'
+import { $lastRoster, botSelectionKey } from '@/plugins/max-bots/data'
+import { botsText, useBots } from '@/plugins/max-bots/i18n'
+import { displayRequest, type DisplayThumbnail } from '@/plugins/max-bots/screen-connection'
+import { ScreenHero } from '@/plugins/max-bots/screen-hero'
+import { openBotScreen } from '@/plugins/max-bots/screen-open'
 import {
   type PortalTone,
   screenBotOwnFirst,
   screenTonePhrase,
   useScreenPortalState
-} from '@/plugins/kunomax-bots/screen-portal'
-import type { RosterRow } from '@/plugins/kunomax-bots/types'
+} from '@/plugins/max-bots/screen-portal'
+import type { RosterRow } from '@/plugins/max-bots/types'
 import { notifyError } from '@/store/notifications'
 
 import { useBotModeLoaded } from '../simplified-bot-chat-row'

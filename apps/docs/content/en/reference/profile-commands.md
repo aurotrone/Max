@@ -4,15 +4,15 @@ sidebar_position: 7
 
 # Agent Commands Reference [#profile-commands-reference]
 
-This page covers all commands related to [Kunomax agents](../user-guide/profiles.md). For general CLI commands, see [CLI Commands Reference](./cli-commands.md).
+This page covers all commands related to [Max agents](../user-guide/profiles.md). For general CLI commands, see [CLI Commands Reference](./cli-commands.md).
 
-## `kunomax profile`
+## `max profile`
 
 ```bash
-kunomax profile <subcommand>
+max profile <subcommand>
 ```
 
-Top-level command for managing agents. Running `kunomax profile` without a subcommand shows help.
+Top-level command for managing agents. Running `max profile` without a subcommand shows help.
 
 | Subcommand | Description |
 |------------|-------------|
@@ -30,10 +30,10 @@ Top-level command for managing agents. Running `kunomax profile` without a subco
 | `update` | Re-pull a distribution-managed agent and re-apply its bundle. |
 | `info` | Show distribution metadata for an agent (origin URL, commit, last update). |
 
-## `kunomax profile list`
+## `max profile list`
 
 ```bash
-kunomax profile list
+max profile list
 ```
 
 Lists all agents. The currently active agent is marked with `*`.
@@ -41,7 +41,7 @@ Lists all agents. The currently active agent is marked with `*`.
 **Example:**
 
 ```bash
-$ kunomax profile list
+$ max profile list
   default
 * work
   dev
@@ -50,13 +50,13 @@ $ kunomax profile list
 
 No options.
 
-## `kunomax profile use`
+## `max profile use`
 
 ```bash
-kunomax profile use <name>
+max profile use <name>
 ```
 
-Sets `<name>` as the active agent. All subsequent `kunomax` commands (without `-p`) will use this agent.
+Sets `<name>` as the active agent. All subsequent `max` commands (without `-p`) will use this agent.
 
 | Argument | Description |
 |----------|-------------|
@@ -65,14 +65,14 @@ Sets `<name>` as the active agent. All subsequent `kunomax` commands (without `-
 **Example:**
 
 ```bash
-kunomax profile use work
-kunomax profile use default
+max profile use work
+max profile use default
 ```
 
-## `kunomax profile create`
+## `max profile create`
 
 ```bash
-kunomax profile create <name> [options]
+max profile create <name> [options]
 ```
 
 Creates a new agent.
@@ -81,15 +81,15 @@ Creates a new agent.
 |-------------------|-------------|
 | `<name>` | Name for the new agent. Must be a valid directory name (alphanumeric, hyphens, underscores). |
 | `--clone` | Copy `config.yaml`, `.env`, `SOUL.md`, skills, the curated `memories/MEMORY.md` / `memories/USER.md`, and the active `memory.provider`'s own config (`<provider>/` or `<provider>.json`, e.g. `hindsight/config.json`) from the current agent. Sessions, `state.db` and cron jobs are not copied. Messaging bot tokens and allowlists are left behind unless you add `--clone-channels`. |
-| `--clone-all` | Copy everything (config, memories, skills, plugins) from the current agent. Excludes per-agent history: sessions, `state.db`, backups, state-snapshots, checkpoints — and cron jobs, which stay bound to the source agent (a clone that inherited them would fire every job twice). When the source is the default agent, the machine-scoped local-model trees (`models/`, `runtimes/`, `node/`) are also skipped — the same trees `kunomax backup` excludes — and so are the host's own `portal-recovery/` and `lost+found/` at the root of `~/.kunomax` (Kunomax Cloud's recovery snapshots and the volume's `lost+found/`, often unreadable by the agent). |
+| `--clone-all` | Copy everything (config, memories, skills, plugins) from the current agent. Excludes per-agent history: sessions, `state.db`, backups, state-snapshots, checkpoints — and cron jobs, which stay bound to the source agent (a clone that inherited them would fire every job twice). When the source is the default agent, the machine-scoped local-model trees (`models/`, `runtimes/`, `node/`) are also skipped — the same trees `max backup` excludes — and so are the host's own `portal-recovery/` and `lost+found/` at the root of `~/.max` (Max Cloud's recovery snapshots and the volume's `lost+found/`, often unreadable by the agent). |
 | `--clone-from <profile>` | Clone config/skills/SOUL from a specific agent instead of the current one. Implies `--clone` unless paired with `--clone-all`. |
 | `--clone-channels` | Also copy the source agent's messaging channels (bot tokens, allowlists, platform sections). Two agents holding one bot token collide, so this is refused while a running multiplexed gateway serves the source. See [Messaging channels are never cloned](../user-guide/profiles.md#messaging-channels-are-never-cloned---clone-channels-to-opt-in). |
-| `--sync-imports` | With `--clone` / `--clone-from`: also carry over the [`kunomax import-agent`](../user-guide/import-from-other-agents.md) sync manifest, so the new agent stays registered against the same Claude Code / Codex trees (`kunomax -p <name> import-agent --sync`). Config is never synced from the source agent. |
+| `--sync-imports` | With `--clone` / `--clone-from`: also carry over the [`max import-agent`](../user-guide/import-from-other-agents.md) sync manifest, so the new agent stays registered against the same Claude Code / Codex trees (`max -p <name> import-agent --sync`). Config is never synced from the source agent. |
 | `--isolated-auth` | Copy the logins (`auth.json`) once instead of sharing the default agent's. Single-use OAuth logins are left out of the copy and read from the default agent, unless the copy kept another credential for that provider (an API key, or for Nous an agent key). Cloning from a named agent always copies its logins this way. |
 | `--no-credentials` | Copy no API keys, logins or model from the launch agent; run `<name> setup` afterwards. Not combinable with `--clone*`, which copies the source's keys. The default agent's logins stay readable for any provider the new agent has not signed in to. |
 | `--no-alias` | Skip wrapper script creation. |
-| `--description "<text>"` | One- or two-sentence description of what this agent is good at. Used by the kanban orchestrator to route tasks based on role instead of agent name alone. Skip and add later via `kunomax profile describe`. Persisted in `<profile_dir>/profile.yaml`. |
-| `--no-skills` | Create an **empty** agent with zero bundled skills enabled. Writes a `.no-bundled-skills` marker into the agent so future `kunomax update` runs won't re-seed the bundled set, and refuses to combine with `--clone`, `--clone-from`, or `--clone-all` (which would copy skills in anyway). Useful for narrow orchestrator agents or sandbox agents that should not inherit the full skill catalog. To toggle this on an already-created agent (including the default `~/.kunomax`), use `kunomax skills opt-out` / `kunomax skills opt-in`. |
+| `--description "<text>"` | One- or two-sentence description of what this agent is good at. Used by the kanban orchestrator to route tasks based on role instead of agent name alone. Skip and add later via `max profile describe`. Persisted in `<profile_dir>/profile.yaml`. |
+| `--no-skills` | Create an **empty** agent with zero bundled skills enabled. Writes a `.no-bundled-skills` marker into the agent so future `max update` runs won't re-seed the bundled set, and refuses to combine with `--clone`, `--clone-from`, or `--clone-all` (which would copy skills in anyway). Useful for narrow orchestrator agents or sandbox agents that should not inherit the full skill catalog. To toggle this on an already-created agent (including the default `~/.max`), use `max skills opt-out` / `max skills opt-in`. |
 
 Creating an agent does **not** make that agent directory the default project/workspace directory for terminal commands. If you want an agent to start in a specific project, set `terminal.cwd` in that agent's `config.yaml`.
 
@@ -97,25 +97,25 @@ Creating an agent does **not** make that agent directory the default project/wor
 
 ```bash
 # Blank profile — needs full setup
-kunomax profile create mybot
+max profile create mybot
 
 # Clone config only from current profile
-kunomax profile create work --clone
+max profile create work --clone
 
 # Clone everything from current profile
-kunomax profile create backup --clone-all
+max profile create backup --clone-all
 
 # Clone config from a specific profile
-kunomax profile create work2 --clone-from work
+max profile create work2 --clone-from work
 
 # Clone everything from a specific profile
-kunomax profile create work2-backup --clone-from work --clone-all
+max profile create work2-backup --clone-from work --clone-all
 ```
 
-## `kunomax profile describe`
+## `max profile describe`
 
 ```bash
-kunomax profile describe [<name>] [options]
+max profile describe [<name>] [options]
 ```
 
 Read or set an agent's description. The description is consumed by the kanban orchestrator to route tasks based on what each agent is good at, rather than guessing from the agent name alone. Persisted in `<profile_dir>/profile.yaml` so it survives reboots and is shared with the gateway.
@@ -134,22 +134,22 @@ With no flags, prints the current description (or `(no description set for '<nam
 
 ```bash
 # Read the current description
-kunomax profile describe researcher
+max profile describe researcher
 
 # Set it explicitly
-kunomax profile describe researcher --text "Reads source code and writes findings."
+max profile describe researcher --text "Reads source code and writes findings."
 
 # Let the LLM generate one
-kunomax profile describe researcher --auto
+max profile describe researcher --auto
 
 # Fill in descriptions for every profile that doesn't have one
-kunomax profile describe --all --auto
+max profile describe --all --auto
 ```
 
-## `kunomax profile delete`
+## `max profile delete`
 
 ```bash
-kunomax profile delete <name> [options]
+max profile delete <name> [options]
 ```
 
 Deletes an agent and removes its shell alias.
@@ -162,25 +162,25 @@ Deletes an agent and removes its shell alias.
 **Example:**
 
 ```bash
-kunomax profile delete mybot
-kunomax profile delete mybot --yes
+max profile delete mybot
+max profile delete mybot --yes
 ```
 
 :::warning
-This permanently deletes the agent's entire directory including all config, memories, sessions, and skills. The `default` agent (`~/.kunomax`) cannot be deleted — use `kunomax uninstall` to remove everything.
+This permanently deletes the agent's entire directory including all config, memories, sessions, and skills. The `default` agent (`~/.max`) cannot be deleted — use `max uninstall` to remove everything.
 :::
 
-## `kunomax profile show`
+## `max profile show`
 
 ```bash
-kunomax profile show <name>
+max profile show <name>
 ```
 
 Displays details about an agent including its home directory, configured model, gateway status, skills count, and configuration file status.
 
-The skills count here (and in `kunomax profile list`) is counted on the spot. The Desktop and dashboard agent lists are polled every few seconds, so they show the last known count instead and refresh it in the background — a freshly started backend may briefly show `0` skills for an agent until the first background count lands, and a skill you just installed appears in those lists within about a minute.
+The skills count here (and in `max profile list`) is counted on the spot. The Desktop and dashboard agent lists are polled every few seconds, so they show the last known count instead and refresh it in the background — a freshly started backend may briefly show `0` skills for an agent until the first background count lands, and a skill you just installed appears in those lists within about a minute.
 
-This shows the agent's Kunomax home directory, not the terminal working directory. Terminal commands start from `terminal.cwd` (or the launch directory on the local backend when `cwd: "."`).
+This shows the agent's Max home directory, not the terminal working directory. Terminal commands start from `terminal.cwd` (or the launch directory on the local backend when `cwd: "."`).
 
 | Argument | Description |
 |----------|-------------|
@@ -189,9 +189,9 @@ This shows the agent's Kunomax home directory, not the terminal working director
 **Example:**
 
 ```bash
-$ kunomax profile show work
+$ max profile show work
 Profile: work
-Path:    ~/.kunomax/profiles/work
+Path:    ~/.max/profiles/work
 Model:   anthropic/claude-sonnet-4 (anthropic)
 Gateway: stopped
 Skills:  12
@@ -200,43 +200,43 @@ SOUL.md: exists
 Alias:   ~/.local/bin/work
 ```
 
-## `kunomax profile alias`
+## `max profile alias`
 
 ```bash
-kunomax profile alias <name> [options]
+max profile alias <name> [options]
 ```
 
-Regenerates the shell alias script at `~/.local/bin/<name>` (`<name>.bat` on Windows). Useful if the alias was accidentally deleted or if you need to update it after moving your Kunomax installation.
+Regenerates the shell alias script at `~/.local/bin/<name>` (`<name>.bat` on Windows). Useful if the alias was accidentally deleted or if you need to update it after moving your Max installation.
 
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<name>` | Agent to create/update the alias for. |
-| `--remove` | Remove the wrapper script instead of creating it. Also removes an orphan alias whose agent was deleted: pass the alias name (`kunomax doctor` lists them). |
+| `--remove` | Remove the wrapper script instead of creating it. Also removes an orphan alias whose agent was deleted: pass the alias name (`max doctor` lists them). |
 | `--name <alias>` | Custom alias name (default: agent name). |
 
 **Example:**
 
 ```bash
-kunomax profile alias work
+max profile alias work
 # Creates/updates ~/.local/bin/work
 
-kunomax profile alias work --name mywork
+max profile alias work --name mywork
 # Creates ~/.local/bin/mywork
 
-kunomax profile alias work --remove
+max profile alias work --remove
 # Removes the wrapper script
 ```
 
-## `kunomax profile rename`
+## `max profile rename`
 
 ```bash
-kunomax profile rename <old-name> <new-name>
+max profile rename <old-name> <new-name>
 ```
 
 Renames an agent. Updates the directory and shell alias. A gateway service installed under the
-old name (`kunomax -p <old-name> gateway install`) is removed, whether or not the gateway is
+old name (`max -p <old-name> gateway install`) is removed, whether or not the gateway is
 running, because it would start the old name at the next login; reinstall it with
-`kunomax -p <new-name> gateway install`. Inside the Docker image the s6 gateway slot moves to the
+`max -p <new-name> gateway install`. Inside the Docker image the s6 gateway slot moves to the
 new name.
 
 | Argument | Description |
@@ -247,8 +247,8 @@ new name.
 **Example:**
 
 ```bash
-kunomax profile rename mybot assistant
-# ~/.kunomax/profiles/mybot → ~/.kunomax/profiles/assistant
+max profile rename mybot assistant
+# ~/.max/profiles/mybot → ~/.max/profiles/assistant
 # ~/.local/bin/mybot → ~/.local/bin/assistant
 ```
 
@@ -257,16 +257,16 @@ The rename also migrates the agent's persisted session/routing identity — sess
 name. A live multiplexed gateway owns that migration (it holds the routing index in memory), so
 when it is running the CLI delegates to it. Checkpoint (`/rollback`) history of workspaces that
 live inside the agent directory is rekeyed to their new path as well, so it stays reachable
-after the rename; `kunomax profile migrate-identity` retries that step too if it was reported as
+after the rename; `max profile migrate-identity` retries that step too if it was reported as
 failed.
 
-## `kunomax profile migrate-identity`
+## `max profile migrate-identity`
 
 ```bash
-kunomax profile migrate-identity <old-name> <new-name>
+max profile migrate-identity <old-name> <new-name>
 ```
 
-Retries the identity migration of a rename that already completed. Run it if `kunomax profile
+Retries the identity migration of a rename that already completed. Run it if `max profile
 rename` warned that the live gateway could not migrate session identity: restart the gateway
 (it reloads the routing index from the database, so the migration lands), or stop it — with no
 gateway holding the store the command performs the durable rewrite itself.
@@ -280,22 +280,22 @@ while the other succeeds), naming the database and error.
 **Example:**
 
 ```bash
-kunomax profile rename mybot assistant
+max profile rename mybot assistant
 # ⚠ Profile was renamed, but the live gateway could not migrate session identity (…).
 #   Restart the gateway, then run:
-#     kunomax profile migrate-identity mybot assistant
+#     max profile migrate-identity mybot assistant
 
-kunomax profile migrate-identity mybot assistant
+max profile migrate-identity mybot assistant
 # ✓ Session/routing identity migrated: mybot → assistant
 ```
 
-## `kunomax profile purge-identity`
+## `max profile purge-identity`
 
 ```bash
-kunomax profile purge-identity <name>
+max profile purge-identity <name>
 ```
 
-Retries the identity purge of a delete that already completed. Run it if `kunomax profile delete`
+Retries the identity purge of a delete that already completed. Run it if `max profile delete`
 reported that its session/routing identity settlement is still pending: restart the gateway (it
 reloads the routing index from the database, so the purge lands), or stop it — with no gateway
 holding the store the command performs the durable delete itself.
@@ -306,7 +306,7 @@ the new agent's routing with it. Routing keys (`agent:<name>:*`), heartbeat rows
 Telegram topic bindings/mode rows are deleted; `delivery_obligations` rows are marked `abandoned`
 rather than dropped, so pending delivery state is not lost silently. Session rows are not deleted by
 the purge itself — it settles identity, not history; whether a conversation record outlives a delete
-is decided by `kunomax profile delete`, which removes the agent's own `profiles/<name>/`, its
+is decided by `max profile delete`, which removes the agent's own `profiles/<name>/`, its
 `state.db` included. Idempotent — re-running a completed purge succeeds with nothing left to purge.
 Exits non-zero when the name is a live agent again, when a live gateway refuses the purge, or when
 a database rejects the delete (a lock, or a partial failure).
@@ -314,19 +314,19 @@ a database rejects the delete (a lock, or a partial failure).
 **Example:**
 
 ```bash
-kunomax profile delete mybot
+max profile delete mybot
 # ⚠ Profile was deleted, but the live gateway could not purge its session identity (…).
 #   Restart the gateway, then run:
-#     kunomax profile purge-identity mybot
+#     max profile purge-identity mybot
 
-kunomax profile purge-identity mybot
+max profile purge-identity mybot
 # ✓ Session/routing identity purged: mybot
 ```
 
-## `kunomax profile export`
+## `max profile export`
 
 ```bash
-kunomax profile export <name> [options]
+max profile export <name> [options]
 ```
 
 Exports an agent as a compressed tar.gz archive — a portable snapshot you can back up, move to another machine, or hand to someone else. `auth.json`, `.env` and the other credential stores are always excluded; see [what an export file contains](../user-guide/profile-distributions.md#what-an-export-file-contains).
@@ -336,23 +336,23 @@ Also available in chat as [`/backup export`](./slash-commands.md), and in the de
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<name>` | Agent to export. |
-| `-o`, `--output <path>` | Output file path. Default: `~/.kunomax/profile-exports/<name>-<timestamp>.tar.gz` (under the default Kunomax home, never the current directory). If that directory sits inside a Git checkout, Kunomax uses `~/.kunomax-profile-exports/` or a per-user temp directory instead, and refuses with an error if every candidate is inside a checkout; pass `-o` in that case. |
+| `-o`, `--output <path>` | Output file path. Default: `~/.max/profile-exports/<name>-<timestamp>.tar.gz` (under the default Max home, never the current directory). If that directory sits inside a Git checkout, Max uses `~/.max-profile-exports/` or a per-user temp directory instead, and refuses with an error if every candidate is inside a checkout; pass `-o` in that case. |
 
 **Example:**
 
 ```bash
-kunomax profile export work
-# Creates ~/.kunomax/profile-exports/work-<timestamp>.tar.gz and prints the path
+max profile export work
+# Creates ~/.max/profile-exports/work-<timestamp>.tar.gz and prints the path
 
-kunomax profile export work -o ./work-2026-03-29.tar.gz
+max profile export work -o ./work-2026-03-29.tar.gz
 ```
 
 See [Export and import an agent file](../user-guide/profile-distributions.md#export-and-import-a-profile-file) for exactly what lands in the archive and what to check before sending one to someone else.
 
-## `kunomax profile import`
+## `max profile import`
 
 ```bash
-kunomax profile import <archive> [options]
+max profile import <archive> [options]
 ```
 
 Imports an agent from a tar.gz archive, as a new agent. Refuses to overwrite an existing agent, and cannot import as `default` (the built-in root agent) — pass `--name` in either case. A shell wrapper is created when the name doesn't collide with an existing command.
@@ -367,10 +367,10 @@ Also available in chat as [`/backup import`](./slash-commands.md), and in the de
 **Example:**
 
 ```bash
-kunomax profile import ./work-2026-03-29.tar.gz
+max profile import ./work-2026-03-29.tar.gz
 # Infers profile name from the archive
 
-kunomax profile import ./work-2026-03-29.tar.gz --name work-restored
+max profile import ./work-2026-03-29.tar.gz --name work-restored
 ```
 
 ## Distribution commands
@@ -392,13 +392,13 @@ The recipient's user data (memories, sessions, auth, their own edits to
 updates.
 
 :::info
-Two ways to share an agent, and they complement each other. `kunomax profile export` / `import` (also `/backup export` and `/backup import` in chat) produce a **single file** — no repo, no manifest, and a desktop export carries your theme and layout too. Distribution (`install` / `update` / `info`) publishes an agent as a **git repo** so recipients can pull versioned updates later. Backup and restore is the export file's other job. See [Two ways to share an agent](../user-guide/profile-distributions.md#two-ways-to-share-a-profile).
+Two ways to share an agent, and they complement each other. `max profile export` / `import` (also `/backup export` and `/backup import` in chat) produce a **single file** — no repo, no manifest, and a desktop export carries your theme and layout too. Distribution (`install` / `update` / `info`) publishes an agent as a **git repo** so recipients can pull versioned updates later. Backup and restore is the export file's other job. See [Two ways to share an agent](../user-guide/profile-distributions.md#two-ways-to-share-a-profile).
 :::
 
-### `kunomax profile install`
+### `max profile install`
 
 ```bash
-kunomax profile install <source> [--name <name>] [--alias] [--force] [--yes]
+max profile install <source> [--name <name>] [--alias] [--force] [--yes]
 ```
 
 Installs an agent distribution from a git URL or a local directory.
@@ -407,7 +407,7 @@ Installs an agent distribution from a git URL or a local directory.
 |--------|-------------|
 | `<source>` | Git URL (`github.com/user/repo`, `https://...`, `git@...`, `ssh://`, `git://`) or a local directory containing `distribution.yaml` at its root. |
 | `--name NAME` | Override the agent name from the manifest. |
-| `--alias` | Also create a shell wrapper (e.g. `telemetry` → `kunomax -p telemetry`). |
+| `--alias` | Also create a shell wrapper (e.g. `telemetry` → `max -p telemetry`). |
 | `--force` | Overwrite an existing agent of the same name. User data is still preserved. |
 | `-y`, `--yes` | Skip the manifest-preview confirmation prompt. |
 
@@ -419,22 +419,22 @@ cron jobs before asking for confirmation. Required env vars go into a
 
 ```bash
 # Install from a GitHub repo (shorthand)
-kunomax profile install github.com/kyle/telemetry-distribution --alias
+max profile install github.com/kyle/telemetry-distribution --alias
 
 # Install from a full HTTPS git URL
-kunomax profile install https://github.com/kyle/telemetry-distribution.git
+max profile install https://github.com/kyle/telemetry-distribution.git
 
 # Install from SSH
-kunomax profile install git@github.com:kyle/telemetry-distribution.git
+max profile install git@github.com:kyle/telemetry-distribution.git
 
 # Install from a local directory during development
-kunomax profile install ./telemetry/
+max profile install ./telemetry/
 ```
 
-### `kunomax profile update`
+### `max profile update`
 
 ```bash
-kunomax profile update <name> [--force-config] [--yes]
+max profile update <name> [--force-config] [--yes]
 ```
 
 Re-clones the distribution from its recorded source and applies updates.
@@ -448,21 +448,21 @@ directory and re-run.
 `config.yaml` is preserved by default to keep your local overrides.
 Pass `--force-config` to reset it to the distribution's shipped config.
 
-### `kunomax profile info`
+### `max profile info`
 
 ```bash
-kunomax profile info <name>
+max profile info <name>
 ```
 
 Prints the agent's distribution manifest — name, version, required
-Kunomax version, author, env var requirements, the source URL/path, and
+Max version, author, env var requirements, the source URL/path, and
 the `Installed:` timestamp recorded when the distribution was last
 `install`-ed or `update`-d. Useful for checking what a shared agent
 needs before installing it, and for spotting "this agent was installed
 6 months ago and hasn't been updated."
 
-`kunomax profile list` also shows the distribution name and version in a
-`Distribution` column, and `kunomax profile show <name>` / `delete <name>`
+`max profile list` also shows the distribution name and version in a
+`Distribution` column, and `max profile show <name>` / `delete <name>`
 surface the source URL so you can tell at a glance which agents came
 from a git repo vs. were created locally.
 
@@ -476,10 +476,10 @@ transparently.
 
 ```bash
 # Uses your SSH key, the same as any other `git clone`
-kunomax profile install git@github.com:your-org/internal-assistant.git
+max profile install git@github.com:your-org/internal-assistant.git
 
 # Uses your git credential helper
-kunomax profile install https://github.com/your-org/internal-assistant.git
+max profile install https://github.com/your-org/internal-assistant.git
 ```
 
 If a clone prompts for credentials interactively in your terminal during
@@ -494,7 +494,7 @@ Every distribution has a `distribution.yaml` at the root of its repository:
 name: telemetry
 version: 0.1.0
 description: "Compliance monitoring harness"
-kunomax_requires: ">=0.12.0"
+max_requires: ">=0.12.0"
 author: "Your Name"
 license: "MIT"
 env_requires:
@@ -512,9 +512,9 @@ distribution_owned:   # optional; defaults to SOUL.md, config.yaml,
   - cron/
 ```
 
-`kunomax_requires` supports `>=`, `<=`, `==`, `!=`, `>`, `<`, or a bare
+`max_requires` supports `>=`, `<=`, `==`, `!=`, `>`, `<`, or a bare
 version (treated as `>=`). Install fails with a clear error if the current
-Kunomax version doesn't satisfy the spec.
+Max version doesn't satisfy the spec.
 
 `distribution_owned` is optional. If set, only those paths are updated;
 anything else in the agent stays user-owned. A directory of skills, such as
@@ -530,20 +530,20 @@ Authoring a distribution is just a git push:
 1. In your agent directory, create `distribution.yaml` with at least `name`
    and `version`.
 2. Initialize a git repo (or use an existing one) and push to GitHub /
-   GitLab / any host Kunomax can clone from.
-3. Tell recipients to run `kunomax profile install <your-repo-url>`.
+   GitLab / any host Max can clone from.
+3. Tell recipients to run `max profile install <your-repo-url>`.
 
 Use git tags for versioned releases — recipients who clone `HEAD` get your
 latest state, and you can always bump `version:` in the manifest.
 
-## `kunomax -p` / `kunomax --profile`
+## `max -p` / `max --profile`
 
 ```bash
-kunomax -p <name> <command> [options]
-kunomax --profile <name> <command> [options]
+max -p <name> <command> [options]
+max --profile <name> <command> [options]
 ```
 
-Global flag to run any Kunomax command under a specific agent without changing the sticky default. This overrides the active agent for the duration of the command.
+Global flag to run any Max command under a specific agent without changing the sticky default. This overrides the active agent for the duration of the command.
 
 | Option | Description |
 |--------|-------------|
@@ -552,16 +552,16 @@ Global flag to run any Kunomax command under a specific agent without changing t
 **Examples:**
 
 ```bash
-kunomax -p work chat -q "Check the server status"
-kunomax --profile dev gateway start
-kunomax -p personal skills list
-kunomax -p work config edit
+max -p work chat -q "Check the server status"
+max --profile dev gateway start
+max -p personal skills list
+max -p work config edit
 ```
 
-## `kunomax completion`
+## `max completion`
 
 ```bash
-kunomax completion <shell>
+max completion <shell>
 ```
 
 Generates shell completion scripts. Includes completions for agent names and agent subcommands.
@@ -574,18 +574,18 @@ Generates shell completion scripts. Includes completions for agent names and age
 
 ```bash
 # Install completions
-kunomax completion bash >> ~/.bashrc
-kunomax completion zsh >> ~/.zshrc
-kunomax completion fish > ~/.config/fish/completions/kunomax.fish
+max completion bash >> ~/.bashrc
+max completion zsh >> ~/.zshrc
+max completion fish > ~/.config/fish/completions/max.fish
 
 # Reload shell
 source ~/.bashrc
 ```
 
 After installation, tab completion works for:
-- `kunomax profile <TAB>` — subcommands (list, use, create, etc.)
-- `kunomax profile use <TAB>` — agent names
-- `kunomax -p <TAB>` — agent names
+- `max profile <TAB>` — subcommands (list, use, create, etc.)
+- `max profile use <TAB>` — agent names
+- `max -p <TAB>` — agent names
 
 ## See also
 

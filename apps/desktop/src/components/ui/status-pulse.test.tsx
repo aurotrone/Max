@@ -55,7 +55,7 @@ describe('StatusPulse', () => {
     cleanup()
     played.length = 0
     Reflect.deleteProperty(HTMLElement.prototype, 'animate')
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
     vi.useRealTimers()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()

@@ -3,13 +3,13 @@
 
 from typing import Any
 
-from kunomax_cli.version_info import kunomax_user_agent
+from max_cli.version_info import max_user_agent
 from providers import register_provider
 from providers.base import LazyHeaders, ProviderProfile
 
 
 class FireworksProfile(ProviderProfile):
-    """Map Kunomax reasoning controls onto Fireworks' OpenAI-compatible wire."""
+    """Map Max reasoning controls onto Fireworks' OpenAI-compatible wire."""
 
     def build_api_kwargs_extras(
         self, *, reasoning_config: dict | None = None, **context: Any
@@ -31,12 +31,12 @@ fireworks = FireworksProfile(
     description="Fireworks AI — OpenAI-compatible direct model API",
     signup_url="https://app.fireworks.ai/settings/users/api-keys", env_vars=("FIREWORKS_API_KEY",),
     base_url="https://api.fireworks.ai/inference/v1", auth_type="api_key",
-    # Attribution headers (canonical Kunomax set); via default_headers so they
+    # Attribution headers (canonical Max set); via default_headers so they
     # survive switch_model and credential rotation.
     default_headers=LazyHeaders({
-        "HTTP-Referer": "https://kunomax.cc.cd",
-        "X-Title": "Kunomax Agent",
-        "User-Agent": lambda: kunomax_user_agent("KunomaxAgent"),
+        "HTTP-Referer": "https://max.cc.cd",
+        "X-Title": "Max Agent",
+        "User-Agent": lambda: max_user_agent("MaxAgent"),
     }),
     default_aux_model="accounts/fireworks/models/glm-5p2",
     # Picker safety net when the live catalog fetch fails.

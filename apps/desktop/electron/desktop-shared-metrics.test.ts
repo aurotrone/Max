@@ -5,7 +5,7 @@ import path from 'node:path'
 import { afterAll, expect, test, vi } from 'vitest'
 
 const handlers = new Map<string, (...args: unknown[]) => unknown>()
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-desktop-metrics-'))
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'max-desktop-metrics-'))
 const sent: string[] = []
 
 vi.mock('electron', () => ({
@@ -39,11 +39,11 @@ test('a packaged apply is reported once through the renderer IPC; a checkout han
   const metrics = registerDesktopSharedMetrics()
 
   await metrics.trackUpdateApply(null, strategy('checkout'))
-  expect(handlers.get('kunomax:updates:metric:take')!({})).toBeNull()
+  expect(handlers.get('max:updates:metric:take')!({})).toBeNull()
 
   await metrics.trackUpdateApply(strategy('electron-updater'), strategy('electron-updater'))
-  expect(sent).toEqual(['kunomax:updates:metric:pending'])
-  expect(handlers.get('kunomax:updates:metric:take')!({})).toMatchObject({
+  expect(sent).toEqual(['max:updates:metric:pending'])
+  expect(handlers.get('max:updates:metric:take')!({})).toMatchObject({
     mechanism: 'electron-updater',
     outcome: 'noop',
     from_commit_date: 1_700_000_000

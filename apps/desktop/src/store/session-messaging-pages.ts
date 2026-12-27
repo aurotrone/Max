@@ -1,5 +1,5 @@
 import { normalizeSessionSource } from '@/lib/session-source'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { normalizeProfileKey } from './profile'
 

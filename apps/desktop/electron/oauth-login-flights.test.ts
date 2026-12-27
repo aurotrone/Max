@@ -49,7 +49,7 @@ function fakeWindows<T>(outcome: () => Promise<T>) {
   return { stats, start }
 }
 
-const JAR = 'persist:kunomax-remote-oauth'
+const JAR = 'persist:max-remote-oauth'
 const GATEWAY = 'https://gateway.example.test'
 const KEY = loginFlightKey(JAR, GATEWAY)
 

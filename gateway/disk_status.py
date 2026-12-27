@@ -46,9 +46,9 @@ def collect_disk_status(home: Optional[Path] = None) -> dict[str, Any]:
     status: dict[str, Any] = {"pressure": "unknown", "total_mb": None, "free_mb": None, "used_percent": None}
     try:
         if home is None:
-            from kunomax_constants import get_kunomax_home
+            from max_constants import get_max_home
 
-            home = get_kunomax_home()
+            home = get_max_home()
         usage = shutil.disk_usage(home)
     except Exception:
         return status

@@ -14,19 +14,19 @@ Hybrid local search over notes, docs, and transcripts.
 
 | | |
 |---|---|
-| Source | Optional — install with `kunomax skills install official/research/qmd` |
+| Source | Optional — install with `max skills install official/research/qmd` |
 | Path | `optional-skills/research/qmd` |
 | Version | `1.0.0` |
-| Author | Kunomax Agent + Teknium |
+| Author | Max Agent + Teknium |
 | License | MIT |
 | Platforms | macos, linux |
 | Tags | `Search`, `Knowledge-Base`, `RAG`, `Notes`, `MCP`, `Local-AI` |
-| Related skills | [`obsidian`](../../bundled/note-taking/note-taking-obsidian.md), [`kunomax-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-kunomax-agent.md), [`arxiv`](../../bundled/research/research-arxiv.md) |
+| Related skills | [`obsidian`](../../bundled/note-taking/note-taking-obsidian.md), [`max-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-max-agent.md), [`arxiv`](../../bundled/research/research-arxiv.md) |
 
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Kunomax loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that Max loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # QMD — Query Markup Documents
@@ -238,13 +238,13 @@ qmd multi-get "journals/*.md" --json  # Batch retrieve by glob
 ## MCP Integration (Recommended)
 
 qmd exposes an MCP server that provides search tools directly to
-Kunomax Agent via the native MCP client. This is the preferred
+Max Agent via the native MCP client. This is the preferred
 integration — once configured, the agent gets qmd tools automatically
 without needing to load this skill.
 
 ### Option A: Stdio Mode (Simple)
 
-Add to `~/.kunomax/config.yaml`:
+Add to `~/.max/config.yaml`:
 
 ```yaml
 mcp_servers:
@@ -272,7 +272,7 @@ qmd mcp --http --daemon
 # Runs on http://localhost:8181 by default
 ```
 
-Then configure Kunomax Agent to connect via HTTP:
+Then configure Max Agent to connect via HTTP:
 
 ```yaml
 mcp_servers:
@@ -310,9 +310,9 @@ mcp_servers:
   <key>KeepAlive</key>
   <true/>
   <key>StandardOutPath</key>
-  <string>/Users/YOU/.kunomax/cache/scratch/qmd-daemon.log</string>
+  <string>/Users/YOU/.max/cache/scratch/qmd-daemon.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/YOU/.kunomax/cache/scratch/qmd-daemon.log</string>
+  <string>/Users/YOU/.max/cache/scratch/qmd-daemon.log</string>
 </dict>
 </plist>
 ```

@@ -2,13 +2,13 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 
 /** The classic (pre-redesign) shell: the machine-shared rollback choice `store/shell-variant.ts` reads. */
-export const CLASSIC_SHELL = { 'kunomax.desktop.agentShell.v1': 'false' } as const
+export const CLASSIC_SHELL = { 'max.desktop.agentShell.v1': 'false' } as const
 
 /** Terminal discovery-splash ledger marks (`store/guidance-ledger.ts`): keeps non-onboarding
  *  E2E suites from being covered by FirstTimeSplash or RenameSplash once `$sessions` settles,
  *  without touching unrelated guidance offers (such as `usageStatsOffer`). */
 export const DISCOVERY_SPLASHES_SEEN = {
-  'kunomax.desktop.guidance.v1': JSON.stringify({
+  'max.desktop.guidance.v1': JSON.stringify({
     firstTimeSplash: 'seen',
     renameSplash: 'not_applicable'
   })
@@ -57,12 +57,12 @@ function readExistingUiPreferences(file: string): {
  * first paint, so a value set only in localStorage would be overwritten by whatever the store holds.
  */
 export function seedUiPreferences(
-  kunomaxHome: string,
+  maxHome: string,
   values: Record<string, string>,
   options: SeedUiPreferencesOptions = {}
 ): void {
-  fs.mkdirSync(kunomaxHome, { recursive: true })
-  const file = path.join(kunomaxHome, 'ui-preferences.json')
+  fs.mkdirSync(maxHome, { recursive: true })
+  const file = path.join(maxHome, 'ui-preferences.json')
   const existing = readExistingUiPreferences(file)
   const overwrite = options.overwrite ?? true
   const merged = overwrite ? { ...existing.values, ...values } : { ...values, ...existing.values }

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { SimplifiedAgent } from '@/app/chat/sidebar/use-simplified-agents'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 const gatewayMock = vi.hoisted(() => ({
   requestGatewayForAgent: vi.fn()
@@ -32,7 +32,7 @@ const agent = {
   gateway: 'local',
   id: '["local","default"]',
   isPrimary: true,
-  label: 'Kunomax',
+  label: 'Max',
   profile: 'default'
 } as unknown as SimplifiedAgent
 

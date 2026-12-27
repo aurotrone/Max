@@ -4,8 +4,8 @@ import {
   type ProjectsChangedPayload,
   registryBackendScopeKey,
   type SessionsChangedPayload
-} from '@kunomax/shared'
-import type { KunomaxSkin } from '@kunomax/shared/skin'
+} from '@max/shared'
+import type { MaxSkin } from '@max/shared/skin'
 
 import { invalidateContextBreakdown } from '@/app/shell/hooks/use-context-breakdown'
 import { eventSourceMatchesOwner, gatewayEventSource } from '@/lib/replay-gap-owner'
@@ -160,11 +160,11 @@ function routeScopedChangeNotice(
 }
 
 function onSkinChanged(event: GatewayEvent, payload: unknown, fromActiveSource: () => boolean): void {
-  // A runtime skin switch (Kunomax activating an authored skin, or `/skin`
+  // A runtime skin switch (Max activating an authored skin, or `/skin`
   // on another surface). On multiplexed host-scoped sockets the wire payload
   // stamps its owning `profile`: a background profile's skin is kept for that
   // profile without repainting, or replacing the skins of, the active one.
-  const skin = payload as KunomaxSkin | undefined
+  const skin = payload as MaxSkin | undefined
   const wireProfile = skin?.profile?.trim() ? normalizeProfileKey(skin.profile) : null
   const connectionId = event.connectionId?.trim() || activeGatewayConnectionId()
 
@@ -233,7 +233,7 @@ export function handleLifecycleEvent(ctx: GatewayEventContext): boolean {
   }
 
   if (event.type === 'setup.ready') {
-    // The boot bootstrap (kunomax_cli/free_tier_bootstrap.py) resolved the
+    // The boot bootstrap (max_cli/free_tier_bootstrap.py) resolved the
     // free-tier identity and the inference route, and broadcast once. The
     // payload is only a hint — the status snapshot re-reads `setup.status` /
     // `setup.runtime_check` / `free_tier.status` through its own scoped

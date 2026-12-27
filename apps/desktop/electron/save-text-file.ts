@@ -114,8 +114,8 @@ export async function selectSavePath(options: any, deps: SaveTextFileDeps): Prom
   return result.canceled || !result.filePath ? null : result.filePath
 }
 
-/** `kunomax:selectSavePath` (path only) and `kunomax:saveTextFileAs` (dialog + main-process write). */
+/** `max:selectSavePath` (path only) and `max:saveTextFileAs` (dialog + main-process write). */
 export function registerSaveDialogIpc(ipcMain: IpcMainLike, deps: SaveTextFileDeps): void {
-  ipcMain.handle('kunomax:selectSavePath', (_event, options = {}) => selectSavePath(options, deps))
-  ipcMain.handle('kunomax:saveTextFileAs', (_event, request) => saveTextFileAs(request || {}, deps))
+  ipcMain.handle('max:selectSavePath', (_event, options = {}) => selectSavePath(options, deps))
+  ipcMain.handle('max:saveTextFileAs', (_event, request) => saveTextFileAs(request || {}, deps))
 }

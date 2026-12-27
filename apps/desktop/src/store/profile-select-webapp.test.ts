@@ -23,7 +23,7 @@ vi.mock('@/store/gateway', () => ({
   ensureGatewayForProfile,
   openGatewayForProfile: vi.fn(async () => undefined)
 }))
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   setApiRequestProfile: vi.fn()
 }))
@@ -33,24 +33,24 @@ vi.mock('@/store/starmap', () => ({ reloadOpenStarmapGraph: vi.fn(), resetStarma
 const { $activeGatewayProfile, selectProfile } = await import('./profile')
 const { installBrowserDesktopBridge } = await import('@/lib/browser-desktop-bridge')
 
-const bootstrap = window as Window & { __KUNOMAX_BASE_PATH__?: string; }
+const bootstrap = window as Window & { __MAX_BASE_PATH__?: string; }
 const savedDefault = { connectionId: 'local', profile: 'research' }
 const urlProfile = () => new URLSearchParams(window.location.search).get('profile')
 
 beforeEach(async () => {
-  bootstrap.__KUNOMAX_BASE_PATH__ = '/kunomax'
+  bootstrap.__MAX_BASE_PATH__ = '/max'
   seedWebappSession('served-token')
-  window.history.replaceState(null, '', '/kunomax?profile=arrived#/')
+  window.history.replaceState(null, '', '/max?profile=arrived#/')
   expect(installBrowserDesktopBridge()).toBe(true)
-  await window.kunomaxDesktop.profile.setDefault(savedDefault)
+  await window.maxDesktop.profile.setDefault(savedDefault)
   $activeGatewayProfile.set('arrived')
 })
 
 afterEach(() => {
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
-  delete bootstrap.__KUNOMAX_BASE_PATH__
+  Reflect.deleteProperty(window, 'maxDesktop')
+  delete bootstrap.__MAX_BASE_PATH__
   clearWebappSession()
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  document.documentElement.removeAttribute('data-max-desktop-host')
   window.localStorage.clear()
   window.history.replaceState(null, '', '/#/')
   vi.clearAllMocks()
@@ -64,7 +64,7 @@ it.each([
 ])('records a live switch in the tab that booted on $boot, and only there', async ({ source }) => {
   activeGatewayConnectionId.mockReturnValue(source)
   const defaultChanged = vi.fn()
-  const unsubscribe = window.kunomaxDesktop.profile.onDefaultChanged(defaultChanged)
+  const unsubscribe = window.maxDesktop.profile.onDefaultChanged(defaultChanged)
 
   selectProfile('ops')
   await vi.waitFor(() => expect(urlProfile()).toBe('ops'))
@@ -73,11 +73,11 @@ it.each([
   selectProfile('default')
   await vi.waitFor(() => expect(urlProfile()).toBe('default'))
 
-  expect(window.location.pathname).toBe('/kunomax')
+  expect(window.location.pathname).toBe('/max')
   expect(window.location.hash).toBe('#/')
-  await expect(window.kunomaxDesktop.profile.getDefault()).resolves.toEqual(savedDefault)
+  await expect(window.maxDesktop.profile.getDefault()).resolves.toEqual(savedDefault)
   expect(defaultChanged).not.toHaveBeenCalled()
-  const own = await window.kunomaxDesktop.getConnection()
+  const own = await window.maxDesktop.getConnection()
   expect(own.profile).toBeUndefined()
   expect(own.sharedPrimary).toBe(false)
   unsubscribe()

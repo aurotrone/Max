@@ -14,7 +14,7 @@
     <link rel="icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="shortcut icon" href="/apple-touch-icon.png" />
-    <title>Kunomax</title>
+    <title>Max</title>
     <script>
       // Pre-paint the themed background before the app bundle loads. Without
       // this, the first frame (which is what `ready-to-show` waits for) is the
@@ -32,16 +32,16 @@
       try {
         const win = new URLSearchParams(window.location.search).get('win')
         if (!win || ['hud', 'overlay', 'quick', 'wake'].indexOf(win) === -1) {
-          let bg = localStorage.getItem('kunomax-boot-background')
-          let scheme = localStorage.getItem('kunomax-boot-color-scheme')
+          let bg = localStorage.getItem('max-boot-background')
+          let scheme = localStorage.getItem('max-boot-color-scheme')
           if (!bg) {
             const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
             bg = dark ? '#111111' : '#f7f7f7'
             scheme = dark ? 'dark' : 'light'
           }
           document.documentElement.style.backgroundColor = bg
-          document.documentElement.style.setProperty('--kunomax-boot-background', bg)
-          document.documentElement.dataset.kunomaxBootPaint = ''
+          document.documentElement.style.setProperty('--max-boot-background', bg)
+          document.documentElement.dataset.maxBootPaint = ''
           if (scheme === 'dark' || scheme === 'light') {
             document.documentElement.style.colorScheme = scheme
           }
@@ -52,8 +52,8 @@
     </script>
     <style>
       /* The base layer paints a light body over the canvas until applyTheme sets the mode. */
-      html[data-kunomax-boot-paint]:not([data-kunomax-mode]):not([data-kunomax-glass]) body {
-        background-color: var(--kunomax-boot-background);
+      html[data-max-boot-paint]:not([data-max-mode]):not([data-max-glass]) body {
+        background-color: var(--max-boot-background);
       }
     </style>
   </head>

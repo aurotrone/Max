@@ -70,11 +70,11 @@ const PNG_INDIGO = makeSolidPng(240, 140, 79, 70, 229)
 
 function seedScreenshotSession(
   sandboxHome: string,
-  kunomaxHome: string,
+  maxHome: string,
   env: Record<string, string>
 ): { browserShot: string; homeShot: string; spacedShot: string } {
   const capturesDir = path.join(sandboxHome, 'captures')
-  const cacheImagesDir = path.join(kunomaxHome, 'cache', 'images')
+  const cacheImagesDir = path.join(maxHome, 'cache', 'images')
   fs.mkdirSync(capturesDir, { recursive: true })
   fs.mkdirSync(cacheImagesDir, { recursive: true })
 
@@ -91,12 +91,12 @@ function seedScreenshotSession(
     '',
     `![Browser capture](file://${browserShot})`,
     '',
-    '![Home cache capture](~/.kunomax/cache/images/desktop-shot.png)',
+    '![Home cache capture](~/.max/cache/images/desktop-shot.png)',
     '',
     `![Spaced capture](<${spacedShot}>)`
   ].join('\n')
 
-  const python = process.env.KUNOMAX_E2E_PYTHON || 'python3'
+  const python = process.env.MAX_E2E_PYTHON || 'python3'
 
   const script = `
 import json, sys
@@ -156,7 +156,7 @@ with open_persistence(profile_scope(home=home)) as db:
     ]])
 `
 
-  execFileSync(python, ['-c', script, kunomaxHome, SESSION_ID, SESSION_TITLE, browserShot, assistantMarkdown], {
+  execFileSync(python, ['-c', script, maxHome, SESSION_ID, SESSION_TITLE, browserShot, assistantMarkdown], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env,
@@ -169,20 +169,20 @@ with open_persistence(profile_scope(home=home)) as db:
 test('Webapp renders file://, ~/, spaced-path markdown screenshots and tool screenshot_path inline without blocking', async () => {
   await withWebapp('agent-screenshot-display', async (sandbox, _provider, browser) => {
     seedUiPreferences(
-      sandbox.kunomaxHome,
+      sandbox.maxHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'kunomax-desktop-mode-v1': 'dark',
-        'kunomax-desktop-theme-v2': 'portal',
-        'kunomax-desktop-tips-enabled-v1': 'false',
-        'kunomax.desktop.guidance.v1': JSON.stringify({
-          ...(JSON.parse(DISCOVERY_SPLASHES_SEEN['kunomax.desktop.guidance.v1']) as Record<string, string>),
+        'max-desktop-mode-v1': 'dark',
+        'max-desktop-theme-v2': 'portal',
+        'max-desktop-tips-enabled-v1': 'false',
+        'max.desktop.guidance.v1': JSON.stringify({
+          ...(JSON.parse(DISCOVERY_SPLASHES_SEEN['max.desktop.guidance.v1']) as Record<string, string>),
           usageStatsOffer: 'cleared'
         })
       },
       { overwrite: true }
     )
-    seedScreenshotSession(sandbox.home, sandbox.kunomaxHome, coreAppEnv(sandbox))
+    seedScreenshotSession(sandbox.home, sandbox.maxHome, coreAppEnv(sandbox))
 
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
 

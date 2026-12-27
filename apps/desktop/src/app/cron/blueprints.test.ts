@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { AutomationBlueprint } from '@/kunomax'
+import type { AutomationBlueprint } from '@/max'
 
 import { initialBlueprintValues } from './blueprints'
 

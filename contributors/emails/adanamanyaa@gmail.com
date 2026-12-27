@@ -1,2 +1,2 @@
 AlleyBo55
-# plugin-catalog: add kunomax-chan
+# plugin-catalog: add max-chan

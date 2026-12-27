@@ -161,8 +161,8 @@ describe('ProjectTree context-menu clicks', () => {
 
       return {}
     })
-    vi.stubGlobal('kunomaxDesktop', { api })
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    vi.stubGlobal('maxDesktop', { api })
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
     $connection.set({ connectionId: 'web-local', mode: 'local', profile: 'default' } as never)
 
     try {
@@ -202,7 +202,7 @@ describe('ProjectTree context-menu clicks', () => {
       fireEvent.keyDown(screen.getByText('a.ts'), { key: 'F2' })
       expect($renamingPath.get()).toBe('/w/a.ts')
     } finally {
-      delete globalThis.document.documentElement.dataset.kunomaxDesktopHost
+      delete globalThis.document.documentElement.dataset.maxDesktopHost
       $connection.set(null)
       $renamingPath.set(null)
       resetRemoteFsRenameSupport()
@@ -229,8 +229,8 @@ describe('ProjectTree context-menu clicks', () => {
       return {}
     })
 
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-    vi.stubGlobal('kunomaxDesktop', { api })
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
+    vi.stubGlobal('maxDesktop', { api })
     $connection.set({ connectionId: 'ssh-slow-gw', mode: 'remote', profile: 'default' } as never)
     resetRemoteFsRenameSupport()
     $renamingPath.set(null)
@@ -260,7 +260,7 @@ describe('ProjectTree context-menu clicks', () => {
         failCalls += 1
         throw new Error('network down')
       })
-      vi.stubGlobal('kunomaxDesktop', { api: failApi })
+      vi.stubGlobal('maxDesktop', { api: failApi })
       $connection.set({ connectionId: 'flaky-gw', mode: 'remote', profile: 'default' } as never)
       resetRemoteFsRenameSupport()
 
@@ -270,7 +270,7 @@ describe('ProjectTree context-menu clicks', () => {
       failRendered.unmount()
     } finally {
       vi.useRealTimers()
-      delete globalThis.document.documentElement.dataset.kunomaxDesktopHost
+      delete globalThis.document.documentElement.dataset.maxDesktopHost
       $connection.set(null)
       $renamingPath.set(null)
       resetRemoteFsRenameSupport()

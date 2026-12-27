@@ -7,14 +7,14 @@ import { captureAnnotateCrop, createPreviewAnnotateGuest } from './preview-annot
 import { runPreviewGuestScript, withPreviewDeadline } from './preview-drive-channels'
 
 const rect = { height: 20, width: 40, x: 10, y: 10 }
-const originalDesktop = window.kunomaxDesktop
+const originalDesktop = window.maxDesktop
 const guestWindow = window as Window & {
-  __kunomaxAnnotate?: { beginCapture: () => Promise<void>; endCapture: () => void }
+  __maxAnnotate?: { beginCapture: () => Promise<void>; endCapture: () => void }
 }
 
 afterEach(() => {
-  window.kunomaxDesktop = originalDesktop
-  delete guestWindow.__kunomaxAnnotate
+  window.maxDesktop = originalDesktop
+  delete guestWindow.__maxAnnotate
   vi.useRealTimers()
 })
 
@@ -24,7 +24,7 @@ function setup(stalled: 'begin' | 'capture' | 'cleanup' | 'read' | 'viewport') {
   let nextToken = 0
   let pinsVisible = true
   const capture = vi.fn(async () => (stalled === 'capture' ? pending.promise : 'image'))
-  guestWindow.__kunomaxAnnotate = {
+  guestWindow.__maxAnnotate = {
     beginCapture: async () => {
       pinsVisible = false
 
@@ -49,7 +49,7 @@ function setup(stalled: 'begin' | 'capture' | 'cleanup' | 'read' | 'viewport') {
 
     return result
   }
-  window.kunomaxDesktop = {
+  window.maxDesktop = {
     beginPreviewGuestActivity: async () => {
       leases.add(++nextToken)
 
@@ -60,7 +60,7 @@ function setup(stalled: 'begin' | 'capture' | 'cleanup' | 'read' | 'viewport') {
     },
     executePreviewGuestScript: async (_token: number, code: string) => execute(code),
     capturePreview: capture
-  } as unknown as Window['kunomaxDesktop']
+  } as unknown as Window['maxDesktop']
   const webview = Object.assign(document.createElement('div'), {
     executeJavaScript: execute,
     getWebContentsId: () => 42
@@ -98,7 +98,7 @@ describe('bounded first-party preview work', () => {
     const rejected = expect(result).rejects.toThrow()
     await vi.advanceTimersByTimeAsync(0)
     const replacementCleanup = vi.fn()
-    guestWindow.__kunomaxAnnotate = { beginCapture: async () => undefined, endCapture: replacementCleanup }
+    guestWindow.__maxAnnotate = { beginCapture: async () => undefined, endCapture: replacementCleanup }
     lifetime.abort()
     await rejected
     expect(fixture.leases.size).toBe(0)

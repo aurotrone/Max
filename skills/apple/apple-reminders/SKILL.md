@@ -2,11 +2,11 @@
 name: apple-reminders
 description: "Apple Reminders via remindctl: add, list, complete."
 version: 1.0.0
-author: Kunomax Agent
+author: Max Agent
 license: MIT
 platforms: [macos]
 metadata:
-  kunomax:
+  max:
     tags: [Reminders, tasks, todo, macOS, Apple]
 prerequisites:
   commands: [remindctl]

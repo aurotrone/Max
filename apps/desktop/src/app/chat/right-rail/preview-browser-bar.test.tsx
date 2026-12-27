@@ -24,10 +24,10 @@ function address(rendered: ReturnType<typeof render>) {
   return rendered.getByRole('textbox', { name: 'Address' }) as HTMLInputElement
 }
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
 
 function installBridge(writeClipboard: ReturnType<typeof vi.fn>) {
-  desktopWindow.kunomaxDesktop = { writeClipboard } as unknown as Window['kunomaxDesktop']
+  desktopWindow.maxDesktop = { writeClipboard } as unknown as Window['maxDesktop']
 }
 
 beforeEach(() => {
@@ -38,7 +38,7 @@ afterEach(() => {
   cleanup()
   vi.clearAllMocks()
   $shellChoice.set(null)
-  delete desktopWindow.kunomaxDesktop
+  delete desktopWindow.maxDesktop
 })
 
 describe('normalizePreviewAddress', () => {

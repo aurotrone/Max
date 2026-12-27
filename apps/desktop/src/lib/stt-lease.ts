@@ -1,4 +1,4 @@
-import { type ResolvedOwner, setSttLease } from '@/kunomax'
+import { type ResolvedOwner, setSttLease } from '@/max'
 
 // The desktop's voice-input sessions — push-to-talk dictation and the voice
 // conversation loop — are the user telling us STT is about to be needed (or no

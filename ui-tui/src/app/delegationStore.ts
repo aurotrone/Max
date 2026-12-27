@@ -1,4 +1,4 @@
-import type { DelegationStatusResponse } from '@kunomax/shared/gateway-types'
+import type { DelegationStatusResponse } from '@max/shared/gateway-types'
 import { atom } from 'nanostores'
 
 export interface DelegationState {

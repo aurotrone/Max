@@ -1,9 +1,9 @@
-import { registryBackendScopeKey } from '@kunomax/shared'
+import { registryBackendScopeKey } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { $activeGatewayProfile } from '@/store/profile'
 import { applyReaction } from '@/store/reactions'
-import type { MessageReaction } from '@/types/kunomax'
+import type { MessageReaction } from '@/types/max'
 
 /**
  * Reactions the user has set in THIS window, keyed by renderer message id.

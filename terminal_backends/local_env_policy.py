@@ -1,6 +1,6 @@
-"""Secret-scrub policy for Kunomax child processes: pure data + predicates for which env
-names are Kunomax-managed credentials. The env *builders* applying it (``_make_run_env``,
-``_sanitize_subprocess_env``, ``kunomax_subprocess_env``) live in ``terminal_backends.local``."""
+"""Secret-scrub policy for Max child processes: pure data + predicates for which env
+names are Max-managed credentials. The env *builders* applying it (``_make_run_env``,
+``_sanitize_subprocess_env``, ``max_subprocess_env``) live in ``terminal_backends.local``."""
 
 import functools
 import logging
@@ -12,15 +12,15 @@ from typing import Any, Iterable, Optional
 
 from agent.secret_sources.registry import bootstrap_token_names
 from gateway.bridged_env import BRIDGED_ENV_MARKER_PREFIX
-from kunomax_cli.config import FailedConfigRead, read_raw_config_readonly
-from kunomax_constants import kunomax_home_key
+from max_cli.config import FailedConfigRead, read_raw_config_readonly
+from max_constants import max_home_key
 
 logger = logging.getLogger(__name__)
 
 # Prefix a caller uses in ``extra_env`` to force a blocklisted var through.
-_KUNOMAX_PROVIDER_ENV_FORCE_PREFIX = "_KUNOMAX_FORCE_"
+_MAX_PROVIDER_ENV_FORCE_PREFIX = "_MAX_FORCE_"
 
-# Kunomax-managed AWS *inference* credentials for ``auth_type="aws_sdk"`` (Bedrock):
+# Max-managed AWS *inference* credentials for ``auth_type="aws_sdk"`` (Bedrock):
 # only the Bedrock bearer token, which no aws/terraform/boto3 toolchain uses. The
 # general AWS chain stays inheritable on purpose — the local terminal is the user's
 # trusted operator shell (SECURITY.md §3.2) and env_passthrough can never re-allow a
@@ -32,14 +32,14 @@ _AWS_SDK_CREDENTIAL_ENV_VARS = frozenset({"AWS_BEARER_TOKEN_BEDROCK"})
 # tool, credentialed CLIs) and ``served_profile_child_env`` drops them whatever its base; the
 # gateway launch builders (``gateway_child_env``) put them back.
 DEPLOYMENT_STAMP_ENV: frozenset[str] = frozenset({
-    "GATEWAY_STATUS_REPORT_URL", "GATEWAY_RELAY_SLEEP_URL", "KUNOMAX_POOL_CLAIM_SECRET",
+    "GATEWAY_STATUS_REPORT_URL", "GATEWAY_RELAY_SLEEP_URL", "MAX_POOL_CLAIM_SECRET",
 })
 
 # The dashboard basic-auth login's username and password verifier: Tier 1 with the password (the
 # username alone makes every plugin-loading child warn of a half-configured login), kept only for
 # the launch profile's own gateway restart (``gateway_child_env``): either may live only in the
 # process env (systemd ``Environment=``).
-DASHBOARD_LAUNCH_LOGIN_ENV = ("KUNOMAX_DASHBOARD_BASIC_AUTH_USERNAME", "KUNOMAX_DASHBOARD_BASIC_AUTH_PASSWORD_HASH")
+DASHBOARD_LAUNCH_LOGIN_ENV = ("MAX_DASHBOARD_BASIC_AUTH_USERNAME", "MAX_DASHBOARD_BASIC_AUTH_PASSWORD_HASH")
 
 _STATIC_PROVIDER_ENV_BLOCKLIST = DEPLOYMENT_STAMP_ENV | frozenset({
     "OPENAI_BASE_URL", "OPENAI_API_KEY", "OPENAI_API_BASE", "OPENAI_ORG_ID",
@@ -60,10 +60,10 @@ _STATIC_PROVIDER_ENV_BLOCKLIST = DEPLOYMENT_STAMP_ENV | frozenset({
     "SIGNAL_ALLOWED_USERS", "SIGNAL_GROUP_ALLOWED_USERS", "SIGNAL_HOME_CHANNEL",
     "SIGNAL_HOME_CHANNEL_NAME", "SIGNAL_IGNORE_STORIES",
     "EMAIL_ADDRESS", "EMAIL_PASSWORD", "EMAIL_IMAP_HOST", "EMAIL_SMTP_HOST",
-    "EMAIL_HOME_ADDRESS", "EMAIL_HOME_ADDRESS_NAME", "KUNOMAX_DASHBOARD_SESSION_TOKEN",
+    "EMAIL_HOME_ADDRESS", "EMAIL_HOME_ADDRESS_NAME", "MAX_DASHBOARD_SESSION_TOKEN",
     # The dashboard PTY child's WS URLs carry that token (or the gated internal
     # credential) in their query string; the TUI reads them at start-up, no child does.
-    "KUNOMAX_TUI_SIDECAR_URL", "KUNOMAX_TUI_GATEWAY_URL",
+    "MAX_TUI_SIDECAR_URL", "MAX_TUI_GATEWAY_URL",
     # OSC 7577 Program Resume token authenticates terminal resume records for the pane.
     "OSC7577_TOKEN",
     "GATEWAY_ALLOWED_USERS", "GH_TOKEN", "GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY_PATH",
@@ -75,18 +75,18 @@ _STATIC_PROVIDER_ENV_BLOCKLIST = DEPLOYMENT_STAMP_ENV | frozenset({
     # registry mirrors env_vars only for api_key profiles, and discovering the provider plugins
     # from here, at import, would re-mirror them over a plugin's own registry entry.
     "NOUS_API_KEY", "QWEN_API_KEY",
-    # Kunomax' own secrets read in code: the anonymous-inference secret, dashboard auth
+    # Max' own secrets read in code: the anonymous-inference secret, dashboard auth
     # (basic, OIDC, drain) and the Google Meet realtime key.
-    "KUNOMAX_ANON_API_SECRET", "KUNOMAX_DASHBOARD_BASIC_AUTH_USERNAME",
-    "KUNOMAX_DASHBOARD_BASIC_AUTH_PASSWORD", "KUNOMAX_DASHBOARD_BASIC_AUTH_PASSWORD_HASH",
-    "KUNOMAX_DASHBOARD_BASIC_AUTH_SECRET", "KUNOMAX_DASHBOARD_DRAIN_SECRET",
-    "KUNOMAX_DASHBOARD_OIDC_CLIENT_SECRET", "KUNOMAX_MEET_REALTIME_KEY",
+    "MAX_ANON_API_SECRET", "MAX_DASHBOARD_BASIC_AUTH_USERNAME",
+    "MAX_DASHBOARD_BASIC_AUTH_PASSWORD", "MAX_DASHBOARD_BASIC_AUTH_PASSWORD_HASH",
+    "MAX_DASHBOARD_BASIC_AUTH_SECRET", "MAX_DASHBOARD_DRAIN_SECRET",
+    "MAX_DASHBOARD_OIDC_CLIENT_SECRET", "MAX_MEET_REALTIME_KEY",
     # Keys read in code that no registry row declares: the Hugging Face token aliases trace upload
     # accepts beside HF_TOKEN (``agent.trace_upload._TOKEN_ENV_VARS``), the Azure Foundry Claude key
     # (``runtime_provider``) and the custom endpoint's fallback key (``auth_declared_providers``).
     "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_HUB_TOKEN", "HUGGINGFACE_TOKEN",
     "AZURE_ANTHROPIC_KEY", "CUSTOM_API_KEY",
-    # Keys of the ByteRover/RetainDB providers (now Kunomax Labs plugins): a profile's .env still loads
+    # Keys of the ByteRover/RetainDB providers (now Max Labs plugins): a profile's .env still loads
     # them, and no OPTIONAL_ENV_VARS row declares them any more.
     "BRV_API_KEY", "RETAINDB_API_KEY", "RETAINDB_BASE_URL",
     "HINDSIGHT_LLM_API_KEY",
@@ -111,7 +111,7 @@ _BOOTSTRAP_TOKEN_ENV_LOCK = threading.Lock()
 def _bootstrap_token_env_now() -> frozenset[str]:
     """:func:`_secret_source_bootstrap_env` at call time with the bound profile's ``secrets:`` config,
     upper-folded. Built-in sources register while this module imports, so the frozen sets
-    (``_ALWAYS_STRIP_KEYS``, ``_KUNOMAX_PROVIDER_ENV_BLOCKLIST``) carry their default names; a plugin source registers during plugin discovery, after those sets
+    (``_ALWAYS_STRIP_KEYS``, ``_MAX_PROVIDER_ENV_BLOCKLIST``) carry their default names; a plugin source registers during plugin discovery, after those sets
     froze, and its token kept reaching spawned children (#161034). While config.yaml cannot be
     read, the names this home already withheld stay withheld (per home, as
     :func:`_home_declared_key_env` keeps its names) instead of turning ordinary."""
@@ -122,7 +122,7 @@ def _bootstrap_token_env_now() -> frozenset[str]:
             raw = _raw_config_behind_effective()
         secrets_cfg = raw.get("secrets") if isinstance(raw, dict) else None
         names = frozenset(name.upper() for name in _secret_source_bootstrap_env(secrets_cfg))
-        key = kunomax_home_key()
+        key = max_home_key()
         if failed:
             names |= _BOOTSTRAP_TOKEN_ENV_KNOWN.get(key, frozenset())
         _BOOTSTRAP_TOKEN_ENV_KNOWN[key] = names
@@ -137,9 +137,9 @@ def _per_call_secret_env() -> frozenset[str]:
 
 
 def _left_core_env(*, secrets_only: bool) -> frozenset:
-    """Env of features that left core for a catalog plugin (``kunomax_cli.left_core_migration``):
+    """Env of features that left core for a catalog plugin (``max_cli.left_core_migration``):
     stripped exactly as when core shipped them, plugin installed or not."""
-    from kunomax_cli.left_core_migration import LEFT_CORE
+    from max_cli.left_core_migration import LEFT_CORE
     return frozenset(name for feature in LEFT_CORE
                      for name in feature.secret_env + (() if secrets_only else feature.private_env))
 
@@ -149,7 +149,7 @@ def _build_provider_env_blocklist() -> frozenset:
     blocked: set[str] = (set(_STATIC_PROVIDER_ENV_BLOCKLIST) | _left_core_env(secrets_only=False)
                          | _secret_source_bootstrap_env())
     try:
-        from kunomax_cli.auth import PROVIDER_REGISTRY
+        from max_cli.auth import PROVIDER_REGISTRY
         for pconfig in PROVIDER_REGISTRY.values():
             blocked.update(pconfig.api_key_env_vars)
             if pconfig.auth_type == "aws_sdk":
@@ -159,7 +159,7 @@ def _build_provider_env_blocklist() -> frozenset:
     except ImportError:
         pass
     try:
-        from kunomax_cli.config import OPTIONAL_ENV_VARS
+        from max_cli.config import OPTIONAL_ENV_VARS
         for name, metadata in OPTIONAL_ENV_VARS.items():
             category = metadata.get("category")
             if category in {"tool", "messaging"} or (
@@ -168,14 +168,14 @@ def _build_provider_env_blocklist() -> frozenset:
     except ImportError:
         pass
     # CLAUDE_CODE_OAUTH_TOKEN (via the anthropic registry entry) belongs to the user's
-    # Claude Code install, not Kunomax: stripping it made agent-spawned ``claude`` CLIs
+    # Claude Code install, not Max: stripping it made agent-spawned ``claude`` CLIs
     # fall through to the shared Keychain / ~/.claude store and, on auth failure, wipe
     # it — logging the user out. BUZZ_* is deliberately NOT discarded: this list feeds
     # every scrub surface, so an import-time discard would leak BUZZ_PRIVATE_KEY into
     # non-terminal children; the Buzz carve-out is terminal-only and context-gated
     # (``_is_terminal_first_party_env``).
-    # It is set and owned by the user's Claude Code install (subscription OAuth), not a Kunomax-managed
-    # inference credential — Claude subscription auth is not a working Kunomax provider path. It arrives via
+    # It is set and owned by the user's Claude Code install (subscription OAuth), not a Max-managed
+    # inference credential — Claude subscription auth is not a working Max provider path. It arrives via
     # the registry loop above (anthropic api_key_env_vars), so remove it explicitly. See #55878.
     blocked.discard("CLAUDE_CODE_OAUTH_TOKEN")
     # BUZZ_* is deliberately NOT discarded here, even for Buzz-managed agents (BUZZ_MANAGED_AGENT set by the
@@ -187,13 +187,13 @@ def _build_adapter_secret_env() -> frozenset:
     """Secrets the messaging adapters declare, process-wide: core ``password`` messaging entries
     of OPTIONAL_ENV_VARS, the bundled platform plugin manifests' secret entries, and the
     secret-named keys the gateway env-override table reads (FEISHU_ENCRYPT_KEY, ...).
-    Declared names only: a user's own ``SLACK_USER_TOKEN`` or ``LOCAL_LLM_API_KEY`` is not Kunomax's.
+    Declared names only: a user's own ``SLACK_USER_TOKEN`` or ``LOCAL_LLM_API_KEY`` is not Max's.
     A profile's user-installed platform plugins are per home: :func:`_home_adapter_secret_env`.
     Nothing here fails soft: an unreadable bundled manifest or env table fails the import rather
     than dropping its secrets from the policy."""
-    from kunomax_cli.config import (
+    from max_cli.config import (
         CORE_DECLARED_ENV_NAMES, OPTIONAL_ENV_VARS, PLATFORM_SECRET_ENV_SUFFIXES, platform_manifest_secret_envs)
-    from kunomax_cli.profile_channels import config_env_table_keys
+    from max_cli.profile_channels import config_env_table_keys
     # Read in code only, declared nowhere else: the Microsoft Graph app secret and webhook
     # clientState, the QQ bot's speech-to-text key, and secrets only a plugin's ``env_overrides``
     # reads (Feishu webhook keys; Yuanbao's legacy app key and the QQ bot's client secret, kept while their
@@ -208,16 +208,16 @@ def _build_adapter_secret_env() -> frozenset:
     names |= platform_manifest_secret_envs(source="bundled", strict=True)
     names.update(n.upper() for n in config_env_table_keys() if n.upper().endswith(PLATFORM_SECRET_ENV_SUFFIXES))
     # A platform that left core: its manifest secrets stay adapter secrets while the plugin is absent.
-    from kunomax_cli.left_core_migration import LEFT_CORE
+    from max_cli.left_core_migration import LEFT_CORE
     names.update(name for feature in LEFT_CORE if feature.platform for name in feature.secret_env)
     return frozenset(names)
 
 
-# Provider blocklist first: it imports kunomax_cli.auth before kunomax_cli.config, whose import
+# Provider blocklist first: it imports max_cli.auth before max_cli.config, whose import
 # discovers provider plugins that expect a fully initialized auth registry.
 _PROVIDER_ENV_BLOCKLIST = _build_provider_env_blocklist()
 _ADAPTER_SECRET_ENV = _build_adapter_secret_env()
-_KUNOMAX_PROVIDER_ENV_BLOCKLIST = _PROVIDER_ENV_BLOCKLIST | _ADAPTER_SECRET_ENV
+_MAX_PROVIDER_ENV_BLOCKLIST = _PROVIDER_ENV_BLOCKLIST | _ADAPTER_SECRET_ENV
 
 _HOME_ADAPTER_SECRET_CACHE: dict[str, tuple] = {}
 
@@ -230,10 +230,10 @@ def _home_adapter_secret_env() -> frozenset:
     manifest under ``plugins/platforms/`` that cannot be read raises. A partial scan (a plugin dir
     or flat manifest unreadable or unparsable) keeps the names this home already had and is not
     cached, so a failed discovery never releases a known denial and recovery is seen at once."""
-    from kunomax_cli.config import platform_manifest_secret_scan, platform_manifest_stamp
-    from kunomax_constants import get_kunomax_home, kunomax_home_key
-    home = get_kunomax_home()
-    key, stamp = kunomax_home_key(home), platform_manifest_stamp(home)
+    from max_cli.config import platform_manifest_secret_scan, platform_manifest_stamp
+    from max_constants import get_max_home, max_home_key
+    home = get_max_home()
+    key, stamp = max_home_key(home), platform_manifest_stamp(home)
     cached = _HOME_ADAPTER_SECRET_CACHE.get(key)
     if cached is None or cached[0] is None or cached[0] != stamp:
         names, complete = platform_manifest_secret_scan(home)
@@ -251,7 +251,7 @@ def _registry_adapter_secret_env() -> frozenset:
     must not strip it from credentialed children. No blanket fallback: a registry error surfaces
     instead of an empty (fail-open) set."""
     from gateway.platform_registry import platform_registry
-    from kunomax_cli.config import PLATFORM_SECRET_ENV_SUFFIXES
+    from max_cli.config import PLATFORM_SECRET_ENV_SUFFIXES
     return frozenset(n.upper() for n in platform_registry.required_env_names()
                      if n.upper().endswith(PLATFORM_SECRET_ENV_SUFFIXES))
 
@@ -280,11 +280,11 @@ def _home_declared_key_env() -> frozenset:
     read-only raw reader hands back a new object (it caches on the file signature), so an edit
     takes effect on the next spawn. An unreadable file falls back to the newest ``good`` backup and
     keeps the names this home already denied instead of reopening the leak."""
-    from kunomax_cli.config import FailedConfigRead, get_config_path, read_raw_config_readonly
-    from kunomax_cli.config_backups import load_newest_good_backup
-    from kunomax_constants import kunomax_home_key
+    from max_cli.config import FailedConfigRead, get_config_path, read_raw_config_readonly
+    from max_cli.config_backups import load_newest_good_backup
+    from max_constants import max_home_key
 
-    key = kunomax_home_key()
+    key = max_home_key()
     raw = read_raw_config_readonly()
     cached = _HOME_DECLARED_KEY_ENV_CACHE.get(key)
     if cached is None or cached[0] is not raw:
@@ -305,7 +305,7 @@ def _expanded_key_env_pointers(templates: frozenset) -> frozenset:
     file signature, because the referenced value can change without the file changing."""
     if not templates:
         return frozenset()
-    from kunomax_cli.config import _expand_env_vars
+    from max_cli.config import _expand_env_vars
 
     expanded = (str(_expand_env_vars(t)).strip() for t in templates)
     return frozenset(n.upper() for n in expanded if n and "${" not in n)
@@ -315,7 +315,7 @@ def _is_provider_env_blocklisted(name: str, _registered: frozenset | None = None
     """``name`` is a blocklisted provider/tool credential or adapter secret, matched the way the
     platform's environment resolves names: exact plus case-folded. On Windows the environment
     block is case-insensitive, so ``openai_api_key`` IS ``OPENAI_API_KEY``; consistent with
-    ``_is_kunomax_internal_secret``, which already folds (``key.upper()``). A trailing
+    ``_is_max_internal_secret``, which already folds (``key.upper()``). A trailing
     ``_<digits>`` suffix matches too: the credential pool reads ``VAR_2``, ``VAR_3``, ... for
     every declared VAR (``agent/credential_pool.py`` ``_env_key_var_candidates``), so
     ``NVIDIA_API_KEY_2`` is the same credential as ``NVIDIA_API_KEY``. Secret-source bootstrap
@@ -325,19 +325,19 @@ def _is_provider_env_blocklisted(name: str, _registered: frozenset | None = None
     names (adapter secrets, config-declared key holders) default to :func:`_per_call_secret_env`;
     loops pass ``_registered`` so they are read once per env, not once per key."""
     upper = name.upper()
-    if name in _KUNOMAX_PROVIDER_ENV_BLOCKLIST or upper in _KUNOMAX_PROVIDER_ENV_BLOCKLIST:
+    if name in _MAX_PROVIDER_ENV_BLOCKLIST or upper in _MAX_PROVIDER_ENV_BLOCKLIST:
         return True
     if _registered is None:
         _registered = _per_call_secret_env()
     if upper in _registered:
         return True
     base = _NUMBERED_SIBLING_RE.sub("", upper)
-    return base != upper and (base in _KUNOMAX_PROVIDER_ENV_BLOCKLIST or base in _registered)
+    return base != upper and (base in _MAX_PROVIDER_ENV_BLOCKLIST or base in _registered)
 
 
 # First-party platform credentials (``BUZZ_*``, driving the platform-mandated ``buzz``
 # CLI) carved out of the TERMINAL scrub only (``_make_run_env``,
-# ``_sanitize_subprocess_env``); execute_code, kunomax_subprocess_env, docker and
+# ``_sanitize_subprocess_env``); execute_code, max_subprocess_env, docker and
 # env_passthrough registration stay sealed (GHSA-rhgp-j443-p4rf). CONTEXT-GATED via
 # ``_buzz_terminal_context_active``: a Telegram/CLI/cron session on a host that also
 # runs a Buzz gateway must not get the signing key. Values are used directly, never
@@ -350,14 +350,14 @@ def _is_provider_env_blocklisted(name: str, _registered: frozenset | None = None
 # the terminal scrub. CONTEXT-GATED: the carve-out applies ONLY when this process/session is actually
 # operating as a Buzz agent — either the process is a Buzz-ACP managed agent (``BUZZ_MANAGED_AGENT`` is set,
 # only by Buzz Desktop's buzz-acp harness; see #76243 / #78511) or the current session's platform is
-# ``buzz`` (the gateway's ``KUNOMAX_SESSION_PLATFORM`` ContextVar; concurrency safe under a multi-session
+# ``buzz`` (the gateway's ``MAX_SESSION_PLATFORM`` ContextVar; concurrency safe under a multi-session
 # host). A Telegram/CLI/cron session on a host that also runs a Buzz gateway does NOT get BUZZ_PRIVATE_KEY
 # in its terminal children — blanket passthrough of a signing key to every terminal child on the host would
 # be wrong (maintainer triage note on #76243: don't expose the key to unrelated shell commands).
 # ``_sanitize_subprocess_env`` is also consumed by search workers (e.g. the ddgs web-search subprocess), the
 # computer-use driver binary, and user-script runners (bang ``!`` commands, quick commands, cron scripts,
 # webhook-filter scripts), so those children receive the vars too — matching the approved background/PTY
-# scope. Every other surface stays sealed — execute_code scrubbing, :func:`kunomax_subprocess_env` (browser /
+# scope. Every other surface stays sealed — execute_code scrubbing, :func:`max_subprocess_env` (browser /
 # TUI host / ACP agent spawns), docker children, and ``env_passthrough`` registration (skills/config
 # still cannot register these names). The GHSA-rhgp-j443-p4rf seal is preserved because no registration path
 # is opened; this is a scrub-path exemption, not an allowlist addition. First-party matches use the merged
@@ -367,7 +367,7 @@ def _is_provider_env_blocklisted(name: str, _registered: frozenset | None = None
 # treats these names like profile-scoped passthrough names (see
 # ``LocalEnvironment._additional_profile_scoped_passthrough_names``) so they never persist in the shared
 # terminal snapshot across profiles. Contrast with CLAUDE_CODE_OAUTH_TOKEN above, which is discarded from
-# the blocklist entirely because it is NOT a Kunomax credential; these ARE Kunomax-managed first-party
+# the blocklist entirely because it is NOT a Max credential; these ARE Max-managed first-party
 # platform credentials, so they stay IN the blocklist for every non-terminal surface. See issue #78026 (Buzz
 # agents could not use ``buzz`` from the terminal tool) and #76243 (Buzz Desktop managed agent wakes but
 # cannot reply).
@@ -396,7 +396,7 @@ def _buzz_terminal_context_active() -> bool:
     try:
         from gateway.session_context import get_session_env
 
-        return get_session_env("KUNOMAX_SESSION_PLATFORM", "").strip().lower() == "buzz"
+        return get_session_env("MAX_SESSION_PLATFORM", "").strip().lower() == "buzz"
     except Exception:
         return False
 
@@ -408,52 +408,52 @@ def _is_terminal_first_party_env(name: str) -> bool:
 
 
 # Active-venv markers that must NOT leak: VIRTUAL_ENV/CONDA_PREFIX make uv/poetry sync
-# ANOTHER project's deps into the Kunomax venv (still reachable via PATH, so stripping
-# is safe); PYTHONHOME redirects a child interpreter's stdlib to the Kunomax venv
-# (version-mismatch crashes). PYTHONPATH is handled separately (Kunomax-owned entries only).
+# ANOTHER project's deps into the Max venv (still reachable via PATH, so stripping
+# is safe); PYTHONHOME redirects a child interpreter's stdlib to the Max venv
+# (version-mismatch crashes). PYTHONPATH is handled separately (Max-owned entries only).
 # The gateway runs inside its own venv, so its process environment carries VIRTUAL_ENV (and possibly
 # CONDA_PREFIX). If those leak into commands the agent runs against OTHER Python projects, tools like
 # ``uv``/``poetry`` treat the inherited value as the active environment and build/sync that other project's
-# dependencies into the Kunomax venv path instead of the project's own ``.venv`` — silently clobbering the
-# Kunomax environment (e.g. a project pinned to a different Python version overwrites it and breaks the
+# dependencies into the Max venv path instead of the project's own ``.venv`` — silently clobbering the
+# Max environment (e.g. a project pinned to a different Python version overwrites it and breaks the
 # gateway). PYTHONHOME is included because a gateway-inherited value redirects the standard-library search
-# of ANY child interpreter — including unrelated system/venv Pythons — to the Kunomax venv's stdlib, which
-# crashes with version-mismatch errors before a child script even imports a package (#75018). Kunomax itself
+# of ANY child interpreter — including unrelated system/venv Pythons — to the Max venv's stdlib, which
+# crashes with version-mismatch errors before a child script even imports a package (#75018). Max itself
 # treats PYTHONHOME as contamination in its own child processes (managed_uv.py, sqlite_runtime.py), so
 # stripping it from subprocess envs is consistent. Users who need PYTHONHOME for a specific child can set it
 # explicitly in the command. PYTHONPATH is NOT included here — it's handled by
-# _strip_kunomax_owned_pythonpath() which removes only Kunomax-owned entries, preserving user-set paths.
+# _strip_max_owned_pythonpath() which removes only Max-owned entries, preserving user-set paths.
 _ACTIVE_VENV_MARKER_VARS = ("VIRTUAL_ENV", "CONDA_PREFIX", "PYTHONHOME")
 
 # Identity a supervisor hands to the ONE process it started, which no child of that process owns.
-# KUNOMAX_LAUNCHD_LABEL is the stderr-timestamp wrapper's re-export of its launchd job label for the
-# gateway it starts (#120087); KUNOMAX_GATEWAY_EXTERNAL_SUPERVISOR is stamped into the gateway's own
+# MAX_LAUNCHD_LABEL is the stderr-timestamp wrapper's re-export of its launchd job label for the
+# gateway it starts (#120087); MAX_GATEWAY_EXTERNAL_SUPERVISOR is stamped into the gateway's own
 # environ by ``gateway run --external-supervisor``. Inherited, a gateway an agent starts from its
 # terminal answers ``launchd``/supervised and takes the exit-75 restart route no supervisor answers.
 # NOTIFY_SOCKET/WATCHDOG_* name the systemd unit's main process (sd_notify's unset_environment).
 # Kept on purpose: XPC_SERVICE_NAME (launchd's own per-process stamp, "0" below the wrapper, which
-# ``kunomax update`` compares to tell it runs inside a job), INVOCATION_ID/JOURNAL_STREAM (systemd
+# ``max update`` compares to tell it runs inside a job), INVOCATION_ID/JOURNAL_STREAM (systemd
 # sets them for every process of the unit, and the gateway-child dispatch reads them there), and the
-# launch markers KUNOMAX_SUPERVISED_CHILD / KUNOMAX_S6_SUPERVISED_CHILD (profile pinning, s6 redirect).
-# KUNOMAX_SERVE_HEADLESS is the headless ``kunomax serve`` process's own mode flag: inherited by a
+# launch markers MAX_SUPERVISED_CHILD / MAX_S6_SUPERVISED_CHILD (profile pinning, s6 redirect).
+# MAX_SERVE_HEADLESS is the headless ``max serve`` process's own mode flag: inherited by a
 # descendant shell or restarted gateway, it disables the gateway's Webapp SPA (#158262).
 _SUPERVISED_PROCESS_IDENTITY_VARS = (
-    "KUNOMAX_LAUNCHD_LABEL", "KUNOMAX_GATEWAY_EXTERNAL_SUPERVISOR", "NOTIFY_SOCKET", "WATCHDOG_USEC", "WATCHDOG_PID",
-    "KUNOMAX_SERVE_HEADLESS",
+    "MAX_LAUNCHD_LABEL", "MAX_GATEWAY_EXTERNAL_SUPERVISOR", "NOTIFY_SOCKET", "WATCHDOG_USEC", "WATCHDOG_PID",
+    "MAX_SERVE_HEADLESS",
 )
 _SUPERVISED_PROCESS_IDENTITY_FOLDED = frozenset(k.upper() for k in _SUPERVISED_PROCESS_IDENTITY_VARS)
 # The supervisor markers are also profile pins: a CLI under them skips the sticky active_profile
-# (``kunomax_cli.main._under_gateway_supervisor``, #74872), and KUNOMAX_GATEWAY_EXTERNAL_SUPERVISOR is an
+# (``max_cli.main._under_gateway_supervisor``, #74872), and MAX_GATEWAY_EXTERNAL_SUPERVISOR is an
 # --external-supervisor gateway's ONLY one. A child that loses a marker keeps the pin under a name the
 # restart-route and launch-identity probes never read, so it stays on the gateway's profile without
 # claiming the supervisor.
-GATEWAY_PROFILE_PIN_ENV = "KUNOMAX_GATEWAY_PROFILE_PIN"
+GATEWAY_PROFILE_PIN_ENV = "MAX_GATEWAY_PROFILE_PIN"
 
 
 def carry_gateway_profile_pin(env: dict) -> dict:
     """Mark *env* with :data:`GATEWAY_PROFILE_PIN_ENV` while it still holds a pinning supervisor marker."""
-    if env.get("KUNOMAX_SUPERVISED_CHILD") or str(
-            env.get("KUNOMAX_GATEWAY_EXTERNAL_SUPERVISOR", "")).strip().lower() in {"1", "true", "yes", "on"}:
+    if env.get("MAX_SUPERVISED_CHILD") or str(
+            env.get("MAX_GATEWAY_EXTERNAL_SUPERVISOR", "")).strip().lower() in {"1", "true", "yes", "on"}:
         env[GATEWAY_PROFILE_PIN_ENV] = "1"
     return env
 
@@ -471,16 +471,16 @@ def strip_supervised_process_identity(env: dict) -> dict:
 _NUMBERED_SIBLING_RE = re.compile(r"_\d+$")
 
 
-def _is_kunomax_internal_secret(key: str) -> bool:
-    """True for Kunomax-internal secrets injected under *dynamic* names the static
+def _is_max_internal_secret(key: str) -> bool:
+    """True for Max-internal secrets injected under *dynamic* names the static
     blocklist cannot enumerate: ``AUXILIARY_<TASK>_API_KEY``/``_BASE_URL`` (per-task
     side-LLM credentials), the ``.env`` names config writers store model / delegation /
-    custom-endpoint keys under (``KUNOMAX_MODEL_API_KEY``, ``KUNOMAX_DELEGATION_API_KEY``,
-    ``KUNOMAX_CUSTOM_<ID>_API_KEY``, ``KUNOMAX_PROVIDER_<NAME>_API_KEY``;
-    ``kunomax_cli.config_secret_refs``) and
+    custom-endpoint keys under (``MAX_MODEL_API_KEY``, ``MAX_DELEGATION_API_KEY``,
+    ``MAX_CUSTOM_<ID>_API_KEY``, ``MAX_PROVIDER_<NAME>_API_KEY``;
+    ``max_cli.config_secret_refs``) and
     ``GATEWAY_RELAY_*_SECRET``/``_KEY``/``_TOKEN`` (relay auth; non-secret routing hints stay
     visible). Stripped on every spawn path regardless of env_passthrough registration or
-    ``inherit_credentials``. Also the YAML bridge's ``KUNOMAX_BRIDGED_*`` ownership markers
+    ``inherit_credentials``. Also the YAML bridge's ``MAX_BRIDGED_*`` ownership markers
     (``gateway.platforms._shared``): a child that is not the launch profile's own restart has
     no use for them, and ``served_profile_child_env`` puts back the ones whose value the child
     kept."""
@@ -489,8 +489,8 @@ def _is_kunomax_internal_secret(key: str) -> bool:
         return True
     if upper.startswith("AUXILIARY_") and upper.endswith(("_API_KEY", "_BASE_URL")):
         return True
-    if upper in {"KUNOMAX_MODEL_API_KEY", "KUNOMAX_DELEGATION_API_KEY"} or (
-            upper.startswith(("KUNOMAX_CUSTOM_", "KUNOMAX_PROVIDER_")) and upper.endswith("_API_KEY")):
+    if upper in {"MAX_MODEL_API_KEY", "MAX_DELEGATION_API_KEY"} or (
+            upper.startswith(("MAX_CUSTOM_", "MAX_PROVIDER_")) and upper.endswith("_API_KEY")):
         return True
     return upper.startswith("GATEWAY_RELAY_") and upper.endswith(("_SECRET", "_KEY", "_TOKEN"))
 
@@ -535,8 +535,8 @@ def _config_credential_env_refs(node: Any) -> set:
     (``api_key: "prefix-${VAR}"``), parsed exactly as the config loader expands them.
     Must be the unexpanded config: the merged one already holds the value, not the name. The
     top-level ``mcp_servers`` block is skipped: its ``env:`` refs are what a server is meant to get.
-    Its ``headers`` are the exception: Kunomax' own HTTP client sends them, no child reads them."""
-    from kunomax_cli.config import _ENV_REF_RE, _env_ref_var_name
+    Its ``headers`` are the exception: Max' own HTTP client sends them, no child reads them."""
+    from max_cli.config import _ENV_REF_RE, _env_ref_var_name
 
     def ref_name(value: str) -> set:
         return {name for ref in _ENV_REF_RE.finditer(value) if (name := _env_ref_var_name(ref.group(1)))}
@@ -575,8 +575,8 @@ def _raw_config_behind_effective() -> Any:
     fails to parse, the loader keeps serving its last-known-good, whose credentials stay in use;
     that is the file as of the last successful load, which the loader backs up as the newest
     ``good`` copy (``config_backups.backup_config``), so its refs come from there, not from ``{}``."""
-    from kunomax_cli.config import FailedConfigRead, get_config_path, read_raw_config_readonly
-    from kunomax_cli.config_backups import load_newest_good_backup
+    from max_cli.config import FailedConfigRead, get_config_path, read_raw_config_readonly
+    from max_cli.config_backups import load_newest_good_backup
 
     raw = read_raw_config_readonly()
     if not isinstance(raw, FailedConfigRead):
@@ -587,7 +587,7 @@ def _raw_config_behind_effective() -> Any:
         return {}
 
 
-def kunomax_consumed_credentials(names: Iterable[str]) -> frozenset:
+def max_consumed_credentials(names: Iterable[str]) -> frozenset:
     """The subset of *names* the ACTIVE profile itself consumes as a credential, for env that is
     forwarded implicitly (no skill, operator or server declared the name). Derived from the
     consumers, not listed: the blocklist and dynamic internal secrets; the tokens a messaging
@@ -601,11 +601,11 @@ def kunomax_consumed_credentials(names: Iterable[str]) -> frozenset:
     (``secret_sources.registry._profile_alias_target``). Resolved per call: pool rows, config,
     plugin adapters and the profile differ per served profile."""
     from agent.secret_sources.registry import _active_profile_name, _profile_alias_target
-    from kunomax_cli.auth import read_credential_pool
-    from kunomax_cli.config import load_config_readonly
-    from kunomax_cli.managed_scope import load_managed_config
-    from kunomax_cli.profile_channels import credential_env_keys
-    from kunomax_constants import get_kunomax_home
+    from max_cli.auth import read_credential_pool
+    from max_cli.config import load_config_readonly
+    from max_cli.managed_scope import load_managed_config
+    from max_cli.profile_channels import credential_env_keys
+    from max_constants import get_max_home
 
     adapter_keys = credential_env_keys()
     registered = _registered_adapter_secret_env() | _bootstrap_token_env_now()
@@ -614,16 +614,16 @@ def kunomax_consumed_credentials(names: Iterable[str]) -> frozenset:
         for entries in read_credential_pool().values() if isinstance(entries, list)
         for entry in entries if isinstance(entry, dict) and str(entry.get("source")).startswith("env:")}
     # ``mcp_servers`` is skipped as in :func:`_config_credential_env_refs`: a server's own ``env:``
-    # entry named like a pointer (``api_key_env: VENDOR_TOKEN``) is not a Kunomax credential.
+    # entry named like a pointer (``api_key_env: VENDOR_TOKEN``) is not a Max credential.
     effective = {k: v for k, v in load_config_readonly().items() if k != "mcp_servers"}
     declared = (pool_rows | _config_declared_key_envs(effective)
                 | _config_credential_env_refs(_raw_config_behind_effective())
                 | _config_credential_env_refs(load_managed_config()))
-    profile = _active_profile_name(get_kunomax_home())
+    profile = _active_profile_name(get_max_home())
 
     def consumed(name: str) -> bool:
         upper = name.upper()
-        return name in declared or _is_always_strip(name) or _is_kunomax_internal_secret(name) or any(
+        return name in declared or _is_always_strip(name) or _is_max_internal_secret(name) or any(
             _is_provider_env_blocklisted(candidate, registered) or candidate in adapter_keys
             for candidate in (upper, _NUMBERED_SIBLING_RE.sub("", upper)))
 
@@ -640,9 +640,9 @@ def kunomax_consumed_credentials(names: Iterable[str]) -> frozenset:
 # A's channel/user/role list as its own (#113270). The suffix is matched by shape so a gate
 # added to any adapter is covered without a second edit, but ONLY under a platform prefix
 # (``DISCORD_``, ``GATEWAY_``, a plugin adapter's name): an operator's own ``DEMO_ALLOWED_SENDER``
-# is script data, not a Kunomax gate, and deleting it by name shape broke routed ``no_agent``
-# cron scripts (#119539). ``KUNOMAX_*`` never counts (``KUNOMAX_MEDIA_ALLOW_DIRS``,
-# ``KUNOMAX_ALLOW_PRIVATE_URLS`` are process settings, not adapter gates).
+# is script data, not a Max gate, and deleting it by name shape broke routed ``no_agent``
+# cron scripts (#119539). ``MAX_*`` never counts (``MAX_MEDIA_ALLOW_DIRS``,
+# ``MAX_ALLOW_PRIVATE_URLS`` are process settings, not adapter gates).
 _PROFILE_GATE_ENV_MARKERS = (
     "_ALLOWED_", "_ALLOW_ALL_", "_ALLOW_FROM", "_ALLOW_BOTS", "_ALLOW_PUBLIC_", "_IGNORED_CHANNELS",
     "_NO_THREAD_CHANNELS", "_FREE_RESPONSE_CHANNELS", "_BACKFILL_CHANNELS", "_GROUP_ALLOWED",
@@ -657,12 +657,12 @@ def _static_gate_env_prefixes() -> frozenset:
     """Built-in ``Platform`` values, platforms that left core (their ``LEFT_CORE`` row: gates owned while the
     plugin is absent, as when core shipped them) plus bundled platform plugins (directory names and manifest
     aliases) — fixed for the life of the process, so scanned once."""
-    from kunomax_cli.left_core_migration import LEFT_CORE
+    from max_cli.left_core_migration import LEFT_CORE
     names = set(_EXTRA_GATE_ENV_PREFIXES) | {feature.platform for feature in LEFT_CORE if feature.platform}
     try:
         from gateway.config import Platform
         names.update(m.value for m in Platform.__members__.values())
-        from kunomax_cli.left_core_migration import LEFT_CORE  # platforms that left core keep their gates
+        from max_cli.left_core_migration import LEFT_CORE  # platforms that left core keep their gates
         names.update(f.platform for f in LEFT_CORE if f.platform)
         bundled, aliases = Platform._scan_bundled_plugin_platforms()
         names.update(bundled)
@@ -691,7 +691,7 @@ def is_profile_gate_env(name: str, _prefixes: Optional[frozenset] = None) -> boo
     for ANOTHER profile must never inherit. A gate is a platform prefix AND a gate-shaped suffix;
     an operator variable that merely contains ``_ALLOWED_`` is not one."""
     upper = name.upper()
-    if upper.startswith("KUNOMAX_") or upper.startswith("_"):
+    if upper.startswith("MAX_") or upper.startswith("_"):
         return False
     if not any(marker in upper for marker in _PROFILE_GATE_ENV_MARKERS):
         return False
@@ -743,7 +743,7 @@ def _provider_profile_secret_env() -> frozenset:
 # 1Password vault access besides the service-account token: the Connect server credentials and the
 # session tokens ``op signin`` exports (``OP_SESSION``, ``OP_SESSION_<account>``; the account part is
 # open-ended, so :func:`_is_op_vault_auth` matches that one prefix). Tier 1 like the service token
-# (:func:`_is_always_strip`); Kunomax' own ``op`` children build their env from the process env.
+# (:func:`_is_always_strip`); Max' own ``op`` children build their env from the process env.
 _OP_VAULT_AUTH_ENV: frozenset[str] = frozenset({"OP_CONNECT_HOST", "OP_CONNECT_TOKEN", "OP_SESSION"})
 
 
@@ -763,10 +763,10 @@ _ALWAYS_STRIP_KEYS: frozenset[str] = frozenset({
     "TELEGRAM_BOT_TOKEN", "DISCORD_BOT_TOKEN", "SLACK_BOT_TOKEN", "SLACK_APP_TOKEN",
     "SLACK_SIGNING_SECRET", "GATEWAY_ALLOWED_USERS", "GATEWAY_ALLOW_ALL_USERS",
     # Gateway relay auth triplet. _SECRET/_DELIVERY_KEY are also matched by
-    # _is_kunomax_internal_secret, but _ID has no secret suffix, so it must be
+    # _is_max_internal_secret, but _ID has no secret suffix, so it must be
     # enumerated here to stay stripped on the inherit_credentials=True path.
     "GATEWAY_RELAY_ID", "GATEWAY_RELAY_SECRET", "GATEWAY_RELAY_DELIVERY_KEY",
-    "EMAIL_PASSWORD", "KUNOMAX_DASHBOARD_SESSION_TOKEN", "KUNOMAX_TUI_SIDECAR_URL", "KUNOMAX_TUI_GATEWAY_URL",
+    "EMAIL_PASSWORD", "MAX_DASHBOARD_SESSION_TOKEN", "MAX_TUI_SIDECAR_URL", "MAX_TUI_GATEWAY_URL",
     # OSC 7577 Program Resume token authenticates pane resume records; children must not inherit it.
     "OSC7577_TOKEN",
     # Dashboard auth: the basic-auth password and session-signing secret, the OIDC client
@@ -774,11 +774,11 @@ _ALWAYS_STRIP_KEYS: frozenset[str] = frozenset({
     # child (credentialed CLIs included) consumes them. The basic-auth username goes with its
     # password: alone it makes every plugin-loading child warn of a half-configured login. The
     # password's scrypt verifier goes with it: a holder can guess the password offline.
-    "KUNOMAX_DASHBOARD_BASIC_AUTH_USERNAME", "KUNOMAX_DASHBOARD_BASIC_AUTH_PASSWORD",
-    "KUNOMAX_DASHBOARD_BASIC_AUTH_PASSWORD_HASH", "KUNOMAX_DASHBOARD_BASIC_AUTH_SECRET",
-    "KUNOMAX_DASHBOARD_OIDC_CLIENT_SECRET", "KUNOMAX_DASHBOARD_DRAIN_SECRET",
+    "MAX_DASHBOARD_BASIC_AUTH_USERNAME", "MAX_DASHBOARD_BASIC_AUTH_PASSWORD",
+    "MAX_DASHBOARD_BASIC_AUTH_PASSWORD_HASH", "MAX_DASHBOARD_BASIC_AUTH_SECRET",
+    "MAX_DASHBOARD_OIDC_CLIENT_SECRET", "MAX_DASHBOARD_DRAIN_SECRET",
     # Local subscription-proxy caller token: grants spend access to the operator's OAuth subscription.
-    "KUNOMAX_PROXY_TOKEN",
+    "MAX_PROXY_TOKEN",
     # Remote-compute / infrastructure secrets
     "MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET", "DAYTONA_API_KEY",
 }) | _ADAPTER_SECRET_ENV | _left_core_env(secrets_only=True) | _secret_source_bootstrap_env() | DEPLOYMENT_STAMP_ENV

@@ -22,7 +22,7 @@ function answer(connectionId: null | string, profile: string, method: string, pa
   calls.push({ connectionId, method, params })
 
   if (connectionId === 'box' && boxSocket.connectionState !== 'open') {
-    return Promise.reject(new Error('Kunomax gateway unavailable'))
+    return Promise.reject(new Error('Max gateway unavailable'))
   }
 
   if (connectionId === 'box' && boxReads.held) {

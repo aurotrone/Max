@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { getGlobalModelOptions } from '@/kunomax'
+import { getGlobalModelOptions } from '@/max'
 import { queryClient } from '@/lib/query-client'
 
 import {
@@ -15,7 +15,7 @@ import {
 
 const globalOptions = { model: 'hermes-4', provider: 'nous', providers: [] }
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getGlobalModelOptions: vi.fn(() => Promise.resolve(globalOptions))
 }))
 
@@ -49,12 +49,12 @@ describe('requestModelOptions', () => {
   })
 
   it('recovers an empty gateway catalog through profile-scoped REST without replacing the session selection', async () => {
-    const gatewayPayload = { model: 'kunomax-local', provider: 'kunomax-local' }
+    const gatewayPayload = { model: 'max-local', provider: 'max-local' }
 
     const restPayload = {
       model: 'profile-default',
       provider: 'openai-codex',
-      providers: [{ models: ['kunomax-local'], name: 'Kunomax Local vLLM', slug: 'kunomax-local' }]
+      providers: [{ models: ['max-local'], name: 'Max Local vLLM', slug: 'max-local' }]
     }
 
     const gateway = {
@@ -65,8 +65,8 @@ describe('requestModelOptions', () => {
 
     await expect(requestModelOptions({ gateway: gateway as never, sessionId: 'session-1' })).resolves.toEqual({
       ...restPayload,
-      model: 'kunomax-local',
-      provider: 'kunomax-local'
+      model: 'max-local',
+      provider: 'max-local'
     })
 
     expect(getGlobalModelOptions).toHaveBeenCalledWith({ explicitOnly: true })
@@ -92,9 +92,9 @@ describe('requestModelOptions', () => {
 
   it('recovers through profile-scoped REST when the gateway catalog request fails', async () => {
     const restPayload = {
-      model: 'kunomax-local',
-      provider: 'kunomax-local',
-      providers: [{ models: ['kunomax-local'], name: 'Kunomax Local vLLM', slug: 'kunomax-local' }]
+      model: 'max-local',
+      provider: 'max-local',
+      providers: [{ models: ['max-local'], name: 'Max Local vLLM', slug: 'max-local' }]
     }
 
     const gateway = {
@@ -122,7 +122,7 @@ describe('requestModelOptions', () => {
   })
 
   it('keeps the gateway result when both catalog paths have no selectable models', async () => {
-    const gatewayPayload = { model: 'kunomax-local', provider: 'kunomax-local', providers: [] }
+    const gatewayPayload = { model: 'max-local', provider: 'max-local', providers: [] }
 
     const gateway = {
       request: vi.fn(() => Promise.resolve(gatewayPayload))
@@ -169,7 +169,7 @@ describe('requestModelOptions', () => {
     const gatewayPayload = {
       model: 'chrome-model',
       provider: 'nous',
-      providers: [{ models: ['chrome-model'], name: 'Kunomax', slug: 'nous' }]
+      providers: [{ models: ['chrome-model'], name: 'Max', slug: 'nous' }]
     }
 
     const routedPayload = {
@@ -206,7 +206,7 @@ describe('requestModelOptions', () => {
   })
 
   it('keeps an empty owner-routed catalog instead of replacing it from ambient REST', async () => {
-    const ownerPayload = { model: 'berry-local', provider: 'kunomax-local', providers: [] }
+    const ownerPayload = { model: 'berry-local', provider: 'max-local', providers: [] }
 
     const request = vi.fn(() => Promise.resolve(ownerPayload)) as unknown as <T>(
       method: string,

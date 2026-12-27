@@ -1,11 +1,11 @@
 import { toolsRoute } from '@/app/capabilities/tools-route'
-import { getTerminalBackends, selectTerminalBackend } from '@/kunomax'
+import { getTerminalBackends, selectTerminalBackend } from '@/max'
 import { translateNow } from '@/i18n'
 import { notify, notifyError } from '@/store/notifications'
 import { $activeGatewayProfile } from '@/store/profile'
 import { requestRoute } from '@/store/recovery-requests'
 import { $portalShell } from '@/store/shell-variant'
-import type { TerminalBackendInfo } from '@/types/kunomax'
+import type { TerminalBackendInfo } from '@/types/max'
 
 /**
  * Proactive warning when the selected terminal backend (Docker, SSH, …)

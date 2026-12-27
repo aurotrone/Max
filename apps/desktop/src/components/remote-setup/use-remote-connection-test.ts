@@ -87,7 +87,7 @@ export function useRemoteConnectionTest(options: RemoteConnectionTestOptions): R
 
     try {
       if (!authResolved) {
-        const result = await window.kunomaxDesktop.probeConnectionConfig(url)
+        const result = await window.maxDesktop.probeConnectionConfig(url)
 
         if (current()) {
           acceptProbe(result)
@@ -100,7 +100,7 @@ export function useRemoteConnectionTest(options: RemoteConnectionTestOptions): R
         return
       }
 
-      const result = await window.kunomaxDesktop.testConnectionConfig(payload)
+      const result = await window.maxDesktop.testConnectionConfig(payload)
 
       if (!current()) {
         return

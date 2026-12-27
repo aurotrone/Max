@@ -1,4 +1,4 @@
-import { Box, Text } from '@kunomax/ink'
+import { Box, Text } from '@max/ink'
 import { useState } from 'react'
 
 import { useT } from '../i18n/useT.js'

@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const arFirstRun: FirstRunCopy = {
   guide: {
-    title: 'إعداد Kunomax',
+    title: 'إعداد Max',
     resume: 'استئناف الإعداد',
     upgradeRequired:
-      'يحتاج Kunomax على هذا الجهاز إلى تحديث للإعداد دون جلسة. شغّل kunomax update على ذلك الجهاز، وأعد تشغيل Kunomax، ثم أعد المحاولة. محادثاتك لم تتغير.',
+      'يحتاج Max على هذا الجهاز إلى تحديث للإعداد دون جلسة. شغّل max update على ذلك الجهاز، وأعد تشغيل Max، ثم أعد المحاولة. محادثاتك لم تتغير.',
     intro: 'بعض التفضيلات الاختيارية، ثم محادثتك المعتادة. لا يؤدي الإعداد إلى إنشاء محادثة.',
     appearance: 'المظهر',
     model: 'اختر نموذجًا',
@@ -57,7 +57,7 @@ export const arFirstRun: FirstRunCopy = {
     notNow: 'ليس الآن'
   },
   intro: {
-    greeting: 'مرحبًا، أنا Kunomax.',
+    greeting: 'مرحبًا، أنا Max.',
     plan: 'لنجهّز كل شيء لك، ثم ننجز معًا شيئًا رائعًا.'
   },
   rerun: {

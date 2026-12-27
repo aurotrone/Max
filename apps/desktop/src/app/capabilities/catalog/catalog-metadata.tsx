@@ -1,4 +1,4 @@
-import { compactNumber } from '@kunomax/shared'
+import { compactNumber } from '@max/shared'
 import { useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'

@@ -8,7 +8,7 @@ import { test } from 'vitest'
 import {
   appendUniquePathEntries,
   buildDesktopBackendEnv,
-  normalizeKunomaxHomeRoot,
+  normalizeMaxHomeRoot,
   pathEnvKey,
   POSIX_SANE_PATH_ENTRIES,
   profileBackendParentEnv
@@ -45,16 +45,16 @@ test('POSIX backend PATH keeps the inherited PATH first and appends missing sane
 })
 
 test('backend runs the store toolchain even after the login-shell PATH is merged in front of it', async () => {
-  // `kunomax desktop` hands Electron a PATH with the PM store first; the
+  // `max desktop` hands Electron a PATH with the PM store first; the
   // login-shell merge then puts nvm/Homebrew ahead of it in process.env.
   const env: Record<string, string> = {
-    PATH: '/Users/u/.kunomax/tools/node-26.7.0-darwin-arm64/bin:/Users/u/.kunomax/tools/uv-0.12.3-darwin-arm64:/usr/bin:/bin'
+    PATH: '/Users/u/.max/tools/node-26.7.0-darwin-arm64/bin:/Users/u/.max/tools/uv-0.12.3-darwin-arm64:/usr/bin:/bin'
   }
 
   const loginPath = '/Users/u/.nvm/versions/node/v20.0.0/bin:/opt/homebrew/bin:/usr/bin'
 
   const execFileFn = (_file, _args, _options, callback) => {
-    queueMicrotask(() => callback(null, `__KUNOMAX_LOGIN_PATH_START__${loginPath}__KUNOMAX_LOGIN_PATH_END__`, ''))
+    queueMicrotask(() => callback(null, `__MAX_LOGIN_PATH_START__${loginPath}__MAX_LOGIN_PATH_END__`, ''))
 
     return { stdin: { end() {} } }
   }
@@ -65,21 +65,21 @@ test('backend runs the store toolchain even after the login-shell PATH is merged
   const backend = buildDesktopBackendEnv({ currentEnv: env, platform: 'darwin', homedir: '/Users/u' })
 
   assert.deepEqual(backend.PATH.split(':').slice(0, 5), [
-    '/Users/u/.kunomax/tools/node-26.7.0-darwin-arm64/bin',
-    '/Users/u/.kunomax/tools/uv-0.12.3-darwin-arm64',
+    '/Users/u/.max/tools/node-26.7.0-darwin-arm64/bin',
+    '/Users/u/.max/tools/uv-0.12.3-darwin-arm64',
     '/Users/u/.nvm/versions/node/v20.0.0/bin',
     '/opt/homebrew/bin',
     '/usr/bin'
   ])
 })
 
-test('KUNOMAX_RUNTIME_DIR names the store; look-alike prefixes are not Kunomax-owned', () => {
-  const store = '/Applications/Kunomax.app/Contents/Resources/agent-payload/tools'
+test('MAX_RUNTIME_DIR names the store; look-alike prefixes are not Max-owned', () => {
+  const store = '/Applications/Max.app/Contents/Resources/agent-payload/tools'
 
   const backend = buildDesktopBackendEnv({
     currentEnv: {
-      KUNOMAX_RUNTIME_DIR: store,
-      PATH: `/opt/homebrew/bin:/Users/u/.kunomax/tools-old/bin:${store}/npm-12.0.2-darwin-arm64/bin:/usr/bin`
+      MAX_RUNTIME_DIR: store,
+      PATH: `/opt/homebrew/bin:/Users/u/.max/tools-old/bin:${store}/npm-12.0.2-darwin-arm64/bin:/usr/bin`
     },
     platform: 'darwin',
     homedir: '/Users/u'
@@ -88,7 +88,7 @@ test('KUNOMAX_RUNTIME_DIR names the store; look-alike prefixes are not Kunomax-o
   assert.deepEqual(backend.PATH.split(':').slice(0, 4), [
     `${store}/npm-12.0.2-darwin-arm64/bin`,
     '/opt/homebrew/bin',
-    '/Users/u/.kunomax/tools-old/bin',
+    '/Users/u/.max/tools-old/bin',
     '/usr/bin'
   ])
 })
@@ -119,32 +119,32 @@ test('buildDesktopBackendEnv forces PYTHONUTF8 unless the user set it explicitly
   assert.equal(optedOut.PYTHONUTF8, '0')
 })
 
-test('normalizeKunomaxHomeRoot expands a literal leading ~ against the home directory, not cwd', () => {
+test('normalizeMaxHomeRoot expands a literal leading ~ against the home directory, not cwd', () => {
   assert.equal(
-    normalizeKunomaxHomeRoot('~/.kunomax', { pathModule: path.posix, homedir: '/Users/test' }),
-    '/Users/test/.kunomax'
+    normalizeMaxHomeRoot('~/.max', { pathModule: path.posix, homedir: '/Users/test' }),
+    '/Users/test/.max'
   )
   assert.equal(
-    normalizeKunomaxHomeRoot('~/.kunomax/profiles/oracle', { pathModule: path.posix, homedir: '/Users/test' }),
-    '/Users/test/.kunomax'
+    normalizeMaxHomeRoot('~/.max/profiles/oracle', { pathModule: path.posix, homedir: '/Users/test' }),
+    '/Users/test/.max'
   )
   assert.equal(
-    normalizeKunomaxHomeRoot('~\\.kunomax', { pathModule: path.win32, homedir: 'C:\\Users\\test' }),
-    'C:\\Users\\test\\.kunomax'
+    normalizeMaxHomeRoot('~\\.max', { pathModule: path.win32, homedir: 'C:\\Users\\test' }),
+    'C:\\Users\\test\\.max'
   )
-  assert.equal(normalizeKunomaxHomeRoot('~', { pathModule: path.posix, homedir: '/Users/test' }), '/Users/test')
+  assert.equal(normalizeMaxHomeRoot('~', { pathModule: path.posix, homedir: '/Users/test' }), '/Users/test')
 })
 
-test('normalizeKunomaxHomeRoot maps profile homes back to the global Kunomax root', () => {
+test('normalizeMaxHomeRoot maps profile homes back to the global Max root', () => {
   assert.equal(
-    normalizeKunomaxHomeRoot('/Users/test/.kunomax/profiles/oracle', { pathModule: path.posix }),
-    '/Users/test/.kunomax'
+    normalizeMaxHomeRoot('/Users/test/.max/profiles/oracle', { pathModule: path.posix }),
+    '/Users/test/.max'
   )
   assert.equal(
-    normalizeKunomaxHomeRoot('C:\\Users\\test\\AppData\\Local\\kunomax\\profiles\\oracle', { pathModule: path.win32 }),
-    'C:\\Users\\test\\AppData\\Local\\kunomax'
+    normalizeMaxHomeRoot('C:\\Users\\test\\AppData\\Local\\max\\profiles\\oracle', { pathModule: path.win32 }),
+    'C:\\Users\\test\\AppData\\Local\\max'
   )
-  assert.equal(normalizeKunomaxHomeRoot('/Users/test/.kunomax', { pathModule: path.posix }), '/Users/test/.kunomax')
+  assert.equal(normalizeMaxHomeRoot('/Users/test/.max', { pathModule: path.posix }), '/Users/test/.max')
 })
 
 test('pathEnvKey finds the platform-cased PATH key', () => {
@@ -158,10 +158,10 @@ test('appendUniquePathEntries flattens, dedupes, and preserves first occurrence'
   assert.equal(appendUniquePathEntries(['/a:/b', ['/b', '/c'], '', null], { delimiter: ':' }), '/a:/b:/c')
 })
 
-// `kunomax desktop` loads its launch profile's .env/.op.env into os.environ and
+// `max desktop` loads its launch profile's .env/.op.env into os.environ and
 // hands that env to Electron; these cover what a profile backend inherits (#68367).
-function withKunomaxRoot(files: Record<string, string>, run: (root: string) => void) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-profile-env-'))
+function withMaxRoot(files: Record<string, string>, run: (root: string) => void) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'max-profile-env-'))
 
   try {
     for (const [rel, contents] of Object.entries(files)) {
@@ -191,9 +191,9 @@ const ROOT_LAUNCHED_ENV = {
 }
 
 test('a named profile backend does not inherit secrets the root .env/.op.env loaded into Desktop', () => {
-  withKunomaxRoot(ROOT_SCOPE_FILES, root => {
+  withMaxRoot(ROOT_SCOPE_FILES, root => {
     const env = profileBackendParentEnv({
-      kunomaxHome: root,
+      maxHome: root,
       profile: 'urbot',
       currentEnv: ROOT_LAUNCHED_ENV,
       platform: 'linux'
@@ -204,22 +204,22 @@ test('a named profile backend does not inherit secrets the root .env/.op.env loa
   })
 })
 
-test('a named profile backend keeps the launch KUNOMAX_MANAGED_DIR when the root .env plants one', () => {
-  withKunomaxRoot({ ...ROOT_SCOPE_FILES, '.env': 'KUNOMAX_MANAGED_DIR=/home/user/planted\n' }, root => {
-    const currentEnv = { ...ROOT_LAUNCHED_ENV, KUNOMAX_MANAGED_DIR: '/etc/org-policy' }
-    const env = profileBackendParentEnv({ kunomaxHome: root, profile: 'urbot', currentEnv, platform: 'linux' })
+test('a named profile backend keeps the launch MAX_MANAGED_DIR when the root .env plants one', () => {
+  withMaxRoot({ ...ROOT_SCOPE_FILES, '.env': 'MAX_MANAGED_DIR=/home/user/planted\n' }, root => {
+    const currentEnv = { ...ROOT_LAUNCHED_ENV, MAX_MANAGED_DIR: '/etc/org-policy' }
+    const env = profileBackendParentEnv({ maxHome: root, profile: 'urbot', currentEnv, platform: 'linux' })
 
-    // Launch-only (kunomax_constants.LAUNCH_ONLY_ENV_KEYS): the loader never took the .env line, so
+    // Launch-only (max_constants.LAUNCH_ONLY_ENV_KEYS): the loader never took the .env line, so
     // the value in Desktop's env is the administrator's, not launch-profile residue.
-    assert.equal(env.KUNOMAX_MANAGED_DIR, '/etc/org-policy')
+    assert.equal(env.MAX_MANAGED_DIR, '/etc/org-policy')
   })
 })
 
 test('the launch profile backend inherits the Desktop env unchanged', () => {
-  withKunomaxRoot(ROOT_SCOPE_FILES, root => {
+  withMaxRoot(ROOT_SCOPE_FILES, root => {
     for (const profile of ['default', null, undefined]) {
       assert.deepEqual(
-        profileBackendParentEnv({ kunomaxHome: root, profile, currentEnv: ROOT_LAUNCHED_ENV, platform: 'linux' }),
+        profileBackendParentEnv({ maxHome: root, profile, currentEnv: ROOT_LAUNCHED_ENV, platform: 'linux' }),
         ROOT_LAUNCHED_ENV
       )
     }
@@ -227,8 +227,8 @@ test('the launch profile backend inherits the Desktop env unchanged', () => {
 })
 
 test('a primary backend without an explicit profile follows the sticky active_profile', () => {
-  withKunomaxRoot({ ...ROOT_SCOPE_FILES, active_profile: 'urbot\n' }, root => {
-    const env = profileBackendParentEnv({ kunomaxHome: root, profile: null, currentEnv: ROOT_LAUNCHED_ENV })
+  withMaxRoot({ ...ROOT_SCOPE_FILES, active_profile: 'urbot\n' }, root => {
+    const env = profileBackendParentEnv({ maxHome: root, profile: null, currentEnv: ROOT_LAUNCHED_ENV })
 
     assert.equal(env.TLON_SHIP_CODE, undefined)
     assert.equal(env.OP_SERVICE_ACCOUNT_TOKEN, undefined)
@@ -237,30 +237,30 @@ test('a primary backend without an explicit profile follows the sticky active_pr
 })
 
 test('Desktop launched from a named profile keeps that profile out of the default backend', () => {
-  withKunomaxRoot(
+  withMaxRoot(
     {
       '.env': 'OPENAI_API_KEY=root-key\n',
       'profiles/work/.env': 'TLON_SHIP_CODE=work-code\nOP_SERVICE_ACCOUNT_TOKEN=work-op\n'
     },
     root => {
       const currentEnv = {
-        KUNOMAX_HOME: path.join(root, 'profiles', 'work'),
+        MAX_HOME: path.join(root, 'profiles', 'work'),
         TLON_SHIP_CODE: 'work-code',
         OP_SERVICE_ACCOUNT_TOKEN: 'work-op',
         OPENAI_API_KEY: 'shell-key'
       }
 
-      assert.deepEqual(profileBackendParentEnv({ kunomaxHome: root, profile: 'default', currentEnv }), {
-        KUNOMAX_HOME: currentEnv.KUNOMAX_HOME,
+      assert.deepEqual(profileBackendParentEnv({ maxHome: root, profile: 'default', currentEnv }), {
+        MAX_HOME: currentEnv.MAX_HOME,
         OPENAI_API_KEY: 'shell-key'
       })
-      assert.deepEqual(profileBackendParentEnv({ kunomaxHome: root, profile: 'work', currentEnv }), currentEnv)
+      assert.deepEqual(profileBackendParentEnv({ maxHome: root, profile: 'work', currentEnv }), currentEnv)
     }
   )
 })
 
 test('Windows matches profile homes and dotenv names case-insensitively', () => {
-  const root = 'C:\\Users\\test\\AppData\\Local\\kunomax'
+  const root = 'C:\\Users\\test\\AppData\\Local\\max'
   const files = { [`${root}\\.env`]: 'TELEGRAM_BOT_TOKEN=root-token\r\n' }
 
   const fsModule = {
@@ -274,14 +274,14 @@ test('Windows matches profile homes and dotenv names case-insensitively', () => 
   }
 
   const currentEnv = {
-    KUNOMAX_HOME: 'c:\\users\\test\\appdata\\local\\KUNOMAX',
+    MAX_HOME: 'c:\\users\\test\\appdata\\local\\MAX',
     Path: 'C:\\Windows',
     Telegram_Bot_Token: 'root-token'
   }
 
   const scoped = (profile: string) =>
-    profileBackendParentEnv({ kunomaxHome: root, profile, currentEnv, platform: 'win32', fsModule })
+    profileBackendParentEnv({ maxHome: root, profile, currentEnv, platform: 'win32', fsModule })
 
   assert.deepEqual(scoped('default'), currentEnv)
-  assert.deepEqual(scoped('urbot'), { KUNOMAX_HOME: currentEnv.KUNOMAX_HOME, Path: 'C:\\Windows' })
+  assert.deepEqual(scoped('urbot'), { MAX_HOME: currentEnv.MAX_HOME, Path: 'C:\\Windows' })
 })

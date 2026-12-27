@@ -1,4 +1,4 @@
-import { Codicon } from '@kunomax/plugin-sdk'
+import { Codicon } from '@max/plugin-sdk'
 
 import { groupMemberKey } from './group-membership'
 import { useBots } from './i18n'

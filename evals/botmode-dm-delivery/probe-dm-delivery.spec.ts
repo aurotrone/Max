@@ -17,19 +17,19 @@ test.beforeAll(async () => {
   const sandbox = createSandbox('dm-delivery')
   const mock = await startMockServer({ holdFirstCompletionContaining: 'CLI_OWNER_HOLD' })
   for (const name of ['default', 'alpha', 'beta']) {
-    const home = name === 'default' ? sandbox.kunomaxHome : path.join(sandbox.kunomaxHome, 'profiles', name)
+    const home = name === 'default' ? sandbox.maxHome : path.join(sandbox.maxHome, 'profiles', name)
     fs.mkdirSync(home, { recursive: true })
     writeMockProviderConfig(home, mock.url)
     writeEnvFile(home)
     fs.writeFileSync(path.join(home, 'SOUL.md'), `# ${name}\nA Bot Mode teammate.\n`)
-    fs.writeFileSync(path.join(home, 'profile.yaml'), 'name: ' + name + '\nui_meta:\n  kunomax-bots: {}\n')
+    fs.writeFileSync(path.join(home, 'profile.yaml'), 'name: ' + name + '\nui_meta:\n  max-bots: {}\n')
   }
   const bin = path.join(sandbox.root, 'bin')
   fs.mkdirSync(bin)
-  fs.writeFileSync(path.join(bin, 'kunomax'), `#!/bin/sh\ncd ${repo}\nexec ${python} -m kunomax_cli.main "$@"\n`, { mode: 0o755 })
-  env = buildAppEnv(sandbox, { HOME: sandbox.root, KUNOMAX_DESKTOP_PYTHON: python,
-    KUNOMAX_DESKTOP_KUNOMAX: path.join(bin, 'kunomax'), PATH: `${bin}:${process.env.PATH}`,
-    PYTHONPATH: repo, KUNOMAX_SINGLE_QUERY_LINGER_SECONDS: '30' })
+  fs.writeFileSync(path.join(bin, 'max'), `#!/bin/sh\ncd ${repo}\nexec ${python} -m max_cli.main "$@"\n`, { mode: 0o755 })
+  env = buildAppEnv(sandbox, { HOME: sandbox.root, MAX_DESKTOP_PYTHON: python,
+    MAX_DESKTOP_MAX: path.join(bin, 'max'), PATH: `${bin}:${process.env.PATH}`,
+    PYTHONPATH: repo, MAX_SINGLE_QUERY_LINGER_SECONDS: '30' })
   const { app, page } = await launchDesktop(env)
   fixture = { app, page, sandbox, mock, mockUrl: mock.url, cleanup: async () => {
     await app.close().catch(() => undefined)
@@ -45,8 +45,8 @@ test.afterAll(async () => { await fixture?.cleanup() })
 test('cron output waits for a CLI-only owner and arrives after owner release', async () => {
   test.setTimeout(240_000)
   const output = fs.openSync(path.join(evidence, 'cli-owner.log'), 'w')
-  const child = spawn(python, ['-m', 'kunomax_cli.main', '-p', 'beta', 'chat', '--in', '~', '-c', 'Bot Chat', '--create-if-missing', '-Q', '-q', 'CLI_OWNER_HOLD'], { cwd: repo, env, stdio: ['ignore', output, output] })
-  const cronEnv = { ...env, KUNOMAX_HOME: fixture.sandbox.kunomaxHome }
+  const child = spawn(python, ['-m', 'max_cli.main', '-p', 'beta', 'chat', '--in', '~', '-c', 'Bot Chat', '--create-if-missing', '-Q', '-q', 'CLI_OWNER_HOLD'], { cwd: repo, env, stdio: ['ignore', output, output] })
+  const cronEnv = { ...env, MAX_HOME: fixture.sandbox.maxHome }
   try {
     await fixture.mock.waitForHeldCompletion()
     const script = 'import json; from cron.scheduler_delivery import _deliver_to_bot_chat; j={"id":"cli-residual","name":"CLI residual","execution_id":"fixed-execution"}; result=_deliver_to_bot_chat(j,"CLI_OWNER_CRON_SENTINEL","beta"); print(json.dumps({"result":result,"job":j}))'
@@ -81,7 +81,7 @@ async function openBot(name: string) {
 }
 
 function dbMessages(name: string) {
-  const home = name === 'default' ? fixture.sandbox.kunomaxHome : path.join(fixture.sandbox.kunomaxHome, 'profiles', name)
+  const home = name === 'default' ? fixture.sandbox.maxHome : path.join(fixture.sandbox.maxHome, 'profiles', name)
   return JSON.parse(execFileSync(python, ['-c', 'import sqlite3,json,sys; c=sqlite3.connect(sys.argv[1]); print(json.dumps(c.execute("select role,content from messages").fetchall()))', path.join(home, 'state.db')], { env, cwd: repo, encoding: 'utf8' })) as string[][]
 }
 
@@ -94,7 +94,7 @@ test('named Bot Chat receives a nested one-shot message_agent delivery once', as
   await page.keyboard.press('Enter')
   await expect(page.getByText(MOCK_REPLY).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 })
   const output = fs.openSync(path.join(evidence, 'oneshot.log'), 'w')
-  const child = spawn(python, ['-m', 'kunomax_cli.main', '-p', 'beta', 'chat', '--in', '~', '-c', 'Bot Chat', '--create-if-missing', '-Q', '-q', 'E2E_DM(alpha)[nested-one-shot-sentinel]'], { cwd: repo, env, stdio: ['ignore', output, output] })
+  const child = spawn(python, ['-m', 'max_cli.main', '-p', 'beta', 'chat', '--in', '~', '-c', 'Bot Chat', '--create-if-missing', '-Q', '-q', 'E2E_DM(alpha)[nested-one-shot-sentinel]'], { cwd: repo, env, stdio: ['ignore', output, output] })
   try {
     await expect.poll(() => dbMessages('alpha').filter(([role, text]) => role === 'user' && text.includes('nested-one-shot-sentinel')).length, { timeout: 120_000 }).toBe(1)
     console.log('ALPHA_ROWS', JSON.stringify(dbMessages('alpha')))

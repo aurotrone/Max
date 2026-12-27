@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import type * as ReactRouterDom from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ToolsetConfig, WebCapability } from '@/types/kunomax'
+import type { ToolsetConfig, WebCapability } from '@/types/max'
 
 import { SettingsOwnerContext } from './profile-scope'
 // Collect the component graph before the behavioral test deadline starts.
@@ -44,14 +44,14 @@ const getActionStatus = vi.fn()
 const startOAuthLogin = vi.fn()
 const pollOAuthSession = vi.fn()
 const cancelOAuthSession = vi.fn(async (_sessionId: string, _profile?: unknown) => ({ ok: true }))
-const getKunomaxConfigRecord = vi.fn()
-const getKunomaxConfigSchema = vi.fn()
-const saveKunomaxConfig = vi.fn()
-const saveKunomaxConfigRecord = vi.fn()
+const getMaxConfigRecord = vi.fn()
+const getMaxConfigSchema = vi.fn()
+const saveMaxConfig = vi.fn()
+const saveMaxConfigRecord = vi.fn()
 const getElevenLabsVoices = vi.fn()
 
-vi.mock('@/kunomax', () => ({
-  // useKunomaxConfigRecord (via VoiceProviderFields) reads these from the barrel.
+vi.mock('@/max', () => ({
+  // useMaxConfigRecord (via VoiceProviderFields) reads these from the barrel.
   peekConfigReadOrigin: () => undefined,
   retainConfigReadOrigin: (next: unknown) => next,
   getToolsetConfig: (name: string) => getToolsetConfig(name),
@@ -72,10 +72,10 @@ vi.mock('@/kunomax', () => ({
     profile === undefined ? pollOAuthSession(providerId, sessionId) : pollOAuthSession(providerId, sessionId, profile),
   cancelOAuthSession: (sessionId: string, profile?: unknown) =>
     profile === undefined ? cancelOAuthSession(sessionId) : cancelOAuthSession(sessionId, profile),
-  getKunomaxConfigRecord: () => getKunomaxConfigRecord(),
-  getKunomaxConfigSchema: () => getKunomaxConfigSchema(),
-  saveKunomaxConfig: (config: unknown) => saveKunomaxConfig(config),
-  saveKunomaxConfigRecord: (config: unknown, profile?: unknown) => saveKunomaxConfigRecord(config, profile),
+  getMaxConfigRecord: () => getMaxConfigRecord(),
+  getMaxConfigSchema: () => getMaxConfigSchema(),
+  saveMaxConfig: (config: unknown) => saveMaxConfig(config),
+  saveMaxConfigRecord: (config: unknown, profile?: unknown) => saveMaxConfigRecord(config, profile),
   getElevenLabsVoices: () => getElevenLabsVoices(),
   // use-config-record keys its query cache by scope via profileScopeKey; a
   // scoped panel reaches it, so the full-replacement mock must provide it.
@@ -163,7 +163,7 @@ beforeEach(() => {
   selectToolsetProvider.mockResolvedValue({ ok: true, name: 'tts', provider: 'ElevenLabs' })
   setEnvVar.mockResolvedValue({ ok: true })
   deleteEnvVar.mockResolvedValue({ ok: true })
-  getKunomaxConfigRecord.mockResolvedValue({
+  getMaxConfigRecord.mockResolvedValue({
     tts: {
       provider: 'edge',
       edge: { voice: 'en-US-AriaNeural' },
@@ -171,9 +171,9 @@ beforeEach(() => {
       elevenlabs: { voice_id: 'pNInz6obpgDQGcFmaJgB', model_id: 'eleven_multilingual_v2' }
     }
   })
-  getKunomaxConfigSchema.mockResolvedValue({ fields: {}, category_order: [] })
-  saveKunomaxConfig.mockResolvedValue({ ok: true })
-  saveKunomaxConfigRecord.mockResolvedValue({ ok: true })
+  getMaxConfigSchema.mockResolvedValue({ fields: {}, category_order: [] })
+  saveMaxConfig.mockResolvedValue({ ok: true })
+  saveMaxConfigRecord.mockResolvedValue({ ok: true })
   getElevenLabsVoices.mockResolvedValue({ available: false, voices: [] })
 })
 
@@ -217,9 +217,9 @@ describe('ToolsetConfigPanel', () => {
     // closed Select.
     const voiceInput = screen.getByDisplayValue('alloy')
     fireEvent.change(voiceInput, { target: { value: 'marin' } })
-    await waitFor(() => expect(saveKunomaxConfigRecord).toHaveBeenCalled(), { timeout: 3000 })
+    await waitFor(() => expect(saveMaxConfigRecord).toHaveBeenCalled(), { timeout: 3000 })
 
-    const saved = saveKunomaxConfigRecord.mock.calls.at(-1)?.[0] as Record<
+    const saved = saveMaxConfigRecord.mock.calls.at(-1)?.[0] as Record<
       string,
       Record<string, Record<string, string>>
     >
@@ -227,7 +227,7 @@ describe('ToolsetConfigPanel', () => {
     expect(saved.tts.openai.voice).toBe('marin')
     // Unscoped panel (no Capabilities override) → profile rides as undefined,
     // preserving the active-profile default. A scoped panel forwards its scope.
-    expect(saveKunomaxConfigRecord.mock.calls.at(-1)?.[1]).toBeUndefined()
+    expect(saveMaxConfigRecord.mock.calls.at(-1)?.[1]).toBeUndefined()
   })
 
   it('autosaves the inline voice fields into the profile the panel is scoped to', async () => {
@@ -255,9 +255,9 @@ describe('ToolsetConfigPanel', () => {
     render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} profile={scope} toolset="tts" />)
 
     fireEvent.change(await screen.findByDisplayValue('alloy'), { target: { value: 'marin' } })
-    await waitFor(() => expect(saveKunomaxConfigRecord).toHaveBeenCalled(), { timeout: 3000 })
+    await waitFor(() => expect(saveMaxConfigRecord).toHaveBeenCalled(), { timeout: 3000 })
 
-    const [saved, forwarded] = saveKunomaxConfigRecord.mock.calls.at(-1) as [
+    const [saved, forwarded] = saveMaxConfigRecord.mock.calls.at(-1) as [
       Record<string, Record<string, Record<string, string>>>,
       unknown
     ]
@@ -353,19 +353,19 @@ describe('ToolsetConfigPanel', () => {
   })
 
   it('shows default instead of In use on inactive backend models and refreshes a non-default model when activated', async () => {
-    let activeProvider = 'Kunomax Subscription'
+    let activeProvider = 'Max Subscription'
     getToolsetConfig.mockImplementation(async () =>
       config({
         active_provider: activeProvider,
         providers: [
           {
-            name: 'Kunomax Subscription',
+            name: 'Max Subscription',
             badge: 'included',
             tag: 'Managed image generation',
             env_vars: [],
             post_setup: null,
             requires_nous_auth: false,
-            is_active: activeProvider === 'Kunomax Subscription'
+            is_active: activeProvider === 'Max Subscription'
           },
           {
             name: 'OpenRouter',
@@ -425,7 +425,7 @@ describe('ToolsetConfigPanel', () => {
       return {
         name: 'image_gen',
         has_models: true,
-        provider: 'Kunomax Subscription',
+        provider: 'Max Subscription',
         plugin: 'nous',
         models: [{ id: 'gpt-image-2.6-starburst', display: 'GPT Image 2.6 Starburst', speed: '', strengths: '', price: '' }],
         current: 'gpt-image-2.6-starburst',
@@ -541,7 +541,7 @@ describe('ToolsetConfigPanel', () => {
           {
             name: 'Lightpanda',
             badge: 'local',
-            tag: 'Zig headless browser spawned by Kunomax, text-only (no screenshots)',
+            tag: 'Zig headless browser spawned by Max, text-only (no screenshots)',
             env_vars: [],
             post_setup: 'lightpanda',
             requires_nous_auth: false,
@@ -589,7 +589,7 @@ describe('ToolsetConfigPanel', () => {
           {
             name: 'Lightpanda',
             badge: 'local',
-            tag: 'Zig headless browser spawned by Kunomax, text-only (no screenshots)',
+            tag: 'Zig headless browser spawned by Max, text-only (no screenshots)',
             env_vars: [],
             post_setup: 'lightpanda',
             requires_nous_auth: false,
@@ -625,7 +625,7 @@ describe('ToolsetConfigPanel', () => {
 
   describe('readiness pills', () => {
     it('renders the server status instead of assuming keyless rows are Ready', async () => {
-      // The false-Ready bug: a logged-out Kunomax Subscription row and a
+      // The false-Ready bug: a logged-out Max Subscription row and a
       // never-installed local TTS both have zero env vars — the old client
       // heuristic pilled every such row "Ready". The server now sends an
       // honest per-provider status; the pill must follow it.
@@ -643,7 +643,7 @@ describe('ToolsetConfigPanel', () => {
               status: 'ready'
             },
             {
-              name: 'Kunomax Subscription',
+              name: 'Max Subscription',
               badge: 'subscription',
               tag: 'Managed OpenAI TTS',
               env_vars: [],
@@ -825,7 +825,7 @@ describe('ToolsetConfigPanel', () => {
             {
               name: 'Lightpanda',
               badge: 'free',
-              tag: 'Zig headless browser spawned by Kunomax, text-only (no screenshots)',
+              tag: 'Zig headless browser spawned by Max, text-only (no screenshots)',
               env_vars: [],
               post_setup: 'lightpanda',
               requires_nous_auth: false,
@@ -853,7 +853,7 @@ describe('ToolsetConfigPanel', () => {
             {
               name: 'Lightpanda',
               badge: 'free',
-              tag: 'Zig headless browser spawned by Kunomax, text-only (no screenshots)',
+              tag: 'Zig headless browser spawned by Max, text-only (no screenshots)',
               env_vars: [],
               post_setup: 'lightpanda',
               requires_nous_auth: false,
@@ -880,14 +880,14 @@ describe('ToolsetConfigPanel', () => {
     })
   })
 
-  describe('managed Kunomax provider activation', () => {
+  describe('managed Max provider activation', () => {
     const nousBrowserConfig = () =>
       config({
         name: 'browser',
         active_provider: null,
         providers: [
           {
-            name: 'Kunomax Subscription (Browser Use cloud)',
+            name: 'Max Subscription (Browser Use cloud)',
             badge: 'subscription',
             tag: 'Managed Browser Use billed to your subscription',
             env_vars: [],
@@ -911,19 +911,19 @@ describe('ToolsetConfigPanel', () => {
       selectToolsetProvider.mockResolvedValue({
         ok: true,
         name: 'browser',
-        provider: 'Kunomax Subscription (Browser Use cloud)',
+        provider: 'Max Subscription (Browser Use cloud)',
         needs_nous_auth: true,
         feature: 'browser'
       })
 
       render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="browser" />)
 
-      // The single Kunomax row auto-expands; activate via the explicit button.
-      await screen.findByRole('button', { name: /Kunomax Subscription/ })
+      // The single Max row auto-expands; activate via the explicit button.
+      await screen.findByRole('button', { name: /Max Subscription/ })
       fireEvent.click(await screen.findByRole('button', { name: /Use this backend/ }))
 
       await waitFor(() =>
-        expect(selectToolsetProvider).toHaveBeenCalledWith('browser', 'Kunomax Subscription (Browser Use cloud)')
+        expect(selectToolsetProvider).toHaveBeenCalledWith('browser', 'Max Subscription (Browser Use cloud)')
       )
       await waitFor(() =>
         expect(notify).toHaveBeenCalledWith(
@@ -937,14 +937,14 @@ describe('ToolsetConfigPanel', () => {
       expect(notify).not.toHaveBeenCalledWith(expect.objectContaining({ kind: 'success' }))
     })
 
-    it('drives the existing Kunomax OAuth device-code flow from the sign-in action and refetches', async () => {
+    it('drives the existing Max OAuth device-code flow from the sign-in action and refetches', async () => {
       const { notify } = await import('@/store/notifications')
 
       getToolsetConfig.mockResolvedValue(nousBrowserConfig())
       selectToolsetProvider.mockResolvedValue({
         ok: true,
         name: 'browser',
-        provider: 'Kunomax Subscription (Browser Use cloud)',
+        provider: 'Max Subscription (Browser Use cloud)',
         needs_nous_auth: true,
         feature: 'browser'
       })
@@ -962,7 +962,7 @@ describe('ToolsetConfigPanel', () => {
       try {
         render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="browser" />)
 
-        await screen.findByRole('button', { name: /Kunomax Subscription/ })
+        await screen.findByRole('button', { name: /Max Subscription/ })
         fireEvent.click(await screen.findByRole('button', { name: /Use this backend/ }))
 
         // Grab the sign-in action off the warning notification and invoke it —
@@ -999,12 +999,12 @@ describe('ToolsetConfigPanel', () => {
       selectToolsetProvider.mockResolvedValue({
         ok: true,
         name: 'browser',
-        provider: 'Kunomax Subscription (Browser Use cloud)'
+        provider: 'Max Subscription (Browser Use cloud)'
       })
 
       render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="browser" />)
 
-      await screen.findByRole('button', { name: /Kunomax Subscription/ })
+      await screen.findByRole('button', { name: /Max Subscription/ })
       fireEvent.click(await screen.findByRole('button', { name: /Use this backend/ }))
 
       await waitFor(() => expect(notify).toHaveBeenCalledWith(expect.objectContaining({ kind: 'success' })))
@@ -1174,9 +1174,9 @@ describe('ToolsetConfigPanel', () => {
       await waitFor(() => expect(screen.getByText('Search: firecrawl')).toBeTruthy())
     })
 
-    it('lights the Kunomax row for a gateway-served capability and the BYOK row for the own-key one', async () => {
+    it('lights the Max row for a gateway-served capability and the BYOK row for the own-key one', async () => {
       const nous = {
-        name: 'Kunomax Subscription',
+        name: 'Max Subscription',
         badge: 'subscription',
         tag: 'Managed web search and extract billed to your subscription',
         env_vars: [],
@@ -1203,9 +1203,9 @@ describe('ToolsetConfigPanel', () => {
 
       render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="web" />)
 
-      expect(await screen.findByText('Search: Kunomax Subscription')).toBeTruthy()
+      expect(await screen.findByText('Search: Max Subscription')).toBeTruthy()
       expect(screen.getByText('Extract: firecrawl')).toBeTruthy()
-      const nousRow = screen.getByRole('button', { name: /Kunomax Subscription/ })
+      const nousRow = screen.getByRole('button', { name: /Max Subscription/ })
       const byokRow = screen.getByRole('button', { name: /^Firecrawl/ })
       expect(within(nousRow).getByText('Search backend')).toBeTruthy()
       expect(within(nousRow).queryByText('Extract backend')).toBeNull()

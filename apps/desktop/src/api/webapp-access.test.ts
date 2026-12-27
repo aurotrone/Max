@@ -9,10 +9,10 @@ afterEach(() => {
 
 describe('startWebAccess', () => {
   it('waits as long as a Webapp build can take', async () => {
-    // Start builds the bundle first, as `kunomax webapp` does; that build can wait up to 30 minutes
+    // Start builds the bundle first, as `max webapp` does; that build can wait up to 30 minutes
     // for another one, far past the default request timeout.
     const api = vi.fn(async () => ({}))
-    vi.stubGlobal('kunomaxDesktop', { api })
+    vi.stubGlobal('maxDesktop', { api })
 
     await startWebAccess('lan')
 

@@ -1,4 +1,4 @@
-import type * as ProfileId from '@kunomax/shared/profile-id'
+import type * as ProfileId from '@max/shared/profile-id'
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -11,12 +11,12 @@ import { $shellChoice } from '@/store/shell-variant'
 import { CreateProfileDialog, isValidProfileName } from './create-profile-dialog'
 
 const api = vi.hoisted(() => ({ createProfile: vi.fn(async () => ({})), updateProfileSoul: vi.fn(async () => ({})) }))
-vi.mock('@/kunomax', () => api)
+vi.mock('@/max', () => api)
 
 // The dialog's name check takes its grammar from PROFILE_ID_ARG_RE (state-24, #155595): the owner is
 // swappable here so a test can prove the check follows it rather than a copied regex.
 const owner = vi.hoisted(() => ({ re: null as null | RegExp }))
-vi.mock('@kunomax/shared/profile-id', async importOriginal => {
+vi.mock('@max/shared/profile-id', async importOriginal => {
   const actual = await importOriginal<typeof ProfileId>()
 
   return {
@@ -69,14 +69,14 @@ it('accepts exactly the names PROFILE_ID_ARG_RE accepts, after trimming', () => 
 })
 
 it('does not let a new browser profile inherit the prefs a deleted one left under its name', async () => {
-  const win = window as Window & { __KUNOMAX_BASE_PATH__?: string }
-  const folderKey = browserDefaultProjectDirKey('/kunomax', 'work')
-  const startupKey = browserStartupProfileKey('/kunomax')
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-  win.__KUNOMAX_BASE_PATH__ = '/kunomax'
+  const win = window as Window & { __MAX_BASE_PATH__?: string }
+  const folderKey = browserDefaultProjectDirKey('/max', 'work')
+  const startupKey = browserStartupProfileKey('/max')
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
+  win.__MAX_BASE_PATH__ = '/max'
   localStorage.setItem(folderKey, '/srv/deleted-work')
   localStorage.setItem(startupKey, JSON.stringify({ connectionId: null, profile: 'work' }))
-  localStorage.setItem(browserDefaultProjectDirKey('/kunomax', 'alpha'), '/srv/alpha')
+  localStorage.setItem(browserDefaultProjectDirKey('/max', 'alpha'), '/srv/alpha')
 
   try {
     const created = vi.fn()
@@ -87,20 +87,20 @@ it('does not let a new browser profile inherit the prefs a deleted one left unde
 
     expect(localStorage.getItem(folderKey)).toBeNull()
     expect(localStorage.getItem(startupKey)).toBeNull()
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'alpha'))).toBe('/srv/alpha')
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'alpha'))).toBe('/srv/alpha')
   } finally {
     localStorage.clear()
-    delete window.document.documentElement.dataset.kunomaxDesktopHost
-    delete win.__KUNOMAX_BASE_PATH__
+    delete window.document.documentElement.dataset.maxDesktopHost
+    delete win.__MAX_BASE_PATH__
   }
 })
 
 it('keeps duplicate creation and its older-backend persona write on the captured gateway', async () => {
-  const win = window as Window & { __KUNOMAX_BASE_PATH__?: string }
+  const win = window as Window & { __MAX_BASE_PATH__?: string }
   const owner = { connectionId: 'gateway-a', profile: 'research' }
   const nextOwner = { connectionId: 'gateway-b', profile: 'research' }
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-  win.__KUNOMAX_BASE_PATH__ = '/kunomax'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
+  win.__MAX_BASE_PATH__ = '/max'
   const oldKey = browserDefaultProjectDirKey(browserFolderBasePath(owner.connectionId), 'duplicate')
   const otherKey = browserDefaultProjectDirKey(browserFolderBasePath(nextOwner.connectionId), 'duplicate')
   localStorage.setItem(oldKey, '/deleted')
@@ -139,8 +139,8 @@ it('keeps duplicate creation and its older-backend persona write on the captured
     expect(localStorage.getItem(otherKey)).toBe('/keep')
   } finally {
     localStorage.clear()
-    delete window.document.documentElement.dataset.kunomaxDesktopHost
-    delete win.__KUNOMAX_BASE_PATH__
+    delete window.document.documentElement.dataset.maxDesktopHost
+    delete win.__MAX_BASE_PATH__
   }
 })
 

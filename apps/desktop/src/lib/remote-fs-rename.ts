@@ -1,6 +1,6 @@
 import { atom } from 'nanostores'
 
-import { kunomaxApi } from '@/api/client'
+import { maxApi } from '@/api/client'
 
 export interface RemoteFsRenameTarget {
   cacheKey: string
@@ -125,11 +125,11 @@ export function probeRemoteFsRenameSupport(target: RemoteFsRenameTarget): Promis
     return existing
   }
 
-  if (typeof window === 'undefined' || !window.kunomaxDesktop?.api) {
+  if (typeof window === 'undefined' || !window.maxDesktop?.api) {
     return Promise.resolve(false)
   }
 
-  const probe = kunomaxApi<{ fs_rename?: boolean; fs_rename_pending?: boolean }>({
+  const probe = maxApi<{ fs_rename?: boolean; fs_rename_pending?: boolean }>({
     connectionId: target.connectionId,
     path: '/api/status',
     profile: target.profile

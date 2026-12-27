@@ -1,4 +1,4 @@
-import { type ModelOptionProvider, randomUuid } from '@kunomax/shared'
+import { type ModelOptionProvider, randomUuid } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -90,7 +90,7 @@ export function useModelPickerFilterState(
     [pickerOpenId, portal]
   )
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- the close event reports the filter state the user last chose; the cleanup cannot read render-time state
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- the close event reports the filter state the user last chose; the cleanup cannot read render-time state
   useEffect(() => {
     if (!portal) {
       return
@@ -273,7 +273,7 @@ export function usePickerProviders({
 }): readonly ModelOptionProvider[] {
   const resolved = useMemo(
     () =>
-      // Kunomax first, then alphabetical: the provider filter list and every group below follow it.
+      // Max first, then alphabetical: the provider filter list and every group below follow it.
       [...withCustomModels(
         providers?.filter(
           provider =>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The Kunomax Cloud "dashboard is moving" modal: shown only when the backend names a web app,
+// The Max Cloud "dashboard is moving" modal: shown only when the backend names a web app,
 // dismissed only by its own actions, and "Later" lasts the browser session.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
@@ -11,7 +11,7 @@ import { I18nProvider } from "@/i18n";
 import { DashboardMovingModal } from "./DashboardMovingModal";
 import type { StatusResponse } from "@/lib/api";
 
-const WEBAPP = "https://otter--app.agents.kunomax.cc.cd";
+const WEBAPP = "https://otter--app.agents.max.cc.cd";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -57,7 +57,7 @@ describe("DashboardMovingModal", () => {
     expect(modal()).toBeNull();
   });
 
-  it("opens as a focused modal dialog on Kunomax Cloud", async () => {
+  it("opens as a focused modal dialog on Max Cloud", async () => {
     await render(<DashboardMovingModal status={cloud} />);
     expect(modal()?.getAttribute("aria-modal")).toBe("true");
     expect(document.activeElement).toBe(button("Open in web app"));

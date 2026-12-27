@@ -1,12 +1,12 @@
-// The Kunomax prompt history file (`<KUNOMAX_HOME>/.kunomax_history`, the classic CLI's format), with
-// KUNOMAX_HOME read once at import.
+// The Max prompt history file (`<MAX_HOME>/.max_history`, the classic CLI's format), with
+// MAX_HOME read once at import.
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 const MAX = 1000
-const dir = process.env.KUNOMAX_HOME ?? join(homedir(), '.kunomax')
-const file = join(dir, '.kunomax_history')
+const dir = process.env.MAX_HOME ?? join(homedir(), '.max')
+const file = join(dir, '.max_history')
 
 let cache: string[] | null = null
 

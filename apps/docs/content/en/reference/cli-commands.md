@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 title: "CLI Commands Reference"
-description: "Authoritative reference for Kunomax terminal commands and command families"
+description: "Authoritative reference for Max terminal commands and command families"
 ---
 
 # CLI Commands Reference
 
 Python dependency commands on this page use a
 [PM-prepared source checkout](./package-management.md#developer-workflow).
-After a dependency change, reactivate the checkout and restart Kunomax.
+After a dependency change, reactivate the checkout and restart Max.
 
 This page covers the **terminal commands** you run from your shell.
 
@@ -17,7 +17,7 @@ For in-chat slash commands, see [Slash Commands Reference](./slash-commands.md).
 ## Global entrypoint
 
 ```bash
-kunomax [global-options] <command> [subcommand/options]
+max [global-options] <command> [subcommand/options]
 ```
 
 ### Global options
@@ -25,105 +25,105 @@ kunomax [global-options] <command> [subcommand/options]
 | Option | Description |
 |--------|-------------|
 | `--version`, `-V` | Show version and exit. |
-| `--profile <name>`, `-p <name>` | Select which Kunomax agent to use for this invocation. Overrides the sticky default set by `kunomax profile use`. |
+| `--profile <name>`, `-p <name>` | Select which Max agent to use for this invocation. Overrides the sticky default set by `max profile use`. |
 | `--resume <session>`, `-r <session>` | Resume a previous session by ID or title. The keyword `latest` resumes the most recent session (workspace-scoped, same lookup as `-c`). |
 | `--continue [name]`, `-c [name]` | Resume the most recent session, or the most recent session matching a title. |
 | `--in <dir>` | Change into `<dir>` before starting or resuming. Scopes `--resume latest` / `-c` lookups to that directory's workspace and keeps the session there (skips the recorded-cwd restore). |
 | `--worktree`, `-w` | Start in an isolated git worktree for parallel-agent workflows. |
 | `--yolo` | Bypass dangerous-command approval prompts. |
 | `--pass-session-id` | Include the session ID in the agent's system prompt. |
-| `--ignore-user-config` | Ignore `~/.kunomax/config.yaml` and fall back to built-in defaults. Credentials in `.env` are still loaded. |
+| `--ignore-user-config` | Ignore `~/.max/config.yaml` and fall back to built-in defaults. Credentials in `.env` are still loaded. |
 | `--ignore-rules` | Skip auto-injection of `AGENTS.md`, `SOUL.md`, `.cursorrules`, memory, and preloaded skills. |
-| `--tui` | Launch the [TUI](../user-guide/tui.mdx) instead of the classic CLI. Equivalent to `KUNOMAX_TUI=1`. Always wins over `display.interface`. |
+| `--tui` | Launch the [TUI](../user-guide/tui.mdx) instead of the classic CLI. Equivalent to `MAX_TUI=1`. Always wins over `display.interface`. |
 | `--cli` | Force the classic prompt_toolkit REPL. Use this to override `display.interface: tui` for a single invocation. |
 | `--dev` | With `--tui`: run the TypeScript sources directly via `tsx` instead of the prebuilt bundle (for TUI contributors). |
 | `--native`, `--tui-native` | With `--tui`: keep the conversation in your terminal's native scrollback instead of the alternate screen. Mouse tracking is turned off in this mode. `display.tui_native: true` makes it the default. |
 | `--cpu-profile <path>` | Profile this process with cProfile and write `<path>` (pstats) plus `<path>.txt` (top functions) on exit. A relative path is placed under the agent's `logs/profiles/`. Profiling adds overhead for as long as the process runs; with `--tui` it profiles the launcher, not the agent backend. |
 
-### `kunomax-agent` (legacy single-query runner)
+### `max-agent` (legacy single-query runner)
 
-The install also ships `kunomax-agent`, a minimal runner that sends one query and exits: `kunomax-agent --query "summarize README.md"` (or `kunomax-agent "summarize README.md"`). `kunomax-agent --help` lists its options (`--model`, `--base-url`, `--max-turns`, `--enabled-toolsets`, `--disabled-toolsets`, `--list-tools`, `--save-trajectories`, …) and `kunomax-agent --version` prints the version; neither starts the agent. Run with no query, it prints the same help and exits. For anything else use `kunomax` (`kunomax -z <prompt>` is the scripted one-shot).
+The install also ships `max-agent`, a minimal runner that sends one query and exits: `max-agent --query "summarize README.md"` (or `max-agent "summarize README.md"`). `max-agent --help` lists its options (`--model`, `--base-url`, `--max-turns`, `--enabled-toolsets`, `--disabled-toolsets`, `--list-tools`, `--save-trajectories`, …) and `max-agent --version` prints the version; neither starts the agent. Run with no query, it prints the same help and exits. For anything else use `max` (`max -z <prompt>` is the scripted one-shot).
 
 ## Top-level commands
 
 | Command | Purpose |
 |---------|---------|
-| `kunomax chat` | Interactive or one-shot chat with the agent. |
-| `kunomax model` | Interactively choose the default provider and model. |
-| `kunomax moa` | Configure named Mixture of Agents presets selectable from the model picker. |
-| `kunomax fallback` | Manage fallback providers tried when the primary model errors. |
-| `kunomax gateway` | Run or manage the messaging gateway service. |
-| `kunomax proxy` | Local OpenAI-compatible proxy that attaches OAuth provider credentials. See [Subscription Proxy](../user-guide/features/subscription-proxy.md). |
-| `kunomax egress` | Outbound credential-injection firewall for remote terminal sandboxes (iron-proxy). Disabled by default. See [Egress proxy](../user-guide/egress/iron-proxy.md). |
-| `kunomax lsp` | Manage Language Server Protocol integration (semantic diagnostics for write_file/patch). |
-| `kunomax setup` | Interactive setup wizard for all or part of the configuration. |
-| `kunomax whatsapp` | Configure and pair the WhatsApp bridge. |
-| `kunomax whatsapp-cloud` | Configure the official Meta WhatsApp Business Cloud API adapter (Business account + public webhook required). Distinct from `kunomax whatsapp` (Baileys personal-account bridge). |
-| `kunomax slack` | Slack helpers (currently: generate the app manifest with every command as a native slash). |
-| `kunomax auth` | Manage credentials — add, list, remove, reset, status, logout. Handles OAuth flows for Codex/Nous/Anthropic. |
-| `kunomax login` / `logout` | **Deprecated** — use `kunomax auth` instead. |
-| `kunomax send` | Send a one-shot message to a configured messaging platform (Telegram, Discord, Slack, Signal, SMS, …). Useful from shell scripts, cron jobs, CI hooks, and monitoring daemons — no agent loop, no LLM. |
-| `kunomax peer` | Register peer Kunomax gateways on other machines and DM their agents' canonical Bot Chats (`kunomax peer dm <peer>[/<agent>] "…"`). The transport behind cross-machine agent-to-agent messaging. |
-| `kunomax secrets` | Manage external secret sources (currently Bitwarden Secrets Manager) for pulling API keys at process startup instead of from `~/.kunomax/.env`. |
-| `kunomax migrate` | Move over from another agent (`migrate grok-bot`, `migrate claude-code`, ... or bare to detect), or rewrite `config.yaml` for retired models and deprecated settings (`migrate xai`). |
-| `kunomax codex-runtime` | Noninteractive counterpart of `/model --runtime`: `migrate [--dry-run] [--json]` regenerates the Kunomax-managed block in `~/.codex/config.toml` for the selected agent. See [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md#running-the-migration-from-a-script). |
-| `kunomax status` | Show agent, auth, and platform status. |
-| `kunomax usage` | Show the configured account's rate-limit windows (the `/usage` block) without a session; `--json` for scripts. |
-| `kunomax cron` | Inspect and tick the cron scheduler. |
-| `kunomax pause` / `kunomax resume` | Global emergency stop: no new cron fires (built-in ticker, managed-cron webhook, misfire catch-up), kanban dispatch or gateway turns start until resumed. Interactive CLI, TUI and Desktop turns are gateway turns, so they are held too, and each surface shows "Kunomax is paused" with the reason and "run `kunomax resume`". Turns already running finish; in-flight work is never killed. |
-| `kunomax kanban` | Multi-agent collaboration board (tasks, links, dispatcher). |
-| `kunomax project` | Manage named, multi-folder workspaces (projects). Anchors desktop session grouping; kanban tasks linked to a project with a primary folder default to a deterministic worktree + branch. State is per-agent. |
-| `kunomax webhook` | Manage dynamic webhook subscriptions for event-driven activation. |
-| `kunomax hooks` | Inspect, approve, or remove shell-script hooks declared in `config.yaml`. |
-| `kunomax doctor` | Diagnose config and dependency issues. |
-| `kunomax verify` | Detect a project's build/test/start recipe and smoke-test it. See [`kunomax verify`](#kunomax-verify). |
-| `kunomax worktree` | Audit and reclaim accumulated git worktrees and merged branches (`list`, `prune`, `restore`). |
-| `kunomax security audit` | On-demand supply-chain audit (OSV.dev) for the venv, plugin requirements, and pinned MCP servers. |
-| `kunomax approvals` | Approval-prompt tools — mine approval history into allowlist proposals. |
-| `kunomax dump` | Copy-pasteable setup summary for support/debugging. |
-| `kunomax prompt-size` | Show a byte breakdown of the system prompt + tool schemas (skills index, memory, profile). Runs offline. |
-| `kunomax debug` | Debug tools — upload logs and system info for support. |
-| `kunomax backup` | Back up Kunomax home directory to a zip file. |
-| `kunomax checkpoints` | Inspect / prune / clear `~/.kunomax/checkpoints/` (the shadow store used by `/rollback`). Run with no args for a status overview. |
-| `kunomax import` | Restore a Kunomax backup from a zip file. |
-| `kunomax cloud` | List your Kunomax Cloud agents and copy this computer's agents into one, beside the agents already there (`--replace` replaces the whole cloud agent instead). |
-| `kunomax logs` | View, tail, and filter agent/gateway/error log files. |
-| `kunomax config` | Show, edit, migrate, and query configuration files. |
-| `kunomax skin` | List, switch, and tweak display skins. |
-| `kunomax console` | Open the safe Kunomax command console. |
-| `kunomax pairing` | Approve or revoke messaging pairing codes. |
-| `kunomax skills` | Browse, install, publish, audit, and configure skills. |
-| `kunomax bundles` | Group several skills under a single `/<name>` slash command. See [Skill Bundles](../user-guide/features/skills.md#skill-bundles). |
-| `kunomax curator` | Background skill maintenance — status, run, pause, pin. See [Curator](../user-guide/features/curator.md). |
-| `kunomax journey` (aliases `learning`, `memory-graph`) | Timeline of learned skills + memories over time. |
-| `kunomax memory` | Configure external memory provider. Plugin-specific subcommands (e.g. `kunomax honcho`) register automatically when their provider is active. |
-| `kunomax acp` | Run Kunomax as an ACP server for editor integration. |
-| `kunomax mcp` | Manage MCP server configurations. Running Kunomax as an MCP server is the [mcp-serve plugin](../user-guide/features/mcp.md#running-kunomax-as-an-mcp-server). |
-| `kunomax connectors` | List, connect, rename and disconnect hosted connector accounts, turn apps on or off per agent, and run read-only app calls from scripts. |
-| `kunomax plugins` | Manage Kunomax Agent plugins (install, enable, disable, remove). |
-| `kunomax portal` | Nous Portal status, subscription link, and Tool Gateway routing. See [Tool Gateway](../user-guide/features/tool-gateway.mdx). |
-| `kunomax tools` | Configure enabled tools per platform. |
-| `kunomax computer-use` | Install or check the Computer Use (cua-driver) backend (macOS/Windows/Linux). |
-| `kunomax pets` | Browse, install, and select [petdex](../user-guide/features/pets.md) animated pets shown across the CLI, TUI, and desktop app. Subcommands: `list`, `install`, `select`, `show`, `off`, `scale`, `remove`, `doctor`. |
-| `kunomax clipboard image` | Write this machine's clipboard image to a file (`--json` for scripts). Device-local: no gateway, no session store. |
-| `kunomax sessions` | Browse, export, prune, rename, and delete sessions. |
-| `kunomax insights` | Show token/cost/activity analytics. |
-| `kunomax claw` | OpenClaw migration (`migrate`, `cleanup`), from the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin; `kunomax claw migrate` is the same as `kunomax import-agent openclaw`. |
-| `kunomax import-agent` | Import an OpenClaw, Claude Code, Codex CLI or Cursor setup (from the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin). |
-| `kunomax dashboard` | Launch the web dashboard for managing config, API keys, and sessions. Deprecated: the gateway's Webapp and Kunomax Desktop replace it. |
-| `kunomax serve` | Start the Kunomax backend server (headless; powers the desktop app and remote backends). Deprecated as a way to host chats: the gateway is the supported backend. |
-| `kunomax webapp` | Open the Desktop workspace in a browser, served by the gateway. |
-| `kunomax desktop` (alias `gui`) | Build and launch the native Electron desktop app. |
-| `kunomax profile` | Manage agents — multiple isolated Kunomax instances. |
-| `kunomax completion` | Print shell completion scripts (bash/zsh/fish). |
-| `kunomax --version` | Show version information. |
-| `kunomax update` | Update to the latest stable release (or the selected channel) and reinstall dependencies. `--check` previews without installing; `--backup` takes a pre-pull `KUNOMAX_HOME` snapshot. |
-| `kunomax uninstall` | Remove Kunomax from the system. |
+| `max chat` | Interactive or one-shot chat with the agent. |
+| `max model` | Interactively choose the default provider and model. |
+| `max moa` | Configure named Mixture of Agents presets selectable from the model picker. |
+| `max fallback` | Manage fallback providers tried when the primary model errors. |
+| `max gateway` | Run or manage the messaging gateway service. |
+| `max proxy` | Local OpenAI-compatible proxy that attaches OAuth provider credentials. See [Subscription Proxy](../user-guide/features/subscription-proxy.md). |
+| `max egress` | Outbound credential-injection firewall for remote terminal sandboxes (iron-proxy). Disabled by default. See [Egress proxy](../user-guide/egress/iron-proxy.md). |
+| `max lsp` | Manage Language Server Protocol integration (semantic diagnostics for write_file/patch). |
+| `max setup` | Interactive setup wizard for all or part of the configuration. |
+| `max whatsapp` | Configure and pair the WhatsApp bridge. |
+| `max whatsapp-cloud` | Configure the official Meta WhatsApp Business Cloud API adapter (Business account + public webhook required). Distinct from `max whatsapp` (Baileys personal-account bridge). |
+| `max slack` | Slack helpers (currently: generate the app manifest with every command as a native slash). |
+| `max auth` | Manage credentials — add, list, remove, reset, status, logout. Handles OAuth flows for Codex/Nous/Anthropic. |
+| `max login` / `logout` | **Deprecated** — use `max auth` instead. |
+| `max send` | Send a one-shot message to a configured messaging platform (Telegram, Discord, Slack, Signal, SMS, …). Useful from shell scripts, cron jobs, CI hooks, and monitoring daemons — no agent loop, no LLM. |
+| `max peer` | Register peer Max gateways on other machines and DM their agents' canonical Bot Chats (`max peer dm <peer>[/<agent>] "…"`). The transport behind cross-machine agent-to-agent messaging. |
+| `max secrets` | Manage external secret sources (currently Bitwarden Secrets Manager) for pulling API keys at process startup instead of from `~/.max/.env`. |
+| `max migrate` | Move over from another agent (`migrate grok-bot`, `migrate claude-code`, ... or bare to detect), or rewrite `config.yaml` for retired models and deprecated settings (`migrate xai`). |
+| `max codex-runtime` | Noninteractive counterpart of `/model --runtime`: `migrate [--dry-run] [--json]` regenerates the Max-managed block in `~/.codex/config.toml` for the selected agent. See [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md#running-the-migration-from-a-script). |
+| `max status` | Show agent, auth, and platform status. |
+| `max usage` | Show the configured account's rate-limit windows (the `/usage` block) without a session; `--json` for scripts. |
+| `max cron` | Inspect and tick the cron scheduler. |
+| `max pause` / `max resume` | Global emergency stop: no new cron fires (built-in ticker, managed-cron webhook, misfire catch-up), kanban dispatch or gateway turns start until resumed. Interactive CLI, TUI and Desktop turns are gateway turns, so they are held too, and each surface shows "Max is paused" with the reason and "run `max resume`". Turns already running finish; in-flight work is never killed. |
+| `max kanban` | Multi-agent collaboration board (tasks, links, dispatcher). |
+| `max project` | Manage named, multi-folder workspaces (projects). Anchors desktop session grouping; kanban tasks linked to a project with a primary folder default to a deterministic worktree + branch. State is per-agent. |
+| `max webhook` | Manage dynamic webhook subscriptions for event-driven activation. |
+| `max hooks` | Inspect, approve, or remove shell-script hooks declared in `config.yaml`. |
+| `max doctor` | Diagnose config and dependency issues. |
+| `max verify` | Detect a project's build/test/start recipe and smoke-test it. See [`max verify`](#max-verify). |
+| `max worktree` | Audit and reclaim accumulated git worktrees and merged branches (`list`, `prune`, `restore`). |
+| `max security audit` | On-demand supply-chain audit (OSV.dev) for the venv, plugin requirements, and pinned MCP servers. |
+| `max approvals` | Approval-prompt tools — mine approval history into allowlist proposals. |
+| `max dump` | Copy-pasteable setup summary for support/debugging. |
+| `max prompt-size` | Show a byte breakdown of the system prompt + tool schemas (skills index, memory, profile). Runs offline. |
+| `max debug` | Debug tools — upload logs and system info for support. |
+| `max backup` | Back up Max home directory to a zip file. |
+| `max checkpoints` | Inspect / prune / clear `~/.max/checkpoints/` (the shadow store used by `/rollback`). Run with no args for a status overview. |
+| `max import` | Restore a Max backup from a zip file. |
+| `max cloud` | List your Max Cloud agents and copy this computer's agents into one, beside the agents already there (`--replace` replaces the whole cloud agent instead). |
+| `max logs` | View, tail, and filter agent/gateway/error log files. |
+| `max config` | Show, edit, migrate, and query configuration files. |
+| `max skin` | List, switch, and tweak display skins. |
+| `max console` | Open the safe Max command console. |
+| `max pairing` | Approve or revoke messaging pairing codes. |
+| `max skills` | Browse, install, publish, audit, and configure skills. |
+| `max bundles` | Group several skills under a single `/<name>` slash command. See [Skill Bundles](../user-guide/features/skills.md#skill-bundles). |
+| `max curator` | Background skill maintenance — status, run, pause, pin. See [Curator](../user-guide/features/curator.md). |
+| `max journey` (aliases `learning`, `memory-graph`) | Timeline of learned skills + memories over time. |
+| `max memory` | Configure external memory provider. Plugin-specific subcommands (e.g. `max honcho`) register automatically when their provider is active. |
+| `max acp` | Run Max as an ACP server for editor integration. |
+| `max mcp` | Manage MCP server configurations. Running Max as an MCP server is the [mcp-serve plugin](../user-guide/features/mcp.md#running-max-as-an-mcp-server). |
+| `max connectors` | List, connect, rename and disconnect hosted connector accounts, turn apps on or off per agent, and run read-only app calls from scripts. |
+| `max plugins` | Manage Max Agent plugins (install, enable, disable, remove). |
+| `max portal` | Nous Portal status, subscription link, and Tool Gateway routing. See [Tool Gateway](../user-guide/features/tool-gateway.mdx). |
+| `max tools` | Configure enabled tools per platform. |
+| `max computer-use` | Install or check the Computer Use (cua-driver) backend (macOS/Windows/Linux). |
+| `max pets` | Browse, install, and select [petdex](../user-guide/features/pets.md) animated pets shown across the CLI, TUI, and desktop app. Subcommands: `list`, `install`, `select`, `show`, `off`, `scale`, `remove`, `doctor`. |
+| `max clipboard image` | Write this machine's clipboard image to a file (`--json` for scripts). Device-local: no gateway, no session store. |
+| `max sessions` | Browse, export, prune, rename, and delete sessions. |
+| `max insights` | Show token/cost/activity analytics. |
+| `max claw` | OpenClaw migration (`migrate`, `cleanup`), from the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin; `max claw migrate` is the same as `max import-agent openclaw`. |
+| `max import-agent` | Import an OpenClaw, Claude Code, Codex CLI or Cursor setup (from the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin). |
+| `max dashboard` | Launch the web dashboard for managing config, API keys, and sessions. Deprecated: the gateway's Webapp and Max Desktop replace it. |
+| `max serve` | Start the Max backend server (headless; powers the desktop app and remote backends). Deprecated as a way to host chats: the gateway is the supported backend. |
+| `max webapp` | Open the Desktop workspace in a browser, served by the gateway. |
+| `max desktop` (alias `gui`) | Build and launch the native Electron desktop app. |
+| `max profile` | Manage agents — multiple isolated Max instances. |
+| `max completion` | Print shell completion scripts (bash/zsh/fish). |
+| `max --version` | Show version information. |
+| `max update` | Update to the latest stable release (or the selected channel) and reinstall dependencies. `--check` previews without installing; `--backup` takes a pre-pull `MAX_HOME` snapshot. |
+| `max uninstall` | Remove Max from the system. |
 
-## `kunomax chat`
+## `max chat`
 
 ```bash
-kunomax chat [options]
+max chat [options]
 ```
 
 Common options:
@@ -146,7 +146,7 @@ Common options:
 | `--checkpoints` | Enable filesystem checkpoints before destructive file changes. |
 | `--yolo` | Skip approval prompts. |
 | `--pass-session-id` | Pass the session ID into the system prompt. |
-| `--ignore-user-config` | Ignore `~/.kunomax/config.yaml` and use built-in defaults. Credentials in `.env` are still loaded. Only commands that leave settings alone run (chat, `acp`, `config get`/`show`/`check`, `status`, `doctor` without `--fix` or `--ack`, `gateway run`/`status`, `logs`, `sessions list`/`browse`/`export`, …); the rest, `dashboard` included, and any settings change attempted inside them, stop with an error. `gateway run` still reads its messaging-platform and `gateway:` settings from config.yaml. Config migrations wait for a normal start. Useful for isolated CI runs, reproducible bug reports, and third-party integrations. |
+| `--ignore-user-config` | Ignore `~/.max/config.yaml` and use built-in defaults. Credentials in `.env` are still loaded. Only commands that leave settings alone run (chat, `acp`, `config get`/`show`/`check`, `status`, `doctor` without `--fix` or `--ack`, `gateway run`/`status`, `logs`, `sessions list`/`browse`/`export`, …); the rest, `dashboard` included, and any settings change attempted inside them, stop with an error. `gateway run` still reads its messaging-platform and `gateway:` settings from config.yaml. Config migrations wait for a normal start. Useful for isolated CI runs, reproducible bug reports, and third-party integrations. |
 | `--ignore-rules` | Skip auto-injection of `AGENTS.md`, `SOUL.md`, `.cursorrules`, persistent memory, and preloaded skills. Combine with `--ignore-user-config` for a fully isolated run. |
 | `--safe-mode` | Troubleshooting mode: disable user customizations — user config, rules/memory injection, user and third-party plugins, shell hooks, and MCP servers (implies `--ignore-user-config` and `--ignore-rules`). Bundled provider profiles still run, so their request rules apply; a broken bundled provider cannot be isolated by safe mode. The gateway freezes code defaults plus your explicit options into the session and runs the turn in an isolated worker process that never reads the agent's config, so a broken `config.yaml` cannot block it. Requires an explicit `--model` (there is no agent default to inherit); pair with `--provider custom --base-url <url> --api-key <key>` for a fully explicit endpoint. |
 | `--base-url <url>` / `--api-key <key>` | Explicit OpenAI-compatible endpoint and launch-only key for `--provider custom`. The key is held in the running gateway's memory for this session and never written to disk. |
@@ -156,17 +156,17 @@ Common options:
 Examples:
 
 ```bash
-kunomax
-kunomax chat -q "Summarize the latest PRs"          # seeds an interactive session
-kunomax chat --oneshot -q "Summarize the latest PRs"  # answer and exit
-kunomax chat --provider openrouter --model anthropic/claude-sonnet-4.6
-kunomax chat --toolsets web,terminal,skills
-kunomax chat --quiet -q "Return only JSON"
-kunomax chat -q "Inspect this repository" --format stream-json
-kunomax chat --worktree -q "Review this repo and open a PR"
-kunomax chat --ignore-user-config --ignore-rules -q "Repro without my personal setup"
-kunomax chat --safe-mode --model gpt-4.1 -q "Is this bug mine or Kunomax'?"
-kunomax chat --safe-mode --provider custom --base-url http://127.0.0.1:8000/v1 --model local -q "Isolate against a local server"
+max
+max chat -q "Summarize the latest PRs"          # seeds an interactive session
+max chat --oneshot -q "Summarize the latest PRs"  # answer and exit
+max chat --provider openrouter --model anthropic/claude-sonnet-4.6
+max chat --toolsets web,terminal,skills
+max chat --quiet -q "Return only JSON"
+max chat -q "Inspect this repository" --format stream-json
+max chat --worktree -q "Review this repo and open a PR"
+max chat --ignore-user-config --ignore-rules -q "Repro without my personal setup"
+max chat --safe-mode --model gpt-4.1 -q "Is this bug mine or Max'?"
+max chat --safe-mode --provider custom --base-url http://127.0.0.1:8000/v1 --model local -q "Isolate against a local server"
 ```
 
 ### `--format stream-json` — structured JSONL output
@@ -177,7 +177,7 @@ quiet non-interactive CLI mode, and rejects an explicit `--tui` request. Every
 stdout line is one JSON object; diagnostics and the `session_id:` line stay on stderr.
 
 ```bash
-kunomax chat -q "Summarize this repository" --format stream-json
+max chat -q "Summarize this repository" --format stream-json
 ```
 
 Every event carries `timestamp` (Unix epoch milliseconds).
@@ -201,7 +201,7 @@ stdio) the process exit code reports the turn's outcome, on both the quiet and
 the non-quiet path: `0` the turn completed; `1` it failed, stopped partway
 (`partial`), hit the iteration budget, or never ran (credentials / agent init
 failed); `130` it was interrupted. A Kanban dispatcher-spawned worker
-(`KUNOMAX_KANBAN_TASK` set) whose turn failed only because the provider was
+(`MAX_KANBAN_TASK` set) whose turn failed only because the provider was
 rate-limited, overloaded, returning 5xx, timing out, or the account hit a
 billing/quota wall, exits
 `75` (`EX_TEMPFAIL`) so the dispatcher requeues the task without counting a
@@ -214,33 +214,33 @@ When chat answers and exits, `delegate_task` waits for its children and returns 
 results in the same turn instead of running them in the background. Details and limits:
 [Delegation: finite chat runs](../user-guide/features/delegation.md#finite-chat-runs).
 
-### `kunomax -z <prompt>` — scripted one-shot
+### `max -z <prompt>` — scripted one-shot
 
-For programmatic callers (shell scripts, CI, cron, parent processes piping in a prompt), `kunomax -z` is the purest one-shot entry point: **single prompt in, final response text out, nothing else on stdout or stderr.** No banner, no spinner, no tool previews, no `Session:` line — just the agent's final reply as plain text.
+For programmatic callers (shell scripts, CI, cron, parent processes piping in a prompt), `max -z` is the purest one-shot entry point: **single prompt in, final response text out, nothing else on stdout or stderr.** No banner, no spinner, no tool previews, no `Session:` line — just the agent's final reply as plain text.
 
 ```bash
-kunomax -z "What's the capital of France?"
+max -z "What's the capital of France?"
 # → Paris.
 
 # Parent scripts can cleanly capture the response:
-answer=$(kunomax -z "summarize this" < /path/to/file.txt)
+answer=$(max -z "summarize this" < /path/to/file.txt)
 ```
 
-Per-run overrides (no mutation to `~/.kunomax/config.yaml`):
+Per-run overrides (no mutation to `~/.max/config.yaml`):
 
 | Flag | Equivalent env var | Purpose |
 |---|---|---|
-| `-m` / `--model <model>` | `KUNOMAX_INFERENCE_MODEL` | Override the model for this run |
+| `-m` / `--model <model>` | `MAX_INFERENCE_MODEL` | Override the model for this run |
 | `--provider <provider>` | _(none)_ | Override the provider for this run |
 | `--usage-file <path>` | _(none)_ | Write a JSON usage report after the run (see below) |
 
 ```bash
-kunomax -z "…" --provider openrouter --model openai/gpt-5.5
+max -z "…" --provider openrouter --model openai/gpt-5.5
 # or:
-KUNOMAX_INFERENCE_MODEL=anthropic/claude-sonnet-4.6 kunomax -z "…"
+MAX_INFERENCE_MODEL=anthropic/claude-sonnet-4.6 max -z "…"
 ```
 
-Same agent, same tools, same skills — just strips every interactive / cosmetic layer. If you need tool output in the transcript too, use `kunomax chat --oneshot -q` instead; `-z` is explicitly for "I only want the final answer".
+Same agent, same tools, same skills — just strips every interactive / cosmetic layer. If you need tool output in the transcript too, use `max chat --oneshot -q` instead; `-z` is explicitly for "I only want the final answer".
 
 Exit codes: `0` the turn completed; `2` it failed or stopped partway (`partial`,
 iteration budget, `completed: false`) — even when an explanation was printed;
@@ -253,20 +253,20 @@ stdout is non-empty.
 
 #### `--usage-file` — JSON usage report for pipelines
 
-`kunomax -z "…" --usage-file /path/report.json` writes a machine-readable usage report after the run: `estimated_cost_usd`, `input_tokens` / `output_tokens` / `cache_read_tokens` / `cache_write_tokens` / `reasoning_tokens` / `total_tokens`, `api_calls`, `model`, `provider`, `session_id`, `service_tier`, the `completed` / `failed` / `partial` / `interrupted` flags and `turn_exit_reason` (why `completed` is false, e.g. `max_iterations_reached(3/3)`). Those top-level counters cover the **main agent loop** only. Auxiliary LLM calls made on the same run (title generation, vision, context compression, background review, …) are reported separately under `auxiliary` — the same totals plus a per-task `by_task` map — and `total_including_auxiliary` (`estimated_cost_usd`, `total_tokens`, `api_calls`) is the grand total to bill on. The report is written **even when the run fails**, so batch pipelines can always account for spend. It has no effect outside `-z`/`--oneshot`, and a broken usage write never masks the run's own outcome.
+`max -z "…" --usage-file /path/report.json` writes a machine-readable usage report after the run: `estimated_cost_usd`, `input_tokens` / `output_tokens` / `cache_read_tokens` / `cache_write_tokens` / `reasoning_tokens` / `total_tokens`, `api_calls`, `model`, `provider`, `session_id`, `service_tier`, the `completed` / `failed` / `partial` / `interrupted` flags and `turn_exit_reason` (why `completed` is false, e.g. `max_iterations_reached(3/3)`). Those top-level counters cover the **main agent loop** only. Auxiliary LLM calls made on the same run (title generation, vision, context compression, background review, …) are reported separately under `auxiliary` — the same totals plus a per-task `by_task` map — and `total_including_auxiliary` (`estimated_cost_usd`, `total_tokens`, `api_calls`) is the grand total to bill on. The report is written **even when the run fails**, so batch pipelines can always account for spend. It has no effect outside `-z`/`--oneshot`, and a broken usage write never masks the run's own outcome.
 
 ```bash
-kunomax -z "summarize this repo" --usage-file ~/.kunomax/cache/scratch/usage.json
-jq .total_including_auxiliary.estimated_cost_usd ~/.kunomax/cache/scratch/usage.json
-jq .auxiliary.by_task ~/.kunomax/cache/scratch/usage.json      # what did title generation / vision cost?
+max -z "summarize this repo" --usage-file ~/.max/cache/scratch/usage.json
+jq .total_including_auxiliary.estimated_cost_usd ~/.max/cache/scratch/usage.json
+jq .auxiliary.by_task ~/.max/cache/scratch/usage.json      # what did title generation / vision cost?
 ```
 
-## `kunomax model`
+## `max model`
 
-Interactive provider + model selector. **This is the command for adding new providers, setting up API keys, and running OAuth flows.** Run it from your terminal — not from inside an active Kunomax chat session.
+Interactive provider + model selector. **This is the command for adding new providers, setting up API keys, and running OAuth flows.** Run it from your terminal — not from inside an active Max chat session.
 
 ```bash
-kunomax model
+max model
 ```
 
 Use this when you want to:
@@ -277,12 +277,12 @@ Use this when you want to:
 - configure a custom/self-hosted endpoint
 - save the new default into config
 
-:::warning[kunomax model vs /model — know the difference]
-**`kunomax model`** (run from your terminal, outside any Kunomax session) is the **full provider setup wizard**. It can add new providers, run OAuth flows, prompt for API keys, and configure endpoints.
+:::warning[max model vs /model — know the difference]
+**`max model`** (run from your terminal, outside any Max session) is the **full provider setup wizard**. It can add new providers, run OAuth flows, prompt for API keys, and configure endpoints.
 
-**`/model`** (typed inside an active Kunomax chat session) can only **switch between providers and models you've already set up**. It cannot add new providers, run OAuth, or prompt for API keys.
+**`/model`** (typed inside an active Max chat session) can only **switch between providers and models you've already set up**. It cannot add new providers, run OAuth, or prompt for API keys.
 
-**If you need to add a new provider:** Exit your Kunomax session first (`Ctrl+C` or `/quit`), then run `kunomax model` from your terminal prompt.
+**If you need to add a new provider:** Exit your Max session first (`Ctrl+C` or `/quit`), then run `max model` from your terminal prompt.
 :::
 
 ### `/model` slash command (mid-session)
@@ -306,15 +306,15 @@ By default, `/model` changes apply **to the current session only**. Add `--globa
 ```
 
 :::info[What if I only see OpenRouter models?]
-If you've only configured OpenRouter, `/model` will only show OpenRouter models. To add another provider (Anthropic, DeepSeek, etc.), exit your session and run `kunomax model` from the terminal.
+If you've only configured OpenRouter, `/model` will only show OpenRouter models. To add another provider (Anthropic, DeepSeek, etc.), exit your session and run `max model` from the terminal.
 :::
 
 On a `--global` switch, provider and base URL changes are persisted to `config.yaml` alongside the model. When switching away from a custom endpoint, the stale base URL is cleared to prevent it leaking into other providers.
 
-## `kunomax gateway`
+## `max gateway`
 
 ```bash
-kunomax gateway <subcommand>
+max gateway <subcommand>
 ```
 
 Subcommands:
@@ -333,22 +333,22 @@ Subcommands:
 | `install` | Install as a systemd (Linux) or launchd (macOS) background service. |
 | `uninstall` | Remove the installed service. |
 | `setup` | Interactive messaging-platform setup. |
-| `migrate` | Run `kunomax gateway migrate --backends` to preview moving `kunomax serve` or `kunomax dashboard` to the gateway, then `kunomax gateway migrate --backends --apply` to [make the move](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway). The Webapp takes over the backend's existing address (usually `:9119`, even if the Webapp already runs on `:9120`) and preserves Nous OAuth sign-in automatically. New installs default to `:9120`. With `--backends`, use `--status` to check the last or current run and `--restore` to undo a finished move. `--dry-run` prevents changes; `-y`/`--yes` skips confirmation. For older installs with one gateway per agent, see [Migrating from per-agent gateways](../user-guide/multi-profile-gateways.md#migrating-from-per-profile-gateways). |
-| `migrate-legacy` | Remove legacy `kunomax.service` units left over from pre-rename installs. Agent units (`kunomax-gateway-<profile>.service`) and unrelated services are never touched. Flags: `--dry-run`, `-y`/`--yes`. |
-| `enroll` | Experimental: enroll this gateway with a relay connector and save relay credentials for connector-backed platforms. See [Kunomax Relay](../user-guide/messaging/relay.md). |
+| `migrate` | Run `max gateway migrate --backends` to preview moving `max serve` or `max dashboard` to the gateway, then `max gateway migrate --backends --apply` to [make the move](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway). The Webapp takes over the backend's existing address (usually `:9119`, even if the Webapp already runs on `:9120`) and preserves Nous OAuth sign-in automatically. New installs default to `:9120`. With `--backends`, use `--status` to check the last or current run and `--restore` to undo a finished move. `--dry-run` prevents changes; `-y`/`--yes` skips confirmation. For older installs with one gateway per agent, see [Migrating from per-agent gateways](../user-guide/multi-profile-gateways.md#migrating-from-per-profile-gateways). |
+| `migrate-legacy` | Remove legacy `max.service` units left over from pre-rename installs. Agent units (`max-gateway-<profile>.service`) and unrelated services are never touched. Flags: `--dry-run`, `-y`/`--yes`. |
+| `enroll` | Experimental: enroll this gateway with a relay connector and save relay credentials for connector-backed platforms. See [Max Relay](../user-guide/messaging/relay.md). |
 
 Options:
 
 | Option | Description |
 |--------|-------------|
-| `--all` | On `start` / `restart` / `stop`: act on **every agent's** gateway, not just the active `KUNOMAX_HOME`. Useful if you run multiple agents side-by-side and want to restart them all after `kunomax update`. |
+| `--all` | On `start` / `restart` / `stop`: act on **every agent's** gateway, not just the active `MAX_HOME`. Useful if you run multiple agents side-by-side and want to restart them all after `max update`. |
 | `-y`, `--yes` | On `stop` / `restart`: when the gateway is running chat turns, cron jobs or background delegations, the command lists them and asks `y/N` before interrupting them. `--yes` skips the question. With no terminal to ask on (scripts, cron) it refuses unless `--yes` is passed. `--interrupt` is an alias. |
-| `--detach` | On `restart`: when no gateway service is installed, start the replacement in the background (the way `kunomax gateway ensure` starts one) instead of in the current terminal. The desktop app and the updater's recovery restart pass it so their short-lived restart call never becomes the gateway itself. Service, supervisor and Windows-task restarts are unchanged. |
-| `--no-supervise` | On `run`: inside the s6-overlay Docker image, opt out of auto-supervision and use pre-s6 foreground semantics — gateway runs as the container's main process with no auto-restart. No-op outside the s6 image. Equivalent to setting `KUNOMAX_GATEWAY_NO_SUPERVISE=1`. |
+| `--detach` | On `restart`: when no gateway service is installed, start the replacement in the background (the way `max gateway ensure` starts one) instead of in the current terminal. The desktop app and the updater's recovery restart pass it so their short-lived restart call never becomes the gateway itself. Service, supervisor and Windows-task restarts are unchanged. |
+| `--no-supervise` | On `run`: inside the s6-overlay Docker image, opt out of auto-supervision and use pre-s6 foreground semantics — gateway runs as the container's main process with no auto-restart. No-op outside the s6 image. Equivalent to setting `MAX_GATEWAY_NO_SUPERVISE=1`. |
 | `--external-supervisor` | On `run`: declare that a wrapper-provided process manager owns the foreground gateway. Use this when `sudo`, `env -i`, or another wrapper strips launchd/systemd's native environment marker. In-chat restarts and updates exit back to that manager instead of spawning a detached replacement. |
 
 `--external-supervisor` is a restart-policy contract: an in-chat restart,
-`kunomax gateway restart`, or service-restart update exits with status `75`
+`max gateway restart`, or service-restart update exits with status `75`
 (the CLI then waits for the supervisor's fresh PID instead of running a
 foreground gateway of its own), so the wrapper's supervisor must
 relaunch the gateway after that nonzero exit. For systemd, use
@@ -357,39 +357,39 @@ relaunch the gateway after that nonzero exit. For systemd, use
 unsuccessful exits. Without that policy, a requested restart leaves the gateway
 stopped.
 
-`kunomax gateway enroll` accepts `--token`, `--connector-url`, `--gateway-id`, and `--wake-url`. It exchanges the enrollment token with the connector and writes the resulting `GATEWAY_RELAY_ID`, `GATEWAY_RELAY_SECRET`, `GATEWAY_RELAY_DELIVERY_KEY`, optional `GATEWAY_RELAY_URL`, and (when `--wake-url` is given) `GATEWAY_RELAY_WAKE_URL` values to the active agent's `.env`.
+`max gateway enroll` accepts `--token`, `--connector-url`, `--gateway-id`, and `--wake-url`. It exchanges the enrollment token with the connector and writes the resulting `GATEWAY_RELAY_ID`, `GATEWAY_RELAY_SECRET`, `GATEWAY_RELAY_DELIVERY_KEY`, optional `GATEWAY_RELAY_URL`, and (when `--wake-url` is given) `GATEWAY_RELAY_WAKE_URL` values to the active agent's `.env`.
 
 :::tip[WSL users]
-Use `kunomax gateway run` instead of `kunomax gateway start` — WSL's systemd support is unreliable. Wrap it in tmux for persistence: `tmux new -s kunomax 'kunomax gateway run'`. See [WSL FAQ](./faq.md#wsl-gateway-keeps-disconnecting-or-kunomax-gateway-start-fails) for details.
+Use `max gateway run` instead of `max gateway start` — WSL's systemd support is unreliable. Wrap it in tmux for persistence: `tmux new -s max 'max gateway run'`. See [WSL FAQ](./faq.md#wsl-gateway-keeps-disconnecting-or-max-gateway-start-fails) for details.
 :::
 
 ### Local runtime discovery and startup
 
-`kunomax gateway ensure [--json] [--timeout 60]` discovers or starts the active agent's
+`max gateway ensure [--json] [--timeout 60]` discovers or starts the active agent's
 session runtime and prints one JSON object (`state`, `reason_code`, and an `endpoint` only
 once authenticated discovery reports compatible readiness; never tickets or credentials).
 It waits for an existing or starting owner instead of replacing it and never installs a
 service. Exit `0` means ready; any other code is a refusal or a deadline, never permission
 to start a replacement. Service identity checks, the home-permission policy behind
 `unsafe_control_permissions`, and every exit code:
-[Gateway internals: `kunomax gateway ensure`](../developer-guide/gateway-internals.md#kunomax-gateway-ensure).
+[Gateway internals: `max gateway ensure`](../developer-guide/gateway-internals.md#max-gateway-ensure).
 
-`kunomax gateway attach [--json] [--start] [--recover] [--timeout 60]` is the attach step for a
+`max gateway attach [--json] [--start] [--recover] [--timeout 60]` is the attach step for a
 local client that dials the gateway itself (a third-party chat UI, for example). It prints
 `ensure`'s JSON plus, once the gateway is attachable, `url` (`ws://127.0.0.1:<port>/api/ws`),
-`protocol` (`kunomax-gateway-v1`), `protocols` (the WebSocket subprotocols to dial with) and
+`protocol` (`max-gateway-v1`), `protocols` (the WebSocket subprotocols to dial with) and
 `ticket`. The ticket is single-use, bound to the active agent, and expires 30 seconds after it
 is minted; it goes to stdout for the calling process only and is never logged. A plain call only
 discovers the gateway; `--start` starts it when none serves the agent; `--recover` discovers
-first and starts (or replaces an older Kunomax's gateway) only when it is not ready. An unmanaged
+first and starts (or replaces an older Max's gateway) only when it is not ready. An unmanaged
 gateway that `attach` starts (no service installed) stops itself once it has been idle for a while.
 With no gateway to attach,
 the JSON carries `message` (the `gateway <state>: <reason>` lines, with the remedy when there is
 one), the same text goes to stderr, and the exit code is `ensure`'s for that verdict. The Ink TUI
 attaches through the same code. Details and the dial rules:
-[Gateway internals: `kunomax gateway attach`](../developer-guide/gateway-internals.md#kunomax-gateway-attach).
+[Gateway internals: `max gateway attach`](../developer-guide/gateway-internals.md#max-gateway-attach).
 
-`kunomax gateway tickets (--probe | --serve) [--json]` is for a client that reaches the gateway
+`max gateway tickets (--probe | --serve) [--json]` is for a client that reaches the gateway
 over SSH and calls its HTTP API through a forwarded port. `--probe` prints
 one JSON line (`protocol`, the ticket `purposes` it mints, `windows_service_session`) and touches
 no gateway. `--serve` prints a hello line with the running gateway's endpoint, then answers each
@@ -400,10 +400,10 @@ that reaches every agent the gateway serves. It never starts a gateway, and tick
 protocol and the client rules:
 [Gateway over SSH: client contract](../developer-guide/gateway-ssh-clients.md).
 
-## `kunomax lsp`
+## `max lsp`
 
 ```bash
-kunomax lsp <subcommand>
+max lsp <subcommand>
 ```
 
 Manage the Language Server Protocol integration. LSP runs real
@@ -427,19 +427,19 @@ Subcommands:
 See [LSP — Semantic Diagnostics](../user-guide/features/lsp.md) for
 the full guide, supported languages, and configuration knobs.
 
-## `kunomax setup`
+## `max setup`
 
 ```bash
-kunomax setup [model|tts|terminal|gateway|tools|agent] [--non-interactive] [--reset] [--quick] [--reconfigure] [--portal]
+max setup [model|tts|terminal|gateway|tools|agent] [--non-interactive] [--reset] [--quick] [--reconfigure] [--portal]
 ```
 
-**Easiest path:** `kunomax setup --portal` — OAuth into Nous Portal and opt into the [Tool Gateway](../user-guide/features/tool-gateway.mdx) in one shot.
+**Easiest path:** `max setup --portal` — OAuth into Nous Portal and opt into the [Tool Gateway](../user-guide/features/tool-gateway.mdx) in one shot.
 
 **First run:** launches the first-time wizard.
 
 **Returning user (already configured):** drops straight into the full reconfigure wizard — every prompt shows your current value as its default, press Enter to keep or type a new value. No menu.
 
-**Coming from another agent:** when the first run finds an OpenClaw, Claude Code, Codex CLI or Cursor setup (`~/.openclaw`, `~/.claude`, `~/.codex`, `~/.cursor`), it first asks **"Import your setup from …?"** (default yes). With more than one found, you then pick which from a checklist. Setup installs the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin from the catalog, unless you already have it, and runs its import for each pick, which shows a preview and asks before changing anything (OpenClaw's allowlisted API keys and bot tokens are included, as the old built-in step did). After an import that brought a model and its key, the first choice of **"How do you want to power Kunomax?"** is **Keep my imported model (…)**, the default. Nothing found, a no, `--non-interactive` or a setup started by the dashboard: no question and nothing installed. On an already configured install, run `kunomax import-agent` instead.
+**Coming from another agent:** when the first run finds an OpenClaw, Claude Code, Codex CLI or Cursor setup (`~/.openclaw`, `~/.claude`, `~/.codex`, `~/.cursor`), it first asks **"Import your setup from …?"** (default yes). With more than one found, you then pick which from a checklist. Setup installs the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin from the catalog, unless you already have it, and runs its import for each pick, which shows a preview and asks before changing anything (OpenClaw's allowlisted API keys and bot tokens are included, as the old built-in step did). After an import that brought a model and its key, the first choice of **"How do you want to power Max?"** is **Keep my imported model (…)**, the default. Nothing found, a no, `--non-interactive` or a setup started by the dashboard: no question and nothing installed. On an already configured install, run `max import-agent` instead.
 
 Jump into one section instead of the full wizard:
 
@@ -458,13 +458,13 @@ Options:
 | `--quick` | On returning-user runs: only prompt for items that are missing or unset. Skip items you already have configured. |
 | `--non-interactive` | Use defaults / environment values without prompts. |
 | `--reset` | Reset configuration to defaults before setup. |
-| `--reconfigure` | Backwards-compat alias — bare `kunomax setup` on an existing install now does this by default. |
+| `--reconfigure` | Backwards-compat alias — bare `max setup` on an existing install now does this by default. |
 | `--portal` | One-shot Nous Portal setup: log in via OAuth, set Nous as the inference provider, and opt into the [Tool Gateway](../user-guide/features/tool-gateway.mdx). Skips the rest of the wizard. |
 
-## `kunomax portal`
+## `max portal`
 
 ```bash
-kunomax portal [status|open|tools]
+max portal [status|open|tools]
 ```
 
 Inspect Nous Portal auth, Tool Gateway routing, and reach the subscription page. Subcommand-less invocation runs `status`.
@@ -475,23 +475,23 @@ Inspect Nous Portal auth, Tool Gateway routing, and reach the subscription page.
 | `open` | Open `portal.nousresearch.com/manage-subscription` in your default browser. |
 | `tools` | List every Tool Gateway partner (Firecrawl, FAL, OpenAI TTS, Browser Use, Modal) and which are routed via Nous. |
 
-For configuration of the gateway itself, see [Tool Gateway](../user-guide/features/tool-gateway.mdx). For the one-shot setup path, see `kunomax setup --portal` above.
+For configuration of the gateway itself, see [Tool Gateway](../user-guide/features/tool-gateway.mdx). For the one-shot setup path, see `max setup --portal` above.
 
-## `kunomax whatsapp`
+## `max whatsapp`
 
 ```bash
-kunomax whatsapp
+max whatsapp
 ```
 
 Runs the WhatsApp pairing/setup flow, including mode selection and QR-code pairing.
 
-## `kunomax slack`
+## `max slack`
 
 ```bash
-kunomax slack manifest              # print manifest to stdout
-kunomax slack manifest --write      # write to ~/.kunomax/slack-manifest.json
-kunomax slack manifest --long-description-file AGENTS.md --write
-kunomax slack manifest --slashes-only  # just the features.slash_commands array
+max slack manifest              # print manifest to stdout
+max slack manifest --write      # write to ~/.max/slack-manifest.json
+max slack manifest --long-description-file AGENTS.md --write
+max slack manifest --slashes-only  # just the features.slash_commands array
 ```
 
 Generates a Slack app manifest that registers every gateway command in
@@ -504,89 +504,89 @@ reinstall if scopes or slash commands changed.
 
 | Flag | Default | Purpose |
 |------|---------|---------|
-| `--write [PATH]` | stdout | Write to a file instead of stdout. Bare `--write` writes `$KUNOMAX_HOME/slack-manifest.json`. |
-| `--name NAME` | `Kunomax` | Bot display name in Slack. |
+| `--write [PATH]` | stdout | Write to a file instead of stdout. Bare `--write` writes `$MAX_HOME/slack-manifest.json`. |
+| `--name NAME` | `Max` | Bot display name in Slack. |
 | `--description DESC` | default blurb | Bot description shown in the Slack app directory. |
 | `--long-description TEXT` | unset | Set `display_information.long_description` inline (175–4,000 characters). Incompatible with `--slashes-only`. |
 | `--long-description-file PATH` | unset | Read the long description from a UTF-8 text file, preserving its contents exactly. Mutually exclusive with `--long-description` and incompatible with `--slashes-only`. |
 | `--slashes-only` | off | Emit only `features.slash_commands` for merging into a manually-maintained manifest. |
 
-Run `kunomax slack manifest --write` again after `kunomax update` to pick
+Run `max slack manifest --write` again after `max update` to pick
 up any new commands.
 
 
-## `kunomax send`
+## `max send`
 
 ```bash
-kunomax send --to <target> "message text"
-kunomax send --to <target> --file <path>
-echo "message" | kunomax send --to <target>
-kunomax send --list [platform]
+max send --to <target> "message text"
+max send --to <target> --file <path>
+echo "message" | max send --to <target>
+max send --list [platform]
 ```
 
-Send a one-shot message to a configured messaging platform without spinning up an agent or gateway loop. Reuses the gateway's already-configured credentials (`~/.kunomax/.env` + `~/.kunomax/config.yaml`) so ops scripts, cron jobs, CI hooks, and monitoring daemons can post status updates without reimplementing each platform's REST client.
+Send a one-shot message to a configured messaging platform without spinning up an agent or gateway loop. Reuses the gateway's already-configured credentials (`~/.max/.env` + `~/.max/config.yaml`) so ops scripts, cron jobs, CI hooks, and monitoring daemons can post status updates without reimplementing each platform's REST client.
 
-For bot-token platforms (Telegram, Discord, Slack, Signal, SMS, WhatsApp-CloudAPI) no running gateway is required — `kunomax send` talks directly to the platform's REST endpoint. Plugin platforms that need a persistent adapter still require a live gateway.
+For bot-token platforms (Telegram, Discord, Slack, Signal, SMS, WhatsApp-CloudAPI) no running gateway is required — `max send` talks directly to the platform's REST endpoint. Plugin platforms that need a persistent adapter still require a live gateway.
 
 | Option | Description |
 |--------|-------------|
 | `-t`, `--to <TARGET>` | Delivery target. Formats: `platform` (uses home channel), `platform:chat_id`, `platform:chat_id:thread_id`, or `platform:#channel-name`. Examples: `telegram`, `telegram:-1001234567890`, `discord:#ops`, `slack:C0123ABCD`, `signal:+15551234567`. |
 | `-f`, `--file <PATH>` | Read the message body from `PATH` (text files only — logs, reports, markdown). Pass `-` to force reading from stdin. To send an image or other binary file, use `MEDIA:<path>` (see below). |
 | `-s`, `--subject <LINE>` | Prepend a subject/header line before the message body. |
-| `--mention <PHONE_OR_JID>` | WhatsApp only: add a native participant mention. Repeat for several people; bare phone numbers are normalized to JIDs. Put each matching `@<number>` near the start of the message text, e.g. `kunomax send --to whatsapp:GROUP@g.us --mention 15551234567 "@15551234567 hello"`. |
+| `--mention <PHONE_OR_JID>` | WhatsApp only: add a native participant mention. Repeat for several people; bare phone numbers are normalized to JIDs. Put each matching `@<number>` near the start of the message text, e.g. `max send --to whatsapp:GROUP@g.us --mention 15551234567 "@15551234567 hello"`. |
 | `-l`, `--list [platform]` | List configured targets across all platforms (or only the given platform). |
 | `-q`, `--quiet` | Suppress stdout on success — useful in scripts (rely on exit code only). |
 | `--json` | Emit raw JSON result instead of human-readable output. |
 
-If neither a positional `message` argument nor `--file` is provided, `kunomax send` reads from stdin when it is not a TTY. Exit codes: `0` on success, `1` on delivery/backend failure, `2` on usage errors.
+If neither a positional `message` argument nor `--file` is provided, `max send` reads from stdin when it is not a TTY. Exit codes: `0` on success, `1` on delivery/backend failure, `2` on usage errors.
 
 ### Sending images and other media
 
 `--file` is for *text* bodies only. To deliver an image, document, video, or audio file as a native platform attachment, reference it inside the message text with the `MEDIA:<local_path>` directive:
 
 ```bash
-kunomax send --to telegram "MEDIA:~/.kunomax/cache/scratch/screenshot.png"
-kunomax send --to telegram "Build chart for today MEDIA:~/.kunomax/cache/scratch/chart.png"   # with caption
-kunomax send --to discord:#ops "MEDIA:~/.kunomax/cache/scratch/report.pdf"
+max send --to telegram "MEDIA:~/.max/cache/scratch/screenshot.png"
+max send --to telegram "Build chart for today MEDIA:~/.max/cache/scratch/chart.png"   # with caption
+max send --to discord:#ops "MEDIA:~/.max/cache/scratch/report.pdf"
 ```
 
 By default, image files are sent as photos (platforms like Telegram recompress these). Add `[[as_document]]` to the message to deliver them as uncompressed file attachments instead:
 
 ```bash
-kunomax send --to telegram "[[as_document]] MEDIA:~/.kunomax/cache/scratch/screenshot.png"
+max send --to telegram "[[as_document]] MEDIA:~/.max/cache/scratch/screenshot.png"
 ```
 
 Examples:
 
 ```bash
-kunomax send --to telegram "deploy finished"
-echo "RAM 92%" | kunomax send --to telegram:-1001234567890
-kunomax send --to discord:#ops --file ~/.kunomax/cache/scratch/report.md
-kunomax send --to slack:#eng --subject "[CI]" --file build.log
-kunomax send --list                  # all platforms
-kunomax send --list telegram         # filter by platform
+max send --to telegram "deploy finished"
+echo "RAM 92%" | max send --to telegram:-1001234567890
+max send --to discord:#ops --file ~/.max/cache/scratch/report.md
+max send --to slack:#eng --subject "[CI]" --file build.log
+max send --list                  # all platforms
+max send --list telegram         # filter by platform
 ```
 
 
 
-## `kunomax peer`
+## `max peer`
 
 ```bash
-kunomax peer add <name> --url http://host:port --key <API_SERVER_KEY>
-kunomax peer list
-kunomax peer dm <peer>[/<agent>] "message"
-kunomax peer run <peer>[/<agent>] --idempotency-key <key> "message"
-kunomax peer status <peer>[/<agent>] <run_id>
-kunomax peer stop <peer>[/<agent>] <run_id>
-kunomax peer remove <name>
+max peer add <name> --url http://host:port --key <API_SERVER_KEY>
+max peer list
+max peer dm <peer>[/<agent>] "message"
+max peer run <peer>[/<agent>] --idempotency-key <key> "message"
+max peer status <peer>[/<agent>] <run_id>
+max peer stop <peer>[/<agent>] <run_id>
+max peer remove <name>
 ```
 
-Agent-to-agent DMs across machines. Register another Kunomax gateway (any machine
+Agent-to-agent DMs across machines. Register another Max gateway (any machine
 running the `api_server` platform) as a *peer*, then message its agents:
-`kunomax peer dm` resolves the remote agent's canonical **Bot Chat** session
+`max peer dm` resolves the remote agent's canonical **Bot Chat** session
 over the peer's API server, runs one agent turn there, and prints the reply
 on stdout — the cross-machine twin of the local
-`kunomax -p <bot> chat --in ~ -c "Bot Chat" …` agent-messaging command.
+`max -p <bot> chat --in ~ -c "Bot Chat" …` agent-messaging command.
 
 `<peer>` alone targets the peer gateway's main agent;
 `<peer>/<agent>` targets a named agent on a multiplexed peer (routed via
@@ -594,7 +594,7 @@ its `/p/<profile>/` mirror).
 
 | Subcommand | Description |
 |--------|-------------|
-| `add <name> --url <URL> [--key <KEY>] [--note TEXT]` | Register or update a peer. The URL goes to `config.yaml` (`bot_peers`); the key is stored as `KUNOMAX_PEER_<NAME>_KEY` in `~/.kunomax/.env`. |
+| `add <name> --url <URL> [--key <KEY>] [--note TEXT]` | Register or update a peer. The URL goes to `config.yaml` (`bot_peers`); the key is stored as `MAX_PEER_<NAME>_KEY` in `~/.max/.env`. |
 | `list` | List peers and whether each has a key configured. |
 | `dm <peer>[/<agent>] [message]` | Message the peer agent's canonical Bot Chat and print the reply (`--json` for machine-readable output; message falls back to stdin). |
 | `run <peer>[/<agent>] [message]` | Start a long canonical Bot Chat turn asynchronously and return its `run_id`, session ID, and idempotency key (`--json` supported). Reuse `--idempotency-key` when retrying the same request. |
@@ -604,20 +604,20 @@ its `/p/<profile>/` mirror).
 
 When at least one peer is registered, the Agents messaging protocol
 (`agent.bot_mode_protocol`) taught to every canonical Bot Chat automatically
-includes the peer roster and the `kunomax peer dm` pattern, so agents discover
+includes the peer roster and the `max peer dm` pattern, so agents discover
 cross-machine teammates without SOUL edits. See
 [Agents](../user-guide/bot-mode.md).
 
 Exit codes: `0` on success, `1` on delivery/peer failure, `2` on usage errors.
 
-## `kunomax secrets`
+## `max secrets`
 
 ```bash
-kunomax secrets bitwarden <subcommand>
-kunomax secrets bw <subcommand>          # short alias
+max secrets bitwarden <subcommand>
+max secrets bw <subcommand>          # short alias
 ```
 
-Pull API keys from an external secret manager at process startup instead of storing them in `~/.kunomax/.env`. Currently supports **Bitwarden Secrets Manager**. See the full guide: [Bitwarden integration](../user-guide/secrets/bitwarden.md).
+Pull API keys from an external secret manager at process startup instead of storing them in `~/.max/.env`. Currently supports **Bitwarden Secrets Manager**. See the full guide: [Bitwarden integration](../user-guide/secrets/bitwarden.md).
 
 `bitwarden` (alias `bw`) subcommands:
 
@@ -631,15 +631,15 @@ Pull API keys from an external secret manager at process startup instead of stor
 | `disable` | Turn off the Bitwarden integration. |
 
 
-## `kunomax migrate`
+## `max migrate`
 
 ```bash
-kunomax migrate                 # find another agent's setup here and offer to import it
-kunomax migrate <agent>         # openclaw, claude-code, codex, cursor, grok-bot or openbot
-kunomax migrate <type>          # xai, relay
+max migrate                 # find another agent's setup here and offer to import it
+max migrate <agent>         # openclaw, claude-code, codex, cursor, grok-bot or openbot
+max migrate <type>          # xai, relay
 ```
 
-Bare `kunomax migrate` looks for OpenClaw, Claude Code, Codex CLI, Cursor, Grok Bot and OpenBot on this computer and offers to import what it finds, the same step a first `kunomax setup` runs (without setup's own choices: OpenClaw keys come over only with `kunomax migrate openclaw --migrate-secrets`). `kunomax migrate <agent>` imports from that agent even when nothing is detected: it installs the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin from the catalog when it is missing, then runs `kunomax import-agent <agent>` (preview, then confirmation). It takes `--source`, `--dry-run`, `--overwrite` and `-y`; `grok-bot` and `openbot` also take `--activate-routines` and `--bot <name>`; `openclaw` takes `--migrate-secrets` (API keys and bot tokens come over only with it, unlike first-run setup, which passes it).
+Bare `max migrate` looks for OpenClaw, Claude Code, Codex CLI, Cursor, Grok Bot and OpenBot on this computer and offers to import what it finds, the same step a first `max setup` runs (without setup's own choices: OpenClaw keys come over only with `max migrate openclaw --migrate-secrets`). `max migrate <agent>` imports from that agent even when nothing is detected: it installs the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin from the catalog when it is missing, then runs `max import-agent <agent>` (preview, then confirmation). It takes `--source`, `--dry-run`, `--overwrite` and `-y`; `grok-bot` and `openbot` also take `--activate-routines` and `--bot <name>`; `openclaw` takes `--migrate-secrets` (API keys and bot tokens come over only with it, unlike first-run setup, which passes it).
 
 The `xai` and `relay` types diagnose and (optionally) rewrite the active `config.yaml` to replace references to retired models or deprecated settings. A timestamped backup of the original `config.yaml` is taken before any rewrite (skip with `--no-backup`).
 
@@ -657,13 +657,13 @@ Common flags for migration subcommands:
 
 
 
-## `kunomax codex-runtime`
+## `max codex-runtime`
 
 ```bash
-kunomax codex-runtime migrate [--dry-run] [--json]
+max codex-runtime migrate [--dry-run] [--json]
 ```
 
-Runs the `~/.codex/config.toml` migration that `/model --runtime codex_app_server` triggers, without a chat session: Kunomax' `mcp_servers` (plus installed codex plugins and the `default_permissions` default) are projected into the managed block for the selected agent (`kunomax -p <name> codex-runtime migrate`). User text outside the block is kept verbatim; a user-owned `[mcp_servers.<name>]` with the same name as a Kunomax server is preserved and the Kunomax projection for that name skipped (reported as `preserved_user_servers`). The result is validated as TOML before an atomic write; exit code is 1 when the report contains errors.
+Runs the `~/.codex/config.toml` migration that `/model --runtime codex_app_server` triggers, without a chat session: Max' `mcp_servers` (plus installed codex plugins and the `default_permissions` default) are projected into the managed block for the selected agent (`max -p <name> codex-runtime migrate`). User text outside the block is kept verbatim; a user-owned `[mcp_servers.<name>]` with the same name as a Max server is preserved and the Max projection for that name skipped (reported as `preserved_user_servers`). The result is validated as TOML before an atomic write; exit code is 1 when the report contains errors.
 
 | Flag | Description |
 |------|-------------|
@@ -671,13 +671,13 @@ Runs the `~/.codex/config.toml` migration that `/model --runtime codex_app_serve
 | `--json` | Print the full migration report as JSON (`migrated`, `preserved_user_servers`, `skipped_keys_per_server`, `errors`, `target_path`, `written`). |
 
 
-## `kunomax proxy`
+## `max proxy`
 
 ```bash
-kunomax proxy <subcommand>
+max proxy <subcommand>
 ```
 
-Run a local OpenAI-compatible HTTP server that forwards requests to an OAuth-authenticated upstream provider (e.g. Nous Portal, xAI). External apps point at the proxy with the token in `~/.kunomax/proxy_token` (`kunomax proxy start` also shows it on a terminal); the proxy attaches your real OAuth credentials on the way out. See [Subscription Proxy](../user-guide/features/subscription-proxy.md) for the full guide.
+Run a local OpenAI-compatible HTTP server that forwards requests to an OAuth-authenticated upstream provider (e.g. Nous Portal, xAI). External apps point at the proxy with the token in `~/.max/proxy_token` (`max proxy start` also shows it on a terminal); the proxy attaches your real OAuth credentials on the way out. See [Subscription Proxy](../user-guide/features/subscription-proxy.md) for the full guide.
 
 | Subcommand | Description |
 |------------|-------------|
@@ -686,13 +686,13 @@ Run a local OpenAI-compatible HTTP server that forwards requests to an OAuth-aut
 | `providers` | List available proxy upstream providers. |
 
 
-## `kunomax security`
+## `max security`
 
 ```bash
-kunomax security <subcommand>
+max security <subcommand>
 ```
 
-On-demand vulnerability scan against [OSV.dev](https://osv.dev). Covers the Kunomax venv (installed PyPI distributions), Python dependencies declared by plugins under `~/.kunomax/plugins/`, and pinned `npx`/`uvx` MCP servers in `config.yaml`. Does NOT scan globally-installed packages or editor/browser extensions.
+On-demand vulnerability scan against [OSV.dev](https://osv.dev). Covers the Max venv (installed PyPI distributions), Python dependencies declared by plugins under `~/.max/plugins/`, and pinned `npx`/`uvx` MCP servers in `config.yaml`. Does NOT scan globally-installed packages or editor/browser extensions.
 
 | Subcommand | Description |
 |------------|-------------|
@@ -704,51 +704,51 @@ On-demand vulnerability scan against [OSV.dev](https://osv.dev). Covers the Kuno
 |------|---------|-------------|
 | `--json` | off | Emit machine-readable JSON instead of human-readable text. |
 | `--fail-on <level>` | `critical` | Exit non-zero when any finding meets this severity (`low`, `moderate`, `high`, `critical`). |
-| `--skip-venv` | off | Skip scanning the Kunomax Python venv. |
+| `--skip-venv` | off | Skip scanning the Max Python venv. |
 | `--skip-plugins` | off | Skip scanning plugin requirements files. |
 | `--skip-mcp` | off | Skip scanning pinned MCP servers in `config.yaml`. |
 
 
-## `kunomax login` / `kunomax logout` *(Deprecated)*
+## `max login` / `max logout` *(Deprecated)*
 
 :::caution
-`kunomax login` has been removed. Use `kunomax auth` to manage OAuth credentials, `kunomax model` to select a provider, or `kunomax setup` for full interactive setup.
+`max login` has been removed. Use `max auth` to manage OAuth credentials, `max model` to select a provider, or `max setup` for full interactive setup.
 :::
 
-## `kunomax auth`
+## `max auth`
 
 Manage credential pools for same-provider key rotation. See [Credential Pools](../user-guide/features/credential-pools.md) for full documentation.
 
 ```bash
-kunomax auth                                              # Interactive wizard
-kunomax auth list                                         # Show all pools
-kunomax auth list openrouter                              # Show specific provider
-kunomax auth add openrouter --api-key sk-or-v1-xxx        # Add API key
-kunomax auth add openrouter --type oauth                  # Browser login (OpenRouter PKCE) mints a key for you
-kunomax auth add anthropic --type oauth                   # Add OAuth credential
-kunomax auth add openai-codex --type oauth --priority 0   # Add an account and try it first
-kunomax auth add openai-codex --browser                   # Codex: browser auth-code + PKCE on localhost:1455 instead of device code
-kunomax auth remove openrouter 2                          # Remove by index
-kunomax auth priority openrouter backup-key 0             # Move a credential to the front of fill_first order
-kunomax auth reset openrouter                             # Clear cooldowns
-kunomax auth reset openrouter 2                           # Clear the cooldown on one credential
-kunomax auth refresh openai-codex work                    # Refresh one OAuth credential and clear its cooldown
-kunomax auth status anthropic                             # Show auth status for a provider
-kunomax auth logout anthropic                             # Log out and clear stored auth state
+max auth                                              # Interactive wizard
+max auth list                                         # Show all pools
+max auth list openrouter                              # Show specific provider
+max auth add openrouter --api-key sk-or-v1-xxx        # Add API key
+max auth add openrouter --type oauth                  # Browser login (OpenRouter PKCE) mints a key for you
+max auth add anthropic --type oauth                   # Add OAuth credential
+max auth add openai-codex --type oauth --priority 0   # Add an account and try it first
+max auth add openai-codex --browser                   # Codex: browser auth-code + PKCE on localhost:1455 instead of device code
+max auth remove openrouter 2                          # Remove by index
+max auth priority openrouter backup-key 0             # Move a credential to the front of fill_first order
+max auth reset openrouter                             # Clear cooldowns
+max auth reset openrouter 2                           # Clear the cooldown on one credential
+max auth refresh openai-codex work                    # Refresh one OAuth credential and clear its cooldown
+max auth status anthropic                             # Show auth status for a provider
+max auth logout anthropic                             # Log out and clear stored auth state
 ```
 
-Subcommands: `add`, `list`, `remove`, `reset`, `priority`, `refresh`, `status`, `logout`. Spotify login moved to the `spotify` catalog plugin's `kunomax spotify login`. When called with no subcommand, launches the interactive management wizard.
+Subcommands: `add`, `list`, `remove`, `reset`, `priority`, `refresh`, `status`, `logout`. Spotify login moved to the `spotify` catalog plugin's `max spotify login`. When called with no subcommand, launches the interactive management wizard.
 
-## `kunomax usage`
+## `max usage`
 
 The account-limits block of the `/usage` slash command — Codex 5-hour / weekly windows, plan and banked
 resets; Anthropic OAuth windows; OpenRouter credits — without starting a session, so shell scripts and cron
 jobs can read it.
 
 ```bash
-kunomax usage                          # configured model provider, human-readable block
-kunomax usage --provider openai-codex  # a specific provider
-kunomax usage --json                   # one JSON document on stdout
+max usage                          # configured model provider, human-readable block
+max usage --provider openai-codex  # a specific provider
+max usage --json                   # one JSON document on stdout
 ```
 
 | Option | Description |
@@ -787,10 +787,10 @@ login with HTTP 401, the command refreshes that same pool entry once and retries
 `used_percent` is `null` when the provider did not report the window; `resets_at` is ISO-8601 UTC or `null`
 (some windows carry a free-text `detail` instead); `plan` is `null` when unknown.
 
-## `kunomax status`
+## `max status`
 
 ```bash
-kunomax status [--full] [--deep]
+max status [--full] [--deep]
 ```
 
 By default prints a one-screen summary: model, active provider, every provider with
@@ -802,10 +802,10 @@ platforms the gateway would start, and scheduled jobs. No key values are printed
 | `--full` | Print every section (API keys redacted, auth providers, terminal backend, sessions, ...). `--all` is an alias. |
 | `--deep` | Run deeper checks that may take longer. Implies `--full`. |
 
-## `kunomax cron`
+## `max cron`
 
 ```bash
-kunomax cron <list|create|edit|pause|resume|run|cancel|remove|status|runs|incidents|notepad|doctor|tick>
+max cron <list|create|edit|pause|resume|run|cancel|remove|status|runs|incidents|notepad|doctor|tick>
 ```
 
 | Subcommand | Description |
@@ -830,32 +830,32 @@ The cron **trigger** is pluggable via the `cron.provider` config key. Empty
 NAS-managed provider for scale-to-zero hosted gateways) — configured via the
 `cron.chronos.*` keys (`portal_url`, `callback_url`, `expected_audience`,
 `nas_jwks_url`) — or name a custom provider under `plugins/cron/<name>/` or
-`$KUNOMAX_HOME/plugins/<name>/`. An unknown or unavailable provider falls back to
+`$MAX_HOME/plugins/<name>/`. An unknown or unavailable provider falls back to
 the built-in, so cron is never left without a trigger. See the
 [cron internals](../developer-guide/cron-internals.md#gateway-integration) doc.
 
-## `kunomax kanban`
+## `max kanban`
 
 ```bash
-kunomax kanban [--board <slug>] <action> [options]
+max kanban [--board <slug>] <action> [options]
 ```
 
-Multi-agent, multi-project collaboration board. Each install can host many boards (one per project, repo, or domain); each board is a standalone queue with its own SQLite DB and dispatcher scope. New installs start with one board called `default`, whose DB is `~/.kunomax/kanban.db` for back-compat; additional boards live at `~/.kunomax/kanban/boards/<slug>/kanban.db`. The gateway-embedded dispatcher sweeps every board per tick.
+Multi-agent, multi-project collaboration board. Each install can host many boards (one per project, repo, or domain); each board is a standalone queue with its own SQLite DB and dispatcher scope. New installs start with one board called `default`, whose DB is `~/.max/kanban.db` for back-compat; additional boards live at `~/.max/kanban/boards/<slug>/kanban.db`. The gateway-embedded dispatcher sweeps every board per tick.
 
 **Global flags (apply to every action below):**
 
 | Flag | Purpose |
 |------|---------|
-| `--board <slug>` | Operate on a specific board. Defaults to the current board (set via `kunomax kanban boards switch`, the `KUNOMAX_KANBAN_BOARD` env var, or `default`). |
+| `--board <slug>` | Operate on a specific board. Defaults to the current board (set via `max kanban boards switch`, the `MAX_KANBAN_BOARD` env var, or `default`). |
 
-**This is the human / scripting surface.** Agent workers spawned by the dispatcher drive the board through a dedicated `kanban_*` [toolset](../user-guide/features/kanban.md#how-workers-interact-with-the-board) (`kanban_show`, `kanban_complete`, `kanban_request_review`, `kanban_request_changes`, `kanban_block`, `kanban_create`, `kanban_link`, `kanban_comment`, `kanban_heartbeat`; orchestrator agents also get `kanban_list` and `kanban_unblock`) instead of shelling to `kunomax kanban`. Workers have `KUNOMAX_KANBAN_BOARD` pinned in their env so they physically cannot see other boards.
+**This is the human / scripting surface.** Agent workers spawned by the dispatcher drive the board through a dedicated `kanban_*` [toolset](../user-guide/features/kanban.md#how-workers-interact-with-the-board) (`kanban_show`, `kanban_complete`, `kanban_request_review`, `kanban_request_changes`, `kanban_block`, `kanban_create`, `kanban_link`, `kanban_comment`, `kanban_heartbeat`; orchestrator agents also get `kanban_list` and `kanban_unblock`) instead of shelling to `max kanban`. Workers have `MAX_KANBAN_BOARD` pinned in their env so they physically cannot see other boards.
 
 | Action | Purpose |
 |--------|---------|
 | `init` | Create `kanban.db` if missing. Idempotent. |
 | `boards list` / `boards ls` | List all boards with task counts. `--json`, `--all` (include archived). |
 | `boards create <slug>` | Create a new board. Flags: `--name`, `--description`, `--icon`, `--color`, `--switch` (make active). Slug is kebab-case, auto-downcased. |
-| `boards switch <slug>` / `boards use` | Persist `<slug>` as the active board (writes `~/.kunomax/kanban/current`). |
+| `boards switch <slug>` / `boards use` | Persist `<slug>` as the active board (writes `~/.max/kanban/current`). |
 | `boards show` / `boards current` | Print the currently-active board's name, DB path, and task counts. |
 | `boards rename <slug> "<name>"` | Change a board's display name. Slug is immutable. |
 | `boards set-default-workdir` | Set the default workspace path for tasks on a board. |
@@ -884,7 +884,7 @@ Multi-agent, multi-project collaboration board. Each install can host many board
 | `specify <id>` / `specify --all` | Flesh out a triage-column task into a concrete spec (title + body with goal, approach, acceptance criteria) via the auxiliary LLM, then promote it to `todo`. Flags: `--tenant` (scope `--all` to one tenant), `--author`, `--json`. Configure the model under `auxiliary.triage_specifier` in `config.yaml`. |
 | `decompose <id>` / `decompose --all` | Fan a triage-column task out into a graph of child tasks routed to specialist agents by description. Falls back to specify-style single-task promotion when the LLM decides the task doesn't benefit from fan-out. Same flags as `specify`. Configure the decomposer model under `auxiliary.kanban_decomposer` in `config.yaml`; `kanban.orchestrator_profile` only controls who owns the root/orchestration task after fan-out. Also runs automatically every dispatcher tick when `kanban.auto_decompose: true` (the default). See [Auto vs Manual orchestration](../user-guide/features/kanban.md#auto-vs-manual-orchestration). |
 | `gc` | Garbage-collect archived-task workspaces, old events, and old worker logs. |
-| `repair` | Check `kanban.db` integrity. Only index damage is repaired: Kunomax backs up the database and rebuilds the indexes. Other corruption is reported and left alone (exit code 1). `--json` for scripts. |
+| `repair` | Check `kanban.db` integrity. Only index damage is repaired: Max backs up the database and rebuilds the indexes. Other corruption is reported and left alone (exit code 1). `--json` for scripts. |
 | `edit <id>` | Edit task fields, or recovery fields on an already-completed task. |
 | `set-model <id>` | Set or clear a task's model/provider override (takes effect on the next dispatch). |
 | `reclaim <id>` / `reassign <id> <profile>` | Release an active worker claim; reassign to another agent, optionally reclaiming first. |
@@ -900,49 +900,49 @@ Examples:
 
 ```bash
 # Create a second board and put a task on it without switching away.
-kunomax kanban boards create atm10-server --name "ATM10 Server" --icon 🎮
-kunomax kanban --board atm10-server create "Restart server" --assignee ops
+max kanban boards create atm10-server --name "ATM10 Server" --icon 🎮
+max kanban --board atm10-server create "Restart server" --assignee ops
 
 # Switch the active board for subsequent calls.
-kunomax kanban boards switch atm10-server
-kunomax kanban list                  # shows atm10-server tasks
+max kanban boards switch atm10-server
+max kanban list                  # shows atm10-server tasks
 
 # Archive a board (recoverable) or hard-delete it.
-kunomax kanban boards rm atm10-server
-kunomax kanban boards rm atm10-server --delete
+max kanban boards rm atm10-server
+max kanban boards rm atm10-server --delete
 ```
 
-Board resolution order (highest precedence first): `--board <slug>` flag → `KUNOMAX_KANBAN_BOARD` env var → `~/.kunomax/kanban/current` file → `default`.
+Board resolution order (highest precedence first): `--board <slug>` flag → `MAX_KANBAN_BOARD` env var → `~/.max/kanban/current` file → `default`.
 
 All actions are also available as a slash command in the gateway (`/kanban …`), with the same argument surface — including `boards` subcommands and the `--board` flag.
 
 For the full design — comparison with Cline Kanban / Paperclip / NanoClaw / Gemini Enterprise, eight collaboration patterns, four user stories, concurrency correctness proof — see the [Kanban user guide](../user-guide/features/kanban.md).
 
-## `kunomax egress`
+## `max egress`
 
 Outbound credential-injection firewall for remote terminal sandboxes. Wraps the [iron-proxy](https://github.com/ironsh/iron-proxy) daemon — a TLS-intercepting proxy that swaps opaque proxy tokens for real upstream API credentials at the network boundary, so sandboxes never hold real keys. Disabled by default; see the full [Egress proxy](../user-guide/egress/iron-proxy.md) page for setup + architecture.
 
 ```bash
-kunomax egress install                  # download the pinned iron-proxy binary
-kunomax egress install --force          # check and repair the managed copy
+max egress install                  # download the pinned iron-proxy binary
+max egress install --force          # check and repair the managed copy
 
-kunomax egress setup                    # interactive wizard: CA, mappings, config
-kunomax egress setup --tunnel-port N    # override the tunnel listener port (default 9090)
-kunomax egress setup --from-bitwarden   # use Bitwarden Secrets Manager as credential source
-kunomax egress setup --no-bitwarden     # explicitly switch back to env-based credentials
-kunomax egress setup --rotate-tokens    # mint fresh proxy tokens (default preserves existing)
+max egress setup                    # interactive wizard: CA, mappings, config
+max egress setup --tunnel-port N    # override the tunnel listener port (default 9090)
+max egress setup --from-bitwarden   # use Bitwarden Secrets Manager as credential source
+max egress setup --no-bitwarden     # explicitly switch back to env-based credentials
+max egress setup --rotate-tokens    # mint fresh proxy tokens (default preserves existing)
 
-kunomax egress start                    # spawn the managed proxy daemon
-kunomax egress stop                     # SIGTERM (then SIGKILL after 5s grace)
-kunomax egress restart                  # stop (if running) then start — needed for secret changes
-kunomax egress reload                   # hot-reload the ruleset in-place (no restart, no dropped
+max egress start                    # spawn the managed proxy daemon
+max egress stop                     # SIGTERM (then SIGKILL after 5s grace)
+max egress restart                  # stop (if running) then start — needed for secret changes
+max egress reload                   # hot-reload the ruleset in-place (no restart, no dropped
                                        #   connections) via the loopback management API
 
-kunomax egress status                   # binary + config + pid + listening + mappings
-kunomax egress status --show-tokens     # print proxy tokens in full (default: redacted)
+max egress status                   # binary + config + pid + listening + mappings
+max egress status --show-tokens     # print proxy tokens in full (default: redacted)
 
-kunomax egress disable                  # flip proxy.enabled = false (does not stop a running proxy)
-kunomax egress config                   # print the path to proxy.yaml for inspection
+max egress disable                  # flip proxy.enabled = false (does not stop a running proxy)
+max egress config                   # print the path to proxy.yaml for inspection
 ```
 
 ### Common flows
@@ -950,44 +950,44 @@ kunomax egress config                   # print the path to proxy.yaml for inspe
 ```bash
 # First-time setup
 export OPENROUTER_API_KEY=…
-kunomax egress setup && kunomax egress start
-kunomax config set terminal.backend docker   # if not already
+max egress setup && max egress start
+max config set terminal.backend docker   # if not already
 
 # Switching credential source after the fact
-kunomax egress setup --from-bitwarden       # env → bitwarden
-kunomax egress setup --no-bitwarden         # bitwarden → env
+max egress setup --from-bitwarden       # env → bitwarden
+max egress setup --no-bitwarden         # bitwarden → env
 # (just `setup` without either flag preserves the existing mode)
 
 # Rotating all tokens (e.g. after a suspected token leak)
-kunomax egress setup --rotate-tokens    # setup offers to restart the running daemon for you
+max egress setup --rotate-tokens    # setup offers to restart the running daemon for you
 # (running sandboxes still hold old tokens; restart them too)
 
 # Adding a new upstream
-# Edit ~/.kunomax/config.yaml proxy.extra_allowed_hosts: [api.example.com]
-kunomax egress setup
-kunomax egress restart                  # one-command apply (stop + start)
+# Edit ~/.max/config.yaml proxy.extra_allowed_hosts: [api.example.com]
+max egress setup
+max egress restart                  # one-command apply (stop + start)
 ```
 
 ### Diagnostic shortcuts
 
 ```bash
-kunomax egress status                     # current state in one view
-cat ~/.kunomax/proxy/proxy.yaml           # the rendered iron-proxy config
-tail -20 ~/.kunomax/proxy/iron-proxy.log  # daemon-level diagnostics
-tail -f ~/.kunomax/proxy/iron-proxy.log | jq  # daemon + per-request log (line-delimited JSON; v0.39 combines both streams)
+max egress status                     # current state in one view
+cat ~/.max/proxy/proxy.yaml           # the rendered iron-proxy config
+tail -20 ~/.max/proxy/iron-proxy.log  # daemon-level diagnostics
+tail -f ~/.max/proxy/iron-proxy.log | jq  # daemon + per-request log (line-delimited JSON; v0.39 combines both streams)
 ```
 
 Common failure modes + recovery are covered in [Egress proxy → Troubleshooting](../user-guide/egress/iron-proxy.md#troubleshooting).
 
-## `kunomax project`
+## `max project`
 
 ```bash
-kunomax project <create|list|show|add-folder|remove-folder|rename|set-primary|use|archive|restore|bind-board>
+max project <create|list|show|add-folder|remove-folder|rename|set-primary|use|archive|restore|bind-board>
 ```
 
-Projects are human-named workspaces that can span multiple folders / repos. They anchor desktop session grouping, and a kanban task linked to a project (`kunomax kanban create --project <slug>`, or a board bound to the project in the kanban dashboard) gets a deterministic worktree + branch under the project's primary folder by default (when the project has one). State is per-agent.
+Projects are human-named workspaces that can span multiple folders / repos. They anchor desktop session grouping, and a kanban task linked to a project (`max kanban create --project <slug>`, or a board bound to the project in the kanban dashboard) gets a deterministic worktree + branch under the project's primary folder by default (when the project has one). State is per-agent.
 
-A chat belongs to the project whose folder contains its working directory. A linked git worktree counts as part of the clone it was made from, wherever it lives (`git worktree add ../app-feature` included), so the project keeps naming those chats and removing the worktree changes nothing in the project. A folder registered directly around the worktree takes precedence. Otherwise, the deepest matching folder in the main checkout wins, even if a parent was registered through a longer symlink. With `git init --separate-git-dir`, register the checkout itself (or a folder inside it), not the Git metadata directory. Project identity is local to this machine: another clone of the same remote is a separate folder and joins a project only through `add-folder`. When you move a project's folder, relink it with `kunomax project add-folder <project> <new path> --primary`.
+A chat belongs to the project whose folder contains its working directory. A linked git worktree counts as part of the clone it was made from, wherever it lives (`git worktree add ../app-feature` included), so the project keeps naming those chats and removing the worktree changes nothing in the project. A folder registered directly around the worktree takes precedence. Otherwise, the deepest matching folder in the main checkout wins, even if a parent was registered through a longer symlink. With `git init --separate-git-dir`, register the checkout itself (or a folder inside it), not the Git metadata directory. Project identity is local to this machine: another clone of the same remote is a separate folder and joins a project only through `add-folder`. When you move a project's folder, relink it with `max project add-folder <project> <new path> --primary`.
 
 | Subcommand | Description |
 |------------|-------------|
@@ -1003,25 +1003,25 @@ A chat belongs to the project whose folder contains its working directory. A lin
 | `restore` | Restore an archived project. |
 | `bind-board` | Record a kanban board on the project and, when the board exists and the project has a primary folder, point the board's default workdir at it. Does not link the board's tasks to the project. |
 
-## `kunomax webhook`
+## `max webhook`
 
 ```bash
-kunomax webhook <subscribe|list|remove|test>
+max webhook <subscribe|list|remove|test>
 ```
 
 Manage dynamic webhook subscriptions for event-driven agent activation. Requires the webhook platform to be enabled in config — if not configured, prints setup instructions.
 
 | Subcommand | Description |
 |------------|-------------|
-| `subscribe` / `add` | Create a webhook route. Prints the URL and a masked HMAC secret; the full secret is stored in `webhook_subscriptions.json` under the Kunomax home. |
+| `subscribe` / `add` | Create a webhook route. Prints the URL and a masked HMAC secret; the full secret is stored in `webhook_subscriptions.json` under the Max home. |
 | `list` / `ls` | Show all agent-created subscriptions. |
 | `remove` / `rm` | Delete a dynamic subscription. Static routes from config.yaml are not affected. |
 | `test` | Send a test POST to verify a subscription is working. |
 
-### `kunomax webhook subscribe`
+### `max webhook subscribe`
 
 ```bash
-kunomax webhook subscribe <name> [options]
+max webhook subscribe <name> [options]
 ```
 
 | Option | Description |
@@ -1036,26 +1036,26 @@ kunomax webhook subscribe <name> [options]
 | `--signature` | Signature scheme the route accepts: `generic` (default for new routes; `X-Webhook-Signature-V2` + `X-Webhook-Timestamp` or Standard Webhooks), `github`, `gitlab` or `linear`. Every other header family is rejected. Kept on update when omitted. See [Pin the signature scheme](../user-guide/messaging/webhooks.mdx#pin-the-signature-scheme). |
 | `--deliver-only` | Skip the agent — deliver the rendered `--prompt` as the literal message. Zero LLM cost, sub-second delivery. Requires `--deliver` to be a real target (not `log`). |
 | `--mirror-to-session` | Also write each delivered message into the target chat's session, so replying to it in that chat has context. Off by default; only enable it for sources whose content you trust in your conversation. |
-| `--script` | Filter/transform script under `~/.kunomax/scripts/`. The webhook payload is passed as JSON on stdin; JSON stdout replaces the payload, and empty stdout, `[SILENT]`, or a nonzero exit code ignores the webhook. See [Script Filters and Transforms](../user-guide/messaging/webhooks.mdx#script-filters-and-transforms). |
+| `--script` | Filter/transform script under `~/.max/scripts/`. The webhook payload is passed as JSON on stdin; JSON stdout replaces the payload, and empty stdout, `[SILENT]`, or a nonzero exit code ignores the webhook. See [Script Filters and Transforms](../user-guide/messaging/webhooks.mdx#script-filters-and-transforms). |
 | `--route-profile` | Bind the route to a multiplexed agent: it is then reachable only at `/p/<profile>/webhooks/<name>` and the turn runs as that agent. Validated against existing agents; kept on update when omitted. Not the same as the global `-p/--profile`, which selects the gateway whose subscriptions file is written. See [Multi-agent gateways](../user-guide/multi-profile-gateways.md). |
 | `--batch-window` | With `--cron-job`: queue distinct events and fire the job once for all of them after this many quiet seconds. See [Queueing several events for one run](../user-guide/messaging/webhooks.mdx#queueing-several-events-for-one-run). |
 | `--batch-max` | With `--cron-job`: start the queued run as soon as this many events are waiting (default 20). |
 
-`kunomax webhook pending <name>` shows how many events a batched cron route is holding (with their delivery ids); `kunomax webhook flush <name>` starts that run now.
+`max webhook pending <name>` shows how many events a batched cron route is holding (with their delivery ids); `max webhook flush <name>` starts that run now.
 
-Subscriptions persist to `~/.kunomax/webhook_subscriptions.json` and are hot-reloaded by the webhook adapter without a gateway restart. Re-running `subscribe` for an existing name keeps its secret, signature pin and agent binding unless you pass `--secret` / `--signature` / `--route-profile`. `kunomax webhook test` signs the way the route's pin expects (V2 for `generic` and unpinned routes).
+Subscriptions persist to `~/.max/webhook_subscriptions.json` and are hot-reloaded by the webhook adapter without a gateway restart. Re-running `subscribe` for an existing name keeps its secret, signature pin and agent binding unless you pass `--secret` / `--signature` / `--route-profile`. `max webhook test` signs the way the route's pin expects (V2 for `generic` and unpinned routes).
 
-## `kunomax doctor`
+## `max doctor`
 
 ```bash
-kunomax doctor [--fix]
+max doctor [--fix]
 ```
 
 | Option | Description |
 |--------|-------------|
 | `--fix` | Attempt automatic repairs where possible. |
 
-Exit status: `0` when the report lists no unresolved problems, `1` when at least one remains (including problems `--fix` could not repair), so a health gate or CI step can trust `kunomax doctor` as a check.
+Exit status: `0` when the report lists no unresolved problems, `1` when at least one remains (including problems `--fix` could not repair), so a health gate or CI step can trust `max doctor` as a check.
 
 The **API Connectivity** section includes an `IPv6 route` check: it opens one short (2 s) IPv6 TCP connection to a known dual-stack host. A route that is advertised but only times out (a blackholed IPv6 prefix) is reported as a warning naming the remedy, `network.force_ipv4: true`. Having no IPv6 route at all is healthy and reported as OK; the check is skipped when `force_ipv4` is already set.
 
@@ -1064,21 +1064,21 @@ Custom-endpoint config checks (both warn-only; `--fix` does not rewrite them):
 - `custom_providers` that is not a YAML list (for example a string left by a bad `config set`) is reported as an error naming the key and the received type — the runtime ignores every custom endpoint until it is a list again.
 - A legacy `custom_providers` list entry with no matching `providers:` entry (same endpoint URL) is reported with the move to make: such an entry is still served from the retired list store (the model picker and the Custom Endpoints page dual-read it) rather than the `providers:` map every other surface edits, and the one-shot v12 migration that moved the list into `providers:` does not run again.
 
-**Config Structure** also flags any list/mapping setting stored as one quoted string (`plugins.enabled: '["a","b"]'`, `model_catalog.excluded_providers: '["openai-api"]'` — the shape older `config set` versions wrote): every reader ignores such a string, so the plugins silently stay unmounted and the exclusion never applies. The finding names the key and the `kunomax config set <key> '<literal>'` command that stores a real list; the same warning appears in the startup banner. `--fix` does not rewrite the file.
+**Config Structure** also flags any list/mapping setting stored as one quoted string (`plugins.enabled: '["a","b"]'`, `model_catalog.excluded_providers: '["openai-api"]'` — the shape older `config set` versions wrote): every reader ignores such a string, so the plugins silently stay unmounted and the exclusion never applies. The finding names the key and the `max config set <key> '<literal>'` command that stores a real list; the same warning appears in the startup banner. `--fix` does not rewrite the file.
 
-## `kunomax verify`
+## `max verify`
 
 ```bash
-kunomax verify [path] [--detect-only] [--save] [--skip-start] [--phase PHASE] [--port PORT] [--timeout SECONDS] [--ready-timeout SECONDS] [--json]
+max verify [path] [--detect-only] [--save] [--skip-start] [--phase PHASE] [--port PORT] [--timeout SECONDS] [--ready-timeout SECONDS] [--json]
 ```
 
-Detects how a project is built, tested, and started (or loads the saved recipe in `.kunomax/environment.json`), then runs a verification pass: bootstrap, build, test, start the app in the background, poll until it is ready, and tear it down. Those phases run the project's own install, build, test, and start commands, so check the recipe first with `kunomax verify --detect-only --json`, which prints the detected recipe and runs nothing.
+Detects how a project is built, tested, and started (or loads the saved recipe in `.max/environment.json`), then runs a verification pass: bootstrap, build, test, start the app in the background, poll until it is ready, and tear it down. Those phases run the project's own install, build, test, and start commands, so check the recipe first with `max verify --detect-only --json`, which prints the detected recipe and runs nothing.
 
 | Option | Description |
 |--------|-------------|
 | `path` | Project root (default: current directory). |
 | `--detect-only` | Only detect and print the recipe as JSON; run nothing. |
-| `--save` | Save the recipe as `.kunomax/environment.json` in the project. Edit that file to define or correct a recipe by hand. |
+| `--save` | Save the recipe as `.max/environment.json` in the project. Edit that file to define or correct a recipe by hand. |
 | `--skip-start` | Run the command phases but skip starting the app and the readiness poll. |
 | `--phase {bootstrap,build,test,start}` | Run only the given phase; repeatable. |
 | `--port PORT` | Override the port used for the readiness poll. |
@@ -1086,13 +1086,13 @@ Detects how a project is built, tested, and started (or loads the saved recipe i
 | `--ready-timeout SECONDS` | Readiness poll timeout (default 60). |
 | `--json` | Emit a machine-readable result. |
 
-## `kunomax dump`
+## `max dump`
 
 ```bash
-kunomax dump [--show-keys]
+max dump [--show-keys]
 ```
 
-Outputs a compact, plain-text summary of your entire Kunomax setup. Designed to be copy-pasted into Discord, GitHub issues, or Telegram when asking for support — no ANSI colors, no special formatting, just data.
+Outputs a compact, plain-text summary of your entire Max setup. Designed to be copy-pasted into Discord, GitHub issues, or Telegram when asking for support — no ANSI colors, no special formatting, just data.
 
 | Option | Description |
 |--------|-------------|
@@ -1102,9 +1102,9 @@ Outputs a compact, plain-text summary of your entire Kunomax setup. Designed to 
 
 | Section | Details |
 |---------|---------|
-| **Header** | Kunomax version, release date, git commit hash |
+| **Header** | Max version, release date, git commit hash |
 | **Environment** | OS, Python version, OpenAI SDK version |
-| **Identity** | Active agent name, KUNOMAX_HOME path |
+| **Identity** | Active agent name, MAX_HOME path |
 | **Model** | Configured default model and provider |
 | **Terminal** | Backend type (local, docker, ssh, etc.) |
 | **API keys** | Presence check for all 22 provider/tool API keys |
@@ -1116,13 +1116,13 @@ Outputs a compact, plain-text summary of your entire Kunomax setup. Designed to 
 ### Example output
 
 ```
---- kunomax dump ---
+--- max dump ---
 version:          0.8.0 (2026.4.8) [af4abd2f]
 os:               Linux 6.14.0-37-generic x86_64
 python:           3.11.14
 openai_sdk:       2.24.0
 profile:          default
-kunomax_home:      ~/.kunomax
+max_home:      ~/.max
 model:            anthropic/claude-opus-4.6
 provider:         openrouter
 terminal:         local
@@ -1159,13 +1159,13 @@ config_overrides:
 - Quick sanity check when something isn't working
 
 :::tip
-`kunomax dump` is specifically designed for sharing. For interactive diagnostics, use `kunomax doctor`. For a visual overview, use `kunomax status`.
+`max dump` is specifically designed for sharing. For interactive diagnostics, use `max doctor`. For a visual overview, use `max status`.
 :::
 
-## `kunomax debug`
+## `max debug`
 
 ```bash
-kunomax debug share [options]
+max debug share [options]
 ```
 
 Upload a debug summary to a public paste service and get a shareable URL, or (with `--nous`) send the full redacted logs to private Nous storage.
@@ -1179,37 +1179,37 @@ Upload a debug summary to a public paste service and get a shareable URL, or (wi
 | `--no-redact` | Disable secret redaction of the logs sent with `--nous` or printed with `--local`. It has no effect on the public paste, which never carries log text. |
 | `--yes` | Skip the confirmation prompt (required when stdin is not a TTY). |
 
-**Public paste (default).** The upload is an allowlisted summary, never log lines or message text: Kunomax, Python and OS versions; install kind; names of connected platforms and configured built-in toolsets; which `config.yaml` keys are set (key names only, no values; user-named entries such as providers or MCP servers are counted, not named); and counts of warnings/errors by logger, exception class and HTTP status from the recent log tails. The same summary is what the gateway `/debug upload` command uploads. Public uploads go to paste.rs, falling back to dpaste.com.
+**Public paste (default).** The upload is an allowlisted summary, never log lines or message text: Max, Python and OS versions; install kind; names of connected platforms and configured built-in toolsets; which `config.yaml` keys are set (key names only, no values; user-named entries such as providers or MCP servers are counted, not named); and counts of warnings/errors by logger, exception class and HTTP status from the recent log tails. The same summary is what the gateway `/debug upload` command uploads. Public uploads go to paste.rs, falling back to dpaste.com.
 
 **Private bundle (`--nous`).** The full debug report, the system dump and the agent, gateway, GUI/dashboard and desktop logs (512 KB per file), plus the update and Desktop update hand-off logs when present, go to private Nous diagnostics storage. Secrets are redacted unless `--no-redact` is set; other personal data in the logs (names, IDs, message text) is not. The returned viewer link is only for the Nous team and auto-deletes after 14 days. The **Debug share** button on the Desktop and dashboard System pages sends this same bundle (always redacted) for the profile you are viewing. `--local` prints the same bundle without uploading anything.
 
 ### Examples
 
 ```bash
-kunomax debug share              # Upload debug report, print URL
-kunomax debug share --lines 500  # Scan more log lines for the summary
-kunomax debug share --expire 30  # Keep a dpaste.com fallback paste for 30 days
-kunomax debug share --nous       # Upload a private diagnostics bundle for Nous support
-kunomax debug share --local      # Print report to terminal (no upload)
+max debug share              # Upload debug report, print URL
+max debug share --lines 500  # Scan more log lines for the summary
+max debug share --expire 30  # Keep a dpaste.com fallback paste for 30 days
+max debug share --nous       # Upload a private diagnostics bundle for Nous support
+max debug share --local      # Print report to terminal (no upload)
 ```
 
-## `kunomax backup`
+## `max backup`
 
 ```bash
-kunomax backup [options]
+max backup [options]
 ```
 
-Create a zip archive of your Kunomax configuration, skills, sessions, and data. The backup excludes the kunomax-agent codebase itself, and it does not nest earlier backup artifacts (`backups/`, `state-snapshots/`) — each of those already contains its own copy of `state.db`.
+Create a zip archive of your Max configuration, skills, sessions, and data. The backup excludes the max-agent codebase itself, and it does not nest earlier backup artifacts (`backups/`, `state-snapshots/`) — each of those already contains its own copy of `state.db`.
 
 | Option | Description |
 |--------|-------------|
-| `-o`, `--output <path>` | Output path for the zip file (default: `~/kunomax-backup-<timestamp>.zip`). |
+| `-o`, `--output <path>` | Output path for the zip file (default: `~/max-backup-<timestamp>.zip`). |
 | `-q`, `--quick` | Quick snapshot: only critical state files (config.yaml, state.db, .env, auth, cron jobs). Much faster than a full backup. |
 | `-l`, `--label <name>` | Label for the snapshot (only used with `--quick`). |
-| `-k`, `--keep <N>` | After a full backup, delete older `kunomax-backup-*.zip` files in the output directory beyond the newest N (default 3; `0` keeps everything). Custom-named zips are never touched. |
-| `--routines-paused` | Every scheduled job in the archive is paused the way `kunomax cron pause` pauses it (its first resume starts at its next run); this machine's own jobs keep running. Ends with `Routines paused: <count>`. The Kunomax Cloud transfer (Desktop and `kunomax cloud transfer`) passes it, so a cloud agent never runs a routine this machine also runs, whatever version it is on. |
+| `-k`, `--keep <N>` | After a full backup, delete older `max-backup-*.zip` files in the output directory beyond the newest N (default 3; `0` keeps everything). Custom-named zips are never touched. |
+| `--routines-paused` | Every scheduled job in the archive is paused the way `max cron pause` pauses it (its first resume starts at its next run); this machine's own jobs keep running. Ends with `Routines paused: <count>`. The Max Cloud transfer (Desktop and `max cloud transfer`) passes it, so a cloud agent never runs a routine this machine also runs, whatever version it is on. |
 
-The backup uses SQLite's `backup()` API for safe copying, so it works correctly even when Kunomax is running (WAL-mode safe).
+The backup uses SQLite's `backup()` API for safe copying, so it works correctly even when Max is running (WAL-mode safe).
 
 **Exit status:** `0` only when every selected file landed in the archive. If some files could not be added (`Backup incomplete: …`), the zip is kept so the rest can still be restored, but the command exits `1` — a cron or systemd timer will not report a partial archive as success, and `--keep` pruning is skipped so older complete archives survive. `2` means another backup was already running.
 
@@ -1217,33 +1217,33 @@ The backup uses SQLite's `backup()` API for safe copying, so it works correctly 
 
 - `*.db-wal`, `*.db-shm`, `*.db-journal` — SQLite's WAL / shared-memory / journal sidecars. The `*.db` file already got a consistent snapshot via `sqlite3.backup()`; shipping the live sidecars alongside it would let a restore see a half-committed state.
 - `checkpoints/` — per-session trajectory caches. Hash-keyed and regenerated per session; wouldn't port cleanly to another install anyway.
-- `models/`, `runtimes/`, `node/` at the root of `~/.kunomax` (and of each `profiles/<name>/`) — regenerable runtime downloads, often tens of GB. Deeper directories with the same names (a skill's `models/`) are kept.
-- Browser profiles: `browser-profile/` (the real-profile snapshot — copied Cookies / Login Data), `browser-profiles/` (live CDP profiles) at any depth, and `browser_profiles/` (the Browser Use CLI backend's Chromium user-data dir, with its own Login Data / Cookies) at the root of `~/.kunomax` and of each `profiles/<name>/`. Credential stores that must never enter an archive; all are regenerated on the next launch.
+- `models/`, `runtimes/`, `node/` at the root of `~/.max` (and of each `profiles/<name>/`) — regenerable runtime downloads, often tens of GB. Deeper directories with the same names (a skill's `models/`) are kept.
+- Browser profiles: `browser-profile/` (the real-profile snapshot — copied Cookies / Login Data), `browser-profiles/` (live CDP profiles) at any depth, and `browser_profiles/` (the Browser Use CLI backend's Chromium user-data dir, with its own Login Data / Cookies) at the root of `~/.max` and of each `profiles/<name>/`. Credential stores that must never enter an archive; all are regenerated on the next launch.
 - Regenerable entries of `cache/` at those same roots — model/plugin catalogs, stamps, browser profiles, tool-output spill. Durable artifacts stay in: `cache/images`, `cache/audio`, `cache/videos`, `cache/documents`, `cache/screenshots` (media delivered to or received from you) and `cache/citations` (the grounded-citations ledger). A deeper `cache/` (inside a skill) is kept whole.
 - Unix sockets, devices, and symlinks — a zip cannot hold them; before they were excluded, a stray `gateway.sock` made every full backup report `Backup incomplete`.
-- `portal-recovery/` and `lost+found/` at the root of `~/.kunomax` — the host's own state (Kunomax Cloud's recovery snapshots, often unreadable by the agent, and the volume's `lost+found/`). `kunomax import` skips them in older archives that still carry them. Same-named folders in a skill or a named agent are kept.
-- The `kunomax-agent` code itself (this is a user-data backup, not a repo snapshot).
+- `portal-recovery/` and `lost+found/` at the root of `~/.max` — the host's own state (Max Cloud's recovery snapshots, often unreadable by the agent, and the volume's `lost+found/`). `max import` skips them in older archives that still carry them. Same-named folders in a skill or a named agent are kept.
+- The `max-agent` code itself (this is a user-data backup, not a repo snapshot).
 
 ### Examples
 
 ```bash
-kunomax backup                           # Full backup to ~/kunomax-backup-*.zip
-kunomax backup -o ~/backups/kunomax.zip   # Full backup to specific path
-kunomax backup --quick                   # Quick state-only snapshot
-kunomax backup --quick --label "pre-upgrade"  # Quick snapshot with label
+max backup                           # Full backup to ~/max-backup-*.zip
+max backup -o ~/backups/max.zip   # Full backup to specific path
+max backup --quick                   # Quick state-only snapshot
+max backup --quick --label "pre-upgrade"  # Quick snapshot with label
 ```
 
-## `kunomax checkpoints`
+## `max checkpoints`
 
 ```bash
-kunomax checkpoints [COMMAND]
+max checkpoints [COMMAND]
 ```
 
-Inspect and manage the shadow git store at `~/.kunomax/checkpoints/` — the storage layer behind the in-session `/rollback` command. Safe to run any time; does not require the agent to be running.
+Inspect and manage the shadow git store at `~/.max/checkpoints/` — the storage layer behind the in-session `/rollback` command. Safe to run any time; does not require the agent to be running.
 
 | Subcommand | Description |
 |------------|-------------|
-| `status` (default) | Show total size, project count, and per-project breakdown. Bare `kunomax checkpoints` is equivalent. |
+| `status` (default) | Show total size, project count, and per-project breakdown. Bare `max checkpoints` is equivalent. |
 | `list` | Alias for `status`. |
 | `prune` | Force a cleanup sweep — delete orphan and stale projects, GC the store, enforce the size cap. Ignores the 24h idempotency marker. |
 | `clear` | Delete the entire checkpoint base. Irreversible; asks for confirmation unless `-f`. |
@@ -1262,59 +1262,59 @@ Inspect and manage the shadow git store at `~/.kunomax/checkpoints/` — the sto
 ### Examples
 
 ```bash
-kunomax checkpoints                                  # status overview
-kunomax checkpoints prune --retention-days 3         # aggressive cleanup
-kunomax checkpoints prune --max-size-mb 200          # tighten size cap once
-kunomax checkpoints clear-legacy -f                  # drop v1 archive dirs
-kunomax checkpoints clear -f                         # wipe everything
+max checkpoints                                  # status overview
+max checkpoints prune --retention-days 3         # aggressive cleanup
+max checkpoints prune --max-size-mb 200          # tighten size cap once
+max checkpoints clear-legacy -f                  # drop v1 archive dirs
+max checkpoints clear -f                         # wipe everything
 ```
 
 See [Checkpoints and `/rollback`](../user-guide/checkpoints-and-rollback.md) for the full architecture and the in-session commands.
 
-## `kunomax import`
+## `max import`
 
 ```bash
-kunomax import <zipfile> [options]
+max import <zipfile> [options]
 ```
 
-Restore a previously created Kunomax backup into your Kunomax home directory. All files in the archive overwrite existing files in your Kunomax home; `--force` only skips the confirmation prompt that fires when the target already has a Kunomax installation.
+Restore a previously created Max backup into your Max home directory. All files in the archive overwrite existing files in your Max home; `--force` only skips the confirmation prompt that fires when the target already has a Max installation.
 
-A memory provider's files the backup carries from outside the Kunomax home (the paths its `backup_paths()` names, such as `~/.honcho`) are restored only under paths that a memory provider installed on this machine declares (a declared path outside your home directory, or the home directory itself, never counts). Any other such file is left alone, listed under the import's warnings, and the import ends incomplete. On a new machine the first import installs the memory provider plugins the backup holds without running them. When it also left such files out, it names the plugin folders it added, leaves the gateway service stopped, and ends incomplete (exit status 1) saying that running the same import again may restore them, with the command to run (`kunomax -p <profile> import --force -- <zipfile>`; under a custom `KUNOMAX_HOME` root or on Windows, the instruction and the archive path). That second run loads the plugins as any start does, restores the files they declare and starts the gateway; files they do not declare stay listed under its warnings.
+A memory provider's files the backup carries from outside the Max home (the paths its `backup_paths()` names, such as `~/.honcho`) are restored only under paths that a memory provider installed on this machine declares (a declared path outside your home directory, or the home directory itself, never counts). Any other such file is left alone, listed under the import's warnings, and the import ends incomplete. On a new machine the first import installs the memory provider plugins the backup holds without running them. When it also left such files out, it names the plugin folders it added, leaves the gateway service stopped, and ends incomplete (exit status 1) saying that running the same import again may restore them, with the command to run (`max -p <profile> import --force -- <zipfile>`; under a custom `MAX_HOME` root or on Windows, the instruction and the archive path). That second run loads the plugins as any start does, restores the files they declare and starts the gateway; files they do not declare stay listed under its warnings.
 
 | Option | Description |
 |--------|-------------|
 | `-f`, `--force` | Skip the existing-installation confirmation prompt. |
-| `--keep-host` | Replace this agent with the backup but keep what its host set up (a Kunomax Cloud agent's Nous Portal sign-in and platform settings). Takes a full backup of this agent first: the undo point. See below. |
+| `--keep-host` | Replace this agent with the backup but keep what its host set up (a Max Cloud agent's Nous Portal sign-in and platform settings). Takes a full backup of this agent first: the undo point. See below. |
 | `--messaging-off` | With `--keep-host`: every messaging bot the backup would run arrives switched off, with its token and settings. See below. |
 | `--routines-paused` | With `--keep-host`: every scheduled job the backup brings arrives paused. See below. |
 
 :::warning
-Stop the gateway before importing to avoid conflicts with running processes. `--keep-host` inside the Docker image (Kunomax Cloud) pauses and restarts the gateway itself.
+Stop the gateway before importing to avoid conflicts with running processes. `--keep-host` inside the Docker image (Max Cloud) pauses and restarts the gateway itself.
 :::
 
 ### `--keep-host`: replace an agent but keep its host's setup
 
-This is how Settings ▸ [Backup & Transfer](../user-guide/backup-and-transfer.md) replaces a Kunomax Cloud agent with a local one. The backup's memory, persona, skills, conversations, scheduled jobs, settings, `.env` keys and `auth.json` logins all come over. The agent keeps:
+This is how Settings ▸ [Backup & Transfer](../user-guide/backup-and-transfer.md) replaces a Max Cloud agent with a local one. The backup's memory, persona, skills, conversations, scheduled jobs, settings, `.env` keys and `auth.json` logins all come over. The agent keeps:
 
 - **`auth.json`** (the root's and each agent's): its own Nous Portal sign-in (`providers.nous`, the `nous` credential-pool rows, and `active_provider` when either side uses Nous). The backup's Nous tokens are never written. `shared/nous_auth.json`, `webapp/` (the Webapp's sign-in state), `install_id` and lock files are never taken from the backup.
 - **`config.yaml`** (the root home's): its own top-level `model`, `providers`, `fallback_providers`, `fallback`, `auxiliary`, `nous`, `auth`, `web`, `image_gen`, `video_gen`, `tts`, `stt`, `dashboard`, `webapp`, `cron` (scheduler settings; the jobs come from the backup), `max_concurrent_sessions` and `max_live_sessions`. Every other key comes from the backup, and the file keeps the backup's comments.
-- **`.env`** (the root home's): its own `NOUS_*`, `KUNOMAX_*`, `TOOL_GATEWAY_*` and `API_SERVER_KEY` lines.
+- **`.env`** (the root home's): its own `NOUS_*`, `MAX_*`, `TOOL_GATEWAY_*` and `API_SERVER_KEY` lines.
 
 Only the root home is the host's: a named agent's `config.yaml` and `.env` arrive whole, and so does any other file with those names (a skill's `templates/config.yaml`).
 
-The result is a replacement, not a merge. In the root home and in every agent the backup carries, a file the backup does not have is removed, and when the backup has no `auth.json`, `.env` or `config.yaml`, the agent's copy keeps only its host-owned part. Databases, logs and the gateway's runtime records stay. An agent that only this side has is left exactly as it is (the import lists it). A folder the backup writes into that is a symlink refuses the import before anything is written. Messaging bot tokens come over too. A bot token answers to one running Kunomax at a time, so stop the gateway on the old machine, or add `--messaging-off`.
+The result is a replacement, not a merge. In the root home and in every agent the backup carries, a file the backup does not have is removed, and when the backup has no `auth.json`, `.env` or `config.yaml`, the agent's copy keeps only its host-owned part. Databases, logs and the gateway's runtime records stay. An agent that only this side has is left exactly as it is (the import lists it). A folder the backup writes into that is a symlink refuses the import before anything is written. Messaging bot tokens come over too. A bot token answers to one running Max at a time, so stop the gateway on the old machine, or add `--messaging-off`.
 
 `--messaging-off` (the Desktop transfer always passes it) brings every messaging bot over switched off. In the root home and in each agent the backup carries, a bot the backup would run (`platforms.<id>.enabled: true`, or a token in `.env` with no `enabled` setting) gets `platforms.<id>.enabled: false`, the switch the **Messaging** page turns on and off, written into the restored `config.yaml`. Its token, allowlists and other settings come over unchanged, and the gateway does not connect it until you switch it on. The import prints `Messaging switched off: Telegram, Discord`. Inbound endpoints (`api_server`, `webhook`) are left alone. An undo does not pass the flag, so it puts the agent's own bots back as they were.
 
-`--routines-paused` (the Desktop transfer always passes it) brings every scheduled job over paused, so a routine (a morning briefing, say) keeps running on the computer it came from and not on this one. In the root home and in each agent the backup carries, every job that could run is paused the way `kunomax cron pause` pauses it, in the restored job list before it is put in place, so no scheduler tick on this agent ever sees a runnable copy; jobs that were already paused or have finished arrive as they were. An agent that exists only on this machine keeps its jobs as they are. The import prints `Routines paused: 2` (the jobs it paused; nothing when there are none) and the job names per agent. Resume each job on the **Routines** page, or with `kunomax cron resume <job>`, once you have paused it on the old computer: a copy paused this way resumes at its next scheduled time, and runs it missed while paused are not caught up (a one-shot whose time passed stays paused). An undo does not pass the flag.
+`--routines-paused` (the Desktop transfer always passes it) brings every scheduled job over paused, so a routine (a morning briefing, say) keeps running on the computer it came from and not on this one. In the root home and in each agent the backup carries, every job that could run is paused the way `max cron pause` pauses it, in the restored job list before it is put in place, so no scheduler tick on this agent ever sees a runnable copy; jobs that were already paused or have finished arrive as they were. An agent that exists only on this machine keeps its jobs as they are. The import prints `Routines paused: 2` (the jobs it paused; nothing when there are none) and the job names per agent. Resume each job on the **Routines** page, or with `max cron resume <job>`, once you have paused it on the old computer: a copy paused this way resumes at its next scheduled time, and runs it missed while paused are not caught up (a one-shot whose time passed stays paused). An undo does not pass the flag.
 
-Once the gateway has drained, and before writing anything, it backs up the agent, the memory provider's files outside the home included, to `backups/pre-transfer-<time>.zip` and prints `Undo point: <path>`. The last three are kept. To put the agent back, run `kunomax import <that zip> --force --keep-host`: that restores it with the same replace rule, so files the transfer added (the backup's scheduled jobs, its skills, an agent it brought) go again. If a restore fails part-way, the next `--keep-host` import (a retry) reuses that first undo point instead of backing up the half-restored agent.
+Once the gateway has drained, and before writing anything, it backs up the agent, the memory provider's files outside the home included, to `backups/pre-transfer-<time>.zip` and prints `Undo point: <path>`. The last three are kept. To put the agent back, run `max import <that zip> --force --keep-host`: that restores it with the same replace rule, so files the transfer added (the backup's scheduled jobs, its skills, an agent it brought) go again. If a restore fails part-way, the next `--keep-host` import (a retry) reuses that first undo point instead of backing up the half-restored agent.
 
-Inside the Docker image the gateway owns `state.db`, so a plain `kunomax import` refuses the session database while it runs. `--keep-host` asks the gateway to finish its in-flight turns and exit (the `pause-for-update` control-socket request `kunomax update` uses). It first marks the gateway's s6 slot run-once so the supervisor does not restart it during the restore, then starts the slot again afterwards. If it cannot tell whether that gateway is running, it refuses. Outside a container nothing is paused; stop the gateway first, as with any import.
+Inside the Docker image the gateway owns `state.db`, so a plain `max import` refuses the session database while it runs. `--keep-host` asks the gateway to finish its in-flight turns and exit (the `pause-for-update` control-socket request `max update` uses). It first marks the gateway's s6 slot run-once so the supervisor does not restart it during the restore, then starts the slot again afterwards. If it cannot tell whether that gateway is running, it refuses. Outside a container nothing is paused; stop the gateway first, as with any import.
 
 **Exit status** for `--keep-host`: `Import refused; no files restored` appears only when it stopped before the first write (a linked folder, the undo point could not be written, the gateway would not pause). Any later failure lists what was not restored and prints the undo point again.
 
-**Exit status:** `1` when the archive is damaged — before anything is written, every member is decompressed once and its CRC checked; if any fail, the command prints `Error: backup archive is damaged (N member(s) …)` with the offending members and stops with the Kunomax home untouched. Also `1` when any file from the archive could not be restored (listed under `Warnings (N files skipped)` and summarised as `Import incomplete: …`). The files that did land stay in place, but a script or the dashboard will not report a partial restore as success. Runtime files the import deliberately keeps from this machine (`gateway.pid`, `gateway_state.json`, …) and the older-backup session warning below do not change the exit status.
+**Exit status:** `1` when the archive is damaged — before anything is written, every member is decompressed once and its CRC checked; if any fail, the command prints `Error: backup archive is damaged (N member(s) …)` with the offending members and stops with the Max home untouched. Also `1` when any file from the archive could not be restored (listed under `Warnings (N files skipped)` and summarised as `Import incomplete: …`). The files that did land stay in place, but a script or the dashboard will not report a partial restore as success. Runtime files the import deliberately keeps from this machine (`gateway.pid`, `gateway_state.json`, …) and the older-backup session warning below do not change the exit status.
 
 ### SQLite databases
 
@@ -1327,27 +1327,27 @@ Importing an older backup over newer work is still allowed, but it is no longer 
 ```
   ⚠ Session data replaced by older backup contents:
     state.db: 12 session(s) / 8912 message(s) -> 3 / 24
-    Anything recorded after the backup was taken is not in it. To restore a newer snapshot, start `kunomax` in a terminal and run `/backup snapshot list`, then `/backup snapshot restore <id>` (CLI only).
+    Anything recorded after the backup was taken is not in it. To restore a newer snapshot, start `max` in a terminal and run `/backup snapshot list`, then `/backup snapshot restore <id>` (CLI only).
 ```
 
 ### Examples
 ```bash
-kunomax import ~/kunomax-backup-20260423.zip           # Prompts before overwriting existing config
-kunomax import ~/kunomax-backup-20260423.zip --force   # Overwrite without prompting
-kunomax import ~/kunomax-backup-20260423.zip --keep-host --messaging-off --routines-paused   # Replace a cloud agent, keep its Nous sign-in, bots arrive off, jobs paused
+max import ~/max-backup-20260423.zip           # Prompts before overwriting existing config
+max import ~/max-backup-20260423.zip --force   # Overwrite without prompting
+max import ~/max-backup-20260423.zip --keep-host --messaging-off --routines-paused   # Replace a cloud agent, keep its Nous sign-in, bots arrive off, jobs paused
 ```
 
-## `kunomax cloud`
+## `max cloud`
 
 ```bash
-kunomax cloud [list|transfer|undo]
+max cloud [list|transfer|undo]
 ```
 
-Copies this computer's agents (profiles) into a Kunomax Cloud machine from the command line, beside the agents already there, the way Settings ▸ [Backup & Transfer](../user-guide/backup-and-transfer.md) does in Desktop. It uses this install's Nous Portal sign-in. That sign-in must carry the Cloud permission: run `kunomax auth add nous` and keep **Open, create and start your Kunomax Cloud machines** ticked (a sign-in from before that permission existed needs this once).
+Copies this computer's agents (profiles) into a Max Cloud machine from the command line, beside the agents already there, the way Settings ▸ [Backup & Transfer](../user-guide/backup-and-transfer.md) does in Desktop. It uses this install's Nous Portal sign-in. That sign-in must carry the Cloud permission: run `max auth add nous` and keep **Open, create and start your Max Cloud machines** ticked (a sign-in from before that permission existed needs this once).
 
 | Subcommand | What it does |
 |---|---|
-| `list` (default) | Your team's Kunomax Cloud agents: name, status, id. |
+| `list` (default) | Your team's Max Cloud agents: name, status, id. |
 | `transfer` | Packs the chosen agents (files, chats, API keys; never sign-ins), copies them to a cloud machine and adds each as a new agent there. Bots arrive switched off and scheduled jobs paused. With no `--agent`/`--new` it asks which cloud machine. |
 | `undo` | Removes the agents a transfer added (`--transfer`), or restores a cloud agent a `--replace` transfer replaced (`--archive`). |
 
@@ -1356,26 +1356,26 @@ Copies this computer's agents (profiles) into a Kunomax Cloud machine from the c
 | `transfer --agent <name or id>` | The cloud machine to copy into. A stopped or sleeping one is started first. |
 | `transfer --new [name]` | Create a new cloud agent (named after this machine by default) and copy into it. Nous Portal checks your team can create one first, and the command waits for it to be running. |
 | `transfer --only NAME[=NEWNAME]` | Copy only this agent (repeatable; default: every agent), named `NEWNAME` on the cloud machine. |
-| `transfer --replace` | Replace the whole cloud agent with this Kunomax instead (`kunomax import --keep-host --messaging-off --routines-paused`; it backs itself up first and the command prints the undo point). Cannot be combined with `--only`. |
+| `transfer --replace` | Replace the whole cloud agent with this Max instead (`max import --keep-host --messaging-off --routines-paused`; it backs itself up first and the command prints the undo point). Cannot be combined with `--only`. |
 | `undo --agent <name or id> --transfer <id>` | Remove exactly the agents that transfer added; an agent made again under one of those names since is kept. `transfer` prints this line when it finishes, and also when the cloud machine stopped answering after the copy was sent (`The transfer stopped: ...`): the run's id is chosen before sending, so the undo finds that copy, or does nothing if it never arrived. |
 | `undo --agent <name or id> --archive <path>` | Restore a cloud agent from the undo point a `--replace` transfer printed. |
 | `--yes`, `-y` | Do not ask for confirmation (`transfer`, `undo`). Required when not in a terminal. |
 
-A name the cloud machine already uses (your `default` agent always collides with the cloud's own) is asked for again in a terminal, with a free suggestion (`<name>-<this computer>`; for `default`, its display name) as the default. With `--yes`, or without a terminal, the command refuses until every colliding agent is named with `--only NAME=NEWNAME`. The cloud machine checks each name again as it adds it; one taken meanwhile is reported and nothing of it is written. When it finishes the command lists the agents added, the bots switched off, the jobs paused, the sign-ins (provider names) to redo on the cloud machine, and the `kunomax cloud undo --transfer` line. The local pack is deleted once copied. An older cloud agent is refused with "needs a Kunomax update to receive agents side by side".
+A name the cloud machine already uses (your `default` agent always collides with the cloud's own) is asked for again in a terminal, with a free suggestion (`<name>-<this computer>`; for `default`, its display name) as the default. With `--yes`, or without a terminal, the command refuses until every colliding agent is named with `--only NAME=NEWNAME`. The cloud machine checks each name again as it adds it; one taken meanwhile is reported and nothing of it is written. When it finishes the command lists the agents added, the bots switched off, the jobs paused, the sign-ins (provider names) to redo on the cloud machine, and the `max cloud undo --transfer` line. The local pack is deleted once copied. An older cloud agent is refused with "needs a Max update to receive agents side by side".
 
 ```bash
-kunomax cloud transfer --agent my-cloud --only default=laptop --only work --yes
-kunomax cloud undo --agent my-cloud --transfer <the id the transfer printed>
-kunomax cloud transfer --replace --new my-agent --yes
+max cloud transfer --agent my-cloud --only default=laptop --only work --yes
+max cloud undo --agent my-cloud --transfer <the id the transfer printed>
+max cloud transfer --replace --new my-agent --yes
 ```
 
-## `kunomax logs`
+## `max logs`
 
 ```bash
-kunomax logs [log_name] [options]
+max logs [log_name] [options]
 ```
 
-View, tail, and filter Kunomax log files. All logs are stored in `~/.kunomax/logs/` (or `<profile>/logs/` for non-default agents).
+View, tail, and filter Max log files. All logs are stored in `~/.max/logs/` (or `<profile>/logs/` for non-default agents).
 
 ### Log files
 
@@ -1387,7 +1387,7 @@ View, tail, and filter Kunomax log files. All logs are stored in `~/.kunomax/log
 | `gui` | `gui.log` | Dashboard / TUI-gateway / PTY-bridge / websocket events |
 | `desktop` | `desktop.log` | Electron desktop app — boot, backend spawn output, and recent Python tracebacks |
 | `mcp` | `mcp-stderr.log` | stderr of every stdio MCP server, one `starting MCP server` banner per launch |
-| `update` | `update.log` | Full stdout/stderr mirror of `kunomax update` runs (append-only) — the root cause of update/dependency failures |
+| `update` | `update.log` | Full stdout/stderr mirror of `max update` runs (append-only) — the root cause of update/dependency failures |
 | `handoff` | `desktop-update-handoff.log` | Desktop-driven update hand-off stages, including the Desktop rebuild retry output |
 
 ### Options
@@ -1408,25 +1408,25 @@ A line without its own timestamp, such as a traceback frame or the rest of a mul
 
 ```bash
 # View the last 50 lines of agent.log (default)
-kunomax logs
+max logs
 
 # Follow agent.log in real time
-kunomax logs -f
+max logs -f
 
 # View the last 100 lines of gateway.log
-kunomax logs gateway -n 100
+max logs gateway -n 100
 
 # Show only warnings and errors from the last hour
-kunomax logs --level WARNING --since 1h
+max logs --level WARNING --since 1h
 
 # Filter by a specific session
-kunomax logs --session abc123
+max logs --session abc123
 
 # Follow errors.log, starting from 30 minutes ago
-kunomax logs errors --since 30m -f
+max logs errors --since 30m -f
 
 # List all log files with their sizes
-kunomax logs list
+max logs list
 ```
 
 ### Filtering
@@ -1435,20 +1435,20 @@ Filters can be combined. When multiple filters are active, a log line must pass 
 
 ```bash
 # WARNING+ lines from the last 2 hours containing session "tg-12345"
-kunomax logs --level WARNING --since 2h --session tg-12345
+max logs --level WARNING --since 2h --session tg-12345
 ```
 
 Lines without a parseable timestamp are included when `--since` is active (they may be continuation lines from a multi-line log entry). Lines without a detectable level are included when `--level` is active.
 
 ### Log rotation
 
-Kunomax uses Python's `RotatingFileHandler`. Old logs are rotated automatically — look for `agent.log.1`, `agent.log.2`, etc. The `kunomax logs list` subcommand shows all log files including rotated ones.
+Max uses Python's `RotatingFileHandler`. Old logs are rotated automatically — look for `agent.log.1`, `agent.log.2`, etc. The `max logs list` subcommand shows all log files including rotated ones.
 
 
-## `kunomax prompt-size`
+## `max prompt-size`
 
 ```bash
-kunomax prompt-size [--platform <name>] [--json]
+max prompt-size [--platform <name>] [--json]
 ```
 
 Reports the fixed prompt budget for a fresh session — what gets sent on every
@@ -1463,7 +1463,7 @@ It builds the same system prompt the agent would, then breaks it down:
 - **Skills index** — the `<available_skills>` block. This is often the largest
   single block when many skills are installed.
 - **Memory** and **user profile** — your `MEMORY.md` / `USER.md` snapshots.
-- **Prompt tiers** — stable / context / volatile, matching how Kunomax layers
+- **Prompt tiers** — stable / context / volatile, matching how Max layers
   the prompt for cache-friendliness.
 - **Tool schemas** — the JSON for all enabled tools (the other half of the
   fixed per-call payload).
@@ -1472,26 +1472,26 @@ Runs entirely offline — no API call, works with no credentials configured.
 
 ```bash
 # Human-readable breakdown for the CLI platform (default)
-kunomax prompt-size
+max prompt-size
 
 # Simulate a messaging platform's prompt (different platform hint)
-kunomax prompt-size --platform telegram
+max prompt-size --platform telegram
 
 # Machine-readable output for scripts
-kunomax prompt-size --json
+max prompt-size --json
 ```
 
 :::tip
 The skills index and tool schemas scale with how many skills and tools you have
-enabled. To shrink the prompt, disable unused toolsets (`kunomax tools`) or
-uninstall skills you don't need (`kunomax skills`). Context files (AGENTS.md,
+enabled. To shrink the prompt, disable unused toolsets (`max tools`) or
+uninstall skills you don't need (`max skills`). Context files (AGENTS.md,
 .cursorrules) in your current directory also count toward the total.
 :::
 
-## `kunomax config`
+## `max config`
 
 ```bash
-kunomax config <subcommand>
+max config <subcommand>
 ```
 
 Subcommands:
@@ -1500,8 +1500,8 @@ Subcommands:
 |------------|-------------|
 | `show` | Show current config values. |
 | `edit` | Open `config.yaml` in your editor. |
-| `get <key> [--json] [--raw]` | Print a single config value by dotted key (e.g. `kunomax config get model.default`). `--json` emits machine-readable output. Credential-shaped values (`api_key`, `*_TOKEN`, `*_SECRET`, `password`, …) are masked (`sk-o...7890`) because the agent runs this from sessions whose transcripts persist; `--raw` prints the real value (or set `security.redact_secrets: false`). A nested key under a known section that the schema does not define (`compression.compressor.enabled`) still prints its file value, plus a stderr notice that Kunomax may not read it; stdout and the exit code (0) are unchanged. |
-| `set <key> <value> [--force]` | Set a config value. Dotted paths go to `config.yaml`; every `UPPER_SNAKE` name (`OPENROUTER_API_KEY`, `DISCORD_HOME_CHANNEL`, `TELEGRAM_GROUP_ALLOWED_USERS`, `KUNOMAX_TIMEZONE`, …) is an environment variable and goes to `.env` — the same file the platform setup flows and `/sethome` write, and the one every runtime reader resolves against. `config set` never writes an `UPPER_SNAKE` key into `config.yaml`, `--force` included; names on the env writer's denylist (`KUNOMAX_YOLO_MODE`, `PATH`, …) are refused outright; any other `UPPER_SNAKE` name is saved to `.env` as-is (plugins, skills and external tools read it from the process environment). A known key written under the wrong prefix (`gateway.discord.foo`, where `discord.foo` is itself a known key) is refused with a did-you-mean and nothing is written; any other unknown path under a known section (`agent.max_turnz`, or a runtime-read key that has no seeded default) is written with a did-you-mean notice, and an unknown lowercase *top-level* key is written with a notice (top-level scalars are bridged into the environment for skills). `--force` writes the refused wrong-prefix path too. Values are type-checked against the schema: a key that must hold a list or a mapping (`custom_providers`, `model.aliases`, `display.platforms`, `plugins.enabled`/`plugins.disabled`, `model_catalog.excluded_providers`, any key already holding one) refuses a plain string or a wrong-shaped literal, and a value that looks like a list/mapping but is not valid YAML/JSON is refused instead of being stored as a string — nothing is written and the error names the expected type. Pass a YAML/JSON literal (`kunomax config set custom_providers '[{name: x, base_url: https://...}]'`); to store a string that merely starts with `[` or `{`, quote it in YAML (`"'[text'"`). `--force` still replaces a whole mapping section; a non-list in a list slot has no override, except that a bare name for a list of names read leniently (`agent.disabled_toolsets`, `skills.disabled`) is stored as a one-item list. |
+| `get <key> [--json] [--raw]` | Print a single config value by dotted key (e.g. `max config get model.default`). `--json` emits machine-readable output. Credential-shaped values (`api_key`, `*_TOKEN`, `*_SECRET`, `password`, …) are masked (`sk-o...7890`) because the agent runs this from sessions whose transcripts persist; `--raw` prints the real value (or set `security.redact_secrets: false`). A nested key under a known section that the schema does not define (`compression.compressor.enabled`) still prints its file value, plus a stderr notice that Max may not read it; stdout and the exit code (0) are unchanged. |
+| `set <key> <value> [--force]` | Set a config value. Dotted paths go to `config.yaml`; every `UPPER_SNAKE` name (`OPENROUTER_API_KEY`, `DISCORD_HOME_CHANNEL`, `TELEGRAM_GROUP_ALLOWED_USERS`, `MAX_TIMEZONE`, …) is an environment variable and goes to `.env` — the same file the platform setup flows and `/sethome` write, and the one every runtime reader resolves against. `config set` never writes an `UPPER_SNAKE` key into `config.yaml`, `--force` included; names on the env writer's denylist (`MAX_YOLO_MODE`, `PATH`, …) are refused outright; any other `UPPER_SNAKE` name is saved to `.env` as-is (plugins, skills and external tools read it from the process environment). A known key written under the wrong prefix (`gateway.discord.foo`, where `discord.foo` is itself a known key) is refused with a did-you-mean and nothing is written; any other unknown path under a known section (`agent.max_turnz`, or a runtime-read key that has no seeded default) is written with a did-you-mean notice, and an unknown lowercase *top-level* key is written with a notice (top-level scalars are bridged into the environment for skills). `--force` writes the refused wrong-prefix path too. Values are type-checked against the schema: a key that must hold a list or a mapping (`custom_providers`, `model.aliases`, `display.platforms`, `plugins.enabled`/`plugins.disabled`, `model_catalog.excluded_providers`, any key already holding one) refuses a plain string or a wrong-shaped literal, and a value that looks like a list/mapping but is not valid YAML/JSON is refused instead of being stored as a string — nothing is written and the error names the expected type. Pass a YAML/JSON literal (`max config set custom_providers '[{name: x, base_url: https://...}]'`); to store a string that merely starts with `[` or `{`, quote it in YAML (`"'[text'"`). `--force` still replaces a whole mapping section; a non-list in a list slot has no override, except that a bare name for a list of names read leniently (`agent.disabled_toolsets`, `skills.disabled`) is stored as a one-item list. |
 | `unset <key>` | Remove a config key, reverting it to the built-in default. For `UPPER_SNAKE` names this removes the `.env` entry and also drops a stale top-level `config.yaml` copy left by older `config set` runs (`get` reports such a copy as stale). |
 | `path` | Print the config file path. |
 | `env-path` | Print the `.env` file path. |
@@ -1517,17 +1517,17 @@ unrecognised host (a proxy, a LAN server) stays with a warning that it still app
 
 ### Dots inside key names
 
-`kunomax config set/get/unset` use `.` as the nesting separator, but many real
+`max config set/get/unset` use `.` as the nesting separator, but many real
 key names contain literal dots — model IDs (`grok-4.6`, `glm-5.3-flash`),
 Matrix room IDs (`!room:example.org`), versioned provider names. Two rules
 make these addressable:
 
 - **Existing keys just work.** When navigating an existing mapping, an
   existing literal key that matches the dotted remainder is preferred over
-  splitting. `kunomax config set providers.p.models.grok-4.6.supports_vision true`
+  splitting. `max config set providers.p.models.grok-4.6.supports_vision true`
   updates the real `grok-4.6` entry (and `get`/`unset` resolve the same way).
 - **Creating a new dotted key requires escaping.** Escape literal dots with a
-  backslash: `kunomax config set 'providers.p.models.grok-4\.7.context_length' 128000`
+  backslash: `max config set 'providers.p.models.grok-4\.7.context_length' 128000`
   creates the literal `grok-4.7` key. (Quote the key so your shell keeps the
   backslash.)
 
@@ -1536,10 +1536,10 @@ dotted sibling (e.g. creating `grok-4` next to an existing `grok-4.6`), the
 command fails with an error instead of silently writing a phantom entry the
 runtime would never read.
 
-## `kunomax pairing`
+## `max pairing`
 
 ```bash
-kunomax pairing <list|approve|revoke|clear-pending>
+max pairing <list|approve|revoke|clear-pending>
 ```
 
 | Subcommand | Description |
@@ -1549,10 +1549,10 @@ kunomax pairing <list|approve|revoke|clear-pending>
 | `revoke <platform> <user-id>` | Revoke a user's access. |
 | `clear-pending` | Clear pending pairing codes. |
 
-## `kunomax skills`
+## `max skills`
 
 ```bash
-kunomax skills <subcommand>
+max skills <subcommand>
 ```
 
 Subcommands:
@@ -1568,13 +1568,13 @@ Subcommands:
 | `update` | Reinstall hub skills with upstream changes when available. |
 | `audit` | Re-scan installed hub skills. |
 | `uninstall` | Remove a hub-installed skill. |
-| `list-modified` | List bundled skills you have edited (which `kunomax update` keeps). |
+| `list-modified` | List bundled skills you have edited (which `max update` keeps). |
 | `diff <name>` | Print a unified diff between your copy of a bundled skill and the current stock version, so you can see what changed before running `reset`. |
 | `reset` | Un-stick a bundled skill flagged as `user_modified` by clearing its manifest entry. With `--restore`, also replaces the user copy with the bundled version. |
-| `opt-out` | Stop bundled skills from being seeded into the active agent. Writes a `.no-bundled-skills` marker so the installer, `kunomax update`, and any sync skip bundled-skill seeding. Safe by default — nothing on disk is touched. With `--remove`, also deletes already-present bundled skills that are **unmodified** (user-edited, hub-installed, and hand-written skills are never removed; previews and confirms first, `--yes` to skip). |
-| `opt-in` | Undo `opt-out` by removing the `.no-bundled-skills` marker so bundled skills are seeded again on the next `kunomax update`. With `--sync`, re-seed immediately. |
+| `opt-out` | Stop bundled skills from being seeded into the active agent. Writes a `.no-bundled-skills` marker so the installer, `max update`, and any sync skip bundled-skill seeding. Safe by default — nothing on disk is touched. With `--remove`, also deletes already-present bundled skills that are **unmodified** (user-edited, hub-installed, and hand-written skills are never removed; previews and confirms first, `--yes` to skip). |
+| `opt-in` | Undo `opt-out` by removing the `.no-bundled-skills` marker so bundled skills are seeded again on the next `max update`. With `--sync`, re-seed immediately. |
 | `repair-official <name\|all>` | Backfill provenance metadata for official optional skills from the repository source. With `--restore`, replace matching local copies with the official versions instead (existing copies are backed up first; `-y` skips the prompt). |
-| `trust` / `untrust` | Trust a project so its repo-local skills (`./.kunomax/skills`, `./.agents/skills`) load, or revoke that trust. |
+| `trust` / `untrust` | Trust a project so its repo-local skills (`./.max/skills`, `./.agents/skills`) load, or revoke that trust. |
 | `publish` | Publish a skill to a registry. |
 | `snapshot` | Export/import skill configurations. |
 | `tap` | Manage custom skill sources. |
@@ -1583,24 +1583,24 @@ Subcommands:
 Common examples:
 
 ```bash
-kunomax skills browse
-kunomax skills browse --source official
-kunomax skills search react --source skills-sh
-kunomax skills search https://mintlify.com/docs --source well-known
-kunomax skills inspect official/security/1password
-kunomax skills inspect skills-sh/vercel-labs/json-render/json-render-react
-kunomax skills install official/mcp/fastmcp
-kunomax skills install skills-sh/anthropics/skills/pdf --force
-kunomax skills install https://sharethis.chat/SKILL.md                     # Direct URL (+ referenced support files)
-kunomax skills install https://example.com/SKILL.md --name my-skill        # Override name when frontmatter has none
-kunomax skills check
-kunomax skills update
-kunomax skills config
-kunomax skills reset himalaya
-kunomax skills reset himalaya --restore --yes
-kunomax skills opt-out                  # stop future bundled-skill seeding (nothing deleted)
-kunomax skills opt-out --remove --yes   # also delete UNMODIFIED bundled skills
-kunomax skills opt-in --sync            # undo: remove marker and re-seed now
+max skills browse
+max skills browse --source official
+max skills search react --source skills-sh
+max skills search https://mintlify.com/docs --source well-known
+max skills inspect official/security/1password
+max skills inspect skills-sh/vercel-labs/json-render/json-render-react
+max skills install official/mcp/fastmcp
+max skills install skills-sh/anthropics/skills/pdf --force
+max skills install https://sharethis.chat/SKILL.md                     # Direct URL (+ referenced support files)
+max skills install https://example.com/SKILL.md --name my-skill        # Override name when frontmatter has none
+max skills check
+max skills update
+max skills config
+max skills reset himalaya
+max skills reset himalaya --restore --yes
+max skills opt-out                  # stop future bundled-skill seeding (nothing deleted)
+max skills opt-out --remove --yes   # also delete UNMODIFIED bundled skills
+max skills opt-in --sync            # undo: remove marker and re-seed now
 ```
 
 Notes:
@@ -1608,17 +1608,17 @@ Notes:
 - `--force` can override non-dangerous policy blocks for third-party/community skills.
 - `--force` does not override a `dangerous` scan verdict.
 - `--source skills-sh` searches the public `skills.sh` directory.
-- `--source well-known` lets you point Kunomax at a site exposing `/.well-known/skills/index.json`.
+- `--source well-known` lets you point Max at a site exposing `/.well-known/skills/index.json`.
 - `--source browse-sh` searches [browse.sh](https://browse.sh)'s catalog of 200+ site-specific browser-automation skills. Identifiers look like `browse-sh/airbnb.com/search-listings-ddgioa`.
 - Passing an `http(s)://…/*.md` URL installs `SKILL.md` plus explicitly referenced files under `references/`, `templates/`, `scripts/`, `assets/`, and `examples/`. When frontmatter has no `name:` and the URL slug isn't a valid identifier, an interactive terminal prompts for a name; non-interactive surfaces (`/skills install` inside the TUI, gateway platforms) require `--name <x>` instead.
 
-## `kunomax bundles`
+## `max bundles`
 
 ```bash
-kunomax bundles <subcommand>
+max bundles <subcommand>
 ```
 
-Skill bundles group several skills under one `/<bundle-name>` slash command. Invoking the bundle loads every referenced skill into a single combined user message. Storage: `~/.kunomax/skill-bundles/<slug>.yaml`. See [Skill Bundles](../user-guide/features/skills.md#skill-bundles) for the YAML schema and behavior.
+Skill bundles group several skills under one `/<bundle-name>` slash command. Invoking the bundle loads every referenced skill into a single combined user message. Storage: `~/.max/skill-bundles/<slug>.yaml`. See [Skill Bundles](../user-guide/features/skills.md#skill-bundles) for the YAML schema and behavior.
 
 Subcommands:
 
@@ -1628,28 +1628,28 @@ Subcommands:
 | `show <name>` | Show one bundle's name, description, skills, and file path |
 | `create <name>` | Create a new bundle. Pass `--skill <id>` (repeat) or omit for interactive entry. `--description`, `--instruction`, `--force` available. |
 | `delete <name>` | Remove a bundle file |
-| `reload` | Re-scan `~/.kunomax/skill-bundles/` and report added/removed bundles |
+| `reload` | Re-scan `~/.max/skill-bundles/` and report added/removed bundles |
 
 Examples:
 
 ```bash
-kunomax bundles create backend-dev \
+max bundles create backend-dev \
   --skill requesting-code-review \
   --skill test-driven-development \
   --skill github \
   -d "Backend feature work"
 
-kunomax bundles list
-kunomax bundles show backend-dev
-kunomax bundles delete backend-dev
+max bundles list
+max bundles show backend-dev
+max bundles delete backend-dev
 ```
 
 In a chat session, `/bundles` lists installed bundles and `/<bundle-name>` loads one.
 
-## `kunomax curator`
+## `max curator`
 
 ```bash
-kunomax curator <subcommand>
+max curator <subcommand>
 ```
 
 The curator is an auxiliary-model background task that periodically reviews agent-created skills, prunes stale ones, consolidates overlaps, and archives obsolete skills. Bundled and hub-installed skills are never touched. Archives are recoverable; auto-deletion never happens.
@@ -1661,8 +1661,8 @@ The curator is an auxiliary-model background task that periodically reviews agen
 | `run` | Trigger a curator review now (blocks until the LLM pass finishes) |
 | `run --background` | Start the LLM pass in a background thread and return immediately |
 | `run --dry-run` | Preview only — produce the review report with no mutations |
-| `backup` | Take a manual tar.gz snapshot of `~/.kunomax/skills/` (curator also snapshots automatically before every real run) |
-| `rollback` | Restore `~/.kunomax/skills/` from a snapshot (defaults to newest) |
+| `backup` | Take a manual tar.gz snapshot of `~/.max/skills/` (curator also snapshots automatically before every real run) |
+| `rollback` | Restore `~/.max/skills/` from a snapshot (defaults to newest) |
 | `rollback --list` | List available snapshots |
 | `rollback --id <ts>` | Restore a specific snapshot by id |
 | `rollback -y` | Skip the confirmation prompt |
@@ -1679,26 +1679,26 @@ The curator is an auxiliary-model background task that periodically reviews agen
 | `lock <skill>` / `unlock <skill>` | Lock a skill so the agent cannot change it (it stays readable and loadable; your own edits are unaffected), or lift the lock. |
 | `list-unmanaged` / `adopt <skill>...` | List curation-eligible skills with no provenance marker, and hand them to the curator (`--all-unmanaged`, `--dry-run`). |
 
-On a fresh install the first scheduled pass is deferred by one full `interval_hours` (7 days by default) — the gateway will not curate immediately on the first tick after `kunomax update`. Use `kunomax curator run --dry-run` to preview before that happens.
+On a fresh install the first scheduled pass is deferred by one full `interval_hours` (7 days by default) — the gateway will not curate immediately on the first tick after `max update`. Use `max curator run --dry-run` to preview before that happens.
 
 See [Curator](../user-guide/features/curator.md) for behavior and config.
 
-## `kunomax moa`
+## `max moa`
 
 Configure named Mixture of Agents presets. Presets appear as selectable models under a `Mixture of Agents` provider in every model picker; `/moa <prompt>` runs one prompt through the default preset.
 
 ```bash
-kunomax moa list
-kunomax moa configure [name]
-kunomax moa delete <name>
+max moa list
+max moa configure [name]
+max moa delete <name>
 ```
 
-`kunomax moa configure` reuses Kunomax' provider → model picker for each reference model and the aggregator. A preset is an execution-mode configuration, not a primary model or provider.
+`max moa configure` reuses Max' provider → model picker for each reference model and the aggregator. A preset is an execution-mode configuration, not a primary model or provider.
 
-## `kunomax fallback`
+## `max fallback`
 
 ```bash
-kunomax fallback <subcommand>
+max fallback <subcommand>
 ```
 
 Manage the fallback provider chain. Fallback providers are tried in order when the primary model fails with rate-limit, overload, or connection errors.
@@ -1706,20 +1706,20 @@ Manage the fallback provider chain. Fallback providers are tried in order when t
 | Subcommand | Description |
 |------------|-------------|
 | `list` (alias: `ls`) | Show the current fallback chain (default when no subcommand) |
-| `add` | Pick a provider + model (same picker as `kunomax model`) and append to the chain |
+| `add` | Pick a provider + model (same picker as `max model`) and append to the chain |
 | `remove` (alias: `rm`) | Pick an entry to delete from the chain |
 | `clear` | Remove all fallback entries |
 | `check [--live] [--json]` | Check each entry resolves with usable credentials (`--live`: one minimal request per statically ready fixed-route entry, on that entry's own provider/model, never another). Exits 1 when any entry is not ready. No agent session is created |
 
 See [Fallback Providers](../user-guide/features/fallback-providers.md).
 
-## `kunomax hooks`
+## `max hooks`
 
 ```bash
-kunomax hooks <subcommand>
+max hooks <subcommand>
 ```
 
-Inspect shell-script hooks declared in `~/.kunomax/config.yaml`, test them against synthetic payloads, and manage the first-use consent allowlist at `~/.kunomax/shell-hooks-allowlist.json`.
+Inspect shell-script hooks declared in `~/.max/config.yaml`, test them against synthetic payloads, and manage the first-use consent allowlist at `~/.max/shell-hooks-allowlist.json`.
 
 | Subcommand | Description |
 |------------|-------------|
@@ -1730,13 +1730,13 @@ Inspect shell-script hooks declared in `~/.kunomax/config.yaml`, test them again
 
 See [Hooks](../user-guide/features/hooks.md) for event signatures and payload shapes.
 
-## `kunomax memory`
+## `max memory`
 
 ```bash
-kunomax memory <subcommand>
+max memory <subcommand>
 ```
 
-Set up and manage external memory provider plugins: honcho, hindsight, supermemory, mem0, openviking and holographic (plugin catalog) after `kunomax plugins install <name>` (`kunomax update` does this automatically for a provider already named in `memory.provider`). Only one external provider can be active at a time. Built-in memory (MEMORY.md/USER.md) is always active.
+Set up and manage external memory provider plugins: honcho, hindsight, supermemory, mem0, openviking and holographic (plugin catalog) after `max plugins install <name>` (`max update` does this automatically for a provider already named in `memory.provider`). Only one external provider can be active at a time. Built-in memory (MEMORY.md/USER.md) is always active.
 
 Subcommands:
 
@@ -1747,39 +1747,39 @@ Subcommands:
 | `off` | Disable external provider (built-in only). |
 
 :::info[Provider-specific subcommands]
-When an external memory provider is active, it may register its own top-level `kunomax <provider>` command for provider-specific management (e.g. `kunomax honcho` when Honcho is active). Inactive providers do not expose their subcommands. Run `kunomax --help` to see what's currently wired in.
+When an external memory provider is active, it may register its own top-level `max <provider>` command for provider-specific management (e.g. `max honcho` when Honcho is active). Inactive providers do not expose their subcommands. Run `max --help` to see what's currently wired in.
 :::
 
-## `kunomax acp`
+## `max acp`
 
 ```bash
-kunomax acp
+max acp
 ```
 
-Starts Kunomax as an ACP (Agent Client Protocol) stdio server for editor integration.
+Starts Max as an ACP (Agent Client Protocol) stdio server for editor integration.
 
 Related entrypoints:
 
 ```bash
-kunomax-acp
+max-acp
 python -m acp_adapter
 ```
 
 Install support first:
 
 ```bash
-cd ~/.kunomax/kunomax-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.max/max-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 See [ACP Editor Integration](../user-guide/features/acp.md) and [ACP Internals](../developer-guide/acp-internals.md).
 
-## `kunomax mcp`
+## `max mcp`
 
 ```bash
-kunomax mcp <subcommand>
+max mcp <subcommand>
 ```
 
-Manage MCP (Model Context Protocol) server configurations. Running Kunomax itself as an MCP server moved to the `mcp-serve` plugin (`kunomax plugins install mcp-serve`, then `kunomax mcp-serve`); `kunomax mcp serve` prints that new spelling.
+Manage MCP (Model Context Protocol) server configurations. Running Max itself as an MCP server moved to the `mcp-serve` plugin (`max plugins install mcp-serve`, then `max mcp-serve`); `max mcp serve` prints that new spelling.
 
 | Subcommand | Description |
 |------------|-------------|
@@ -1791,14 +1791,14 @@ Manage MCP (Model Context Protocol) server configurations. Running Kunomax itsel
 | `configure <name>` (alias: `config`) | Toggle tool selection for a server. |
 | `login <name>` | Force re-authentication for an OAuth-based MCP server. |
 | `reauth <name>` or `reauth --all` | Re-authenticate one OAuth server, or every OAuth server in turn. |
-| `install`, `catalog`, `picker` | Removed with the MCP catalog. They print the `kunomax mcp add` command to use instead; `install` exits 1. |
+| `install`, `catalog`, `picker` | Removed with the MCP catalog. They print the `max mcp add` command to use instead; `install` exits 1. |
 
-See [MCP Config Reference](./mcp-config-reference.md), [Use MCP with Kunomax](../guides/use-mcp-with-kunomax.md), and [MCP Server Mode](../user-guide/features/mcp.md#running-kunomax-as-an-mcp-server).
+See [MCP Config Reference](./mcp-config-reference.md), [Use MCP with Max](../guides/use-mcp-with-max.md), and [MCP Server Mode](../user-guide/features/mcp.md#running-max-as-an-mcp-server).
 
-## `kunomax connectors`
+## `max connectors`
 
 ```bash
-kunomax connectors <subcommand>
+max connectors <subcommand>
 ```
 
 Manage hosted connector accounts (apps such as Gmail reached through the Nous tool gateway). Needs a Nous Portal sign-in. One app can have several named accounts; see [Multiple connector accounts](../user-guide/features/tool-gateway.mdx#multiple-connector-accounts).
@@ -1810,17 +1810,17 @@ Manage hosted connector accounts (apps such as Gmail reached through the Nous to
 | `connect <app> [--alias NAME] [--reconnect [--force]]` | Print the link to connect an account, then wait until it is connected or the deadline passes. Ctrl-C stops waiting. `--alias` names the account; a new name adds another account. `--reconnect` repairs the named account and deletes nothing; on an account that is already connected it says so and does nothing unless `--force` is given. |
 | `rename <app> <name-or-label> --to <new>` | Rename an account. An unnamed account is matched by its app label. |
 | `disconnect <app> [--alias NAME] [--yes]` | Remove an account. Asks to confirm unless you pass `--yes`. |
-| `enable <app>` / `disable <app>` | Turn an app on or off for this agent (profile) only; other agents keep it. Local setting, no sign-in needed. Use `kunomax -p <agent> connectors disable gmail` for another agent. See [Choose which agents use an app](../user-guide/features/tool-gateway.mdx#choose-which-agents-use-an-app). |
+| `enable <app>` / `disable <app>` | Turn an app on or off for this agent (profile) only; other agents keep it. Local setting, no sign-in needed. Use `max -p <agent> connectors disable gmail` for another agent. See [Choose which agents use an app](../user-guide/features/tool-gateway.mdx#choose-which-agents-use-an-app). |
 
 Rename needs a Nous Portal version that supports it. Until then it reports "This Nous Portal cannot rename connector accounts yet."
 
 ### Read an app from a script
 
-`kunomax connectors call <app> <tool> [--args JSON]` runs one read-only call and prints one JSON document. It uses no model, never prompts or opens a browser, and stops after 90 seconds.
+`max connectors call <app> <tool> [--args JSON]` runs one read-only call and prints one JSON document. It uses no model, never prompts or opens a browser, and stops after 90 seconds.
 
 ```bash
-kunomax connectors call gmail GMAIL_FETCH_EMAILS --args '{"max_results": 5}'
-kunomax connectors call mcp:docs search --args '{"query": "billing"}'
+max connectors call gmail GMAIL_FETCH_EMAILS --args '{"max_results": 5}'
+max connectors call mcp:docs search --args '{"query": "billing"}'
 ```
 
 - A hosted app's tool runs only when Nous Portal classifies it as a read. A configured MCP server is named `mcp:<server>`, and its tool runs only when the server sets `readOnlyHint: true`, is not `trust: untrusted`, and charges nothing for the tool. Everything else is refused.
@@ -1828,13 +1828,13 @@ kunomax connectors call mcp:docs search --args '{"query": "billing"}'
 - Exit codes: `0` result, `1` failed or refused, `2` bad usage, `3` a person must sign in (to Nous, the app or the MCP server).
 - Plugin hooks and approval rules for agent tool calls do not run here, because no agent is involved.
 
-## `kunomax plugins`
+## `max plugins`
 
 ```bash
-kunomax plugins [subcommand]
+max plugins [subcommand]
 ```
 
-Unified plugin management — general plugins, memory providers, and context engines in one place. Running `kunomax plugins` with no subcommand opens a composite interactive screen with two sections:
+Unified plugin management — general plugins, memory providers, and context engines in one place. Running `max plugins` with no subcommand opens a composite interactive screen with two sections:
 
 - **General Plugins** — multi-select checkboxes to enable/disable installed plugins
 - **Provider Plugins** — single-select configuration for Memory Provider and Context Engine. Press ENTER on a category to open a radio picker.
@@ -1842,18 +1842,18 @@ Unified plugin management — general plugins, memory providers, and context eng
 | Subcommand | Description |
 |------------|-------------|
 | *(none)* | Composite interactive UI — general plugin toggles + provider plugin configuration. |
-| `install <identifier> [--force] [--ref COMMIT_SHA] [--allow-removed]` | Install a plugin from the Kunomax plugin catalog (bare entry name), a Git URL, or `owner/repo` shorthand. Catalog names resolve to the reviewed 40-hex commit SHA and show declared capabilities. Source, checked-out revision, and a nested catalog-provenance block are recorded in the installer's `plugins/.install-metadata.json`; the `.kunomax-catalog.json` copy inside the plugin directory is only for convenience and is never trusted. Raw URLs are flagged as custom (unreviewed) sources. `--ref` selects a full-SHA custom pin and records the SHA actually checked out. `--allow-removed` (DANGEROUS) bypasses the removed-plugin blocklist at install and exempts that install from update, enable, and load-time kill-list checks. |
-| `search [term] [--json]` | Search the Kunomax plugin catalog (matches entry names, descriptions, and declared tools; omit `term` to list everything). The catalog is curated in-repo (`plugin-catalog/`), refreshed from the live repo with a 6-hour cache, and falls back to the in-tree copy offline. Cataloged ≠ audited — admission reviews the entry, not the code. |
+| `install <identifier> [--force] [--ref COMMIT_SHA] [--allow-removed]` | Install a plugin from the Max plugin catalog (bare entry name), a Git URL, or `owner/repo` shorthand. Catalog names resolve to the reviewed 40-hex commit SHA and show declared capabilities. Source, checked-out revision, and a nested catalog-provenance block are recorded in the installer's `plugins/.install-metadata.json`; the `.max-catalog.json` copy inside the plugin directory is only for convenience and is never trusted. Raw URLs are flagged as custom (unreviewed) sources. `--ref` selects a full-SHA custom pin and records the SHA actually checked out. `--allow-removed` (DANGEROUS) bypasses the removed-plugin blocklist at install and exempts that install from update, enable, and load-time kill-list checks. |
+| `search [term] [--json]` | Search the Max plugin catalog (matches entry names, descriptions, and declared tools; omit `term` to list everything). The catalog is curated in-repo (`plugin-catalog/`), refreshed from the live repo with a 6-hour cache, and falls back to the in-tree copy offline. Cataloged ≠ audited — admission reviews the entry, not the code. |
 | `update <name>` | Re-pin catalog installs to the reviewed catalog SHA, or update a custom Git install from its recorded source/feed. PM validates active-plugin dependencies before code publication. Explicit custom pins move only with `install --force --ref <new-commit>`. |
 | `update [--yes]` | With no name: list every installed plugin that has an update `update <name>` can apply (catalog re-pin or Git pull) plus the ones it skips and why, then ask `Update all N? [Y/n]` and update each through the single-plugin path (per-plugin consent prompts still apply). One failure does not stop the rest; exits 1 if any failed. Without a terminal nothing is updated unless `--yes` is passed; `--yes` keeps consent fail-closed (new capabilities stay ungranted). |
 | `remove <name> [--force]` (aliases: `rm`, `uninstall`) | Remove an installed plugin. Refused while the plugin [runs an agent elsewhere](../user-guide/multi-profile-gateways.md#profiles-a-plugin-runs-elsewhere), unless `--force` is passed. |
 | `enable <name>` | Enable a disabled plugin. |
 | `disable <name> [--force]` | Disable a plugin without removing it. Refused while the plugin [runs an agent elsewhere](../user-guide/multi-profile-gateways.md#profiles-a-plugin-runs-elsewhere), unless `--force` is passed. |
-| `config <name>` (aliases: `configure`, `settings`) | Interactive editor for the settings a plugin declares: every `config_schema` key (saved to `plugins.entries.<id>.settings`, checked against the schema) and every `requires_env` variable (saved to the agent's `.env`). Secret values are typed masked and never displayed or written to `config.yaml`. Without a terminal it prints each setting, its current value and where it is stored. `install` run from a terminal ends by listing the new plugin's settings and asking `Edit these now?` (default No; default Yes, with the missing ones named, when a `required` setting is still empty); scripts and `KUNOMAX_NONINTERACTIVE` get a one-line pointer instead. |
+| `config <name>` (aliases: `configure`, `settings`) | Interactive editor for the settings a plugin declares: every `config_schema` key (saved to `plugins.entries.<id>.settings`, checked against the schema) and every `requires_env` variable (saved to the agent's `.env`). Secret values are typed masked and never displayed or written to `config.yaml`. Without a terminal it prints each setting, its current value and where it is stored. `install` run from a terminal ends by listing the new plugin's settings and asking `Edit these now?` (default No; default Yes, with the missing ones named, when a `required` setting is still empty); scripts and `MAX_NONINTERACTIVE` get a one-line pointer instead. |
 | `list` (alias: `ls`) | List installed plugins with enabled/disabled status. |
 | `idle-tasks [name] [--pause TASK \| --resume TASK]` | List the idle tasks plugins registered with `ctx.register_idle_task` in this agent (status, run count, last and next run, last summary or error), or pause/resume one task of the named plugin. |
 | `doctor [path-or-id] [--ci]` | Validate a native plugin through the real manifest parser, loader, and registration path. `--ci` exits 1 on errors. |
-| `pack install <path-or-url> [--force]` | Install a plugin pack (`kunomax-pack.yaml`) — a declarative set of plugins each pinned to an exact 40-character commit SHA. Shows a mandatory review screen (every plugin, source, pinned ref, declared capabilities), asks one confirmation for the pack contents, then runs ordinary pinned installs. Each plugin's declared capabilities still go through the standard per-plugin consent — a pack never bulk-grants. Partial failures are reported per plugin; exits non-zero when any plugin failed. Interactive only (no `--yes`). |
+| `pack install <path-or-url> [--force]` | Install a plugin pack (`max-pack.yaml`) — a declarative set of plugins each pinned to an exact 40-character commit SHA. Shows a mandatory review screen (every plugin, source, pinned ref, declared capabilities), asks one confirmation for the pack contents, then runs ordinary pinned installs. Each plugin's declared capabilities still go through the standard per-plugin consent — a pack never bulk-grants. Partial failures are reported per plugin; exits non-zero when any plugin failed. Interactive only (no `--yes`). |
 | `pack export [--enabled-only] [--name NAME]` | Emit a pack YAML on stdout from the current install: repo + exact SHA of each git-installed plugin plus sanitized non-secret `plugins.entries` config. Local-only plugins (no git provenance) are listed as warning comments, never as installable entries. Secrets, capability grants, and `allow_*` gates are always stripped. |
 | `pack show <path-or-url>` | Dry-run: parse, validate, and display a pack without installing anything. |
 
@@ -1866,12 +1866,12 @@ Git installs also record only their canonical source, exact installed revision, 
 pin status in the agent-local `plugins/.install-metadata.json` sidecar. It does
 not contain plugin config, environment values, secrets, or capability grants.
 
-See [Plugins](../user-guide/features/plugins.md) and [Build a Kunomax Plugin](../developer-guide/plugins/index.md).
+See [Plugins](../user-guide/features/plugins.md) and [Build a Max Plugin](../developer-guide/plugins/index.md).
 
-## `kunomax tools`
+## `max tools`
 
 ```bash
-kunomax tools [--summary]
+max tools [--summary]
 ```
 
 | Option | Description |
@@ -1880,10 +1880,10 @@ kunomax tools [--summary]
 
 Without `--summary`, this launches the interactive per-platform tool configuration UI.
 
-## `kunomax computer-use`
+## `max computer-use`
 
 ```bash
-kunomax computer-use <subcommand>
+max computer-use <subcommand>
 ```
 
 Subcommands:
@@ -1897,40 +1897,40 @@ Subcommands:
 | `permissions status [--json]` | Report macOS Accessibility and Screen Recording grants. |
 | `permissions grant` | Ask macOS to grant Accessibility and Screen Recording to Cua Driver. |
 
-`kunomax computer-use install` is the stable entry point for installing the
+`max computer-use install` is the stable entry point for installing the
 [cua-driver](https://github.com/trycua/cua) binary used by the
 `computer_use` toolset. It runs the same upstream installer that
-`kunomax tools` invokes when you first enable Computer Use, so it's safe
+`max tools` invokes when you first enable Computer Use, so it's safe
 to use for re-running the install if the toolset toggle didn't trigger
 it (for example, on returning-user setups).
 
-If cua-driver is already present, Kunomax checks its version and runtime
+If cua-driver is already present, Max checks its version and runtime
 manifest. A compatible 0.20.0 or newer installation is left in place. An old or
 incomplete standard installation is repaired with the current upstream
-installer. Kunomax never replaces a custom binary selected through
-`KUNOMAX_CUA_DRIVER_CMD`; update that binary directly or remove the override.
-`kunomax computer-use status` reports when repair is required.
+installer. Max never replaces a custom binary selected through
+`MAX_CUA_DRIVER_CMD`; update that binary directly or remove the override.
+`max computer-use status` reports when repair is required.
 
-The built-in `computer_use` toolset is the recommended Kunomax integration.
+The built-in `computer_use` toolset is the recommended Max integration.
 Registering raw Cua MCP tools is an alternative when you need Cua's low-level
-tool vocabulary. `cua-driver skills install` detects Kunomax and links Cua's
-skill pack into the Kunomax skills directory automatically.
+tool vocabulary. `cua-driver skills install` detects Max and links Cua's
+skill pack into the Max skills directory automatically.
 
 Permission mode and capability-manifest approval
-belong to runtime launch. In bounded mode Kunomax passes Cua's canonical
+belong to runtime launch. In bounded mode Max passes Cua's canonical
 `--capability-manifest` and `--approve-capability-manifest` flags. Every MCP
 transport owns a private lifecycle session inside its runtime. Public session
 names label cursor and session state; they do not own or share the runtime.
 
-`kunomax update` automatically re-runs the upstream installer at the end
+`max update` automatically re-runs the upstream installer at the end
 of the update if cua-driver is on PATH, so most users will not need to
 call `--upgrade` manually. Use it when upstream ships a fix you want
-right now without waiting for the next Kunomax update.
+right now without waiting for the next Max update.
 
-## `kunomax clipboard`
+## `max clipboard`
 
 ```bash
-kunomax clipboard image --out PATH [--json]
+max clipboard image --out PATH [--json]
 ```
 
 Writes the clipboard image to `PATH` (created or overwritten) with the same extractor the CLI and
@@ -1939,7 +1939,7 @@ TUI use for image paste: macOS `pngpaste`, then `osascript`; Windows PowerShell 
 PNG, except that a copied image *file* (Windows/WSL file drop) is copied as it is. The command
 reads only this machine's clipboard: it needs no running gateway and reads no session store or
 agent files, so a client whose gateway runs on another machine calls it where the user is.
-Under NixOS container mode the command runs inside the managed container, like every `kunomax`
+Under NixOS container mode the command runs inside the managed container, like every `max`
 subcommand, so it cannot see the host's clipboard and `--out` is a path inside the container.
 
 | Option | Description |
@@ -1963,13 +1963,13 @@ subcommand, so it cannot see the host's clipboard and `--out` is a path inside t
 {"ok": false, "reason": "no_tool", "tools": ["wl-paste", "xclip"], "message": "no clipboard tool found; install one of: wl-paste, xclip"}
 ```
 
-## `kunomax pets`
+## `max pets`
 
 ```bash
-kunomax pets <list|install|select|show|off|scale|remove|doctor>
+max pets <list|install|select|show|off|scale|remove|doctor>
 ```
 
-[Petdex](https://github.com/crafter-station/petdex) is a public gallery of animated sprite pets for coding agents. Install one and Kunomax shows it reacting to agent activity across the CLI, TUI, and desktop app.
+[Petdex](https://github.com/crafter-station/petdex) is a public gallery of animated sprite pets for coding agents. Install one and Max shows it reacting to agent activity across the CLI, TUI, and desktop app.
 
 | Subcommand | Description |
 |------------|-------------|
@@ -1984,13 +1984,13 @@ kunomax pets <list|install|select|show|off|scale|remove|doctor>
 
 You can also generate a brand-new pet from a text description with the `/pet hatch` slash command. See [Pets](../user-guide/features/pets.md).
 
-## `kunomax sessions`
+## `max sessions`
 
 ```bash
-kunomax sessions [<subcommand>]
+max sessions [<subcommand>]
 ```
 
-With no subcommand on a terminal, `kunomax sessions` opens the same picker as `browse`: pick a recent conversation with the arrow keys and Enter resumes it (`kunomax --resume <id>`). Off a terminal it prints the `list` output.
+With no subcommand on a terminal, `max sessions` opens the same picker as `browse`: pick a recent conversation with the arrow keys and Enter resumes it (`max --resume <id>`). Off a terminal it prints the `list` output.
 
 Subcommands:
 
@@ -2005,7 +2005,7 @@ Subcommands:
 | `pin <id>...` / `unpin <id>...` / `pinned` | Pin sessions (a durable keep flag: pinned sessions are exempt from auto-archive and skipped by `prune` unless you pass `--include-pinned`), remove the pin, or list pinned sessions. |
 | `discard <session>` | Acknowledge turns lost in a gateway crash so the session can run again. `--admission ID` limits it to one lost turn; `-y` is required when stdin is not a terminal. |
 | `adopt` | Bring this agent's chats from before the gateway took over under its gateway (run on the host). `--dry-run` only counts. |
-| `import [path] [--from claude-code\|codex]` | Import a Claude Code or Codex CLI session into Kunomax. |
+| `import [path] [--from claude-code\|codex]` | Import a Claude Code or Codex CLI session into Max. |
 | `stats` | Show session-store statistics. |
 | `rename <session-id> <title>` | Set or change a session title. |
 | `optimize` | Reclaim disk space: merge FTS5 index segments + VACUUM. Non-destructive — no session data changes. |
@@ -2016,14 +2016,14 @@ Subcommands:
 | `refresh-prompts` | Make continuing sessions rebuild their stored system prompt from the current `SOUL.md`, skills and context files on their next turn, keeping conversation history and session ids. Run it after updating an agent's prompt sources. `--session ID` (id or unique prefix) limits the request to one session, `--json` prints the recorded epoch and the session count, `-p/--profile` targets another agent. Works with the gateway running (no restart needed) and survives restarts. Each refreshed session pays one prompt-cache miss. See [Sessions → Refresh Prompts After an Agent Update](../user-guide/sessions.mdx#refresh-prompts-after-a-profile-update). |
 | `repair-profiles` | Settle session, routing, Telegram-topic and voice-mode state that landed under the wrong agent (rows in another agent's store, labels disagreeing with the session key, parent links crossing agents, index rows for deleted agents). Dry-run by default; `--apply` performs the repairs after snapshotting every store (stop the gateway first); `--legacy-main rekey\|move` decides what `agent:main` rows inside a named agent's store are; `--json` for automation. See [Sessions → Repair State Crossed Between Agents](../user-guide/sessions.mdx#repair-state-crossed-between-profiles). |
 | `recover --source <db> --output <new-db>` | Offline, non-destructive recovery of a damaged `state.db` into a separate clean database; the active database is never replaced. `--inspect-only` reports table readability without creating an output. `--allow-partial` salvages what it can across damaged row ranges and records every skipped range in the JSON report (it cannot be combined with `--inspect-only`); last-resort page-level salvage when table schemas are unreadable requires a `sqlite3` 3.55.0+ shell built with `sqlite_dbpage` on `PATH`. See [Session storage recovery](../user-guide/session-storage-recovery.md). |
-| `set-journal-mode <wal\|delete>` | Convert `state.db` (or another store with `--db`) between WAL and DELETE journal modes offline; every Kunomax process must be stopped. |
+| `set-journal-mode <wal\|delete>` | Convert `state.db` (or another store with `--db`) between WAL and DELETE journal modes offline; every Max process must be stopped. |
 | `clean-markers` | Permanently clear stale tool-call marker content left in sessions from older versions. A timestamped `state.db` backup is taken first (`--no-backup` skips it); `--dry-run` reports the affected row count. |
 | `retitle-skills` | Regenerate titles for sessions opened with a `/skill`, using what the user actually typed; lists changes unless `--apply` is passed. |
 
-## `kunomax insights`
+## `max insights`
 
 ```bash
-kunomax insights [--days N] [--source platform]
+max insights [--days N] [--source platform]
 ```
 
 | Option | Description |
@@ -2031,43 +2031,43 @@ kunomax insights [--days N] [--source platform]
 | `--days <n>` | Analyze the last `n` days (default: 30). |
 | `--source <platform>` | Filter by source such as `cli`, `telegram`, or `discord`. |
 
-## `kunomax import-agent`
+## `max import-agent`
 
 ```bash
-kunomax plugins install agent-importers   # once; the command comes from this official plugin
-kunomax import-agent [openclaw|claude-code|codex|cursor] [options]
+max plugins install agent-importers   # once; the command comes from this official plugin
+max import-agent [openclaw|claude-code|codex|cursor] [options]
 ```
 
-Import an **OpenClaw** (`~/.openclaw`), **Claude Code** (`~/.claude`), **OpenAI Codex CLI** (`~/.codex`) or **Cursor** (`~/.cursor`) setup into Kunomax: instructions and rules become memory entries, `Bash(...)` permission rules become `command_allowlist`/`approvals.deny`, MCP servers land in `mcp_servers`, and skills are copied. Always previews first. API keys and credentials are never imported, except OpenClaw's allowlisted keys when you pass `--migrate-secrets`. `--sync` re-imports registered Claude Code, Codex and Cursor sources that changed. On a fresh install, `kunomax setup` offers to install the plugin and run the import for you when it finds one of these agents.
+Import an **OpenClaw** (`~/.openclaw`), **Claude Code** (`~/.claude`), **OpenAI Codex CLI** (`~/.codex`) or **Cursor** (`~/.cursor`) setup into Max: instructions and rules become memory entries, `Bash(...)` permission rules become `command_allowlist`/`approvals.deny`, MCP servers land in `mcp_servers`, and skills are copied. Always previews first. API keys and credentials are never imported, except OpenClaw's allowlisted keys when you pass `--migrate-secrets`. `--sync` re-imports registered Claude Code, Codex and Cursor sources that changed. On a fresh install, `max setup` offers to install the plugin and run the import for you when it finds one of these agents.
 
-The command moved out of core into the official `agent-importers` plugin, together with `kunomax claw` (OpenClaw migration), whose spelling the plugin keeps. Without the plugin, `kunomax import-agent` and `kunomax claw` print the install line. See the **[import guide](../user-guide/import-from-other-agents.md)** for options and mapping tables.
+The command moved out of core into the official `agent-importers` plugin, together with `max claw` (OpenClaw migration), whose spelling the plugin keeps. Without the plugin, `max import-agent` and `max claw` print the install line. See the **[import guide](../user-guide/import-from-other-agents.md)** for options and mapping tables.
 
-### OpenClaw: `kunomax import-agent openclaw`
+### OpenClaw: `max import-agent openclaw`
 
 ```bash
-kunomax import-agent openclaw [options]    # same as the older spelling: kunomax claw migrate [options]
-kunomax claw cleanup [--source <path>] [--dry-run] [--yes]
+max import-agent openclaw [options]    # same as the older spelling: max claw migrate [options]
+max claw cleanup [--source <path>] [--dry-run] [--yes]
 ```
 
-Migrate your OpenClaw setup to Kunomax. Reads from `~/.openclaw` (or a custom path) and writes to `~/.kunomax`. Automatically detects legacy directory names (`~/.clawdbot`, `~/.moltbot`) and config filenames (`clawdbot.json`, `moltbot.json`).
+Migrate your OpenClaw setup to Max. Reads from `~/.openclaw` (or a custom path) and writes to `~/.max`. Automatically detects legacy directory names (`~/.clawdbot`, `~/.moltbot`) and config filenames (`clawdbot.json`, `moltbot.json`).
 
 | Option | Description |
 |--------|-------------|
 | `--dry-run` | Preview what would be migrated without writing anything. |
 | `--preset <name>` | Migration preset: `full` (all compatible settings) or `user-data` (excludes infrastructure config). Neither preset imports secrets — pass `--migrate-secrets` explicitly. |
-| `--overwrite` | Overwrite existing Kunomax files on conflicts (default: refuse to apply when the plan has conflicts). |
+| `--overwrite` | Overwrite existing Max files on conflicts (default: refuse to apply when the plan has conflicts). |
 | `--migrate-secrets` | Include API keys in migration. Required even under `--preset full`. |
-| `--no-backup` | Skip the pre-migration zip snapshot of `~/.kunomax/` (by default a single restore-point archive is written to `~/.kunomax/backups/pre-migration-*.zip` before apply; restorable with `kunomax import`). |
+| `--no-backup` | Skip the pre-migration zip snapshot of `~/.max/` (by default a single restore-point archive is written to `~/.max/backups/pre-migration-*.zip` before apply; restorable with `max import`). |
 | `--source <path>` | Custom OpenClaw directory (default: `~/.openclaw`). |
 | `--workspace-target <path>` | Target directory for workspace instructions (AGENTS.md). |
 | `--skill-conflict <mode>` | Handle skill name collisions: `skip` (default), `overwrite`, or `rename`. |
 | `--yes` | Skip the confirmation prompt. |
 
-`kunomax claw cleanup` renames leftover OpenClaw directories to `*.pre-migration` once you have migrated (OpenClaw stops working after this; rename them back to undo).
+`max claw cleanup` renames leftover OpenClaw directories to `*.pre-migration` once you have migrated (OpenClaw stops working after this; rename them back to undo).
 
 #### What gets migrated
 
-The migration covers 30+ categories across persona, memory, skills, model providers, messaging platforms, agent behavior, session policies, MCP servers, TTS, and more. Items are either **directly imported** into Kunomax equivalents or **archived** for manual review.
+The migration covers 30+ categories across persona, memory, skills, model providers, messaging platforms, agent behavior, session policies, MCP servers, TTS, and more. Items are either **directly imported** into Max equivalents or **archived** for manual review.
 
 **Directly imported:** SOUL.md, MEMORY.md, USER.md, AGENTS.md, skills (4 source directories), default model, custom providers, MCP servers, messaging platform tokens and allowlists (Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Mattermost), agent defaults (reasoning effort, compression, human delay, timezone, sandbox), approval rules, TTS config, browser settings, tool settings, exec timeout, command allowlist, gateway config, and API keys from 3 sources.
 
@@ -2081,43 +2081,43 @@ For the complete config key mapping, SecretRef handling details, and post-migrat
 
 ```bash
 # Preview what would be migrated
-kunomax import-agent openclaw --dry-run
+max import-agent openclaw --dry-run
 
 # Full migration (all compatible settings, no secrets)
-kunomax import-agent openclaw --preset full
+max import-agent openclaw --preset full
 
 # Full migration including API keys
-kunomax import-agent openclaw --preset full --migrate-secrets
+max import-agent openclaw --preset full --migrate-secrets
 
 # Migrate user data only (no secrets), overwrite conflicts
-kunomax import-agent openclaw --preset user-data --overwrite
+max import-agent openclaw --preset user-data --overwrite
 
 # Migrate from a custom OpenClaw path
-kunomax import-agent openclaw --source /home/user/old-openclaw
+max import-agent openclaw --source /home/user/old-openclaw
 ```
 
-## `kunomax serve`
+## `max serve`
 
 ```bash
-kunomax serve [options]
+max serve [options]
 ```
 
-**Deprecated as a way to host chats:** the gateway is the supported backend for Kunomax Desktop, the Webapp and the mobile apps. Started from a terminal, the command says so once on stderr after its ready line (also in `--help`); the ready and port-in-use sentinels stay the first line, a refusal prints what it always did, and a backend an app starts for itself (`--isolated`, or `KUNOMAX_DESKTOP` set) prints no notice.
+**Deprecated as a way to host chats:** the gateway is the supported backend for Max Desktop, the Webapp and the mobile apps. Started from a terminal, the command says so once on stderr after its ready line (also in `--help`); the ready and port-in-use sentinels stay the first line, a refusal prints what it always did, and a backend an app starts for itself (`--isolated`, or `MAX_DESKTOP` set) prints no notice.
 
-Start the Kunomax **backend server** — the JSON-RPC/WebSocket gateway the [desktop app](../user-guide/desktop.md) and remote clients connect to. It is the same server `kunomax dashboard` runs, but **headless**: it never opens a browser UI. The desktop app launches its own `kunomax serve` backend; use this command directly when you want a headless backend on a remote host. Accepts the same `--host` / `--port` / `--insecure` / `--skip-build` / `--stop` / `--status` options as `kunomax dashboard` below (a non-loopback bind engages the same auth gate). Requires the `[web]` extra; the embedded Chat socket additionally needs `[pty]` on a POSIX host.
+Start the Max **backend server** — the JSON-RPC/WebSocket gateway the [desktop app](../user-guide/desktop.md) and remote clients connect to. It is the same server `max dashboard` runs, but **headless**: it never opens a browser UI. The desktop app launches its own `max serve` backend; use this command directly when you want a headless backend on a remote host. Accepts the same `--host` / `--port` / `--insecure` / `--skip-build` / `--stop` / `--status` options as `max dashboard` below (a non-loopback bind engages the same auth gate). Requires the `[web]` extra; the embedded Chat socket additionally needs `[pty]` on a POSIX host.
 
-Chats a client opens over `/api/ws` run in the gateway for the same agent, which serve starts when none runs. That gateway also runs the agent's scheduled jobs and configured messaging platforms, and keeps running after serve exits when it has such work. Set `dashboard.sessions: legacy` to run them in serve's own process as before ([details](../user-guide/features/web-dashboard.md#dashboard-chats-run-in-the-gateway-dashboardsessions)). The same applies to `kunomax dashboard`.
+Chats a client opens over `/api/ws` run in the gateway for the same agent, which serve starts when none runs. That gateway also runs the agent's scheduled jobs and configured messaging platforms, and keeps running after serve exits when it has such work. Set `dashboard.sessions: legacy` to run them in serve's own process as before ([details](../user-guide/features/web-dashboard.md#dashboard-chats-run-in-the-gateway-dashboardsessions)). The same applies to `max dashboard`.
 
-**Port conflicts:** if the requested port (default `9119`) is already held by another process (e.g. a second `kunomax serve` or the gateway), the command prints a machine-readable sentinel line `BACKEND_PORT_IN_USE port=<port>` to stdout, a human hint naming the likely holder, and exits with code **75** (`EX_TEMPFAIL`) instead of a generic error — so scripts and the desktop app can tell "port occupied" apart from "backend broken". Pass `--port 0` to bind a free ephemeral port (the successful boot announces the chosen port via `KUNOMAX_BACKEND_READY port=<port>`). When the holder is this agent's own gateway (a host whose Webapp the gateway now serves on that address), the hint says so, that the address serves the Webapp and not the Web Dashboard's pages, and that the old command cannot start on that port (`--port <other>` runs it beside the gateway), and the exit code is **78** (`EX_CONFIG`) instead: no retry can free the port. After a backend migration has retired the old backend (`backend_migration.json` in the home), the old command gets the same exit 78 even where the operating system would allow the second bind (macOS lets `127.0.0.1:<port>` bind beside the gateway's `*:<port>`), so it never runs beside the gateway on its port (only then is the gateway asked before the bind). The sentinel line stays first. The gateway is asked only after the port is found held, so a free port starts exactly as before. A supervisor still restarts the old command on 78 unless it is told not to: a systemd unit needs `RestartPreventExitStatus=78` (`Restart=always` otherwise retries 78 as it retries 75), and a launchd job with `KeepAlive` relaunches on any exit, so unload and disable it (`launchctl bootout` and `launchctl disable`). On Windows, disable the Task Scheduler task or remove the Startup-folder entry that starts it.
-## `kunomax dashboard`
+**Port conflicts:** if the requested port (default `9119`) is already held by another process (e.g. a second `max serve` or the gateway), the command prints a machine-readable sentinel line `BACKEND_PORT_IN_USE port=<port>` to stdout, a human hint naming the likely holder, and exits with code **75** (`EX_TEMPFAIL`) instead of a generic error — so scripts and the desktop app can tell "port occupied" apart from "backend broken". Pass `--port 0` to bind a free ephemeral port (the successful boot announces the chosen port via `MAX_BACKEND_READY port=<port>`). When the holder is this agent's own gateway (a host whose Webapp the gateway now serves on that address), the hint says so, that the address serves the Webapp and not the Web Dashboard's pages, and that the old command cannot start on that port (`--port <other>` runs it beside the gateway), and the exit code is **78** (`EX_CONFIG`) instead: no retry can free the port. After a backend migration has retired the old backend (`backend_migration.json` in the home), the old command gets the same exit 78 even where the operating system would allow the second bind (macOS lets `127.0.0.1:<port>` bind beside the gateway's `*:<port>`), so it never runs beside the gateway on its port (only then is the gateway asked before the bind). The sentinel line stays first. The gateway is asked only after the port is found held, so a free port starts exactly as before. A supervisor still restarts the old command on 78 unless it is told not to: a systemd unit needs `RestartPreventExitStatus=78` (`Restart=always` otherwise retries 78 as it retries 75), and a launchd job with `KeepAlive` relaunches on any exit, so unload and disable it (`launchctl bootout` and `launchctl disable`). On Windows, disable the Task Scheduler task or remove the Startup-folder entry that starts it.
+## `max dashboard`
 
 ```bash
-kunomax dashboard [options]
+max dashboard [options]
 ```
 
-**Deprecated:** the gateway's Webapp (`kunomax webapp`) and Kunomax Desktop replace it. See what a move would do with `kunomax gateway migrate --backends`. Started from a terminal, the command says so once on stderr after its ready line (also in `--help`), and the dashboard shows a banner; the ready sentinel stays the first line.
+**Deprecated:** the gateway's Webapp (`max webapp`) and Max Desktop replace it. See what a move would do with `max gateway migrate --backends`. Started from a terminal, the command says so once on stderr after its ready line (also in `--help`), and the dashboard shows a banner; the ready sentinel stays the first line.
 
-Launch the web dashboard to manage configuration, API keys, and sessions. For a headless backend, use [`kunomax serve`](#kunomax-serve). FastAPI, Uvicorn, and the platform PTY helper are core dependencies. The `web` extra adds exact HTTP-stack constraints and is selected by standard PM setup through `all`. If dependencies are damaged, run `kunomax pm repair`. The embedded Chat tab requires a POSIX PTY environment, such as Linux, macOS, or WSL2. See [Web Dashboard](../user-guide/features/web-dashboard.md).
+Launch the web dashboard to manage configuration, API keys, and sessions. For a headless backend, use [`max serve`](#max-serve). FastAPI, Uvicorn, and the platform PTY helper are core dependencies. The `web` extra adds exact HTTP-stack constraints and is selected by standard PM setup through `all`. If dependencies are damaged, run `max pm repair`. The embedded Chat tab requires a POSIX PTY environment, such as Linux, macOS, or WSL2. See [Web Dashboard](../user-guide/features/web-dashboard.md).
 
 | Option | Default | Description |
 |--------|---------|-------------|
@@ -2127,38 +2127,38 @@ Launch the web dashboard to manage configuration, API keys, and sessions. For a 
 | `--insecure` | off | **Deprecated / no-op.** Formerly bypassed auth on a non-loopback bind. Since the June 2026 hardening a public bind *always* requires an auth provider (password or OAuth). Bind `127.0.0.1` and tunnel to keep it local. |
 | `--skip-build` | off | Skip the web UI build step and serve the existing `dist` directly. Useful for non-interactive contexts (Windows Scheduled Tasks, CI) where pnpm isn't available. Pre-build with `cd web && pnpm run build`. |
 | `--isolated` | off | When launched from a named agent (`worker dashboard`), run a dedicated per-agent server instead of routing to the machine dashboard. It lists only that agent. Routing/ops convenience, **not** a security boundary: agents under one OS user can read each other; isolate tenants with separate OS users or containers. |
-| `--stop` | — | Stop the running `kunomax dashboard` / `kunomax serve` backend **of this Kunomax home** and exit (`-p <profile>` / `KUNOMAX_HOME` select which; backends of other agents, other installs on the machine, and the shell you typed the command into are never touched — a backend whose owner cannot be read is left alone). SIGTERM, a 10s grace, then SIGKILL; a hosted Chat TUI that outlives its backend is stopped too (it would otherwise keep the deleted `state.db-wal` open and block the next start). Messaging-gateway bots started from the dashboard are not touched. |
-| `--status` | — | List running `kunomax dashboard` / `kunomax serve` processes and exit (always exit code 0). The `kunomax` launcher it runs under is not listed, even when the port it names (`--port`, default `9119`) is held; when this agent's gateway serves the Webapp on that port, a line names the gateway and the Webapp's address. |
+| `--stop` | — | Stop the running `max dashboard` / `max serve` backend **of this Max home** and exit (`-p <profile>` / `MAX_HOME` select which; backends of other agents, other installs on the machine, and the shell you typed the command into are never touched — a backend whose owner cannot be read is left alone). SIGTERM, a 10s grace, then SIGKILL; a hosted Chat TUI that outlives its backend is stopped too (it would otherwise keep the deleted `state.db-wal` open and block the next start). Messaging-gateway bots started from the dashboard are not touched. |
+| `--status` | — | List running `max dashboard` / `max serve` processes and exit (always exit code 0). The `max` launcher it runs under is not listed, even when the port it names (`--port`, default `9119`) is held; when this agent's gateway serves the Webapp on that port, a line names the gateway and the Webapp's address. |
 
-### `kunomax dashboard password`
+### `max dashboard password`
 
-**Deprecated compatibility shim.** Use [`kunomax webapp password`](#kunomax-webapp-password) instead.
+**Deprecated compatibility shim.** Use [`max webapp password`](#max-webapp-password) instead.
 
-### `kunomax dashboard register`
+### `max dashboard register`
 
-**Deprecated compatibility shim.** Use [`kunomax webapp register`](#kunomax-webapp-register) instead.
+**Deprecated compatibility shim.** Use [`max webapp register`](#max-webapp-register) instead.
 
 ```bash
 # Default — opens browser to http://127.0.0.1:9119
-kunomax dashboard
+max dashboard
 
 # Custom port, no browser
-kunomax dashboard --port 8080 --no-open
+max dashboard --port 8080 --no-open
 
 # From a profile alias — routes to the machine dashboard with the
 # profile preselected in the sidebar switcher (attach if running)
 worker dashboard
 ```
 
-## `kunomax webapp`
+## `max webapp`
 
 ```bash
-kunomax webapp [options]
-kunomax webapp register [--lan | --public-url URL | --redirect-uri URI] [--name NAME] [--portal-url URL]
-kunomax webapp password [--username USERNAME] [--password-stdin]
+max webapp [options]
+max webapp register [--lan | --public-url URL | --redirect-uri URI] [--name NAME] [--portal-url URL]
+max webapp password [--username USERNAME] [--password-stdin]
 ```
 
-Open the Kunomax Desktop workspace in a normal browser. The gateway serves it on its own listener when
+Open the Max Desktop workspace in a normal browser. The gateway serves it on its own listener when
 `webapp.enabled` is `true` in the config ([Configuration → Webapp](../user-guide/configuration.mdx#webapp)).
 This command turns that on when it is off, builds the Webapp bundle when it is out of date, starts the
 gateway if it is not running, and opens a one-use sign-in link. Chats run on that gateway, the same one
@@ -2173,21 +2173,21 @@ standard users cannot read. On macOS, the BSDs and illumos neither holds, so the
 the link to a browser launcher: it writes it into a page only your OS user can read
 (`webapp/launch-*.html` in the gateway home) and opens that page. Where it cannot open a browser, and
 on WSL, it prints the link for you to open. On macOS a browser can open where you don't see it (over
-SSH, on the Mac's own screen): if none did, run `kunomax webapp --no-open` for the link. Until it is
+SSH, on the Mac's own screen): if none did, run `max webapp --no-open` for the link. Until it is
 used it signs a browser in as you, so keep it private.
 
-For a named agent served by the default gateway (`kunomax -p work webapp`), the Webapp opens on that
+For a named agent served by the default gateway (`max -p work webapp`), the Webapp opens on that
 agent.
 
 When `webapp.enabled` is `false` or unset, the command sets `webapp.enabled: true` in the gateway home's
 `config.yaml` (comments and layout stay as they are) and says so. It leaves the file alone and explains
 instead when the `webapp:` block has a problem that would keep the Webapp off, when the file does not
 parse or cannot be written, when the running gateway still serves a Webapp the config turned off, and on
-an agent run by Kunomax Cloud. The gateway reads these settings only when it starts: when the running
+an agent run by Max Cloud. The gateway reads these settings only when it starts: when the running
 gateway started before the Webapp was turned on, or `--host` or `--port` changed `webapp.host` or
 `webapp.port` while a gateway runs, or name what the config already has while the running gateway serves
 another address or could not serve the Webapp (a rerun after a restart that failed, or a fix such as a
-port that was in use), the command runs `kunomax gateway restart --detach` once, waits for the gateway
+port that was in use), the command runs `max gateway restart --detach` once, waits for the gateway
 and opens the Webapp. `--detach` replaces a gateway started by hand in the background; a service
 manager restarts its own. When that restart fails (live chats refuse it, for example), the command prints why and asks you
 to run it. `--status`, `--sign-out` and `--build-only` never change `config.yaml`.
@@ -2197,7 +2197,7 @@ Behind the sign-in gate (`webapp.host: 0.0.0.0`, `::` or one IP address of this 
 sign-in returns: with `webapp.public_url` set, that URL; with `webapp.host` set to an IP address, the
 address the running gateway is bound to (when Nous sign-in was registered for another
 address, the command says that sign-in cannot finish there instead of opening that address); on the
-LAN, the address `kunomax webapp register` or Web Access Start registered Nous sign-in for (`webapp/sign-in-registration.json`),
+LAN, the address `max webapp register` or Web Access Start registered Nous sign-in for (`webapp/sign-in-registration.json`),
 while it is still this machine's LAN address and the Webapp's port; otherwise the loopback address,
 which serves a password provider or sign-in set up by
 hand for it. You sign in there with your configured sign-in provider. On an IP address, `--status` prints
@@ -2205,12 +2205,12 @@ hand for it. You sign in there with your configured sign-in provider. On an IP a
 address the gateway is bound to, and names a different `webapp.host` in `config.yaml` that the gateway
 serves after a restart. When the gateway cannot
 serve the Webapp, the command says why; the gateway reads its Webapp settings when it starts, so run
-`kunomax gateway restart` after fixing the cause. A Webapp bundle that is not built yet is the
+`max gateway restart` after fixing the cause. A Webapp bundle that is not built yet is the
 exception: this command builds it, and the running gateway serves it at once.
 
 | Option | Description |
 |--------|-------------|
-| `--host <address>` | Serve the Webapp on this address, saved as `webapp.host` (default `127.0.0.1`): `127.0.0.1`, `::1`, `localhost`, `0.0.0.0`, `::` or one IP address of this machine. An address beyond this machine puts the Webapp behind the sign-in gate, and the gateway keeps it off until a sign-in provider is set (`kunomax webapp register` or `kunomax webapp password`); `kunomax webapp --host 127.0.0.1` moves it back |
+| `--host <address>` | Serve the Webapp on this address, saved as `webapp.host` (default `127.0.0.1`): `127.0.0.1`, `::1`, `localhost`, `0.0.0.0`, `::` or one IP address of this machine. An address beyond this machine puts the Webapp behind the sign-in gate, and the gateway keeps it off until a sign-in provider is set (`max webapp register` or `max webapp password`); `max webapp --host 127.0.0.1` moves it back |
 | `--port <port>` | Serve the Webapp on this port, saved as `webapp.port` (default `9120`) |
 | `--no-open` | Print the one-use link (or, behind the sign-in gate, the address) instead of opening a browser |
 | `--skip-build` | Use the existing `apps/desktop/dist-webapp` as is |
@@ -2219,12 +2219,12 @@ exception: this command builds it, and the running gateway serves it at once.
 | `--status` | Show whether the running gateway serves the Webapp, and at which address |
 | `--sign-out` | Sign out every browser: tabs a link signed in need a new link, and behind the sign-in gate every login must sign in again; the account tokens those logins held stop working on the Webapp too. Native apps that signed in on their own stay signed in. Their connections close and the command reports how many. Waits for a gateway that is still starting; with none running, replaces the stored credential |
 
-### `kunomax webapp register`
+### `max webapp register`
 
 Register the Webapp with Nous Portal for remote sign-in. Stores the Webapp's own OAuth client in
-`<gateway_home>/webapp/sign-in-registration.json` (never touching `KUNOMAX_DASHBOARD_OAUTH_CLIENT_ID`
-in `.env`). Requires being logged into Nous Portal (`kunomax auth add nous` or `kunomax setup --portal`).
-See [Webapp Authentication → Kunomax](../user-guide/features/webapp-auth.md#nous-research).
+`<gateway_home>/webapp/sign-in-registration.json` (never touching `MAX_DASHBOARD_OAUTH_CLIENT_ID`
+in `.env`). Requires being logged into Nous Portal (`max auth add nous` or `max setup --portal`).
+See [Webapp Authentication → Max](../user-guide/features/webapp-auth.md#nous-research).
 
 | Option | Description |
 |--------|-------------|
@@ -2234,32 +2234,32 @@ See [Webapp Authentication → Kunomax](../user-guide/features/webapp-auth.md#no
 | `--name NAME` | Optional human-readable label in Nous Portal. |
 | `--portal-url URL` | Optional Nous Portal base URL override. |
 
-Without a target flag (`--lan`, `--public-url`, or `--redirect-uri`), `kunomax webapp register`
+Without a target flag (`--lan`, `--public-url`, or `--redirect-uri`), `max webapp register`
 auto-detects from `webapp.public_url`, else a specific `webapp.host`, else this machine's LAN IPv4
 address + `webapp.port`.
 
 ```bash
 # Register for LAN / Tailscale access
-kunomax webapp register --lan
-kunomax webapp --host 0.0.0.0
+max webapp register --lan
+max webapp --host 0.0.0.0
 
 # Register behind an HTTPS reverse proxy or tunnel
-kunomax webapp register --public-url https://kunomax.example.com
-kunomax webapp --host 0.0.0.0
+max webapp register --public-url https://max.example.com
+max webapp --host 0.0.0.0
 ```
 
-### `kunomax webapp password`
+### `max webapp password`
 
 Set or change the username and password for Webapp sign-in. Writes `username`, an scrypt
-`password_hash` (never plaintext), and a signing `secret` (when missing) to this Kunomax home's
+`password_hash` (never plaintext), and a signing `secret` (when missing) to this Max home's
 `config.yaml` under `dashboard.basic_auth`, and re-enables the bundled `basic` plugin if
 `plugins.disabled` lists it. See [Webapp Authentication → Username and password](../user-guide/features/webapp-auth.md#username-password).
 
 `-p <profile>` sets a standalone agent's own sign-in. A gateway that serves several agents signs
-in with its own home's credentials: set those with `kunomax -p default webapp password`. Each gateway
-reads credentials at startup, so restart a running gateway (`kunomax gateway restart`) after changing
+in with its own home's credentials: set those with `max -p default webapp password`. Each gateway
+reads credentials at startup, so restart a running gateway (`max gateway restart`) after changing
 the password; starting with a new password invalidates all earlier sign-ins. Overriding
-`KUNOMAX_DASHBOARD_BASIC_AUTH_USERNAME`, `_PASSWORD`, and `_PASSWORD_HASH` keys in this home's `.env`
+`MAX_DASHBOARD_BASIC_AUTH_USERNAME`, `_PASSWORD`, and `_PASSWORD_HASH` keys in this home's `.env`
 are removed automatically (names are printed, never values).
 
 | Option | Description |
@@ -2271,11 +2271,11 @@ The password is never accepted as a command-line argument so it stays out of pro
 
 ```bash
 # Interactive prompt
-kunomax webapp password --username admin
+max webapp password --username admin
 
 # Non-interactive from a secret file
-kunomax webapp password --username admin --password-stdin < /run/secrets/webapp_password
-kunomax gateway restart
+max webapp password --username admin --password-stdin < /run/secrets/webapp_password
+max gateway restart
 ```
 
 Exit codes: `0` stored, `2` invalid input (empty/overlong/non-UTF-8 password, `--password-stdin` on a
@@ -2284,19 +2284,19 @@ config refusal (Nix/admin pin or checkout `.env` override), or write error.
 
 ```bash
 # Turn it on and open it (restarts a running gateway once when needed)
-kunomax webapp
+max webapp
 
 # Serve it on another port
-kunomax webapp --port 9200
+max webapp --port 9200
 ```
 
-## `kunomax profile`
+## `max profile`
 
 ```bash
-kunomax profile <subcommand>
+max profile <subcommand>
 ```
 
-Manage agents — multiple isolated Kunomax instances, each with its own config, sessions, skills, and home directory.
+Manage agents — multiple isolated Max instances, each with its own config, sessions, skills, and home directory.
 
 | Subcommand | Description |
 |------------|-------------|
@@ -2316,51 +2316,51 @@ Manage agents — multiple isolated Kunomax instances, each with its own config,
 Examples:
 
 ```bash
-kunomax profile list
-kunomax profile create work --clone
-kunomax profile create work --clone --sync-imports   # also carry over the import-agent sync manifest
-kunomax profile use work
-kunomax profile alias work --name h-work
-kunomax profile export work -o work-backup.tar.gz
-kunomax profile import work-backup.tar.gz --name restored
-kunomax profile install github.com/user/my-distro --alias
-kunomax profile update work
-kunomax -p work chat -q "Hello from work profile"
+max profile list
+max profile create work --clone
+max profile create work --clone --sync-imports   # also carry over the import-agent sync manifest
+max profile use work
+max profile alias work --name h-work
+max profile export work -o work-backup.tar.gz
+max profile import work-backup.tar.gz --name restored
+max profile install github.com/user/my-distro --alias
+max profile update work
+max -p work chat -q "Hello from work profile"
 ```
 
-## `kunomax completion`
+## `max completion`
 
 ```bash
-kunomax completion [bash|zsh|fish]
+max completion [bash|zsh|fish]
 ```
 
-Print a shell completion script to stdout. Source the output in your shell profile for tab-completion of Kunomax commands, subcommands, and agent names.
+Print a shell completion script to stdout. Source the output in your shell profile for tab-completion of Max commands, subcommands, and agent names.
 
 Examples:
 
 ```bash
 # Bash
-kunomax completion bash >> ~/.bashrc
+max completion bash >> ~/.bashrc
 
 # Zsh
-kunomax completion zsh >> ~/.zshrc
+max completion zsh >> ~/.zshrc
 
 # Fish
-kunomax completion fish > ~/.config/fish/completions/kunomax.fish
+max completion fish > ~/.config/fish/completions/max.fish
 ```
 
-## `kunomax pm`
+## `max pm`
 
 Manage pinned tools, Python dependency environments, and their diagnostics.
-This command does not update the Kunomax application itself.
+This command does not update the Max application itself.
 
 ```bash
-kunomax pm --help
-kunomax pm doctor
-kunomax pm status
-kunomax pm repair
-kunomax pm install
-kunomax pm install chromium
+max pm --help
+max pm doctor
+max pm status
+max pm repair
+max pm install
+max pm install chromium
 ```
 
 For source development, run the setup script once, then activate the installed
@@ -2372,10 +2372,10 @@ daily commands, dependency refresh, and test environments.
 See [Package management](./package-management.md) for every subcommand,
 source-versus-bundle behavior, lazy-install policy, and maintainer commands.
 
-## `kunomax update`
+## `max update`
 
 ```bash
-kunomax update [--gateway] [--check] [--plan] [--list-venv-holders] [--check-state-compat] [--no-backup] [--backup] [--yes]
+max update [--gateway] [--check] [--plan] [--list-venv-holders] [--check-state-compat] [--no-backup] [--backup] [--yes]
 ```
 
 Updates an admitted source checkout and prepares dependencies through PM.
@@ -2383,9 +2383,9 @@ Use `--check` to compare with its configured source target without applying
 the update. Desktop bundles, Docker, Nix, and Termux packages retain their
 external update owner. See [Updating & Uninstalling](../getting-started/updating.md).
 
-`kunomax update` follows this installation's update channel. A source checkout of the official repository defaults to `stable`, the latest published `vX.Y.Z` GitHub release at its exact commit; forks and mirrors default to `main`. To follow every commit on `main` instead, run `kunomax update --set-channel main`; `kunomax update --set-channel stable` switches back. On the `main` channel, a checkout on another branch may be switched to the update branch before pulling. Commit branch work before updating when you want to keep it outside the update autostash flow.
+`max update` follows this installation's update channel. A source checkout of the official repository defaults to `stable`, the latest published `vX.Y.Z` GitHub release at its exact commit; forks and mirrors default to `main`. To follow every commit on `main` instead, run `max update --set-channel main`; `max update --set-channel stable` switches back. On the `main` channel, a checkout on another branch may be switched to the update branch before pulling. Commit branch work before updating when you want to keep it outside the update autostash flow.
 
-After an update, when this agent still runs an old `kunomax dashboard` / `kunomax serve` backend, `kunomax update` prints one paragraph naming it and the command that shows the move to the gateway without changing anything: `kunomax -p <profile> gateway migrate --backends` (`kunomax -p default` for the default agent). When `KUNOMAX_HOME` names a root other than the platform default (such as `/srv/team-kunomax`), the command pins it, because `-p` looks agents up under the shell's own `KUNOMAX_HOME`: `KUNOMAX_HOME=/srv/team-kunomax kunomax -p default ...`, or `$env:KUNOMAX_HOME='C:\team-kunomax'; kunomax -p default ...` in PowerShell; a home that is not an agent is named the same way with its own path (see [Previewing a move to the gateway](../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run) and [Moving a dashboard backend to the gateway](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway)). The paragraph also says that a move makes the address serve the Webapp, that the Web Dashboard's pages are not served at that address, and that the dry run lists what changes (see [What changes in the browser](../user-guide/features/web-dashboard.md#what-changes-in-the-browser)). The paragraph is only a notice: it never stops, restarts, migrates or prompts. A backend the update did not restart may still run a Kunomax older than v2026.7.30, which has no `/api/health`: the dry run then says to restart it with the updated kunomax first. The update looks for such a backend (using the same scan as `kunomax gateway migrate --backends`) only when it already met a serve/dashboard backend of this agent (not a Desktop's, not another agent's) while restarting services, so an update without one prints and runs exactly what it did before. Once a backend migration has stopped the old backend (`backend_migration.json` in the home, also when that file cannot be read), the update's dashboard restart leaves a stopped `kunomax-dashboard.service` stopped.
+After an update, when this agent still runs an old `max dashboard` / `max serve` backend, `max update` prints one paragraph naming it and the command that shows the move to the gateway without changing anything: `max -p <profile> gateway migrate --backends` (`max -p default` for the default agent). When `MAX_HOME` names a root other than the platform default (such as `/srv/team-max`), the command pins it, because `-p` looks agents up under the shell's own `MAX_HOME`: `MAX_HOME=/srv/team-max max -p default ...`, or `$env:MAX_HOME='C:\team-max'; max -p default ...` in PowerShell; a home that is not an agent is named the same way with its own path (see [Previewing a move to the gateway](../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run) and [Moving a dashboard backend to the gateway](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway)). The paragraph also says that a move makes the address serve the Webapp, that the Web Dashboard's pages are not served at that address, and that the dry run lists what changes (see [What changes in the browser](../user-guide/features/web-dashboard.md#what-changes-in-the-browser)). The paragraph is only a notice: it never stops, restarts, migrates or prompts. A backend the update did not restart may still run a Max older than v2026.7.30, which has no `/api/health`: the dry run then says to restart it with the updated max first. The update looks for such a backend (using the same scan as `max gateway migrate --backends`) only when it already met a serve/dashboard backend of this agent (not a Desktop's, not another agent's) while restarting services, so an update without one prints and runs exactly what it did before. Once a backend migration has stopped the old backend (`backend_migration.json` in the home, also when that file cannot be read), the update's dashboard restart leaves a stopped `max-dashboard.service` stopped.
 
 | Option | Description |
 |--------|-------------|
@@ -2395,33 +2395,33 @@ After an update, when this agent still runs an old `kunomax dashboard` / `kunoma
 | `--branch NAME` | Select a source branch for this invocation; takes precedence over source channel selection. |
 | `--gateway` | Internal mode used by the messaging `/update` command. Uses file-based IPC for prompts and progress streaming instead of reading from terminal stdin. Not a gateway restart flag. |
 | `--check` | Check whether an update is available without pulling, installing dependencies, or restarting anything. |
-| `--plan` | Print the update plan and exit without changing anything: install kind (git/Docker/Nix/apt), every running Kunomax service across all agents with its supervisor and running code version, and how each will be restarted. On image- or package-managed installs, reports the correct external update command instead. Read-only. |
+| `--plan` | Print the update plan and exit without changing anything: install kind (git/Docker/Nix/apt), every running Max service across all agents with its supervisor and running code version, and how each will be restarted. On image- or package-managed installs, reports the correct external update command instead. Read-only. |
 | `--no-backup` | Skip all pre-update backups for this run (both the quick state snapshot and the full zip), regardless of `updates.pre_update_backup`. |
-| `--backup` | Force a **full** pre-update backup for this run: the quick state snapshot plus a complete zip of `KUNOMAX_HOME` (config, auth, sessions, skills, pairing data). The default mode is `quick` — a lightweight state snapshot only. Set the permanent mode via `updates.pre_update_backup: quick | full | off` in `config.yaml`. |
-| `--yes`, `-y` | Assume yes for interactive prompts such as config migration and stash restore. API-key entry is skipped; run `kunomax config migrate` separately for those. |
+| `--backup` | Force a **full** pre-update backup for this run: the quick state snapshot plus a complete zip of `MAX_HOME` (config, auth, sessions, skills, pairing data). The default mode is `quick` — a lightweight state snapshot only. Set the permanent mode via `updates.pre_update_backup: quick | full | off` in `config.yaml`. |
+| `--yes`, `-y` | Assume yes for interactive prompts such as config migration and stash restore. API-key entry is skipped; run `max config migrate` separately for those. |
 | `--list-venv-holders` | Windows diagnostic, read-only: print the processes that would block the update as a JSON list (`pid`, `exe`, `argv`, `kind`) and exit `0` when the venv is free or `3` when holders are present, so a scheduled update can stop exactly those processes. Always prints `[]` on other platforms. |
 | `--check-state-compat` | Read-only diagnostic: check every profile's `state.db` against this running build's supported saved-state features, print a JSON report (`schema`, `compatible`, `status`, `stop_class`, `target`, `profiles`, `reason`), and exit `0` when compatible or `4` when blocked or unverified. Never creates or modifies state databases. |
-| `--force` | Linux/macOS: stop every gateway this update owns at once instead of waiting for in-flight work to drain (choose it when starting the update; it cannot interrupt an update already waiting): running turns, background subagents and tool/background processes are interrupted, a gateway still alive after ~12 s is killed, then the update runs and the gateways restart on the new code. On Windows it only lets the update proceed when another `kunomax.exe` is detected; the Windows pause still drains (it does not bypass the venv-holder guard; see `--force-venv`). |
+| `--force` | Linux/macOS: stop every gateway this update owns at once instead of waiting for in-flight work to drain (choose it when starting the update; it cannot interrupt an update already waiting): running turns, background subagents and tool/background processes are interrupted, a gateway still alive after ~12 s is killed, then the update runs and the gateways restart on the new code. On Windows it only lets the update proceed when another `max.exe` is detected; the Windows pause still drains (it does not bypass the venv-holder guard; see `--force-venv`). |
 
 Additional behavior:
 
-- **Gateway restart.** After a successful update, Kunomax attempts to restart the running gateways of every agent in the home being updated (its root and every `profiles/<name>` under it) automatically so they pick up the new code. Gateways and `kunomax-gateway*` services that belong to a different `KUNOMAX_HOME` on the same machine — another install, or a scratch home running `kunomax update` — are named in the output and left alone. Use `kunomax gateway restart` when you want to restart a gateway without applying an update.
+- **Gateway restart.** After a successful update, Max attempts to restart the running gateways of every agent in the home being updated (its root and every `profiles/<name>` under it) automatically so they pick up the new code. Gateways and `max-gateway*` services that belong to a different `MAX_HOME` on the same machine — another install, or a scratch home running `max update` — are named in the output and left alone. Use `max gateway restart` when you want to restart a gateway without applying an update.
 - **Restart-phase recovery.** If the in-process restart phase aborts while importing the freshly pulled tree, supervised agent gateways are retried through a clean Python process. Only restarts independently confirmed by systemd (`systemctl --user is-active`) are reported as verified; a relaunch that merely exited 0 is recorded as `relaunch_attempted` and the restart stays owed (a `gateway_restart` follow-up; the update itself still exits 0 because the code is in place). Manual gateways and serve/dashboard runtimes are never killed without a relaunch authority; they are recorded as skipped with a reason and remain in the incomplete-update report with the exact restart command.
-- **Update receipts + fleet version check.** Every run writes a machine-readable receipt to `~/.kunomax/logs/update_receipts/` in the root Kunomax home, even from a sticky agent (pre-update fleet plan, steps, skips with reasons, restart outcome, follow-ups; `latest-update.json` points at the newest update and reads `running` while one is in progress; `latest.json` names the newest receipt of any kind, PM syncs included). After the restart phase the updater verifies each live gateway's running code against the updated checkout and prints a per-agent version matrix. A gateway still on pre-update code does not fail the update once the new code is in place: the update prints a `⚠` line with the exact restart command, exits 0, records a `gateway_restart` follow-up, and keeps the restart owed — every CLI start warns about it and the next `kunomax update` retries it.
+- **Update receipts + fleet version check.** Every run writes a machine-readable receipt to `~/.max/logs/update_receipts/` in the root Max home, even from a sticky agent (pre-update fleet plan, steps, skips with reasons, restart outcome, follow-ups; `latest-update.json` points at the newest update and reads `running` while one is in progress; `latest.json` names the newest receipt of any kind, PM syncs included). After the restart phase the updater verifies each live gateway's running code against the updated checkout and prints a per-agent version matrix. A gateway still on pre-update code does not fail the update once the new code is in place: the update prints a `⚠` line with the exact restart command, exits 0, records a `gateway_restart` follow-up, and keeps the restart owed — every CLI start warns about it and the next `max update` retries it.
 - **Local source changes.** For git installs, dirty tracked files are auto-stashed before branch checkout or pull, together with any untracked file at a path the update adds. Other untracked files and folders stay where they are, untouched, because they cannot block the update. Interactive terminal updates ask "Keep these changes after updating?" before anything is stashed: yes stashes them and puts them back after the pull, no deletes them right away, so no stash entry is left behind. A run with nothing to pull does not ask. Non-interactive updates restore it by default; set `updates.non_interactive_local_changes: discard` only on managed installs where local source edits should be thrown away after a successful pull. If stash restore conflicts or the pull fails, the stash is left in place for manual recovery.
-- **npm lockfile churn.** Before stashing or switching branches, Kunomax makes a best-effort cleanup of tracked `package-lock.json` diffs that npm installs leave in the npm projects (the WhatsApp bridge and the Photon sidecar). `pnpm-lock.yaml` is never reverted: installs do not rewrite it. Commit or manually stash intentional lockfile edits before running `kunomax update`.
-- **Pairing data snapshot.** Even when `--backup` is off, `kunomax update` takes a lightweight snapshot of `~/.kunomax/pairing/` and the Feishu comment rules before `git pull`. You can roll it back with `kunomax backup restore --state pre-update` if a pull rewrites a file you were editing.
-- **Legacy `kunomax.service` warning.** If Kunomax detects a pre-rename `kunomax.service` systemd unit (instead of the current `kunomax-gateway.service`), it prints a one-time migration hint so you can avoid flap-loop issues.
+- **npm lockfile churn.** Before stashing or switching branches, Max makes a best-effort cleanup of tracked `package-lock.json` diffs that npm installs leave in the npm projects (the WhatsApp bridge and the Photon sidecar). `pnpm-lock.yaml` is never reverted: installs do not rewrite it. Commit or manually stash intentional lockfile edits before running `max update`.
+- **Pairing data snapshot.** Even when `--backup` is off, `max update` takes a lightweight snapshot of `~/.max/pairing/` and the Feishu comment rules before `git pull`. You can roll it back with `max backup restore --state pre-update` if a pull rewrites a file you were editing.
+- **Legacy `max.service` warning.** If Max detects a pre-rename `max.service` systemd unit (instead of the current `max-gateway.service`), it prints a one-time migration hint so you can avoid flap-loop issues.
 - **Exit codes.** `0` on success, `1` on pull/install/post-install errors, `2` on unexpected working-tree changes that block `git pull`.
 
 ## Maintenance commands
 
 | Command | Description |
 |---------|-------------|
-| `kunomax --version` | Print version information. |
-| `kunomax update` | Pull latest changes and reinstall dependencies. |
+| `max --version` | Print version information. |
+| `max update` | Pull latest changes and reinstall dependencies. |
 
-| `kunomax uninstall [--full] [--gui] [--data] [--dry-run] [--yes]` | Remove owned source-install files. `--gui` selects source-built desktop removal; `--full` also removes data. `--data` removes user data without deleting package-owned code. Sealed installs use their package owner for application removal. `--dry-run` previews the scope; `--yes` skips confirmation. |
+| `max uninstall [--full] [--gui] [--data] [--dry-run] [--yes]` | Remove owned source-install files. `--gui` selects source-built desktop removal; `--full` also removes data. `--data` removes user data without deleting package-owned code. Sealed installs use their package owner for application removal. `--dry-run` previews the scope; `--yes` skips confirmation. |
 
 ## See also
 

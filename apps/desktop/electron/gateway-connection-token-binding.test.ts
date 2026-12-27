@@ -20,9 +20,9 @@ afterEach(() => {
 })
 
 function storeIn() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-gw-bind-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-gw-bind-'))
   dirs.push(dir)
-  const root = path.join(dir, 'kunomax')
+  const root = path.join(dir, 'max')
   const userData = path.join(dir, 'userData')
   fs.mkdirSync(root, { recursive: true })
   fs.mkdirSync(userData, { recursive: true })

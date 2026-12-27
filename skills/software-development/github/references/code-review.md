@@ -15,10 +15,10 @@ if command -v gh &>/dev/null && gh auth status &>/dev/null; then
 else
   AUTH="git"
   if [ -z "$GITHUB_TOKEN" ]; then
-    if _kunomax_env="${KUNOMAX_HOME:-$HOME/.kunomax}/.env"; [ -f "$_kunomax_env" ] && grep -q "^GITHUB_TOKEN=" "$_kunomax_env"; then
-      GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" "$_kunomax_env" | head -1 | cut -d= -f2 | tr -d '\n\r')
+    if _max_env="${MAX_HOME:-$HOME/.max}/.env"; [ -f "$_max_env" ] && grep -q "^GITHUB_TOKEN=" "$_max_env"; then
+      GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" "$_max_env" | head -1 | cut -d= -f2 | tr -d '\n\r')
     elif grep -q "github.com" ~/.git-credentials 2>/dev/null; then
-      GITHUB_TOKEN=$(uv run python "${KUNOMAX_HOME:-$HOME/.kunomax}/skills/github/github-auth/scripts/git-credential-token.py")
+      GITHUB_TOKEN=$(uv run python "${MAX_HOME:-$HOME/.max}/skills/github/github-auth/scripts/git-credential-token.py")
     fi
   fi
 fi
@@ -249,7 +249,7 @@ curl -s -X POST \
   -d "{
     \"commit_id\": \"$HEAD_SHA\",
     \"event\": \"COMMENT\",
-    \"body\": \"Code review from Kunomax Agent\",
+    \"body\": \"Code review from Max Agent\",
     \"comments\": [
       {\"path\": \"src/auth.py\", \"line\": 45, \"body\": \"Use parameterized queries to prevent SQL injection.\"},
       {\"path\": \"src/models/user.py\", \"line\": 23, \"body\": \"Hash passwords with bcrypt before storing.\"},
@@ -322,7 +322,7 @@ When the user asks you to "review PR #N", "look at this PR", or gives you a PR U
 ### Step 1: Set up environment
 
 ```bash
-source "${KUNOMAX_HOME:-$HOME/.kunomax}/skills/github/github-auth/scripts/gh-env.sh"
+source "${MAX_HOME:-$HOME/.max}/skills/github/github-auth/scripts/gh-env.sh"
 # Or run the inline setup block from the top of this skill
 ```
 
@@ -396,7 +396,7 @@ Collect your findings and submit them as a formal review with inline comments.
 **With gh:**
 ```bash
 # If no issues — approve
-gh pr review $PR_NUMBER --approve --body "Reviewed by Kunomax Agent. Code looks clean — good test coverage, no security concerns."
+gh pr review $PR_NUMBER --approve --body "Reviewed by Max Agent. Code looks clean — good test coverage, no security concerns."
 
 # If issues found — request changes with inline comments
 gh pr review $PR_NUMBER --request-changes --body "Found a few issues — see inline comments."
@@ -415,7 +415,7 @@ curl -s -X POST \
   -d "{
     \"commit_id\": \"$HEAD_SHA\",
     \"event\": \"REQUEST_CHANGES\",
-    \"body\": \"## Kunomax Agent Review\n\nFound 2 issues, 1 suggestion. See inline comments.\",
+    \"body\": \"## Max Agent Review\n\nFound 2 issues, 1 suggestion. See inline comments.\",
     \"comments\": [
       {\"path\": \"src/auth.py\", \"line\": 45, \"body\": \"🔴 **Critical:** User input passed directly to SQL query — use parameterized queries.\"},
       {\"path\": \"src/models.py\", \"line\": 23, \"body\": \"⚠️ **Warning:** Password stored without hashing.\"},
@@ -449,7 +449,7 @@ gh pr comment $PR_NUMBER --body "$(cat <<'EOF'
 - Good error handling in the middleware layer
 
 ---
-*Reviewed by Kunomax Agent*
+*Reviewed by Max Agent*
 EOF
 )"
 ```

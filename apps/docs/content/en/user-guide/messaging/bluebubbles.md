@@ -1,13 +1,13 @@
 # BlueBubbles (iMessage)
 
-Connect Kunomax to Apple iMessage via [BlueBubbles](https://bluebubbles.app/) — a free, open-source macOS server that bridges iMessage to any device.
+Connect Max to Apple iMessage via [BlueBubbles](https://bluebubbles.app/) — a free, open-source macOS server that bridges iMessage to any device.
 
 ## Prerequisites
 
 - A **Mac** (always on) running [BlueBubbles Server](https://bluebubbles.app/)
 - Apple ID signed into Messages.app on that Mac
 - BlueBubbles Server v1.0.0+ (webhooks require this version)
-- Network connectivity between Kunomax and the BlueBubbles server
+- Network connectivity between Max and the BlueBubbles server
 
 ## Setup
 
@@ -21,17 +21,17 @@ In BlueBubbles Server → **Settings → API**, note:
 - **Server URL** (e.g., `http://192.168.1.10:1234`)
 - **Server Password**
 
-### 3. Configure Kunomax
+### 3. Configure Max
 
 Run the setup wizard:
 
 ```bash
-kunomax gateway setup
+max gateway setup
 ```
 
 Select **BlueBubbles (iMessage)** and enter your server URL and password.
 
-Or set environment variables directly in `~/.kunomax/.env`:
+Or set environment variables directly in `~/.max/.env`:
 
 ```bash
 BLUEBUBBLES_SERVER_URL=http://192.168.1.10:1234
@@ -40,7 +40,7 @@ BLUEBUBBLES_PASSWORD=your-server-password
 
 #### Optional: Require mentions in group chats
 
-By default, Kunomax responds to every authorized BlueBubbles/iMessage DM or group message. To make group chats opt-in, enable mention gating:
+By default, Max responds to every authorized BlueBubbles/iMessage DM or group message. To make group chats opt-in, enable mention gating:
 
 ```yaml
 platforms:
@@ -50,7 +50,7 @@ platforms:
       require_mention: true
 ```
 
-With `require_mention: true`, DMs still work normally, but group-chat messages are ignored unless they match a mention pattern. If you do not configure custom patterns, Kunomax uses conservative defaults for `Kunomax` and `@Kunomax agent` variants.
+With `require_mention: true`, DMs still work normally, but group-chat messages are ignored unless they match a mention pattern. If you do not configure custom patterns, Max uses conservative defaults for `Max` and `@Max agent` variants.
 
 For a custom agent name, set regex patterns:
 
@@ -68,18 +68,18 @@ platforms:
 Choose one approach:
 
 **DM Pairing (recommended):**
-When someone messages your iMessage, Kunomax automatically sends them a pairing code. Approve it with:
+When someone messages your iMessage, Max automatically sends them a pairing code. Approve it with:
 ```bash
-kunomax pairing approve bluebubbles <CODE>
+max pairing approve bluebubbles <CODE>
 ```
-Use `kunomax pairing list` to see pending codes and approved users.
+Use `max pairing list` to see pending codes and approved users.
 
-**Pre-authorize specific users** (in `~/.kunomax/.env`):
+**Pre-authorize specific users** (in `~/.max/.env`):
 ```bash
 BLUEBUBBLES_ALLOWED_USERS=user@icloud.com,+15551234567
 ```
 
-**Open access** (in `~/.kunomax/.env`):
+**Open access** (in `~/.max/.env`):
 ```bash
 BLUEBUBBLES_ALLOW_ALL_USERS=true
 ```
@@ -87,19 +87,19 @@ BLUEBUBBLES_ALLOW_ALL_USERS=true
 ### 5. Start the Gateway
 
 ```bash
-kunomax gateway run
+max gateway run
 ```
 
-Kunomax will connect to your BlueBubbles server, register a webhook, and start listening for iMessage messages.
+Max will connect to your BlueBubbles server, register a webhook, and start listening for iMessage messages.
 
 ### 6. Verify the Setup
 
-The setup wizard saves your credentials to `~/.kunomax/.env` — it does **not** write `platforms.bluebubbles.enabled` into `~/.kunomax/config.yaml`. With no explicit setting, present credentials are enough for the adapter to start; but an explicit `enabled: false` always wins over credentials, so if you previously disabled the adapter (for example, while using another iMessage bridge), the wizard will report success and the adapter will still never start.
+The setup wizard saves your credentials to `~/.max/.env` — it does **not** write `platforms.bluebubbles.enabled` into `~/.max/config.yaml`. With no explicit setting, present credentials are enough for the adapter to start; but an explicit `enabled: false` always wins over credentials, so if you previously disabled the adapter (for example, while using another iMessage bridge), the wizard will report success and the adapter will still never start.
 
 Check the stored setting:
 
 ```bash
-kunomax config get platforms.bluebubbles.enabled
+max config get platforms.bluebubbles.enabled
 ```
 
 - `true` — explicitly enabled
@@ -109,7 +109,7 @@ kunomax config get platforms.bluebubbles.enabled
 Then check the gateway log for the two lines that prove the connection and the webhook registration:
 
 ```bash
-kunomax logs gateway
+max logs gateway
 ```
 
 ```text
@@ -122,33 +122,33 @@ Finally, send yourself a test message from another device: a reply (or the pairi
 ## How It Works
 
 ```
-iMessage → Messages.app → BlueBubbles Server → Webhook → Kunomax
-Kunomax → BlueBubbles REST API → Messages.app → iMessage
+iMessage → Messages.app → BlueBubbles Server → Webhook → Max
+Max → BlueBubbles REST API → Messages.app → iMessage
 ```
 
 - **Inbound:** BlueBubbles sends webhook events to a local listener when new messages arrive. No polling — instant delivery.
-- **Outbound:** Kunomax sends messages via the BlueBubbles REST API.
+- **Outbound:** Max sends messages via the BlueBubbles REST API.
 - **Media:** Images, voice messages, videos, and documents are supported in both directions. Inbound attachments are downloaded and cached locally for the agent to process.
 
 ### Two URLs, opposite directions
 
 The setup uses two URLs that point in opposite directions — don't confuse them:
 
-- `BLUEBUBBLES_SERVER_URL` (e.g. `http://192.168.1.10:1234`) — Kunomax **calls** your BlueBubbles server's API. This is the Server URL shown in BlueBubbles Server → Settings → API.
-- The webhook (default `http://localhost:8645/bluebubbles-webhook`) — BlueBubbles **POSTs** new-message events to Kunomax. Its host/port/path come from `BLUEBUBBLES_WEBHOOK_HOST` / `BLUEBUBBLES_WEBHOOK_PORT` / `BLUEBUBBLES_WEBHOOK_PATH`.
+- `BLUEBUBBLES_SERVER_URL` (e.g. `http://192.168.1.10:1234`) — Max **calls** your BlueBubbles server's API. This is the Server URL shown in BlueBubbles Server → Settings → API.
+- The webhook (default `http://localhost:8645/bluebubbles-webhook`) — BlueBubbles **POSTs** new-message events to Max. Its host/port/path come from `BLUEBUBBLES_WEBHOOK_HOST` / `BLUEBUBBLES_WEBHOOK_PORT` / `BLUEBUBBLES_WEBHOOK_PATH`.
 
 ### How the webhook is registered
 
-You do **not** need to create a webhook in the BlueBubbles UI. When the gateway connects, Kunomax registers the webhook itself via the BlueBubbles REST API (`/api/v1/webhook`) for the `new-message` and `updated-message` events, and removes the registration again on clean shutdown.
+You do **not** need to create a webhook in the BlueBubbles UI. When the gateway connects, Max registers the webhook itself via the BlueBubbles REST API (`/api/v1/webhook`) for the `new-message` and `updated-message` events, and removes the registration again on clean shutdown.
 
 Two details worth knowing:
 
-- The registered URL carries a callback token derived from the server password as a query parameter (`?password=…`) because the BlueBubbles webhook API does not support custom headers — this is how inbound events are authenticated. The server password itself is never put in the callback URL; on connect Kunomax removes any older registration whose URL still carries it.
-- The webhook listener binds to `127.0.0.1` by default. That is fine when Kunomax and BlueBubbles run on the same machine; if they are on different machines, set `BLUEBUBBLES_WEBHOOK_HOST` to an address the Mac running BlueBubbles can reach.
+- The registered URL carries a callback token derived from the server password as a query parameter (`?password=…`) because the BlueBubbles webhook API does not support custom headers — this is how inbound events are authenticated. The server password itself is never put in the callback URL; on connect Max removes any older registration whose URL still carries it.
+- The webhook listener binds to `127.0.0.1` by default. That is fine when Max and BlueBubbles run on the same machine; if they are on different machines, set `BLUEBUBBLES_WEBHOOK_HOST` to an address the Mac running BlueBubbles can reach.
 
-BlueBubbles calls the webhook over plain HTTP unless you give it an HTTPS address. When the two machines are not on a private link (same host, VPN or Tailscale), put the listener behind a TLS reverse proxy or tunnel and set `BLUEBUBBLES_WEBHOOK_URL` (or `platforms.bluebubbles.extra.webhook_url`) to the public HTTPS callback, e.g. `https://kunomax.example.com/bluebubbles-webhook`. Kunomax registers that URL instead of the one built from host/port/path, and logs a warning on connect when the callback it registers is plain `http` to a non-loopback host.
+BlueBubbles calls the webhook over plain HTTP unless you give it an HTTPS address. When the two machines are not on a private link (same host, VPN or Tailscale), put the listener behind a TLS reverse proxy or tunnel and set `BLUEBUBBLES_WEBHOOK_URL` (or `platforms.bluebubbles.extra.webhook_url`) to the public HTTPS callback, e.g. `https://max.example.com/bluebubbles-webhook`. Max registers that URL instead of the one built from host/port/path, and logs a warning on connect when the callback it registers is plain `http` to a non-loopback host.
 
-For a secondary profile on a shared listener, make sure the proxy forwards to `/p/<profile>/<webhook_path>`. For example, if your proxy preserves the path, use `https://kunomax.example.com/p/work/bluebubbles-webhook` for the `work` profile.
+For a secondary profile on a shared listener, make sure the proxy forwards to `/p/<profile>/<webhook_path>`. For example, if your proxy preserves the path, use `https://max.example.com/p/work/bluebubbles-webhook` for the `work` profile.
 
 ## Environment Variables
 
@@ -164,10 +164,10 @@ For a secondary profile on a shared listener, make sure the proxy forwards to `/
 | `BLUEBUBBLES_ALLOWED_USERS` | No | — | Comma-separated authorized users |
 | `BLUEBUBBLES_ALLOW_ALL_USERS` | No | `false` | Allow all users |
 | `BLUEBUBBLES_REQUIRE_MENTION` | No | `false` | Require a mention pattern before responding in group chats |
-| `BLUEBUBBLES_MENTION_PATTERNS` | No | Kunomax wake words | JSON array, newline-separated, or comma-separated regex patterns for group mention matching |
-| `BLUEBUBBLES_SEND_READ_RECEIPTS` | No | `true` | Mark incoming messages as read once Kunomax picks them up |
+| `BLUEBUBBLES_MENTION_PATTERNS` | No | Max wake words | JSON array, newline-separated, or comma-separated regex patterns for group mention matching |
+| `BLUEBUBBLES_SEND_READ_RECEIPTS` | No | `true` | Mark incoming messages as read once Max picks them up |
 
-Auto-marking messages as read can also be set with the `send_read_receipts` key under `platforms.bluebubbles.extra` in `~/.kunomax/config.yaml` (default: `true`).
+Auto-marking messages as read can also be set with the `send_read_receipts` key under `platforms.bluebubbles.extra` in `~/.max/config.yaml` (default: `true`).
 
 ## Features
 
@@ -190,7 +190,7 @@ Shows "typing..." in the iMessage conversation while the agent is processing. Re
 Automatically marks messages as read after processing. Requires Private API.
 
 ### Chat Addressing
-You can address chats by email or phone number — Kunomax resolves them to BlueBubbles chat GUIDs automatically. No need to use raw GUID format.
+You can address chats by email or phone number — Max resolves them to BlueBubbles chat GUIDs automatically. No need to use raw GUID format.
 
 ## Private API
 
@@ -212,23 +212,23 @@ One caveat: "basic messaging works without Private API" assumes BlueBubbles can 
 - Ensure network connectivity (firewall, port forwarding)
 
 ### Messages not arriving
-- Check `kunomax logs gateway` for webhook errors (or `kunomax logs -f` to follow in real-time)
-- Kunomax registers the webhook itself on connect — only inspect BlueBubbles Server → Settings → API → Webhooks if the log shows a registration failure
-- A webhook row in the BlueBubbles UI is not proof of delivery; the end-to-end proof is Kunomax logging the message and replying
-- If Kunomax and BlueBubbles run on different machines, the default webhook bind address `127.0.0.1` is unreachable from the Mac — set `BLUEBUBBLES_WEBHOOK_HOST` to a reachable address and restart the gateway
+- Check `max logs gateway` for webhook errors (or `max logs -f` to follow in real-time)
+- Max registers the webhook itself on connect — only inspect BlueBubbles Server → Settings → API → Webhooks if the log shows a registration failure
+- A webhook row in the BlueBubbles UI is not proof of delivery; the end-to-end proof is Max logging the message and replying
+- If Max and BlueBubbles run on different machines, the default webhook bind address `127.0.0.1` is unreachable from the Mac — set `BLUEBUBBLES_WEBHOOK_HOST` to a reachable address and restart the gateway
 
 ### Setup succeeded, but the adapter never starts
-- `kunomax gateway setup` saves credentials to `~/.kunomax/.env`; it does not set `platforms.bluebubbles.enabled: true`
-- An explicit `enabled: false` in `~/.kunomax/config.yaml` wins over credentials being present — check with `kunomax config get platforms.bluebubbles.enabled`
+- `max gateway setup` saves credentials to `~/.max/.env`; it does not set `platforms.bluebubbles.enabled: true`
+- An explicit `enabled: false` in `~/.max/config.yaml` wins over credentials being present — check with `max config get platforms.bluebubbles.enabled`
 - This commonly bites after switching iMessage bridges: if you used another iMessage bridge and disabled BlueBubbles at the time, re-running setup will not re-enable it. Set `enabled: true` (and disable the bridge you no longer use — two iMessage bridges will double-handle messages)
 
 ### Two BlueBubbles servers on one Mac (wrong Apple ID)
-- Kunomax uses `BLUEBUBBLES_SERVER_URL` from `~/.kunomax/.env`, not the Server URL shown in the BlueBubbles UI (which can be stale after a DHCP change)
-- Two macOS users on one Mac each run their own BlueBubbles server with its own API port and Apple ID — verify which one Kunomax reaches: `curl "http://<server-url>/api/v1/server/info?password=<password>"` and compare the `computer_id`
+- Max uses `BLUEBUBBLES_SERVER_URL` from `~/.max/.env`, not the Server URL shown in the BlueBubbles UI (which can be stale after a DHCP change)
+- Two macOS users on one Mac each run their own BlueBubbles server with its own API port and Apple ID — verify which one Max reaches: `curl "http://<server-url>/api/v1/server/info?password=<password>"` and compare the `computer_id`
 - For the multi-user setup itself, follow [BlueBubbles: multiple users on the same Mac](https://docs.bluebubbles.app/server/basic-guides/multiple-users-on-the-same-mac) — one port per user, and don't log out the user running the server
 
 ### Duplicate replies
-- Known issue: session handling can split one correspondent into two sessions (raw-GUID form vs. phone/email form) — tracked in [#30708](https://github.com/aurotrone/kunomax/issues/30708) and [#34372](https://github.com/aurotrone/kunomax/issues/34372)
+- Known issue: session handling can split one correspondent into two sessions (raw-GUID form vs. phone/email form) — tracked in [#30708](https://github.com/aurotrone/max/issues/30708) and [#34372](https://github.com/aurotrone/max/issues/34372)
 - Not a documentation or configuration problem — follow those issues for fixes
 
 ### "♻️ Recovered reply" repeats, or sends hang for minutes

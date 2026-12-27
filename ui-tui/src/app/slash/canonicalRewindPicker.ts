@@ -6,8 +6,8 @@
 
 import { accessSync, constants } from 'node:fs'
 
-import type { SessionInfo } from '@kunomax/shared/gateway-types'
-import { JsonRpcGatewayError } from '@kunomax/shared/json-rpc-channel'
+import type { SessionInfo } from '@max/shared/gateway-types'
+import { JsonRpcGatewayError } from '@max/shared/json-rpc-channel'
 
 import { introMsg, toTranscriptMessages } from '../../domain/messages.js'
 import { t } from '../../i18n/runtime.js'
@@ -70,7 +70,7 @@ const readable = (path: string) => {
 
 /** Put a picked prompt back in the composer as the user typed it: the image notes the model got are
  *  dropped and each image they name is attached again as a composer image. The paths are the owner's
- *  files and re-attaching reads them here, so a gateway on another machine (KUNOMAX_TUI_GATEWAY_URL)
+ *  files and re-attaching reads them here, so a gateway on another machine (MAX_TUI_GATEWAY_URL)
  *  whose files this machine cannot read keeps the notes in the text instead, and says so. */
 function prefillPrompt(ctx: SlashRunCtx, stored: string) {
   const split = splitImageNotes(stored)
@@ -83,7 +83,7 @@ function prefillPrompt(ctx: SlashRunCtx, stored: string) {
   const prefill = (value: string) =>
     ctx.composer.restoreDraft?.(value, [], captureDestination()) || ctx.composer.setInput(value)
 
-  if (images.length && process.env.KUNOMAX_TUI_GATEWAY_URL?.trim() && !images.every(readable)) {
+  if (images.length && process.env.MAX_TUI_GATEWAY_URL?.trim() && !images.every(readable)) {
     prefill(stored)
 
     return ctx.transcript.sys(t('slashCmd.core.rewind.imagesKeptAsNotes', images.length))

@@ -1,5 +1,5 @@
-name: kunomax-windows-startup
-repo: https://github.com/Yicheng-Mark/kunomax-windows-plugins
+name: max-windows-startup
+repo: https://github.com/Yicheng-Mark/max-windows-plugins
 sha: a2162423aeaa5f5b1379a9290de810ea48f9d12e
 subdir: windows-startup
 description: >-
@@ -26,8 +26,8 @@ description: >-
 maintainer: Yicheng-Mark
 tier: community
 category: tools
-requires_kunomax: ">=0.21.4"
-docs_url: https://github.com/Yicheng-Mark/kunomax-windows-plugins/tree/main/windows-startup
+requires_max: ">=0.21.4"
+docs_url: https://github.com/Yicheng-Mark/max-windows-plugins/tree/main/windows-startup
 version: "0.1.0"
 platforms:
 - windows

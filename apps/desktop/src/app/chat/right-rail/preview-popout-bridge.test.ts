@@ -81,13 +81,13 @@ vi.mock('./preview-vault', () => ({
   closePreviewVaultBinding: (...args: unknown[]) => closePreviewVaultBinding(...args)
 }))
 
-/** Loopback stand-in for the preload IPC relay (window.kunomaxDesktop.windowRelay). */
+/** Loopback stand-in for the preload IPC relay (window.maxDesktop.windowRelay). */
 function installDesktopRelay() {
   const listeners = new Set<(payload: unknown) => void>()
 
-  const desktopWindow = window as unknown as { kunomaxDesktop?: Record<string, unknown> }
+  const desktopWindow = window as unknown as { maxDesktop?: Record<string, unknown> }
 
-  desktopWindow.kunomaxDesktop = {
+  desktopWindow.maxDesktop = {
     windowRelay: {
       onMessage: (callback: (payload: unknown) => void) => {
         listeners.add(callback)
@@ -103,7 +103,7 @@ function installDesktopRelay() {
   }
 
   return () => {
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
     listeners.clear()
   }
 }

@@ -4,9 +4,9 @@
 //   logFrameEvent (ink.onFrame) → yoga / renderer / diff / optimize / write
 //                                 phases + yoga counters + scroll fast-path
 //
-// Both gate on KUNOMAX_DEV_PERF=1 and dump JSON-lines (default ~/.kunomax/perf.log,
-// override KUNOMAX_DEV_PERF_LOG). Tagged { src: 'react' | 'frame' } for jq.
-// KUNOMAX_DEV_PERF_MS (default 2) skips sub-ms idle frames; set 0 to capture all.
+// Both gate on MAX_DEV_PERF=1 and dump JSON-lines (default ~/.max/perf.log,
+// override MAX_DEV_PERF_LOG). Tagged { src: 'react' | 'frame' } for jq.
+// MAX_DEV_PERF_MS (default 2) skips sub-ms idle frames; set 0 to capture all.
 //
 // Zero cost when unset: PerfPane returns children directly, logFrameEvent is
 // undefined so ink doesn't pay the timing cost.
@@ -15,13 +15,13 @@ import { appendFileSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import type { FrameEvent } from '@kunomax/ink'
-import { scrollFastPathStats } from '@kunomax/ink'
+import type { FrameEvent } from '@max/ink'
+import { scrollFastPathStats } from '@max/ink'
 import { Profiler, type ProfilerOnRenderCallback, type ReactNode } from 'react'
 
-const ENABLED = /^(?:1|true|yes|on)$/i.test((process.env.KUNOMAX_DEV_PERF ?? '').trim())
-const THRESHOLD_MS = Number(process.env.KUNOMAX_DEV_PERF_MS ?? '2') || 0
-const LOG_PATH = process.env.KUNOMAX_DEV_PERF_LOG?.trim() || join(homedir(), '.kunomax', 'perf.log')
+const ENABLED = /^(?:1|true|yes|on)$/i.test((process.env.MAX_DEV_PERF ?? '').trim())
+const THRESHOLD_MS = Number(process.env.MAX_DEV_PERF_MS ?? '2') || 0
+const LOG_PATH = process.env.MAX_DEV_PERF_LOG?.trim() || join(homedir(), '.max', 'perf.log')
 
 let logReady = false
 

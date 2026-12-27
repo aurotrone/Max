@@ -16,7 +16,7 @@ const status = mapBackendCheck({
   message: null,
   source_version: '1.0.3',
   update_available: true,
-  update_command: 'kunomax update'
+  update_command: 'max update'
 })
 
 describe('the updates window names the machine a backend update is for', () => {

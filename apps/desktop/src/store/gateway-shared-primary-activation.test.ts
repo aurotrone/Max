@@ -2,7 +2,7 @@
 import { atom, type ReadableAtom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 
 // On a local multiplex install every agent rides the one host backend's primary
 // socket. Opening an agent's chat activates that socket for the agent; what the
@@ -10,9 +10,9 @@ import type { KunomaxConnection } from '@/global'
 // reload, status, config, sidebar) reacts to, so it must name the agent with
 // its own descriptor — never the primary's profile on the way to the agent.
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   setApiRequestConnection: vi.fn(),
-  KunomaxGateway: class {
+  MaxGateway: class {
     connectionState = 'closed'
     connect = vi.fn()
     close = vi.fn()
@@ -32,11 +32,11 @@ const {
   setPrimaryGatewayConnectionId
 } = await import('./gateway')
 
-const descriptor = (profile: string): KunomaxConnection =>
-  ({ connectionId: 'local', mode: 'local', profile, registryScoped: true, sharedPrimary: true }) as KunomaxConnection
+const descriptor = (profile: string): MaxConnection =>
+  ({ connectionId: 'local', mode: 'local', profile, registryScoped: true, sharedPrimary: true }) as MaxConnection
 
 const $profile = atom('alpha')
-const $connection = atom<KunomaxConnection | null>(descriptor('alpha'))
+const $connection = atom<MaxConnection | null>(descriptor('alpha'))
 let seen: string[] = []
 let stop = (): void => {}
 
@@ -51,7 +51,7 @@ beforeEach(() => {
   seen = []
   $profile.set('alpha')
   $connection.set(descriptor('alpha'))
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {
     getConnection: vi.fn(async (profile: string) => descriptor(profile)),
     getConnectionFor: vi.fn(async ({ profile }: { profile: string }) => descriptor(profile))
   }
@@ -69,7 +69,7 @@ beforeEach(() => {
 afterEach(() => {
   stop()
   closeSecondaryGateways()
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('activating an agent that rides the shared primary socket', () => {
@@ -117,7 +117,7 @@ describe('riding the shared primary without a resolved descriptor', () => {
         mode: 'remote',
         sharedPrimary: false,
         sharedRemote: true
-      }) as KunomaxConnection
+      }) as MaxConnection
     const getConnectionFor = vi.fn(async ({ profile }: { profile: string }) => {
       if (profile === 'gamma') {
         throw new Error('probe failed')
@@ -125,7 +125,7 @@ describe('riding the shared primary without a resolved descriptor', () => {
 
       return remote(profile)
     })
-    ;(window as unknown as { kunomaxDesktop: { getConnectionFor: unknown } }).kunomaxDesktop.getConnectionFor =
+    ;(window as unknown as { maxDesktop: { getConnectionFor: unknown } }).maxDesktop.getConnectionFor =
       getConnectionFor
 
     await expect(ensureGatewayForAgent('remote-1', 'beta')).resolves.toBe(true)

@@ -1,4 +1,4 @@
-import { Box, Text, useInput } from '@kunomax/ink'
+import { Box, Text, useInput } from '@max/ink'
 import { useEffect, useState } from 'react'
 
 import type { GatewayClient } from '../gatewayClient.js'

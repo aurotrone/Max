@@ -34,7 +34,7 @@ function downloadUrl(url: string): URL {
   }
 
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new Error(`Unsupported Kunomax backend URL protocol: ${parsed.protocol}`)
+    throw new Error(`Unsupported Max backend URL protocol: ${parsed.protocol}`)
   }
 
   return parsed
@@ -61,7 +61,7 @@ export function downloadViaTokenToFile(
           ...options.remoteHeaders,
           ...(options.bearer
             ? { Authorization: `Bearer ${options.bearer}` }
-            : { 'X-Kunomax-Session-Token': token ?? '' })
+            : { 'X-Max-Session-Token': token ?? '' })
         }
       },
       (response: http.IncomingMessage): void => {
@@ -91,7 +91,7 @@ export function downloadViaTokenToFile(
 
     request.on('error', reject)
     request.setTimeout(timeoutMs, (): void => {
-      request.destroy(new Error(`Timed out connecting to Kunomax backend after ${timeoutMs}ms`))
+      request.destroy(new Error(`Timed out connecting to Max backend after ${timeoutMs}ms`))
     })
     request.end()
   })
@@ -151,7 +151,7 @@ export function downloadViaOauthSessionToFile<S>(
 
       settled = true
       request.abort()
-      reject(new Error(`Timed out connecting to Kunomax backend after ${timeoutMs}ms`))
+      reject(new Error(`Timed out connecting to Max backend after ${timeoutMs}ms`))
     }, timeoutMs)
 
     request.on('response', (response: GatewayDownloadResponse): void => {

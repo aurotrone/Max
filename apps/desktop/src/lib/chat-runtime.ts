@@ -1,6 +1,6 @@
 import type { ThreadMessage } from '@assistant-ui/react'
-import type { ModelOptionsResult } from '@kunomax/shared'
-import { SLASH_COMMAND_RE } from '@kunomax/shared'
+import type { ModelOptionsResult } from '@max/shared'
+import { SLASH_COMMAND_RE } from '@max/shared'
 
 import type { QuickModelOption } from '@/app/chat/composer/types'
 import type { ClientSessionState } from '@/app/types'
@@ -16,7 +16,7 @@ import {
 import { foldPersonalityName } from '@/lib/personalities'
 import { rememberSentImageSource } from '@/lib/sent-image-sources'
 import type { ComposerAttachment } from '@/store/composer'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 export { BUILTIN_PERSONALITIES } from '@/lib/personalities'
 
@@ -135,7 +135,7 @@ export function coerceGatewayText(value: unknown): string {
 /**
  * Normalize a reasoning/thinking text payload from the gateway.
  *
- * Only the leading status prefix (e.g. "Kunomax is thinking...") and the
+ * Only the leading status prefix (e.g. "Max is thinking...") and the
  * obvious placeholder echoes are stripped. We deliberately do NOT trim
  * the delta — reasoning streams as small chunks (often individual tokens
  * with leading or trailing spaces), and trimming each chunk before
@@ -317,7 +317,7 @@ export function personalityNamesFromConfig(config: unknown): string[] {
   const root = config && typeof config === 'object' ? (config as Record<string, unknown>) : {}
   const agent = root.agent && typeof root.agent === 'object' ? (root.agent as Record<string, unknown>) : {}
 
-  // The Python runtime (`kunomax_cli.personality.available_personalities`) overlays
+  // The Python runtime (`max_cli.personality.available_personalities`) overlays
   // built-ins with the root-level `personalities` block, then `agent.personalities`
   // (agent wins on a name clash). Read both here so a root-registered persona the
   // CLI/gateway honour also reaches the GUI (#123297).

@@ -1,63 +1,63 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  normalizeKunomaxOpenString,
-  pathFromKunomaxDeepLink,
+  normalizeMaxOpenString,
+  pathFromMaxDeepLink,
   pathFromOpenDeepLink,
-  resolveKunomaxOpenPath
-} from './kunomax-open-target'
+  resolveMaxOpenPath
+} from './max-open-target'
 
-describe('normalizeKunomaxOpenString', () => {
+describe('normalizeMaxOpenString', () => {
   it('accepts hash-router paths and strips a leading hash', () => {
-    expect(normalizeKunomaxOpenString('/index-network/intent/1')).toBe('/index-network/intent/1')
-    expect(normalizeKunomaxOpenString('#/index-network/intent/1')).toBe('/index-network/intent/1')
+    expect(normalizeMaxOpenString('/index-network/intent/1')).toBe('/index-network/intent/1')
+    expect(normalizeMaxOpenString('#/index-network/intent/1')).toBe('/index-network/intent/1')
   })
 
-  it('maps plugin-scoped kunomax:// deep links to the same path', () => {
-    expect(normalizeKunomaxOpenString('kunomax://index-network/intent/1')).toBe('/index-network/intent/1')
-    expect(normalizeKunomaxOpenString('kunomax://index-network/intent/1?focus=true')).toBe(
+  it('maps plugin-scoped max:// deep links to the same path', () => {
+    expect(normalizeMaxOpenString('max://index-network/intent/1')).toBe('/index-network/intent/1')
+    expect(normalizeMaxOpenString('max://index-network/intent/1?focus=true')).toBe(
       '/index-network/intent/1?focus=true'
     )
   })
 
-  it('maps kunomax://open/… deep links by stripping the open host', () => {
-    expect(normalizeKunomaxOpenString('kunomax://open/index-network/intent/1')).toBe('/index-network/intent/1')
-    expect(normalizeKunomaxOpenString('kunomax://open/settings/plugins')).toBe('/settings/plugins')
+  it('maps max://open/… deep links by stripping the open host', () => {
+    expect(normalizeMaxOpenString('max://open/index-network/intent/1')).toBe('/index-network/intent/1')
+    expect(normalizeMaxOpenString('max://open/settings/plugins')).toBe('/settings/plugins')
   })
 
-  it('rejects reserved kunomax kinds and unsafe paths', () => {
-    expect(normalizeKunomaxOpenString('kunomax://blueprint/morning-brief')).toBeNull()
-    expect(normalizeKunomaxOpenString('kunomax://plugin/install')).toBeNull()
-    expect(normalizeKunomaxOpenString('https://example.com/x')).toBeNull()
-    expect(normalizeKunomaxOpenString('/../etc/passwd')).toBeNull()
-    expect(normalizeKunomaxOpenString('index-network')).toBeNull()
+  it('rejects reserved max kinds and unsafe paths', () => {
+    expect(normalizeMaxOpenString('max://blueprint/morning-brief')).toBeNull()
+    expect(normalizeMaxOpenString('max://plugin/install')).toBeNull()
+    expect(normalizeMaxOpenString('https://example.com/x')).toBeNull()
+    expect(normalizeMaxOpenString('/../etc/passwd')).toBeNull()
+    expect(normalizeMaxOpenString('index-network')).toBeNull()
   })
 })
 
-describe('resolveKunomaxOpenPath', () => {
+describe('resolveMaxOpenPath', () => {
   it('merges structured path + params', () => {
-    expect(resolveKunomaxOpenPath({ path: '/index-network/intent/1', params: { focus: 'true' } })).toBe(
+    expect(resolveMaxOpenPath({ path: '/index-network/intent/1', params: { focus: 'true' } })).toBe(
       '/index-network/intent/1?focus=true'
     )
   })
 
   it('resolves href the same as a bare string', () => {
-    expect(resolveKunomaxOpenPath({ href: 'kunomax://index-network/intent/1' })).toBe('/index-network/intent/1')
+    expect(resolveMaxOpenPath({ href: 'max://index-network/intent/1' })).toBe('/index-network/intent/1')
   })
 })
 
-describe('pathFromKunomaxDeepLink', () => {
+describe('pathFromMaxDeepLink', () => {
   it('builds the navigate path from a plugin-scoped deep-link payload', () => {
-    expect(pathFromKunomaxDeepLink('index-network', 'intent/1')).toBe('/index-network/intent/1')
+    expect(pathFromMaxDeepLink('index-network', 'intent/1')).toBe('/index-network/intent/1')
   })
 
-  it('builds the navigate path from kunomax://open/… payloads', () => {
+  it('builds the navigate path from max://open/… payloads', () => {
     expect(pathFromOpenDeepLink('index-network/intent/1')).toBe('/index-network/intent/1')
-    expect(pathFromKunomaxDeepLink('open', 'agent/42')).toBe('/agent/42')
+    expect(pathFromMaxDeepLink('open', 'agent/42')).toBe('/agent/42')
   })
 
   it('ignores reserved kinds', () => {
-    expect(pathFromKunomaxDeepLink('blueprint', 'morning-brief')).toBeNull()
-    expect(pathFromKunomaxDeepLink('plugin', 'install')).toBeNull()
+    expect(pathFromMaxDeepLink('blueprint', 'morning-brief')).toBeNull()
+    expect(pathFromMaxDeepLink('plugin', 'install')).toBeNull()
   })
 })

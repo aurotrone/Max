@@ -19,10 +19,10 @@ vi.mock('@/store/gateway', () => ({
   requestGatewayForAgent: vi.fn()
 }))
 
-vi.mock('@/kunomax', () => ({
-  getKunomaxConfig: vi.fn(),
+vi.mock('@/max', () => ({
+  getMaxConfig: vi.fn(),
   getProfiles: vi.fn(),
-  kunomaxApi: vi.fn(),
+  maxApi: vi.fn(),
   setApiRequestProfile: vi.fn(),
   STARTUP_REQUEST_TIMEOUT_MS: 1000
 }))

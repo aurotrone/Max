@@ -1,4 +1,4 @@
-import type { GatewayEvent } from '@kunomax/shared'
+import type { GatewayEvent } from '@max/shared'
 import { act, cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 

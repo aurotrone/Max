@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { kunomaxApiAs } from '@/api/client'
-import { type ResolvedOwner, resolveOwnerNow } from '@/kunomax'
+import { maxApiAs } from '@/api/client'
+import { type ResolvedOwner, resolveOwnerNow } from '@/max'
 import { useI18n } from '@/i18n'
 import { readOwnerSttGate } from '@/lib/stt-gate'
 import { syncSttLease, VOICE_INPUT_LEASE } from '@/lib/stt-lease'
@@ -431,7 +431,7 @@ export function useVoiceRecorder({
  *  delay or block the take. null when the read fails (the take keeps the last known cap). */
 async function readOwnerCap(owner: ResolvedOwner): Promise<null | number> {
   try {
-    return rememberVoiceMaxRecordingSeconds(owner, await kunomaxApiAs<Record<string, unknown>>(owner, { path: '/api/config' }))
+    return rememberVoiceMaxRecordingSeconds(owner, await maxApiAs<Record<string, unknown>>(owner, { path: '/api/config' }))
   } catch {
     return null
   }

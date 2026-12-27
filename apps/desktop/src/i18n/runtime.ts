@@ -1,4 +1,4 @@
-import { isRecord } from '@kunomax/shared/i18n'
+import { isRecord } from '@max/shared/i18n'
 import { atom } from 'nanostores'
 
 import { DEFAULT_LOCALE } from './languages'

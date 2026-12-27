@@ -1,5 +1,5 @@
 import { $apiRequestScope, resolveOwnerNow } from '@/api/client'
-import { getKunomaxConfigRecord, getProfileSoul, getSkills, getToolsets } from '@/kunomax'
+import { getMaxConfigRecord, getProfileSoul, getSkills, getToolsets } from '@/max'
 import { queryClient } from '@/lib/query-client'
 import { $activeConnectionId } from '@/store/connections'
 import { $defaultProfileRoute } from '@/store/default-profile'
@@ -9,7 +9,7 @@ import { $portalShell } from '@/store/shell-variant'
 
 import { skillsQueryKey } from '../capabilities/skills/skills-data'
 import { toolsetsQueryKey } from '../capabilities/toolsets/toolsets-data'
-import { kunomaxConfigKey } from '../hooks/use-config-record'
+import { maxConfigKey } from '../hooks/use-config-record'
 
 import {
   type AgentRouteOwner,
@@ -90,8 +90,8 @@ export async function prefetchLandingAgentOverview(): Promise<void> {
       queryClient.prefetchQuery<unknown>({ ...query(owner), staleTime: PREFETCH_STALE_MS })
     ),
     queryClient.prefetchQuery({
-      queryFn: () => getKunomaxConfigRecord(owner),
-      queryKey: kunomaxConfigKey(owner),
+      queryFn: () => getMaxConfigRecord(owner),
+      queryKey: maxConfigKey(owner),
       staleTime: PREFETCH_STALE_MS
     }),
     queryClient.prefetchQuery({

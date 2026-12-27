@@ -5,7 +5,7 @@ import { $busy, $connection } from '@/store/session'
 
 import { actRender, Harness, type HarnessHandle, RUNTIME_SESSION_ID } from './index-test-utils'
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: 'session' })),
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   getSession: vi.fn(),
@@ -15,7 +15,7 @@ vi.mock('@/kunomax', () => ({
 }))
 
 beforeEach(() => {
-  window.localStorage.removeItem('kunomax.desktop.composerQueue.v1')
+  window.localStorage.removeItem('max.desktop.composerQueue.v1')
 })
 
 afterEach(() => {

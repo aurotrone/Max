@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
-import type * as KunomaxApi from '@/kunomax'
+import type * as MaxApi from '@/max'
 import {
   $agentPluginsPendingRestart,
   clearAgentPluginRestartRequired,
@@ -20,8 +20,8 @@ const getActionStatus = vi.fn()
 const restartGateway = vi.fn()
 const getStatus = vi.fn(async (): Promise<Record<string, unknown>> => ({}))
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getActionStatus: (name: string, timeout?: number) => getActionStatus(name, timeout),
   getStatus: () => getStatus(),
   restartGateway: () => restartGateway()

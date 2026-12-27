@@ -23,8 +23,8 @@ vi.mock('node:child_process', async importOriginal => {
 test.skipIf(process.platform !== 'win32')('native pipe tickets reuse one helper and revalidate every owner', async () => {
   const home = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'ticket-bridge-')))
   const root = path.resolve(import.meta.dirname, '../../..')
-  const python = process.env.KUNOMAX_TEST_PYTHON || 'python'
-  const env = { ...process.env, PYTHONPATH: root, KUNOMAX_HOME: home, PYTHONUTF8: '1' }
+  const python = process.env.MAX_TEST_PYTHON || 'python'
+  const env = { ...process.env, PYTHONPATH: root, MAX_HOME: home, PYTHONUTF8: '1' }
 
   const code = `
 import json, sys

@@ -1,5 +1,5 @@
-import type { BillingBlock } from '@kunomax/shared/billing'
-import type { UsageLimit } from '@kunomax/shared/plan-usage'
+import type { BillingBlock } from '@max/shared/billing'
+import type { UsageLimit } from '@max/shared/plan-usage'
 
 import { t } from '../i18n/runtime.js'
 

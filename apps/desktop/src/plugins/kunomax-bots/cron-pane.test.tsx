@@ -15,8 +15,8 @@
  *      fails closed — the subscription fix must not loosen identity matching.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
-import { useI18n } from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
+import { useI18n } from '@max/plugin-sdk'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, render, renderHook, screen, waitFor } from '@testing-library/react'
 import type { atom } from 'nanostores'
@@ -37,8 +37,8 @@ beforeAll(() => {
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
   const { atom: nanoAtom } = await import('nanostores')
 
   return {
@@ -56,7 +56,7 @@ vi.mock('@kunomax/plugin-sdk', async importOriginal => {
   }
 })
 
-const { host } = await import('@kunomax/plugin-sdk')
+const { host } = await import('@max/plugin-sdk')
 const { $lastRoster } = await import('./data')
 const { $selectedBot } = await import('./bot-state')
 const { RoutinesPane } = await import('./cron')

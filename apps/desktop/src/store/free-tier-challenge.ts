@@ -1,8 +1,8 @@
-import type { FreeTierChallengePayload, FreeTierChallengeResultParams } from '@kunomax/shared'
+import type { FreeTierChallengePayload, FreeTierChallengeResultParams } from '@max/shared'
 
 /**
  * The free tier's browser challenge, renderer half: a relay. The backend
- * (`kunomax_cli/anon_challenge.py`) announces a challenge and polls the account
+ * (`max_cli/anon_challenge.py`) announces a challenge and polls the account
  * service for the result itself; the Electron main process
  * (`electron/challenge-window.ts`) loads the page hidden and decides when to
  * reveal it. This relays each presentation attempt and reports how the window
@@ -61,7 +61,7 @@ export function runFreeTierChallenge(
     return outcome
   }
 
-  const bridge = window.kunomaxDesktop?.freeTierChallenge
+  const bridge = window.maxDesktop?.freeTierChallenge
 
   if (!bridge) {
     // A web build, or a desktop shell older than this renderer: nothing can

@@ -1,4 +1,4 @@
-export interface KunomaxNotification {
+export interface MaxNotification {
   title?: string
   body?: string
   silent?: boolean

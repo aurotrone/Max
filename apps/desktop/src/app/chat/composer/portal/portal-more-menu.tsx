@@ -61,7 +61,7 @@ export function PortalMoreMenu({
   const wakeOn = wake.listening
   const unheard = useWakeUnheardNotice()
   const wakeProblem = unheard || wakeWordProblem(wake)
-  const phrase = wake.phrase || 'hey kunomax'
+  const phrase = wake.phrase || 'hey max'
 
   return (
     <DropdownMenu onOpenChange={menu.setOpen} open={menu.open}>

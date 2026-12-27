@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type * as Sdk from '@kunomax/plugin-sdk'
+import type * as Sdk from '@max/plugin-sdk'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
@@ -8,7 +8,7 @@ import { EditProfileDialog } from './edit-profile-dialog'
 import type * as ProfileConfig from './profile-config'
 import type { RosterRow } from './types'
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => ({
+vi.mock('@max/plugin-sdk', async importOriginal => ({
   ...(await importOriginal<typeof Sdk>()),
   usePortalShell: () => true
 }))

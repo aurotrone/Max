@@ -3,8 +3,8 @@ import { atom } from 'nanostores'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type * as ProfileTagModule from '@/app/chat/profile-tag'
-import type * as KunomaxModule from '@/kunomax'
-import type { SessionInfo } from '@/kunomax'
+import type * as MaxModule from '@/max'
+import type { SessionInfo } from '@/max'
 import type * as SessionStore from '@/store/session'
 import type * as SessionStatesStore from '@/store/session-states'
 
@@ -78,8 +78,8 @@ vi.mock('@/app/chat/profile-tag', async importOriginal => ({
   ProfileTag: () => null
 }))
 vi.mock('@/app/chat/session-drag', () => ({ startSessionDrag: vi.fn() }))
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxModule>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxModule>()),
   renameSession: vi.fn(),
   setSessionUnreadRemote: vi.fn(() => Promise.resolve({ ok: true }))
 }))

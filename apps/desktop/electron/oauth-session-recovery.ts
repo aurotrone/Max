@@ -83,7 +83,7 @@ export interface SessionCookieRecoveryDeps<T> {
    */
   attempt: (noteSent: (cookieHeader: string, owner: SessionCookieOwner) => void) => Promise<T>
   /**
-   * False for addresses that never sign in with cookies (Kunomax Cloud agents
+   * False for addresses that never sign in with cookies (Max Cloud agents
    * hold exchanged bearers): a refused request there is not retried through
    * a cookie login window. Defaults to true.
    */

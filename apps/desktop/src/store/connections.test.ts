@@ -128,7 +128,7 @@ beforeEach(() => {
     $connection.set({
       connectionId: connectionId ?? undefined,
       mode: connectionId === 'local' ? 'local' : 'remote',
-      // The primary local descriptor from startKunomax() historically carried
+      // The primary local descriptor from startMax() historically carried
       // no profile key at all (see the switch-back regression test at the
       // bottom of this file); every other route publishes its profile.
       ...(connectionId === 'local' ? {} : { profile }),
@@ -148,7 +148,7 @@ beforeEach(() => {
   setApiRequestConnection(null)
   setApiRequestProfile(null)
   vi.stubGlobal('window', {
-    kunomaxDesktop: { api, connections: { list, setLastUsed } },
+    maxDesktop: { api, connections: { list, setLastUsed } },
     localStorage,
     location: window.location
   })
@@ -1022,12 +1022,12 @@ describe('selectConnection', () => {
     $connection.set({ connectionId: 'local', mode: 'local', profile: 'mac', registryScoped: true })
     $activeGatewayProfile.set('mac')
 
-    expect(JSON.parse(localStorage.getItem('kunomax.desktop.lastProfileByConnection') || '{}')).toEqual({
+    expect(JSON.parse(localStorage.getItem('max.desktop.lastProfileByConnection') || '{}')).toEqual({
       local: 'mac'
     })
 
     // A later resync republishes a profile-less primary descriptor (the
-    // startKunomax shape). The remembered pair is the authority for "what was
+    // startMax shape). The remembered pair is the authority for "what was
     // last used here" — picking away and back must still restore 'mac', and
     // the pick must not die in targetIsActive() on the descriptor gap.
     await selectConnection('homelab')
@@ -1056,14 +1056,14 @@ describe('selectConnection', () => {
   it('skips startup default and last-used restore on main Webapp when the hash carries an explicit new-chat draft owner', async () => {
     list.mockResolvedValueOnce({ ...registry, lastUsed: 'homelab', launchMode: 'last-used' })
     $connection.set({ connectionId: 'local', mode: 'local' })
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
     window.location.hash = '#/?connection=homelab&profile=research'
 
     try {
       await initializeConnectionsRegistry()
       expect(ensureGatewayAgent).not.toHaveBeenCalled()
     } finally {
-      delete globalThis.document.documentElement.dataset.kunomaxDesktopHost
+      delete globalThis.document.documentElement.dataset.maxDesktopHost
       window.location.hash = '#/'
     }
   })
@@ -1071,7 +1071,7 @@ describe('selectConnection', () => {
   it('still runs startup restore on native Electron even when the hash carries a draft query', async () => {
     list.mockResolvedValueOnce({ ...registry, lastUsed: 'homelab', launchMode: 'last-used' })
     $connection.set({ connectionId: 'local', mode: 'local' })
-    delete globalThis.document.documentElement.dataset.kunomaxDesktopHost
+    delete globalThis.document.documentElement.dataset.maxDesktopHost
     window.location.hash = '#/?connection=homelab&profile=research'
 
     try {

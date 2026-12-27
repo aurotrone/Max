@@ -1,14 +1,14 @@
 """NousDashboardAuthProvider — Nous Portal OAuth (authorization-code + PKCE).
 
 Implements ``nous-account-service/docs/agent-dashboard-oauth-contract.md``; registers only
-when a client_id (``dashboard.oauth.client_id`` / ``KUNOMAX_DASHBOARD_OAUTH_CLIENT_ID``, shape
+when a client_id (``dashboard.oauth.client_id`` / ``MAX_DASHBOARD_OAUTH_CLIENT_ID``, shape
 ``agent:{instance_id}``) is configured. Access tokens are RS256 JWTs verified against the
 Portal JWKS with ``aud`` = bare client_id. Portal issues a 24h *rotating* refresh token with
 reuse detection: the middleware MUST persist ``Session.refresh_token`` back to the cookie on
 every refresh or the next refresh replays a rotated token and revokes the whole session.
 
 While the gateway serves the Webapp, its sign-in uses the client Web Access registered for the
-Webapp instead of the configured one (``kunomax_cli.dashboard_auth.listener_client``).
+Webapp instead of the configured one (``max_cli.dashboard_auth.listener_client``).
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Callable, Optional
 
-from kunomax_cli.dashboard_auth import (
+from max_cli.dashboard_auth import (
     InvalidCodeError, LoginStart, ProviderError, Session, TokenPrincipal, listener_client)
 from plugins.dashboard_auth._shared import (
     DEFAULT_TOKEN_LEEWAY_SECONDS,
@@ -41,7 +41,7 @@ _SCOPE = "agent_dashboard:access"  # contract C3
 _EXPECTED_CONTRACT_VERSION = 1  # contract C11
 
 #: ``sid`` prefixes of the sessions the Portal's token exchange (RFC 8693) opens for its native apps:
-#: Kunomax Desktop and the Kunomax mobile apps. A browser login's auth-code grant carries ``acg_``.
+#: Max Desktop and the Max mobile apps. A browser login's auth-code grant carries ``acg_``.
 _NATIVE_APP_SID_PREFIXES = ("hdk_", "hmb_")
 #: The auth-code grant's session: a browser login on this listener can hold its token.
 _BROWSER_LOGIN_SID_PREFIX = "acg_"
@@ -53,7 +53,7 @@ class NousDashboardAuthProvider(JwtOAuthProvider):
     """Nous Portal OAuth via authorization-code + PKCE (S256)."""
 
     name = "nous"
-    display_name = "Kunomax"
+    display_name = "Max"
     supports_peer_pass = True
     single_account = True  # Portal admits only the account that registered this agent client
     _warned_foreign_pass = False  # issued_to_native_app's one WARNING per provider
@@ -117,7 +117,7 @@ class NousDashboardAuthProvider(JwtOAuthProvider):
 
     def issued_to_native_app(self, *, token: str) -> bool:
         """A Portal machine pass: minted by the token exchange for a native app (``sid`` of a Desktop
-        or mobile session) or derived from a Kunomax install's login (the RFC 8693 ``act`` claim). A
+        or mobile session) or derived from a Max install's login (the RFC 8693 ``act`` claim). A
         browser login's token (``sid`` ``acg_``, the auth-code grant) is never one, whatever else it
         carries. Read from the UNVERIFIED claims: this only admits the token, ``verify_session``
         verifies it."""
@@ -209,18 +209,18 @@ def _settings() -> dict:
     if own is not None:
         return {"client_id": own[0], "portal_url": own[1],
                 "token_leeway": parse_leeway(section.get("token_leeway"))}
-    client_id = resolve_env_or_cfg("KUNOMAX_DASHBOARD_OAUTH_CLIENT_ID", section.get("client_id", ""))
-    portal_url = resolve_env_or_cfg("KUNOMAX_DASHBOARD_PORTAL_URL", section.get("portal_url", "")) or _DEFAULT_PORTAL_URL
+    client_id = resolve_env_or_cfg("MAX_DASHBOARD_OAUTH_CLIENT_ID", section.get("client_id", ""))
+    portal_url = resolve_env_or_cfg("MAX_DASHBOARD_PORTAL_URL", section.get("portal_url", "")) or _DEFAULT_PORTAL_URL
     if not client_id:
         raise SkipRegistration(
-            "KUNOMAX_DASHBOARD_OAUTH_CLIENT_ID is not set (and dashboard.oauth.client_id "
-            "in config.yaml is empty). Run `kunomax webapp register` to register a Nous Portal "
+            "MAX_DASHBOARD_OAUTH_CLIENT_ID is not set (and dashboard.oauth.client_id "
+            "in config.yaml is empty). Run `max webapp register` to register a Nous Portal "
             "OAuth client for the Webapp, or set an 'agent:{instance_id}' client id via "
-            "KUNOMAX_DASHBOARD_OAUTH_CLIENT_ID or dashboard.oauth.client_id in config.yaml.")
+            "MAX_DASHBOARD_OAUTH_CLIENT_ID or dashboard.oauth.client_id in config.yaml.")
     if not client_id.startswith("agent:"):
         raise SkipRegistration(
-            f"KUNOMAX_DASHBOARD_OAUTH_CLIENT_ID={client_id!r} doesn't match the contract "
-            "shape 'agent:{instance_id}'. Run `kunomax webapp register` or set a valid "
+            f"MAX_DASHBOARD_OAUTH_CLIENT_ID={client_id!r} doesn't match the contract "
+            "shape 'agent:{instance_id}'. Run `max webapp register` or set a valid "
             "client id from the Nous Portal.",
             level="warning")
     return {"client_id": client_id, "portal_url": portal_url,
@@ -243,7 +243,7 @@ def register(ctx) -> None:
 def _swap_provider() -> Callable[[], None]:
     """Put a provider on the listener's own client (``listener_client.use`` has made it current) in
     place of the registered one; the returned undo puts that one, or none, back."""
-    from kunomax_cli.dashboard_auth.registry import (
+    from max_cli.dashboard_auth.registry import (
         register_global_provider, restore_registration, snapshot_registration)
 
     previous = snapshot_registration(NousDashboardAuthProvider.name)

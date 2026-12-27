@@ -1,22 +1,22 @@
 ---
 sidebar_position: 15
 title: "CLI Internals"
-description: "How kunomax_cli is shaped: slash dispatch, config loaders, the skin engine, the transactional update pipeline, and process-identity rules"
+description: "How max_cli is shaped: slash dispatch, config loaders, the skin engine, the transactional update pipeline, and process-identity rules"
 ---
 
 # CLI Internals
 
-Companion to `kunomax_cli/AGENTS.md` (the rules) — this page holds the longer explanations.
+Companion to `max_cli/AGENTS.md` (the rules) — this page holds the longer explanations.
 
 ## Update pipeline
 
 User-facing behaviour (receipts, `--plan`, snapshot modes) is in
-[Updating](../getting-started/updating.md); `kunomax_cli/AGENTS.md` carries the short form of the rules.
+[Updating](../getting-started/updating.md); `max_cli/AGENTS.md` carries the short form of the rules.
 
 Fleet-update campaign #91277 (Aug 2026). A PR that weakens a stage must answer for the failure class
 it guards. `plan → snapshot → apply → restart-per-kind → verify → report`
 
-- **Plan** (`update_inventory.py`, `kunomax update --plan`): read-only inventory — install kind, all
+- **Plan** (`update_inventory.py`, `max update --plan`): read-only inventory — install kind, all
   agents, every live gateway with supervisor + running code version. Deployment kinds are
   first-class: `git` updates in place; `docker`/`nix`/`apt` are NOT in-place-updatable and the
   updater reports the correct external command instead of fighting the deployment model.
@@ -30,33 +30,33 @@ it guards. `plan → snapshot → apply → restart-per-kind → verify → repo
   (`_should_zip_fallback_on_update_error`, argv-classified; a dependency-install failure must never
   trigger a tree-clobbering re-download), REFUSES a dirty working tree (`-uall` + a pre-swap TOCTOU
   re-check — but classifies a `!!` line by whether the swap would destroy it: an ignored path under a
-  root entry the ZIP does not ship (`.bytecode-fingerprint`, `.kunomax-bootstrap-complete`,
-  `kunomax_agent.egg-info/`; tracked root entries stand in for the ZIP set before the download, the
+  root entry the ZIP does not ship (`.bytecode-fingerprint`, `.max-bootstrap-complete`,
+  `max_agent.egg-info/`; tracked root entries stand in for the ZIP set before the download, the
   re-check gets the real one), a nested `__pycache__`/`node_modules`, or a `_ZIP_PRESERVED_NESTED`
   output is admitted; other ignored files under shipped dirs still block), and grafts the live nested
   build outputs (`_ZIP_PRESERVED_NESTED`: `apps/desktop/{release,dist,node_modules,build}`,
-  `kunomax_cli/web_dist`, `ui-tui/{dist,node_modules,packages/kunomax-ink/dist}`, `web/node_modules`,
+  `max_cli/web_dist`, `ui-tui/{dist,node_modules,packages/max-ink/dist}`, `web/node_modules`,
   `scripts/whatsapp-bridge/node_modules`) into the staged swap by hardlink (the GitHub source ZIP has
   none of them; without the graft the swap deletes them). Post-swap, the Desktop
-  rebuild decision also trusts the build stamp under KUNOMAX_HOME, so an install that already lost
+  rebuild decision also trusts the build stamp under MAX_HOME, so an install that already lost
   its artifacts in an earlier update is rebuilt instead of "forgotten" (#90495).
 - **Restart-per-kind**: systemd and launchd restarts are FLEET-WIDE within the updating install (every
-  `kunomax-gateway*` unit / `ai.kunomax.gateway*` LaunchAgent whose home is the updating root or one of its
+  `max-gateway*` unit / `ai.max.gateway*` LaunchAgent whose home is the updating root or one of its
   `profiles/<name>`), drain-first (SIGUSR1), with per-unit/per-label failure isolation. Restarting only the
   invoking agent's service leaves siblings on stale `sys.modules` until they crash — the largest dupe-PR
   cluster in the repo's history came from that bug. The fleet is bounded by HOME, not by namespace:
-  `kunomax_cli/update_fleet_scope.py` judges every unit/label/process by the home it actually runs on
-  (live environ, unit `Environment=`, plist `KUNOMAX_HOME`), and a runtime of another `KUNOMAX_HOME` on the
-  same account — a sibling install, the real `kunomax-gateway.service` seen from a scratch home — is named and
+  `max_cli/update_fleet_scope.py` judges every unit/label/process by the home it actually runs on
+  (live environ, unit `Environment=`, plist `MAX_HOME`), and a runtime of another `MAX_HOME` on the
+  same account — a sibling install, the real `max-gateway.service` seen from a scratch home — is named and
   left alone, never restarted (#93349).
 - **Verify**: gateways stamp `code_sha`/`code_version` into `gateway_state.json` on every
   runtime-status write (`gateway/status.py`); the updater compares each live gateway against the
   fresh checkout and prints a fleet version matrix. After the commit point (the tree moved) nothing
-  fails `kunomax update` (exit 0 unless the code was rolled back): a provably-stale or stopped
+  fails `max update` (exit 0 unless the code was rolled back): a provably-stale or stopped
   gateway, a failed build/launcher/config migration/bytecode sweep/channel adoption/Windows resume
   each print `⚠`, land in the receipt as `outcome: "success"` with `followups: [{step, reason}]`,
   and keep their own obligation armed (`source-completion-pending` for the tail, the fleet-restart
-  obligation for gateways) so the next launch or `kunomax update` — including "Already up to date" —
+  obligation for gateways) so the next launch or `max update` — including "Already up to date" —
   retries them. The owed-fleet-restart CLI startup warning is what keeps a mixed-version fleet from
   ever looking healthy. A completion process that could not be started (temporary directory,
   request file, spawn) or died without a correlated result (OOM, SIGKILL) is the same kind of
@@ -70,7 +70,7 @@ it guards. `plan → snapshot → apply → restart-per-kind → verify → repo
   steps, skips WITH reasons, restart outcome, plan, fleet snapshot, `followups`. The receipt is on
   disk as `outcome: "running"` from the start and refreshed at each stage boundary; the next
   update marks a `running` record whose processes are gone `interrupted` and says so. Readers
-  (`kunomax logs update`, debug bundle, dashboard status, pm receipts) use the root home too.
+  (`max logs update`, debug bundle, dashboard status, pm receipts) use the root home too.
   A dependency-sync failure in the completion bootstrap is a `dependencies` follow-up (A6), and
   Ctrl-C after the commit point finalizes `interrupted` (exit 130), never `failed`.
   Before a source swap, the parent captures plan/snapshots/receipt and its Windows pause token.
@@ -82,7 +82,7 @@ it guards. `plan → snapshot → apply → restart-per-kind → verify → repo
   See `apps/docs/content/en/developer-guide/source-update-completion.md`. A begun-but-unwritten receipt is a bug.
 - **Nothing runs pulled code in the pre-pull interpreter.** This tree finishes updates through
   `update_completion.run_completion` / `_update_takeover.py`.
-  `kunomax_cli/update_handoff.py` and `kunomax_cli/update_serve_obligations.py` are the
+  `max_cli/update_handoff.py` and `max_cli/update_serve_obligations.py` are the
   FROZEN COMPAT SURFACE for releases that lazily import those module
   names from the NEW tree after the checkout swap.
   Keep their public names importable and behavior-preserving. They call into
@@ -133,28 +133,28 @@ comes from the access token's `email` claim; `Completed.handoff` carries the gue
 lines (what moved, what to reconnect) and `Completed.handoff_status` the latest record as fields
 (`guest_handoff.wire_status`: the public view plus those `lines`), for a surface that renders the
 result itself. Every state carries its own `.copy` (the chat form, which
-never contains a raw exception, a URL or a `kunomax` verb) and `.copy_terminal`, so no caller maps a
+never contains a raw exception, a URL or a `max` verb) and `.copy_terminal`, so no caller maps a
 reason to a string. `cancelled()` is checked at least once a second inside the token poll and once more
 before the save; a cancel always wins and nothing is saved. TLS verification comes from
-`_resolve_verify`, so `KUNOMAX_CA_BUNDLE` and friends apply. `scope` is entered only around the
+`_resolve_verify`, so `MAX_CA_BUNDLE` and friends apply. `scope` is entered only around the
 precondition and persist blocks, never across a `yield` or a network wait, because
 `run_in_executor` does not carry contextvars. `replace_account=True` lets a signed-in install sign in
 again (the desktop's "connect another account"); otherwise a signed-in install gets
-`AlreadySignedIn` before any network. `upgrade_guest` (`kunomax auth upgrade`), the CLI and TUI
+`AlreadySignedIn` before any network. `upgrade_guest` (`max auth upgrade`), the CLI and TUI
 `/login`, the gateway `/login` and the desktop start route are renderers over it; a surface that
-needs the cancel check and the save to be atomic passes `persist_guard`. `kunomax model` and
-`kunomax auth add nous` keep `_login_nous` (it carries `--portal-url`, `--ca-bundle`, `--insecure`
+needs the cancel check and the save to be atomic passes `persist_guard`. `max model` and
+`max auth add nous` keep `_login_nous` (it carries `--portal-url`, `--ca-bundle`, `--insecure`
 and the shared-store import); that is the same plain device login, and it prints the handoff result
-the same way. Every sign-in that saves an account (`run_sign_in`, `_login_nous`, `kunomax auth add
+the same way. Every sign-in that saves an account (`run_sign_in`, `_login_nous`, `max auth add
 nous`, the billing step-up, the tool-setup login) calls `settle_after_upgrade` itself once its locks
 are released; the handoff runner never settles.
 
 ### Guest handoff after a sign-in
 
-When any writer saves a Nous account over a free-tier identity, `kunomax_cli/guest_handoff.py` hands
+When any writer saves a Nous account over a free-tier identity, `max_cli/guest_handoff.py` hands
 that identity's connected apps to the account: `POST /api/anonymous/claim {"token": "<anon_...>"}`
 with the account's own Bearer token. Nothing asks the user first; the result is shown afterwards
-(`kunomax auth status nous`; the desktop reads it from the sign-in poll's `handoff_status` and, while a
+(`max auth status nous`; the desktop reads it from the sign-in poll's `handoff_status` and, while a
 move is still retrying, from the `GET /api/providers/oauth/nous/handoff?since=&wait=` long-poll, which
 answers once the record's `updated_at` changes). Two halves:
 
@@ -171,7 +171,7 @@ answers once the record's `updated_at` changes). Two halves:
 - `drain` makes one attempt per due record of this agent and returns what each did. It sends a
   request, so it runs only outside the auth-store locks: every sign-in surface calls it right after
   its save (`run_sign_in` after its `persist_guard` is released), and so do a free-tier reconcile,
-  `kunomax auth status` and `kunomax auth upgrade`. It only moves apps; config completion
+  `max auth status` and `max auth upgrade`. It only moves apps; config completion
   (`settle_after_upgrade`) stays with the sign-in that saved the account.
 - A move a transient error left retrying is finished by a retry worker that every long-lived Nous
   process starts (`start_nous_auth_keepalive` starts it, guest or not); each tick drains the
@@ -196,7 +196,7 @@ classifying a process by `"serve" in cmdline` or similar. `kanban --preserve-cac
 subcommand. Rules:
 
 - Use the canonical matchers: `gateway.status.looks_like_gateway_command_line` (gateway run),
-  `kunomax_cli.update_cmd._kunomax_holder_subcommand` (top-level subcommand of any Kunomax argv). Never
+  `max_cli.update_cmd._max_holder_subcommand` (top-level subcommand of any Max argv). Never
   hand-roll token scans.
 - Flag sets must be DERIVED from the parser (`_holder_value_flags()` introspects
   `build_top_level_parser()`), never hand-written lists — they drift.
@@ -218,25 +218,25 @@ subcommand. Rules:
 | Tool output prefix / per-tool emojis | `tool_prefix`, `tool_emojis` | `display.py` → `get_tool_emoji()` |
 | Agent name / welcome / response label / prompt symbol | `branding.agent_name`, `welcome`, `response_label`, `prompt_symbol` | `banner.py`, `cli.py` |
 
-Built-in skins (`_BUILTIN_SKINS` in `kunomax_cli/skin_engine.py`): `default` (classic gold/kawaii),
+Built-in skins (`_BUILTIN_SKINS` in `max_cli/skin_engine.py`): `default` (classic gold/kawaii),
 `ares` (crimson/bronze with custom spinner wings), `mono` (grayscale), `slate` (cool blue). Add a
 built-in as a dict entry `{"name", "description", "colors", "spinner", "branding", "tool_prefix"}`.
-User skins are `~/.kunomax/skins/<name>.yaml` with the same keys, activated with `/skin <name>` or
+User skins are `~/.max/skins/<name>.yaml` with the same keys, activated with `/skin <name>` or
 `display.skin: <name>`; the full YAML template is in the
 [Skins & Themes](../user-guide/features/skins.md) user guide.
 
 ## Agents: multi-instance support [#profiles-multi-instance-support]
 
-Kunomax supports agents — fully isolated instances, each with its own `KUNOMAX_HOME` (config, API
-keys, memory, sessions, skills, gateway). For single-agent commands (`kunomax -p x <cmd>`),
-`_apply_profile_override()` in `kunomax_cli/main.py` sets `KUNOMAX_HOME` before any module imports, so
-every `get_kunomax_home()` reference scopes to the active agent. The multiplex gateway and the
+Max supports agents — fully isolated instances, each with its own `MAX_HOME` (config, API
+keys, memory, sessions, skills, gateway). For single-agent commands (`max -p x <cmd>`),
+`_apply_profile_override()` in `max_cli/main.py` sets `MAX_HOME` before any module imports, so
+every `get_max_home()` reference scopes to the active agent. The multiplex gateway and the
 Desktop/dashboard `serve` backend serve several agents from one process instead: the active
-agent is a contextvar override bound per activity, `os.environ["KUNOMAX_HOME"]` stays the launch
+agent is a contextvar override bound per activity, `os.environ["MAX_HOME"]` stays the launch
 agent's, and a module-level constant derived from the home freezes to that launch agent (see
 [Gateway Internals § Multiplexed agents](./gateway-internals.md#multiplexed-profiles)). Agent
 operations are HOME-anchored (`_get_profiles_root()` returns
-`Path.home() / ".kunomax" / "profiles"`, not `get_kunomax_home() / "profiles"`) so
-`kunomax -p coder profile list` sees all agents regardless of which one is active — intentional.
+`Path.home() / ".max" / "profiles"`, not `get_max_home() / "profiles"`) so
+`max -p coder profile list` sees all agents regardless of which one is active — intentional.
 Agent-safe coding rules are in the root `AGENTS.md`; multiplex secret-scope rules in
 `gateway/AGENTS.md`.

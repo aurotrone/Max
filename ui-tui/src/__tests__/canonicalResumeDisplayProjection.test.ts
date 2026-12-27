@@ -1,4 +1,4 @@
-import { canonicalRequest, canonicalResult } from '@kunomax/shared/gateway-canonical'
+import { canonicalRequest, canonicalResult } from '@max/shared/gateway-canonical'
 import { expect, it } from 'vitest'
 
 import { lastTurnRewind } from '../app/slash/canonicalSessionCommands.js'

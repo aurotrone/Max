@@ -94,7 +94,7 @@ describe('DiffusionCanvas scheduling', () => {
     vi.useRealTimers()
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   })
 
   it('keeps animating while unfocused but cancels its loop while minimized', () => {

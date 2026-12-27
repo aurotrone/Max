@@ -15,7 +15,7 @@
  * old plugin.js bundle and rendered it against a hand-built jsx stub.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -24,7 +24,7 @@ import * as sessionsApi from '@/api/sessions'
 // cold load to the test's own timeout on a busy runner.
 import { SessionTileTabLead } from '@/app/chat/session-tile'
 import { openSession } from '@/app/open-session'
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import {
   $connection,
   $messages,
@@ -74,8 +74,8 @@ const {
   warmProfile: vi.fn()
 }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   return {
     ...sdk,
@@ -407,7 +407,7 @@ describe('remote Bot Chat status', () => {
     try {
       const cached = await hydrateStudio()
       show(cached)
-      $connection.set({ connectionId: 'other', mode: 'remote' } as KunomaxConnection)
+      $connection.set({ connectionId: 'other', mode: 'remote' } as MaxConnection)
       current = snapshot(2)
       show(await hydrateStudio())
       expect($unreadFinishedSessionIds.get()).toHaveLength(1)
@@ -427,7 +427,7 @@ describe('remote Bot Chat status', () => {
 
   it.each(['poll', 'front', 'stale'])('only reads the visible reply in a folded chat (%s)', async via => {
     const { dispose, openRosterBot: open, trackInboundActivity } = await liveStudio()
-    const { host } = await import('@kunomax/plugin-sdk')
+    const { host } = await import('@max/plugin-sdk')
     const front = vi.spyOn(host, 'focusOpenWorkspaceSession').mockReturnValue('shared')
     const next = { ...snapshot(5), canonical_session: { ...snapshot(5).canonical_session, live_message_count: 4 } }
     requestProfile.mockResolvedValue({ profiles: [next] })
@@ -536,7 +536,7 @@ describe('remote Bot Chat status', () => {
   const refreshCases = ['paint', 'miss', 'working', 'late', 'partial', 'idle', 'seen', 'split', 'early', 'socket', 'retry']
   it.each(refreshCases)('refreshes focused chat only through the reply on screen (%s)', async status => {
     const { dispose, publish, trackInboundActivity } = await liveStudio()
-    const { DEFAULT_SESSION_HYDRATION_TIMEOUT_MS, host } = await import('@kunomax/plugin-sdk')
+    const { DEFAULT_SESSION_HYDRATION_TIMEOUT_MS, host } = await import('@max/plugin-sdk')
     const active = (count: number) => ({ ...snapshot(count, count), remoteSource: false })
     const sampled = status === 'partial' ? 6 : 4
     const transcript = (count: number) =>
@@ -1378,7 +1378,7 @@ describe('context-menu mutations hydrate the alias first', () => {
     const [route, , params] = requestProfile.mock.calls.find(([, method]) => method === 'profiles.configure')!
 
     expect(route.profile).toBe('worker')
-    expect(params).toMatchObject({ name: 'backend-worker', ui_meta: { 'kunomax-bots': { pinned: false } } })
+    expect(params).toMatchObject({ name: 'backend-worker', ui_meta: { 'max-bots': { pinned: false } } })
   })
 })
 
@@ -1409,7 +1409,7 @@ describe('Screen auto-open menu switch shares toggleBotScreenAutoOpen with Redes
     )
     expect($botMeta.get()[botMetaKey(aliasBot)]?.screenAutoOpen).toBe(true)
     const [, , enableParams] = requestProfile.mock.calls.find(([, method]) => method === 'profiles.configure')!
-    expect(enableParams).toMatchObject({ name: 'backend-worker', ui_meta: { 'kunomax-bots': { screenAutoOpen: true } } })
+    expect(enableParams).toMatchObject({ name: 'backend-worker', ui_meta: { 'max-bots': { screenAutoOpen: true } } })
     expect(notify).toHaveBeenCalledExactlyOnceWith({
       kind: 'info',
       message: t('screen.autoOpenOnToast', 'Worker Bot')
@@ -1435,7 +1435,7 @@ describe('Screen auto-open menu switch shares toggleBotScreenAutoOpen with Redes
     const [, , disableParams] = requestProfile.mock.calls.find(([, method]) => method === 'profiles.configure')!
     expect(disableParams).toMatchObject({
       name: 'backend-worker',
-      ui_meta: { 'kunomax-bots': { screenAutoOpen: false } }
+      ui_meta: { 'max-bots': { screenAutoOpen: false } }
     })
     expect(notify).toHaveBeenCalledExactlyOnceWith({
       kind: 'info',

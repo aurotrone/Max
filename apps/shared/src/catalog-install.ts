@@ -27,9 +27,9 @@ export function skillCatalogInstallIdentifier(skill: SkillCatalogTarget): string
 export function skillCatalogInstallUrl(skill: SkillCatalogTarget): string | null {
   const identifier = skillCatalogInstallIdentifier(skill)
 
-  return identifier ? `kunomax://skill/install?${new URLSearchParams({ identifier })}` : null
+  return identifier ? `max://skill/install?${new URLSearchParams({ identifier })}` : null
 }
 
 export function pluginCatalogInstallUrl(plugin: { name: string }): string {
-  return `kunomax://plugin/install?${new URLSearchParams({ catalog: plugin.name })}`
+  return `max://plugin/install?${new URLSearchParams({ catalog: plugin.name })}`
 }

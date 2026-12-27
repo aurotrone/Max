@@ -1,4 +1,4 @@
-import { getSession, type ProfileScope, type SessionInfo } from '@/kunomax'
+import { getSession, type ProfileScope, type SessionInfo } from '@/max'
 import { sameCronSignature } from '@/lib/session-signatures'
 import { isMessagingSource, normalizeSessionSource } from '@/lib/session-source'
 import {

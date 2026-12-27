@@ -3,19 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $activeGatewayProfile } from '@/store/profile'
 import { $sessions } from '@/store/session'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { $hudActive, $hudSession, openHud } from './hud'
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-const initialKunomaxDesktop = desktopWindow.kunomaxDesktop
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+const initialMaxDesktop = desktopWindow.maxDesktop
 
 const open = vi.fn().mockResolvedValue({ ok: true })
 
 function installBridge() {
-  desktopWindow.kunomaxDesktop = {
+  desktopWindow.maxDesktop = {
     hud: { open }
-  } as unknown as Window['kunomaxDesktop']
+  } as unknown as Window['maxDesktop']
 }
 
 function session(overrides: Partial<SessionInfo>): SessionInfo {
@@ -32,10 +32,10 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  if (initialKunomaxDesktop) {
-    desktopWindow.kunomaxDesktop = initialKunomaxDesktop
+  if (initialMaxDesktop) {
+    desktopWindow.maxDesktop = initialMaxDesktop
   } else {
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
   }
 })
 

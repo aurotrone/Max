@@ -78,9 +78,9 @@ describe('turning read-aloud off stops the reply being read', () => {
     [
       'from another window',
       () => {
-        localStorage.setItem('kunomax.desktop.autoSpeakReplies', 'false')
+        localStorage.setItem('max.desktop.autoSpeakReplies', 'false')
         window.dispatchEvent(
-          new StorageEvent('storage', { key: 'kunomax.desktop.autoSpeakReplies', newValue: 'false', oldValue: 'true' })
+          new StorageEvent('storage', { key: 'max.desktop.autoSpeakReplies', newValue: 'false', oldValue: 'true' })
         )
       }
     ]

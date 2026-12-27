@@ -3,30 +3,30 @@ import type { TranslationOverrides } from './define-locale'
 // The boot screen's copy, composed by ru.ts.
 export const ruBoot = {
   boot: {
-    ready: 'Kunomax Desktop готов',
+    ready: 'Max Desktop готов',
     loadingDesktopHeadline: 'Загрузка десктопного приложения…',
     loadingSubtitle: 'Оно откроется здесь, как только ваш агент будет готов. Это может занять некоторое время.',
     desktopBootFailedWithMessage: message => `Не удалось запустить приложение: ${message}`,
     steps: {
       connectingGateway: 'Подключение к шлюзу',
-      loadingSettings: 'Загрузка настроек Kunomax',
+      loadingSettings: 'Загрузка настроек Max',
       loadingSessions: 'Загрузка последних сеансов',
-      retryingRemoteBackend: 'Переподключение к удалённому бэкенду Kunomax…',
+      retryingRemoteBackend: 'Переподключение к удалённому бэкенду Max…',
       startingDesktopConnection: 'Запуск подключения приложения',
-      startingKunomaxDesktop: 'Запуск Kunomax Desktop…'
+      startingMaxDesktop: 'Запуск Max Desktop…'
     },
     // Тексты запуска Webapp: вкладка браузера не называет десктопное приложение (lib/boot-copy).
     webapp: {
-      ready: 'Kunomax готов',
+      ready: 'Max готов',
       loadingHeadline: 'Загрузка веб-приложения…',
       steps: {
         startingConnection: 'Запуск подключения',
-        startingKunomax: 'Запускаем Kunomax…'
+        startingMax: 'Запускаем Max…'
       }
     },
     errors: {
-      backgroundExited: 'Фоновый процесс Kunomax завершён.',
-      backgroundExitedDuringStartup: 'Фоновый процесс Kunomax завершился при запуске.',
+      backgroundExited: 'Фоновый процесс Max завершён.',
+      backgroundExitedDuringStartup: 'Фоновый процесс Max завершился при запуске.',
       backendStopped: 'Бэкенд остановлен',
       desktopBootFailed: 'Не удалось запустить приложение',
       gatewayConnectionLost: 'Соединение с шлюзом потеряно',
@@ -34,7 +34,7 @@ export const ruBoot = {
       ipcBridgeUnavailable: 'IPC-мост приложения недоступен.'
     },
     failure: {
-      title: 'Kunomax не удалось запустить',
+      title: 'Max не удалось запустить',
       description:
         'Фоновый шлюз не запустился. Попробуйте один из шагов восстановления ниже. Ничто из этого не удаляет ваши чаты и настройки.',
       remoteTitle: 'Требуется вход в удалённый шлюз',

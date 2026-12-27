@@ -179,7 +179,7 @@ describe('portal-projects store', () => {
   })
 
   it('never hands an armed project New chat a provisional draft', () => {
-    const draft = makeSessionInfo({ id: '__kunomax-new-session-draft__', provisional: true })
+    const draft = makeSessionInfo({ id: '__max-new-session-draft__', provisional: true })
     const stub = makeSessionInfo({ id: 'draft-stub', provisional: true })
     const real = makeSessionInfo({ id: 'real-new' })
     const baseline = new Set(['existing-1'])
@@ -203,33 +203,33 @@ describe('portal-projects store', () => {
       },
       {
         created_at: 200,
-        folders: [{ is_primary: true, path: '/work/kunomax' }],
-        id: 'p_kunomax',
-        name: 'Kunomax',
-        primary_path: '/work/kunomax',
-        slug: 'kunomax'
+        folders: [{ is_primary: true, path: '/work/max' }],
+        id: 'p_max',
+        name: 'Max',
+        primary_path: '/work/max',
+        slug: 'max'
       }
     ])
 
     const entry = agentPortalProjectsFor($portalAgentProjects.get(), owner)
     expect(entry.projects.map(p => [p.id, p.path, p.color, p.icon, p.backend])).toEqual([
       ['p_root', '/work', '#22c55e', 'repo', true],
-      ['p_kunomax', '/work/kunomax', null, null, true]
+      ['p_max', '/work/max', null, null, true]
     ])
 
-    expect(resolvePortalProjectForSession(entry, { cwd: '/work/kunomax/apps/desktop', id: 's-nested' })).toBe('p_kunomax')
+    expect(resolvePortalProjectForSession(entry, { cwd: '/work/max/apps/desktop', id: 's-nested' })).toBe('p_max')
     expect(resolvePortalProjectForSession(entry, { cwd: '/work/other', id: 's-parent' })).toBe('p_root')
     expect(resolvePortalProjectForSession(entry, { cwd: '/tmp', id: 's-outside' })).toBeNull()
 
     // Explicit override takes precedence over cwd matching.
     moveSessionToPortalProject(owner, 's-nested', 'p_root')
     const updated = agentPortalProjectsFor($portalAgentProjects.get(), owner)
-    expect(resolvePortalProjectForSession(updated, { cwd: '/work/kunomax/apps/desktop', id: 's-nested' })).toBe('p_root')
+    expect(resolvePortalProjectForSession(updated, { cwd: '/work/max/apps/desktop', id: 's-nested' })).toBe('p_root')
 
     // Explicit detach prevents cwd prefix matching from re-filing the chat back into its folder project.
     moveSessionToPortalProject(owner, 's-nested', null, { detach: true })
     const detached = agentPortalProjectsFor($portalAgentProjects.get(), owner)
-    expect(resolvePortalProjectForSession(detached, { cwd: '/work/kunomax/apps/desktop', id: 's-nested' })).toBeNull()
+    expect(resolvePortalProjectForSession(detached, { cwd: '/work/max/apps/desktop', id: 's-nested' })).toBeNull()
 
     // Identical backend merge is a no-op (preserves store reference identity).
     const beforeRef = $portalAgentProjects.get()
@@ -246,11 +246,11 @@ describe('portal-projects store', () => {
       },
       {
         created_at: 999,
-        folders: [{ is_primary: true, path: '/work/kunomax' }],
-        id: 'p_kunomax',
-        name: 'Kunomax',
-        primary_path: '/work/kunomax',
-        slug: 'kunomax'
+        folders: [{ is_primary: true, path: '/work/max' }],
+        id: 'p_max',
+        name: 'Max',
+        primary_path: '/work/max',
+        slug: 'max'
       }
     ])
     expect($portalAgentProjects.get()).toBe(beforeRef)

@@ -32,7 +32,7 @@ export type MarkerHelperVerdict =
 export const MARKER_HELPER_TIMEOUT_MS = 20_000
 
 /** The protocol line a hand-off script advertises (SPEC 4). */
-const PROTOCOL_RE = /^# kunomax-handoff-protocol: (\d+)\s*$/m
+const PROTOCOL_RE = /^# max-handoff-protocol: (\d+)\s*$/m
 
 export interface HelperSpawnResult {
   /** Exit code; null when killed (timeout) or the spawn failed. */
@@ -48,7 +48,7 @@ export type HelperSpawn = (
 
 export interface MarkerHelperOptions {
   updateRoot: string
-  kunomaxHome: string
+  maxHome: string
   desktopPid?: number | null
   runId?: string | null
   isWindows: boolean
@@ -235,13 +235,13 @@ function scriptLine(text: string, isWindows: boolean): string {
 
 /**
  * The checkout lock exactly as marker.sh `checkout_lock_path` / marker.ps1
- * `Get-CheckoutLockPath` resolve it (kunomax_cli/update_lock.py::checkout_lock_path):
- * `<git common dir>/kunomax-update.lock`, else `<root>/.kunomax-update.lock`.
+ * `Get-CheckoutLockPath` resolve it (max_cli/update_lock.py::checkout_lock_path):
+ * `<git common dir>/max-update.lock`, else `<root>/.max-update.lock`.
  * Throws when `.git` or `commondir` exists but cannot be read.
  */
 export function checkoutLockPath(updateRoot: string, isWindows: boolean): string {
   const dot = path.join(updateRoot, '.git')
-  const plain = path.join(updateRoot, '.kunomax-update.lock')
+  const plain = path.join(updateRoot, '.max-update.lock')
   const kind = statSync(dot, { throwIfNoEntry: false })
   let gitdir = dot
 
@@ -272,7 +272,7 @@ export function checkoutLockPath(updateRoot: string, isWindows: boolean): string
     gitdir = common ? path.resolve(gitdir, common) : gitdir
   }
 
-  return path.join(gitdir, 'kunomax-update.lock')
+  return path.join(gitdir, 'max-update.lock')
 }
 
 /**
@@ -306,7 +306,7 @@ export async function runMarkerHelper(op: MarkerHelperOp, options: MarkerHelperO
 
   try {
     const result = await (options.spawn ?? defaultSpawn)(command, args, {
-      env: { ...process.env, KUNOMAX_HOME: options.kunomaxHome },
+      env: { ...process.env, MAX_HOME: options.maxHome },
       timeout: options.timeoutMs ?? MARKER_HELPER_TIMEOUT_MS,
       windowsHide: true
     })

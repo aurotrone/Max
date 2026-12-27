@@ -1,7 +1,7 @@
 import type { Translations } from '@/i18n'
 import { getRuntimeI18nLocale } from '@/i18n/runtime'
 import { isLocalGatewayTarget } from '@/lib/gateway-autostart'
-import { servedByKunomaxCloud } from '@/lib/kunomax-cloud-host'
+import { servedByMaxCloud } from '@/lib/max-cloud-host'
 import { hostHas } from '@/lib/host-capabilities'
 import { isBrowserHostedDesktop } from '@/lib/platform'
 import { NATIVE_NOTIFICATION_KINDS } from '@/store/native-notifications'
@@ -41,16 +41,16 @@ export const NATIVE_CONTROL_OFFERED = {
   /** Links leave a browser tab for another tab whatever this says; only the app has a pane to keep them in. */
   alwaysExternalLinks: nativeControl(() => hostHas('inAppLinks')),
   /** F12 is blocked in the main process; the Webapp's bridge has no such member. */
-  disableF12: nativeControl(() => Boolean(window.kunomaxDesktop?.setDisableF12)),
+  disableF12: nativeControl(() => Boolean(window.maxDesktop?.setDisableF12)),
   /** The power-save blocker lives in the main process, likewise. */
-  keepAwake: nativeControl(() => Boolean(window.kunomaxDesktop?.setKeepAwake)),
+  keepAwake: nativeControl(() => Boolean(window.maxDesktop?.setKeepAwake)),
   /** The Marketplace is searched by the main process; the Webapp's bridge answers every query with nothing. */
   themeMarketplace: nativeControl(() => !isBrowserHostedDesktop())
 }
 
 // Same gate as the row itself (`useGatewayAutostartShown`): a remote window never gets a hit for it.
 const gatewayAutostartSearchable = () =>
-  Boolean(window.kunomaxDesktop?.gatewayService) && isLocalGatewayTarget($connection.get())
+  Boolean(window.maxDesktop?.gatewayService) && isLocalGatewayTarget($connection.get())
 
 type AppearanceCopy = Translations['settings']['appearance']
 type TitledKey = { [K in keyof AppearanceCopy]: K extends `${infer Base}Title` ? Base : never }[keyof AppearanceCopy]
@@ -242,7 +242,7 @@ export const SETTINGS_MANIFEST = {
     minimizeToTray: {
       subpage: 'window-layout',
       keywords: ['tray', 'background', 'minimize', 'dock', 'taskbar', 'menu bar'],
-      available: () => Boolean(window.kunomaxDesktop?.minimizeToTray),
+      available: () => Boolean(window.maxDesktop?.minimizeToTray),
       copy: t => ({ label: t.settings.config.minimizeToTrayTitle, description: t.settings.config.minimizeToTrayDesc })
     },
     translucency: {
@@ -438,13 +438,13 @@ export const SETTINGS_MANIFEST = {
     hudModifier: {
       subpage: 'hud-gesture',
       keywords: ['HUD', 'summon', 'modifier', 'tap', 'Ctrl', 'Alt', 'Command', 'Option'],
-      available: () => Boolean(window.kunomaxDesktop?.hudModifier),
+      available: () => Boolean(window.maxDesktop?.hudModifier),
       copy: t => ({ label: t.settings.hudModifier.title, description: t.settings.hudModifier.description })
     },
     screenshot: {
       subpage: 'screen-capture',
       keywords: ['screenshot', 'screen capture', 'window', 'attach', 'command keys'],
-      available: () => Boolean(window.kunomaxDesktop?.screenshot),
+      available: () => Boolean(window.maxDesktop?.screenshot),
       copy: t => ({ label: t.settings.screenshot.enabledTitle, description: t.settings.screenshot.enabledDesc })
     }
   },
@@ -567,8 +567,8 @@ export const SETTINGS_MANIFEST = {
   },
   about: {
     updates: {
-      // A Webapp served by Kunomax Cloud renders no Updates section.
-      available: () => !servedByKunomaxCloud(),
+      // A Webapp served by Max Cloud renders no Updates section.
+      available: () => !servedByMaxCloud(),
       subpage: 'updates',
       keywords: ['update', 'auto update', 'download', 'release', 'version'],
       copy: t => ({ label: t.settings.about.updates })

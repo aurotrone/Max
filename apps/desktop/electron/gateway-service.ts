@@ -14,7 +14,7 @@ export interface GatewayServiceRunResult {
   stderr: string
 }
 
-/** Runs one bounded `kunomax <args>` client against this machine's Kunomax. */
+/** Runs one bounded `max <args>` client against this machine's Max. */
 export type GatewayServiceRunner = (
   args: string[],
   options: { label: string; timeoutMs: number }
@@ -27,7 +27,7 @@ export interface GatewayServiceBackend {
   shell?: boolean
 }
 
-/** An older `kunomax` without `service-status`, or no local Kunomax at all: never offer the toggle. */
+/** An older `max` without `service-status`, or no local Max at all: never offer the toggle. */
 export const UNSUPPORTED_GATEWAY_SERVICE_STATUS: GatewayServiceStatus = Object.freeze({
   available: false,
   backend: null,
@@ -49,9 +49,9 @@ const DISABLE_ARGS = [...PROFILE_ARGS, 'uninstall', '--decline', '--keep-running
 const STATUS_TIMEOUT_MS = 20_000
 const CHANGE_TIMEOUT_MS = 90_000
 
-const KUNOMAX_NOT_INSTALLED = 'Kunomax is not installed on this computer'
-// The CLI's answer (exit 2) when it predates `gateway service-status`: Kunomax' parser prints
-// "kunomax gateway: 'service-status' is not a `kunomax gateway` command."; stock argparse wording is kept
+const MAX_NOT_INSTALLED = 'Max is not installed on this computer'
+// The CLI's answer (exit 2) when it predates `gateway service-status`: Max' parser prints
+// "max gateway: 'service-status' is not a `max gateway` command."; stock argparse wording is kept
 // for builds older than that parser.
 const OLDER_CLI_STDERR = /'service-status' is not a `[^`]*` command|invalid choice|unrecognized arguments/i
 
@@ -118,7 +118,7 @@ export function gatewayServiceRunner(options: {
     const backend = await options.resolveBackend(args)
 
     if (!backend?.command) {
-      throw new Error(KUNOMAX_NOT_INSTALLED)
+      throw new Error(MAX_NOT_INSTALLED)
     }
 
     return runGatewayEnsure(backend, options.cwd(), options.home, options.parentEnv(), { label, timeoutMs })
@@ -133,7 +133,7 @@ interface Options {
 }
 
 function broadcastToWindows(status: GatewayServiceStatus) {
-  sendToEveryWindow(BrowserWindow.getAllWindows(), 'kunomax:gateway-service:changed', status)
+  sendToEveryWindow(BrowserWindow.getAllWindows(), 'max:gateway-service:changed', status)
 }
 
 /** This machine's gateway login service. Local only: IPC refuses any window not on the local gateway. */
@@ -141,10 +141,10 @@ export function createGatewayService(options: Options) {
   const broadcast = options.broadcast ?? broadcastToWindows
   let pending: Promise<unknown> = Promise.resolve()
 
-  /** Only a missing local Kunomax or a CLI without `service-status` reads as unsupported. Timeouts,
+  /** Only a missing local Max or a CLI without `service-status` reads as unsupported. Timeouts,
    *  spawn errors, other exits and malformed output throw, so Settings can offer Retry. */
   async function readStatus(): Promise<GatewayServiceStatus> {
-    const label = 'kunomax gateway service-status'
+    const label = 'max gateway service-status'
     let result: GatewayServiceRunResult
 
     try {
@@ -152,7 +152,7 @@ export function createGatewayService(options: Options) {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
 
-      if (message === KUNOMAX_NOT_INSTALLED) {
+      if (message === MAX_NOT_INSTALLED) {
         options.log(`[gateway-service] status unavailable: ${message}`)
 
         return { ...UNSUPPORTED_GATEWAY_SERVICE_STATUS }
@@ -195,14 +195,14 @@ export function createGatewayService(options: Options) {
 
   async function apply(enabled: boolean): Promise<GatewayServiceStatus> {
     if (enabled) {
-      await change(ENABLE_ARGS, 'kunomax gateway install')
+      await change(ENABLE_ARGS, 'max gateway install')
     } else {
       const current = await readStatus()
 
       if (current.installed || current.enabled) {
-        await change(DISABLE_ARGS, 'kunomax gateway uninstall --keep-running')
+        await change(DISABLE_ARGS, 'max gateway uninstall --keep-running')
       } else {
-        await change(DECLINE_ARGS, 'kunomax gateway install --decline')
+        await change(DECLINE_ARGS, 'max gateway install --decline')
       }
     }
 
@@ -264,7 +264,7 @@ export function registerLocalGatewayService(options: {
   remoteRouteFor: (profile: string | undefined) => unknown
 }) {
   const run = gatewayServiceRunner({
-    // A bootstrap backend means Kunomax is not installed yet; the runner reports that as unsupported.
+    // A bootstrap backend means Max is not installed yet; the runner reports that as unsupported.
     resolveBackend: async args => {
       const backend = await options.resolveBackend(args)
 
@@ -291,12 +291,12 @@ export function registerGatewayServiceIpc(service: GatewayService, isLocalSender
     }
   }
 
-  ipcMain.handle('kunomax:gateway-service:get', event => {
+  ipcMain.handle('max:gateway-service:get', event => {
     assertLocal(event)
 
     return service.get()
   })
-  ipcMain.handle('kunomax:gateway-service:set', (event, enabled) => {
+  ipcMain.handle('max:gateway-service:set', (event, enabled) => {
     assertLocal(event)
 
     return service.set(enabled === true)

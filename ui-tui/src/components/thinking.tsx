@@ -1,5 +1,5 @@
-import { Box, NoSelect, Text } from '@kunomax/ink'
-import { compactNumber } from '@kunomax/shared/format'
+import { Box, NoSelect, Text } from '@max/ink'
+import { compactNumber } from '@max/shared/format'
 import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import spinners, { type BrailleSpinnerName } from 'unicode-animations'
 

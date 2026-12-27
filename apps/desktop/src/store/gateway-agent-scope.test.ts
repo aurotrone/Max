@@ -16,9 +16,9 @@ const gatewayMocks = vi.hoisted(() => ({
   setGatewayState: vi.fn()
 }))
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   setApiRequestConnection: vi.fn(),
-  KunomaxGateway: class {
+  MaxGateway: class {
     connectionState = 'closed'
     connect = async (wsUrl: string): Promise<void> => {
       await gatewayMocks.connect(wsUrl)
@@ -55,7 +55,7 @@ interface DesktopStub {
 }
 
 function installDesktop(stub: DesktopStub): void {
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = stub
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = stub
 }
 
 function makePrimary(): { connectionState: string } {
@@ -89,7 +89,7 @@ beforeEach(() => {
 afterEach(() => {
   closeSecondaryGateways()
   vi.clearAllMocks()
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('registry-agent scope eviction (activeGateway must never silently hit the primary)', () => {

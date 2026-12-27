@@ -1,5 +1,5 @@
 import { ambientOwnerConnectionId } from '@/api/client'
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { sessionPinId } from '@/store/session'
 
 import { sessionOwnerKey } from './simplified-session-identity'

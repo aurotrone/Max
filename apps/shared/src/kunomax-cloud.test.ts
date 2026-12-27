@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { isKunomaxCloudUrl } from './kunomax-cloud'
+import { isMaxCloudUrl } from './max-cloud'
 
-describe('isKunomaxCloudUrl', () => {
+describe('isMaxCloudUrl', () => {
   it('recognises production and staging agent hosts, nothing else', () => {
-    expect(isKunomaxCloudUrl('https://ares-3009.agents.kunomax.cc.cd')).toBe(true)
-    expect(isKunomaxCloudUrl('https://ares--app.agents.staging-nousresearch.com/')).toBe(true)
-    expect(isKunomaxCloudUrl('https://agents.kunomax.cc.cd.evil.example')).toBe(false)
-    expect(isKunomaxCloudUrl('https://my-box.tailnet.ts.net')).toBe(false)
-    expect(isKunomaxCloudUrl('not a url')).toBe(false)
-    expect(isKunomaxCloudUrl(undefined)).toBe(false)
+    expect(isMaxCloudUrl('https://ares-3009.agents.max.cc.cd')).toBe(true)
+    expect(isMaxCloudUrl('https://ares--app.agents.staging-nousresearch.com/')).toBe(true)
+    expect(isMaxCloudUrl('https://agents.max.cc.cd.evil.example')).toBe(false)
+    expect(isMaxCloudUrl('https://my-box.tailnet.ts.net')).toBe(false)
+    expect(isMaxCloudUrl('not a url')).toBe(false)
+    expect(isMaxCloudUrl(undefined)).toBe(false)
   })
 })

@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 
-import { renderSync } from '@kunomax/ink'
+import { renderSync } from '@max/ink'
 import React from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 

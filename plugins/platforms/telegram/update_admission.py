@@ -3,7 +3,7 @@
 Claims belong to the receiving adapter across Application rebuilds. Completed
 history is bounded and has no TTL in memory; dispatch and its PTB tasks pin active
 claims. Completed IDs are also written to a per-bot receipt file under the adapter's
-Kunomax home, so a replacement adapter or a restarted gateway still drops updates that
+Max home, so a replacement adapter or a restarted gateway still drops updates that
 Telegram redelivers because their getUpdates/webhook acknowledgement never landed.
 No cross-process coordination or exactly-once effects are promised.
 """
@@ -89,7 +89,7 @@ def _record_receipt(adapter, key: str) -> None:
 
 
 async def _flush_receipts(adapter) -> None:
-    from kunomax_constants import mkdir_under_kunomax_home
+    from max_constants import mkdir_under_max_home
 
     while adapter._update_receipts_dirty:
         bot_id = adapter._update_receipts_dirty.pop()
@@ -99,7 +99,7 @@ async def _flush_receipts(adapter) -> None:
                if key.startswith(prefix) and isinstance(ts, float) and ts > cutoff}
         path = _receipt_path(adapter, bot_id)
         try:
-            mkdir_under_kunomax_home(path.parent)
+            mkdir_under_max_home(path.parent)
             await asyncio.to_thread(atomic_json_write, path, {"update_ids": ids}, indent=None)
         except Exception:
             logger.warning("[Telegram] Failed to persist update receipts to %s", path, exc_info=True)

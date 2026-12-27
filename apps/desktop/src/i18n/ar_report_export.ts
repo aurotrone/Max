@@ -1,4 +1,4 @@
-import type { TranslationOverride } from '@kunomax/shared/i18n'
+import type { TranslationOverride } from '@max/shared/i18n'
 
 import type { Translations } from './types'
 
@@ -11,14 +11,14 @@ export const arReportExport: TranslationOverride<Translations['preview']['report
   checking: 'جار التحقق مما يمكن لهذا الحاسوب تصديره…',
   formats: { md: 'Markdown (.md)', docx: 'Word (.docx)', pdf: 'PDF (.pdf)' },
   reasons: {
-    documents_env_missing: 'يحتاج إلى بيئة المستندات. اطلب من Kunomax إعدادها.',
+    documents_env_missing: 'يحتاج إلى بيئة المستندات. اطلب من Max إعدادها.',
     python_docx_missing: 'python-docx غير مثبّت',
     needs_word: 'يحتاج إلى تصدير Word، وهو غير متاح',
     libreoffice_missing: 'LibreOffice غير مثبّت',
-    remote_workspace: 'هذا الملف موجود في مساحة عمل SSH؛ يعمل التصدير على الحاسوب الذي يشغّل Kunomax',
+    remote_workspace: 'هذا الملف موجود في مساحة عمل SSH؛ يعمل التصدير على الحاسوب الذي يشغّل Max',
     not_written: 'لم يكتب التصدير هذا التنسيق'
   },
-  unsupported: 'لا تستطيع هذه الخلفية تصدير التقارير. حدّث Kunomax لتفعيل ذلك.',
+  unsupported: 'لا تستطيع هذه الخلفية تصدير التقارير. حدّث Max لتفعيل ذلك.',
   preflightFailed: 'تعذّر التحقق من الصيغ المتاحة',
   exportAction: count => `تصدير الصيغ (${count})`,
   exporting: 'جار التصدير…',

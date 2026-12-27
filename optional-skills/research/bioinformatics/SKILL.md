@@ -2,11 +2,11 @@
 name: bioinformatics
 description: Gateway to 400+ genomics and computational biology skills.
 version: 1.0.0
-author: Teknium (teknium1), Kunomax Agent
+author: Teknium (teknium1), Max Agent
 license: MIT
 platforms: [linux, macos]
 metadata:
-  kunomax:
+  max:
     tags: [bioinformatics, genomics, sequencing, biology, research, science]
     category: research
 ---
@@ -33,20 +33,20 @@ This skill is a gateway to two open-source bioinformatics skill libraries. Inste
 2. Clone the relevant repo (shallow clone to save time):
    ```bash
    # bioSkills (reference material)
-   git clone --depth 1 https://github.com/GPTomics/bioSkills.git ~/.kunomax/cache/scratch/bioSkills
+   git clone --depth 1 https://github.com/GPTomics/bioSkills.git ~/.max/cache/scratch/bioSkills
 
    # ClawBio (runnable pipelines)
-   git clone --depth 1 https://github.com/ClawBio/ClawBio.git ~/.kunomax/cache/scratch/ClawBio
+   git clone --depth 1 https://github.com/ClawBio/ClawBio.git ~/.max/cache/scratch/ClawBio
    ```
 3. Read the specific skill with `read_file`:
    ```
    # bioSkills — each skill is at: <category>/<skill-name>/SKILL.md
-   ~/.kunomax/cache/scratch/bioSkills/variant-calling/gatk-variant-calling/SKILL.md
+   ~/.max/cache/scratch/bioSkills/variant-calling/gatk-variant-calling/SKILL.md
 
    # ClawBio — each skill is at: skills/<skill-name>/
-   ~/.kunomax/cache/scratch/ClawBio/skills/pharmgx-reporter/README.md
+   ~/.max/cache/scratch/ClawBio/skills/pharmgx-reporter/README.md
    ```
-4. Follow the fetched skill as reference material. These are NOT Kunomax-format skills — treat them as expert domain guides. They contain correct parameters, proper tool flags, and validated pipelines.
+4. Follow the fetched skill as reference material. These are NOT Max-format skills — treat them as expert domain guides. They contain correct parameters, proper tool flags, and validated pipelines.
 
 ## Skill Index by Domain
 
@@ -229,7 +229,7 @@ conda install -c bioconda samtools bcftools blast minimap2 bedtools fastp kraken
 
 ## Pitfalls
 
-- The fetched skills are NOT in Kunomax SKILL.md format. They use their own structure (bioSkills: code pattern cookbooks; ClawBio: README + Python scripts). Read them as expert reference material.
+- The fetched skills are NOT in Max SKILL.md format. They use their own structure (bioSkills: code pattern cookbooks; ClawBio: README + Python scripts). Read them as expert reference material.
 - bioSkills are reference guides — they show correct parameters and code patterns but aren't executable pipelines.
 - ClawBio skills are executable — many have `--demo` flags and can be run directly.
 - Both repos assume bioinformatics tools are installed. Check prerequisites before running pipelines.

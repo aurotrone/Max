@@ -1,4 +1,4 @@
-import type { BillingStateResponse } from '@kunomax/shared/gateway-types'
+import type { BillingStateResponse } from '@max/shared/gateway-types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getOverlayState, resetOverlayState } from '../app/overlayStore.js'

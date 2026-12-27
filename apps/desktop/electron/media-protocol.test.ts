@@ -57,7 +57,7 @@ describe('media protocol helpers', () => {
       expect(isStreamableMediaPath(url)).toBe(false)
       expect(() => remoteMediaEndpoint('https://gateway.test', url)).toThrow('Invalid media file URL')
       expect(
-        (await createMediaProtocolHandler(deps)(request(`kunomax-media://remote/${encodeURIComponent(url)}`))).status
+        (await createMediaProtocolHandler(deps)(request(`max-media://remote/${encodeURIComponent(url)}`))).status
       ).toBe(415)
       expect(deps.fetchRemote).not.toHaveBeenCalled()
     }
@@ -75,7 +75,7 @@ describe('media protocol helpers', () => {
 
     expect(isStreamableMediaPath(url)).toBe(true)
 
-    const response = await createMediaProtocolHandler(deps)(request(`kunomax-media://remote/${encodeURIComponent(url)}`))
+    const response = await createMediaProtocolHandler(deps)(request(`max-media://remote/${encodeURIComponent(url)}`))
 
     expect(response.status).toBe(206)
     expect(deps.fetchRemote).toHaveBeenCalledOnce()
@@ -96,7 +96,7 @@ describe('media protocol helpers', () => {
 
     expect(isStreamableMediaPath(url)).toBe(false)
     expect(
-      (await createMediaProtocolHandler(deps)(request(`kunomax-media://remote/${encodeURIComponent(url)}`))).status
+      (await createMediaProtocolHandler(deps)(request(`max-media://remote/${encodeURIComponent(url)}`))).status
     ).toBe(415)
     expect(deps.fetchRemote).not.toHaveBeenCalled()
   })
@@ -116,15 +116,15 @@ describe('media protocol helpers', () => {
   })
 
   it('preserves a configured gateway path prefix', () => {
-    const endpoint = new URL(remoteMediaEndpoint('https://gateway.test/kunomax/', '/tmp/a b.mp4'))
+    const endpoint = new URL(remoteMediaEndpoint('https://gateway.test/max/', '/tmp/a b.mp4'))
 
-    expect(endpoint.pathname).toBe('/kunomax/api/files/stream')
+    expect(endpoint.pathname).toBe('/max/api/files/stream')
     expect(endpoint.searchParams.get('path')).toBe('/tmp/a b.mp4')
   })
 
   it('names a native media save after the file, not the flattened path', () => {
-    const local = `kunomax-media://stream/${encodeURIComponent('C:\\Users\\me\\Videos\\clip (cut).mp4')}`
-    const remote = `kunomax-media://remote/${encodeURIComponent('/home/me/out/render.webm')}?profile=work`
+    const local = `max-media://stream/${encodeURIComponent('C:\\Users\\me\\Videos\\clip (cut).mp4')}`
+    const remote = `max-media://remote/${encodeURIComponent('/home/me/out/render.webm')}?profile=work`
 
     expect(mediaProtocolDownloadName(local)).toBe('clip (cut).mp4')
     expect(mediaProtocolDownloadName(remote)).toBe('render.webm')
@@ -144,7 +144,7 @@ describe('createMediaProtocolHandler', () => {
         fetchRemoteWithCookies: async () => new Response('cookie', { status: cookieStatus })
       })
 
-      const response = await createMediaProtocolHandler(deps)(request('kunomax-media://remote/%2Ftmp%2Fclip.mp4'))
+      const response = await createMediaProtocolHandler(deps)(request('max-media://remote/%2Ftmp%2Fclip.mp4'))
       expect(response.status).toBe(cookieStatus === 401 || cookieStatus === 403 ? 502 : cookieStatus)
     }
   })
@@ -162,7 +162,7 @@ describe('createMediaProtocolHandler', () => {
     })
 
     const response = await createMediaProtocolHandler(deps)(
-      request(`kunomax-media://stream/${encodeURIComponent(file)}`, { Range: 'bytes=10-19' })
+      request(`max-media://stream/${encodeURIComponent(file)}`, { Range: 'bytes=10-19' })
     )
 
     expect(response.status).toBe(206)
@@ -175,7 +175,7 @@ describe('createMediaProtocolHandler', () => {
     const deps = dependencies()
 
     const response = await createMediaProtocolHandler(deps)(
-      request('kunomax-media://stream/%2Ftmp%2Fclip.mp4', {
+      request('max-media://stream/%2Ftmp%2Fclip.mp4', {
         Authorization: 'Bearer renderer-secret',
         Range: 'bytes=1-3'
       })
@@ -197,7 +197,7 @@ describe('createMediaProtocolHandler', () => {
     })
 
     const response = await createMediaProtocolHandler(deps)(
-      request('kunomax-media://stream/%2Ftmp%2Fclip.mp4', {}, 'HEAD')
+      request('max-media://stream/%2Ftmp%2Fclip.mp4', {}, 'HEAD')
     )
 
     expect(response.status).toBe(200)
@@ -219,14 +219,14 @@ describe('createMediaProtocolHandler', () => {
     const deps = dependencies({
       resolveRemoteConnection: vi.fn(async () => ({
         authMode: 'token' as const,
-        baseUrl: 'https://gateway.test/kunomax',
+        baseUrl: 'https://gateway.test/max',
         mode: 'remote' as const,
         token: 's e/cret'
       }))
     })
 
     const response = await createMediaProtocolHandler(deps)(
-      request(`kunomax-media://remote/${encodeURIComponent(file)}?connectionId=work-ssh&profile=reviewer`, {
+      request(`max-media://remote/${encodeURIComponent(file)}?connectionId=work-ssh&profile=reviewer`, {
         Range: 'bytes=0-1023'
       })
     )
@@ -236,10 +236,10 @@ describe('createMediaProtocolHandler', () => {
     expect(deps.fetchRemote).toHaveBeenCalledOnce()
     const [rawUrl, headers] = vi.mocked(deps.fetchRemote).mock.calls[0]
     const url = new URL(rawUrl)
-    expect(url.pathname).toBe('/kunomax/api/files/stream')
+    expect(url.pathname).toBe('/max/api/files/stream')
     expect(url.searchParams.get('path')).toBe(expectedPath)
     expect(url.searchParams.has('token')).toBe(false)
-    expect(headers.get('x-kunomax-session-token')).toBe('s e/cret')
+    expect(headers.get('x-max-session-token')).toBe('s e/cret')
     expect(headers.get('range')).toBe('bytes=0-1023')
   })
 
@@ -255,13 +255,13 @@ describe('createMediaProtocolHandler', () => {
     })
 
     await createMediaProtocolHandler(deps)(
-      request('kunomax-media://remote/%2Ftmp%2Fclip.mp4', { Range: 'bytes=0-1023' })
+      request('max-media://remote/%2Ftmp%2Fclip.mp4', { Range: 'bytes=0-1023' })
     )
 
     const [, headers] = vi.mocked(deps.fetchRemote).mock.calls[0]
     expect(headers.get('cf-access-client-id')).toBe('client-id')
     expect(headers.get('range')).toBe('bytes=0-1023')
-    expect(headers.get('x-kunomax-session-token')).toBe('secret')
+    expect(headers.get('x-max-session-token')).toBe('secret')
   })
 
   it('sends the connection extra gateway headers on OAuth cookie-session remote media', async () => {
@@ -275,7 +275,7 @@ describe('createMediaProtocolHandler', () => {
       }))
     })
 
-    await createMediaProtocolHandler(deps)(request('kunomax-media://remote/%2Ftmp%2Fclip.mp4'))
+    await createMediaProtocolHandler(deps)(request('max-media://remote/%2Ftmp%2Fclip.mp4'))
 
     const [, headers] = vi.mocked(deps.fetchRemoteWithCookies).mock.calls[0]
     expect(headers.get('cf-access-client-id')).toBe('client-id')
@@ -293,7 +293,7 @@ describe('createMediaProtocolHandler', () => {
     })
 
     await createMediaProtocolHandler(deps)(
-      request('kunomax-media://remote/%2Froot%2Foutputs%2Frender.mp4?connectionId=cloud&profile=research')
+      request('max-media://remote/%2Froot%2Foutputs%2Frender.mp4?connectionId=cloud&profile=research')
     )
 
     const [rawUrl] = vi.mocked(deps.fetchRemote).mock.calls[0]
@@ -307,7 +307,7 @@ describe('createMediaProtocolHandler', () => {
     const deps = dependencies()
 
     await createMediaProtocolHandler(deps)(
-      request('kunomax-media://remote/attachments%2Fvoice.m4a?connectionId=cloud&sessionId=sess-phone')
+      request('max-media://remote/attachments%2Fvoice.m4a?connectionId=cloud&sessionId=sess-phone')
     )
 
     const url = new URL(vi.mocked(deps.fetchRemote).mock.calls[0][0])
@@ -324,7 +324,7 @@ describe('createMediaProtocolHandler', () => {
     })
 
     const response = await createMediaProtocolHandler(deps)(
-      request('kunomax-media://remote/%2Froot%2Foutputs%2Frender.mp4', {}, 'HEAD')
+      request('max-media://remote/%2Froot%2Foutputs%2Frender.mp4', {}, 'HEAD')
     )
 
     expect(response.status).toBe(200)
@@ -336,7 +336,7 @@ describe('createMediaProtocolHandler', () => {
     const deps = dependencies()
 
     const response = await createMediaProtocolHandler(deps)(
-      request('kunomax-media://remote/%2Froot%2Foutputs%2Frender.mp4', {}, 'POST')
+      request('max-media://remote/%2Froot%2Foutputs%2Frender.mp4', {}, 'POST')
     )
 
     expect(response.status).toBe(405)
@@ -356,7 +356,7 @@ describe('createMediaProtocolHandler', () => {
       }))
     })
 
-    const response = await createMediaProtocolHandler(deps)(request('kunomax-media://remote/%2Ftmp%2Fclip.mp4'))
+    const response = await createMediaProtocolHandler(deps)(request('max-media://remote/%2Ftmp%2Fclip.mp4'))
 
     expect(response.status).toBe(206)
     expect(deps.fetchRemote).toHaveBeenCalledOnce()
@@ -380,7 +380,7 @@ describe('createMediaProtocolHandler', () => {
     })
 
     const response = await createMediaProtocolHandler(deps)(
-      request('kunomax-media://remote/%2Ftmp%2Fclip.mp4', {}, 'HEAD')
+      request('max-media://remote/%2Ftmp%2Fclip.mp4', {}, 'HEAD')
     )
 
     expect(response.status).toBe(200)
@@ -400,7 +400,7 @@ describe('createMediaProtocolHandler', () => {
       }))
     })
 
-    const response = await createMediaProtocolHandler(deps)(request('kunomax-media://remote/%2Ftmp%2Fclip.mp4'))
+    const response = await createMediaProtocolHandler(deps)(request('max-media://remote/%2Ftmp%2Fclip.mp4'))
 
     expect(response.status).toBe(206)
     expect(deps.fetchRemote).not.toHaveBeenCalled()
@@ -423,7 +423,7 @@ describe('createMediaProtocolHandler', () => {
     })
 
     const response = await createMediaProtocolHandler(deps)(
-      request('kunomax-media://remote/%2Ftmp%2Fclip.mp4', {}, 'HEAD')
+      request('max-media://remote/%2Ftmp%2Fclip.mp4', {}, 'HEAD')
     )
 
     expect(response.status).toBe(200)
@@ -439,7 +439,7 @@ describe('createMediaProtocolHandler', () => {
       authority_epoch: 1,
       capabilities: ['session-authority-v1'],
       instance_id: 'ssh-gw-1',
-      profile_id: '/home/user/.kunomax',
+      profile_id: '/home/user/.max',
       runtime_protocol: 1,
       supervisor: 'none',
       transport: 'ssh'
@@ -466,9 +466,9 @@ describe('createMediaProtocolHandler', () => {
       })
       const handler = createMediaProtocolHandler(deps)
 
-      const head = await handler(request('kunomax-media://remote/%2Fhome%2Fuser%2Fclip.mp4', {}, 'HEAD'))
+      const head = await handler(request('max-media://remote/%2Fhome%2Fuser%2Fclip.mp4', {}, 'HEAD'))
       const range = await handler(
-        request('kunomax-media://remote/%2Fhome%2Fuser%2Fclip.mp4', { Range: 'bytes=0-1023' })
+        request('max-media://remote/%2Fhome%2Fuser%2Fclip.mp4', { Range: 'bytes=0-1023' })
       )
 
       expect(head.status).toBe(200)
@@ -478,15 +478,15 @@ describe('createMediaProtocolHandler', () => {
         ['native-http', null]
       ])
       expect(fetchRemote).toHaveBeenCalledTimes(2)
-      expect(fetchRemote.mock.calls[0]?.[1].get('x-kunomax-gateway-ticket')).toBe('native-ticket-1')
-      expect(fetchRemote.mock.calls[0]?.[1].get('x-kunomax-session-token')).toBeNull()
+      expect(fetchRemote.mock.calls[0]?.[1].get('x-max-gateway-ticket')).toBe('native-ticket-1')
+      expect(fetchRemote.mock.calls[0]?.[1].get('x-max-session-token')).toBeNull()
       expect(fetchRemote.mock.calls[0]?.[2]).toBe('HEAD')
-      expect(fetchRemote.mock.calls[1]?.[1].get('x-kunomax-gateway-ticket')).toBe('native-ticket-2')
+      expect(fetchRemote.mock.calls[1]?.[1].get('x-max-gateway-ticket')).toBe('native-ticket-2')
       expect(fetchRemote.mock.calls[1]?.[1].get('range')).toBe('bytes=0-1023')
 
       unregister()
 
-      const detached = await handler(request('kunomax-media://remote/%2Fhome%2Fuser%2Fclip.mp4'))
+      const detached = await handler(request('max-media://remote/%2Fhome%2Fuser%2Fclip.mp4'))
 
       expect(detached.status).toBe(502)
       expect(fetchRemote).toHaveBeenCalledTimes(2)
@@ -506,7 +506,7 @@ describe('createMediaProtocolHandler', () => {
     })
 
     const viaOverride = await createMediaProtocolHandler(overridden)(
-      request('kunomax-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=local&profile=work')
+      request('max-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=local&profile=work')
     )
 
     expect(viaOverride.status).toBe(206)
@@ -519,7 +519,7 @@ describe('createMediaProtocolHandler', () => {
     })
 
     const local = await createMediaProtocolHandler(onDevice)(
-      request('kunomax-media://remote/%2Ftmp%2Fclip.mp4?connectionId=local&profile=work', { Range: 'bytes=0-1' })
+      request('max-media://remote/%2Ftmp%2Fclip.mp4?connectionId=local&profile=work', { Range: 'bytes=0-1' })
     )
 
     expect(local.status).toBe(206)
@@ -534,7 +534,7 @@ describe('createMediaProtocolHandler', () => {
     })
 
     const response = await createMediaProtocolHandler(deps)(
-      request(`kunomax-media://remote/${encodeURIComponent('file:///home/user/100%.mp4')}?connectionId=local`)
+      request(`max-media://remote/${encodeURIComponent('file:///home/user/100%.mp4')}?connectionId=local`)
     )
 
     expect(response.status).toBe(206)
@@ -547,7 +547,7 @@ describe('createMediaProtocolHandler', () => {
       authority_epoch: 1,
       capabilities: ['session-authority-v1'],
       instance_id: 'ssh-gw-shared',
-      profile_id: '/home/user/.kunomax',
+      profile_id: '/home/user/.max',
       runtime_protocol: 1,
       supervisor: 'none',
       transport: 'ssh'
@@ -571,13 +571,13 @@ describe('createMediaProtocolHandler', () => {
       const deps = dependencies({ resolveRemoteConnection: vi.fn(async () => descriptor as never) })
 
       const response = await createMediaProtocolHandler(deps)(
-        request('kunomax-media://remote/%2Fhome%2Fuser%2Fclip.mp4?profile=research')
+        request('max-media://remote/%2Fhome%2Fuser%2Fclip.mp4?profile=research')
       )
 
       expect(response.status).toBe(206)
       const [rawUrl, headers] = vi.mocked(deps.fetchRemote).mock.calls[0]
       expect(new URL(rawUrl).searchParams.get('profile')).toBe('research')
-      expect(headers.get('x-kunomax-gateway-ticket')).toBe('native-ticket')
+      expect(headers.get('x-max-gateway-ticket')).toBe('native-ticket')
       expect(mint.mock.calls).toEqual([['native-http', 'research']])
     } finally {
       unregister()
@@ -596,8 +596,8 @@ describe('createMediaProtocolHandler', () => {
 
     const handler = createMediaProtocolHandler(deps)
 
-    expect((await handler(request('kunomax-media://remote/%2Ftmp%2Fsecret.txt'))).status).toBe(415)
-    expect((await handler(request('kunomax-media://remote/%2Ftmp%2Fclip.mp4'))).status).toBe(401)
+    expect((await handler(request('max-media://remote/%2Ftmp%2Fsecret.txt'))).status).toBe(415)
+    expect((await handler(request('max-media://remote/%2Ftmp%2Fclip.mp4'))).status).toBe(401)
     expect(deps.fetchRemote).not.toHaveBeenCalled()
   })
 })

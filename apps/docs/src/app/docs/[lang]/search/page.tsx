@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props) {
   return {
     alternates: catalogAlternates('/search', lang),
     title: lang === 'en' ? 'Search' : '搜索',
-    description: lang === 'en' ? 'Search the Kunomax Agent documentation.' : '搜索 Kunomax Agent 文档。',
+    description: lang === 'en' ? 'Search the Max Agent documentation.' : '搜索 Max Agent 文档。',
   };
 }
 

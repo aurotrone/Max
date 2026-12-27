@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { getActionStatus, getComputerUseStatus, grantComputerUsePermissions, type ProfileScope } from '@/kunomax'
+import { getActionStatus, getComputerUseStatus, grantComputerUsePermissions, type ProfileScope } from '@/max'
 import { useI18n } from '@/i18n'
 import { AlertTriangle, Check, ExternalLink, Loader2, RefreshCw, X } from '@/lib/icons'
 import { upsertDesktopActionTask } from '@/store/activity'
 import { notify, notifyError } from '@/store/notifications'
-import type { ComputerUseStatus } from '@/types/kunomax'
+import type { ComputerUseStatus } from '@/types/max'
 
 import { Pill } from './primitives'
 
@@ -54,7 +54,7 @@ function PermissionRow({ granted, label, hint }: { granted: boolean | null; labe
  *
  * cua-driver runs on macOS, Windows, and Linux, but readiness differs: macOS
  * needs two TCC grants (Accessibility + Screen Recording) that attach to
- * cua-driver's own `com.trycua.driver` identity — not Kunomax — and are
+ * cua-driver's own `com.trycua.driver` identity — not Max — and are
  * requested via `cua-driver permissions grant` (dialog attributed to
  * CuaDriver). Windows/Linux have no TCC toggles, so readiness is driver health
  * from `cua-driver doctor`. The backend folds both into one `ready` signal.
@@ -79,7 +79,7 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
     }
   }, [profile])
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     activeRef.current = true
     void refresh()
@@ -174,7 +174,7 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
         <div className="min-w-0">
           {status.can_grant ? (
             <p className="text-[0.72rem] text-muted-foreground">
-              Grants attach to CuaDriver&apos;s own identity (com.trycua.driver), not Kunomax — so the dialog is
+              Grants attach to CuaDriver&apos;s own identity (com.trycua.driver), not Max — so the dialog is
               attributed to the process that drives your Mac.
             </p>
           ) : (

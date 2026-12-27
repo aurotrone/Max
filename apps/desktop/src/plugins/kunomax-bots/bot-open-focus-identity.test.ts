@@ -17,7 +17,7 @@
  * Ported from tests/bot-open-focus-identity.test.mjs.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RosterRow } from './types'
@@ -28,8 +28,8 @@ const { ackStoredSessionId, openBotCanonicalChat, prepareBotSource } = vi.hoiste
   prepareBotSource: vi.fn(async () => undefined)
 }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   return { ...sdk, ackStoredSessionId }
 })

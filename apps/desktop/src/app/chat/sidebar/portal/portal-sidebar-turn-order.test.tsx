@@ -8,7 +8,7 @@ import { Harness, type HarnessHandle } from '@/app/session/hooks/use-prompt-acti
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import { getSession, type SessionInfo } from '@/kunomax'
+import { getSession, type SessionInfo } from '@/max'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { $portalAgentChatOrder, setAgentChatOrder } from '@/store/agent-sidebar-preferences'
 import { setSidebarOrdering } from '@/store/layout'
@@ -38,10 +38,10 @@ import { makeSessionInfo } from '@/test/session-info'
 
 import { PortalSidebar } from './portal-sidebar'
 
-vi.mock('@/plugins/kunomax-bots/i18n', async original =>
+vi.mock('@/plugins/max-bots/i18n', async original =>
   (await import('@/test/bots-screen-mocks')).botsI18nMock(original)
 )
-vi.mock('@/kunomax', async original => ({ ...(await original<Record<string, unknown>>()), getSession: vi.fn() }))
+vi.mock('@/max', async original => ({ ...(await original<Record<string, unknown>>()), getSession: vi.fn() }))
 
 const noop = () => {}
 const owner = { connectionId: null, profile: 'default' }

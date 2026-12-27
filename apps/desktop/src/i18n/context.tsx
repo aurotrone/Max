@@ -1,4 +1,4 @@
-import { applyDocumentLocale, isRecord } from '@kunomax/shared/i18n'
+import { applyDocumentLocale, isRecord } from '@max/shared/i18n'
 import {
   createContext,
   type ReactNode,
@@ -11,7 +11,7 @@ import {
   useState
 } from 'react'
 
-import { getKunomaxConfigRecord, type KunomaxConfigRecord, retainConfigReadOrigin, saveKunomaxConfig } from '@/kunomax'
+import { getMaxConfigRecord, type MaxConfigRecord, retainConfigReadOrigin, saveMaxConfig } from '@/max'
 import { usePortalPresentation } from '@/store/shell-presentation'
 
 import { TRANSLATIONS } from './catalog'
@@ -28,37 +28,37 @@ import { $requestedLocale, setRuntimeI18nLocale } from './runtime'
 import type { Locale, Translations } from './types'
 
 export interface I18nConfigClient {
-  getConfig: () => Promise<KunomaxConfigRecord>
-  saveConfig: (config: KunomaxConfigRecord) => Promise<{ ok: boolean }>
+  getConfig: () => Promise<MaxConfigRecord>
+  saveConfig: (config: MaxConfigRecord) => Promise<{ ok: boolean }>
 }
 
 const defaultConfigClient: I18nConfigClient = {
   getConfig: () => {
-    if (typeof window === 'undefined' || !window.kunomaxDesktop?.api) {
+    if (typeof window === 'undefined' || !window.maxDesktop?.api) {
       return Promise.resolve({})
     }
 
     // Merged defaults make an unset language indistinguishable from saved English.
     // Older backends ignore the option and keep returning English as before.
-    return getKunomaxConfigRecord(undefined, { includeDefaults: false })
+    return getMaxConfigRecord(undefined, { includeDefaults: false })
   },
   saveConfig: config => {
-    if (typeof window === 'undefined' || !window.kunomaxDesktop?.api) {
+    if (typeof window === 'undefined' || !window.maxDesktop?.api) {
       return Promise.resolve({ ok: true })
     }
 
-    // No explicit scope: saveKunomaxConfig resolves the record's captured read
+    // No explicit scope: saveMaxConfig resolves the record's captured read
     // origin itself (resolveConfigWriteScope), and withConfigDisplayLanguage
     // retains that origin onto the derived record.
-    return saveKunomaxConfig(config, undefined, { preserveLanguage: true })
+    return saveMaxConfig(config, undefined, { preserveLanguage: true })
   }
 }
 
-export function getConfigDisplayLanguage(config: KunomaxConfigRecord): unknown {
+export function getConfigDisplayLanguage(config: MaxConfigRecord): unknown {
   return isRecord(config.display) ? config.display.language : undefined
 }
 
-export function withConfigDisplayLanguage(config: KunomaxConfigRecord, locale: Locale): KunomaxConfigRecord {
+export function withConfigDisplayLanguage(config: MaxConfigRecord, locale: Locale): MaxConfigRecord {
   const display = isRecord(config.display) ? config.display : {}
 
   return retainConfigReadOrigin(
@@ -154,7 +154,7 @@ export function I18nProvider({
   // scope's ask must never be promoted into this one.
   const requestedRef = useRef<null | string>(null)
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     localeRef.current = locale
     setRuntimeI18nLocale(locale)
@@ -179,7 +179,7 @@ export function I18nProvider({
     }
   }, [registryVersion])
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- scope-local request generation and user intent, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- scope-local request generation and user intent, not an atom mirror
   useEffect(() => {
     scopeGenerationRef.current += 1
     userLocaleRef.current = false
@@ -232,7 +232,7 @@ export function I18nProvider({
           // Keep inference unsaved so OS language changes apply on the next boot
           // until the user explicitly picks a language. The saved ask is checked
           // again after the probe: its pack may have arrived in the meantime.
-          const machineProfile = await window.kunomaxDesktop?.getMachineProfile?.().catch(() => null)
+          const machineProfile = await window.maxDesktop?.getMachineProfile?.().catch(() => null)
 
           if (!cancelled && !userLocaleRef.current) {
             setLocaleState(resolveInitialLocale(requestedRef.current, machineProfile?.locale))

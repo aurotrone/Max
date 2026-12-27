@@ -1,6 +1,6 @@
 /**
  * Flash-free theme boot — the TUI port of the desktop app's
- * `kunomax-boot-background` / `kunomax-boot-color-scheme` localStorage keys.
+ * `max-boot-background` / `max-boot-color-scheme` localStorage keys.
  *
  * Theme resolution is asynchronous by nature (gateway skin arrives after
  * connect; the OSC-11 background probe answers after the first frame; the
@@ -34,13 +34,13 @@ interface BootThemeFile {
   version: 1
 }
 
-// Profile-aware: the Python launcher exports KUNOMAX_HOME (set by
+// Profile-aware: the Python launcher exports MAX_HOME (set by
 // _apply_profile_override) before spawning the TUI. Falling back to
-// ~/.kunomax matches get_kunomax_home()'s default.
-const bootFilePath = () => join(process.env.KUNOMAX_HOME ?? join(homedir(), '.kunomax'), 'tui-theme-boot.json')
+// ~/.max matches get_max_home()'s default.
+const bootFilePath = () => join(process.env.MAX_HOME ?? join(homedir(), '.max'), 'tui-theme-boot.json')
 
-// Never touch the user's real ~/.kunomax from test runs (the TS suite has no
-// KUNOMAX_HOME isolation fixture).
+// Never touch the user's real ~/.max from test runs (the TS suite has no
+// MAX_HOME isolation fixture).
 const isTestRun = () => !!process.env.VITEST || process.env.NODE_ENV === 'test'
 
 const looksLikeTheme = (value: unknown): value is Theme => {
@@ -134,7 +134,7 @@ export function writeBootTheme(theme: Theme, background?: string, mode?: 'dark' 
 export interface BootSeedResult {
   /** The background hex this boot seeded into env, or null. */
   seededBackground: null | string
-  /** True when the cached config pin was seeded into KUNOMAX_TUI_THEME. */
+  /** True when the cached config pin was seeded into MAX_TUI_THEME. */
   seededPin: boolean
 }
 
@@ -150,7 +150,7 @@ export function seedBootEnvironment(boot: BootTheme | null, env: NodeJS.ProcessE
 
   seeded = result
 
-  if (!boot || env.KUNOMAX_TUI_THEME || env.KUNOMAX_TUI_LIGHT) {
+  if (!boot || env.MAX_TUI_THEME || env.MAX_TUI_LIGHT) {
     return result
   }
 
@@ -159,7 +159,7 @@ export function seedBootEnvironment(boot: BootTheme | null, env: NodeJS.ProcessE
   // background, and without the pin the first skin resolution flips to the
   // physical pole before config hydration flips it back (multi-stage flash).
   if (boot.mode) {
-    env.KUNOMAX_TUI_THEME = boot.mode
+    env.MAX_TUI_THEME = boot.mode
     result.seededPin = true
   }
 
@@ -169,9 +169,9 @@ export function seedBootEnvironment(boot: BootTheme | null, env: NodeJS.ProcessE
     // before the distrust rule existed must not poison this session's
     // detection (it would also suppress the macOS-appearance fallback).
     boot.background.toLowerCase() !== '#000000' &&
-    !env.KUNOMAX_TUI_BACKGROUND
+    !env.MAX_TUI_BACKGROUND
   ) {
-    env.KUNOMAX_TUI_BACKGROUND = boot.background
+    env.MAX_TUI_BACKGROUND = boot.background
     result.seededBackground = boot.background
   }
 
@@ -187,11 +187,11 @@ export function seedBootEnvironment(boot: BootTheme | null, env: NodeJS.ProcessE
  * Returns true when the slot was cleared.
  */
 export function invalidateBootBackground(env: NodeJS.ProcessEnv = process.env): boolean {
-  if (!seeded.seededBackground || env.KUNOMAX_TUI_BACKGROUND !== seeded.seededBackground) {
+  if (!seeded.seededBackground || env.MAX_TUI_BACKGROUND !== seeded.seededBackground) {
     return false
   }
 
-  delete env.KUNOMAX_TUI_BACKGROUND
+  delete env.MAX_TUI_BACKGROUND
   seeded.seededBackground = null
 
   return true
@@ -199,7 +199,7 @@ export function invalidateBootBackground(env: NodeJS.ProcessEnv = process.env): 
 
 const boot = readBootTheme()
 
-/** True when this boot replayed a cached config pin into KUNOMAX_TUI_THEME.
+/** True when this boot replayed a cached config pin into MAX_TUI_THEME.
  *  applyConfiguredTuiTheme treats it as config-owned so a later 'auto' can
  *  clear it — otherwise a stale cached pin masquerades as a user shell
  *  export and becomes unclearable. */

@@ -71,24 +71,24 @@ test('nativeRemovalInstructions names the steward per kind and OS', () => {
   assert.match(nativeRemovalInstructions('nix', 'darwin'), /flake or profile/)
 
   for (const platform of ['linux', 'darwin', 'win32']) {
-    const steps = nativeRemovalInstructions('external', platform, '/usr/lib/kunomax/kunomax')
+    const steps = nativeRemovalInstructions('external', platform, '/usr/lib/max/max')
     assert.match(steps, /with that package manager/)
     assert.doesNotMatch(steps, /Delete|Trash/)
   }
 
   assert.match(nativeRemovalInstructions('bundled', 'win32'), /Installed apps/)
   assert.equal(
-    nativeRemovalInstructions('bundled', 'darwin', '/Applications/Kunomax Agent Canary.app'),
-    'Quit the app and drag Kunomax Agent Canary.app from /Applications to the Trash.'
+    nativeRemovalInstructions('bundled', 'darwin', '/Applications/Max Agent Canary.app'),
+    'Quit the app and drag Max Agent Canary.app from /Applications to the Trash.'
   )
-  assert.match(nativeRemovalInstructions('bundled', 'darwin'), /drag the Kunomax app from Applications to the Trash/)
+  assert.match(nativeRemovalInstructions('bundled', 'darwin'), /drag the Max app from Applications to the Trash/)
   assert.match(
-    nativeRemovalInstructions('bundled', 'linux', '/home/x/Apps/Kunomax.AppImage'),
-    /\/home\/x\/Apps\/Kunomax\.AppImage/
+    nativeRemovalInstructions('bundled', 'linux', '/home/x/Apps/Max.AppImage'),
+    /\/home\/x\/Apps\/Max\.AppImage/
   )
   assert.match(
-    nativeRemovalInstructions('bundled', 'linux', '/opt/kunomax/linux-unpacked'),
-    /app directory at \/opt\/kunomax\/linux-unpacked/
+    nativeRemovalInstructions('bundled', 'linux', '/opt/max/linux-unpacked'),
+    /app directory at \/opt\/max\/linux-unpacked/
   )
   assert.match(nativeRemovalInstructions('bundled', 'linux'), /wherever you saved it/)
 })
@@ -111,12 +111,12 @@ test('mode predicates classify what each mode removes', () => {
 
 test('resolveRemovableAppPath finds the .app bundle on macOS', () => {
   assert.equal(
-    resolveRemovableAppPath('/Applications/Kunomax.app/Contents/MacOS/Kunomax', 'darwin'),
-    '/Applications/Kunomax.app'
+    resolveRemovableAppPath('/Applications/Max.app/Contents/MacOS/Max', 'darwin'),
+    '/Applications/Max.app'
   )
   assert.equal(
-    resolveRemovableAppPath('/Users/x/Applications/Kunomax.app/Contents/MacOS/Kunomax', 'darwin'),
-    '/Users/x/Applications/Kunomax.app'
+    resolveRemovableAppPath('/Users/x/Applications/Max.app/Contents/MacOS/Max', 'darwin'),
+    '/Users/x/Applications/Max.app'
   )
 })
 
@@ -135,39 +135,39 @@ test('resolveRemovableAppPath: dev-run .app resolves (safety is shouldRemoveAppB
 
 test('resolveRemovableAppPath finds the install dir on Windows', () => {
   assert.equal(
-    resolveRemovableAppPath('C:\\Users\\x\\AppData\\Local\\Programs\\Kunomax\\Kunomax.exe', 'win32'),
-    'C:\\Users\\x\\AppData\\Local\\Programs\\Kunomax'
+    resolveRemovableAppPath('C:\\Users\\x\\AppData\\Local\\Programs\\Max\\Max.exe', 'win32'),
+    'C:\\Users\\x\\AppData\\Local\\Programs\\Max'
   )
   assert.equal(
-    resolveRemovableAppPath('C:\\Users\\x\\AppData\\Local\\kunomax-desktop\\Kunomax.exe', 'win32'),
-    'C:\\Users\\x\\AppData\\Local\\kunomax-desktop'
+    resolveRemovableAppPath('C:\\Users\\x\\AppData\\Local\\max-desktop\\Max.exe', 'win32'),
+    'C:\\Users\\x\\AppData\\Local\\max-desktop'
   )
 })
 
 test('resolveRemovableAppPath returns null for an unrecognized Windows dir', () => {
-  assert.equal(resolveRemovableAppPath('C:\\Temp\\foo\\Kunomax.exe', 'win32'), null)
+  assert.equal(resolveRemovableAppPath('C:\\Temp\\foo\\Max.exe', 'win32'), null)
 })
 
 test('resolveRemovableAppPath uses APPIMAGE on Linux when set', () => {
   assert.equal(
-    resolveRemovableAppPath('/tmp/.mount_KunomaxXXXX/kunomax', 'linux', { APPIMAGE: '/home/x/Apps/Kunomax.AppImage' }),
-    '/home/x/Apps/Kunomax.AppImage'
+    resolveRemovableAppPath('/tmp/.mount_MaxXXXX/max', 'linux', { APPIMAGE: '/home/x/Apps/Max.AppImage' }),
+    '/home/x/Apps/Max.AppImage'
   )
 })
 
 // AppImage apps (terminals, IDEs) export APPIMAGE to everything they start;
-// uninstalling an unpacked Kunomax launched from one must never rm -rf that app.
+// uninstalling an unpacked Max launched from one must never rm -rf that app.
 test('resolveRemovableAppPath ignores an APPIMAGE inherited from another AppImage', () => {
   assert.equal(
-    resolveRemovableAppPath('/opt/kunomax/linux-unpacked/kunomax', 'linux', { APPIMAGE: '/home/x/Apps/Other.AppImage' }),
-    '/opt/kunomax/linux-unpacked'
+    resolveRemovableAppPath('/opt/max/linux-unpacked/max', 'linux', { APPIMAGE: '/home/x/Apps/Other.AppImage' }),
+    '/opt/max/linux-unpacked'
   )
 })
 
 test('resolveRemovableAppPath finds the unpacked dir on Linux', () => {
-  assert.equal(resolveRemovableAppPath('/opt/kunomax/linux-unpacked/kunomax', 'linux', {}), '/opt/kunomax/linux-unpacked')
+  assert.equal(resolveRemovableAppPath('/opt/max/linux-unpacked/max', 'linux', {}), '/opt/max/linux-unpacked')
   // A system-package install (/usr/bin) → null, left to apt/dnf.
-  assert.equal(resolveRemovableAppPath('/usr/bin/kunomax', 'linux', {}), null)
+  assert.equal(resolveRemovableAppPath('/usr/bin/max', 'linux', {}), null)
 })
 
 test('resolveRemovableAppPath returns null for an empty exe path', () => {
@@ -178,8 +178,8 @@ test('resolveRemovableAppPath returns null for an empty exe path', () => {
 // --- shouldRemoveAppBundle ---
 
 test('shouldRemoveAppBundle requires packaged AND a resolved path', () => {
-  assert.equal(shouldRemoveAppBundle(true, '/Applications/Kunomax.app'), true)
-  assert.equal(shouldRemoveAppBundle(false, '/Applications/Kunomax.app'), false)
+  assert.equal(shouldRemoveAppBundle(true, '/Applications/Max.app'), true)
+  assert.equal(shouldRemoveAppBundle(false, '/Applications/Max.app'), false)
   assert.equal(shouldRemoveAppBundle(true, null), false)
   assert.equal(shouldRemoveAppBundle(false, null), false)
 })
@@ -200,7 +200,7 @@ test.skipIf(process.platform === 'win32').each(['gui', 'lite', 'full'] as const)
       fs.mkdirSync(sibling)
       fs.writeFileSync(
         recorder,
-        `require('node:fs').writeFileSync(${JSON.stringify(resultFile)}, JSON.stringify({argv:process.argv.slice(2), home:process.env.KUNOMAX_HOME, pythonPath:process.env.PYTHONPATH, cwd:process.cwd()}))`
+        `require('node:fs').writeFileSync(${JSON.stringify(resultFile)}, JSON.stringify({argv:process.argv.slice(2), home:process.env.MAX_HOME, pythonPath:process.env.PYTHONPATH, cwd:process.cwd()}))`
       )
       fs.writeFileSync(
         script,
@@ -211,17 +211,17 @@ test.skipIf(process.platform === 'win32').each(['gui', 'lite', 'full'] as const)
           agentRoot: root,
           uninstallArgs: [recorder, ...uninstallArgsForMode(mode)],
           appPath: mode === 'lite' ? null : app,
-          kunomaxHome: root
+          maxHome: root
         })
       )
       child = spawn('bash', [script], {
-        env: { ...process.env, PYTHONPATH: 'inherited', KUNOMAX_HOME: root },
+        env: { ...process.env, PYTHONPATH: 'inherited', MAX_HOME: root },
         stdio: 'ignore'
       })
       await once(child, 'close')
       assert.equal(child.exitCode, 0)
       assert.deepEqual(JSON.parse(fs.readFileSync(resultFile, 'utf8')), {
-        argv: ['-m', 'kunomax_cli.uninstall', '--mode', mode],
+        argv: ['-m', 'max_cli.uninstall', '--mode', mode],
         home: root,
         pythonPath: mode === 'gui' ? 'inherited' : `${root}:inherited`,
         cwd: root
@@ -243,12 +243,12 @@ test.skipIf(process.platform === 'win32').each(['gui', 'lite', 'full'] as const)
 test('buildPosixCleanupScript waits for the PID, runs the uninstall module, removes bundle', (): void => {
   const script = buildPosixCleanupScript({
     desktopPid: 4321,
-    pythonExe: '/home/x/.kunomax/kunomax-agent/venv/bin/python',
+    pythonExe: '/home/x/.max/max-agent/venv/bin/python',
     pythonPath: null,
-    agentRoot: '/home/x/.kunomax/kunomax-agent',
-    uninstallArgs: ['-m', 'kunomax_cli.uninstall', '--mode', 'gui'],
-    appPath: '/opt/kunomax/linux-unpacked',
-    kunomaxHome: '/home/x/.kunomax'
+    agentRoot: '/home/x/.max/max-agent',
+    uninstallArgs: ['-m', 'max_cli.uninstall', '--mode', 'gui'],
+    appPath: '/opt/max/linux-unpacked',
+    maxHome: '/home/x/.max'
   })
 
   assert.match(script, /^#!\/usr\/bin\/env bash\n/)
@@ -262,24 +262,24 @@ test('buildWindowsCleanupScript waits (bounded) for PID, runs uninstall, rmdir b
   const script = buildWindowsCleanupScript({
     desktopPid: 9988,
     pythonExe: 'C:\\Python313\\python.exe',
-    pythonPath: 'C:\\kunomax',
-    agentRoot: 'C:\\kunomax',
-    uninstallArgs: ['-m', 'kunomax_cli.uninstall', '--mode', 'full'],
-    appPath: 'C:\\Users\\x\\AppData\\Local\\Programs\\Kunomax',
-    kunomaxHome: 'C:\\Users\\x\\AppData\\Local\\kunomax'
+    pythonPath: 'C:\\max',
+    agentRoot: 'C:\\max',
+    uninstallArgs: ['-m', 'max_cli.uninstall', '--mode', 'full'],
+    appPath: 'C:\\Users\\x\\AppData\\Local\\Programs\\Max',
+    maxHome: 'C:\\Users\\x\\AppData\\Local\\max'
   })
 
   assert.match(script, /@echo off/)
   assert.match(script, /set "PID=9988"/)
-  // PYTHONPATH set so a system python can import kunomax_cli from source.
-  assert.match(script, /set "PYTHONPATH=C:\\kunomax;%PYTHONPATH%"/)
-  assert.match(script, /"C:\\Python313\\python.exe" "-m" "kunomax_cli\.uninstall" "--mode" "full"/)
+  // PYTHONPATH set so a system python can import max_cli from source.
+  assert.match(script, /set "PYTHONPATH=C:\\max;%PYTHONPATH%"/)
+  assert.match(script, /"C:\\Python313\\python.exe" "-m" "max_cli\.uninstall" "--mode" "full"/)
   // Bounded wait-loop (no infinite loop), whole-token PID match (no substring).
   assert.match(script, /if %waited% geq 60 goto waited_done/)
   assert.match(script, /findstr \/r \/c:" %PID% "/)
   // Removal is a retry loop (Windows releases dir handles lazily).
   assert.match(script, /:rmloop/)
-  assert.match(script, /rmdir \/s \/q "C:\\Users\\x\\AppData\\Local\\Programs\\Kunomax" >nul 2>&1/)
+  assert.match(script, /rmdir \/s \/q "C:\\Users\\x\\AppData\\Local\\Programs\\Max" >nul 2>&1/)
   assert.match(script, /if %tries% geq 10 goto rmdone/)
   assert.match(script, /del "%~f0"/)
 })
@@ -290,9 +290,9 @@ test('buildWindowsCleanupScript omits PYTHONPATH + rmdir when not needed (gui, n
     pythonExe: 'C:\\h\\venv\\Scripts\\python.exe',
     pythonPath: null,
     agentRoot: 'C:\\h',
-    uninstallArgs: ['-m', 'kunomax_cli.uninstall', '--mode', 'gui'],
+    uninstallArgs: ['-m', 'max_cli.uninstall', '--mode', 'gui'],
     appPath: null,
-    kunomaxHome: 'C:\\h'
+    maxHome: 'C:\\h'
   })
 
   assert.doesNotMatch(script, /rmdir/)

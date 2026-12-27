@@ -162,7 +162,7 @@ function oauthExpiredMessage(): ThreadMessage {
           code: 'auth',
           layer: 'auth',
           provider: 'nous',
-          providerLabel: 'Kunomax Portal',
+          providerLabel: 'Max Portal',
           retryable: false
         }
       }
@@ -472,13 +472,13 @@ describe('code-keyed error card copy and actions', () => {
 })
 
 describe('disk-full error card folder action', () => {
-  const logsRoot = vi.fn(async () => '/home/me/.kunomax/logs')
+  const logsRoot = vi.fn(async () => '/home/me/.max/logs')
   const openDir = vi.fn(async () => ({ ok: true }))
 
   beforeEach(() => {
     logsRoot.mockClear()
     openDir.mockClear()
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       value: { logsRoot, openDir },
       writable: true
@@ -488,10 +488,10 @@ describe('disk-full error card folder action', () => {
 
   afterEach(() => {
     $connectionsRegistry.set(null)
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
   })
 
-  it('hides Open Kunomax folder when the chat is owned by another machine', async () => {
+  it('hides Open Max folder when the chat is owned by another machine', async () => {
     $connectionsRegistry.set({
       connections: [{ id: 'homelab', kind: 'ssh', label: 'Homelab' }]
     } as unknown as DesktopConnectionsRegistry)
@@ -499,20 +499,20 @@ describe('disk-full error card folder action', () => {
     render(<Harness assistant={diskFullMessage()} connectionId="homelab" />)
 
     expect(await screen.findByText(copy(codes.disk_full.title))).toBeTruthy()
-    expect(screen.queryByRole('button', { name: en.assistant.thread.errorOpenKunomaxFolder })).toBeNull()
+    expect(screen.queryByRole('button', { name: en.assistant.thread.errorOpenMaxFolder })).toBeNull()
     // Freeing space on the gateway is the only action left once Retry is promoted.
     expect(screen.getByRole('button', { name: en.assistant.thread.errorRetry })).toBeTruthy()
     expect(logsRoot).not.toHaveBeenCalled()
     expect(openDir).not.toHaveBeenCalled()
   })
 
-  it('still opens the local Kunomax home for a chat on this machine', async () => {
+  it('still opens the local Max home for a chat on this machine', async () => {
     render(<Harness assistant={diskFullMessage()} />)
 
-    fireEvent.click(await screen.findByRole('button', { name: en.assistant.thread.errorOpenKunomaxFolder }))
+    fireEvent.click(await screen.findByRole('button', { name: en.assistant.thread.errorOpenMaxFolder }))
 
     await waitFor(() => expect(logsRoot).toHaveBeenCalledTimes(1))
-    expect(openDir).toHaveBeenCalledWith('/home/me/.kunomax')
+    expect(openDir).toHaveBeenCalledWith('/home/me/.max')
     expect(openDir).toHaveBeenCalledTimes(1)
   })
 })
@@ -646,7 +646,7 @@ describe('error card layout (Error System Overhaul)', () => {
     }
   })
 
-  it("never sends a third-party provider's credit failure to Kunomax billing without its billing link", async () => {
+  it("never sends a third-party provider's credit failure to Max billing without its billing link", async () => {
     render(
       <MemoryRouter>
         <Harness
@@ -912,32 +912,32 @@ describe('expired OAuth grant recovery', () => {
   it('explains the expiry and re-runs that provider sign-in in one click', async () => {
     render(<Harness assistant={oauthExpiredMessage()} />)
 
-    expect(await screen.findByText(/Kunomax Portal sign-in expired/)).toBeTruthy()
+    expect(await screen.findByText(/Max Portal sign-in expired/)).toBeTruthy()
     // Signing in changes the outcome, so Retry stays as the follow-up click.
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
 
-    screen.getByRole('button', { name: 'Sign in to Kunomax Portal again' }).click()
+    screen.getByRole('button', { name: 'Sign in to Max Portal again' }).click()
     expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', undefined)
   })
 
-  it('offers Kunomax sign-in instead of API keys when an older backend sends a bare auth surface for a signed-out Kunomax turn', async () => {
+  it('offers Max sign-in instead of API keys when an older backend sends a bare auth surface for a signed-out Max turn', async () => {
     render(
       <MemoryRouter>
         <LocationProbe />
         <Harness
           assistant={failedMessage(
             { code: 'auth_permanent', layer: 'auth', retryable: false },
-            '⚠️ Kunomax is not logged into Kunomax Portal.'
+            '⚠️ Max is not logged into Max Portal.'
           )}
         />
       </MemoryRouter>
     )
 
-    expect(await screen.findByText(/Kunomax Portal sign-in expired/)).toBeTruthy()
+    expect(await screen.findByText(/Max Portal sign-in expired/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Update API key' })).toBeNull()
 
     const before = screen.getByTestId('location').textContent
-    screen.getByRole('button', { name: 'Sign in to Kunomax Portal again' }).click()
+    screen.getByRole('button', { name: 'Sign in to Max Portal again' }).click()
     expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', undefined)
     expect(screen.getByTestId('location').textContent).toBe(before)
   })
@@ -949,7 +949,7 @@ describe('expired OAuth grant recovery', () => {
       </ComposerScopeProvider>
     )
 
-    ;(await screen.findByRole('button', { name: 'Sign in to Kunomax Portal again' })).click()
+    ;(await screen.findByRole('button', { name: 'Sign in to Max Portal again' })).click()
     expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', { connectionId: 'gw-b', profile: 'bot-b' })
   })
 })

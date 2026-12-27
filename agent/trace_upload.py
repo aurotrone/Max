@@ -1,4 +1,4 @@
-"""Upload a Kunomax session transcript to Hugging Face as an agent trace, re-emitted in the **Claude Code
+"""Upload a Max session transcript to Hugging Face as an agent trace, re-emitted in the **Claude Code
 JSONL** shape the HF Agent Trace Viewer auto-detects (https://huggingface.co/docs/hub/agent-traces).
 Deterministic, zero LLM turns. Private by default: traces can carry prompts, tool output, local paths and
 secrets, so the dataset is created private and every text body passes the secret redactor (``force=True``)
@@ -15,12 +15,12 @@ import uuid
 from datetime import datetime, timezone, UTC
 from typing import Any, Dict, List, Optional, Tuple
 
-from kunomax_platform.resolver.git import inspect_git
+from max_platform.resolver.git import inspect_git
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_DATASET_NAME = "kunomax-traces"
-_KUNOMAX_VERSION = "kunomax-agent"
+DEFAULT_DATASET_NAME = "max-traces"
+_MAX_VERSION = "max-agent"
 _REDACTION_BLOCKED_MESSAGE = (
     "Trace upload blocked: secret redaction failed, so the transcript may "
     "still contain credentials or other sensitive data. Fix the redactor or "
@@ -31,9 +31,9 @@ _NO_TOKEN_MESSAGE = (
     "\n"
     "1. Create a token with WRITE access at https://huggingface.co/settings/tokens\n"
     "   (New token -> type \"Write\" -> copy it).\n"
-    "2. Add it to your environment as HF_TOKEN (e.g. in ~/.kunomax/.env):\n"
+    "2. Add it to your environment as HF_TOKEN (e.g. in ~/.max/.env):\n"
     "     HF_TOKEN=hf_xxxxxxxxxxxxxxxxxxxx\n"
-    "3. Run /upload-trace again (or `kunomax trace upload`)."
+    "3. Run /upload-trace again (or `max trace upload`)."
 )
 _TOKEN_ENV_VARS = ("HF_TOKEN", "HUGGINGFACE_HUB_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_TOKEN")
 
@@ -42,7 +42,7 @@ class TraceRedactionError(RuntimeError):
     """Raised when a trace cannot be safely redacted before upload."""
 
 
-# --- Conversion: Kunomax OpenAI-format messages -> Claude Code JSONL ---
+# --- Conversion: Max OpenAI-format messages -> Claude Code JSONL ---
 
 def _now_iso() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
@@ -160,7 +160,7 @@ def build_trace_jsonl(messages: list[dict[str, Any]], *, session_id: str, model:
         line_type, render = _ROLE_RENDERERS.get(role, ("user", _user_message))
         entry = {  # key order is the wire order
             "parentUuid": parent, "isSidechain": False, "userType": "external", "cwd": cwd or os.getcwd(),
-            "sessionId": session_id, "version": _KUNOMAX_VERSION, "gitBranch": git_branch, "uuid": turn_uuid,
+            "sessionId": session_id, "version": _MAX_VERSION, "gitBranch": git_branch, "uuid": turn_uuid,
             "timestamp": base_ts, "type": line_type, "message": render(msg, model, redact),
         }
         lines.append(json.dumps(entry, ensure_ascii=False))
@@ -247,7 +247,7 @@ def upload_session_trace(
     session_id: str, *, model: str = "", cwd: str = "", redact: bool = True, private: bool = True,
     dataset_name: str = DEFAULT_DATASET_NAME, db_path=None, token: Optional[str] = None,
 ) -> str:
-    """CLI/gateway entry point: load, convert, upload to ``{user}/kunomax-traces``. Status string, never raises."""
+    """CLI/gateway entry point: load, convert, upload to ``{user}/max-traces``. Status string, never raises."""
     if not session_id:
         return "No active session to upload."
     token = token or _resolve_hf_token()

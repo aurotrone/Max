@@ -39,13 +39,13 @@ def owner_request(home, verb, params, *, timeout=30):
     home = Path(home)
     if home != home.resolve():
         raise AuthorityRefusal('permission_denied')
-    from kunomax_cli.gateway_runtime import discover_gateway_endpoint, control_home_for
+    from max_cli.gateway_runtime import discover_gateway_endpoint, control_home_for
     deadline = time.monotonic() + timeout
     discovered = discover_gateway_endpoint(home, timeout=timeout)
     if discovered.state != 'ready' or discovered.endpoint is None:
         raise AuthorityRefusal('runtime_draining')
-    from kunomax_constants import kunomax_home_key
-    if kunomax_home_key(discovered.endpoint.profile_id) != kunomax_home_key(home):
+    from max_constants import max_home_key
+    if max_home_key(discovered.endpoint.profile_id) != max_home_key(home):
         raise AuthorityRefusal('profile_mismatch')
     # Socket identity and logical authority identity are distinct under multiplex.
     params = {**params, 'profile_id': discovered.endpoint.profile_id}
@@ -60,7 +60,7 @@ def owner_request(home, verb, params, *, timeout=30):
         from gateway.runtime_bootstrap_windows import query_runtime_control
         raw = query_runtime_control(home, request, timeout)
     else:
-        from kunomax_cli.gateway_runtime_discovery import connect_private
+        from max_cli.gateway_runtime_discovery import connect_private
         from gateway.control_socket import _read_response_line
         with connect_private(home, timeout) as peer:
             peer.sendall(request)
@@ -186,7 +186,7 @@ def install_hosted_transport(server, authority, loop, *, attest):
     Reinstallation for a secondary preserves routing to all other served owners.
     """
     def select(envelope):
-        from kunomax_constants import assert_named_profile_home_live
+        from max_constants import assert_named_profile_home_live
         params = dict(envelope)
         profile_id = params.pop('profile_id', None)
         if not isinstance(profile_id, str) or not Path(profile_id).is_absolute():

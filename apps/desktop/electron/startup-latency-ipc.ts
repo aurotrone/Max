@@ -21,5 +21,5 @@ export function createStartupLatencyClaim(uptimeSeconds: () => number = () => pr
 export function registerStartupLatencyIpc(): void {
   const claim = createStartupLatencyClaim()
 
-  ipcMain.handle('kunomax:startup-latency:claim', () => claim())
+  ipcMain.handle('max:startup-latency:claim', () => claim())
 }

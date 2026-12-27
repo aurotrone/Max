@@ -1,4 +1,4 @@
-import { registryBackendScopeKey } from '@kunomax/shared'
+import { registryBackendScopeKey } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { normalizeProfileKey } from './profile'

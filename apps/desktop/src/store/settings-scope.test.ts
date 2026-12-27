@@ -1,7 +1,7 @@
 import { atom } from 'nanostores'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ProfileInfo } from '@/types/kunomax'
+import type { ProfileInfo } from '@/types/max'
 
 // Keep store/profile's side-effecting imports inert — same seam as
 // store/profile.test.ts.
@@ -11,7 +11,7 @@ vi.mock('@/store/gateway', () => ({
   ensureGatewayForProfile: vi.fn(async () => undefined),
   openGatewayForProfile: vi.fn(async () => undefined)
 }))
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   setApiRequestProfile: vi.fn()
 }))
@@ -71,7 +71,7 @@ describe('settings scope store', () => {
     // SAME key. An `undefined` request scope makes profileScoped() omit
     // `?profile=` entirely, and the backend resolves an omitted profile to the
     // home it was LAUNCHED under — not the profile being edited. With a pooled
-    // desktop backend (`kunomax --profile a serve`, editing b) that mismatch
+    // desktop backend (`max --profile a serve`, editing b) that mismatch
     // made every settings page read a's values and write them back to a, while
     // the note kept naming b.
     $activeGatewayProfile.set('nash')
@@ -85,7 +85,7 @@ describe('settings scope store', () => {
     expect($settingsRequestProfile.get()).toBe('nash')
   })
 
-  it('leaves a custom KUNOMAX_HOME on the ambient request path', () => {
+  it('leaves a custom MAX_HOME on the ambient request path', () => {
     // `custom` names a home outside profiles/: there is no profile directory to
     // resolve, so the ambient path is the only correct answer.
     $activeGatewayProfile.set('custom')

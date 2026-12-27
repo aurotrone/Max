@@ -28,7 +28,7 @@ vi.mock('@/themes/context', () => ({
 }))
 
 // ── Bridge double ───────────────────────────────────────────────────────────
-// Stands in for the preload `kunomaxDesktop` surface. The primary window's
+// Stands in for the preload `maxDesktop` surface. The primary window's
 // renderer-side walker no longer calls `findInPage` / `stopFindInPage`
 // (#81726); only `onFoundInPage` is still wired, for secondary session
 // windows that drive the search through Electron. `findInPage` /
@@ -52,7 +52,7 @@ function installBridge() {
     return () => subscribers.delete(callback)
   })
 
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {
     findInPage,
     stopFindInPage,
     onFoundInPage
@@ -112,7 +112,7 @@ afterEach(() => {
   resetStore()
   drainListeners()
   vi.restoreAllMocks()
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 // ── Pure: match-count formatting ────────────────────────────────────────────

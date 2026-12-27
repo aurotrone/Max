@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createCronTriggerController } from "@kunomax/shared";
+import { createCronTriggerController } from "@max/shared";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;

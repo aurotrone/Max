@@ -39,7 +39,7 @@ describe('resolveRemoteOauthTicket', () => {
   })
 
   it('classifies only confirmed auth rejection as reauth and retains the pre-mint session copy', async () => {
-    for (const baseUrl of ['https://gateway.example.com', 'https://lab.agents.kunomax.cc.cd']) {
+    for (const baseUrl of ['https://gateway.example.com', 'https://lab.agents.max.cc.cd']) {
       for (const hadNativeSession of [false, true]) {
         for (const statusCode of [401, 403, 500, 502, 503, 504, undefined]) {
           let nativeSession = hadNativeSession
@@ -68,7 +68,7 @@ describe('resolveRemoteOauthTicket', () => {
           const authRejected = statusCode === 401 || statusCode === 403
           expect(isReauthRequiredError(error)).toBe(authRejected)
           expect(error.isCloudBackendDown === true).toBe(
-            baseUrl.includes('.agents.kunomax.cc.cd') && [502, 503, 504].includes(statusCode ?? 0)
+            baseUrl.includes('.agents.max.cc.cd') && [502, 503, 504].includes(statusCode ?? 0)
           )
 
           if (authRejected) {
@@ -131,10 +131,10 @@ describe('resolveRemoteOauthTicket', () => {
     expect(refused.message).not.toContain('timed out')
     // Ambiguous / unknown transport keeps the legacy one-liner.
     expect(ambiguous.message).toBe(
-      'Could not reach the remote Kunomax gateway while refreshing its WebSocket ticket. Try reconnecting.'
+      'Could not reach the remote Max gateway while refreshing its WebSocket ticket. Try reconnecting.'
     )
     expect(http500.message).toBe(
-      'Could not reach the remote Kunomax gateway while refreshing its WebSocket ticket. Try reconnecting.'
+      'Could not reach the remote Max gateway while refreshing its WebSocket ticket. Try reconnecting.'
     )
 
     // None of the transport classes may ever read as an auth failure.
@@ -144,7 +144,7 @@ describe('resolveRemoteOauthTicket', () => {
     }
   })
 
-  it("hands a Cloud machine's refused Kunomax login back as itself, never as the remote gateway's OAuth copy", async () => {
+  it("hands a Cloud machine's refused Max login back as itself, never as the remote gateway's OAuth copy", async () => {
     const refusal = cloudSignInRequiredError('night-owl', 'insufficient_scope', 'Token lacks cloud_agents:manage')
 
     const error = await resolveRemoteOauthTicket(

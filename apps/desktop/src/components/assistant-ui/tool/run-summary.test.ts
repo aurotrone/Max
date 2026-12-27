@@ -69,12 +69,12 @@ describe('summarizeToolRun', () => {
   // bucket they read as "Explored 2 files" while their own rows say Searched
   // (#123085).
   it('counts web searches as queries, not explored files', () => {
-    expect(settled([webSearched('kunomax agent'), webSearched('kv cache')])).toBe('Searched 2 queries')
-    expect(running([webSearched('kunomax agent'), webSearched('kv cache')])).toBe('Searching 2 queries')
+    expect(settled([webSearched('max agent'), webSearched('kv cache')])).toBe('Searched 2 queries')
+    expect(running([webSearched('max agent'), webSearched('kv cache')])).toBe('Searching 2 queries')
   })
 
   it('names a lone web search the way its row does', () => {
-    expect(settled([webSearched('kunomax agent')])).toBe('Searched “kunomax agent”')
+    expect(settled([webSearched('max agent')])).toBe('Searched “max agent”')
   })
 
   it('names a lone web extract by hostname the way its row does', () => {

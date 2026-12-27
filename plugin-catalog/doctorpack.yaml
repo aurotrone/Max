@@ -1,7 +1,7 @@
 name: doctorpack
-repo: https://github.com/godhiraj-code/kunomax-doctorpack
+repo: https://github.com/godhiraj-code/max-doctorpack
 sha: 6e30359599a1b530388e88cf60069a258cf7ef47
-description: Local-first diagnostics, safety audit, and incident postmortems for Kunomax Agent.
+description: Local-first diagnostics, safety audit, and incident postmortems for Max Agent.
 maintainer: godhiraj-code
 tier: community
 category: tools

@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 
 /**
  * A Webapp tab routes this gateway's agents on its cached served set, which predates an agent the
@@ -19,5 +19,5 @@ export async function refreshServedAgent(
     return
   }
 
-  await window.kunomaxDesktop?.refreshServedProfile?.(profile).catch(() => undefined)
+  await window.maxDesktop?.refreshServedProfile?.(profile).catch(() => undefined)
 }

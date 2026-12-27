@@ -1,13 +1,13 @@
 name: jev
-repo: https://github.com/ourines/kunomax-jev
+repo: https://github.com/ourines/max-jev
 sha: 28a4ea390f80d97fcdc8c20d6b630dfe2de645de
 subdir: ""
 description: "Explicit Jev decision sidekick via TypeSafe or Cloudflare; advisory judgments, no automatic tool gating."
 maintainer: ourines
 tier: community
 category: tools
-requires_kunomax: ">=0.21.3"
-docs_url: https://github.com/ourines/kunomax-jev/blob/28a4ea390f80d97fcdc8c20d6b630dfe2de645de/README.md
+requires_max: ">=0.21.3"
+docs_url: https://github.com/ourines/max-jev/blob/28a4ea390f80d97fcdc8c20d6b630dfe2de645de/README.md
 version: "0.1.2"
 platforms: []
 capabilities:

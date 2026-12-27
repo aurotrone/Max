@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
-import { $botMeta } from '@/plugins/kunomax-bots/data'
+import { $botMeta } from '@/plugins/max-bots/data'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $portalAgentOrderByMachine, $portalMachineOrder } from '@/store/portal-agent-order'
@@ -20,7 +20,7 @@ const roster = (sources: { connectionId: string; label: string }[]) =>
   }) as unknown as NonNullable<typeof $fleetRoster.value>
 
 beforeEach(() => {
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
   $apiRequestScope.set({ connectionId: 'local', profile: 'default' })
   $connectionsRegistry.set(null)
   $fleetRoster.set(null)
@@ -28,7 +28,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
   $botMeta.set({})
   $fleetRoster.set(null)
   $apiRequestScope.set({ connectionId: null, profile: null })
@@ -56,11 +56,11 @@ it('keeps a roster label that names the machine rather than its address', () => 
   expect(result.current.agents[0].label).toBe('Studio Mac')
 })
 
-it('shows the untouched default agent as Kunomax without changing its id', () => {
+it('shows the untouched default agent as Max without changing its id', () => {
   const { result } = renderHook(() => useSimplifiedAgents([]))
 
   expect(result.current.agents[0].profile).toBe('default')
-  expect(result.current.agents[0].label).toBe('Kunomax')
+  expect(result.current.agents[0].label).toBe('Max')
 })
 
 it('keeps a custom display_name for the default agent', () => {
@@ -89,7 +89,7 @@ it('names a default agent after the real machine it lives on', () => {
   expect(result.current.agents.find(agent => agent.connectionId === 'remote-1')?.label).toBe('Spark')
 })
 
-it('keeps Kunomax for a default agent on a generic or address machine label', () => {
+it('keeps Max for a default agent on a generic or address machine label', () => {
   $fleetRoster.set({
     ...roster([
       { connectionId: 'local', label: 'This device' },
@@ -108,11 +108,11 @@ it('keeps Kunomax for a default agent on a generic or address machine label', ()
 
   const { result } = renderHook(() => useSimplifiedAgents([]))
 
-  expect(result.current.agents.find(agent => agent.connectionId === 'local')?.label).toBe('Kunomax')
-  expect(result.current.agents.find(agent => agent.connectionId === 'remote-1')?.label).toBe('Kunomax')
+  expect(result.current.agents.find(agent => agent.connectionId === 'local')?.label).toBe('Max')
+  expect(result.current.agents.find(agent => agent.connectionId === 'remote-1')?.label).toBe('Max')
 })
 
-it('labels a session-only default agent as Kunomax before the profile list loads', () => {
+it('labels a session-only default agent as Max before the profile list loads', () => {
   $profiles.set([])
 
   const { result } = renderHook(() =>
@@ -120,7 +120,7 @@ it('labels a session-only default agent as Kunomax before the profile list loads
   )
 
   expect(result.current.agents[0].profile).toBe('default')
-  expect(result.current.agents[0].label).toBe('Kunomax')
+  expect(result.current.agents[0].label).toBe('Max')
 })
 
 it('renders machines in the persisted custom order', () => {

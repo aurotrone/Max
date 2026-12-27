@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { JsonRpcGatewayError, LIVENESS_REPROBE_DELAY_MS } from '@kunomax/shared'
+import { JsonRpcGatewayError, LIVENESS_REPROBE_DELAY_MS } from '@max/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Connection lifecycle for registry-scoped secondary gateways:
@@ -34,9 +34,9 @@ const reconnectStateMocks = vi.hoisted(() => ({
   resetTileRuntimeBindings: vi.fn()
 }))
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   setApiRequestConnection: vi.fn(),
-  KunomaxGateway: class {
+  MaxGateway: class {
     connectionState = 'closed'
     close = vi.fn(() => {
       this.connectionState = 'closed'
@@ -86,7 +86,7 @@ const {
 } = await import('./gateway')
 
 function installDesktop(stub: Record<string, unknown>): void {
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = stub
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = stub
 }
 
 function descriptorFor(connectionId: string, profile: string) {
@@ -111,7 +111,7 @@ afterEach(() => {
   gatewayMocks.eventHandlers.length = 0
   vi.clearAllMocks()
   vi.useRealTimers()
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 it('logs the dial scope and profile as data and rethrows the original error', async () => {
@@ -710,7 +710,7 @@ describe('reconnect fail-stop on a removed connection', () => {
     // path (wake sweep, agent activation) used to make ensureActiveGatewayOpen
     // return null immediately: reconnectSecondary early-returns on
     // `reconnecting`, the socket is still closed, and the caller surfaced
-    // "Kunomax gateway is not connected" on the Sessions + action. The drive
+    // "Max gateway is not connected" on the Sessions + action. The drive
     // must ride out the in-flight activation and hand back the opened socket.
     let releaseDial: (() => void) | undefined
 
@@ -797,10 +797,10 @@ describe('secondary stalled-dial budget', () => {
     vi.useFakeTimers()
 
     // What main's ensureLocalGateway / parseGatewayEnsureOutput / assertLocalGatewayEndpoint throw,
-    // as they cross the IPC boundary. Each re-dial spawns another `kunomax gateway ensure`.
+    // as they cross the IPC boundary. Each re-dial spawns another `max gateway ensure`.
     for (const permanent of [
-      "Error invoking remote method 'kunomax:connection:get-for': Error: Gateway incompatible (runtime_protocol). Use kunomax gateway status for recovery.",
-      'kunomax gateway ensure produced no result (exit 2): invalid choice. Update Kunomax or check the profile, then retry.',
+      "Error invoking remote method 'max:connection:get-for': Error: Gateway incompatible (runtime_protocol). Use max gateway status for recovery.",
+      'max gateway ensure produced no result (exit 2): invalid choice. Update Max or check the profile, then retry.',
       'Invalid local gateway endpoint'
     ]) {
       closeSecondaryGateways()
@@ -834,9 +834,9 @@ describe('secondary stalled-dial budget', () => {
       .fn()
       .mockResolvedValueOnce(descriptorFor('homelab', 'bot-a'))
       .mockRejectedValueOnce(stalled)
-      .mockRejectedValueOnce(new Error('Failed to connect to Kunomax gateway'))
+      .mockRejectedValueOnce(new Error('Failed to connect to Max gateway'))
       .mockRejectedValueOnce(stalled)
-      .mockRejectedValueOnce(new Error('Failed to connect to Kunomax gateway'))
+      .mockRejectedValueOnce(new Error('Failed to connect to Max gateway'))
       .mockRejectedValue(stalled)
 
     installDesktop({ getConnectionFor })
@@ -905,7 +905,7 @@ describe('secondary stalled-dial budget', () => {
     const getConnectionFor = vi
       .fn()
       .mockResolvedValueOnce(descriptorFor('homelab', 'bot-a'))
-      .mockRejectedValueOnce(new Error('Failed to connect to Kunomax gateway'))
+      .mockRejectedValueOnce(new Error('Failed to connect to Max gateway'))
 
     installDesktop({ getConnectionFor })
 

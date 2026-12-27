@@ -49,11 +49,11 @@ DecisionStatus = Literal["idle", "task", "settled", "bounded", "route"]
 TerminalKind = Literal["settled", "failed", "cancelled", "deferred"]
 
 _MENTION_RE = re.compile(r"@([A-Za-z0-9][A-Za-z0-9._:-]*)", re.IGNORECASE)
-# Openers of Kunomax' own control frames (agent.prompt_builder.CONTROL_FRAME_OPENERS: the steer marker, the
+# Openers of Max' own control frames (agent.prompt_builder.CONTROL_FRAME_OPENERS: the steer marker, the
 # compaction handoff, runtime/system notes, background-process and prior-context frames). A member reply is
 # republished to every peer inside a role=user prompt, so a reply reproducing one of these reads as harness
 # input to the peers; the opener is relabelled visibly (the words stay, the exact trusted shape does not).
-# Genuine user lines are never touched. Keep in sync with apps/desktop kunomax-bots/group-round-prompt.ts.
+# Genuine user lines are never touched. Keep in sync with apps/desktop max-bots/group-round-prompt.ts.
 _MEMBER_CONTROL_FRAME_RE = re.compile(
     r"\[(?=" + "|".join(opener.replace("]", r"\]") for opener in CONTROL_FRAME_OPENERS) + ")",
     re.IGNORECASE,
@@ -126,7 +126,7 @@ class DiscussionMember:
     handle: str
     display_name: str = ""
     target: Mapping[str, Any] | None = None
-    #: Additional profile-level tag aliases (the canonical profile id, and `kunomax` for an
+    #: Additional profile-level tag aliases (the canonical profile id, and `max` for an
     #: unnamed default). The machine-facing `handle` is what members see and tag.
     aliases: tuple[str, ...] = ()
 
@@ -334,8 +334,8 @@ def validate_roster(value: Any, *, local_profiles: Iterable[str]) -> tuple[Discu
         aliases: set[str] = set()
         if isinstance(member.target, Mapping) and member.target.get("kind") == "local":
             aliases.add(member.profile.casefold())
-            if member.profile.casefold() == "default" and "kunomax" not in {p.casefold() for p in known_profiles}:
-                aliases.add("kunomax")
+            if member.profile.casefold() == "default" and "max" not in {p.casefold() for p in known_profiles}:
+                aliases.add("max")
         members.append(DiscussionMember(member.member_id, member.profile, member.handle,
                                         member.display_name, member.target, tuple(sorted(aliases))))
     return tuple(members)

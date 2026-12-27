@@ -1,5 +1,5 @@
-import type { SessionListRow } from '@kunomax/shared/gateway-events'
-import type { SessionDeleteResponse } from '@kunomax/shared/gateway-types'
+import type { SessionListRow } from '@max/shared/gateway-events'
+import type { SessionDeleteResponse } from '@max/shared/gateway-types'
 import { useCallback, useRef, useState } from 'react'
 
 import { mutateCanonical } from '../app/slash/canonicalSessionControls.js'

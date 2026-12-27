@@ -19,10 +19,10 @@ function productIdentity(source, stamp) {
   }
   return execFileSync(process.execPath, ['-e', 'console.log(JSON.stringify(require(process.argv[1])))',
     join(source, 'apps/desktop/product-identity.cjs')], {
-    env: { ...process.env, KUNOMAX_DESKTOP_VARIANT: variant, KUNOMAX_PAYLOAD_TAG: stamp.tag || '',
+    env: { ...process.env, MAX_DESKTOP_VARIANT: variant, MAX_PAYLOAD_TAG: stamp.tag || '',
       // Commit builds stamp source='commit-build'; the display name carries
       // the short SHA (see product-identity.cjs). Tagged builds pass ''.
-      KUNOMAX_BUILD_COMMIT: stamp.source === 'commit-build' ? (stamp.commit || '') : '' },
+      MAX_BUILD_COMMIT: stamp.source === 'commit-build' ? (stamp.commit || '') : '' },
     encoding: 'utf8',
   }).trim()
 }
@@ -55,7 +55,7 @@ export async function bundleElectronMain({ source, out, stamp, dev = false }) {
   // Dev bundles leave the environment alone so source-tree resolution keeps working.
   const envBanner = dev
     ? ''
-    : `\nif (!globalThis.__kunomaxBundleEnvApplied) { globalThis.__kunomaxBundleEnvApplied = true; ${environmentDefaultsBanner(process.env.KUNOMAX_BUNDLE_ENV_JSON || '{}')} }`
+    : `\nif (!globalThis.__maxBundleEnvApplied) { globalThis.__maxBundleEnvApplied = true; ${environmentDefaultsBanner(process.env.MAX_BUNDLE_ENV_JSON || '{}')} }`
   const define = {}
   let bakedStamp = null
   if (!dev) {
@@ -65,9 +65,9 @@ export async function bundleElectronMain({ source, out, stamp, dev = false }) {
     // The baked bytes, and the clock the caller must record: re-reading the stamp
     // after this point would report a restamp the output never saw.
     bakedStamp = metadata.builtAt ?? null
-    define['process.env.KUNOMAX_DESKTOP_IS_PACKAGED'] = JSON.stringify(true)
-    define.__KUNOMAX_INSTALL_STAMP__ = raw
-    define.__KUNOMAX_PRODUCT_IDENTITY__ = productIdentity(source, metadata)
+    define['process.env.MAX_DESKTOP_IS_PACKAGED'] = JSON.stringify(true)
+    define.__MAX_INSTALL_STAMP__ = raw
+    define.__MAX_PRODUCT_IDENTITY__ = productIdentity(source, metadata)
   }
   mkdirSync(out, { recursive: true })
   if (existsSync(out)) {
@@ -82,7 +82,7 @@ export async function bundleElectronMain({ source, out, stamp, dev = false }) {
     const data = readFileSync(file).toString('base64')
     return `@font-face { font-family: "${family}"; font-weight: 100 900; src: url(data:font/ttf;base64,${data}); }`
   }).join('\n')
-  define.__KUNOMAX_CALLBACK_FONTS__ = JSON.stringify(callbackFonts)
+  define.__MAX_CALLBACK_FONTS__ = JSON.stringify(callbackFonts)
   const common = {
     absWorkingDir: join(source, 'apps/desktop'),
     bundle: true,

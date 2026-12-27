@@ -38,8 +38,8 @@ export interface PortalZoneClassificationInput {
 export function isConversationPane(paneId: string): boolean {
   return (
     isSessionStripPane(paneId) ||
-    paneId.startsWith('plugin-workspace:kunomax-bots:group:') ||
-    paneId.startsWith('kunomax-bots:')
+    paneId.startsWith('plugin-workspace:max-bots:group:') ||
+    paneId.startsWith('max-bots:')
   )
 }
 

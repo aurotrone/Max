@@ -224,9 +224,9 @@ class SessionTranscriptMixin(SessionStoreHost):
             if _spool_dropped(session_id, dropped) is None:
                 logger.warning("pending fallback failed for replaced state.db transcript on %s", session_id)
         try:
-            from kunomax_constants import get_kunomax_home
+            from max_constants import get_max_home
             from session_rescue import divert_session_transcript_jsonl
-            divert_session_transcript_jsonl(session_id, remaining, sessions_dir=get_kunomax_home() / "sessions")
+            divert_session_transcript_jsonl(session_id, remaining, sessions_dir=get_max_home() / "sessions")
         except Exception:
             logger.warning(
                 "JSONL divert failed for replaced state.db transcript on %s", session_id,

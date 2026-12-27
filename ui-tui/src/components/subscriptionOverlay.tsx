@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
-import { Box, Text, useInput } from '@kunomax/ink'
-import type { SubscriptionStateResponse, SubscriptionTierOption, SubscriptionUpgradeResponse } from '@kunomax/shared/gateway-types'
+import { Box, Text, useInput } from '@max/ink'
+import type { SubscriptionStateResponse, SubscriptionTierOption, SubscriptionUpgradeResponse } from '@max/shared/gateway-types'
 import { useEffect, useRef, useState } from 'react'
 
 import type {

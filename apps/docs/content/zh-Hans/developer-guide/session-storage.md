@@ -1,39 +1,39 @@
 # 会话存储
 
-Kunomax Agent 使用 SQLite 数据库（`~/.kunomax/state.db`）跨 CLI 和 gateway 会话持久化会话元数据、完整消息历史及模型配置。这替代了早期的逐会话 JSONL 文件方案。
+Max Agent 使用 SQLite 数据库（`~/.max/state.db`）跨 CLI 和 gateway 会话持久化会话元数据、完整消息历史及模型配置。这替代了早期的逐会话 JSONL 文件方案。
 
 源文件：`persistence/` 中的存储契约、入口 `persistence_assembly.py`（`open_persistence`、`open_persistence_reader`），以及 `persistence/sqlite/` 中的 SQLite 后端
 
-## Kunomax home 与智能体隔离 [#kunomax-home-与-profile-隔离]
+## Max home 与智能体隔离 [#max-home-与-profile-隔离]
 
-`get_kunomax_home()` 是状态与配置的权威文件系统解析器。它依次使用上下文本地覆盖、`KUNOMAX_HOME`
-环境变量，最后才是平台默认值（macOS 和 Linux 上为 `~/.kunomax`；Windows 上为
-`%LOCALAPPDATA%/kunomax`）。因此默认数据库始终是 `get_kunomax_home() / "state.db"`，
-调用方不应硬编码 `~/.kunomax/state.db`。
+`get_max_home()` 是状态与配置的权威文件系统解析器。它依次使用上下文本地覆盖、`MAX_HOME`
+环境变量，最后才是平台默认值（macOS 和 Linux 上为 `~/.max`；Windows 上为
+`%LOCALAPPDATA%/max`）。因此默认数据库始终是 `get_max_home() / "state.db"`，
+调用方不应硬编码 `~/.max/state.db`。
 
 命名智能体是相互隔离的目录：例如名为 `coder` 的智能体使用
-`<默认 Kunomax 根目录>/profiles/coder/`，拥有自己的 `state.db`、配置、日志和其他智能体级状态。
+`<默认 Max 根目录>/profiles/coder/`，拥有自己的 `state.db`、配置、日志和其他智能体级状态。
 为某个智能体创建数据库、读取配置或启动子进程的进程必须保留或传递该智能体的
-`KUNOMAX_HOME`；回退到默认根目录会把错误智能体的状态混入操作中。
+`MAX_HOME`；回退到默认根目录会把错误智能体的状态混入操作中。
 
-CLI 启动流程在导入 Kunomax 其余部分之前调用 `_apply_profile_override()`。显式的
-`--profile`/`-p` 会解析该智能体并把解析后的目录写入 `KUNOMAX_HOME`。没有显式选择器时，
-指向智能体的 `KUNOMAX_HOME` 会被保留；否则启动流程可以使用默认根目录中的活跃智能体
-选择。`HOME` 只决定在没有上下文覆盖和 `KUNOMAX_HOME` 时使用的平台默认值，修改 `HOME`
-不是选择命名智能体的安全方式。特别地，丢弃了 `KUNOMAX_HOME` 的子进程即使在另一个智能体
-处于激活状态时也可能回退到默认智能体，因此子进程的启动方应显式传递 `KUNOMAX_HOME`。
+CLI 启动流程在导入 Max 其余部分之前调用 `_apply_profile_override()`。显式的
+`--profile`/`-p` 会解析该智能体并把解析后的目录写入 `MAX_HOME`。没有显式选择器时，
+指向智能体的 `MAX_HOME` 会被保留；否则启动流程可以使用默认根目录中的活跃智能体
+选择。`HOME` 只决定在没有上下文覆盖和 `MAX_HOME` 时使用的平台默认值，修改 `HOME`
+不是选择命名智能体的安全方式。特别地，丢弃了 `MAX_HOME` 的子进程即使在另一个智能体
+处于激活状态时也可能回退到默认智能体，因此子进程的启动方应显式传递 `MAX_HOME`。
 
-`display_kunomax_home()` 仅用于面向用户的文本：它在可能时把解析出的 home 格式化为相对用户主目录
-的形式（例如 `~/.kunomax/profiles/coder`），并不提供另一套解析规则。
+`display_max_home()` 仅用于面向用户的文本：它在可能时把解析出的 home 格式化为相对用户主目录
+的形式（例如 `~/.max/profiles/coder`），并不提供另一套解析规则。
 
 ### 测试隔离守卫
 
-测试必须使用临时 `KUNOMAX_HOME` 或显式的临时数据库路径。实时系统守卫会在测试上下文进程打开
-真实默认 Kunomax 根目录或真实命名智能体下的生产 `state.db` 之前抛出异常，防止 fixture 数据或
+测试必须使用临时 `MAX_HOME` 或显式的临时数据库路径。实时系统守卫会在测试上下文进程打开
+真实默认 Max 根目录或真实命名智能体下的生产 `state.db` 之前抛出异常，防止 fixture 数据或
 SQLite 副作用触及正在使用的安装。
 
-`KUNOMAX_STATE_DB_GUARD_BYPASS=1` 是仅供测试使用的逃生口，用于确实必须访问实时数据库的派生子进程。
-进程内的等价逃生口是 `@pytest.mark.live_system_guard_bypass`。不要在普通 Kunomax 命令、开发 shell
+`MAX_STATE_DB_GUARD_BYPASS=1` 是仅供测试使用的逃生口，用于确实必须访问实时数据库的派生子进程。
+进程内的等价逃生口是 `@pytest.mark.live_system_guard_bypass`。不要在普通 Max 命令、开发 shell
 或应用配置中设置任一绕过：它会禁用保护实时会话历史的守卫（一个硬性的 `RuntimeError`），而导出了
 它的 shell 会把该绕过传给之后的每一次 pytest 运行。
 
@@ -41,7 +41,7 @@ SQLite 副作用触及正在使用的安装。
 ## 架构概览
 
 ```
-~/.kunomax/state.db (SQLite, WAL mode)
+~/.max/state.db (SQLite, WAL mode)
 ├── sessions              — 会话元数据、token 计数、计费信息
 ├── messages              — 每个会话的完整消息历史
 ├── messages_fts          — FTS5 虚拟表（content + tool_name + tool_calls）
@@ -213,7 +213,7 @@ FTS5 表通过三个触发器与 `messages` 表保持同步，分别在 INSERT�
 
 ## 写入竞争处理
 
-多个 kunomax 进程（gateway + CLI 会话 + worktree agent）共享同一个 `state.db`。SQLite 后端的存储持有者（`persistence/sqlite/_holder.py` 中的 `StoreHolder`）通过以下方式处理写入竞争：
+多个 max 进程（gateway + CLI 会话 + worktree agent）共享同一个 `state.db`。SQLite 后端的存储持有者（`persistence/sqlite/_holder.py` 中的 `StoreHolder`）通过以下方式处理写入竞争：
 
 - **短 SQLite 超时**（1 秒），而非默认的 30 秒
 - **应用层重试**，带随机抖动（20–150ms，最多 15 次重试）
@@ -240,7 +240,7 @@ _CHECKPOINT_EVERY_N_WRITES = 50
 from pathlib import Path
 from persistence_assembly import open_persistence, open_persistence_reader, profile_scope
 
-store = open_persistence(profile_scope())          # 默认：get_kunomax_home() / "state.db"
+store = open_persistence(profile_scope())          # 默认：get_max_home() / "state.db"
 store = open_persistence(profile_scope("coder"))   # 命名 profile 的存储
 store = open_persistence(profile_scope(home=Path("/tmp/test-home")))  # <home>/state.db
 store.close()                                      # 每个句柄只释放一次引用
@@ -456,8 +456,8 @@ store.sessions.delete("sess_abc123", media_root=media_root)
 
 ## 数据库位置
 
-默认路径：`~/.kunomax/state.db`
+默认路径：`~/.max/state.db`
 
-该路径由 `kunomax_constants.get_kunomax_home()` 推导，默认解析为 `~/.kunomax/`，或 `KUNOMAX_HOME` 环境变量的值。
+该路径由 `max_constants.get_max_home()` 推导，默认解析为 `~/.max/`，或 `MAX_HOME` 环境变量的值。
 
 数据库文件、WAL 文件（`state.db-wal`）和共享内存文件（`state.db-shm`）均创建于同一目录。

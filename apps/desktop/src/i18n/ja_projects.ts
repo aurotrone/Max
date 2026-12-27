@@ -41,9 +41,9 @@ export const jaProjects: NonNullable<TranslationOverrides['sidebar']>['projects'
   undoHide: '元に戻す',
   createFailed: 'プロジェクトを作成できませんでした',
   staleBackend:
-    'プロジェクトを作成するには Kunomax バックエンドを更新してください。バックエンドがこのデスクトップアプリより古いです（設定 → 更新 → バックエンド）。',
+    'プロジェクトを作成するには Max バックエンドを更新してください。バックエンドがこのデスクトップアプリより古いです（設定 → 更新 → バックエンド）。',
   deleteConfirm:
-    'Kunomax から保存済みプロジェクトを削除します。ファイル・git リポジトリ・ワークツリーはそのまま残ります。',
+    'Max から保存済みプロジェクトを削除します。ファイル・git リポジトリ・ワークツリーはそのまま残ります。',
   startWork: '新しいワークツリー',
   newWorktreeTitle: '新しいワークツリー',
   newWorktreeDesc: 'このワークツリーのブランチ名を入力してください。',
@@ -53,10 +53,10 @@ export const jaProjects: NonNullable<TranslationOverrides['sidebar']>['projects'
   baseBranchNone: 'ブランチが見つかりません',
   startWorkFailed: 'ワークツリーを作成できませんでした',
   worktreeStaleBackend:
-    'このリモート接続でワークツリーを作成するには Kunomax バックエンドを更新してください — git ワークツリー API 以前のバージョンです。',
+    'このリモート接続でワークツリーを作成するには Max バックエンドを更新してください — git ワークツリー API 以前のバージョンです。',
   lowDiskTitle: '新しいワークツリーに必要なディスク容量が足りません',
   lowDiskBody: (free, need) =>
-    `新しいワークツリーにはこのディスクに ${need} の空きが必要ですが、残りは ${free} です。\`kunomax worktree prune --emergency\` で空きを作るか、config.yaml に \`worktree_min_free_gb: 0\` を設定してこのチェックを無効にしてください。`,
+    `新しいワークツリーにはこのディスクに ${need} の空きが必要ですが、残りは ${free} です。\`max worktree prune --emergency\` で空きを作るか、config.yaml に \`worktree_min_free_gb: 0\` を設定してこのチェックを無効にしてください。`,
   lowDiskFree: '空き',
   lowDiskNeeded: '必要',
   lowDiskRepo: 'リポジトリ',

@@ -8,7 +8,7 @@ from urllib.parse import quote
 import requests
 from pydantic import ValidationError
 
-from kunomax_cli.nous_account import resolve_nous_portal_base_url
+from max_cli.nous_account import resolve_nous_portal_base_url
 from tools.connectors.gateway.errors import (
     GatewayAuthError,
     GatewayUnavailable,

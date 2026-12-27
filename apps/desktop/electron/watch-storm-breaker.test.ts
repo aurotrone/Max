@@ -441,7 +441,7 @@ describe('watch snapshots', () => {
   let dir = ''
 
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-watch-snapshot-'))
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-watch-snapshot-'))
   })
 
   afterEach(() => {

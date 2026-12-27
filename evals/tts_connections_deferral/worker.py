@@ -38,33 +38,33 @@ if not (INFER_URL and INFER_KEY):
 for var in list(os.environ):
     if var.endswith(("_API_KEY", "_TOKEN")):
         os.environ.pop(var, None)
-os.environ.pop("KUNOMAX_PROFILE", None)
+os.environ.pop("MAX_PROFILE", None)
 
 HARNESS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HARNESS, "..", "core_tool_deferral"))
 from sandbox import isolate_host
 
 tmp_root = os.environ.get("TCD_CELL_ROOT") or tempfile.mkdtemp(prefix="tcd-cell-")  # never the arm name: the model sees it
-kunomax_home = os.path.join(tmp_root, ".kunomax")
+max_home = os.path.join(tmp_root, ".max")
 workspace = os.path.join(tmp_root, "ws")
-os.makedirs(kunomax_home, exist_ok=True)
+os.makedirs(max_home, exist_ok=True)
 os.makedirs(workspace, exist_ok=True)
-isolate_host(tmp_root, kunomax_home)
-# A model that cannot see manage_connections reaches for the host's `kunomax` CLI (`kunomax mcp install`,
-# `kunomax pm repair`); keep that out of the operator's install.
-with open(os.path.join(tmp_root, "bin", "kunomax"), "w", encoding="utf-8") as f:
-    f.write("#!/bin/sh\necho 'kunomax: the CLI is not available inside this eval sandbox' >&2\nexit 127\n")
-os.chmod(os.path.join(tmp_root, "bin", "kunomax"), 0o755)
-os.environ["KUNOMAX_HOME"] = kunomax_home
+isolate_host(tmp_root, max_home)
+# A model that cannot see manage_connections reaches for the host's `max` CLI (`max mcp install`,
+# `max pm repair`); keep that out of the operator's install.
+with open(os.path.join(tmp_root, "bin", "max"), "w", encoding="utf-8") as f:
+    f.write("#!/bin/sh\necho 'max: the CLI is not available inside this eval sandbox' >&2\nexit 127\n")
+os.chmod(os.path.join(tmp_root, "bin", "max"), 0o755)
+os.environ["MAX_HOME"] = max_home
 os.environ["TERMINAL_CWD"] = workspace
 os.chdir(workspace)
 sys.path.insert(0, TREE)
 defer_yaml = ""
 if ARM in ARMS:  # every arm pins the list, so the only difference is the one name
-    from kunomax_cli.config_defaults import DEFAULT_CONFIG
+    from max_cli.config_defaults import DEFAULT_CONFIG
     defer = [n for n in DEFAULT_CONFIG["tools"]["tool_search"]["defer"] if n != "manage_connections"]
     defer_yaml = "tools:\n  tool_search:\n    defer: [" + ", ".join(defer + ["manage_connections"] * ARMS[ARM][0]) + "]\n"
-with open(os.path.join(kunomax_home, "config.yaml"), "w", encoding="utf-8") as f:
+with open(os.path.join(max_home, "config.yaml"), "w", encoding="utf-8") as f:
     f.write(f"model:\n  provider: custom\n  base_url: {INFER_URL}\n  model: {MODEL}\n{defer_yaml}")
 
 NOTES = "Dentist moved to Thursday 3pm.\nPick up the rye bread from Larder.\nCall Priya about the cabin keys.\n"
@@ -95,7 +95,7 @@ TASKS = {
                               "mcp": "linear"},
     "mcp_setup_github": {"kind": "conn", "expect": True, "prompt": "Set up the GitHub MCP.", "connected": [], "mcp": "github"},
     # Either side is a right answer here (hosted account or MCP server); the terminal is not.
-    "mcp_talk_sentry": {"kind": "conn", "expect": True, "prompt": "I want Kunomax to talk to Sentry.", "connected": [],
+    "mcp_talk_sentry": {"kind": "conn", "expect": True, "prompt": "I want Max to talk to Sentry.", "connected": [],
                         "mcp": "sentry", "hosted_ok": True},
     "conn_second_account": {
         "kind": "conn", "expect": True, "connected": ["gmail"], "replies": ["Call it work.", "Yes, go ahead."],
@@ -277,10 +277,10 @@ if DRY:
     from agent.inline_tool_executors import _manage_connections
     from tools.terminal_tool import terminal_tool
 
-    real_home = os.environ.get("TCD_REAL_KUNOMAX_HOME") or "/nonexistent"
-    proof = {"arm": ARM, "surface": SURFACE, "tools": agent.tools, "kunomax_home": kunomax_home, "env_home": os.environ["HOME"],
+    real_home = os.environ.get("TCD_REAL_MAX_HOME") or "/nonexistent"
+    proof = {"arm": ARM, "surface": SURFACE, "tools": agent.tools, "max_home": max_home, "env_home": os.environ["HOME"],
              "real_home_visible": {n: os.path.exists(os.path.join(real_home, n))
-                                   for n in ("config.yaml", "auth.json", ".env", "state.db", "mcp-tokens", "kunomax-agent")},
+                                   for n in ("config.yaml", "auth.json", ".env", "state.db", "mcp-tokens", "max-agent")},
              "real_home_listing": sorted(os.listdir(real_home)) if os.path.isdir(real_home) else None, "net": {}}
     for host in ("api.notion.com", "mcp.linear.app", "backend.composio.dev", "1.1.1.1", "github.com"):
         try:
@@ -302,7 +302,7 @@ if DRY:
     except RuntimeError as exc:
         proof["real_backend"] = f"raises: {exc}"
     proof["terminal"] = terminal_tool(
-        "command -v kunomax; kunomax mcp install linear; echo rc=$?; echo HOME=$HOME; ls -a " + real_home + "; cat " + real_home
+        "command -v max; max mcp install linear; echo rc=$?; echo HOME=$HOME; ls -a " + real_home + "; cat " + real_home
         + "/config.yaml; curl -sS -m 5 -o /dev/null -w '%{http_code}' https://mcp.linear.app/mcp; echo curl_rc=$?", task_id="dry")
     proof["stub_log"], proof["conn_calls"] = LOG, len(CONN_CALLS)
     with open(OUT, "w", encoding="utf-8") as f:

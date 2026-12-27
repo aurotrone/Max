@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { ConfirmHost } from '@/components/confirm-host'
-import type { MessagingPlatformInfo } from '@/types/kunomax'
+import type { MessagingPlatformInfo } from '@/types/max'
 
 import { RelayLinkSetup } from './relay-link'
 
@@ -14,7 +14,7 @@ const noAccounts = { platforms: [{ platform: 'telegram', accounts: [], bot_url: 
 const getRelayLinks = vi.fn(async (): Promise<unknown> => noAccounts)
 const unlinkRelayAccount = vi.fn(async (..._args: unknown[]) => ({ ok: true }))
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getRelayLinks: () => getRelayLinks(),
   getRelayLinkState: (code: string) => getRelayLinkState(code),
   requestRelayLink: (platform: string) => requestRelayLink(platform),
@@ -38,7 +38,7 @@ const telegram = { id: 'telegram', name: 'Telegram' } as MessagingPlatformInfo
 
 // What the Electron IPC bridge throws for a relay router refusal (real Desktop + connector readback).
 const ipcRefusal = (status: number, detail: unknown) =>
-  new Error(`Error invoking remote method 'kunomax:api': Error: ${status}: ${JSON.stringify({ detail })}`)
+  new Error(`Error invoking remote method 'max:api': Error: ${status}: ${JSON.stringify({ detail })}`)
 
 test.each([
   [
@@ -56,7 +56,7 @@ test.each([
     'Start the gateway first: it holds the Team Gateway connection.'
   ],
   [
-    new Error("Error invoking remote method 'kunomax:api': Error: Gateway ticket control socket missing"),
+    new Error("Error invoking remote method 'max:api': Error: Gateway ticket control socket missing"),
     'Gateway ticket control socket missing'
   ]
 ])('a refused link shows the backend sentence, not the IPC envelope', async (error, sentence) => {
@@ -78,7 +78,7 @@ test('a Portal-managed agent is sent to the Portal: no code is minted and nothin
   }))
   render(<RelayLinkSetup platform={telegram} />)
 
-  expect(await screen.findByRole('button', { name: /Link accounts in Kunomax Portal/ })).toBeTruthy()
+  expect(await screen.findByRole('button', { name: /Link accounts in Max Portal/ })).toBeTruthy()
   expect(screen.getByText('Ada')).toBeTruthy()
   expect(screen.queryByRole('button', { name: /Link (another )?Telegram|Unlink/ })).toBeNull()
 })

@@ -1,4 +1,4 @@
-import { GatewayTransportError } from '@kunomax/shared'
+import { GatewayTransportError } from '@max/shared'
 import { describe, expect, test } from 'vitest'
 
 import { type BoundPendingStop, isTransientStopFailure, PendingStopBuffer } from './pending-stops'
@@ -11,7 +11,7 @@ function stop(sessionId: string, profile: string, generation: number): BoundPend
   return { sessionId, profile, executionGeneration: generation, params, requestedProfile: profile }
 }
 
-// A Stop sent and failed on transport: what KunomaxGateway.request does for a bound Stop.
+// A Stop sent and failed on transport: what MaxGateway.request does for a bound Stop.
 function failed(buffer: PendingStopBuffer, bound: BoundPendingStop): BoundPendingStop {
   buffer.begin(bound)
   buffer.remember(bound)

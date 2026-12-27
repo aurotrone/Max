@@ -1,5 +1,5 @@
 /**
- * Kunomax Cloud owns updates for its agents: it replaces the agent's image, so
+ * Max Cloud owns updates for its agents: it replaces the agent's image, so
  * no in-app updater may be offered there. Two shapes reach a Cloud agent:
  *
  * - the Webapp served BY a Cloud agent (the tab's own origin is the agent):
@@ -8,29 +8,29 @@
  *   the Desktop app on this machine still updates itself.
  */
 
-import { isKunomaxCloudUrl } from '@kunomax/shared'
+import { isMaxCloudUrl } from '@max/shared'
 import { computed } from 'nanostores'
 
-import type { KunomaxConnection } from '@/global'
-import { servedByKunomaxCloud } from '@/lib/kunomax-cloud-host'
+import type { MaxConnection } from '@/global'
+import { servedByMaxCloud } from '@/lib/max-cloud-host'
 import type { UpdateTarget } from '@/lib/update-copy'
 import { $connection } from '@/store/session'
 
-/** Native Desktop whose active backend is a Kunomax Cloud agent. */
-export function connectedToKunomaxCloud(connection: KunomaxConnection | null): boolean {
-  return connection?.mode === 'remote' && (connection.remoteKind === 'cloud' || isKunomaxCloudUrl(connection.baseUrl))
+/** Native Desktop whose active backend is a Max Cloud agent. */
+export function connectedToMaxCloud(connection: MaxConnection | null): boolean {
+  return connection?.mode === 'remote' && (connection.remoteKind === 'cloud' || isMaxCloudUrl(connection.baseUrl))
 }
 
-/** Whether Kunomax Cloud owns updates for `target` under `connection`. */
-export function cloudOwnsUpdates(target: UpdateTarget, connection: KunomaxConnection | null = $connection.get()): boolean {
-  return servedByKunomaxCloud() || (target === 'backend' && connectedToKunomaxCloud(connection))
+/** Whether Max Cloud owns updates for `target` under `connection`. */
+export function cloudOwnsUpdates(target: UpdateTarget, connection: MaxConnection | null = $connection.get()): boolean {
+  return servedByMaxCloud() || (target === 'backend' && connectedToMaxCloud(connection))
 }
 
 /**
- * The target a generic "Update Kunomax" command acts on: the connected backend
- * in remote mode, unless Kunomax Cloud owns it — then this machine's own app.
+ * The target a generic "Update Max" command acts on: the connected backend
+ * in remote mode, unless Max Cloud owns it — then this machine's own app.
  */
-export function updateTargetFor(connection: KunomaxConnection | null): UpdateTarget {
+export function updateTargetFor(connection: MaxConnection | null): UpdateTarget {
   return connection?.mode === 'remote' && !cloudOwnsUpdates('backend', connection) ? 'backend' : 'client'
 }
 

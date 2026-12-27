@@ -15,14 +15,14 @@
 
 import {
   JsonRpcGatewayClient,
-  buildKunomaxWebSocketUrl,
+  buildMaxWebSocketUrl,
   isRelayGatewayCloseCode,
   type ConnectionState,
   type GatewayEvent,
   type GatewayEventName,
-} from "@kunomax/shared";
+} from "@max/shared";
 
-import { KUNOMAX_BASE_PATH, buildWsAuthParam } from "@/lib/api";
+import { MAX_BASE_PATH, buildWsAuthParam } from "@/lib/api";
 import { SESSION_TOKEN_UNAVAILABLE } from "@/lib/chat-sidebar-banner";
 import { maybeReloadForLoopbackWsAuthFailure } from "@/lib/dashboard-auth-reload";
 
@@ -53,14 +53,14 @@ export class GatewayClient extends JsonRpcGatewayClient {
     const authParam = token ? (["token", token] as const) : await buildWsAuthParam();
     if (!authParam[1]) {
       throw new Error(
-        `${SESSION_TOKEN_UNAVAILABLE} — page must be served by the Kunomax dashboard server`,
+        `${SESSION_TOKEN_UNAVAILABLE} — page must be served by the Max dashboard server`,
       );
     }
 
     await super.connect(
-      buildKunomaxWebSocketUrl({
+      buildMaxWebSocketUrl({
         authParam,
-        basePath: KUNOMAX_BASE_PATH,
+        basePath: MAX_BASE_PATH,
         path: "/api/ws",
       }),
     );

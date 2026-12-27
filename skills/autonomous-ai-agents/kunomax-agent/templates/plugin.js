@@ -1,16 +1,16 @@
 /**
- * Kunomax desktop plugin template. Save as:
- *   <kunomax home>/desktop-plugins/<id>/plugin.js   (folder name == id)
- * where <kunomax home> is ~/.kunomax by default, or ~/.kunomax/profiles/<name>
- * when running a named profile (`kunomax -p <name>`). Run `kunomax doctor` (or
+ * Max desktop plugin template. Save as:
+ *   <max home>/desktop-plugins/<id>/plugin.js   (folder name == id)
+ * where <max home> is ~/.max by default, or ~/.max/profiles/<name>
+ * when running a named profile (`max -p <name>`). Run `max doctor` (or
  * check the app's Settings → Plugins folder path) if unsure which is active.
  * Then run "Reload desktop plugins" from ⌘K in the desktop app.
  *
  * Plain ESM, loaded uncompiled — UI is jsx() calls, not JSX syntax.
- * Only these imports resolve: @kunomax/plugin-sdk, react, react/jsx-runtime.
+ * Only these imports resolve: @max/plugin-sdk, react, react/jsx-runtime.
  */
 
-import { cn, haptic, host, Tip, usePluginI18n, useValue } from '@kunomax/plugin-sdk'
+import { cn, haptic, host, Tip, usePluginI18n, useValue } from '@max/plugin-sdk'
 import { jsx, jsxs } from 'react/jsx-runtime'
 
 // Ship your OWN strings (never edit core en.ts). `usePluginI18n` resolves them

@@ -6,17 +6,17 @@ import { $previewTabs, closeRightRail } from '@/store/preview'
 
 import { DirectiveContent } from './directive-content'
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
 
-const PR_URL = 'https://github.com/aurotrone/kunomax/pull/107950'
+const PR_URL = 'https://github.com/aurotrone/max/pull/107950'
 
 function installDesktopBridge() {
   const openExternal = vi.fn().mockResolvedValue(undefined)
 
-  desktopWindow.kunomaxDesktop = {
+  desktopWindow.maxDesktop = {
     fetchLinkTitle: vi.fn().mockResolvedValue(''),
     openExternal
-  } as unknown as Window['kunomaxDesktop']
+  } as unknown as Window['maxDesktop']
 
   return openExternal
 }
@@ -25,7 +25,7 @@ afterEach(() => {
   closeRightRail()
   vi.restoreAllMocks()
   cleanup()
-  delete desktopWindow.kunomaxDesktop
+  delete desktopWindow.maxDesktop
   document.body.replaceChildren()
 })
 

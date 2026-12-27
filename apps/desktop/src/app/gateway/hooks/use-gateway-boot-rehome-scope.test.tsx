@@ -92,7 +92,7 @@ function Harness() {
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshKunomaxConfig: async () => undefined,
+    refreshMaxConfig: async () => undefined,
     refreshSessions: async () => undefined
   })
 
@@ -140,7 +140,7 @@ afterEach(() => {
   $connection.set(null)
   vi.useRealTimers()
   ;(globalThis as { WebSocket: unknown }).WebSocket = originalWebSocket
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
 })
 
 async function flushAsync() {
@@ -152,7 +152,7 @@ async function flushAsync() {
 it('a Settings re-home publishes (box, default) as one pair while the new ticket is in flight', async () => {
   const desktop = fakeDesktop()
 
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+  ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
   render(<Harness />)
   await flushAsync()
   expect($apiRequestScope.get()).toEqual({ connectionId: 'local', profile: 'alpha' })

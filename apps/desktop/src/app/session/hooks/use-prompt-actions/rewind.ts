@@ -10,12 +10,12 @@
  */
 
 import type { AppendMessage, ThreadMessage } from '@assistant-ui/react'
-import { JsonRpcGatewayError, randomUuid } from '@kunomax/shared'
+import { JsonRpcGatewayError, randomUuid } from '@max/shared'
 
 import { agentOnlyNoteFor } from '@/app/chat/composer/contrib'
 import type { ClientSessionState, ImageAttachResponse } from '@/app/types'
 import { unquoteReferenceValue } from '@/components/assistant-ui/reference-kinds'
-import { PROMPT_SUBMIT_REQUEST_TIMEOUT_MS } from '@/kunomax'
+import { PROMPT_SUBMIT_REQUEST_TIMEOUT_MS } from '@/max'
 import {
   branchGroupForUser,
   type ChatMessage,

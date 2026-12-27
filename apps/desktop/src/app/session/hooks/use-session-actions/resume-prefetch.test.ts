@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/kunomax', () => ({ getLatestSessionMessages: vi.fn() }))
+vi.mock('@/max', () => ({ getLatestSessionMessages: vi.fn() }))
 
-const { getLatestSessionMessages } = await import('@/kunomax')
+const { getLatestSessionMessages } = await import('@/max')
 const { coldTranscriptPrefetch, startHoistedTranscriptPrefetch } = await import('./resume-prefetch')
 
 const scope = { connectionId: 'remote-a', profile: 'work' }

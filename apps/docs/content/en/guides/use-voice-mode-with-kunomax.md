@@ -1,14 +1,14 @@
 ---
 sidebar_position: 8
-title: "Use Voice Mode with Kunomax"
-description: "A practical guide to setting up and using Kunomax voice mode across CLI, Telegram, Discord, and Discord voice channels"
+title: "Use Voice Mode with Max"
+description: "A practical guide to setting up and using Max voice mode across CLI, Telegram, Discord, and Discord voice channels"
 ---
 
-# Use Voice Mode with Kunomax
+# Use Voice Mode with Max
 
 Python dependency commands on this page use a
 [PM-prepared source checkout](../reference/package-management.md#developer-workflow).
-After a dependency change, reactivate the checkout and restart Kunomax.
+After a dependency change, reactivate the checkout and restart Max.
 
 This guide is the practical companion to the [Voice Mode feature reference](../user-guide/features/voice-mode.md).
 
@@ -23,12 +23,12 @@ If the feature page explains what voice mode can do, this guide shows how to act
 Voice mode is especially useful when:
 - you want a hands-free CLI workflow
 - you want spoken responses in Telegram or Discord
-- you want Kunomax sitting in a Discord voice channel for live conversation
+- you want Max sitting in a Discord voice channel for live conversation
 - you want quick idea capture, debugging, or back-and-forth while walking around instead of typing
 
 ## Choose your voice mode setup
 
-There are really three different voice experiences in Kunomax.
+There are really three different voice experiences in Max.
 
 | Mode | Best for | Platform |
 |---|---|---|
@@ -41,15 +41,15 @@ A good path is:
 2. enable voice replies second
 3. move to Discord voice channels last if you want the full experience
 
-## Step 1: make sure normal Kunomax works first
+## Step 1: make sure normal Max works first
 
 Before touching voice mode, verify that:
-- Kunomax starts
+- Max starts
 - your provider is configured
 - the agent can answer text prompts normally
 
 ```bash
-kunomax
+max
 ```
 
 Ask something simple:
@@ -65,24 +65,24 @@ If that is not solid yet, fix text mode first.
 ### CLI microphone + playback
 
 ```bash
-cd ~/.kunomax/kunomax-agent && python -c "import pm; pm.sync_venv(['voice'], explicit=True)"
+cd ~/.max/max-agent && python -c "import pm; pm.sync_venv(['voice'], explicit=True)"
 ```
 
 ### Messaging platforms
 
 ```bash
-cd ~/.kunomax/kunomax-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"
+cd ~/.max/max-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"
 ```
 
 ### Premium ElevenLabs TTS
 
 ```bash
-cd ~/.kunomax/kunomax-agent && python -c "import pm; pm.sync_venv(['tts-premium'], explicit=True)"
+cd ~/.max/max-agent && python -c "import pm; pm.sync_venv(['tts-premium'], explicit=True)"
 ```
 
 ### Local NeuTTS (optional)
 
-The declared `neutts` dependency requires Python below 3.14. The Kunomax runtime
+The declared `neutts` dependency requires Python below 3.14. The Max runtime
 requires Python 3.14, so requesting this extra does not install NeuTTS there.
 Choose a compatible provider. A separately managed NeuTTS command provider
 needs its own supported Python environment.
@@ -120,7 +120,7 @@ Why these matter:
 
 ## Step 4: choose STT and TTS providers
 
-Kunomax supports both local and cloud speech stacks.
+Max supports both local and cloud speech stacks.
 
 ### Easiest / cheapest setup
 
@@ -132,7 +132,7 @@ This is usually the best place to start.
 
 ### Environment file example
 
-Add to `~/.kunomax/.env`:
+Add to `~/.max/.env`:
 
 ```bash
 # Cloud STT options (local needs no key)
@@ -159,12 +159,12 @@ ELEVENLABS_API_KEY=***
 - `openai` → good middle ground
 - `mistral` → multilingual, native Opus
 
-### If you use `kunomax setup`
+### If you use `max setup`
 
 Setup requests declared Python extras through PM. It cannot override their
 Python-version or platform markers:
 
-The declared `neutts` dependency requires Python below 3.14. The Kunomax runtime
+The declared `neutts` dependency requires Python below 3.14. The Max runtime
 requires Python 3.14, so requesting this extra does not install NeuTTS there.
 Choose a compatible provider. A separately managed NeuTTS command provider
 needs its own supported Python environment.
@@ -226,10 +226,10 @@ tts:
 
 ## Turn it on
 
-Start Kunomax:
+Start Max:
 
 ```bash
-kunomax
+max
 ```
 
 Inside the CLI:
@@ -247,7 +247,7 @@ Workflow:
 1. press `Ctrl+B`
 2. speak
 3. wait for silence detection to stop recording automatically
-4. Kunomax transcribes and responds
+4. Max transcribes and responds
 5. if TTS is on, it speaks the answer
 6. the loop can automatically restart for continuous use
 
@@ -281,17 +281,17 @@ Then continue hands-free:
 Great for:
 - walking around while thinking
 - dictating half-formed ideas
-- asking Kunomax to structure your thoughts in real time
+- asking Max to structure your thoughts in real time
 
 #### Accessibility / low-typing sessions
 
-If typing is inconvenient, voice mode is one of the fastest ways to stay in the full Kunomax loop.
+If typing is inconvenient, voice mode is one of the fastest ways to stay in the full Max loop.
 
 ## Tuning CLI behavior
 
 ### Silence threshold
 
-If Kunomax starts/stops too aggressively, tune:
+If Max starts/stops too aggressively, tune:
 
 ```yaml
 voice:
@@ -322,12 +322,12 @@ voice:
 
 This mode is simpler than full voice channels.
 
-Kunomax stays a normal chat bot, but can speak replies.
+Max stays a normal chat bot, but can speak replies.
 
 ### Start the gateway
 
 ```bash
-kunomax gateway
+max gateway
 ```
 
 ### Turn on voice replies
@@ -364,7 +364,7 @@ or
 Use when:
 - you are away from your machine
 - you want to send voice notes and get quick spoken replies
-- you want Kunomax to function like a portable research or ops assistant
+- you want Max to function like a portable research or ops assistant
 
 #### Discord DMs with spoken output
 
@@ -374,7 +374,7 @@ Useful when you want private interaction without server-channel mention behavior
 
 This is the most advanced mode.
 
-Kunomax joins a Discord VC, listens to user speech, transcribes it, runs the normal agent pipeline, and speaks replies back into the channel.
+Max joins a Discord VC, listens to user speech, transcribes it, runs the normal agent pipeline, and speaks replies back into the channel.
 
 ## Required Discord permissions
 
@@ -401,9 +401,9 @@ In a Discord text channel where the bot is present:
 ### What happens when joined
 
 - users speak in the VC
-- Kunomax detects speech boundaries
+- Max detects speech boundaries
 - transcripts are posted in the associated text channel
-- Kunomax responds in text and audio
+- Max responds in text and audio
 - the text channel is the one where `/voice join` was issued
 
 ### Best practices for Discord VC use
@@ -468,8 +468,8 @@ By default, the bot needs an `@mention` in Discord server text channels unless c
 
 If you want the shortest path to success:
 
-1. get text Kunomax working
-2. run `kunomax setup tts` to enable voice support
+1. get text Max working
+2. run `max setup tts` to enable voice support
 3. use CLI voice mode with local STT + Edge TTS
 4. then enable `/voice on` in Telegram or Discord
 5. only after that, try Discord VC mode

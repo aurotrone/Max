@@ -96,15 +96,15 @@ def main():
                 store = home / "auth.json"
                 store.write_text(json.dumps({"version": 1, "providers": providers, "active_provider": provider, "credential_pool": {provider: rows}}), encoding="utf-8")
                 env = {k: v for k, v in os.environ.items() if not any(t in k for t in
-                       ("TOKEN", "API_KEY", "SECRET", "PASSWORD", "KUNOMAX", "PYTEST"))}
-                env.update(HOME=temp, KUNOMAX_HOME=temp, KUNOMAX_SHARED_AUTH_DIR=str(home / "shared"), PYTHONPATH=str(Path(args.repo).absolute()), TERM="xterm")
+                       ("TOKEN", "API_KEY", "SECRET", "PASSWORD", "MAX", "PYTEST"))}
+                env.update(HOME=temp, MAX_HOME=temp, MAX_SHARED_AUTH_DIR=str(home / "shared"), PYTHONPATH=str(Path(args.repo).absolute()), TERM="xterm")
                 bootstrap = ("import sys, httpx; original_send=httpx.Client.send; "
                              "httpx.Client.send=lambda self, request, **kw: original_send(self, request, **kw) "
                              "if request.url.host == '127.0.0.1' else (_ for _ in ()).throw(AssertionError('NONLOCAL_NETWORK')); "
-                             "from kunomax_cli import auth_codex; "
+                             "from max_cli import auth_codex; "
                              f"auth_codex.CODEX_OAUTH_TOKEN_URL='http://127.0.0.1:{server.server_port}/token'; "
-                             "from kunomax_cli.main import main; "
-                             f"sys.argv=['kunomax','auth',*{command!r}]; main()")
+                             "from max_cli.main import main; "
+                             f"sys.argv=['max','auth',*{command!r}]; main()")
                 master, slave = pty.openpty()
                 child = subprocess.Popen([sys.executable, "-c", bootstrap], cwd=args.repo,
                                          env=env, stdin=slave, stdout=slave, stderr=slave)

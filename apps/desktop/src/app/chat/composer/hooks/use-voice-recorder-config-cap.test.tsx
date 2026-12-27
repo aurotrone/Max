@@ -73,14 +73,14 @@ describe('dictation cap from voice.max_recording_seconds', () => {
     micHandle.stop.mockClear()
     vi.mocked(syncSttLease).mockClear()
     api.mockReset()
-    Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: { api } })
+    Object.defineProperty(window, 'maxDesktop', { configurable: true, value: { api } })
   })
 
   afterEach(() => {
     cleanup()
     setApiRequestConnection(null)
     setApiRequestProfile(null)
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
     vi.useRealTimers()
   })
 

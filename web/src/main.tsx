@@ -7,7 +7,7 @@ import { SystemActionsProvider } from "./contexts/SystemActions";
 import { I18nProvider } from "./i18n";
 import { exposePluginSDK } from "./plugins";
 import { ThemeProvider } from "./themes";
-import { KUNOMAX_BASE_PATH } from "./lib/api";
+import { MAX_BASE_PATH } from "./lib/api";
 import { adoptLaunchSession } from "./lib/launch-session";
 import { LaunchLinkRequired } from "./components/LaunchLinkRequired";
 import { startChunkLoadRecovery } from "./lib/chunk-load-recovery";
@@ -21,12 +21,12 @@ if (import.meta.env.PROD) startChunkLoadRecovery();
 exposePluginSDK();
 
 // Outside the sign-in gate the page carries no credential: this tab holds one only after a
-// launch link from `kunomax dashboard` (kept across reloads in its sessionStorage).
-const signedIn = !!window.__KUNOMAX_AUTH_REQUIRED__ || adoptLaunchSession(KUNOMAX_BASE_PATH);
+// launch link from `max dashboard` (kept across reloads in its sessionStorage).
+const signedIn = !!window.__MAX_AUTH_REQUIRED__ || adoptLaunchSession(MAX_BASE_PATH);
 
 createRoot(document.getElementById("root")!).render(
   signedIn ? (
-    <BrowserRouter basename={KUNOMAX_BASE_PATH || undefined}>
+    <BrowserRouter basename={MAX_BASE_PATH || undefined}>
       <I18nProvider>
         <ThemeProvider>
           <SystemActionsProvider>

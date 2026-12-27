@@ -15,13 +15,13 @@ import { describe, expect, it, vi } from 'vitest'
 // on Win32 regardless of glass support.
 vi.hoisted(() => {
   Object.defineProperty(globalThis.navigator, 'platform', { configurable: true, value: 'Win32' })
-  Object.defineProperty(globalThis.window, 'kunomaxDesktop', {
+  Object.defineProperty(globalThis.window, 'maxDesktop', {
     configurable: true,
     value: { glassSupported: false }
   })
 })
 
-import { defaultTranslucencyValues } from '@kunomax/shared/translucency'
+import { defaultTranslucencyValues } from '@max/shared/translucency'
 
 import { $translucency, GLASS_SUPPORTED, setAppearance } from './translucency'
 

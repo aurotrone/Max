@@ -410,7 +410,7 @@ axolotl inference your_config.yml --gradio
 
 Example 4 (bash):
 ```bash
-cat ~/.kunomax/cache/scratch/prompt.txt | axolotl inference your_config.yml \
+cat ~/.max/cache/scratch/prompt.txt | axolotl inference your_config.yml \
   --base-model="./completed-model" --prompter=None
 ```
 
@@ -3196,7 +3196,7 @@ output_dir: ./outputs/lora-out
 
 Example 4 (yaml):
 ```yaml
-base_model: NousResearch/Nous-Kunomax-llama-1b-v1
+base_model: NousResearch/Nous-Max-llama-1b-v1
 
 load_in_8bit: true
 adapter: lora

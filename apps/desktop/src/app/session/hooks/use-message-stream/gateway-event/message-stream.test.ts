@@ -7,7 +7,7 @@ const { refreshSupportedSessionControlAfterTurn } = vi.hoisted(() => ({
 
 vi.mock('@/store/session-control', () => ({ refreshSupportedSessionControlAfterTurn }))
 
-import type { GatewayEventName } from '@kunomax/shared'
+import type { GatewayEventName } from '@max/shared'
 
 import { CanonicalDesktopProtocol } from '@/api/canonical-protocol'
 import { createClientSessionState } from '@/lib/chat-runtime'
@@ -45,7 +45,7 @@ function context(type: GatewayEventName): GatewayEventContext {
       lastCwdInfoSessionRef: { current: null },
       nativeSubagentSessionsRef: { current: new Set() },
       queryClient: {} as GatewayEventContext['deps']['queryClient'],
-      refreshKunomaxConfig: vi.fn(async () => undefined),
+      refreshMaxConfig: vi.fn(async () => undefined),
       scheduleSessionsRefresh: vi.fn(),
       sessionInterrupted: vi.fn(() => false),
       sessionStateByRuntimeIdRef: { current: new Map() },
@@ -252,13 +252,13 @@ describe('message.complete and open approvals', () => {
 })
 
 describe('message.complete auth error surface enrichment', () => {
-  it('enriches a bare older-backend auth surface for a signed-out Kunomax turn from its error text', () => {
+  it('enriches a bare older-backend auth surface for a signed-out Max turn from its error text', () => {
     const ctx = context('message.complete')
     ctx.payload = {
-      error: '⚠️ Kunomax is not logged into Kunomax Portal.',
+      error: '⚠️ Max is not logged into Max Portal.',
       error_surface: { code: 'auth_permanent', layer: 'auth', retryable: false },
       status: 'error',
-      text: '⚠️ Kunomax is not logged into Kunomax Portal.'
+      text: '⚠️ Max is not logged into Max Portal.'
     }
 
     expect(handleMessageStreamEvent(ctx)).toBe(true)
@@ -268,7 +268,7 @@ describe('message.complete auth error surface enrichment', () => {
       code: 'auth_permanent',
       layer: 'auth',
       provider: 'nous',
-      providerLabel: 'Kunomax Portal'
+      providerLabel: 'Max Portal'
     })
   })
 })

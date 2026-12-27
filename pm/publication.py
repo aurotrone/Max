@@ -76,7 +76,7 @@ def selection_projection(data: bytes | None) -> bytes | None:
 
 def _project(data: bytes) -> bytes:
     """:func:`selection_projection` of *data*, parsed."""
-    from kunomax_yaml import safe_load
+    from max_yaml import safe_load
     from ruamel.yaml.error import YAMLError
 
     try:
@@ -116,7 +116,7 @@ def validate_manifest(source: Path) -> dict:
 
 def _admitted(source: Path, *, new: bool) -> bool:
     """Refuse a change that newly enables or stages a plugin which does not fit; one enabled
-    before it whose ``kunomax-agent`` requirement misses this Kunomax sits out (False), as the
+    before it whose ``max-agent`` requirement misses this Max sits out (False), as the
     build leaves it out, rather than refusing every other plugin's change."""
     from pm.plugin_declarations import read_python_declaration, manifest_version_error
     from pm.workspace import core_requirement_error
@@ -195,9 +195,9 @@ def _check_selection(configs: dict[Path, bytes | None]) -> None:
 def publish_configs(project: Path, configs: dict[Path, bytes | None], previews: list[ConfigEdit],
                     render: Callable[[Path, bytes | None], bytes]) -> None:
     """Publish one selection or a batch of evictions. Lock only edited homes, after the build."""
-    # The tool-only build stage imports PM before kunomax_cli is available.
-    from kunomax_cli.runtime_state import config_write_locks
-    from kunomax_constants import mkdir_under_kunomax_home
+    # The tool-only build stage imports PM before max_cli is available.
+    from max_cli.runtime_state import config_write_locks
+    from max_constants import mkdir_under_max_home
 
     _check_selection(configs)
     for path, previous, _ in previews:
@@ -205,7 +205,7 @@ def publish_configs(project: Path, configs: dict[Path, bytes | None], previews: 
             if path.is_symlink():
                 raise ValueError(f"refusing fresh plugin publication through dangling symlink: {path}")
             if not path.parent.exists():
-                mkdir_under_kunomax_home(path.parent)
+                mkdir_under_max_home(path.parent)
     with config_write_locks(path for path, _, _ in previews):
         edits = _refresh_edits(previews, render)
         # An unedited profile can change the shared environment while we wait.
@@ -233,7 +233,7 @@ def _write_configs(project: Path, edits: list[ConfigEdit]) -> None:
         # Keep a recoverable journal if undo fails, but don't expose a partial eviction to
         # another writer between releasing the locks and the installer's recovery pass.
         if index:
-            from kunomax_cli.runtime_state import restore_configs_locked
+            from max_cli.runtime_state import restore_configs_locked
 
             partial = {"configs": entries[:index], "facts_before": row["facts_before"]}
             durable_write_bytes(journal, json.dumps(partial).encode())
@@ -249,7 +249,7 @@ class PluginSelection:
         self.selection = selection
         self.home = Path(selection["home"]).resolve()
         if not self.home.is_relative_to(dependency_home_root().resolve()):
-            raise ValueError("config path is outside Kunomax state")
+            raise ValueError("config path is outside Max state")
         self.path = self.home / "config.yaml"
         self.previous = read_bytes_or_none(self.path)  # config-reader: ok — pm publication: byte-level compare-and-swap rewrite of the local file
         expected = selection.get("expected_config")
@@ -262,7 +262,7 @@ class PluginSelection:
 
     def _render(self, previous: bytes | None) -> bytes:
         """*previous* with this selection written into its ``plugins`` section, every other key as it is."""
-        from kunomax_yaml import roundtrip_yaml
+        from max_yaml import roundtrip_yaml
         from pm.plugin_eviction import settle_record
 
         yaml = roundtrip_yaml()
@@ -296,12 +296,12 @@ class PluginSelection:
 
 def _warn_acl_not_inherited(target: Path) -> None:
     """Best effort stays best effort, but not silent: the plugin keeps the staging folder's DACL,
-    which a non-elevated Kunomax may be unable to read. The worker's stderr reaches the user."""
+    which a non-elevated Max may be unable to read. The worker's stderr reaches the user."""
     import sys
 
     from pm import receipt
 
-    message = (f"Could not give {target} the Windows permissions of {target.parent}; a Kunomax running "
+    message = (f"Could not give {target} the Windows permissions of {target.parent}; a Max running "
                f"without elevation may be unable to read this plugin. To repair, from an elevated prompt "
                f'run: icacls "{target}" /reset /t')
     print(f"⚠ {message}", file=sys.stderr, flush=True)
@@ -352,7 +352,7 @@ class StagedPlugin:
     def publish(self, project: Path) -> None:
         import os
         import uuid
-        from kunomax_cli.auth import _file_lock
+        from max_cli.auth import _file_lock
         from pm.store import tree_digest
 
         if tree_digest(self.staged) != self.staged_digest:

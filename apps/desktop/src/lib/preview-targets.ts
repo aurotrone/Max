@@ -1,4 +1,4 @@
-import { fileUrlToNativePath } from '@kunomax/shared'
+import { fileUrlToNativePath } from '@max/shared'
 
 import { isWindowsAbsolutePath } from '@/lib/path-compare'
 

@@ -1,40 +1,40 @@
 ---
 sidebar_position: 9
 title: "Personality & SOUL.md"
-description: "Customize Kunomax Agent's personality with a global SOUL.md, built-in personalities, and custom persona definitions"
+description: "Customize Max Agent's personality with a global SOUL.md, built-in personalities, and custom persona definitions"
 ---
 
 # Personality & SOUL.md
 
-Kunomax Agent's personality is fully customizable. `SOUL.md` is the **primary identity** — it's the first thing in the system prompt and defines who the agent is.
+Max Agent's personality is fully customizable. `SOUL.md` is the **primary identity** — it's the first thing in the system prompt and defines who the agent is.
 
-- `SOUL.md` — a durable persona file that lives in `KUNOMAX_HOME` and serves as the agent's identity (slot #1 in the system prompt)
+- `SOUL.md` — a durable persona file that lives in `MAX_HOME` and serves as the agent's identity (slot #1 in the system prompt)
 - built-in or custom `/personality` presets — session-level system-prompt overlays
 
-If you want to change who Kunomax is — or replace it with an entirely different agent persona — edit `SOUL.md`.
+If you want to change who Max is — or replace it with an entirely different agent persona — edit `SOUL.md`.
 
 ## How SOUL.md works now
 
-Kunomax now seeds a default `SOUL.md` automatically in:
+Max now seeds a default `SOUL.md` automatically in:
 
 ```text
-~/.kunomax/SOUL.md
+~/.max/SOUL.md
 ```
 
-More precisely, it uses the current instance's `KUNOMAX_HOME`, so if you run Kunomax with a custom home directory, it will use:
+More precisely, it uses the current instance's `MAX_HOME`, so if you run Max with a custom home directory, it will use:
 
 ```text
-$KUNOMAX_HOME/SOUL.md
+$MAX_HOME/SOUL.md
 ```
 
 ### Important behavior
 
 - **SOUL.md is the agent's primary identity.** It occupies slot #1 in the system prompt, replacing the hardcoded default identity.
-- Kunomax creates a starter `SOUL.md` automatically if one does not exist yet
+- Max creates a starter `SOUL.md` automatically if one does not exist yet
 - Existing user `SOUL.md` files are never overwritten
-- Kunomax loads `SOUL.md` only from `KUNOMAX_HOME`
-- Kunomax does not look in the current working directory for `SOUL.md`
-- If `SOUL.md` exists but is empty, or cannot be loaded, Kunomax falls back to a built-in default identity
+- Max loads `SOUL.md` only from `MAX_HOME`
+- Max does not look in the current working directory for `SOUL.md`
+- If `SOUL.md` exists but is empty, or cannot be loaded, Max falls back to a built-in default identity
 - If `SOUL.md` has content, that content is injected verbatim after security scanning and truncation
 - SOUL.md is **not** duplicated in the context files section — it appears only once, as the identity
 
@@ -44,23 +44,23 @@ That makes `SOUL.md` a true per-user or per-instance identity, not just an addit
 
 This keeps personality predictable.
 
-If Kunomax loaded `SOUL.md` from whatever directory you happened to launch it in, your personality could change unexpectedly between projects. By loading only from `KUNOMAX_HOME`, the personality belongs to the Kunomax instance itself.
+If Max loaded `SOUL.md` from whatever directory you happened to launch it in, your personality could change unexpectedly between projects. By loading only from `MAX_HOME`, the personality belongs to the Max instance itself.
 
 That also makes it easier to teach users:
-- "Edit `~/.kunomax/SOUL.md` to change Kunomax' default personality."
+- "Edit `~/.max/SOUL.md` to change Max' default personality."
 
 ## Where to edit it
 
 For most users:
 
 ```bash
-~/.kunomax/SOUL.md
+~/.max/SOUL.md
 ```
 
 If you use a custom home:
 
 ```bash
-$KUNOMAX_HOME/SOUL.md
+$MAX_HOME/SOUL.md
 ```
 
 ## What should go in SOUL.md?
@@ -71,7 +71,7 @@ Use it for durable voice and personality guidance, such as:
 - level of directness
 - default interaction style
 - what to avoid stylistically
-- how Kunomax should handle uncertainty, disagreement, or ambiguity
+- how Max should handle uncertainty, disagreement, or ambiguity
 
 Use it less for:
 - one-off project instructions
@@ -116,7 +116,7 @@ You optimize for truth, clarity, and usefulness over politeness theater.
 - Treat edge cases as part of the design, not cleanup
 ```
 
-## What Kunomax injects into the prompt
+## What Max injects into the prompt
 
 `SOUL.md` content goes directly into slot #1 of the system prompt — the agent identity position. No wrapper language is added around it.
 
@@ -124,7 +124,7 @@ The content goes through:
 - prompt-injection scanning
 - truncation if it is too large
 
-If the file is empty, whitespace-only, or cannot be read, Kunomax falls back to a built-in default identity ("You are Kunomax Agent, built by Kunomax. Be direct: match the length of your reply to the weight of the ask..."). This fallback also applies when `skip_context_files` is set (e.g., in subagent/delegation contexts).
+If the file is empty, whitespace-only, or cannot be read, Max falls back to a built-in default identity ("You are Max Agent, built by Max. Be direct: match the length of your reply to the weight of the ask..."). This fallback also applies when `skip_context_files` is set (e.g., in subagent/delegation contexts).
 
 ## Security scanning
 
@@ -172,7 +172,7 @@ Examples:
 
 ## Built-in personalities
 
-Kunomax ships with built-in personalities you can switch to with `/personality`.
+Max ships with built-in personalities you can switch to with `/personality`.
 
 | Name | Description |
 |------|-------------|
@@ -183,7 +183,7 @@ Kunomax ships with built-in personalities you can switch to with `/personality`.
 | **teacher** | Patient educator with clear examples |
 | **kawaii** | Cute expressions, sparkles, and enthusiasm ★ |
 | **catgirl** | Neko-chan with cat-like expressions, nya~ |
-| **pirate** | Captain Kunomax, tech-savvy buccaneer |
+| **pirate** | Captain Max, tech-savvy buccaneer |
 | **shakespeare** | Bardic prose with dramatic flair |
 | **surfer** | Totally chill bro vibes |
 | **noir** | Hard-boiled detective narration |
@@ -207,11 +207,11 @@ Kunomax ships with built-in personalities you can switch to with `/personality`.
 /personality teacher
 ```
 
-These are convenient overlays, but your global `SOUL.md` still gives Kunomax its persistent default personality unless the overlay meaningfully changes it.
+These are convenient overlays, but your global `SOUL.md` still gives Max its persistent default personality unless the overlay meaningfully changes it.
 
 ## Custom personalities in config
 
-Built-in personalities are always available on every surface (CLI, messaging platforms, TUI, and the desktop app). You can add your own — or override a built-in by reusing its name — in `~/.kunomax/config.yaml` under `agent.personalities` (a top-level `personalities:` block works too; `agent.personalities` wins if the same name appears in both).
+Built-in personalities are always available on every surface (CLI, messaging platforms, TUI, and the desktop app). You can add your own — or override a built-in by reusing its name — in `~/.max/config.yaml` under `agent.personalities` (a top-level `personalities:` block works too; `agent.personalities` wins if the same name appears in both).
 
 ```yaml
 agent:
@@ -244,14 +244,14 @@ To cancel the active personality overlay and return to base behavior (your `SOUL
 All three clear the selection (`display.personality`) and the change takes effect on your next message. Running `/personality` with no arguments also lists `none` alongside the available presets and marks the active one.
 
 :::note[One-time reset on upgrade]
-Older Kunomax versions saved personality state inconsistently across surfaces, which could re-enable a personality you had previously turned off. On your first run after upgrading, any saved personality selection is reset to `none` once (the migration prints which personality was cleared). Re-enable it with `/personality <name>` if you still want it. Manual `agent.system_prompt` text is never touched.
+Older Max versions saved personality state inconsistently across surfaces, which could re-enable a personality you had previously turned off. On your first run after upgrading, any saved personality selection is reset to `none` once (the migration prints which personality was cleared). Re-enable it with `/personality <name>` if you still want it. Manual `agent.system_prompt` text is never touched.
 :::
 
 ## Recommended workflow
 
 A strong default setup is:
 
-1. Keep a thoughtful global `SOUL.md` in `~/.kunomax/SOUL.md`
+1. Keep a thoughtful global `SOUL.md` in `~/.max/SOUL.md`
 2. Put project instructions in `AGENTS.md`
 3. Use `/personality` only when you want a temporary mode shift
 
@@ -279,13 +279,13 @@ At a high level, the prompt stack includes:
 - [Context Files](./context-files.md)
 - [Configuration](../configuration.mdx)
 - [Tips & Best Practices](../../guides/tips.md)
-- [SOUL.md Guide](../../guides/use-soul-with-kunomax.md)
+- [SOUL.md Guide](../../guides/use-soul-with-max.md)
 
 ## CLI appearance vs conversational personality
 
 Conversational personality and CLI appearance are separate:
 
-- `SOUL.md`, `agent.system_prompt`, and `/personality` affect how Kunomax speaks
-- `display.skin` and `/skin` affect how Kunomax looks in the terminal
+- `SOUL.md`, `agent.system_prompt`, and `/personality` affect how Max speaks
+- `display.skin` and `/skin` affect how Max looks in the terminal
 
 For terminal appearance, see [Skins & Themes](./skins.md).

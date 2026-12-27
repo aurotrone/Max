@@ -4,7 +4,7 @@ import { createEventDeduper } from './event-dedupe'
 import { resolveNotificationAction } from './notification-actions'
 import type { createLinuxNotifications } from './notification-linux'
 import { createNotificationRegistry } from './notification-registry'
-import type { KunomaxNotification } from './notification-types'
+import type { MaxNotification } from './notification-types'
 
 interface NotificationHost {
   getMainWindow: () => BrowserWindow | null
@@ -69,7 +69,7 @@ export function registerNativeNotifications({
   const notifications = createNotificationRegistry({ releaseOnClose: isLinux })
   const supported = () => isLinux || Notification.isSupported()
 
-  ipcMain.handle('kunomax:notify', async (event, payload: KunomaxNotification) => {
+  ipcMain.handle('max:notify', async (event, payload: MaxNotification) => {
     // The source renderer owns runtime bindings and plugin callbacks.
     const sourceWindow = BrowserWindow.fromWebContents(event.sender)
     const targetWindow = () => (sourceWindow && !sourceWindow.isDestroyed() ? sourceWindow : getMainWindow())
@@ -94,7 +94,7 @@ export function registerNativeNotifications({
     const icon = typeof payload?.icon === 'string' && payload.icon.trim() ? payload.icon.trim() : undefined
 
     const options = {
-      title: payload?.title || 'Kunomax',
+      title: payload?.title || 'Max',
       body: payload?.body || '',
       silent: Boolean(payload?.silent),
       ...(icon ? { icon } : {}),
@@ -118,11 +118,11 @@ export function registerNativeNotifications({
         const focusSessionId = payload?.focusSessionId || payload?.sessionId
 
         if (focusSessionId) {
-          window.webContents.send('kunomax:focus-session', focusSessionId)
+          window.webContents.send('max:focus-session', focusSessionId)
         }
 
         if (payload?.activate || payload?.notifyId) {
-          window.webContents.send('kunomax:notification-activate', {
+          window.webContents.send('max:notification-activate', {
             activate: payload?.activate,
             notifyId: window === sourceWindow ? payload?.notifyId : undefined,
             tag: payload?.tag
@@ -148,13 +148,13 @@ export function registerNativeNotifications({
             return
           }
 
-          window.webContents.send('kunomax:notification-action', { sessionId: payload.sessionId, actionId: action.id })
+          window.webContents.send('max:notification-action', { sessionId: payload.sessionId, actionId: action.id })
 
           return
         }
 
         focusWindow(window)
-        window.webContents.send('kunomax:notification-activate', {
+        window.webContents.send('max:notification-activate', {
           actionId: action.id,
           activate: action.activate || payload?.activate,
           notifyId: window === sourceWindow ? payload?.notifyId : undefined,
@@ -181,9 +181,9 @@ export function registerNativeNotifications({
 
     return delivery
   })
-  // Read-only, so the renderer can tell ahead of time whether `kunomax:notify` could show anything.
+  // Read-only, so the renderer can tell ahead of time whether `max:notify` could show anything.
   // Linux asks the session bus for a notification service each time it is asked.
-  ipcMain.handle('kunomax:notify:supported', () => (isLinux ? getLinuxNotifications().then(linux => linux.available()) : supported()))
+  ipcMain.handle('max:notify:supported', () => (isLinux ? getLinuxNotifications().then(linux => linux.available()) : supported()))
 
   return {
     dispose: () => {

@@ -24,7 +24,7 @@ test('recognizes every bare local filesystem path shape', () => {
 test('does not claim URLs, relative names, or scheme-ful input', () => {
   for (const value of [
     '',
-    'kunomax-support-slack.png',
+    'max-support-slack.png',
     'https://example.com',
     'file:///tmp/report.pdf',
     'mailto:a@b.c',

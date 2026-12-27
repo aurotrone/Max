@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxGitBaseBranch } from '@/global'
+import type { MaxGitBaseBranch } from '@/global'
 import { $worktreeDialog } from '@/store/projects'
 
 import { BaseBranchPicker } from './base-branch-picker'
@@ -9,13 +9,13 @@ import { WorktreeDialog } from './worktree-dialog'
 
 type ActGlobal = typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
 
-const MAIN: KunomaxGitBaseBranch = { isDefault: true, isRemote: true, name: 'origin/main' }
-const FEAT: KunomaxGitBaseBranch = { isDefault: false, isRemote: false, name: 'feat-x' }
+const MAIN: MaxGitBaseBranch = { isDefault: true, isRemote: true, name: 'origin/main' }
+const FEAT: MaxGitBaseBranch = { isDefault: false, isRemote: false, name: 'feat-x' }
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 // The bridge answers after an IPC round trip, as the Electron one does.
-const listing = (answer: () => KunomaxGitBaseBranch[]) =>
+const listing = (answer: () => MaxGitBaseBranch[]) =>
   vi.fn(async (_repoPath: string) => {
     await sleep(5)
 
@@ -29,7 +29,7 @@ const worktreeAddSpy = () =>
   }))
 
 function installGit(git: Record<string, unknown>) {
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { git }
+  ;(window as { maxDesktop?: unknown }).maxDesktop = { git }
 }
 
 async function submitWorktree(name: string) {
@@ -47,7 +47,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   $worktreeDialog.set(null)
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
   ;(globalThis as ActGlobal).IS_REACT_ACT_ENVIRONMENT = true
 })
 
@@ -60,7 +60,7 @@ describe('BaseBranchPicker loading', () => {
         throw new Error('404 Not Found')
       }
     ]
-  ])('lists the repo once on %s', async (_case, answer: () => KunomaxGitBaseBranch[]) => {
+  ])('lists the repo once on %s', async (_case, answer: () => MaxGitBaseBranch[]) => {
     const baseBranchList = listing(answer)
     installGit({ baseBranchList })
 
@@ -71,11 +71,11 @@ describe('BaseBranchPicker loading', () => {
   })
 
   it('a list from the previous repo does not set the base of the next', async () => {
-    const land: Record<string, (list: KunomaxGitBaseBranch[]) => void> = {}
+    const land: Record<string, (list: MaxGitBaseBranch[]) => void> = {}
 
     const baseBranchList = vi.fn(
       (repoPath: string) =>
-        new Promise<KunomaxGitBaseBranch[]>(resolve => {
+        new Promise<MaxGitBaseBranch[]>(resolve => {
           land[repoPath] = resolve
         })
     )

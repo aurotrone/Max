@@ -1,14 +1,14 @@
 /**
  * What a bot's chat shows before it has said anything.
  *
- * Core's splash is Kunomax' own wordmark and belongs to a fresh draft; a bot
+ * Core's splash is Max' own wordmark and belongs to a fresh draft; a bot
  * chat is neither. It gets the same lettering with the bot's name in it, over
  * the same face the roster row and tab carry, so an empty conversation still
  * says whose it is.
  */
 
-import * as sdk from '@kunomax/plugin-sdk'
-import { host, useValue, Wordmark } from '@kunomax/plugin-sdk'
+import * as sdk from '@max/plugin-sdk'
+import { host, useValue, Wordmark } from '@max/plugin-sdk'
 
 import { avatarColor, botAppearance, BotBadge } from './avatar'
 import { isBackfilledFacePng } from './avatar-image'

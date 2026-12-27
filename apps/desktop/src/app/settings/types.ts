@@ -1,8 +1,8 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import type { IconComponent } from '@/lib/icons'
-import type { EnvVarInfo } from '@/types/kunomax'
+import type { EnvVarInfo } from '@/types/max'
 
 export type SettingsView =
   | 'about'
@@ -24,7 +24,7 @@ export type SettingsView =
 export type EnvPatch = Partial<Pick<EnvVarInfo, 'is_set' | 'redacted_value'>>
 
 export interface SettingsPageProps {
-  gateway?: KunomaxGateway | null
+  gateway?: MaxGateway | null
   onClose: () => void
   onConfigSaved?: () => void
   onMainModelChanged?: (provider: string, model: string) => void

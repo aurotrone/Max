@@ -13,7 +13,7 @@ const electron = vi.hoisted(() => ({
     invoke: vi.fn(async () => ({ ok: true })),
     on: vi.fn(),
     removeListener: vi.fn(),
-    sendSync: vi.fn((channel: string) => (channel === 'kunomax:skin:local' ? skin : {}))
+    sendSync: vi.fn((channel: string) => (channel === 'max:skin:local' ? skin : {}))
   },
   webFrame: {},
   webUtils: {}
@@ -27,7 +27,7 @@ test('the preload carries the local skin across before the renderer starts', asy
 
   assert.deepEqual(bridge.localSkin, skin)
   assert.equal(
-    electron.ipcRenderer.sendSync.mock.calls.some(([channel]) => channel === 'kunomax:skin:local'),
+    electron.ipcRenderer.sendSync.mock.calls.some(([channel]) => channel === 'max:skin:local'),
     true
   )
 })

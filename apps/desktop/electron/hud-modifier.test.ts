@@ -60,7 +60,7 @@ async function setup() {
   }
 
   const call = (name: string, value?: unknown, sender = event) =>
-    state.handlers.get(`kunomax:hud-modifier:${name}`)(sender, value)
+    state.handlers.get(`max:hud-modifier:${name}`)(sender, value)
 
   return { summon, event, call, install }
 }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 
 import {
   reconnectGateway,
@@ -65,8 +65,8 @@ describe('gateway reconnect controller', () => {
   })
 
   it('registers and disposes primary gateway recovery per gateway instance', async () => {
-    const gatewayA = {} as KunomaxGateway
-    const gatewayB = {} as KunomaxGateway
+    const gatewayA = {} as MaxGateway
+    const gatewayB = {} as MaxGateway
     const stale = vi.fn(async () => ({ gateway: null, reauthError: null }))
     const current = vi.fn(async () => ({ gateway: gatewayA, reauthError: null }))
 

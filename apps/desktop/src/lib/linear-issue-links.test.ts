@@ -24,42 +24,42 @@ const PREVIEW = {
   stateName: 'In Progress',
   stateType: 'started',
   teamKey: 'HADESK',
-  teamName: 'Kunomax Desktop',
+  teamName: 'Max Desktop',
   title: 'Linear issue link previews',
   updatedAt: '2026-12-05T08:00:44Z',
-  url: 'https://linear.app/kunomax/issue/HADESK-455/linear-issue-link-previews',
-  workspace: 'kunomax'
+  url: 'https://linear.app/max/issue/HADESK-455/linear-issue-link-previews',
+  workspace: 'max'
 }
 
 describe('parseLinearIssueUrl', () => {
   it.each([
-    ['https://linear.app/kunomax/issue/HADESK-455', '', ''],
-    ['https://linear.app/kunomax/issue/HADESK-455/', '', ''],
-    ['https://linear.app/kunomax/issue/HADESK-455/linear-issue-link-previews', 'linear-issue-link-previews', ''],
-    ['https://linear.app/kunomax/issue/HADESK-455/link-previews#comment-3f2a9c1e', 'link-previews', 'comment-3f2a9c1e'],
-    ['https://linear.app/kunomax/issue/HADESK-455?view=board', '', ''],
-    ['https://linear.app/Kunomax/issue/hadesk-455', '', ''],
-    ['http://www.linear.app/kunomax/issue/HADESK-455', '', '']
+    ['https://linear.app/max/issue/HADESK-455', '', ''],
+    ['https://linear.app/max/issue/HADESK-455/', '', ''],
+    ['https://linear.app/max/issue/HADESK-455/linear-issue-link-previews', 'linear-issue-link-previews', ''],
+    ['https://linear.app/max/issue/HADESK-455/link-previews#comment-3f2a9c1e', 'link-previews', 'comment-3f2a9c1e'],
+    ['https://linear.app/max/issue/HADESK-455?view=board', '', ''],
+    ['https://linear.app/Max/issue/hadesk-455', '', ''],
+    ['http://www.linear.app/max/issue/HADESK-455', '', '']
   ])('parses %s', (href, slug, fragment) => {
-    expect(parseLinearIssueUrl(href)).toEqual({ fragment, identifier: 'HADESK-455', slug, workspace: 'kunomax' })
+    expect(parseLinearIssueUrl(href)).toEqual({ fragment, identifier: 'HADESK-455', slug, workspace: 'max' })
   })
 
   it.each([
-    'https://linear.app/kunomax/project/desktop-polish',
-    'https://linear.app/kunomax/issue/HADESK-0',
-    'https://linear.app/kunomax/issue/HADESK-012',
-    'https://linear.app/kunomax/issue/455',
-    'https://linear.app/kunomax/issue/1ABC-4',
-    'https://linear.app/kunomax/issue/TOOLONGTEAMK-4',
-    'https://linear.app/-kunomax/issue/HADESK-455',
+    'https://linear.app/max/project/desktop-polish',
+    'https://linear.app/max/issue/HADESK-0',
+    'https://linear.app/max/issue/HADESK-012',
+    'https://linear.app/max/issue/455',
+    'https://linear.app/max/issue/1ABC-4',
+    'https://linear.app/max/issue/TOOLONGTEAMK-4',
+    'https://linear.app/-max/issue/HADESK-455',
     'https://linear.app/her.mes/issue/HADESK-455',
-    'https://linear.app/kunomax/issue/HADESK-455/slug/extra',
-    'https://linear.app.evil.example/kunomax/issue/HADESK-455',
-    'https://app.linear.app/kunomax/issue/HADESK-455',
-    'https://user:pw@linear.app/kunomax/issue/HADESK-455',
-    'https://linear.app:8443/kunomax/issue/HADESK-455',
-    'ftp://linear.app/kunomax/issue/HADESK-455',
-    'linear.app/kunomax/issue/HADESK-455',
+    'https://linear.app/max/issue/HADESK-455/slug/extra',
+    'https://linear.app.evil.example/max/issue/HADESK-455',
+    'https://app.linear.app/max/issue/HADESK-455',
+    'https://user:pw@linear.app/max/issue/HADESK-455',
+    'https://linear.app:8443/max/issue/HADESK-455',
+    'ftp://linear.app/max/issue/HADESK-455',
+    'linear.app/max/issue/HADESK-455',
     '',
     null
   ])('rejects %s', href => {
@@ -68,13 +68,13 @@ describe('parseLinearIssueUrl', () => {
 })
 
 describe('isRestatedLinearIssueLabel', () => {
-  const ref = parseLinearIssueUrl('https://linear.app/kunomax/issue/HADESK-455/link-previews')!
+  const ref = parseLinearIssueUrl('https://linear.app/max/issue/HADESK-455/link-previews')!
 
   it.each([
     '',
-    'https://linear.app/kunomax/issue/HADESK-455',
-    'https://linear.app/kunomax/issue/HADESK-455/link-previews#comment-1',
-    'linear.app/Kunomax/issue/hadesk-455',
+    'https://linear.app/max/issue/HADESK-455',
+    'https://linear.app/max/issue/HADESK-455/link-previews#comment-1',
+    'linear.app/Max/issue/hadesk-455',
     'HADESK-455',
     'hadesk-455'
   ])('shortens %j', label => {
@@ -87,14 +87,14 @@ describe('isRestatedLinearIssueLabel', () => {
     'HADESK-4550',
     'HADESK-456',
     'https://linear.app/other/issue/HADESK-455',
-    'https://linear.app/kunomax/issue/HADESK-456'
+    'https://linear.app/max/issue/HADESK-456'
   ])('keeps %j', label => {
     expect(isRestatedLinearIssueLabel(label, ref)).toBe(false)
   })
 })
 
 describe('loadLinearIssuePreview', () => {
-  const ref = { identifier: 'HADESK-455', workspace: 'kunomax' }
+  const ref = { identifier: 'HADESK-455', workspace: 'max' }
   let api: Mock
 
   beforeEach(() => {
@@ -103,14 +103,14 @@ describe('loadLinearIssuePreview', () => {
     setApiRequestProfile(null)
     __resetLinearIssuePreviewCache()
     api = vi.fn()
-    Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: { api }, writable: true })
+    Object.defineProperty(window, 'maxDesktop', { configurable: true, value: { api }, writable: true })
   })
 
   afterEach(() => {
     setApiRequestLocalMode(false)
     setApiRequestConnection(null)
     setApiRequestProfile(null)
-    Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: undefined, writable: true })
+    Object.defineProperty(window, 'maxDesktop', { configurable: true, value: undefined, writable: true })
     vi.useRealTimers()
   })
 
@@ -119,14 +119,14 @@ describe('loadLinearIssuePreview', () => {
     api.mockReturnValueOnce(answer.promise)
 
     const a = loadLinearIssuePreview(ref)
-    const b = loadLinearIssuePreview({ identifier: 'hadesk-455', workspace: 'Kunomax' })
+    const b = loadLinearIssuePreview({ identifier: 'hadesk-455', workspace: 'Max' })
 
     answer.resolve(PREVIEW)
     expect(await a).toEqual({ data: PREVIEW, status: 'ready' })
     expect(await b).toEqual({ data: PREVIEW, status: 'ready' })
     expect(await loadLinearIssuePreview(ref)).toEqual({ data: PREVIEW, status: 'ready' })
     expect(api).toHaveBeenCalledTimes(1)
-    expect(api.mock.calls[0][0].path).toBe('/api/linear/issue?identifier=HADESK-455&workspace=kunomax')
+    expect(api.mock.calls[0][0].path).toBe('/api/linear/issue?identifier=HADESK-455&workspace=max')
     expect(api.mock.calls[0][0]).toMatchObject({ passive: true, timeoutMs: 15_000 })
     expect(peekLinearIssuePreview(ref)).toEqual({ data: PREVIEW, status: 'ready' })
   })
@@ -249,7 +249,7 @@ describe('loadLinearIssuePreview', () => {
     })
 
     const ids = Array.from({ length: 8 }, (_, i) => `HADESK-${i + 1}`)
-    const lookups = ids.map(identifier => loadLinearIssuePreview({ identifier, workspace: 'kunomax' }))
+    const lookups = ids.map(identifier => loadLinearIssuePreview({ identifier, workspace: 'max' }))
     const flush = () => new Promise(resolve => setTimeout(resolve, 0))
 
     await flush()
@@ -282,7 +282,7 @@ describe('loadLinearIssuePreview', () => {
     api.mockImplementation(() => new Promise(resolve => resolvers.push(() => resolve(PREVIEW))))
 
     const ids = Array.from({ length: 6 }, (_, i) => `HADESK-${i + 1}`)
-    const lookups = ids.map(identifier => loadLinearIssuePreview({ identifier, workspace: 'kunomax' }).catch(() => null))
+    const lookups = ids.map(identifier => loadLinearIssuePreview({ identifier, workspace: 'max' }).catch(() => null))
     const flush = () => new Promise(resolve => setTimeout(resolve, 0))
 
     await flush()
@@ -301,7 +301,7 @@ describe('loadLinearIssuePreview', () => {
   })
 
   it('does not call anything without a bridge', async () => {
-    Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: undefined, writable: true })
+    Object.defineProperty(window, 'maxDesktop', { configurable: true, value: undefined, writable: true })
     expect(await loadLinearIssuePreview(ref)).toEqual({ retryable: false, status: 'error' })
   })
 })

@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { SanitizedInput } from '@/components/ui/sanitized-input'
-import type { KunomaxGitBranch } from '@/global'
+import type { MaxGitBranch } from '@/global'
 import { useI18n } from '@/i18n'
 import type { GitOwnerRoute } from '@/lib/desktop-git'
 import { isSubmitEnter } from '@/lib/ime'
@@ -49,7 +49,7 @@ interface BranchActionCopy {
   branchTrackRemote: string
 }
 
-const branchActionLabel = (branch: KunomaxGitBranch, copy: BranchActionCopy) => {
+const branchActionLabel = (branch: MaxGitBranch, copy: BranchActionCopy) => {
   if (branch.checkedOut) {
     return copy.branchOpenExisting
   }
@@ -84,7 +84,7 @@ export function WorktreeDialog() {
   const [name, setName] = useState('')
   const [pending, setPending] = useState(false)
   const [convertMode, setConvertMode] = useState(false)
-  const [branches, setBranches] = useState<KunomaxGitBranch[]>([])
+  const [branches, setBranches] = useState<MaxGitBranch[]>([])
   const [branchesLoading, setBranchesLoading] = useState(false)
   const [selectedBase, setSelectedBase] = useState('')
   // The repo that the dialog targets. It is seeded from the resolved intent.
@@ -198,7 +198,7 @@ export function WorktreeDialog() {
     }
   }
 
-  const convert = async (branch: KunomaxGitBranch) => {
+  const convert = async (branch: MaxGitBranch) => {
     if (pending || !repoPath || !branch) {
       return
     }

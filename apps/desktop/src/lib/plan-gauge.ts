@@ -1,6 +1,6 @@
-import type { PlanUsage } from '@kunomax/shared'
+import type { PlanUsage } from '@max/shared'
 
-import type { UsageStats } from '@/types/kunomax'
+import type { UsageStats } from '@/types/max'
 
 export type PlanGauge = NonNullable<UsageStats['plan_gauge']>
 

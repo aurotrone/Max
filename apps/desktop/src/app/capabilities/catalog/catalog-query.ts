@@ -1,4 +1,4 @@
-import { sortCatalogPlugins } from '@kunomax/shared'
+import { sortCatalogPlugins } from '@max/shared'
 
 import { memoArgs } from '@/lib/memo-args'
 

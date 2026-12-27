@@ -1,4 +1,4 @@
-import { Box, Text } from '@kunomax/ink'
+import { Box, Text } from '@max/ink'
 import { type ReactNode, useState } from 'react'
 
 import type { Theme } from '../theme.js'

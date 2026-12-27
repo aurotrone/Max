@@ -1,6 +1,6 @@
 import './gateway-connecting-overlay.css'
 
-import type { ConnectionState } from '@kunomax/shared'
+import type { ConnectionState } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -231,7 +231,7 @@ export function GatewayConnectingOverlay() {
       return () => window.clearTimeout(id)
     }
 
-    // A booted window whose primary waits on the user (a Cloud machine's refused Kunomax login, parked
+    // A booted window whose primary waits on the user (a Cloud machine's refused Max login, parked
     // on its Sign in again prompt) leaves too: boot is done, and the prompt must not sit behind this.
     // A Cloud primary is available while its first dial is still out (asleep or cold-starting): the
     // screen shown before the saved rows named it leaves without waiting on that dial.

@@ -39,12 +39,12 @@ function makeFixture({ store = false, light = false, canary = false, tag = 'v0.2
     `module.exports = ${JSON.stringify({
       store,
       light,
-      appNamePascal: `KunomaxBundled${pascalSuffix}`,
-      artifactNamePascal: 'KunomaxBundled',
-      msixAppIdWithOrg: `KunomaxAgent.KunomaxBundled${pascalSuffix}`
+      appNamePascal: `MaxBundled${pascalSuffix}`,
+      artifactNamePascal: 'MaxBundled',
+      msixAppIdWithOrg: `MaxAgent.MaxBundled${pascalSuffix}`
     })}\n`
   )
-  fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name: 'kunomax', version: '0.27.1' }))
+  fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name: 'max', version: '0.27.1' }))
   const env = {
     ...process.env,
     ...gitIdentityEnv,
@@ -70,18 +70,18 @@ function attributes(xml, tag) {
   return Object.fromEntries([...element[0].matchAll(/(\w+)="([^"]*)"/g)].map(([, key, value]) => [key, value]))
 }
 
-const assets = 'https://assets.kunomax.cc.cd'
+const assets = 'https://assets.max.cc.cd'
 
 // Stable promotion points its feed at the receipt-bound archive copy of the bundle; canary
 // publication keeps its copy beside the feed (scripts/bundles/release_artifacts.py).
 test.each([
-  ['v0.27.1', 'rc.2-v0.27.1', false, 'KunomaxAgent.KunomaxBundled',
-    'releases/win32/stable/stable.appinstaller', version => `releases/tag/rc.2-v0.27.1/KunomaxBundled-${version}-win.msixbundle`],
+  ['v0.27.1', 'rc.2-v0.27.1', false, 'MaxAgent.MaxBundled',
+    'releases/win32/stable/stable.appinstaller', version => `releases/tag/rc.2-v0.27.1/MaxBundled-${version}-win.msixbundle`],
   // No archive ref: the bundle stages under the payload tag, as the workflow's handoff stage does.
-  ['v0.27.1', '', false, 'KunomaxAgent.KunomaxBundled',
-    'releases/win32/stable/stable.appinstaller', version => `releases/tag/v0.27.1/KunomaxBundled-${version}-win.msixbundle`],
-  ['canary.20260907T001800Z-v0.27.1', '', true, 'KunomaxAgent.KunomaxBundledCanary',
-    'releases/win32/canary/canary.appinstaller', version => `releases/win32/canary/KunomaxBundled-${version}-win.msixbundle`]
+  ['v0.27.1', '', false, 'MaxAgent.MaxBundled',
+    'releases/win32/stable/stable.appinstaller', version => `releases/tag/v0.27.1/MaxBundled-${version}-win.msixbundle`],
+  ['canary.20260907T001800Z-v0.27.1', '', true, 'MaxAgent.MaxBundledCanary',
+    'releases/win32/canary/canary.appinstaller', version => `releases/win32/canary/MaxBundled-${version}-win.msixbundle`]
 ])(
   'sideload release manifest %s (archive "%s") embeds uap13:AutoUpdate and the descriptor its promotion publishes',
   (tag, archive, canary, expectedIdentity, feed, bundle) => {
@@ -92,9 +92,9 @@ test.each([
     }
     const env = {
       ...process.env,
-      KUNOMAX_DESKTOP_VARIANT: 'bundled',
-      KUNOMAX_PAYLOAD_TAG: tag,
-      KUNOMAX_ARCHIVE_TAG: archive,
+      MAX_DESKTOP_VARIANT: 'bundled',
+      MAX_PAYLOAD_TAG: tag,
+      MAX_ARCHIVE_TAG: archive,
       CLOUDFLARE_R2_PUBLIC_URL: `${assets}/`
     }
     const stagedPath = stageReleaseManifest(app, tag, env)
@@ -135,7 +135,7 @@ test('Store, commit, dev, light, and channel-request builds strictly exclude uap
   expect(fs.existsSync(staleAi)).toBe(false)
 
   // Eligibility gate rejects every non-sideload-release mode.
-  const base = 'https://assets.kunomax.cc.cd'
+  const base = 'https://assets.max.cc.cd'
   expect(sideloadAutoUpdateFeed({ tag: 'v0.27.1', store: true, light: false, channelRequest: null, publicUrl: base, variant: 'store' })).toBeNull()
   expect(sideloadAutoUpdateFeed({ tag: 'v0.27.1', store: false, light: true, channelRequest: null, publicUrl: base, variant: 'light' })).toBeNull()
   expect(sideloadAutoUpdateFeed({ tag: 'commit.20260907T001800Z-v0.27.1', store: false, light: false, channelRequest: null, publicUrl: base, variant: 'bundled' })).toBeNull()
@@ -158,8 +158,8 @@ test('a tagged build that is not an eligible sideload release clears a stale Upd
   // (electron-builder.config.cjs refuses a non-HTTPS base before this hook runs).
   const env = {
     ...process.env,
-    KUNOMAX_DESKTOP_VARIANT: 'bundled',
-    KUNOMAX_PAYLOAD_TAG: 'v0.27.1',
+    MAX_DESKTOP_VARIANT: 'bundled',
+    MAX_PAYLOAD_TAG: 'v0.27.1',
     CLOUDFLARE_R2_PUBLIC_URL: ''
   }
   const manifest = fs.readFileSync(stageReleaseManifest(app, 'v0.27.1', env), 'utf8')
@@ -188,7 +188,7 @@ test('electron-builder win.extraResources includes Update.appinstaller only for 
 
   function loadConfig(env) {
     vi.unstubAllEnvs()
-    for (const key of ['KUNOMAX_DESKTOP_VARIANT', 'KUNOMAX_PAYLOAD_TAG', 'KUNOMAX_BUILD_COMMIT', 'CLOUDFLARE_R2_PUBLIC_URL', '_KUNOMAX_CHANNEL_REQUEST_JSON']) {
+    for (const key of ['MAX_DESKTOP_VARIANT', 'MAX_PAYLOAD_TAG', 'MAX_BUILD_COMMIT', 'CLOUDFLARE_R2_PUBLIC_URL', '_MAX_CHANNEL_REQUEST_JSON']) {
       vi.stubEnv(key, env[key] ?? '')
     }
     delete req.cache[identityPath]
@@ -196,13 +196,13 @@ test('electron-builder win.extraResources includes Update.appinstaller only for 
     return req(configPath)
   }
 
-  const base = 'https://assets.kunomax.cc.cd'
+  const base = 'https://assets.max.cc.cd'
   const hasAi = cfg => cfg.win.extraResources.some(r => r.to === 'Update.appinstaller')
 
-  expect(hasAi(loadConfig({ KUNOMAX_DESKTOP_VARIANT: 'bundled', KUNOMAX_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
-  expect(hasAi(loadConfig({ KUNOMAX_DESKTOP_VARIANT: 'bundled', KUNOMAX_PAYLOAD_TAG: 'canary.20260907T001800Z-v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
-  expect(hasAi(loadConfig({ KUNOMAX_DESKTOP_VARIANT: 'store', KUNOMAX_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
-  expect(hasAi(loadConfig({ KUNOMAX_DESKTOP_VARIANT: 'light', KUNOMAX_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
-  expect(hasAi(loadConfig({ KUNOMAX_DESKTOP_VARIANT: 'bundled', KUNOMAX_BUILD_COMMIT: 'a'.repeat(40), CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
-  expect(hasAi(loadConfig({ KUNOMAX_DESKTOP_VARIANT: 'bundled', KUNOMAX_PAYLOAD_TAG: '', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ MAX_DESKTOP_VARIANT: 'bundled', MAX_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
+  expect(hasAi(loadConfig({ MAX_DESKTOP_VARIANT: 'bundled', MAX_PAYLOAD_TAG: 'canary.20260907T001800Z-v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
+  expect(hasAi(loadConfig({ MAX_DESKTOP_VARIANT: 'store', MAX_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ MAX_DESKTOP_VARIANT: 'light', MAX_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ MAX_DESKTOP_VARIANT: 'bundled', MAX_BUILD_COMMIT: 'a'.repeat(40), CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ MAX_DESKTOP_VARIANT: 'bundled', MAX_PAYLOAD_TAG: '', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
 })

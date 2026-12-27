@@ -63,7 +63,7 @@ const GROUP_ICON: Record<StatusGroup['type'], string> = {
 }
 
 // Goals and todos are the plan the user is following; subagents and background
-// processes are how Kunomax is executing it. Simple mode shows the plan only.
+// processes are how Max is executing it. Simple mode shows the plan only.
 const GROUP_TIER: Record<StatusGroup['type'], Tiered> = {
   goal: {},
   todo: {},

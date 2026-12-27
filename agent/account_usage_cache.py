@@ -59,10 +59,10 @@ _UNCAPTURED = ""
 
 def _key(provider: str, identity_id: Optional[str] = None, base_url: Optional[str] = None) -> tuple[str, str, str, str]:
     from agent.allowance.route import endpoint_id
-    from kunomax_constants import kunomax_home_key
+    from max_constants import max_home_key
 
     return (
-        kunomax_home_key(),
+        max_home_key(),
         str(provider or "").strip().lower(),
         str(identity_id or "").strip(),
         endpoint_id(provider, base_url),
@@ -115,7 +115,7 @@ def _login_id(provider: str) -> Optional[str]:
     rotate or heal a pool as a side effect of opening the picker.
     """
     from agent.credential_pool import PooledCredential, get_env_prefer_dotenv
-    from kunomax_cli.auth import get_provider_auth_state, read_credential_pool
+    from max_cli.auth import get_provider_auth_state, read_credential_pool
     from providers import get_provider_profile
 
     try:
@@ -128,7 +128,7 @@ def _login_id(provider: str) -> Optional[str]:
             return _AMBIGUOUS
         entry = PooledCredential.from_dict(provider, entries[0]) if entries else None
         if provider == "openrouter":
-            from kunomax_cli.runtime_provider_backends import openrouter_usage_key
+            from max_cli.runtime_provider_backends import openrouter_usage_key
             token = openrouter_usage_key(entry)
             if token is None:
                 return _AMBIGUOUS
@@ -320,7 +320,7 @@ def refresh_account_usage_async(providers: Iterable[str]) -> list[threading.Thre
             continue
         thread = threading.Thread(
             target=copy_context().run, args=(_refresh_legacy, provider, key),
-            name="kunomax-account-usage-refresh", daemon=True)
+            name="max-account-usage-refresh", daemon=True)
         thread.start()
         started.append(thread)
     return started
@@ -375,7 +375,7 @@ def refresh_account_usage_entries_async(requests: Iterable[dict]) -> list[thread
         return []
     thread = threading.Thread(
         target=copy_context().run, args=(_refresh_entries, list(due)),
-        name="kunomax-account-usage-refresh", daemon=True)
+        name="max-account-usage-refresh", daemon=True)
     thread.start()
     return [thread]
 

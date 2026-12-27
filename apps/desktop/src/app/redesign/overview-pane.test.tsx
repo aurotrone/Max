@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { host } from '@kunomax/plugin-sdk'
+import { host } from '@max/plugin-sdk'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,17 +10,17 @@ import { refreshCronJobs } from '@/app/cron/cron-actions'
 import { $routineSelection, $routineSheet, closeRoutineSheet } from '@/app/routines/routines-store'
 import { group, split } from '@/components/pane-shell/tree/model'
 import { $layoutTree, noteActiveTreeGroup, setTreePaneHidden } from '@/components/pane-shell/tree/store'
-import type * as KunomaxApi from '@/kunomax'
-import type { CronJob, ProfileInfo } from '@/kunomax'
+import type * as MaxApi from '@/max'
+import type { CronJob, ProfileInfo } from '@/max'
 import { I18nProvider } from '@/i18n'
 import {
   $groupOverviews,
   type ActiveGroupOverview,
   publishGroupOverview
-} from '@/plugins/kunomax-bots/canonical-group-overview'
-import { $lastRoster } from '@/plugins/kunomax-bots/data'
-import { botsText } from '@/plugins/kunomax-bots/i18n'
-import type * as ScreenConnection from '@/plugins/kunomax-bots/screen-connection'
+} from '@/plugins/max-bots/canonical-group-overview'
+import { $lastRoster } from '@/plugins/max-bots/data'
+import { botsText } from '@/plugins/max-bots/i18n'
+import type * as ScreenConnection from '@/plugins/max-bots/screen-connection'
 import { $artifactRegistry, upsertArtifact } from '@/store/artifacts'
 import { $clarifyRequests } from '@/store/clarify'
 import { _resetConnectionSocketsForTests, reportConnectionSocket } from '@/store/connection-sockets'
@@ -49,7 +49,7 @@ import {
 import { $lastApprovalContentPane } from '@/store/session-focus'
 import { $shellChoice } from '@/store/shell-variant'
 import { registerToolPanelPane, unregisterToolPanelPane } from '@/store/tool-panel-panes'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { $activeOverviewKey, toggleOverviewPane } from './developer-tool-panel'
 import { OverviewPane } from './overview-pane'
@@ -61,7 +61,7 @@ const api = vi.hoisted(() => ({
   resumeCronJob: vi.fn()
 }))
 
-vi.mock('@/kunomax', async importOriginal => ({ ...(await importOriginal<typeof KunomaxApi>()), ...api }))
+vi.mock('@/max', async importOriginal => ({ ...(await importOriginal<typeof MaxApi>()), ...api }))
 
 const frame = 'data:image/jpeg;base64,AA=='
 
@@ -83,17 +83,17 @@ vi.mock('@/app/chat/sidebar/simplified-bot-chat-row', async original => ({
   ...(await original<object>()),
   useBotModeLoaded: () => screenPlugin.loaded
 }))
-vi.mock('@/plugins/kunomax-bots/i18n', async original =>
+vi.mock('@/plugins/max-bots/i18n', async original =>
   (await import('@/test/bots-screen-mocks')).botsI18nMock(original)
 )
-vi.mock('@/plugins/kunomax-bots/screen-portal', async original =>
+vi.mock('@/plugins/max-bots/screen-portal', async original =>
   (await import('@/test/bots-screen-mocks')).screenPortalMock(original, screenPlugin)
 )
-vi.mock('@/plugins/kunomax-bots/screen-open', async original => ({
+vi.mock('@/plugins/max-bots/screen-open', async original => ({
   ...(await original<object>()),
   openBotScreen: screenPlugin.open
 }))
-vi.mock('@/plugins/kunomax-bots/screen-connection', async original => ({
+vi.mock('@/plugins/max-bots/screen-connection', async original => ({
   ...(await original<typeof ScreenConnection>()),
   displayRequest: screenPlugin.frames
 }))
@@ -160,7 +160,7 @@ afterEach(() => {
   $layoutTree.set(null)
   noteActiveTreeGroup(null)
   closeOverviewPane()
-  unregisterToolPanelPane('plugin-workspace:kunomax-bots:screen:ops')
+  unregisterToolPanelPane('plugin-workspace:max-bots:screen:ops')
   $shellChoice.set(null)
   resetLastScreengrabs()
   _resetItemIndexForTests()
@@ -281,7 +281,7 @@ describe('OverviewPane', () => {
     api.getSessionMessages.mockResolvedValue({
       messages: [
         {
-          content: 'Check https://kunomax.cc.cd/docs for details.',
+          content: 'Check https://max.cc.cd/docs for details.',
           role: 'assistant'
         }
       ],
@@ -419,7 +419,7 @@ describe('OverviewPane', () => {
     expect(view.container.querySelector('[data-section="screen"] img')).toBeNull()
   })
 
-  it('names the default agent and draws its orb as the sidebar does, not as a built-in Kunomax', async () => {
+  it('names the default agent and draws its orb as the sidebar does, not as a built-in Max', async () => {
     $profiles.set([{ display_name: 'Atlas', is_default: true, name: 'default' } as ProfileInfo])
     setSessions([row('quiet', 'Small talk')])
     setSelectedStoredSessionId('quiet')
@@ -427,7 +427,7 @@ describe('OverviewPane', () => {
     renderPane()
 
     expect(await screen.findByRole('heading', { name: 'Atlas' })).toBeTruthy()
-    expect(screen.queryByRole('heading', { name: 'Kunomax' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Max' })).toBeNull()
   })
 
   it('reads a remote default agent’s Bot Mode title and stored artwork from its own machine', async () => {
@@ -516,7 +516,7 @@ describe('OverviewPane', () => {
 
     renderPane()
 
-    expect(await screen.findByRole('heading', { name: 'Kunomax' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Max' })).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'Local Atlas' })).toBeNull()
   })
 
@@ -703,7 +703,7 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
     onOpenSettings: vi.fn(),
     onReviewAction: vi.fn(),
     onSaved: vi.fn(async () => undefined),
-    paneId: 'plugin-workspace:kunomax-bots:group:launch-crew',
+    paneId: 'plugin-workspace:max-bots:group:launch-crew',
     room: {
       members: [makeMember('ma', 'MA'), makeMember('ada', 'Ada')],
       name: 'Launch crew',
@@ -824,7 +824,7 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
           kind: 'message.member',
           payload: {
             attachments: [{ attachment_id: 'att-1', kind: 'file', mime: 'application/pdf', name: 'checklist.pdf' }],
-            text: 'Review https://kunomax.cc.cd/release before shipping.'
+            text: 'Review https://max.cc.cd/release before shipping.'
           },
           seq: 1
         }
@@ -872,7 +872,7 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
   it('keeps the active group in Overview when focusing a right-panel plugin tab like Bot Screen', () => {
     const groupA = makeGroup()
     publishGroupOverview(groupA)
-    const screenPane = 'plugin-workspace:kunomax-bots:screen:ops'
+    const screenPane = 'plugin-workspace:max-bots:screen:ops'
     registerToolPanelPane(screenPane)
 
     $layoutTree.set(
@@ -902,12 +902,12 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
   it('tracks activeOverviewKey per group and switches Overview target in a split view instead of closing it', () => {
     const groupA = makeGroup({
       key: 'canonical:local:default:room-a',
-      paneId: 'plugin-workspace:kunomax-bots:group:room-a',
+      paneId: 'plugin-workspace:max-bots:group:room-a',
       room: { members: [makeMember('ma', 'MA'), makeMember('ada', 'Ada')], name: 'Room A', revision: 1, room_id: 'room-a' }
     })
     const groupB = makeGroup({
       key: 'canonical:local:default:room-b',
-      paneId: 'plugin-workspace:kunomax-bots:group:room-b',
+      paneId: 'plugin-workspace:max-bots:group:room-b',
       room: { members: [makeMember('ma', 'MA'), makeMember('ada', 'Ada')], name: 'Room B', revision: 1, room_id: 'room-b' }
     })
     publishGroupOverview(groupA)

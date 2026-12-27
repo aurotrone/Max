@@ -162,9 +162,9 @@ export default function ChannelsPage() {
   const [platforms, setPlatforms] = useState<MessagingPlatform[]>([]);
   const [available, setAvailable] = useState<CatalogMessagingPlatform[]>([]);
   const [listSignature, setListSignature] = useState<string | null>(null);
-  const [envPath, setEnvPath] = useState("~/.kunomax/.env");
+  const [envPath, setEnvPath] = useState("~/.max/.env");
   const [gatewayStartCommand, setGatewayStartCommand] = useState(
-    "kunomax gateway start",
+    "max gateway start",
   );
   const [loading, setLoading] = useState(true);
   const { toast, showToast } = useToast();
@@ -212,8 +212,8 @@ export default function ChannelsPage() {
         setPlatforms(res.platforms);
         setAvailable(res.available ?? []);
         setListSignature(res.signature ?? null);
-        setEnvPath(res.env_path || "~/.kunomax/.env");
-        setGatewayStartCommand(res.gateway_start_command || "kunomax gateway start");
+        setEnvPath(res.env_path || "~/.max/.env");
+        setGatewayStartCommand(res.gateway_start_command || "max gateway start");
         return res.platforms;
       })
       .catch((e) => {
@@ -541,7 +541,7 @@ export default function ChannelsPage() {
                     </a>
                   </div>
                   <p className="text-xs">
-                    You can leave allowed users blank. Kunomax will then send new DM
+                    You can leave allowed users blank. Max will then send new DM
                     users a code that you approve from the Pairing page.
                   </p>
                 </div>
@@ -994,7 +994,7 @@ export function WhatsAppOnboardingPanel({
         : "waiting";
   const setupHelp =
     phase === "connected" || phase === "applying"
-      ? "WhatsApp is linked but Kunomax is not listening yet. Save and restart the gateway to finish setup."
+      ? "WhatsApp is linked but Max is not listening yet. Save and restart the gateway to finish setup."
       : setup?.status === "installing"
         ? "Preparing the WhatsApp bridge. The QR code will appear here when it is ready."
         : setup?.status === "starting"
@@ -1005,24 +1005,24 @@ export function WhatsAppOnboardingPanel({
     : setup?.account_name || setup?.account_id || "";
   const linkedAccountDetail =
     setup?.account_phone || setup?.account_id
-      ? "This is the WhatsApp account Kunomax is now logged into."
-      : "Kunomax is logged into the WhatsApp account that scanned the QR code.";
+      ? "This is the WhatsApp account Max is now logged into."
+      : "Max is logged into the WhatsApp account that scanned the QR code.";
   const linkedAccountChatUrl = setup?.account_phone
     ? `https://wa.me/${setup.account_phone}`
     : "";
   const messageInstruction =
     mode === "self-chat"
-      ? "After the restart, open Message Yourself on the linked account and send Kunomax a message."
-      : "After the restart, start a chat from another WhatsApp account with the linked account and send Kunomax a message.";
+      ? "After the restart, open Message Yourself on the linked account and send Max a message."
+      : "After the restart, start a chat from another WhatsApp account with the linked account and send Max a message.";
   const hasSavedAllowedUsers = Boolean(platform.whatsapp_setup?.allowed_users_set);
   const pairingInstruction =
     mode === "self-chat" && !allowedUsers.trim()
       ? hasSavedAllowedUsers
-        ? "Kunomax will keep the saved WhatsApp allowlist."
+        ? "Max will keep the saved WhatsApp allowlist."
         : "Self-chat mode will allow the linked account automatically when you save."
       : !allowedUsers.trim() && hasSavedAllowedUsers
-        ? "Kunomax will keep the saved WhatsApp allowlist."
-        : "If no allowed numbers were entered, Kunomax replies with a pairing code. Approve it from the dashboard Pairing page.";
+        ? "Max will keep the saved WhatsApp allowlist."
+        : "If no allowed numbers were entered, Max replies with a pairing code. Approve it from the dashboard Pairing page.";
   const pairingBusy = ["starting", "waiting", "applying"].includes(phase);
 
   return (
@@ -1123,7 +1123,7 @@ export function WhatsAppOnboardingPanel({
 
               {phase === "waiting" && (
                 <div className="text-xs text-muted-foreground">
-                  After saving, unknown DMs use Kunomax pairing codes unless their
+                  After saving, unknown DMs use Max pairing codes unless their
                   number is already allowed.
                 </div>
               )}
@@ -1314,7 +1314,7 @@ function TelegramOnboardingPanel({
     setDetectedOwnerId(null);
     setNewAllowedId("");
     try {
-      const res = await api.startTelegramOnboarding({ bot_name: "Kunomax Agent" });
+      const res = await api.startTelegramOnboarding({ bot_name: "Max Agent" });
       const dataUrl = await QRCode.toDataURL(res.qr_payload, {
         errorCorrectionLevel: "M",
         margin: 1,
@@ -1351,7 +1351,7 @@ function TelegramOnboardingPanel({
     setNewAllowedId("");
   };
 
-  // restart_started only means the `kunomax gateway restart` child spawned —
+  // restart_started only means the `max gateway restart` child spawned —
   // not that the restart will succeed (e.g. systemd linger missing, service
   // manager failure). Poll the action status briefly and surface a non-zero
   // exit via the manual-restart banner. Note: in no-service installs the
@@ -1432,7 +1432,7 @@ function TelegramOnboardingPanel({
         </span>
         <span className="text-xs text-muted-foreground">
           Both options connect a bot you control and save its credentials only to
-          this Kunomax installation.
+          this Max installation.
         </span>
       </div>
 
@@ -1445,7 +1445,7 @@ function TelegramOnboardingPanel({
             <Badge tone="success">recommended</Badge>
           </div>
           <p className="text-xs text-muted-foreground">
-            Scan a QR code and confirm in Telegram. Kunomax creates the bot and
+            Scan a QR code and confirm in Telegram. Max creates the bot and
             detects your Telegram user ID automatically.
           </p>
           <Button

@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 DISPATCH_UNRECORDED = "tool_dispatch_unrecorded"
 DISPATCH_INTERRUPTED = "tool_dispatch_interrupted"
-_UNRECORDED_MESSAGE = ("Tool was not executed: Kunomax could not durably record that it was about to run this call, "
+_UNRECORDED_MESSAGE = ("Tool was not executed: Max could not durably record that it was about to run this call, "
                        "so it never started. Do not assume any effect happened.")
 
 

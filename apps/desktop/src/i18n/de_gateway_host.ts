@@ -4,9 +4,9 @@ import type { GatewayHostTranslations } from './types_gateway_host'
 export const deGatewayHost: GatewayHostTranslations = {
   unavailableTitle: 'Gateway-Einstellungen nicht verfügbar',
   unavailableDesc: 'Die Desktop-IPC-Brücke stellt keine Gateway-Einstellungen bereit.',
-  webappHostTitle: 'Kunomax-Host',
+  webappHostTitle: 'Max-Host',
   webappHostDesc:
-    'Die Webapp läuft immer auf dem Kunomax-Host, der sie bereitstellt. Die gespeicherten Verbindungen unten sind die Liste dieses Rechners, geteilt mit der Kunomax-Desktop-App; andere Gateways werden über diesen Host erreicht.',
+    'Die Webapp läuft immer auf dem Max-Host, der sie bereitstellt. Die gespeicherten Verbindungen unten sind die Liste dieses Rechners, geteilt mit der Max-Desktop-App; andere Gateways werden über diesen Host erreicht.',
   webappOauthPaste: {
     title: 'Anmeldung abschließen',
     description:
@@ -18,7 +18,7 @@ export const deGatewayHost: GatewayHostTranslations = {
   webAccess: {
     title: 'Webzugriff',
     intro:
-      'Öffne Kunomax auf diesem Computer vom Handy oder einem anderen Computer aus, angemeldet mit deinem Kunomax-Konto. Wer sich anmeldet, kann Befehle auf diesem Computer ausführen.',
+      'Öffne Max auf diesem Computer vom Handy oder einem anderen Computer aus, angemeldet mit deinem Max-Konto. Wer sich anmeldet, kann Befehle auf diesem Computer ausführen.',
     failed: 'Der Webzugriff konnte nicht geändert werden',
     running: 'Läuft',
     stopped: 'Gestoppt',
@@ -26,8 +26,8 @@ export const deGatewayHost: GatewayHostTranslations = {
     stopping: 'Wird gestoppt',
     restartNeeded: 'Neustart nötig',
     unavailable: 'Nicht verfügbar',
-    notRunningDetail: 'Starte ihn, um Kunomax von einem anderen Gerät aus zu öffnen.',
-    needsNous: 'Melde dich zuerst unter Anbieter bei deinem Kunomax-Konto an.',
+    notRunningDetail: 'Starte ihn, um Max von einem anderen Gerät aus zu öffnen.',
+    needsNous: 'Melde dich zuerst unter Anbieter bei deinem Max-Konto an.',
     runningLan: 'Öffne diese Adresse auf einem Gerät im selben Netzwerk.',
     runningPublic: 'Über deine URL bereitgestellt.',
     runningLocal:
@@ -45,7 +45,7 @@ export const deGatewayHost: GatewayHostTranslations = {
     startStages: {
       preparing: 'Die Web-App wird vorbereitet. Das Erstellen kann einige Minuten dauern.',
       building: 'Die Web-App wird erstellt. Das kann einige Minuten dauern.',
-      registering: 'Die Kunomax-Anmeldung wird für diese Adresse eingerichtet.',
+      registering: 'Die Max-Anmeldung wird für diese Adresse eingerichtet.',
       restarting: 'Das Gateway wird neu gestartet, um die Web-App bereitzustellen.'
     },
     startElapsed: time => `Verstrichene Zeit: ${time}`,
@@ -61,21 +61,21 @@ export const deGatewayHost: GatewayHostTranslations = {
     modePublicDetail: port =>
       `Eine HTTPS-Adresse, die du bereits betreibst, etwa Tailscale Serve oder ein Tunnel, die an http://127.0.0.1:${port} weiterleitet.`,
     multiAccount: providers =>
-      `Die Anmeldung über ${providers} kann mehr als ein Konto zulassen. Wer sich anmeldet, handelt als du, mit denselben Chats, demselben Gedächtnis, demselben Agenten und demselben Terminal. Gib jeder Person ein eigenes Profil oder eine eigene Kunomax-Instanz.`,
-    multiAccountDocs: 'Ein Besitzer pro Kunomax'
+      `Die Anmeldung über ${providers} kann mehr als ein Konto zulassen. Wer sich anmeldet, handelt als du, mit denselben Chats, demselben Gedächtnis, demselben Agenten und demselben Terminal. Gib jeder Person ein eigenes Profil oder eine eigene Max-Instanz.`,
+    multiAccountDocs: 'Ein Besitzer pro Max'
   },
   userDevice: {
     section: 'Dein Computer',
     title: 'Ausführung auf diesem Computer',
     description:
-      'Dieser Agent läuft auf einem anderen Rechner und darf Befehle ausführen, Dateien lesen und bearbeiten und Apps auf diesem Computer nutzen. Jeder Agent hat seine eigene Einstellung. Die Befehlsfreigaben von Kunomax gelten weiterhin.',
+      'Dieser Agent läuft auf einem anderen Rechner und darf Befehle ausführen, Dateien lesen und bearbeiten und Apps auf diesem Computer nutzen. Jeder Agent hat seine eigene Einstellung. Die Befehlsfreigaben von Max gelten weiterhin.',
     overviewDescription: 'Befehle ausführen, Dateien bearbeiten und Apps auf diesem Computer nutzen',
     status: (os, shell) => `${os} · ${shell}`,
     noGitBash:
-      'Zum Ausführen von Befehlen wird Git for Windows benötigt. Installiere es von git-scm.com und starte Kunomax neu.',
+      'Zum Ausführen von Befehlen wird Git for Windows benötigt. Installiere es von git-scm.com und starte Max neu.',
     computerUseOn: 'Computersteuerung ist verfügbar.',
     computerUseOff: 'Computersteuerung ist auf diesem Computer nicht installiert.',
     failed: 'Einstellung konnte nicht geändert werden',
-    notAsked: 'Noch nicht gefragt: Kunomax fragt, wenn dieser Agent zum ersten Mal auf diesen Computer zugreift.'
+    notAsked: 'Noch nicht gefragt: Max fragt, wenn dieser Agent zum ersten Mal auf diesen Computer zugreift.'
   }
 }

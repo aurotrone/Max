@@ -3,7 +3,7 @@
  * unbroken 64-character display name was that card's min-content width: the title grew past the
  * card and pushed "Open agent" out of it on a narrow window.
  *
- * Real app, real local backend, real second `kunomax serve` registered as a remote connection
+ * Real app, real local backend, real second `max serve` registered as a remote connection
  * whose agent carries the long display name; measured at a narrow and a wide window.
  */
 
@@ -67,9 +67,9 @@ test("a long display name keeps another machine's agent card and its Open agent 
   const provider = await startScriptedProvider()
   const clientBox = createCoreSandbox('gated-card-client')
   const remoteBox = createCoreSandbox('gated-card-remote')
-  writeProviderHome(clientBox.kunomaxHome, provider.url)
-  writeProviderHome(remoteBox.kunomaxHome, provider.url)
-  const research = path.join(remoteBox.kunomaxHome, 'profiles', 'research')
+  writeProviderHome(clientBox.maxHome, provider.url)
+  writeProviderHome(remoteBox.maxHome, provider.url)
+  const research = path.join(remoteBox.maxHome, 'profiles', 'research')
   fs.mkdirSync(research, { recursive: true })
   fs.writeFileSync(path.join(research, 'config.yaml'), '')
   fs.writeFileSync(path.join(research, 'profile.yaml'), `display_name: ${LONG_NAME}\n`)

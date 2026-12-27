@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import { isToolEnabled } from '@/lib/mcp-tool-filter'
 
 import { okProbe } from '../mcp/mcp-status'

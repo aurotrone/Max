@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
-import { getSession } from '@/kunomax'
+import type { MaxConnection } from '@/global'
+import { getSession } from '@/max'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { clearSessionDraft, stashSessionDraft } from '@/store/composer'
 import { $gatewaySwitching } from '@/store/gateway-switch'
@@ -29,12 +29,12 @@ import {
   WRONG_BACKEND_TILE_ERROR
 } from './session-tile'
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getSession: vi.fn()
 }))
 
-function localConnection(): KunomaxConnection {
+function localConnection(): MaxConnection {
   return {
     baseUrl: 'http://127.0.0.1:9119',
     isFullscreen: false,
@@ -237,7 +237,7 @@ describe('startUnrestoredTileTitleBackfill retires dead tiles (#125678)', () => 
 
     await vi.waitFor(() => expect($sessionTiles.get()).toEqual([]))
     expect(get.mock.calls.map(call => call[1])).toEqual(['default', 'writer'])
-    expect(window.localStorage.getItem('kunomax.desktop.sessionTiles.v2') ?? '').not.toContain('dead-chat')
+    expect(window.localStorage.getItem('max.desktop.sessionTiles.v2') ?? '').not.toContain('dead-chat')
     reopenLastClosedTile()
     expect($sessionTiles.get()).toEqual([])
   })

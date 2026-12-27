@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 
 import { PanelEmpty } from '@/app/overlays/panel'
 import { Button } from '@/components/ui/button'
-import { type ProfileScope, testMcpServer } from '@/kunomax'
+import { type ProfileScope, testMcpServer } from '@/max'
 import { useI18n } from '@/i18n'
 import { PROBE_TTL_MS } from '@/lib/mcp-probe-cache'
 

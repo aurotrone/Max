@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { type Translations, useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
 import { $interfaceMode, type InterfaceMode } from '@/store/interface-mode'

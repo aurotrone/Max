@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Iterable, Optional, Sequence
 
-_DEFAULT_WAKE = "Kunomax"
+_DEFAULT_WAKE = "Max"
 _LEADING_SOFT = r"(?:hey|ok|okay|yo)\s+"
 
 
@@ -32,7 +32,7 @@ def normalize_wake_names(names: Optional[Iterable[str]]) -> list[str]:
 
 
 def default_wake_names(*extra: str) -> list[str]:
-    """Bot display name (and its first token) plus Kunomax."""
+    """Bot display name (and its first token) plus Max."""
     names: list[str] = []
     for item in extra:
         if item:

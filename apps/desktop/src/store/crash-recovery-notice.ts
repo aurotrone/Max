@@ -2,14 +2,14 @@ import { translateNow } from '@/i18n'
 import { notify } from '@/store/notifications'
 
 // Where a person gets help with a crash they cannot explain. Opening it sends nothing.
-export const CRASH_HELP_URL = 'https://github.com/aurotrone/kunomax/issues'
+export const CRASH_HELP_URL = 'https://github.com/aurotrone/max/issues'
 
 type CrashRecoveryNotice = Awaited<
-  ReturnType<NonNullable<NonNullable<Window['kunomaxDesktop']>['takeCrashRecoveryNotices']>>
+  ReturnType<NonNullable<NonNullable<Window['maxDesktop']>['takeCrashRecoveryNotices']>>
 >[number]
 
 function showNotice(notice: CrashRecoveryNotice) {
-  const desktop = window.kunomaxDesktop
+  const desktop = window.maxDesktop
   const renderer = notice.kind === 'renderer-recovered'
 
   const message = renderer
@@ -41,9 +41,9 @@ function showNotice(notice: CrashRecoveryNotice) {
   })
 }
 
-/** Ask the main process once per renderer load what Kunomax recovered from, and say so. */
+/** Ask the main process once per renderer load what Max recovered from, and say so. */
 export async function showCrashRecoveryNotices(): Promise<void> {
-  const take = window.kunomaxDesktop?.takeCrashRecoveryNotices
+  const take = window.maxDesktop?.takeCrashRecoveryNotices
 
   if (typeof take !== 'function') {
     return

@@ -1,9 +1,9 @@
-import type { ModelOptionsResult } from '@kunomax/shared'
+import type { ModelOptionsResult } from '@max/shared'
 import { useQuery } from '@tanstack/react-query'
 import type * as React from 'react'
 import { useMemo } from 'react'
 
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import { quickModelOptions } from '@/lib/chat-runtime'
 import { currentModelCapabilities, modelOptionsQueryKey, requestModelOptions } from '@/lib/model-options'
 
@@ -15,7 +15,7 @@ interface ChatBarStateOptions {
   contextSuggestions: ChatBarState['tools']['suggestions']
   currentModel: string
   currentProvider: string
-  gateway: KunomaxGateway | null
+  gateway: MaxGateway | null
   gatewayOpen: boolean
   modelMenuContent?: React.ReactNode
   modelOptionsOwnerConnectionId?: string

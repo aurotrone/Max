@@ -3,7 +3,7 @@
  * <form>: its Open and Dismiss buttons must never act as Send for whatever draft is typed.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
@@ -13,8 +13,8 @@ import type { RosterRow } from './types'
 
 const { openRosterBot } = vi.hoisted(() => ({ openRosterBot: vi.fn(async () => true) }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxSdk>()),
+vi.mock('@max/plugin-sdk', async importOriginal => ({
+  ...(await importOriginal<typeof MaxSdk>()),
   usePluginI18n: () => translateBotsIn('en')
 }))
 

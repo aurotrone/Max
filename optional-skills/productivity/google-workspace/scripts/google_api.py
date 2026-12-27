@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Google Workspace API CLI for Kunomax Agent.
+"""Google Workspace API CLI for Max Agent.
 
 Uses the Google Workspace CLI (`gws`) when available, but preserves the
-existing Kunomax-facing JSON contract and falls back to the Python client
+existing Max-facing JSON contract and falls back to the Python client
 libraries if `gws` is not installed.
 
 Usage:
@@ -31,17 +31,17 @@ from datetime import datetime, timedelta, timezone, UTC
 from email.mime.text import MIMEText
 from pathlib import Path
 
-# Ensure sibling modules (_kunomax_home) are importable when run standalone.
+# Ensure sibling modules (_max_home) are importable when run standalone.
 _SCRIPTS_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
-from _kunomax_home import get_kunomax_home
+from _max_home import get_max_home
 from _secure_storage import write_private_json
 
-KUNOMAX_HOME = get_kunomax_home()
-TOKEN_PATH = KUNOMAX_HOME / "google_token.json"
-CLIENT_SECRET_PATH = KUNOMAX_HOME / "google_client_secret.json"
+MAX_HOME = get_max_home()
+TOKEN_PATH = MAX_HOME / "google_token.json"
+CLIENT_SECRET_PATH = MAX_HOME / "google_client_secret.json"
 
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly",
@@ -81,7 +81,7 @@ def _stored_token_scopes() -> list[str]:
 
 
 def _gws_binary() -> str | None:
-    override = os.getenv("KUNOMAX_GWS_BIN")
+    override = os.getenv("MAX_GWS_BIN")
     if override:
         return override
     return shutil.which("gws")
@@ -1146,7 +1146,7 @@ def _docs_insert_text(doc_id: str, text: str, index: int, tab_id: str | None = N
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Google Workspace API for Kunomax Agent")
+    parser = argparse.ArgumentParser(description="Google Workspace API for Max Agent")
     sub = parser.add_subparsers(dest="service", required=True)
 
     # --- Gmail ---

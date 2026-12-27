@@ -1,4 +1,4 @@
-import { getConfigIssues } from '@/kunomax'
+import { getConfigIssues } from '@/max'
 import { translateNow } from '@/i18n'
 import { $activeConnectionId } from '@/store/connections'
 import { dismissNotification, notify, RECOVERY_ACTIONS } from '@/store/notifications'

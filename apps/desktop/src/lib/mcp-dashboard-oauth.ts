@@ -31,12 +31,12 @@ export class McpOAuthCancelled extends Error {
 }
 
 const defaultSleep = (milliseconds: number) => new Promise<void>(resolve => window.setTimeout(resolve, milliseconds))
-const UPDATE_BACKEND = 'Update the Kunomax backend to support Desktop MCP OAuth callbacks.'
+const UPDATE_BACKEND = 'Update the Max backend to support Desktop MCP OAuth callbacks.'
 
 export function pinnedCallbackOnBackendHost(serverName: string, redirectUri: string | null, profile?: string): string {
   const flag = profile && profile !== 'default' ? `--profile ${profile} ` : ''
 
-  return `${serverName} signs in through its fixed callback ${redirectUri}, which only the machine running the Kunomax backend can receive. Run \`kunomax ${flag}mcp login ${serverName}\` on that machine, or update the Kunomax backend if it predates Desktop MCP OAuth callbacks.`
+  return `${serverName} signs in through its fixed callback ${redirectUri}, which only the machine running the Max backend can receive. Run \`max ${flag}mcp login ${serverName}\` on that machine, or update the Max backend if it predates Desktop MCP OAuth callbacks.`
 }
 
 /** The 'local' connection still routes a profile with its own remote/SSH override to that
@@ -49,7 +49,7 @@ async function backendOnThisMachine(scope: { connectionId?: string; profile?: st
     return false
   }
 
-  const read = window.kunomaxDesktop.getConnectionConfig
+  const read = window.maxDesktop.getConnectionConfig
 
   if (!read) {
     return true
@@ -85,8 +85,8 @@ export function isLoopbackCallbackUri(redirectUri: string | null): boolean {
 
 function missingMcpBridgeMessage(): string {
   return hostHas('webappCopy')
-    ? 'MCP sign-in from a browser on another device is not supported yet. Open Kunomax on the computer that runs it, or use the desktop app.'
-    : 'Update Kunomax Desktop to support MCP OAuth callbacks.'
+    ? 'MCP sign-in from a browser on another device is not supported yet. Open Max on the computer that runs it, or use the desktop app.'
+    : 'Update Max Desktop to support MCP OAuth callbacks.'
 }
 
 /** Remote gateways require the Desktop callback bridge. An explicitly local
@@ -102,7 +102,7 @@ export async function completeMcpDesktopOAuth({
   const deadline = Date.now() + timeoutMs
   const scope = capabilityScoped(profile)
   const rpc = mcpOAuthRpc(scope)
-  const bridge = window.kunomaxDesktop.mcpOauth
+  const bridge = window.maxDesktop.mcpOauth
 
   // A legacy null connection can resolve to a remote registry primary.
   if (!bridge && scope.connectionId !== 'local') {
@@ -207,7 +207,7 @@ export async function completeMcpDesktopOAuth({
 
     // The backend-mode read and listener release above can outlast a cancel.
     checkCancelled()
-    await window.kunomaxDesktop.openExternal(authUrl)
+    await window.maxDesktop.openExternal(authUrl)
     let pollFailures = 0
 
     for (;;) {

@@ -73,8 +73,8 @@ def get_save_login_prompt_callback() -> Optional[SaveLoginPrompt]:
 def _key(backend: str) -> tuple[str, str]:
     # Tokens are profile-scoped: a Desktop gateway hosts several profiles in one process and
     # profile B must never reuse (or lock) profile A's manager session.
-    from kunomax_constants import get_kunomax_home
-    return (str(get_kunomax_home()), backend)
+    from max_constants import get_max_home
+    return (str(get_max_home()), backend)
 
 
 _current_session_tls = threading.local()

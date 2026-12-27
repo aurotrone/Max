@@ -2,8 +2,8 @@
 // An esbuild define would replace reads, not populate the child process env.
 // Match scripts/releases/bundle_env.py and the channel request decoder.
 const ALLOWED_KEYS = new Set([
-  'KUNOMAX_HOME', 'KUNOMAX_DATA_DIR_SUFFIX', 'KUNOMAX_DESKTOP_USER_DATA_DIR',
-  'KUNOMAX_SHARED_AUTH_DIR', 'KUNOMAX_PREVIEW_FULL_CONNECTORS'
+  'MAX_HOME', 'MAX_DATA_DIR_SUFFIX', 'MAX_DESKTOP_USER_DATA_DIR',
+  'MAX_SHARED_AUTH_DIR', 'MAX_PREVIEW_FULL_CONNECTORS'
 ])
 
 /** Validate a bundle environment object: plain object of identifiers to

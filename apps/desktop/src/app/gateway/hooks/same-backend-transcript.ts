@@ -1,4 +1,4 @@
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import {
   $activeSessionId,
   $currentBranch,
@@ -41,8 +41,8 @@ export function snapshotOpenChat(): OpenChatSnapshot {
 /** A redial of the SAME connection+profile is not a source move: put the
  *  snapshot back so the wipe never blinks the open chat through a loader. */
 export function restoreSameBackendTranscript(
-  before: KunomaxConnection | null,
-  after: KunomaxConnection | null,
+  before: MaxConnection | null,
+  after: MaxConnection | null,
   sameProfile: boolean,
   snapshot: OpenChatSnapshot
 ): boolean {

@@ -1,7 +1,7 @@
 import type {
   SessionActiveItem,
   SessionActiveListResponse
-} from '@kunomax/shared/gateway-types'
+} from '@max/shared/gateway-types'
 
 import type { GatewayClient } from '../gatewayClient.js'
 

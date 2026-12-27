@@ -1,14 +1,14 @@
 name: veille
 title: Veille
-repo: https://github.com/veilleio/kunomax-plugin-veille
+repo: https://github.com/veilleio/max-plugin-veille
 sha: 05f297e8b9e8ba8abc3cabbe4766570efe73a8ee
 version: "1.1.1"
-description: "Fraud and validity checks for Kunomax through the Veille API: emails (with an SMTP inbox check), domains, IPs (VPN, proxy, Tor, data center), phone numbers, EU VAT numbers and IBANs, plus ECB exchange rates. Disclosure — sends the values you check to api.veille.io with your VEILLE_API_KEY, and calls use Veille credits (1 to 5 per call, stated in each tool description). veille_qualify_email has Veille contact the address's mail server. Reads the key only through Kunomax's secret scope. Registers 9 tools, no hooks or middleware, writes no files, starts no processes, has no telemetry or self-updater, and uses only the Python standard library."
+description: "Fraud and validity checks for Max through the Veille API: emails (with an SMTP inbox check), domains, IPs (VPN, proxy, Tor, data center), phone numbers, EU VAT numbers and IBANs, plus ECB exchange rates. Disclosure — sends the values you check to api.veille.io with your VEILLE_API_KEY, and calls use Veille credits (1 to 5 per call, stated in each tool description). veille_qualify_email has Veille contact the address's mail server. Reads the key only through Max's secret scope. Registers 9 tools, no hooks or middleware, writes no files, starts no processes, has no telemetry or self-updater, and uses only the Python standard library."
 maintainer: veilleio
 tier: community
 category: tools
-requires_kunomax: ">=0.21.6"
-docs_url: https://github.com/veilleio/kunomax-plugin-veille#readme
+requires_max: ">=0.21.6"
+docs_url: https://github.com/veilleio/max-plugin-veille#readme
 readme: true
 platforms: []
 capabilities:

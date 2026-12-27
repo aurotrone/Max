@@ -9,7 +9,7 @@ import { InterfaceModeSettings } from './interface-mode-settings'
 afterEach(() => {
   cleanup()
   vi.resetModules()
-  vi.doUnmock('@kunomax/shared')
+  vi.doUnmock('@max/shared')
 })
 
 describe('InterfaceModeSettings', () => {
@@ -20,8 +20,8 @@ describe('InterfaceModeSettings', () => {
 
   it('hides the redesign toggle when PORTAL_SHELL_RELEASE_ENABLED is false', async () => {
     vi.resetModules()
-    vi.doMock('@kunomax/shared', async () => {
-      const actual = await vi.importActual<Record<string, unknown>>('@kunomax/shared')
+    vi.doMock('@max/shared', async () => {
+      const actual = await vi.importActual<Record<string, unknown>>('@max/shared')
 
       return { ...actual, PORTAL_SHELL_RELEASE_ENABLED: false }
     })
@@ -35,7 +35,7 @@ describe('InterfaceModeSettings', () => {
       expect(screen.getByText(en.interfaceMode.title)).toBeTruthy()
       expect(settingSearchTargets(en, false).some(target => target.label === en.simplifiedAgents.title)).toBe(false)
     } finally {
-      vi.doUnmock('@kunomax/shared')
+      vi.doUnmock('@max/shared')
       vi.resetModules()
     }
   })

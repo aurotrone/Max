@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { renderToScreen } from '../../packages/kunomax-ink/src/ink/render-to-screen.js'
-import { cellAtIndex } from '../../packages/kunomax-ink/src/ink/screen.js'
+import { renderToScreen } from '../../packages/max-ink/src/ink/render-to-screen.js'
+import { cellAtIndex } from '../../packages/max-ink/src/ink/screen.js'
 import { ShimmerRows, shimmerSegments, subscribeShimmerClock } from '../components/loaders.js'
 
 describe('ShimmerRows leniency (agent-authored calls)', () => {

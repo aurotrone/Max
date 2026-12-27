@@ -20,7 +20,7 @@ import { $localModelsEnabled } from '@/store/local-models-flag'
 import { localModelsKey, localModelsOwner } from '@/store/local-runtime-jobs'
 import { $visibleModels } from '@/store/model-visibility'
 import { $shellChoice } from '@/store/shell-variant'
-import type { LocalRuntimeJob } from '@/types/kunomax'
+import type { LocalRuntimeJob } from '@/types/max'
 
 import { ModelCatalogMenu, ModelMenuCloseContext, type ModelMenuController } from '../../model-catalog-menu'
 import { resetRecentModels } from '../filter-state'
@@ -34,7 +34,7 @@ beforeAll(() => {
 const getGlobalModelOptions = vi.fn()
 const closeMenu = vi.fn()
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getGlobalModelOptions: (...args: unknown[]) => getGlobalModelOptions(...args),
   getLocalModelsJobs: vi.fn(async () => {
     const { localModelsKey, localModelsOwner } = await import('@/store/local-runtime-jobs')
@@ -233,7 +233,7 @@ describe('the portal picker filters the displayed catalog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
     fireEvent.focus(screen.getByRole('button', { name: 'About task rankings' }))
 
-    const link = screen.getByRole('link', { name: 'View Kunomax Bench (opens in a new tab)' })
+    const link = screen.getByRole('link', { name: 'View Max Bench (opens in a new tab)' })
 
     link.focus()
 
@@ -272,7 +272,7 @@ describe('the portal picker filters the displayed catalog', () => {
       providers: [
         {
           models: ['zeta', 'alpha', 'beta'],
-          name: 'Kunomax',
+          name: 'Max',
           slug: 'nous',
           taskRanks: { alpha: { coding: 1 }, zeta: { coding: 2 } }
         }
@@ -304,7 +304,7 @@ describe('the portal picker filters the displayed catalog', () => {
       providers: [
         {
           models: ['zeta', 'alpha', 'beta'],
-          name: 'Kunomax',
+          name: 'Max',
           slug: 'nous',
           taskRanks: { alpha: { coding: 2 }, beta: { coding: 1 }, zeta: { coding: 3 } }
         }

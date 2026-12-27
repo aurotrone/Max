@@ -33,7 +33,7 @@ describe('shouldUseRichEightBitDowngradeForLegacyAppleTerminal', () => {
     ).toBe(false)
     expect(
       shouldUseRichEightBitDowngradeForLegacyAppleTerminal(
-        { KUNOMAX_TUI_TRUECOLOR: '1', TERM_PROGRAM: 'Apple_Terminal' } as NodeJS.ProcessEnv,
+        { MAX_TUI_TRUECOLOR: '1', TERM_PROGRAM: 'Apple_Terminal' } as NodeJS.ProcessEnv,
         3
       )
     ).toBe(false)
@@ -41,7 +41,7 @@ describe('shouldUseRichEightBitDowngradeForLegacyAppleTerminal', () => {
 })
 
 describe('richEightBitColorNumber', () => {
-  it('matches Rich downgrade output for default Kunomax skin colors', () => {
+  it('matches Rich downgrade output for default Max skin colors', () => {
     expect(richEightBitColorNumber(0xff, 0xd7, 0x00)).toBe(220)
     expect(richEightBitColorNumber(0xff, 0xbf, 0x00)).toBe(214)
     expect(richEightBitColorNumber(0xcd, 0x7f, 0x32)).toBe(173)

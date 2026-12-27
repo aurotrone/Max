@@ -4,7 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-import type { KunomaxSkin, SkinColors } from '@kunomax/shared/skin'
+import type { MaxSkin, SkinColors } from '@max/shared/skin'
 import { load as loadYaml } from 'js-yaml'
 
 import { PROFILE_ID_ARG_RE } from '../../shared/src/profile-id'
@@ -13,7 +13,7 @@ const SKIN_FILE_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/
 const MAX_CONFIG_BYTES = 1_000_000
 const MAX_SKIN_BYTES = 256_000
 
-// Custom skin files are overlays in kunomax_cli/skin_engine.py. Keep this in
+// Custom skin files are overlays in max_cli/skin_engine.py. Keep this in
 // step with its default `colors` block so a partial local skin paints exactly
 // like the resolved gateway payload when Desktop starts offline.
 const DEFAULT_SKIN_COLORS: SkinColors = {
@@ -118,21 +118,21 @@ const stringMap = (value: unknown): SkinColors | undefined => {
   return entries
 }
 
-/** The profile key mirrors `kunomax --profile <name>` and is safe for a path. */
+/** The profile key mirrors `max --profile <name>` and is safe for a path. */
 export function localSkinProfileKey(profile: null | string | undefined): string {
   const name = typeof profile === 'string' ? profile.trim() : ''
 
   return name && name !== 'default' && PROFILE_ID_ARG_RE.test(name) ? name : 'default'
 }
 
-/** The profile home mirrors `kunomax --profile <name>`: `<root>/profiles/<name>`. */
-export function localSkinHome(kunomaxHome: string, profile: null | string): string {
+/** The profile home mirrors `max --profile <name>`: `<root>/profiles/<name>`. */
+export function localSkinHome(maxHome: string, profile: null | string): string {
   const name = localSkinProfileKey(profile)
 
-  return name === 'default' ? kunomaxHome : path.join(kunomaxHome, 'profiles', name)
+  return name === 'default' ? maxHome : path.join(maxHome, 'profiles', name)
 }
 
-function skinFromFile(filePath: string, configuredName: string): KunomaxSkin | null {
+function skinFromFile(filePath: string, configuredName: string): MaxSkin | null {
   const parsed = parseRecord(readText(filePath, MAX_SKIN_BYTES))
 
   if (!parsed) {
@@ -168,8 +168,8 @@ export function readLocalConfigRecord(home: string): UnknownRecord | null {
   return parseRecord(readText(path.join(home, 'config.yaml'), MAX_CONFIG_BYTES))
 }
 
-export function readLocalDisplaySkin(kunomaxHome: string, profile: null | string): KunomaxSkin | null {
-  const home = localSkinHome(kunomaxHome, profile)
+export function readLocalDisplaySkin(maxHome: string, profile: null | string): MaxSkin | null {
+  const home = localSkinHome(maxHome, profile)
   const config = readLocalConfigRecord(home)
   const display = config && isRecord(config.display) ? config.display : null
   const configuredName = text(display?.skin)
@@ -201,12 +201,12 @@ export function readLocalDisplaySkin(kunomaxHome: string, profile: null | string
 
 /** The one small payload preload needs for a window's first theme paint. */
 export function readLocalSkinPayload(
-  kunomaxHome: string,
+  maxHome: string,
   routedProfile: null | string | undefined,
   fallbackProfile: null | string | undefined
-): { profile: string; skin: KunomaxSkin } | null {
+): { profile: string; skin: MaxSkin } | null {
   const profile = localSkinProfileKey(routedProfile ?? fallbackProfile)
-  const skin = readLocalDisplaySkin(kunomaxHome, profile)
+  const skin = readLocalDisplaySkin(maxHome, profile)
 
   return skin ? { profile, skin } : null
 }
@@ -224,11 +224,11 @@ interface LocalSkinIpcMain {
  */
 export function registerLocalSkinIpc(
   ipcMain: LocalSkinIpcMain,
-  kunomaxHome: string,
+  maxHome: string,
   windowProfile: (senderId: number) => null | string | undefined,
   primaryProfile: () => null | string | undefined
 ): void {
-  ipcMain.on('kunomax:skin:local', event => {
-    event.returnValue = readLocalSkinPayload(kunomaxHome, windowProfile(event.sender.id), primaryProfile())
+  ipcMain.on('max:skin:local', event => {
+    event.returnValue = readLocalSkinPayload(maxHome, windowProfile(event.sender.id), primaryProfile())
   })
 }

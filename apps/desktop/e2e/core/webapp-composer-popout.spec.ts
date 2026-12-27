@@ -6,9 +6,9 @@ import { composer, webappLaunchLink, withWebapp } from './harness'
 
 test('a floating composer re-grabs at its visible position after the window shrinks', async () => {
   await withWebapp('composer-popout', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.kunomaxHome, {
-      'kunomax.desktop.composerPopout.gesturesEnabled': 'true',
-      'kunomax.desktop.guidance.v1': JSON.stringify({
+    seedUiPreferences(sandbox.maxHome, {
+      'max.desktop.composerPopout.gesturesEnabled': 'true',
+      'max.desktop.guidance.v1': JSON.stringify({
         checkIn: 'dismissed',
         firstTimeSplash: 'seen',
         renameSplash: 'not_applicable',

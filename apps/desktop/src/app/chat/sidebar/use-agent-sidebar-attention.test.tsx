@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { CronJob } from '@/kunomax'
+import type { CronJob } from '@/max'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { $clarifyRequests } from '@/store/clarify'
 import { beginCronJobsRequest, commitCronJobsRequest, setCronJobs } from '@/store/cron'

@@ -3,21 +3,21 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { createElement } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
-import { bindConfigReadOrigin, getKunomaxConfigRecord } from '@/kunomax'
+import type * as MaxApi from '@/max'
+import { bindConfigReadOrigin, getMaxConfigRecord } from '@/max'
 import { queryClient } from '@/lib/query-client'
 import { $connection } from '@/store/session'
 
 import {
-  KUNOMAX_CONFIG_KEY,
-  kunomaxConfigCacheWriter,
-  setKunomaxConfigCache,
-  useKunomaxConfigRecord
+  MAX_CONFIG_KEY,
+  maxConfigCacheWriter,
+  setMaxConfigCache,
+  useMaxConfigRecord
 } from './use-config-record'
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
-  getKunomaxConfigRecord: vi.fn()
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
+  getMaxConfigRecord: vi.fn()
 }))
 
 afterEach(() => {
@@ -35,9 +35,9 @@ it('updates the write origin when a refetch replaces the displayed record', asyn
   const second = { display: { theme: 'light' } }
   bindConfigReadOrigin(first, { connectionId: 'connection-a', profile: 'worker' })
   bindConfigReadOrigin(second, { connectionId: 'connection-b', profile: 'worker' })
-  vi.mocked(getKunomaxConfigRecord).mockResolvedValueOnce(first).mockResolvedValueOnce(second)
+  vi.mocked(getMaxConfigRecord).mockResolvedValueOnce(first).mockResolvedValueOnce(second)
 
-  const { result } = renderHook(() => useKunomaxConfigRecord(), { wrapper })
+  const { result } = renderHook(() => useMaxConfigRecord(), { wrapper })
 
   // Before the first GET resolves the scope must be `undefined` (not `null`):
   // profileScoped(null) drops the active profile and targets the PRIMARY.
@@ -48,7 +48,7 @@ it('updates the write origin when a refetch replaces the displayed record', asyn
   await waitFor(() => expect(result.current.data).toBe(first))
   expect(result.current.writeScope).toEqual({ connectionId: 'connection-a', profile: 'worker' })
 
-  await queryClient.invalidateQueries({ queryKey: KUNOMAX_CONFIG_KEY })
+  await queryClient.invalidateQueries({ queryKey: MAX_CONFIG_KEY })
 
   await waitFor(() => expect(result.current.data).toEqual(second))
   await waitFor(() => expect(result.current.writeScope).toEqual({ connectionId: 'connection-b', profile: 'worker' }))
@@ -67,12 +67,12 @@ it('does not share one config record across two gateways', async () => {
     releaseDevbox = resolve
   })
 
-  vi.mocked(getKunomaxConfigRecord).mockImplementation(() =>
+  vi.mocked(getMaxConfigRecord).mockImplementation(() =>
     $connection.get()?.connectionId === 'devbox' ? devboxFetch : Promise.resolve(laptop)
   )
 
   useGateway('laptop')
-  const { result } = renderHook(() => useKunomaxConfigRecord(), { wrapper })
+  const { result } = renderHook(() => useMaxConfigRecord(), { wrapper })
 
   await waitFor(() => expect(result.current.data).toEqual(laptop))
 
@@ -90,7 +90,7 @@ it('does not share one config record across two gateways', async () => {
   })
   await waitFor(() => expect(result.current.data).toEqual(devbox))
 
-  const cached = queryClient.getQueriesData({ queryKey: KUNOMAX_CONFIG_KEY }).map(([, data]) => data)
+  const cached = queryClient.getQueriesData({ queryKey: MAX_CONFIG_KEY }).map(([, data]) => data)
 
   expect(cached).toContainEqual(laptop)
   expect(cached).toContainEqual(devbox)
@@ -102,17 +102,17 @@ it('a settings cache write after switching gateways does not replace the other g
   // Config settings memoize the writer on the profile name. Both gateways are
   // on `default`, so a captured unscoped key would let the second save replace
   // the first machine's record.
-  const writer = kunomaxConfigCacheWriter('default')
+  const writer = maxConfigCacheWriter('default')
 
   useGateway('laptop')
-  setKunomaxConfigCache(laptop)
+  setMaxConfigCache(laptop)
   writer({ agent: { model: 'laptop-model' } })
 
   useGateway('devbox')
-  setKunomaxConfigCache(devbox)
+  setMaxConfigCache(devbox)
   writer({ agent: { model: 'devbox-model' } })
 
-  const cached = queryClient.getQueriesData({ queryKey: KUNOMAX_CONFIG_KEY }).map(([, data]) => data)
+  const cached = queryClient.getQueriesData({ queryKey: MAX_CONFIG_KEY }).map(([, data]) => data)
 
   expect(cached).toContainEqual(laptop)
   expect(cached).toContainEqual(devbox)

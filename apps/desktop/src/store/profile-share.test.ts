@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { DesktopTheme } from '@/themes/types'
-import type { ProfileDesktopOverlay } from '@/types/kunomax'
+import type { ProfileDesktopOverlay } from '@/types/max'
 
 // Keep side-effecting transitive imports inert (gateway sockets, REST).
 vi.mock('@/store/gateway', async () => {
@@ -14,7 +14,7 @@ vi.mock('@/store/gateway', async () => {
     openGatewayForProfile: vi.fn(async () => undefined)
   }
 })
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   exportProfileArchive: vi.fn(async () => ({ archive: '/tmp/out.tar.gz', ok: true })),
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   importProfileArchive: vi.fn(async () => ({ desktop: null, name: 'imported', ok: true, path: '/tmp/p' })),
@@ -28,7 +28,7 @@ const { $profileColors, setProfileColor } = await import('./profile')
 const { modePref, skinPref } = await import('@/themes/context')
 const { $userThemes } = await import('@/themes/user-themes')
 const { $layoutTree } = await import('@/components/pane-shell/tree/store')
-const { exportProfileArchive } = await import('@/kunomax')
+const { exportProfileArchive } = await import('@/max')
 
 // isValidTheme only requires background/foreground/primary at runtime; the
 // static type wants the full palette, hence the cast.
@@ -131,12 +131,12 @@ describe('runExportProfileFlow', () => {
 
     try {
       expect(installBrowserDesktopBridge()).toBe(true)
-      expect(window.kunomaxDesktop.selectSavePath).toBeUndefined()
+      expect(window.maxDesktop.selectSavePath).toBeUndefined()
       await run({ clickSpy, createObjectUrl, fetchMock, revokeObjectUrl })
     } finally {
       clearWebappSession()
-      Reflect.deleteProperty(window, 'kunomaxDesktop')
-      document.documentElement.removeAttribute('data-kunomax-desktop-host')
+      Reflect.deleteProperty(window, 'maxDesktop')
+      document.documentElement.removeAttribute('data-max-desktop-host')
       $notifications.set([])
       vi.restoreAllMocks()
       vi.unstubAllGlobals()
@@ -168,7 +168,7 @@ describe('runExportProfileFlow', () => {
         expect(String(url)).not.toContain('served-token')
         expect(init.method).toBe('POST')
         const headers = new Headers(init.headers)
-        expect(headers.get('X-Kunomax-Session-Token')).toBe('served-token')
+        expect(headers.get('X-Max-Session-Token')).toBe('served-token')
         const sentBody = JSON.parse(String(init.body)) as { extra_files?: Record<string, string> }
         const overlay = JSON.parse(sentBody.extra_files?.['desktop.json'] ?? '{}') as ProfileDesktopOverlay
         expect(overlay.skin).toBe('mono')
@@ -196,7 +196,7 @@ describe('runExportProfileFlow', () => {
         expect(clickSpy).not.toHaveBeenCalled()
         expect(exportProfileArchive).not.toHaveBeenCalled()
         expect($notifications.get().at(-1)?.kind).toBe('error')
-        expect($notifications.get().at(-1)?.message).toContain('kunomax profile export glam')
+        expect($notifications.get().at(-1)?.message).toContain('max profile export glam')
       }
     )
   })
@@ -217,7 +217,7 @@ describe('runExportProfileFlow', () => {
         expect(clickSpy).not.toHaveBeenCalled()
         expect($notifications.get().at(-1)?.kind).toBe('error')
         expect($notifications.get().at(-1)?.message).toContain("Profile 'ghost' does not exist.")
-        expect($notifications.get().at(-1)?.message).not.toContain('kunomax profile export')
+        expect($notifications.get().at(-1)?.message).not.toContain('max profile export')
       }
     )
   })
@@ -226,14 +226,14 @@ describe('runExportProfileFlow', () => {
     const { runExportProfileFlow } = await import('./profile-share')
     const { $notifications } = await import('./notifications')
     $notifications.set([])
-    window.kunomaxDesktop = {} as Window['kunomaxDesktop']
+    window.maxDesktop = {} as Window['maxDesktop']
 
     try {
       await expect(runExportProfileFlow('glam')).resolves.toBeNull()
       expect($notifications.get().at(-1)?.kind).toBe('error')
-      expect($notifications.get().at(-1)?.message).toContain('kunomax profile export glam')
+      expect($notifications.get().at(-1)?.message).toContain('max profile export glam')
     } finally {
-      Reflect.deleteProperty(window, 'kunomaxDesktop')
+      Reflect.deleteProperty(window, 'maxDesktop')
       $notifications.set([])
     }
   })
@@ -244,10 +244,10 @@ describe('runExportProfileFlow', () => {
     $notifications.set([])
     const selectSavePath = vi.fn(async () => '/tmp/chosen-glam.tar.gz')
     const downloadArchive = vi.fn()
-    window.kunomaxDesktop = {
+    window.maxDesktop = {
       profile: { downloadArchive },
       selectSavePath
-    } as unknown as Window['kunomaxDesktop']
+    } as unknown as Window['maxDesktop']
 
     try {
       await expect(runExportProfileFlow('glam')).resolves.toBe('/tmp/out.tar.gz')
@@ -257,15 +257,15 @@ describe('runExportProfileFlow', () => {
       expect($notifications.get().at(-1)?.kind).toBe('success')
       expect($notifications.get().at(-1)?.message).toBe('/tmp/out.tar.gz')
     } finally {
-      Reflect.deleteProperty(window, 'kunomaxDesktop')
+      Reflect.deleteProperty(window, 'maxDesktop')
       $notifications.set([])
     }
   })
 })
 
 describe('importProfileBundle', () => {
-  const folderKey = (profile: string) => `kunomax:browser:default-project-dir:${JSON.stringify(['/kunomax', profile])}`
-  const startupKey = 'kunomax:webapp:default-profile:/kunomax'
+  const folderKey = (profile: string) => `max:browser:default-project-dir:${JSON.stringify(['/max', profile])}`
+  const startupKey = 'max:webapp:default-profile:/max'
 
   function seedLeftovers() {
     window.localStorage.setItem(folderKey('imported'), '/srv/deleted-imported')
@@ -274,16 +274,16 @@ describe('importProfileBundle', () => {
   }
 
   afterEach(() => {
-    document.documentElement.removeAttribute('data-kunomax-desktop-host')
-    Reflect.deleteProperty(window, '__KUNOMAX_BASE_PATH__')
+    document.documentElement.removeAttribute('data-max-desktop-host')
+    Reflect.deleteProperty(window, '__MAX_BASE_PATH__')
   })
 
   // An import never lands on a live profile's name, so prefs stored under it were left by a deleted one.
   it('drops what a deleted profile of the same name left, only once the import succeeded', async () => {
     const { importProfileBundle } = await import('./profile-share')
-    const { importProfileArchive } = await import('@/kunomax')
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-    Object.assign(window, { __KUNOMAX_BASE_PATH__: '/kunomax' })
+    const { importProfileArchive } = await import('@/max')
+    document.documentElement.dataset.maxDesktopHost = 'browser'
+    Object.assign(window, { __MAX_BASE_PATH__: '/max' })
     seedLeftovers()
     vi.mocked(importProfileArchive).mockRejectedValueOnce(new Error('bad archive'))
 
@@ -299,7 +299,7 @@ describe('importProfileBundle', () => {
 
   it('keeps browser prefs in native Desktop', async () => {
     const { importProfileBundle } = await import('./profile-share')
-    Object.assign(window, { __KUNOMAX_BASE_PATH__: '/kunomax' })
+    Object.assign(window, { __MAX_BASE_PATH__: '/max' })
     seedLeftovers()
 
     await expect(importProfileBundle('/tmp/in.tar.gz')).resolves.toBe('imported')

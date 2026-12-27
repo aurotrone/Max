@@ -41,7 +41,7 @@ describe('tool output previews and on-demand Show all (HADESK-352)', () => {
     setApiRequestLocalMode(true)
     setApiRequestProfile('work')
     setApiRequestConnection(null)
-    Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: { api } })
+    Object.defineProperty(window, 'maxDesktop', { configurable: true, value: { api } })
   })
 
   afterEach(() => {
@@ -53,7 +53,7 @@ describe('tool output previews and on-demand Show all (HADESK-352)', () => {
     setApiRequestLocalMode(false)
     setApiRequestProfile(null)
     setApiRequestConnection(null)
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
   })
 
   it('requests opt-in 2 KB tool previews on getLatestSessionMessages', async () => {

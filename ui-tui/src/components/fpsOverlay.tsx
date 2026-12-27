@@ -1,6 +1,6 @@
-// FPS counter overlay (KUNOMAX_TUI_FPS=1). Zero-cost when disabled.
+// FPS counter overlay (MAX_TUI_FPS=1). Zero-cost when disabled.
 
-import { Text } from '@kunomax/ink'
+import { Text } from '@max/ink'
 import { useStore } from '@nanostores/react'
 
 import { SHOW_FPS } from '../config/env.js'

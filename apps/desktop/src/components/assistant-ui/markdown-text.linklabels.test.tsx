@@ -17,7 +17,7 @@ describe('MarkdownLink authored labels', () => {
   it('prefers the authored inline-code label over a fetched page title', async () => {
     const fetchLinkTitle = vi.fn().mockResolvedValue('Releases · example')
 
-    ;(window as unknown as { kunomaxDesktop: object }).kunomaxDesktop = {
+    ;(window as unknown as { maxDesktop: object }).maxDesktop = {
       fetchLinkTitle,
       openExternal: vi.fn().mockResolvedValue(undefined)
     }
@@ -30,7 +30,7 @@ describe('MarkdownLink authored labels', () => {
       await screen.findByText('v1.0.1')
       expect(fetchLinkTitle).not.toHaveBeenCalled()
     } finally {
-      delete (window as unknown as { kunomaxDesktop?: object }).kunomaxDesktop
+      delete (window as unknown as { maxDesktop?: object }).maxDesktop
     }
   })
 
@@ -51,7 +51,7 @@ describe('MarkdownLink authored labels', () => {
     render(
       <MarkdownTextContent
         isRunning={false}
-        text="[`my fix`](https://github.com/aurotrone/kunomax/pull/164443#discussion_r4809715896)"
+        text="[`my fix`](https://github.com/aurotrone/max/pull/164443#discussion_r4809715896)"
       />
     )
 
@@ -60,7 +60,7 @@ describe('MarkdownLink authored labels', () => {
     expect(anchor.textContent).toBe('my fix')
     expect(anchor.querySelector('code')?.textContent).toBe('my fix')
     expect(anchor.getAttribute('href')).toBe(
-      'https://github.com/aurotrone/kunomax/pull/164443#discussion_r4809715896'
+      'https://github.com/aurotrone/max/pull/164443#discussion_r4809715896'
     )
   })
 
@@ -69,7 +69,7 @@ describe('MarkdownLink authored labels', () => {
     render(
       <MarkdownTextContent
         isRunning={false}
-        text="[`the link preview ticket`](https://linear.app/kunomax/issue/HADESK-455/link-previews#comment-1)"
+        text="[`the link preview ticket`](https://linear.app/max/issue/HADESK-455/link-previews#comment-1)"
       />
     )
 
@@ -77,6 +77,6 @@ describe('MarkdownLink authored labels', () => {
 
     expect(anchor.textContent).toBe('the link preview ticket')
     expect(anchor.querySelector('code')?.textContent).toBe('the link preview ticket')
-    expect(anchor.getAttribute('href')).toBe('https://linear.app/kunomax/issue/HADESK-455/link-previews#comment-1')
+    expect(anchor.getAttribute('href')).toBe('https://linear.app/max/issue/HADESK-455/link-previews#comment-1')
   })
 })

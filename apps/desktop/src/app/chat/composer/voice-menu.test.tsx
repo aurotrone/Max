@@ -87,7 +87,7 @@ const BASE_WAKE = {
   listening: false,
   notice: '',
   pending: false,
-  phrase: 'hey kunomax',
+  phrase: 'hey max',
   unheard: [], unsaved: '', unsavedIf: ''
 }
 
@@ -146,7 +146,7 @@ describe('VoiceMenu wake-word feedback (HADESK-85)', () => {
 })
 
 describe('VoiceEngineRows missing key navigation (HADESK-87)', () => {
-  it("opens each missing engine's own vendor key card, and says only GPT-Live can run on Kunomax credits", () => {
+  it("opens each missing engine's own vendor key card, and says only GPT-Live can run on Max credits", () => {
     $voiceLiveStatus.set({
       available: false,
       engines: {
@@ -175,13 +175,13 @@ describe('VoiceEngineRows missing key navigation (HADESK-87)', () => {
       const item = screen.getByText(text).closest('[role="menuitem"]')
       expect(item?.getAttribute('aria-disabled')).not.toBe('true')
       fireEvent.click(item!)
-      const url = new URL($routeRequest.get()!.path, 'app://kunomax')
+      const url = new URL($routeRequest.get()!.path, 'app://max')
 
       return [url.pathname, url.searchParams.get('tab'), url.searchParams.get('pview'), url.searchParams.get('key')]
     }
 
     expect(opened('Grok Voice: sign in or add an xAI API key')).toEqual(['/settings', 'providers', 'keys', 'XAI_API_KEY'])
-    expect(opened('GPT-Live: sign in to Kunomax or ChatGPT, or add an OpenAI API key')).toEqual([
+    expect(opened('GPT-Live: sign in to Max or ChatGPT, or add an OpenAI API key')).toEqual([
       '/settings',
       'providers',
       'keys',
@@ -189,7 +189,7 @@ describe('VoiceEngineRows missing key navigation (HADESK-87)', () => {
     ])
     // Gemini has its key: no row for it.
     expect(screen.queryByText(/^Gemini Live: sign in/)).toBeNull()
-    expect(screen.getByText(/GPT-Live runs on your Kunomax account/)).toBeTruthy()
+    expect(screen.getByText(/GPT-Live runs on your Max account/)).toBeTruthy()
   })
 })
 

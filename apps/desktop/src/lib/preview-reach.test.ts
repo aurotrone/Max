@@ -5,15 +5,15 @@ import { $connection } from '@/store/session'
 
 import { reachablePreviewUrl } from './preview-reach'
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
 
 function installBridge(reachPreviewUrl?: unknown) {
-  desktopWindow.kunomaxDesktop = { reachPreviewUrl } as unknown as Window['kunomaxDesktop']
+  desktopWindow.maxDesktop = { reachPreviewUrl } as unknown as Window['maxDesktop']
 }
 
 afterEach(() => {
   $connection.set(null)
-  delete desktopWindow.kunomaxDesktop
+  delete desktopWindow.maxDesktop
 })
 
 describe('reachablePreviewUrl', () => {

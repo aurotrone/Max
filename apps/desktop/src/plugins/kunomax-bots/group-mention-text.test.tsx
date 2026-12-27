@@ -17,7 +17,7 @@ import type { GroupMember } from './types'
 
 const selectedLocale = vi.hoisted(() => ({ value: 'en' }))
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { atom } = await import('nanostores')
 
   return {
@@ -33,7 +33,7 @@ vi.mock('@kunomax/plugin-sdk', async () => {
   }
 })
 
-vi.mock('./shared', () => ({ getPluginCtx: () => null, ID: 'kunomax-bots' }))
+vi.mock('./shared', () => ({ getPluginCtx: () => null, ID: 'max-bots' }))
 
 const members = [
   { name: 'planner', handle: 'planner' },

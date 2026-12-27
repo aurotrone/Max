@@ -7,16 +7,16 @@ import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
-type BootstrapWindow = Window & { __KUNOMAX_BASE_PATH__?: string; }
+type BootstrapWindow = Window & { __MAX_BASE_PATH__?: string; }
 const win = window as unknown as BootstrapWindow
 
 /** A fresh page load: the bridge is rebuilt from scratch, only storage survives. */
 function reload(basePath = '') {
-  Reflect.deleteProperty(win, 'kunomaxDesktop')
-  win.__KUNOMAX_BASE_PATH__ = basePath
+  Reflect.deleteProperty(win, 'maxDesktop')
+  win.__MAX_BASE_PATH__ = basePath
   expect(installBrowserDesktopBridge()).toBe(true)
 
-  return win.kunomaxDesktop!.settings
+  return win.maxDesktop!.settings
 }
 
 function onProfile(profile: string) {
@@ -29,8 +29,8 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  Reflect.deleteProperty(win, 'kunomaxDesktop')
-  delete win.__KUNOMAX_BASE_PATH__
+  Reflect.deleteProperty(win, 'maxDesktop')
+  delete win.__MAX_BASE_PATH__
   clearWebappSession()
   $connection.set(null)
   localStorage.clear()

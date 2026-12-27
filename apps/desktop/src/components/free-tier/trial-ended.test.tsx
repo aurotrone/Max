@@ -45,7 +45,7 @@ afterEach(() => {
 
 function stubDesktop() {
   const spy = vi.fn()
-  vi.stubGlobal('kunomaxDesktop', { openExternal: spy })
+  vi.stubGlobal('maxDesktop', { openExternal: spy })
 
   return spy
 }

@@ -12,7 +12,7 @@ export interface WindowSizingHost {
 }
 
 const electronHost: WindowSizingHost = {
-  onSizeRequest: listener => ipcMain.on('kunomax:window:size', listener),
+  onSizeRequest: listener => ipcMain.on('max:window:size', listener),
   workAreaOf: bounds => screen.getDisplayMatching(bounds).workArea
 }
 

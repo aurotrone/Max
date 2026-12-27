@@ -73,7 +73,7 @@ function renderTouchThread() {
 }
 
 beforeEach(() => {
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
   $touchPointer.set(true)
 })
 
@@ -81,7 +81,7 @@ afterEach(() => {
   cleanup()
   $touchPointer.set(false)
   $widthClass.set('wide')
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
   vi.restoreAllMocks()
 })
 

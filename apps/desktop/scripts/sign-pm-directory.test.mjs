@@ -6,7 +6,7 @@ const CONFIGURED_ENV = {
   AZURE_SIGN_ENDPOINT: 'https://eus.codesigning.azure.net',
   AZURE_SIGN_ACCOUNT: 'nous-signing',
   AZURE_SIGN_PROFILE: 'nous-profile',
-  AZURE_SIGN_PUBLISHER: 'CN=Kunomax Inc.'
+  AZURE_SIGN_PUBLISHER: 'CN=Max Inc.'
 }
 
 test('refuses to run when Azure signing configuration or publisher is missing', async () => {

@@ -1,14 +1,14 @@
 # Adding a New Messaging Platform
 
-There are two ways to add a platform to the Kunomax gateway:
+There are two ways to add a platform to the Max gateway:
 
 ## Plugin Path (Recommended for Community/Third-Party)
 
-Create a plugin directory in `~/.kunomax/plugins/` (or under `plugins/platforms/`
+Create a plugin directory in `~/.max/plugins/` (or under `plugins/platforms/`
 for bundled plugins) with a `plugin.yaml` and `adapter.py`.  The adapter
 inherits from `BasePlatformAdapter` and registers via
 `ctx.register_platform()` in the `register(ctx)` entry point.  This requires
-**zero changes to core Kunomax code**.
+**zero changes to core Max code**.
 
 The plugin system automatically handles: adapter creation, config parsing,
 user authorization, cron delivery, send_message routing, system prompt hints,
@@ -19,7 +19,7 @@ status display, gateway setup, and more.
 - `env_enablement_fn: () -> Optional[dict]` — seeds `PlatformConfig.extra`
   (and an optional `home_channel` dict) from env vars BEFORE the adapter is
   constructed.  Without this, env-only setups don't surface in
-  `kunomax gateway status` or `get_connected_platforms()` until the SDK
+  `max gateway status` or `get_connected_platforms()` until the SDK
   instantiates.  Build it from a `(ENV_VAR, extra_key, conv)` table with
   `gateway.platforms._shared.seed_extra_from_env(spec, home_env=...)`; every
   read goes through `_shared.get_scoped_secret` (multiplex-safe, never
@@ -46,7 +46,7 @@ status display, gateway setup, and more.
   `No live adapter for platform '<name>'`.  Pair with `cron_deliver_env_var`
   for end-to-end cron support.  See the docsite for the signature.
 - `plugin.yaml` `requires_env` / `optional_env` rich-dict entries —
-  auto-populate `OPTIONAL_ENV_VARS` in `kunomax_cli/config.py` so the setup
+  auto-populate `OPTIONAL_ENV_VARS` in `max_cli/config.py` so the setup
   wizard surfaces proper descriptions, prompts, password flags, and URLs.
 
 **Subclassing for platform-specific UX.** When a platform has a hard
@@ -92,7 +92,7 @@ catch-all last (Telegram hoists late handlers ahead of core); see `gateway/run_p
 
 ## Built-in Path (Core Contributors Only)
 
-Checklist for integrating a platform directly into the Kunomax core.
+Checklist for integrating a platform directly into the Max core.
 Use this as a reference when building a built-in adapter — every item here
 is a real integration point. Missing any of them will cause broken
 functionality, missing features, or inconsistent behavior.
@@ -284,18 +284,18 @@ inappropriate formatting (e.g., markdown on platforms that don't render it).
 Add a named toolset for your platform:
 
 ```python
-"kunomax-your-platform": {
+"max-your-platform": {
     "description": "Your Platform bot toolset",
-    "tools": _KUNOMAX_CORE_TOOLS,
+    "tools": _MAX_CORE_TOOLS,
     "includes": []
 },
 ```
 
-And add it to the `kunomax-gateway` composite:
+And add it to the `max-gateway` composite:
 
 ```python
-"kunomax-gateway": {
-    "includes": [..., "kunomax-your-platform"]
+"max-gateway": {
+    "includes": [..., "max-your-platform"]
 }
 ```
 
@@ -360,7 +360,7 @@ for plat_name in ("telegram", "whatsapp", "signal", "your_platform"):
 
 ---
 
-## 12. Status Display (`kunomax_cli/status.py`)
+## 12. Status Display (`max_cli/status.py`)
 
 Add to the `platforms` dict in the Messaging Platforms section:
 
@@ -373,7 +373,7 @@ platforms = {
 
 ---
 
-## 13. Gateway Setup Wizard (`kunomax_cli/gateway.py`)
+## 13. Gateway Setup Wizard (`max_cli/gateway.py`)
 
 Add to the `_PLATFORMS` list:
 
@@ -446,7 +446,7 @@ After implementing everything, verify with:
 python -m pytest tests/ -q
 
 # Grep for your platform name to find any missed integration points
-grep -r "telegram\|discord\|whatsapp\|slack" gateway/ tools/ agent/ cron/ kunomax_cli/ \
+grep -r "telegram\|discord\|whatsapp\|slack" gateway/ tools/ agent/ cron/ max_cli/ \
   --include="*.py" -l | sort -u
 # Check each file in the output — if it mentions other platforms but not yours, you missed it
 ```

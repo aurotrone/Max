@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 
 import type { DesktopConnectionsRegistry, DesktopRegistryConnection } from '@/global'
 import { localBootstrapNeeded } from '@/lib/local-backend-probe'
@@ -32,7 +32,7 @@ function servedByPrimary(connection: DesktopRegistryConnection, primary: Primary
 
 /** The registry connections that need their own kept socket. */
 function persistentGatewayIds(registry: DesktopConnectionsRegistry | null, primary: PrimaryGatewayRoute): string[] {
-  // A synced Kunomax Cloud machine is kept only once the roster found it awake: a kept socket to a
+  // A synced Max Cloud machine is kept only once the roster found it awake: a kept socket to a
   // sleeping one redials it every tick and wakes it. Opening it from the UI still dials it.
   return (registry?.connections ?? [])
     .filter(c => !servedByPrimary(c, primary) && !cloudMachineAsleep(c.id))
@@ -46,7 +46,7 @@ function primaryPublished(primary: PrimaryGatewayRoute): boolean {
   return Boolean(primary.connectionId || primary.mode)
 }
 
-/** Dialing This device where Kunomax is not installed would start the installer
+/** Dialing This device where Max is not installed would start the installer
  *  unseen; only a confirmed click may do that. */
 async function dial(
   connectionId: string,

@@ -3,24 +3,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { MarkdownImage, MarkdownTextContent } from './markdown-text'
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-const initialKunomaxDesktop = desktopWindow.kunomaxDesktop
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+const initialMaxDesktop = desktopWindow.maxDesktop
 
 afterEach(() => {
   vi.restoreAllMocks()
   cleanup()
 
-  if (initialKunomaxDesktop) {
-    desktopWindow.kunomaxDesktop = initialKunomaxDesktop
+  if (initialMaxDesktop) {
+    desktopWindow.maxDesktop = initialMaxDesktop
   } else {
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
   }
 })
 
 describe('MarkdownTextContent local images', () => {
   it('classifies local document links without probing network shares on render', async () => {
     const normalizePreviewTarget = vi.fn().mockResolvedValue(null)
-    desktopWindow.kunomaxDesktop = { normalizePreviewTarget } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { normalizePreviewTarget } as unknown as Window['maxDesktop']
 
     render(
       <MarkdownTextContent
@@ -46,7 +46,7 @@ describe('MarkdownTextContent local images', () => {
     ['![chart](~/out/chart.png)', '~/out/chart.png', 'chart']
   ])('%s', async (markdown, nativePath, alt) => {
     const readFileDataUrl = vi.fn().mockResolvedValue('data:image/png;base64,AAAA')
-    desktopWindow.kunomaxDesktop = { readFileDataUrl } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { readFileDataUrl } as unknown as Window['maxDesktop']
 
     render(<MarkdownTextContent isRunning={false} text={markdown} />)
 
@@ -75,7 +75,7 @@ describe('MarkdownTextContent local images', () => {
     ['hand-authored #media-image remote file URL', '[pixel](#media-image:file%3A%2F%2Fattacker.example%2Fshare%2Fpixel.png)']
   ])('blocks %s from auto-reading through the file bridge', async (_label, markdown) => {
     const readFileDataUrl = vi.fn().mockResolvedValue('data:image/png;base64,AAAA')
-    desktopWindow.kunomaxDesktop = { readFileDataUrl } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { readFileDataUrl } as unknown as Window['maxDesktop']
 
     render(<MarkdownTextContent isRunning={false} text={markdown} />)
 
@@ -92,7 +92,7 @@ describe('MarkdownTextContent local images', () => {
     'file://attacker.example/share/pixel.png'
   ])('MarkdownImage directly mounts no img for blocked remote target %s', async src => {
     const readFileDataUrl = vi.fn().mockResolvedValue('data:image/png;base64,AAAA')
-    desktopWindow.kunomaxDesktop = { readFileDataUrl } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { readFileDataUrl } as unknown as Window['maxDesktop']
 
     render(<MarkdownImage alt="pixel" src={src} />)
 
@@ -104,7 +104,7 @@ describe('MarkdownTextContent local images', () => {
   it('keeps an explicit click-to-open link for UNC media attachments without auto-reading', async () => {
     const readFileDataUrl = vi.fn().mockResolvedValue('data:image/png;base64,AAAA')
     const openExternal = vi.fn().mockResolvedValue({ ok: true })
-    desktopWindow.kunomaxDesktop = { openExternal, readFileDataUrl } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { openExternal, readFileDataUrl } as unknown as Window['maxDesktop']
 
     render(<MarkdownTextContent isRunning={false} text="[chart](#media:%5C%5Cnas%5Cshare%5Cchart.png)" />)
 

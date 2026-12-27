@@ -1,22 +1,22 @@
-"""ACP auth helpers — detect and advertise Kunomax authentication methods."""
+"""ACP auth helpers — detect and advertise Max authentication methods."""
 
 from __future__ import annotations
 
 from typing import Any, Optional
 
 
-TERMINAL_SETUP_AUTH_METHOD_ID = "kunomax-setup"
+TERMINAL_SETUP_AUTH_METHOD_ID = "max-setup"
 
 
 def detect_provider() -> Optional[str]:
-    """Resolve the active Kunomax runtime provider, or None if unavailable.
+    """Resolve the active Max runtime provider, or None if unavailable.
 
     A callable ``api_key`` (Azure Foundry Entra ID bearer-token provider, see
     :mod:`agent.azure_identity_adapter`) counts as a valid credential; otherwise
     Entra-configured Foundry deployments would default to ``"openrouter"`` and
     the ACP auth handshake would reject the legitimate provider."""
     try:
-        from kunomax_cli.runtime_provider import resolve_runtime_provider
+        from max_cli.runtime_provider import resolve_runtime_provider
         runtime = resolve_runtime_provider()
         api_key, provider = runtime.get("api_key"), runtime.get("provider")
         if isinstance(provider, str) and provider.strip() and (
@@ -28,10 +28,10 @@ def detect_provider() -> Optional[str]:
 
 
 def build_auth_methods() -> list[Any]:
-    """Return registry-compatible ACP auth methods for Kunomax.
+    """Return registry-compatible ACP auth methods for Max.
 
     The ACP registry requires at least one usable auth method in the initial
-    handshake. A fresh Zed install may have no Kunomax credentials yet, so the
+    handshake. A fresh Zed install may have no Max credentials yet, so the
     terminal setup method is always advertised; when credentials resolve, the
     provider is also advertised as the default agent-managed runtime method."""
     from acp.schema import AuthMethodAgent, TerminalAuthMethod
@@ -41,11 +41,11 @@ def build_auth_methods() -> list[Any]:
     if provider:
         methods.append(AuthMethodAgent(
             id=provider, name=f"{provider} runtime credentials",
-            description=f"Authenticate Kunomax using the currently configured {provider} runtime credentials.",
+            description=f"Authenticate Max using the currently configured {provider} runtime credentials.",
         ))
     methods.append(TerminalAuthMethod(
-        id=TERMINAL_SETUP_AUTH_METHOD_ID, name="Configure Kunomax provider", type="terminal", args=["--setup"],
-        description=("Open Kunomax' interactive model/provider setup in a terminal. "
-                     "Use this when Kunomax has not been configured on this machine yet."),
+        id=TERMINAL_SETUP_AUTH_METHOD_ID, name="Configure Max provider", type="terminal", args=["--setup"],
+        description=("Open Max' interactive model/provider setup in a terminal. "
+                     "Use this when Max has not been configured on this machine yet."),
     ))
     return methods

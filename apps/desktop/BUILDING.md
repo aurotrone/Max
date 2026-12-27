@@ -9,7 +9,7 @@ commands package the current desktop build; they do not stage a fresh runtime.
 |---|---|---|
 | Windows x64 / ARM64, sideload | Signed per-architecture MSIX packages, combined into a universal `.msixbundle`; `.appinstaller` descriptor | Windows App Installer |
 | Windows x64 / ARM64, Store | Store-identity MSIX packages and a separate Store bundle | Microsoft Store |
-| macOS ARM64 (Apple Silicon) | Signed, notarized `Kunomax Agent.app` in DMG and ZIP artifacts | `electron-updater` with Squirrel.Mac |
+| macOS ARM64 (Apple Silicon) | Signed, notarized `Max Agent.app` in DMG and ZIP artifacts | `electron-updater` with Squirrel.Mac |
 | Linux x64 / ARM64 | AppImage (`x86_64` and `arm64`), built and install-smoked on canary tags and opt-in `--with linux` stable claims; the local builder (`scripts/build-bundle.sh`) builds them without the smoke | Canary and opt-in stable builds: `electron-updater` (`AppImageUpdater`) from `releases/linux/<channel>/<channel>-linux{,-arm64}.yml`, published only when both arches pass smoke (stable reconciled post-publication via `linux-evidence.json`). Local builds without a baked feed URL: external replacement |
 
 The current MSIX manifest requires Windows 11 22H2 (`10.0.22621.0`) for both
@@ -21,8 +21,8 @@ Debian 12 (`glibc 2.35`) on `x86_64` (optional x86_64 CUDA/ROCm local inference
 engines require `glibc 2.38`), and Ubuntu 24.04 / Debian 13 (`glibc 2.39`) on
 `arm64`. On the first launch of each build, an AppImage run from its FUSE mount
 unpacks its bundled `agent-payload` into
-`$XDG_DATA_HOME/kunomax/bundles/<version>-<commit>-<build time>/`
-(`~/.local/share/kunomax/bundles/` when `XDG_DATA_HOME` is unset), so CLI
+`$XDG_DATA_HOME/max/bundles/<version>-<commit>-<build time>/`
+(`~/.local/share/max/bundles/` when `XDG_DATA_HOME` is unset), so CLI
 symlinks and the background gateway survive after the AppImage exits. An
 extracted AppImage (`--appimage-extract-and-run`, or a `--appimage-extract`
 tree) makes no copy and runs the payload in place; `--appimage-extract-and-run`
@@ -48,7 +48,7 @@ The bundled payload contains:
 
 `pm/lock.json` owns managed-tool pins. `pyproject.toml` and `uv.lock` own Python
 requirements. Native staging uses `--all-extras`, subject to platform markers,
-minus the extras `[tool.kunomax] opt-in-extras` names (installed only when the
+minus the extras `[tool.max] opt-in-extras` names (installed only when the
 user selects them). This is broader than the source installer's extra named `all`.
 
 The backend runs from app resources. Launchers execute the store interpreter
@@ -119,12 +119,12 @@ Developer ID in your keychain.
 `-Store` allocates a local claim tag `rc.<N>-vX.Y.Z` (N starts at 900) for the
 next patch after the newest published stable tag, and deletes it when the
 build ends. The tag is never pushed. Each architecture builds on its own host.
-`-Store` prints the claim timestamp as `KUNOMAX_RELEASE_EPOCH=<n>`. To combine the
+`-Store` prints the claim timestamp as `MAX_RELEASE_EPOCH=<n>`. To combine the
 x64 and arm64 Store packages, copy both `Store-*.msix` files into one
 `apps/desktop/release`, then run this on that host:
 
 ```powershell
-$env:KUNOMAX_RELEASE_EPOCH = '<n from the build>'
+$env:MAX_RELEASE_EPOCH = '<n from the build>'
 node scripts/bundle-store-msixbundle.mjs --tag vX.Y.Z
 ```
 
@@ -208,7 +208,7 @@ on each target, then verify signed installers and launchers on their native host
 macOS packaging retains the caller's login `HOME` for keychain import and signing.
 An explicit keychain path does not make Security.framework work under a scratch
 home. Dependency preparation and product compilation still use the isolated home.
-Kunomax state and explicit dependency-cache paths remain build-owned during packaging.
+Max state and explicit dependency-cache paths remain build-owned during packaging.
 
 ## Commit-only builds
 
@@ -228,9 +228,9 @@ defaults into the desktop app, for example:
 
 ```sh
 python scripts/release.py --build-commit REV --remote fork --publish \
-  --bundle-env KUNOMAX_PREVIEW_FULL_CONNECTORS=1 \
-  --bundle-env KUNOMAX_DATA_DIR_SUFFIX=magic-test \
-  --bundle-unset KUNOMAX_HOME
+  --bundle-env MAX_PREVIEW_FULL_CONNECTORS=1 \
+  --bundle-env MAX_DATA_DIR_SUFFIX=magic-test \
+  --bundle-unset MAX_HOME
 ```
 
 These defaults run before Electron initializes its paths and are inherited by
@@ -240,18 +240,18 @@ and packaged JavaScript. This option affects desktop bundles, not Termux.
 The suffix is appended literally; include a leading hyphen if desired.
 `--bundle-unset NAME` explicitly clears an inherited value at app launch, even
 if the caller supplied it. Internally it sets the value to an empty string, not
-an absent key. Clearing `KUNOMAX_HOME` also disables the Windows registry fallback:
+an absent key. Clearing `MAX_HOME` also disables the Windows registry fallback:
 older installers saved that variable permanently, which otherwise takes priority
 over the test suffix. It does not edit the registry or the existing install.
-For full data-path isolation, also clear `KUNOMAX_DESKTOP_USER_DATA_DIR` if that
+For full data-path isolation, also clear `MAX_DESKTOP_USER_DATA_DIR` if that
 machine uses an explicit Electron directory. Ordinary defaults still preserve
-runtime overrides; `--bundle-env KUNOMAX_HOME=` is a default, not a forced clear.
+runtime overrides; `--bundle-env MAX_HOME=` is a default, not a forced clear.
 
-For local commit builds, `KUNOMAX_BUNDLE_ENV_JSON` accepts a JSON object whose
+For local commit builds, `MAX_BUNDLE_ENV_JSON` accepts a JSON object whose
 string values are defaults and whose `null` values are explicit clears. For example,
-`{"KUNOMAX_HOME":null,"KUNOMAX_DATA_DIR_SUFFIX":"magic-test"}`. Only
-`KUNOMAX_HOME`, `KUNOMAX_DATA_DIR_SUFFIX`, `KUNOMAX_DESKTOP_USER_DATA_DIR`,
-`KUNOMAX_SHARED_AUTH_DIR`, and `KUNOMAX_PREVIEW_FULL_CONNECTORS` are accepted. Process-control variables such as `NODE_OPTIONS` and `PATH`
+`{"MAX_HOME":null,"MAX_DATA_DIR_SUFFIX":"magic-test"}`. Only
+`MAX_HOME`, `MAX_DATA_DIR_SUFFIX`, `MAX_DESKTOP_USER_DATA_DIR`,
+`MAX_SHARED_AUTH_DIR`, and `MAX_PREVIEW_FULL_CONNECTORS` are accepted. Process-control variables such as `NODE_OPTIONS` and `PATH`
 are rejected. These settings are not applied to the build runner itself.
 Commit archive keys still use the SHA, so use a fresh commit for different
 defaults: an existing artifact is never overwritten with different bytes.
@@ -337,7 +337,7 @@ bundled Python checker. Its OS-registered App Installer source still owns
 automatic updates.
 
 Store builds use `Windows.Services.Store.StoreContext` to check, download,
-and request installation inside Kunomax. The native consent UI attaches to the
+and request installation inside Max. The native consent UI attaches to the
 current desktop window. Download finishes before backend shutdown; the existing
 relaunch waiter is registered before the install request. Unknown checks,
 cancellation and request failures do not count as successful updates. Native
@@ -347,7 +347,7 @@ On Windows bundles, PM builds dependency generations on a verified writable
 copy of the bundled Python in its user store. A venv's `Scripts\python.exe` is a
 redirector outside the package. Windows refuses it (WinError 5) when it starts the
 packaged interpreter, and uv runs that redirector during every lock, sync and
-`pip check`. Kunomax never runs a venv's own executables. The app and execution
+`pip check`. Max never runs a venv's own executables. The app and execution
 aliases keep their signed bundled launchers, and children that need a
 generation's packages start through `pm.environments.venv_command`: the bundled
 Python with `-S` plus `pm/_venv_entry.py`, which attaches the generation's
@@ -412,8 +412,8 @@ For an ordinary package of that desktop build, use the workspace's
 replace the complete tagged build described above.
 
 Icons are generated from `assets/nous-girl-*.svg` and `assets/backgrounds/`.
-`node scripts/generate-icons.mjs` renders them with the Kunomax runtime Python
-(`KUNOMAX_PYTHON`, else `python` on PATH); Pillow and resvg-py are core
+`node scripts/generate-icons.mjs` renders them with the Max runtime Python
+(`MAX_PYTHON`, else `python` on PATH); Pillow and resvg-py are core
 dependencies. Generated PNG/ICO/ICNS files are not source assets.
 
 [Stable release admission](../../docs/stable-releases.md) requires the full

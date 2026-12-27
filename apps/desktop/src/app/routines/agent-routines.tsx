@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
-import type { CronJob } from '@/kunomax'
+import type { CronJob } from '@/max'
 import { useI18n } from '@/i18n'
 
 import type { AgentSettingsOwner } from '../agent-settings/data'

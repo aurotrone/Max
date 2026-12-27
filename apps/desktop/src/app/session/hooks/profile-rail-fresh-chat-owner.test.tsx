@@ -1,4 +1,4 @@
-import { type GatewayEvent, registryBackendScopeKey } from '@kunomax/shared'
+import { type GatewayEvent, registryBackendScopeKey } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { useEffect, useMemo, useRef } from 'react'
@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vite
 
 import { createSessionRpcDispatcher } from '@/app/contrib/session-rpc-dispatcher'
 import { prepareDefaultNewSession } from '@/app/session/new-session-route'
-import { getSession } from '@/kunomax'
+import { getSession } from '@/max'
 import { stampRowsWithOwningConnection } from '@/lib/session-owner-stamp'
 import { $defaultProfileRoute } from '@/store/default-profile'
 import {
@@ -48,7 +48,7 @@ import {
 } from '@/store/session'
 import { foregroundSessionScopes } from '@/store/session-states'
 import { deferred } from '@/test/deferred'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import type { ClientSessionState } from '../../types'
 
@@ -157,9 +157,9 @@ function answer(socket: MockGateway, method: string, params: Record<string, unkn
   return {}
 }
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  KunomaxGateway: class {
+  MaxGateway: class {
     connectUrl: null | string = null
     connectionState = 'closed'
     eventListeners = new Set<(event: GatewayEvent) => void>()
@@ -211,7 +211,7 @@ vi.mock('@/kunomax', async importOriginal => ({
 }))
 
 function installDesktop(): void {
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {
     // v1 profile path (requestGatewayForProfile / ensureGatewayProfile): a
     // per-profile local backend that is NOT the registry entry.
     getConnection: vi.fn(async (profile: null | string) => {
@@ -424,7 +424,7 @@ describe('profile rail: a fresh Omar chat keeps its exact registry owner across 
     $defaultProfileRoute.set(null)
     $activeGatewayProfile.set('default')
     vi.clearAllMocks()
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   })
 
   /** Boot the exact field state: remote primary on `default`, `homelab` as
@@ -452,7 +452,7 @@ describe('profile rail: a fresh Omar chat keeps its exact registry owner across 
     await waitFor(() => expect(activeGatewayProfileKey()).toBe('omar'))
     expect(activeGatewayConnectionId()).toBe(SOURCE_ID)
 
-    // The socket the registry dialed for homelab::omar (mocked KunomaxGateway
+    // The socket the registry dialed for homelab::omar (mocked MaxGateway
     // instances register themselves on construction).
     expect(sockets.length).toBeGreaterThan(0)
     const omarSocket = sockets.find(socket => socket.connectUrl?.includes(`:${OMAR_PORT}`))
@@ -506,7 +506,7 @@ describe('profile rail: a fresh Omar chat keeps its exact registry owner across 
     expect(resolveNewChatOwnerRoute()).toEqual({ connectionId: SOURCE_ID, profile: 'omar' })
     await waitFor(() => expect(activeGatewayProfileKey()).toBe('omar'))
     expect(activeGatewayConnectionId()).toBe(SOURCE_ID)
-    expect(window.kunomaxDesktop.getConnection).not.toHaveBeenCalledWith('omar')
+    expect(window.maxDesktop.getConnection).not.toHaveBeenCalledWith('omar')
   })
 
   it.each([
@@ -521,7 +521,7 @@ describe('profile rail: a fresh Omar chat keeps its exact registry owner across 
       await ensureGatewayAgent(SOURCE_ID, activeProfile)
       ownerPort = connectionId === null ? V1_PORT : OMAR_PORT
       const activation = deferred<void>()
-      const desktop = window.kunomaxDesktop!
+      const desktop = window.maxDesktop!
       vi.mocked(desktop.getConnectionFor!).mockClear()
       const getConnection = vi.mocked(desktop.getConnection).getMockImplementation()!
       const getConnectionFor = vi.mocked(desktop.getConnectionFor!).getMockImplementation()!
@@ -603,7 +603,7 @@ describe('profile rail: a fresh Omar chat keeps its exact registry owner across 
 
     selectProfile('omar')
 
-    const desktop = window.kunomaxDesktop!
+    const desktop = window.maxDesktop!
 
     await waitFor(() =>
       expect(desktop.getConnectionFor).toHaveBeenCalledWith({ connectionId: SOURCE_ID, profile: 'omar' })
@@ -625,7 +625,7 @@ describe('profile rail: a fresh Omar chat keeps its exact registry owner across 
 
     selectProfile('omar')
 
-    const desktop = window.kunomaxDesktop!
+    const desktop = window.maxDesktop!
 
     await waitFor(() => expect(desktop.getConnection).toHaveBeenCalledWith('omar'))
     expect(desktop.getConnectionFor).not.toHaveBeenCalledWith({ connectionId: 'local', profile: 'omar' })
@@ -818,7 +818,7 @@ describe('profile rail: a fresh Omar chat keeps its exact registry owner across 
     await waitFor(() => expect(activeGatewayProfileKey()).toBe('omar'))
     expect(activeGatewayConnectionId()).toBeNull()
 
-    const desktop = window.kunomaxDesktop!
+    const desktop = window.maxDesktop!
 
     expect(desktop.getConnection).toHaveBeenCalledWith('omar')
     expect(desktop.getConnectionFor).not.toHaveBeenCalledWith({ connectionId: 'local', profile: 'omar' })

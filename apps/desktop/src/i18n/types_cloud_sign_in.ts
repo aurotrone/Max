@@ -1,4 +1,4 @@
-/** Settings → Gateway: the Kunomax Cloud sign-in pending in the system browser. */
+/** Settings → Gateway: the Max Cloud sign-in pending in the system browser. */
 export interface CloudBrowserSignInCopy {
   cloudBrowserPendingTitle: string
   cloudBrowserPendingDesc: string

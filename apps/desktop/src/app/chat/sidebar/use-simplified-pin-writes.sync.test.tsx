@@ -3,13 +3,13 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setSessionOwnerResolver } from '@/api/client'
 import * as sessionsApi from '@/api/sessions'
-import type * as Kunomax from '@/kunomax'
-import type { SessionInfo } from '@/types/kunomax'
+import type * as Max from '@/max'
+import type { SessionInfo } from '@/types/max'
 
 const remotePinWrite = vi.hoisted(() => vi.fn(() => Promise.resolve({ ok: true })))
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof Kunomax>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof Max>()),
   setSessionPinnedRemote: () => remotePinWrite()
 }))
 
@@ -28,7 +28,7 @@ const row = (id: string, pinned: boolean, extra: Partial<SessionInfo> = {}): Ses
 const flush = () => Promise.resolve()
 
 beforeAll(() => {
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {}
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {}
   // Module state is process-global: attach the listeners once.
   watchSessionPins()
 })

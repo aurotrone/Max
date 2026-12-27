@@ -11,10 +11,10 @@ def repo_root() -> Path:
 
 
 def install_root() -> Path:
-    """The tree this process runs from. ``KUNOMAX_INSTALL_ROOT`` when a steward
+    """The tree this process runs from. ``MAX_INSTALL_ROOT`` when a steward
     wrapper sets it (Nix points it at the sealed tree whose install stamp lives
     outside the package dir), else the executing checkout."""
-    env = os.environ.get("KUNOMAX_INSTALL_ROOT")
+    env = os.environ.get("MAX_INSTALL_ROOT")
     return Path(env) if env else repo_root()
 
 
@@ -23,9 +23,9 @@ def install_stamp_path(project_root: Path) -> Path:
 
     Beside the code in checkouts, Docker and desktop payloads. A Nix package
     bakes the stamp outside the store's package dir and its wrapper carries
-    ``KUNOMAX_INSTALL_ROOT`` for the executing tree only — so the executing
+    ``MAX_INSTALL_ROOT`` for the executing tree only — so the executing
     tree resolves through install_root, any other tree is taken literally.
-    PM reads it in sealed stages (the Docker runtime base) before kunomax_cli
+    PM reads it in sealed stages (the Docker runtime base) before max_cli
     ships, so it lives here rather than beside the stewards.
     """
     root = Path(project_root)
@@ -47,16 +47,16 @@ def store_root() -> Path:
 def partials_root() -> Path:
     """The downloader's managed partials area: machine-scoped and shared
     (keyed by sha256(url), so two callers or two profiles reuse one
-    partial), but anchored to the DEFAULT kunomax root — NOT the byte
+    partial), but anchored to the DEFAULT max root — NOT the byte
     store. The store can live inside a read-only sealed payload
     (WindowsApps/agent-payload), and partials are mutable state the
     downloader writes continuously, so they must land somewhere writable
-    on every install kind: ``%LOCALAPPDATA%\\kunomax\\cache\\partials`` on
-    Windows, ``~/.kunomax/cache/partials`` on POSIX.
+    on every install kind: ``%LOCALAPPDATA%\\max\\cache\\partials`` on
+    Windows, ``~/.max/cache/partials`` on POSIX.
     """
-    from kunomax_constants import get_default_kunomax_root
+    from max_constants import get_default_max_root
 
-    return get_default_kunomax_root() / "cache" / "partials"
+    return get_default_max_root() / "cache" / "partials"
 
 
 def facts_path() -> Path:
@@ -66,9 +66,9 @@ def facts_path() -> Path:
 def writable_store_root() -> Path:
     if not (store_root().parent / "manifest.json").is_file():
         return store_root()
-    from kunomax_constants import get_default_kunomax_root
+    from max_constants import get_default_max_root
 
-    return get_default_kunomax_root() / "tools"
+    return get_default_max_root() / "tools"
 
 
 def runtime_facts_path() -> Path:

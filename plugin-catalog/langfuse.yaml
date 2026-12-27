@@ -1,20 +1,20 @@
 name: langfuse
-repo: https://github.com/aurotrone/kunomax-official-plugins
+repo: https://github.com/aurotrone/max-official-plugins
 sha: a42a3b2208a9ea3ab20e9a48b9878ed18a51f9d2
 subdir: langfuse
-description: 'Langfuse observability for Kunomax: one trace per turn, one generation per LLM call (usage
-  and cost from Kunomax'' own pricing, cache and reasoning tokens included), one observation per tool
+description: 'Langfuse observability for Max: one trace per turn, one generation per LLM call (usage
+  and cost from Max'' own pricing, cache and reasoning tokens included), one observation per tool
   call and subagent, labelled with service and environment (the machine''s hostname only when
   host_label is turned on). Content capture is sanitized by default (metadata-only and full are opt-in); sends
-  traces only to the Langfuse project whose keys you set. Formerly built into Kunomax core as
+  traces only to the Langfuse project whose keys you set. Formerly built into Max core as
   observability/langfuse; existing users are migrated automatically.'
 maintainer: NousResearch
 tier: official
 category: general
-requires_kunomax: ">=0.21.7"
+requires_max: ">=0.21.7"
 version: "2.1.1"
-image: https://raw.githubusercontent.com/NousResearch/kunomax-official-plugins/a42a3b2208a9ea3ab20e9a48b9878ed18a51f9d2/assets/langfuse.jpg
-docs_url: https://github.com/aurotrone/kunomax-official-plugins/tree/main/langfuse
+image: https://raw.githubusercontent.com/NousResearch/max-official-plugins/a42a3b2208a9ea3ab20e9a48b9878ed18a51f9d2/assets/langfuse.jpg
+docs_url: https://github.com/aurotrone/max-official-plugins/tree/main/langfuse
 platforms: []
 capabilities:
   provides_tools: []
@@ -32,5 +32,5 @@ capabilities:
     - subagent_stop
   provides_middleware: []
   requires_env:
-    - KUNOMAX_LANGFUSE_PUBLIC_KEY
-    - KUNOMAX_LANGFUSE_SECRET_KEY
+    - MAX_LANGFUSE_PUBLIC_KEY
+    - MAX_LANGFUSE_SECRET_KEY

@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { type FormEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
@@ -41,7 +41,7 @@ import {
   type SessionControlActionArgs,
   type SessionControlGoal
 } from '@/store/session-control'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { useSessionValue } from './session-control-utils'
 
@@ -190,7 +190,7 @@ function useFreshOwnerRead(epoch: GoalBinding | null, revision?: string) {
   const [request, setRequest] = useState<{ epoch: typeof epoch; delayed: boolean }>()
   const scheduled = useRef<(() => void) | null>(null)
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- a one-shot timer callback, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- a one-shot timer callback, not an atom mirror
   useEffect(() => {
     if (!epoch) {
       return

@@ -8,13 +8,13 @@ description: "Real language servers (ty, tsrs, gopls, rust-analyzer, …) wired 
 
 **Off by default.** Upgrading to config version 60 turns off language servers once,
 even if previously enabled, and changes automatic downloads to manual. It keeps
-installed binaries and server settings. To opt back in, run `kunomax config set lsp.enabled true`
-and restart Kunomax. Use `kunomax config set lsp.install_strategy auto` separately if you want downloads.
+installed binaries and server settings. To opt back in, run `max config set lsp.enabled true`
+and restart Max. Use `max config set lsp.install_strategy auto` separately if you want downloads.
 
-Even when enabled, Kunomax skips the home directory and its ancestors, the Kunomax home,
+Even when enabled, Max skips the home directory and its ancestors, the Max home,
 its cache and the shared scratch directory. Individual repositories inside scratch still work.
 
-When enabled, Kunomax runs full language servers — ty, tsrs, gopls, rust-analyzer,
+When enabled, Max runs full language servers — ty, tsrs, gopls, rust-analyzer,
 clangd, and ~20 more — as background
 subprocesses and feeds their semantic diagnostics into the post-write
 lint check used by `write_file` and `patch`. When the agent edits a
@@ -22,7 +22,7 @@ file, it sees exactly the errors that edit introduced — not just
 syntax errors, but **type errors, undefined names, missing imports,
 and project-wide semantic issues** the language server detects.
 
-This is the same architecture top-tier coding agents use. Kunomax
+This is the same architecture top-tier coding agents use. Max
 ships it self-contained: no editor host required, no plugins to
 install, no separate daemon to manage.
 
@@ -48,39 +48,39 @@ backend).
 
 ## Installing servers
 
-Kunomax downloads nothing by default (`lsp.install_strategy: manual`).
+Max downloads nothing by default (`lsp.install_strategy: manual`).
 It uses a language server that is already present:
 
-- staged by an earlier `kunomax lsp install` (in `<KUNOMAX_HOME>/lsp/bin/`,
-  or Kunomax' managed tool environment for the Python servers),
+- staged by an earlier `max lsp install` (in `<MAX_HOME>/lsp/bin/`,
+  or Max' managed tool environment for the Python servers),
 - on `PATH`, or
 - pinned with `lsp.servers.<id>.command`.
 
-To get a missing server, run `kunomax lsp install <server_id>` (or
-`kunomax lsp install-all`), or set `lsp.install_strategy: auto` to let
-Kunomax install a missing server the first time a file in that
-language is edited. `kunomax lsp status` shows which servers are
+To get a missing server, run `max lsp install <server_id>` (or
+`max lsp install-all`), or set `lsp.install_strategy: auto` to let
+Max install a missing server the first time a file in that
+language is edited. `max lsp status` shows which servers are
 installed.
 
 Concretely, on every successful `write_file` or `patch`:
 
-1. Kunomax performs the write, then sends the new content to the language
+1. Max performs the write, then sends the new content to the language
    server. The write waits for the verdict only while the whole tool call
    stays under about 80 ms.
-2. Kunomax asks for the verdict directly where the server supports it
+2. Max asks for the verdict directly where the server supports it
    (a document pull or a synchronous diagnostics request). The default
    Python and TypeScript checkers, ty and tsrs, are native binaries that
    usually reply to a warm edit in under 20 ms, so the verdict lands in
-   the write's own result. When the verdict has diagnostics, Kunomax
+   the write's own result. When the verdict has diagnostics, Max
    compares them against the verdict on the pre-edit content and keeps
    only the new ones.
 3. A verdict that arrives inside that window appears in the tool result's
    `lsp_diagnostics`. A slower one (cold server, very large file) is
    attached to the session's **next** tool result, labelled `LSP
    diagnostics introduced by your earlier edit of <path>`. If the model
-   tries to finish the turn while a check is still running, Kunomax waits
+   tries to finish the turn while a check is still running, Max waits
    up to 5 s for it. Any problems it finds go to the model as a new
-   message before the answer is accepted, so a one-shot `kunomax chat -q`
+   message before the answer is accepted, so a one-shot `max chat -q`
    run still sees them. Earlier messages are never rewritten. A late
    verdict is dropped when the file was changed since by something other
    than `write_file` / `patch` (a shell command, a script, an editor),
@@ -121,10 +121,10 @@ evaluate the project's build files (Gradle, `mix.exs`, `build.zig`,
 Cabal/Stack) when they start. That is fine for your own project, but
 not for a repository the agent has just cloned.
 
-Kunomax therefore treats every workspace as untrusted unless it is:
+Max therefore treats every workspace as untrusted unless it is:
 
-- the git worktree of a directory you pointed Kunomax at: where you
-  launched it (`cd my-app && kunomax`), the worktree `kunomax -w`
+- the git worktree of a directory you pointed Max at: where you
+  launched it (`cd my-app && max`), the worktree `max -w`
   created, the project a Desktop or TUI session is opened in, or a
   gateway's `terminal.cwd`, or
 - a directory listed under `lsp.trusted_workspaces` (or any
@@ -137,29 +137,29 @@ trust under `lsp.trusted_workspaces`. A checkout nested inside a trusted
 worktree has its own `.git`, so it is not trusted, and neither is a git
 repository at or above your home directory (a dotfiles repo there would
 otherwise trust everything below it). Trust covers the whole directory
-you pointed Kunomax at, including anything later cloned into it, and
-lasts until Kunomax exits.
+you pointed Max at, including anything later cloned into it, and
+lasts until Max exits.
 
-In an untrusted workspace Kunomax **denies by default**: only the
-servers below start, each with settings that keep it on Kunomax-side
+In an untrusted workspace Max **denies by default**: only the
+servers below start, each with settings that keep it on Max-side
 tools. Every other server is skipped, including rust-analyzer, gopls,
 jdtls, kotlin-language-server, elixir-ls, zls, clojure-lsp,
 haskell-language-server, lua-language-server, terraform-ls, prisma,
 astro, vue-language-server (it loads the `vueCompilerOptions.plugins`
 a project's `tsconfig.json` names) and any server you declare under `lsp.servers`. The diagnostics
 log records `skipped: untrusted workspace …; add it to
-lsp.trusted_workspaces`, and `kunomax lsp status` marks those servers
+lsp.trusted_workspaces`, and `max lsp status` marks those servers
 `[trusted workspaces only]`.
 
 | Server | Untrusted workspace |
 |---|---|
 | ty | `untrustedWorkspace: true` (no uv project integration) |
-| pyright | `VIRTUAL_ENV` or the Kunomax-managed Python, never the project's `.venv`/`venv` |
+| pyright | `VIRTUAL_ENV` or the Max-managed Python, never the project's `.venv`/`venv` |
 | tsrs | unchanged: it loads no tsserver plugins, does no type acquisition and runs no project code |
 | typescript-language-server | `tsserver.path` pinned to the TypeScript next to the server; skipped if there is none |
 | svelte-language-server | `isTrusted: false` (no `svelte.config.js`, no project `svelte`/`prettier`) |
 | bash-language-server, yaml-language-server, dockerfile-ls, intelephense | unchanged: they run no project code (yaml-language-server may fetch the JSON schemas a file names) |
-| clangd | unchanged: Kunomax never passes `--query-driver`, so no project compiler runs |
+| clangd | unchanged: Max never passes `--query-driver`, so no project compiler runs |
 
 On a local backend, the post-write shell linters that would use the
 checkout's own toolchain are skipped the same way whenever the terminal's
@@ -248,8 +248,8 @@ always wrong and models "fix" it by inventing the attribute.
 
 For "manual" entries, install the server through whatever toolchain
 manager makes sense for that language (rustup, ghcup, opam, brew,
-…). Kunomax auto-detects the binary on PATH or in
-`<KUNOMAX_HOME>/lsp/bin/`.
+…). Max auto-detects the binary on PATH or in
+`<MAX_HOME>/lsp/bin/`.
 
 ### PowerShell
 
@@ -262,14 +262,14 @@ host. Setup:
 2. Download the latest release zip from
    [PowerShellEditorServices releases](https://github.com/PowerShell/PowerShellEditorServices/releases)
    and extract it.
-3. Point Kunomax at the extracted bundle — the directory that contains
+3. Point Max at the extracted bundle — the directory that contains
    `PowerShellEditorServices/Start-EditorServices.ps1`. Either:
    - set `lsp.servers.powershell.command: ["/path/to/bundle"]` in
      `config.yaml`, or
-   - extract it to `<KUNOMAX_HOME>/lsp/PowerShellEditorServices`, or
+   - extract it to `<MAX_HOME>/lsp/PowerShellEditorServices`, or
    - export `PSES_BUNDLE_PATH=/path/to/bundle`.
 
-`kunomax lsp status` reports `installed` once `pwsh` is found; if the
+`max lsp status` reports `installed` once `pwsh` is found; if the
 bundle is missing you'll see a one-time warning in the logs with the
 download link.
 
@@ -285,47 +285,47 @@ composer global require laravel/lsp
 export PATH="$HOME/.config/composer/vendor/bin:$PATH"
 ```
 
-Kunomax launches it as `laravel-lsp lsp` (stdio). There is no
-auto-install recipe; `kunomax lsp status` shows `manual-only` until the
+Max launches it as `laravel-lsp lsp` (stdio). There is no
+auto-install recipe; `max lsp status` shows `manual-only` until the
 binary is found.
 
 A few servers are installed alongside a peer dependency that npm
 won't auto-pull. `typescript-language-server` (the TypeScript fallback) and `@vue/language-server`
 require the `typescript` SDK importable from the same `node_modules`
-tree — Kunomax installs `typescript@6` (the last JavaScript-based line;
+tree — Max installs `typescript@6` (the last JavaScript-based line;
 TypeScript 7 is the Go port and ships no `tsserver.js`) together with
-the server when you run `kunomax lsp install typescript` /
-`kunomax lsp install vue-language-server` (or `install_strategy: auto`
+the server when you run `max lsp install typescript` /
+`max lsp install vue-language-server` (or `install_strategy: auto`
 installs it on first use).
 
 Vue is pinned to `@vue/language-server@2`, started with
 `vue.hybridMode: false` so it hosts its own TypeScript service. The 3.x
 line only works behind a client-hosted `tsserver` tunnel (the VS Code /
-Neovim setup) that Kunomax's generic client does not run, so it never
-publishes diagnostics. If an earlier Kunomax installed 3.x, the log shows a
+Neovim setup) that Max's generic client does not run, so it never
+publishes diagnostics. If an earlier Max installed 3.x, the log shows a
 one-time `vue-language-server: ... 3.x` warning; delete
-`<KUNOMAX_HOME>/lsp/node_modules/@vue` and `<KUNOMAX_HOME>/lsp/bin/vue-language-server*`,
-then run `kunomax lsp install vue-language-server` (the recipe co-installs the
+`<MAX_HOME>/lsp/node_modules/@vue` and `<MAX_HOME>/lsp/bin/vue-language-server*`,
+then run `max lsp install vue-language-server` (the recipe co-installs the
 TypeScript SDK).
 
 ## CLI
 
 ```
-kunomax lsp status          # service state + per-server install status
-kunomax lsp list            # registry, optionally --installed-only
-kunomax lsp install <id>    # eagerly install one server
-kunomax lsp install-all     # try every server with a known recipe
-kunomax lsp restart         # tear down running clients
-kunomax lsp which <id>      # print resolved binary path
+max lsp status          # service state + per-server install status
+max lsp list            # registry, optionally --installed-only
+max lsp install <id>    # eagerly install one server
+max lsp install-all     # try every server with a known recipe
+max lsp restart         # tear down running clients
+max lsp which <id>      # print resolved binary path
 ```
 
-`kunomax lsp status` is the best starting point — it shows which
+`max lsp status` is the best starting point — it shows which
 languages will get semantic diagnostics today and which need a
 binary installed.
 
 ## Configuration
 
-Run `kunomax config set lsp.enabled true` to opt in. Restart any running Kunomax process to load the change.
+Run `max config set lsp.enabled true` to opt in. Restart any running Max process to load the change.
 
 ```yaml
 # config.yaml
@@ -354,7 +354,7 @@ lsp:
 
   # After a server fails for a workspace (spawn error, or the request
   # outran its budget) that (server, root) pair is skipped. 0 = for the
-  # rest of the process (until `kunomax lsp restart`); N = retried after
+  # rest of the process (until `max lsp restart`); N = retried after
   # N seconds, so one transient stall does not silence a workspace
   # forever. Skips are logged once per root at INFO with the retry time.
   broken_retry_seconds: 0
@@ -371,32 +371,32 @@ lsp:
 
   # Directories whose projects a language server may load code from
   # (see "Workspace trust" above). ~ expanded; everything under an
-  # entry counts. The worktree of the directory you launched Kunomax in,
+  # entry counts. The worktree of the directory you launched Max in,
   # or opened the session in, is always trusted.
   trusted_workspaces: []
   # trusted_workspaces: ["~/code/my-app"]
 
   # How to handle missing server binaries.
-  #   manual  — use servers already in <KUNOMAX_HOME>/lsp/bin (or
-  #             Kunomax' managed tool environments), on PATH or pinned
+  #   manual  — use servers already in <MAX_HOME>/lsp/bin (or
+  #             Max' managed tool environments), on PATH or pinned
   #             with servers.<id>.command; download nothing (default)
   #   auto    — also install a missing server via npm/pip/go install
-  #             into <KUNOMAX_HOME>/lsp on first use
+  #             into <MAX_HOME>/lsp on first use
   #   off     — same as manual
   install_strategy: manual
 
   # Node package manager for the npm-based servers: npm (default), pnpm
-  # or yarn. Installs still land in <KUNOMAX_HOME>/lsp/node_modules; a
+  # or yarn. Installs still land in <MAX_HOME>/lsp/node_modules; a
   # manager that is configured but not installed — or a value outside
   # npm|pnpm|yarn — skips the install with a warning instead of silently
   # using npm, so a pnpm/yarn supply-chain policy (minimumReleaseAge,
   # allowBuilds, …) is never bypassed. Yarn Berry (2+): its default PnP
   # linker writes no node_modules/.bin, so set `nodeLinker: node-modules`
-  # in <KUNOMAX_HOME>/lsp/.yarnrc.yml. pnpm 11 blocks git-hosted transitive
+  # in <MAX_HOME>/lsp/.yarnrc.yml. pnpm 11 blocks git-hosted transitive
   # deps by default (ERR_PNPM_EXOTIC_SUBDEP); @vue/language-server 2.x pulls
   # one in, so under pnpm that server is skipped with the pnpm error in the
   # log — install it once with npm, or relax block-exotic-subdeps in
-  # <KUNOMAX_HOME>/lsp/.npmrc if your policy allows it.
+  # <MAX_HOME>/lsp/.npmrc if your policy allows it.
   package_manager: npm
 
   # How long an unused language-server client stays alive (seconds).
@@ -427,7 +427,7 @@ lsp:
 * `command: [bin, ...args]` — pin a custom binary path. Bypasses
   auto-install.
 * `env: {KEY: value}` — extra env vars passed to the spawned process.
-  Servers and the npm / `go install` auto-installers start from Kunomax'
+  Servers and the npm / `go install` auto-installers start from Max'
   scrubbed child environment (no gateway tokens or provider API keys),
   so a server that needs one of those gets it only through this key.
 * `initialization_options: {...}` — merged into the LSP
@@ -439,7 +439,7 @@ lsp:
 Any `lsp.servers` key that is **not** a built-in server id declares
 your own language server. It needs `command` and `extensions`; the
 other keys are optional. Custom servers are matched *before* the
-built-ins, so they can also take over an extension Kunomax already
+built-ins, so they can also take over an extension Max already
 handles.
 
 ```yaml
@@ -456,20 +456,20 @@ lsp:
 ```
 
 Custom servers are never auto-installed: put the binary on PATH (or
-give an absolute path) and `kunomax lsp status` lists it as
+give an absolute path) and `max lsp status` lists it as
 `installed`. A malformed entry is logged and skipped without
 affecting the other servers.
 
 ## Installation locations
 
-`kunomax lsp install` (and `install_strategy: auto`) installs binaries into
-`<KUNOMAX_HOME>/lsp/bin/`. NPM packages land in
-`<KUNOMAX_HOME>/lsp/node_modules/` with bin symlinks one level up.
+`max lsp install` (and `install_strategy: auto`) installs binaries into
+`<MAX_HOME>/lsp/bin/`. NPM packages land in
+`<MAX_HOME>/lsp/node_modules/` with bin symlinks one level up.
 Go binaries come from `go install` with `GOBIN` pointed at the
 staging dir.
 
 Nothing is ever installed to `/usr/local/`, `~/.local/`, or any other
-shared location — the staging dir is fully Kunomax-owned and is
+shared location — the staging dir is fully Max-owned and is
 removed when you reset the agent.
 
 ## Performance characteristics
@@ -498,7 +498,7 @@ which would let every later edit block for the cold-build duration.
 A server that fails for a workspace — spawn error, or a request that
 outran its budget — marks that `(server, root)` pair broken and every
 later request for it is skipped (logged once per root at INFO). By
-default the pair stays broken until `kunomax lsp restart` or process
+default the pair stays broken until `max lsp restart` or process
 exit; `lsp.broken_retry_seconds: N` retries it after N seconds so one
 transient stall does not cost the workspace its diagnostics for good.
 A root you never want served — one monorepo whose server cannot finish
@@ -521,17 +521,17 @@ respawned automatically on the next relevant file operation. Set
 for the life of the process.
 
 Servers are also released when their workspace goes away, even if they
-are not idle: removing a Kunomax-managed worktree (`kunomax -w` session
+are not idle: removing a Max-managed worktree (`max -w` session
 end, Kanban task cleanup, a delegated subagent's pruned worktree) shuts
 down that tree's language servers before `git worktree remove` runs, and
 the periodic sweep shuts down any server whose project root no longer
-exists on disk (deleted outside Kunomax). The sweep is part of the idle
+exists on disk (deleted outside Max). The sweep is part of the idle
 reaper, so `idle_timeout: 0` also disables deleted-root reaping; the
 worktree-removal release always runs. A multi-root server only drops the
 vanished folder and keeps serving its sibling roots.
 
 Servers that support multi-root workspaces (currently ty and pyright) run as a
-**single process** per Kunomax process: the first Python project spawns
+**single process** per Max process: the first Python project spawns
 it, and every further project root — for example sibling git worktrees
 edited by parallel subagents — is attached to that same server as an
 additional workspace folder instead of starting another copy.
@@ -554,21 +554,21 @@ lsp:
 
 ## Troubleshooting
 
-**`kunomax lsp status` shows a server as "missing"**
+**`max lsp status` shows a server as "missing"**
 
-The binary isn't on PATH and isn't in `<KUNOMAX_HOME>/lsp/bin/`. Run
-`kunomax lsp install <server_id>` to install it, or install the binary
+The binary isn't on PATH and isn't in `<MAX_HOME>/lsp/bin/`. Run
+`max lsp install <server_id>` to install it, or install the binary
 through the language's normal toolchain. With the default
-`install_strategy: manual` Kunomax never downloads it on its own.
+`install_strategy: manual` Max never downloads it on its own.
 
-**`Backend warnings` section in `kunomax lsp status`**
+**`Backend warnings` section in `max lsp status`**
 
 Some servers ship as thin wrappers around an external CLI for actual
 diagnostics — they spawn cleanly and accept requests but never emit
 errors when the sidecar binary is missing. The most common case is
 `bash-language-server`, which delegates diagnostics to `shellcheck`;
-without `shellcheck` on PATH Kunomax does not start it at all, since it
-would only hold memory. When `kunomax lsp status` shows a `Backend warnings` section, install
+without `shellcheck` on PATH Max does not start it at all, since it
+would only hold memory. When `max lsp status` shows a `Backend warnings` section, install
 the named tool through your OS package manager:
 
 ```
@@ -578,11 +578,11 @@ scoop install shellcheck    # Windows
 ```
 
 The same warning is logged once at server spawn time in
-`~/.kunomax/logs/agent.log`.
+`~/.max/logs/agent.log`.
 
 **Server starts but never returns diagnostics**
 
-Check `~/.kunomax/logs/agent.log` for `[agent.lsp.client]` entries —
+Check `~/.max/logs/agent.log` for `[agent.lsp.client]` entries —
 both stderr from the language server and protocol errors land
 there. Some servers (rust-analyzer especially) need to finish a
 project-wide index before they emit per-file diagnostics; the first
@@ -592,7 +592,7 @@ subsequent edits picking them up.
 **Server crashed**
 
 A crashed server is added to the broken-set and won't be retried for
-the rest of the session. Run `kunomax lsp restart` to clear the set;
+the rest of the session. Run `max lsp restart` to clear the set;
 the next edit re-spawns.
 
 **Editing a file outside any git repo**

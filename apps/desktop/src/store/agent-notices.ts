@@ -30,7 +30,7 @@ export interface AgentNoticePayload {
   /** Full text behind a short `text` (the low-disk auto-prune question): the toast's expandable body. */
   detail?: string
   /** On `notification.clear`, what ended (`NotificationClearPayload.scope`): `session` = this session no
-   *  longer needs it (it left the Kunomax route, or a free model suppresses it there); `account` = the account
+   *  longer needs it (it left the Max route, or a free model suppresses it there); `account` = the account
    *  recovered. Absent (an older gateway): the notice is withdrawn outright. */
   scope?: 'account' | 'session' | null
 }
@@ -107,7 +107,7 @@ export function stripGlyph(text: string): string {
   return text.replace(LEADING_GLYPH, '')
 }
 
-/** A `$12.34` money token, as the Kunomax notice policy formats amounts. */
+/** A `$12.34` money token, as the Max notice policy formats amounts. */
 const MONEY = /\$(\d+(?:\.\d{2})?)/g
 
 /**
@@ -202,7 +202,7 @@ export function noticeToToast(
   // Only adapt the known cadence template; never run a command or derive a route from its text.
   const review =
     payload?.key?.startsWith('startup-warning.') && !payload.detail
-      ? /^(Plugin update for (\S+) needs your review; nothing was changed\.) Run `(kunomax plugins update \2)` in a terminal\. \(([\s\S]*)\)$/.exec(
+      ? /^(Plugin update for (\S+) needs your review; nothing was changed\.) Run `(max plugins update \2)` in a terminal\. \(([\s\S]*)\)$/.exec(
           text
         )
       : null
@@ -300,7 +300,7 @@ function withdrawNotice(key: string, ending?: NoticeEnding): void {
 }
 
 // Only these credit notices are urgent enough to break through as a native OS
-// notification (when Kunomax is backgrounded): access paused, a window plan's
+// notification (when Max is backgrounded): access paused, a window plan's
 // limit reached, and access restored. The escalating usage line
 // (`credits.usage`) and the grant-spent notice stay in-app toasts only — they
 // aren't worth interrupting the user's OS for.

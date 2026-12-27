@@ -27,7 +27,7 @@ vi.mock('@/store/gateway', () => ({
   ensureGatewayForProfile,
   openGatewayForProfile
 }))
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   setApiRequestProfile: vi.fn()
 }))
@@ -45,7 +45,7 @@ beforeEach(() => {
   $activeGatewayProfile.set('default')
   // resolveConnectionForAgent is best-effort; without a bridge it resolves
   // null and the previous descriptor stays, which is fine here.
-  Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: undefined, writable: true })
+  Object.defineProperty(window, 'maxDesktop', { configurable: true, value: undefined, writable: true })
 })
 
 describe('selectProfile', () => {
@@ -125,7 +125,7 @@ describe('selectProfile startup preference (#79886)', () => {
 
     const getConnectionConfig = vi.fn(async () => ({ mode: 'local' }))
 
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       writable: true,
       value: {
@@ -183,7 +183,7 @@ describe('selectProfile startup preference (#79886)', () => {
 
     const getConnectionConfig = vi.fn(async () => ({ mode: 'local' }))
 
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       writable: true,
       value: {
@@ -206,7 +206,7 @@ describe('selectProfile startup preference (#79886)', () => {
 
     const getConnectionConfig = vi.fn(async () => ({ mode: 'ssh' }))
 
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       writable: true,
       value: {
@@ -216,10 +216,10 @@ describe('selectProfile startup preference (#79886)', () => {
       }
     })
 
-    selectProfile('macmini-kunomax')
+    selectProfile('macmini-max')
 
-    await vi.waitFor(() => expect(ensureGatewayForProfile).toHaveBeenCalledWith('macmini-kunomax'))
-    await vi.waitFor(() => expect(getConnection).toHaveBeenCalledWith('macmini-kunomax'))
+    await vi.waitFor(() => expect(ensureGatewayForProfile).toHaveBeenCalledWith('macmini-max'))
+    await vi.waitFor(() => expect(getConnection).toHaveBeenCalledWith('macmini-max'))
     await new Promise(resolve => setTimeout(resolve, 0))
 
     expect(rememberProfile).not.toHaveBeenCalled()

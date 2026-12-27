@@ -2,11 +2,11 @@
 name: sdlc-review
 description: Review Kanban handoffs and route verified outcomes.
 version: 1.1.0
-author: Jakub Wolniewicz (@frizikk) + Kunomax Agent
+author: Jakub Wolniewicz (@frizikk) + Max Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [kanban, review, quality, verification]
     category: devops
     requires_toolsets: [kanban]

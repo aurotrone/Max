@@ -9,7 +9,7 @@ import { type QueryKey, queryOptions, useQuery } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 
 import { $apiRequestLocalMode, $apiRequestScope } from '@/api/client'
-import { kunomaxApi } from '@/kunomax'
+import { maxApi } from '@/max'
 import { type GithubPrOwner, githubPrOwnerFor, type GithubPrScopeOwner } from '@/lib/github-pr-links'
 import { queryClient } from '@/lib/query-client'
 import { useStoresSelector } from '@/lib/use-session-slice'
@@ -303,7 +303,7 @@ function requestPreview(owner: LinearIssueOwner, ref: IssueKeyRef): Promise<unkn
   const query = new URLSearchParams({ identifier: ref.identifier, workspace: ref.workspace })
 
   // Passive read: the owner's profile routes it, without the foreground slot an explicit scope takes.
-  return kunomaxApi<unknown>({
+  return maxApi<unknown>({
     ...(owner.connectionId ? { connectionId: owner.connectionId } : {}),
     ...(owner.profile ? { profile: owner.profile } : {}),
     passive: true,
@@ -313,7 +313,7 @@ function requestPreview(owner: LinearIssueOwner, ref: IssueKeyRef): Promise<unkn
 }
 
 async function fetchPreview(owner: LinearIssueOwner, ref: IssueKeyRef, signal?: AbortSignal): Promise<FetchResult> {
-  if (typeof window === 'undefined' || !window.kunomaxDesktop?.api) {
+  if (typeof window === 'undefined' || !window.maxDesktop?.api) {
     return { entry: ERROR, transient: false }
   }
 

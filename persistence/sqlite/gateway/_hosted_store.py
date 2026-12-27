@@ -13,7 +13,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Callable, TypeVar
 
-from kunomax_constants import profile_layout_root
+from max_constants import profile_layout_root
 from persistence import PermanentStoreError, StoreContention
 from persistence.gateway.hosted_rooms import HostedPlacement
 from session_rules.hosted_rooms import _JOURNAL_MODE_LOCK_RETRIES

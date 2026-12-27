@@ -1,7 +1,7 @@
 /**
- * Remote-backend topology for the core suite: a real `kunomax serve` the TEST
- * spawns (not the app) under its OWN sandbox HOME / KUNOMAX_HOME / cwd, reached
- * by the Desktop only by URL + token (KUNOMAX_DESKTOP_REMOTE_URL/_TOKEN). Paths
+ * Remote-backend topology for the core suite: a real `max serve` the TEST
+ * spawns (not the app) under its OWN sandbox HOME / MAX_HOME / cwd, reached
+ * by the Desktop only by URL + token (MAX_DESKTOP_REMOTE_URL/_TOKEN). Paths
  * that exist on the client sandbox do not exist on the backend's filesystem
  * view of the world (different root), which is the shape of a Desktop talking
  * to a backend on another machine.
@@ -31,7 +31,7 @@ export interface RemoteBackend {
 }
 
 function python(): string {
-  const selected = process.env.KUNOMAX_E2E_PYTHON
+  const selected = process.env.MAX_E2E_PYTHON
 
   if (selected) {
     if (!fs.existsSync(selected)) {
@@ -49,7 +49,7 @@ function python(): string {
     }
   }
 
-  throw new Error(`no selected E2E Python or checkout venv under ${REPO_ROOT} (source ./activate in an isolated KUNOMAX_HOME)`)
+  throw new Error(`no selected E2E Python or checkout venv under ${REPO_ROOT} (source ./activate in an isolated MAX_HOME)`)
 }
 
 async function waitReady(url: string, token: string, child: ChildProcess, log: string[]): Promise<void> {
@@ -123,7 +123,7 @@ function hidingCommand(hide: string[], argv: string[]): null | string[] {
   ]
 }
 
-/** Spawn `kunomax serve` for `sandbox` (its HOME/KUNOMAX_HOME, cwd = its root). */
+/** Spawn `max serve` for `sandbox` (its HOME/MAX_HOME, cwd = its root). */
 export async function startRemoteBackend(
   sandbox: CoreSandbox,
   { hide = [] }: { hide?: string[] } = {}
@@ -139,7 +139,7 @@ export async function startRemoteBackend(
   for (const [key, value] of Object.entries(process.env)) {
     if (
       value &&
-      !/^_?KUNOMAX_/.test(key) &&
+      !/^_?MAX_/.test(key) &&
       !/(_API_KEY|_TOKEN|_SECRET|_BASE_URL)$/.test(key) &&
       key !== 'VIRTUAL_ENV'
     ) {
@@ -147,7 +147,7 @@ export async function startRemoteBackend(
     }
   }
 
-  const argv = [python(), '-m', 'kunomax_cli.main', 'serve', '--host', '127.0.0.1', '--port', String(port)]
+  const argv = [python(), '-m', 'max_cli.main', 'serve', '--host', '127.0.0.1', '--port', String(port)]
   const hiding = hidingCommand(hide, argv)
   const [command, ...args] = hiding ?? argv
 
@@ -159,8 +159,8 @@ export async function startRemoteBackend(
         PATH: `${sandbox.bin}${path.delimiter}${env.PATH ?? ''}`,
         PYTHONPATH: REPO_ROOT,
         HOME: sandbox.home,
-        KUNOMAX_HOME: sandbox.kunomaxHome,
-        KUNOMAX_DASHBOARD_SESSION_TOKEN: token,
+        MAX_HOME: sandbox.maxHome,
+        MAX_DASHBOARD_SESSION_TOKEN: token,
         GIT_NO_LAZY_FETCH: '1'
       },
       stdio: ['ignore', 'pipe', 'pipe']
@@ -205,7 +205,7 @@ export async function startRemoteBackend(
 
 /** Remote-mode env for the app: no local backend, attach by URL + token. */
 export function remoteEnv(backend: RemoteBackend): Record<string, string> {
-  return { KUNOMAX_DESKTOP_REMOTE_URL: backend.url, KUNOMAX_DESKTOP_REMOTE_TOKEN: backend.token }
+  return { MAX_DESKTOP_REMOTE_URL: backend.url, MAX_DESKTOP_REMOTE_TOKEN: backend.token }
 }
 
 function withDb<T>(dbPath: string, read: (db: DatabaseSync) => T): null | T {
@@ -236,7 +236,7 @@ export interface SessionRow {
 export function sessionRows(sandbox: CoreSandbox): SessionRow[] {
   return (
     withDb(
-      path.join(sandbox.kunomaxHome, 'state.db'),
+      path.join(sandbox.maxHome, 'state.db'),
       db =>
         db
           .prepare('SELECT id, title, parent_session_id, end_reason FROM sessions ORDER BY started_at, id')
@@ -249,7 +249,7 @@ export function sessionRows(sandbox: CoreSandbox): SessionRow[] {
 export function messageRows(sandbox: CoreSandbox, sessionId: string): { role: string; content: string }[] {
   return (
     withDb(
-      path.join(sandbox.kunomaxHome, 'state.db'),
+      path.join(sandbox.maxHome, 'state.db'),
       db =>
         db
           .prepare(

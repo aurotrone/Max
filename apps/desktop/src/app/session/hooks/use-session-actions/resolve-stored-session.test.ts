@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxModule from '@/kunomax'
-import { getSession } from '@/kunomax'
+import type * as MaxModule from '@/max'
+import { getSession } from '@/max'
 import { $activeGatewayProfile, $profiles } from '@/store/profile'
 import { $projectTree } from '@/store/projects'
 import { $cronSessions, $messagingSessions, $sessions, $unlistedSessionOwnerRows } from '@/store/session'
 import { $removedSessionIds, tombstoneSessions, untombstoneSessions } from '@/store/session-removal'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { cachedSessionRow, resolveStoredSession } from './utils'
 
-vi.mock('@/kunomax', async importActual => ({
-  ...(await importActual<typeof KunomaxModule>()),
+vi.mock('@/max', async importActual => ({
+  ...(await importActual<typeof MaxModule>()),
   getSession: vi.fn()
 }))
 

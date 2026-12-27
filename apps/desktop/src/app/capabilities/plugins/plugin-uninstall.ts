@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 
 import type { SettingsOwner } from '@/app/settings/profile-scope'
 import { revokeGrantsIfUninstalled } from '@/contrib/plugin-files'
@@ -37,7 +37,7 @@ const ownerOnThisMachine = (owner: SettingsOwner | undefined) =>
  *  already happened; only the list reload is skipped then, so it cannot paint over the newer page. */
 export async function rescanAll(requestGateway: GatewayRequest, scope: null | string, owner: SettingsOwner | undefined) {
   if (ownerOnThisMachine(owner)) {
-    await window.kunomaxDesktop?.reconcileDesktopPlugins?.().catch(() => undefined)
+    await window.maxDesktop?.reconcileDesktopPlugins?.().catch(() => undefined)
     await discoverRuntimePlugins()
   }
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 
 import { createBrowserFilesBridge } from './browser-files'
 import type { BrowserBootstrap } from './browser-transport'
@@ -19,8 +19,8 @@ afterEach(() => {
 
 describe('createBrowserFilesBridge', () => {
   it('wires renamePath through POST /api/fs/rename with the active profile', async () => {
-    const apiMock = vi.fn(async (_request: KunomaxApiRequest) => ({ ok: true, path: '/srv/work/renamed.md' }))
-    const api = <T,>(request: KunomaxApiRequest) => apiMock(request) as Promise<T>
+    const apiMock = vi.fn(async (_request: MaxApiRequest) => ({ ok: true, path: '/srv/work/renamed.md' }))
+    const api = <T,>(request: MaxApiRequest) => apiMock(request) as Promise<T>
     const files = createBrowserFilesBridge({
       api,
       bootstrap,

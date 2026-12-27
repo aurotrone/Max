@@ -4,13 +4,13 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
-import type { MessagingPlatformsResponse } from '@/kunomax'
-import { openRosterBot } from '@/plugins/kunomax-bots/roster-actions'
+import type { MessagingPlatformsResponse } from '@/max'
+import { openRosterBot } from '@/plugins/max-bots/roster-actions'
 import { $defaultProfileRoute } from '@/store/default-profile'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $activeGatewayProfile, $profiles } from '@/store/profile'
 import { $settingsScopeOverride } from '@/store/settings-scope'
-import type { ProfileInfo } from '@/types/kunomax'
+import type { ProfileInfo } from '@/types/max'
 
 import { AgentSettingsView } from './index'
 
@@ -25,10 +25,10 @@ vi.mock('@tanstack/react-query', async importOriginal => ({
   useQuery: ({ queryKey }: { queryKey: readonly unknown[] }) =>
     queryKey.includes('messaging') ? { data: queryData.messaging } : {}
 }))
-vi.mock('../hooks/use-config-record', () => ({ useKunomaxConfigRecord: () => ({}) }))
+vi.mock('../hooks/use-config-record', () => ({ useMaxConfigRecord: () => ({}) }))
 vi.mock('../capabilities/skills/skills-data', () => ({ useSkillsQuery: () => ({}) }))
 vi.mock('../capabilities/toolsets/toolsets-data', () => ({ useToolsetsQuery: () => ({}) }))
-vi.mock('@/plugins/kunomax-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
+vi.mock('@/plugins/max-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
 
 afterEach(() => {
   cleanup()

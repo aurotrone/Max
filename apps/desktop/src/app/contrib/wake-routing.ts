@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 import { useEffect } from 'react'
 
 import { activateWakeIndicator } from '@/lib/wake-indicator'

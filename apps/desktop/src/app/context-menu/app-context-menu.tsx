@@ -8,7 +8,7 @@ import { terminalMenuHandleFor } from '@/app/right-sidebar/terminal/terminal-con
 import { openStarMapNodeMenuFor } from '@/app/starmap/context-menu-handle'
 import { DROPDOWN_KIT } from '@/components/ui/actions-menu'
 import { Codicon } from '@/components/ui/codicon'
-import { KUNOMAX_CONTEXT_MENU_TRIGGER_ATTR } from '@/components/ui/context-menu'
+import { MAX_CONTEXT_MENU_TRIGGER_ATTR } from '@/components/ui/context-menu'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -102,7 +102,7 @@ function composerSectionsFor(contributions: readonly Contribution[], target: Com
 /** Our Cut, Copy and Paste run through Electron main (`contextMenuEdit`) and our spelling rows
  * come from its spellcheck feed; a browser host has neither. */
 function lacksEditVerbs(): boolean {
-  return !hostHas('mainProcessEditVerbs') && !window.kunomaxDesktop?.contextMenuEdit
+  return !hostHas('mainProcessEditVerbs') && !window.maxDesktop?.contextMenuEdit
 }
 
 /** Without them an editable keeps the browser's own menu, where both work: pane and row menus
@@ -198,7 +198,7 @@ function terminalSections(open: Extract<OpenContextMenu, { kind: 'terminal' }>, 
           key="terminal-paste"
           label={t.contextMenu.edit.paste}
           onSelect={() =>
-            void window.kunomaxDesktop?.readClipboard().then(text => (text ? terminal.paste?.(text) : undefined))
+            void window.maxDesktop?.readClipboard().then(text => (text ? terminal.paste?.(text) : undefined))
           }
         />
       ) : null,
@@ -227,8 +227,8 @@ function hasCuttableSelection(formField: HTMLInputElement | HTMLTextAreaElement 
 }
 
 function copyDomImage(imageUrl: string) {
-  if (window.kunomaxDesktop?.contextMenuCopyImage) {
-    void window.kunomaxDesktop.contextMenuCopyImage()
+  if (window.maxDesktop?.contextMenuCopyImage) {
+    void window.maxDesktop.contextMenuCopyImage()
   } else if (imageUrl) {
     void copyImageFromUrl(imageUrl)
   }
@@ -258,7 +258,7 @@ function domImageSection(
         onSelect={() => openExternalLink(target.imageUrl)}
       />
     ) : null,
-    window.kunomaxDesktop?.contextMenuCopyImage || target.imageUrl ? (
+    window.maxDesktop?.contextMenuCopyImage || target.imageUrl ? (
       <Item
         icon="file-media"
         key="image-copy"
@@ -279,7 +279,7 @@ function domImageSection(
         icon="save"
         key="image-save"
         label={copy.image.saveImageAs}
-        onSelect={() => void window.kunomaxDesktop?.saveImageFromUrl?.(target.imageUrl)}
+        onSelect={() => void window.maxDesktop?.saveImageFromUrl?.(target.imageUrl)}
       />
     ) : null
   ].filter(Boolean)
@@ -336,7 +336,7 @@ function domSections(
   }
 
   const editableCommand = (command: 'copy' | 'cut' | 'paste') => {
-    withEditableFocus(() => void window.kunomaxDesktop?.contextMenuEdit?.(command))
+    withEditableFocus(() => void window.maxDesktop?.contextMenuEdit?.(command))
   }
 
   // Select all runs entirely in the renderer, scoped to the editable itself.
@@ -368,7 +368,7 @@ function domSections(
   }
 
   const spellcheckAction = (action: { kind: 'add' | 'replace'; word: string }) => {
-    withEditableFocus(() => void window.kunomaxDesktop?.contextMenuSpellcheck?.(action))
+    withEditableFocus(() => void window.maxDesktop?.contextMenuSpellcheck?.(action))
   }
 
   if (linkUrl) {
@@ -581,7 +581,7 @@ function guestSections(open: Extract<OpenContextMenu, { kind: 'guest' }>, t: Tra
             icon="save"
             key="guest-image-save"
             label={copy.image.saveImageAs}
-            onSelect={() => void window.kunomaxDesktop?.saveImageFromUrl?.(imageUrl)}
+            onSelect={() => void window.maxDesktop?.saveImageFromUrl?.(imageUrl)}
           />
         ) : null
       ].filter(Boolean)
@@ -719,7 +719,7 @@ export function AppContextMenu() {
         return
       }
 
-      const trigger = element?.closest(`[${KUNOMAX_CONTEXT_MENU_TRIGGER_ATTR}], [data-slot="context-menu-trigger"]`)
+      const trigger = element?.closest(`[${MAX_CONTEXT_MENU_TRIGGER_ATTR}], [data-slot="context-menu-trigger"]`)
 
       // Only the pane-body wrapper is a fallback menu. Explicit row, tab and
       // status-bar menus still own their whole gesture, even inside a pane.
@@ -798,7 +798,7 @@ export function AppContextMenu() {
 
   // Spell-check facts arrive from main after the menu opens (Chromium reports
   // them on its own context-menu event); attach them to the open menu.
-  useEffect(() => window.kunomaxDesktop?.onContextMenuSpellcheck?.(augmentSpellcheck), [])
+  useEffect(() => window.maxDesktop?.onContextMenuSpellcheck?.(augmentSpellcheck), [])
 
   if (!open) {
     return null

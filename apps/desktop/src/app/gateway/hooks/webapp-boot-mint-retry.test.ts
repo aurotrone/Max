@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { GatewayReauthRequiredError } from '@kunomax/shared'
+import { GatewayReauthRequiredError } from '@max/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { webappSignInRequired } from '@/lib/browser-launch-session'
@@ -20,10 +20,10 @@ import {
 } from './webapp-boot-mint-retry'
 
 afterEach(() => {
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
-  delete (window as Window & { __KUNOMAX_AUTH_REQUIRED__?: boolean; __KUNOMAX_UI_SURFACE__?: string })
-    .__KUNOMAX_AUTH_REQUIRED__
-  delete (window as Window & { __KUNOMAX_UI_SURFACE__?: string }).__KUNOMAX_UI_SURFACE__
+  document.documentElement.removeAttribute('data-max-desktop-host')
+  delete (window as Window & { __MAX_AUTH_REQUIRED__?: boolean; __MAX_UI_SURFACE__?: string })
+    .__MAX_AUTH_REQUIRED__
+  delete (window as Window & { __MAX_UI_SURFACE__?: string }).__MAX_UI_SURFACE__
   vi.restoreAllMocks()
 })
 
@@ -62,7 +62,7 @@ describe('isRetryableWebappMintError', () => {
 
 describe('decideBootRetry', () => {
   it('uses faster Webapp backoff with full jitter and bounds total elapsed budget', async () => {
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    document.documentElement.dataset.maxDesktopHost = 'browser'
     vi.spyOn(Math, 'random').mockReturnValue(0.5)
 
     const decision0 = await decideBootRetry({
@@ -122,7 +122,7 @@ describe('decideBootRetry', () => {
 
     expect(nativeDecision).toEqual({ retry: false })
 
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    document.documentElement.dataset.maxDesktopHost = 'browser'
 
     const relayedDecision = await decideBootRetry({
       attempt: 0,

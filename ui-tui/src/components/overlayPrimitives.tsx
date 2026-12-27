@@ -1,7 +1,7 @@
-import type { Key } from '@kunomax/ink'
-import { Text, useInput } from '@kunomax/ink'
-import { mix } from '@kunomax/shared/color'
-import type { UsageModelData } from '@kunomax/shared/gateway-types'
+import type { Key } from '@max/ink'
+import { Text, useInput } from '@max/ink'
+import { mix } from '@max/shared/color'
+import type { UsageModelData } from '@max/shared/gateway-types'
 import { type ReactNode, useState } from 'react'
 
 import { liftForContrast } from '../lib/color.js'

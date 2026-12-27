@@ -34,7 +34,7 @@ vi.mock('@/store/goals', async importOriginal => {
   }
 })
 
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 
 import { ComposerScopeProvider, MAIN_COMPOSER_SCOPE } from '@/app/chat/composer/scope'
 import { useChatAgentScope } from '@/app/chat/use-chat-agent-scope'

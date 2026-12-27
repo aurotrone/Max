@@ -14,7 +14,7 @@ import { takeGatewaySurvivor } from './gateway-hmr-survivor'
 import { useGatewayBoot } from './use-gateway-boot'
 
 // An SSH gateway attach failure as the renderer really receives it: main rejects the
-// kunomax:connection invoke() and Electron hands back a fresh Error with only the message.
+// max:connection invoke() and Electron hands back a fresh Error with only the message.
 // Startup (boot) and a Settings connection change (softSwitch) must both keep the kind and
 // show the gateway's whole reason with the --no-ssh-gateway-attach way out.
 
@@ -38,11 +38,11 @@ const primaryConn = {
 
 // What ssh-gateway-attach.ts throws for an indeterminate probe (its own tests pin the text).
 const ATTACH_REASON =
-  'Could not tell whether Kunomax on this host can attach Desktop to its gateway (the probe was killed (exit 137)). Desktop did not start a private session instead. Check the SSH connection and retry.\nTo connect without the host gateway, launch Desktop with --no-ssh-gateway-attach.'
+  'Could not tell whether Max on this host can attach Desktop to its gateway (the probe was killed (exit 137)). Desktop did not start a private session instead. Check the SSH connection and retry.\nTo connect without the host gateway, launch Desktop with --no-ssh-gateway-attach.'
 
 const attachRejection = () =>
   new Error(
-    `Error invoking remote method 'kunomax:connection': ${String(
+    `Error invoking remote method 'max:connection': ${String(
       sshGatewayAttachIpcError(Object.assign(new Error(ATTACH_REASON), { kind: 'gateway-probe-indeterminate' }))
     )}`
   )
@@ -88,7 +88,7 @@ function Harness() {
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshKunomaxConfig: async () => undefined,
+    refreshMaxConfig: async () => undefined,
     refreshSessions: async () => undefined
   })
 
@@ -137,7 +137,7 @@ afterEach(() => {
   $connection.set(null)
   vi.useRealTimers()
   ;(globalThis as { WebSocket: unknown }).WebSocket = originalWebSocket
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
 })
 
 async function flushAsync() {
@@ -151,7 +151,7 @@ it('boot(): an SSH gateway attach failure across invoke() keeps its kind and rea
   desktop.getConnection.mockImplementation(async () => {
     throw attachRejection()
   })
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+  ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
   render(<Harness />)
   await flushAsync()
@@ -159,7 +159,7 @@ it('boot(): an SSH gateway attach failure across invoke() keeps its kind and rea
   expect($desktopBoot.get()).toMatchObject({ error: ATTACH_REASON, errorKind: 'gateway-probe-indeterminate' })
   expect(readableError(vi.mocked(notifyError).mock.calls[0][0], 'fallback').message).toBe(ATTACH_REASON)
 
-  const later = new Error('Kunomax backend did not become ready: timeout')
+  const later = new Error('Max backend did not become ready: timeout')
   desktop.getConnection.mockImplementation(async () => {
     throw later
   })
@@ -174,7 +174,7 @@ it('boot(): an SSH gateway attach failure across invoke() keeps its kind and rea
 
 it('softSwitch(): a Settings switch whose SSH gateway attach fails across invoke() shows the whole reason', async () => {
   const desktop = fakeDesktop()
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+  ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
   render(<Harness />)
   await flushAsync()

@@ -1,4 +1,4 @@
-import type { ModelOptionProvider, ModelOptionsResult, ModelPricing } from '@kunomax/shared'
+import type { ModelOptionProvider, ModelOptionsResult, ModelPricing } from '@max/shared'
 import {
   DEFAULT_REASONING_EFFORT,
   planBlocks,
@@ -7,7 +7,7 @@ import {
   splitRecommended,
   usageBasis,
   usageChip
-} from '@kunomax/shared'
+} from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -44,7 +44,7 @@ import { HighlightMatches } from '@/components/ui/highlight-matches'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tip, TipHintLabel } from '@/components/ui/tooltip'
 import { hasPersistentUsage, useAccountUsageCatchUp, usePickerUsage } from '@/components/use-picker-usage'
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import { useI18n } from '@/i18n'
 import { contextBudgetLabel } from '@/lib/context-variant'
 import { triggerHaptic } from '@/lib/haptics'
@@ -88,7 +88,7 @@ import { startManualProviderOAuth } from '@/store/onboarding'
 import { $collapsedProviders, toggleCollapsedProvider } from '@/store/provider-collapse'
 import { $defaultReasoningEffort } from '@/store/session'
 import { usePortalShell } from '@/store/shell-variant'
-import type { LocalModelLoadProgress, LocalRuntimeJob } from '@/types/kunomax'
+import type { LocalModelLoadProgress, LocalRuntimeJob } from '@/types/max'
 
 import {
   type DaybreakControl,
@@ -120,7 +120,7 @@ export const ModelMenuCloseContext = createContext<() => void>(() => {})
 /** Compact per-row price: `$in/$out` per Mtok (cached read appended when the
  *  provider ships it), "free", and a sale tag when the portal reports a
  *  discounted list price. Rendered only when the provider's payload carries
- *  pricing (Kunomax Portal and others that ship it). */
+ *  pricing (Max Portal and others that ship it). */
 function ModelPrice({ pricing }: { pricing: ModelPricing }) {
   const { t } = useI18n()
   const copy = t.shell.modelMenu
@@ -189,7 +189,7 @@ export interface ModelChoice {
  * the kanban override just holds a value in dialog state.
  *
  * `presetFor` supplies the remembered settings shown on a non-active row.
- * Returning `{}` is fine — the row then shows Kunomax' defaults.
+ * Returning `{}` is fine — the row then shows Max' defaults.
  */
 export interface ModelMenuController {
   /** Detached task pickers can edit effort but have no speed write path. */
@@ -226,7 +226,7 @@ interface ModelCatalogMenuProps {
   footer?: ReactNode
   /** Rows above the search, outside the keyboard list (the local-setup offer). */
   header?: ReactNode
-  gateway?: KunomaxGateway
+  gateway?: MaxGateway
   /** Owner-routed RPC for catalog reads. Preferred over `gateway.request` so
    *  a tile's menu queries the session owner's backend, not chrome's. */
   request?: <T>(method: string, params?: Record<string, unknown>) => Promise<T>
@@ -1087,7 +1087,7 @@ function ModelFamilyRow({
   const caps = provider.capabilities?.[family.id]
   const limit = familyLimit(provider, family, isCurrent)
 
-  // Live per-model $/Mtok pricing (Kunomax Portal and other providers that ship
+  // Live per-model $/Mtok pricing (Max Portal and other providers that ship
   // it). A `-fast` sibling shares the base id's price: the collapsed row
   // fronts the base, so fall back to it when only the fast variant is unpriced.
   const pricing = provider.pricing?.[family.id] ?? (family.fastId ? provider.pricing?.[family.fastId] : undefined)
@@ -1495,22 +1495,22 @@ function groupModels(
     }
   }
 
-  // Stable group order: Kunomax first, then alphabetical. (The backend floats the
+  // Stable group order: Max first, then alphabetical. (The backend floats the
   // current provider first, which would reshuffle on every switch.)
   groups.sort((a, b) => compareCatalogProviders(a.provider, b.provider))
 
   return groups
 }
 
-// The Kunomax row: the only one the menu re-reads on open or while its pricing warms (window-plan labels).
+// The Max row: the only one the menu re-reads on open or while its pricing warms (window-plan labels).
 function isNous(provider: ModelOptionProvider): boolean {
   return provider.slug === 'nous'
 }
 
-// Kunomax only: re-read on every open (cached list shows instantly, the re-read swaps in when it
+// Max only: re-read on every open (cached list shows instantly, the re-read swaps in when it
 // lands). The plan (usage-window labels, used-up notes) loads with the first turn, after the
 // list was first fetched at boot, so the 60s cache would hide it until "Refresh models".
-// A cheap local cache-only read (the plan may not be known yet, so any Kunomax row); every other
+// A cheap local cache-only read (the plan may not be known yet, so any Max row); every other
 // provider keeps the 60s cache.
 function nousRefetchOnMount(data: ModelOptionsResult | undefined): 'always' | true {
   return data?.providers?.some(isNous) ? 'always' : true

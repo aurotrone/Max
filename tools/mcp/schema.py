@@ -399,8 +399,8 @@ def format_mcp_reconcile_notice(
 
 
 def _cache_path() -> Path:
-    from kunomax_constants import get_kunomax_home  # health: allow PLC0415 -- avoid early constants import
-    return get_kunomax_home() / "cache" / _CACHE_FILENAME
+    from max_constants import get_max_home  # health: allow PLC0415 -- avoid early constants import
+    return get_max_home() / "cache" / _CACHE_FILENAME
 
 
 def config_fingerprint(config: dict) -> str:

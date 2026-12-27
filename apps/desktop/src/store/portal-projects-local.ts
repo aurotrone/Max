@@ -1,5 +1,5 @@
 import { getSession } from '@/api/sessions'
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import type { AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
 import {
   $portalAgentProjects,

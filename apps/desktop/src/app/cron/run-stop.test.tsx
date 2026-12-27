@@ -3,8 +3,8 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
-import type { CronJob } from '@/kunomax'
+import type * as MaxApi from '@/max'
+import type { CronJob } from '@/max'
 import type { Translations } from '@/i18n'
 import { queryClient } from '@/lib/query-client'
 import { $cronJobs, invalidateCronJobsRequests, setCronFocusJobId, setCronJobs } from '@/store/cron'
@@ -21,8 +21,8 @@ const cancelCronJobRun = vi.fn()
 const getCronJobRuns = vi.fn()
 const getCronJobs = vi.fn()
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   cancelCronJobRun: (jobId: string) => cancelCronJobRun(jobId),
   getCronJobRuns: (jobId: string) => getCronJobRuns(jobId),
   getCronJobs: (profile?: string) => getCronJobs(profile)

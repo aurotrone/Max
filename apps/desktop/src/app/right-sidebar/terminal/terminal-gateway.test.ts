@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type { DesktopConnectionsRegistry, KunomaxConnection } from '@/global'
+import type { DesktopConnectionsRegistry, MaxConnection } from '@/global'
 import { $connectionsRegistry } from '@/store/connections'
 import { $connection } from '@/store/session'
 
@@ -56,7 +56,7 @@ function gatewayBridge(baseUrl: string, api: unknown, nativeStart: unknown) {
 afterEach(() => {
   dials.length = 0
   vi.unstubAllGlobals()
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
   $connection.set(null)
 })
 
@@ -64,10 +64,10 @@ it('a terminal on a URL gateway runs on that gateway: the tab records it and dia
   const api = vi.fn(async () => ({ ticket: 'one-use-ticket' }))
   const nativeStart = vi.fn()
 
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = gatewayBridge('https://homelab.example', api, nativeStart)
+  ;(window as { maxDesktop?: unknown }).maxDesktop = gatewayBridge('https://homelab.example', api, nativeStart)
   vi.stubGlobal('WebSocket', RecordingSocket)
   $connectionsRegistry.set(registry)
-  $connection.set({ baseUrl: 'https://homelab.example', connectionId: 'homelab' } as KunomaxConnection)
+  $connection.set({ baseUrl: 'https://homelab.example', connectionId: 'homelab' } as MaxConnection)
 
   const { defaultTerminalGateway } = await import('./terminal-gateway')
   const gateway = defaultTerminalGateway()
@@ -93,7 +93,7 @@ it('a terminal on a URL gateway runs on that gateway: the tab records it and dia
   expect(new URL(url).search).not.toMatch(/token|ticket/)
   expect(new URL(url).origin + new URL(url).pathname).toBe('wss://homelab.example/api/host-terminal')
   expect(url).not.toContain('one-use-ticket')
-  expect(protocols).toEqual(['kunomax-gateway-v1', 'kunomax-gateway-ticket.one-use-ticket'])
+  expect(protocols).toEqual(['max-gateway-v1', 'max-gateway-ticket.one-use-ticket'])
 })
 
 it('a gateway served under a path prefix opens its host terminal under that prefix', async () => {
@@ -108,12 +108,12 @@ it('a gateway served under a path prefix opens its host terminal under that pref
         label: 'NAS',
         tokenPreview: null,
         tokenSet: false,
-        url: 'https://homelab.example/kunomax'
+        url: 'https://homelab.example/max'
       }
     ]
   }
 
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = gatewayBridge('https://homelab.example/kunomax', api, vi.fn())
+  ;(window as { maxDesktop?: unknown }).maxDesktop = gatewayBridge('https://homelab.example/max', api, vi.fn())
   vi.stubGlobal('WebSocket', RecordingSocket)
   $connectionsRegistry.set(prefixed)
 
@@ -125,8 +125,8 @@ it('a gateway served under a path prefix opens its host terminal under that pref
 
   const url = new URL(dials[0].url)
 
-  // The ticket was minted under /kunomax; the socket that carries it must go there too.
-  expect(url.origin + url.pathname).toBe('wss://homelab.example/kunomax/api/host-terminal')
+  // The ticket was minted under /max; the socket that carries it must go there too.
+  expect(url.origin + url.pathname).toBe('wss://homelab.example/max/api/host-terminal')
   expect(url.search).not.toMatch(/token|ticket/)
-  expect(dials[0].protocols).toEqual(['kunomax-gateway-v1', 'kunomax-gateway-ticket.one-use-ticket'])
+  expect(dials[0].protocols).toEqual(['max-gateway-v1', 'max-gateway-ticket.one-use-ticket'])
 })

@@ -36,7 +36,7 @@ beforeEach(() => {
   getConnectionConfig.mockResolvedValue(localScope)
   applyConnectionConfig.mockResolvedValue({ ...localScope, mode: 'remote', remoteUrl: 'https://box.example.com' })
   list.mockResolvedValue(emptyRegistry)
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: { applyConnectionConfig, connections: { list }, getConnectionConfig }
   })

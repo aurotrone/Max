@@ -32,9 +32,9 @@ def _state_dir() -> Path:
     override = os.environ.get("WATCHER_STATE_DIR")
     if override:
         return Path(override)
-    # Default: $KUNOMAX_HOME/watcher-state/, falling back to ~/.kunomax/watcher-state/.
-    kunomax_home = os.environ.get("KUNOMAX_HOME") or str(Path.home() / ".kunomax")
-    return Path(kunomax_home) / "watcher-state"
+    # Default: $MAX_HOME/watcher-state/, falling back to ~/.max/watcher-state/.
+    max_home = os.environ.get("MAX_HOME") or str(Path.home() / ".max")
+    return Path(max_home) / "watcher-state"
 
 
 class Watermark:

@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 
 const { notify } = vi.hoisted(() => ({ notify: vi.fn() }))
-vi.mock('@kunomax/plugin-sdk', async () => (await import('./group-test-utils')).pluginSdkMock({ notify }))
+vi.mock('@max/plugin-sdk', async () => (await import('./group-test-utils')).pluginSdkMock({ notify }))
 
 import { readCanonicalGroupSend } from './canonical-group-send'
 import { groupActivityLabel } from './group-activity'

@@ -4,19 +4,19 @@ import { isProviderSetupErrorCode, isProviderSetupErrorMessage } from './provide
 
 describe('isProviderSetupErrorMessage', () => {
   it('matches generic missing-provider copy', () => {
-    expect(isProviderSetupErrorMessage('No inference provider configured. Run `kunomax model` to choose one.')).toBe(
+    expect(isProviderSetupErrorMessage('No inference provider configured. Run `max model` to choose one.')).toBe(
       true
     )
     expect(isProviderSetupErrorMessage('No inference provider is configured.')).toBe(true)
-    expect(isProviderSetupErrorMessage('No Kunomax provider is configured.')).toBe(true)
-    expect(isProviderSetupErrorMessage('set an API key (OPENROUTER_API_KEY) in ~/.kunomax/.env')).toBe(true)
+    expect(isProviderSetupErrorMessage('No Max provider is configured.')).toBe(true)
+    expect(isProviderSetupErrorMessage('set an API key (OPENROUTER_API_KEY) in ~/.max/.env')).toBe(true)
   })
 
   it('matches what agent init actually says on a blank install', () => {
     // tui_gateway/user_messages.py::agent_init_failed_message wrapping agent/agent_init.py's raise.
     expect(
       isProviderSetupErrorMessage(
-        'Kunomax could not start the assistant for this session. Details: No LLM provider configured. Run `kunomax model` to select a provider, or run `kunomax setup` for first-time configuration. Check the model and provider with /model, or run `kunomax setup` in a terminal to reconfigure.'
+        'Max could not start the assistant for this session. Details: No LLM provider configured. Run `max model` to select a provider, or run `max setup` for first-time configuration. Check the model and provider with /model, or run `max setup` in a terminal to reconfigure.'
       )
     ).toBe(true)
   })
@@ -25,12 +25,12 @@ describe('isProviderSetupErrorMessage', () => {
     // agent/auxiliary_unavailable.py::missing_provider_credentials_message, both shapes.
     expect(
       isProviderSetupErrorMessage(
-        "Provider 'openai' is set in config.yaml but no API key was found. Set the OPENAI_API_KEY environment variable, or switch to a different provider with `kunomax model`."
+        "Provider 'openai' is set in config.yaml but no API key was found. Set the OPENAI_API_KEY environment variable, or switch to a different provider with `max model`."
       )
     ).toBe(true)
     expect(
       isProviderSetupErrorMessage(
-        "Provider 'anthropic' is set in config.yaml but no credentials were found. Run `kunomax auth add anthropic` to sign in, or switch to a different provider with `kunomax model`."
+        "Provider 'anthropic' is set in config.yaml but no credentials were found. Run `max auth add anthropic` to sign in, or switch to a different provider with `max model`."
       )
     ).toBe(true)
   })
@@ -49,10 +49,10 @@ describe('isProviderSetupErrorMessage', () => {
 
   it('does not match bare env var mentions from auxiliary warnings', () => {
     expect(isProviderSetupErrorMessage('OPENROUTER_API_KEY not set')).toBe(false)
-    expect(isProviderSetupErrorMessage('Run `kunomax setup` or set OPENROUTER_API_KEY.')).toBe(false)
+    expect(isProviderSetupErrorMessage('Run `max setup` or set OPENROUTER_API_KEY.')).toBe(false)
     expect(
       isProviderSetupErrorMessage(
-        '⚠ No auxiliary LLM provider configured — context compression will drop middle turns without a summary. Run `kunomax setup` or set OPENROUTER_API_KEY.'
+        '⚠ No auxiliary LLM provider configured — context compression will drop middle turns without a summary. Run `max setup` or set OPENROUTER_API_KEY.'
       )
     ).toBe(false)
     expect(isProviderSetupErrorMessage('OPENAI_API_KEY missing')).toBe(false)

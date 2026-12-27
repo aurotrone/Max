@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
+import type * as MaxApi from '@/max'
 import {
   $desktopOnboarding,
   type DesktopOnboardingState,
@@ -14,13 +14,13 @@ import { makeOAuthProvider } from '@/test/oauth-provider'
 import { FlowPanel } from './flow'
 
 // Only the catalog fetch is replaced; the model assignment keeps its real path
-// down to window.kunomaxDesktop.api so the test observes the wire body.
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+// down to window.maxDesktop.api so the test observes the wire body.
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getGlobalModelOptions: async () => ({
     providers: [
       { free_tier: false, models: ['gpt-5.6-terra'], name: 'OpenAI OAuth (ChatGPT)', slug: 'openai' },
-      { models: ['deepseek/deepseek-v4-flash-0731'], name: 'Kunomax Portal', slug: 'nous' }
+      { models: ['deepseek/deepseek-v4-flash-0731'], name: 'Max Portal', slug: 'nous' }
     ]
   })
 }))
@@ -88,7 +88,7 @@ describe('ConfirmingModelPanel model pick', () => {
   it('persists a cross-provider pick against the picked model provider, not the sign-in provider', async () => {
     const calls: { body?: unknown; path: string }[] = []
 
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       value: {
         api: async ({ body, path }: { body?: unknown; path: string }) => {
@@ -110,7 +110,7 @@ describe('ConfirmingModelPanel model pick', () => {
     await screen.findByText('Pro')
 
     // The user signed in with OpenAI OAuth; the picker offers a deepseek
-    // model that only Kunomax Portal serves.
+    // model that only Max Portal serves.
     fireEvent.click(screen.getByRole('button', { name: 'Change' }))
     fireEvent.click(await screen.findByRole('button', { name: 'pick-nous-model' }))
 
@@ -127,7 +127,7 @@ describe('ConfirmingModelPanel model pick', () => {
 
     if (flow.status === 'confirming_model') {
       expect(flow.providerSlug).toBe('nous')
-      expect(flow.label).toBe('Kunomax Portal')
+      expect(flow.label).toBe('Max Portal')
     }
   })
 })
@@ -195,7 +195,7 @@ describe('discontinued Qwen OAuth sign-in step', () => {
       flow: {
         copied: false,
         provider: {
-          cli_command: 'kunomax model',
+          cli_command: 'max model',
           completion: 'saved_model',
           docs_url: '',
           flow: 'external',
@@ -224,7 +224,7 @@ describe('a failed CLI account sign-in', () => {
       flow: 'external' as const
     }
 
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       value: {
         api: async ({ body, path }: { body?: unknown; path: string }) => {

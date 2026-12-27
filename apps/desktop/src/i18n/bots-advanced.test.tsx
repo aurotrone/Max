@@ -1,4 +1,4 @@
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
@@ -7,9 +7,9 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { I18nProvider, useI18n } from '@/i18n'
 import type { I18nContextValue } from '@/i18n'
 import { registerPluginLocales } from '@/i18n/plugin-i18n'
-import { BOTS_LOCALES } from '@/plugins/kunomax-bots/i18n'
-import { translateBotsIn } from '@/plugins/kunomax-bots/i18n-test-helper'
-import { AdvancedProfileConfig, applyAdvancedConfig, emptyAdvancedState } from '@/plugins/kunomax-bots/profile-config'
+import { BOTS_LOCALES } from '@/plugins/max-bots/i18n'
+import { translateBotsIn } from '@/plugins/max-bots/i18n-test-helper'
+import { AdvancedProfileConfig, applyAdvancedConfig, emptyAdvancedState } from '@/plugins/max-bots/profile-config'
 
 const mocks = vi.hoisted(() => ({
   request: vi.fn(async (method: string, _params?: Record<string, unknown>): Promise<unknown> => {
@@ -32,8 +32,8 @@ const mocks = vi.hoisted(() => ({
   notify: vi.fn()
 }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   return {
     ...sdk,
@@ -53,7 +53,7 @@ function Controls() {
 }
 
 function mount(children: React.ReactNode) {
-  dispose = registerPluginLocales('kunomax-bots', BOTS_LOCALES)
+  dispose = registerPluginLocales('max-bots', BOTS_LOCALES)
 
   return render(
     <I18nProvider configClient={null} initialLocale="zh">

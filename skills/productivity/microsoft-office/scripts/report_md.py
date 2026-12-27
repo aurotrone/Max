@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# MIT License. Part of the Kunomax microsoft-office skill.
+# MIT License. Part of the Max microsoft-office skill.
 """Parse a cited Markdown report into blocks the Office writers share.
 
 Understands the subset research reports use: ATX headings, paragraphs,
@@ -234,11 +234,11 @@ _LEGACY_PREFIX = '    > "'
 # Never infer an ending for the former count-only format. Its pipe marker
 # overlaps ordinary pipe quotes ("> | text"); those remain live caveats.
 _COUNT_ONLY = re.compile(r"    > (?:\[evidence:|\|(?! ))")
-_EVIDENCE_PREFIX = "    <!--kunomax-evidence:"
-_EVIDENCE_FRAME = re.compile(r'    <!--kunomax-evidence:([1-9][0-9]{0,8})--> > (?=")')
-_EVIDENCE_CONTINUATION = "    <!--kunomax-evidence-line-->"
-_EVIDENCE_END = "    <!--/kunomax-evidence-->"
-_EVIDENCE_MARKERS = ("<!--kunomax-evidence", "<!--/kunomax-evidence")
+_EVIDENCE_PREFIX = "    <!--max-evidence:"
+_EVIDENCE_FRAME = re.compile(r'    <!--max-evidence:([1-9][0-9]{0,8})--> > (?=")')
+_EVIDENCE_CONTINUATION = "    <!--max-evidence-line-->"
+_EVIDENCE_END = "    <!--/max-evidence-->"
+_EVIDENCE_MARKERS = ("<!--max-evidence", "<!--/max-evidence")
 
 
 def _take_evidence(lines, i, source, blocks, problems):

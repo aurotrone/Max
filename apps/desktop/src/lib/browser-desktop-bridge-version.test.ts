@@ -7,10 +7,10 @@ import { clearWebappSession } from '@/test/webapp-session'
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
 type RelayWindow = Window & {
-  __KUNOMAX_AUTH_REQUIRED__?: boolean
-  __KUNOMAX_BASE_PATH__?: string
-  __KUNOMAX_UI_SURFACE__?: string
-  kunomaxDesktop?: Window['kunomaxDesktop']
+  __MAX_AUTH_REQUIRED__?: boolean
+  __MAX_BASE_PATH__?: string
+  __MAX_UI_SURFACE__?: string
+  maxDesktop?: Window['maxDesktop']
 }
 
 const win = window as unknown as RelayWindow
@@ -29,11 +29,11 @@ const MINI: DesktopRegistryConnection = {
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } })
 
 afterEach(() => {
-  delete win.__KUNOMAX_AUTH_REQUIRED__
-  delete win.__KUNOMAX_BASE_PATH__
-  delete win.__KUNOMAX_UI_SURFACE__
+  delete win.__MAX_AUTH_REQUIRED__
+  delete win.__MAX_BASE_PATH__
+  delete win.__MAX_UI_SURFACE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'kunomaxDesktop')
+  Reflect.deleteProperty(win, 'maxDesktop')
   vi.unstubAllGlobals()
 })
 
@@ -43,12 +43,12 @@ it("labels the app with the serving host's version and a relayed gateway's backe
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: URL, init?: RequestInit) => {
-      if (new Headers(init?.headers).get('X-Kunomax-Background') === '1') {
+      if (new Headers(init?.headers).get('X-Max-Background') === '1') {
         backgroundReads.push(url.pathname)
       }
 
       const routes: Record<string, unknown> = {
-        '/kunomax/api/gateway-connections': {
+        '/max/api/gateway-connections': {
           connections: [{ id: 'local', kind: 'local', label: 'Hub', tokenPreview: null, tokenSet: false }, MINI],
           lastUsed: 'local',
           launchMode: 'primary',
@@ -56,18 +56,18 @@ it("labels the app with the serving host's version and a relayed gateway's backe
           secureTokenStorage: true,
           version: 2
         },
-        '/kunomax/api/health': { version: '1.0.3' },
-        '/kunomax/api/relay/mini/api/health': { version: '1.0.2' }
+        '/max/api/health': { version: '1.0.3' },
+        '/max/api/relay/mini/api/health': { version: '1.0.2' }
       }
 
       return json(routes[url.pathname] ?? {})
     })
   )
-  win.__KUNOMAX_AUTH_REQUIRED__ = true
-  win.__KUNOMAX_BASE_PATH__ = '/kunomax'
-  win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+  win.__MAX_AUTH_REQUIRED__ = true
+  win.__MAX_BASE_PATH__ = '/max'
+  win.__MAX_UI_SURFACE__ = 'webapp'
   expect(installBrowserDesktopBridge()).toBe(true)
-  const desktop = win.kunomaxDesktop!
+  const desktop = win.maxDesktop!
   await desktop.connections!.list()
 
   await expect(desktop.getVersion({ connectionId: 'mini' })).resolves.toMatchObject({
@@ -76,5 +76,5 @@ it("labels the app with the serving host's version and a relayed gateway's backe
   })
   await expect(desktop.getVersion()).resolves.toMatchObject({ appVersion: '1.0.3', backendVersion: '1.0.3' })
   // A label refresh never wakes a sleeping Cloud machine or prompts a sign-in.
-  expect(backgroundReads).toContain('/kunomax/api/relay/mini/api/health')
+  expect(backgroundReads).toContain('/max/api/relay/mini/api/health')
 })

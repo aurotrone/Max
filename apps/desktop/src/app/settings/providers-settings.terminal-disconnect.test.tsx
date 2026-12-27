@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ConfirmHost } from '@/components/confirm-host'
 import { $confirmRequest } from '@/store/confirm'
-import type { OAuthProvider } from '@/types/kunomax'
+import type { OAuthProvider } from '@/types/max'
 
 import { ProvidersSettings } from './providers-settings'
 
@@ -15,7 +15,7 @@ const runInTerminal = vi.fn()
 const notify = vi.fn()
 const notifyError = vi.fn()
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   setApiRequestProfile: vi.fn(),
   getProfiles: async () => ({ profiles: [] }),
   disconnectOAuthProvider: (...args: unknown[]) => disconnectOAuthProvider(...args),
@@ -58,7 +58,7 @@ function connectedExternal(patch: Partial<OAuthProvider> = {}): OAuthProvider {
 beforeEach(() => {
   listOAuthProviders.mockResolvedValue({ providers: [connectedExternal()] })
   disconnectOAuthProvider.mockResolvedValue({ ok: false, provider: 'nous' })
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: { terminal: {} }
   })
@@ -98,19 +98,19 @@ describe('connected external provider row', () => {
     listOAuthProviders.mockResolvedValue({
       providers: [
         {
-          cli_command: 'kunomax auth add nous',
+          cli_command: 'max auth add nous',
           disconnectable: true,
           docs_url: '',
           flow: 'device_code',
           id: 'nous',
-          name: 'Kunomax Portal',
+          name: 'Max Portal',
           status: { logged_in: true }
         }
       ]
     })
 
     await renderAccounts()
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove Kunomax Portal' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove Max Portal' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }))
 
     await waitFor(() => expect(disconnectOAuthProvider).toHaveBeenCalled())

@@ -1,11 +1,11 @@
-"""Fold an agent-as-provider's own activity back into Kunomax' turn state.
+"""Fold an agent-as-provider's own activity back into Max' turn state.
 
 Agent providers (ACP CLI shims, the codex app-server) run their own tools, so that
-work must never come back as pending ``tool_calls`` (Kunomax would re-run it) — but
+work must never come back as pending ``tool_calls`` (Max would re-run it) — but
 the self-improvement loop (replays ``messages``) and the skill-review nudge
 (``_iters_since_skill`` counter) go blind if it is merely summarised into
-``reasoning``. The client hands back ``kunomax_projected_messages`` (completed
-assistant/tool rows) and ``kunomax_provider_tool_iterations`` on the completion
+``reasoning``. The client hands back ``max_projected_messages`` (completed
+assistant/tool rows) and ``max_provider_tool_iterations`` on the completion
 object; this helper applies them append-only via ``append_message`` (timestamped,
 persisted). Ordinary OpenAI-compatible clients set neither and are unaffected.
 """
@@ -28,7 +28,7 @@ def splice_provider_projection(agent: Any, response: Any, messages: list[dict[st
     Returns the number of rows spliced. Tolerates absent/garbage attributes so a
     third-party OpenAI-compatible client can't break the turn.
     """
-    projected = getattr(response, "kunomax_projected_messages", None)
+    projected = getattr(response, "max_projected_messages", None)
     rows = [m for m in projected if isinstance(m, dict)] if isinstance(projected, list) else []
     for row in rows:
         append_message(messages, row)
@@ -38,7 +38,7 @@ def splice_provider_projection(agent: Any, response: Any, messages: list[dict[st
         )
 
     try:
-        iterations = int(getattr(response, "kunomax_provider_tool_iterations", 0) or 0)
+        iterations = int(getattr(response, "max_provider_tool_iterations", 0) or 0)
     except (TypeError, ValueError):
         iterations = 0
     if iterations > 0:

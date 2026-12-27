@@ -14,7 +14,7 @@ import { $settingsRequestProfile } from '@/store/settings-scope'
 import { $shellChoice } from '@/store/shell-variant'
 import { $autoSpeakReplies, setAutoSpeakReplies } from '@/store/voice-prefs'
 
-import { kunomaxConfigKey } from '../hooks/use-config-record'
+import { maxConfigKey } from '../hooks/use-config-record'
 
 import { type ConfigSettingsDraft, ConfigSettingsDraftContext } from './config-draft'
 import type { ConfigSettings as ConfigSettingsType } from './config-settings'
@@ -24,26 +24,26 @@ import { SettingsOwnerContext } from './profile-scope'
 // writable one; narrow the import back so tests can drive it.
 const scopeProfileMock = $settingsRequestProfile as unknown as { set: (value: string) => void }
 
-const getKunomaxConfigRecord = vi.fn()
-const getKunomaxConfigSchema = vi.fn()
-const saveKunomaxConfig = vi.fn()
+const getMaxConfigRecord = vi.fn()
+const getMaxConfigSchema = vi.fn()
+const saveMaxConfig = vi.fn()
 const getElevenLabsVoices = vi.fn()
 const getTerminalBackends = vi.fn()
 const getStatus = vi.fn()
 
 // Keep the real read-origin helpers (WeakMap peek/bind) live: the shared
 // config hook reaches them through the barrel, and a bare mock would throw.
-vi.mock('@/kunomax', async () => ({
+vi.mock('@/max', async () => ({
   ...(await vi.importActual<typeof ConfigApi>('@/api/config')),
   // use-config-record folds the scope into its cache key via the barrel; the
   // real one is a pure string fold, mirrored here for the string scopes this
   // suite passes.
   profileScopeKey: (scope?: unknown) => (typeof scope === 'string' && scope.trim()) || 'default',
-  getKunomaxConfigRecord: (profile?: string) => getKunomaxConfigRecord(profile),
-  getKunomaxConfigSchema: () => getKunomaxConfigSchema(),
+  getMaxConfigRecord: (profile?: string) => getMaxConfigRecord(profile),
+  getMaxConfigSchema: () => getMaxConfigSchema(),
   // Forward the options only when they carry a removal, so the plain-save assertions keep two args.
-  saveKunomaxConfig: (config: unknown, profile?: string, options?: { unset?: unknown[] }) =>
-    options?.unset?.length ? saveKunomaxConfig(config, profile, options) : saveKunomaxConfig(config, profile),
+  saveMaxConfig: (config: unknown, profile?: string, options?: { unset?: unknown[] }) =>
+    options?.unset?.length ? saveMaxConfig(config, profile, options) : saveMaxConfig(config, profile),
   getElevenLabsVoices: () => getElevenLabsVoices(),
   getTerminalBackends: (scope?: unknown) => getTerminalBackends(scope),
   getStatus: (scope?: unknown) => getStatus(scope),
@@ -98,8 +98,8 @@ beforeAll(async () => {
 beforeEach(() => {
   scopeProfileMock.set('default')
   getElevenLabsVoices.mockResolvedValue({ available: false })
-  getKunomaxConfigSchema.mockResolvedValue({ fields: {} })
-  saveKunomaxConfig.mockResolvedValue({ ok: true })
+  getMaxConfigSchema.mockResolvedValue({ fields: {} })
+  saveMaxConfig.mockResolvedValue({ ok: true })
   getStatus.mockResolvedValue({ config_unset: ['personalities', 'agent.personalities'] })
 })
 
@@ -153,8 +153,8 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
 
   it.each(['record', 'schema'])('recovers from a failed %s read without writing settings', async failedRead => {
     scopeProfileMock.set('research')
-    getKunomaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
-    const failedRequest = failedRead === 'record' ? getKunomaxConfigRecord : getKunomaxConfigSchema
+    getMaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
+    const failedRequest = failedRead === 'record' ? getMaxConfigRecord : getMaxConfigSchema
     failedRequest.mockRejectedValueOnce(new Error('Gateway unavailable'))
 
     renderConfigSettings()
@@ -163,15 +163,15 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
 
     expect((await screen.findByRole('switch', CHECKPOINTS)).getAttribute('aria-checked')).toBe('false')
     expect(failedRequest).toHaveBeenCalledTimes(2)
-    expect(getKunomaxConfigRecord.mock.calls.every(([profile]) => profile === 'research')).toBe(true)
-    expect(saveKunomaxConfig).not.toHaveBeenCalled()
+    expect(getMaxConfigRecord.mock.calls.every(([profile]) => profile === 'research')).toBe(true)
+    expect(saveMaxConfig).not.toHaveBeenCalled()
   })
 
   it('keeps the draft after a failed save and retries the edit on its original profile', async () => {
     scopeProfileMock.set('research')
-    getKunomaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
+    getMaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
     const failure = new Error('Gateway unavailable')
-    saveKunomaxConfig.mockRejectedValueOnce(failure)
+    saveMaxConfig.mockRejectedValueOnce(failure)
     vi.useFakeTimers({ shouldAdvanceTime: true })
 
     try {
@@ -185,8 +185,8 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
       fireEvent.click(toggle)
       fireEvent.click(toggle)
       await vi.advanceTimersByTimeAsync(700)
-      await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(2))
-      expect(saveKunomaxConfig.mock.calls).toEqual([
+      await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(2))
+      expect(saveMaxConfig.mock.calls).toEqual([
         [{ checkpoints: { enabled: true } }, 'research'],
         [{ checkpoints: { enabled: true } }, 'research']
       ])
@@ -199,8 +199,8 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
   it('still sends a queued edit when the page closes while an earlier save is in flight', async () => {
     const pending = Promise.withResolvers<{ ok: boolean }>()
     const saved = vi.fn()
-    getKunomaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
-    saveKunomaxConfig.mockReturnValueOnce(pending.promise)
+    getMaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
+    saveMaxConfig.mockReturnValueOnce(pending.promise)
     vi.useFakeTimers({ shouldAdvanceTime: true })
 
     try {
@@ -208,15 +208,15 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
       const toggle = await screen.findByRole('switch', CHECKPOINTS)
       fireEvent.click(toggle)
       await vi.advanceTimersByTimeAsync(700)
-      expect(saveKunomaxConfig).toHaveBeenCalledTimes(1)
+      expect(saveMaxConfig).toHaveBeenCalledTimes(1)
 
       fireEvent.click(toggle)
       await vi.advanceTimersByTimeAsync(700)
       cleanup()
       pending.resolve({ ok: true })
 
-      await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(2))
-      expect(saveKunomaxConfig.mock.calls[1][0]).toEqual({ checkpoints: { enabled: false } })
+      await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(2))
+      expect(saveMaxConfig.mock.calls[1][0]).toEqual({ checkpoints: { enabled: false } })
       // The live stores still learn the final config, as before the page closed.
       await vi.waitFor(() => expect(saved).toHaveBeenCalledTimes(1))
     } finally {
@@ -225,7 +225,7 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
   })
 
   it('sends a later revert instead of diffing it away against the stale page-load baseline', async () => {
-    getKunomaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false }, other: 'untouched' })
+    getMaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false }, other: 'untouched' })
 
     vi.useFakeTimers({ shouldAdvanceTime: true })
 
@@ -238,19 +238,19 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
       toggle.click()
       await vi.advanceTimersByTimeAsync(700)
 
-      await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(1))
-      expect(saveKunomaxConfig.mock.calls[0][0]).toEqual({ checkpoints: { enabled: true } })
+      await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(1))
+      expect(saveMaxConfig.mock.calls[0][0]).toEqual({ checkpoints: { enabled: true } })
 
       // Revert: flip it back to its original value and let autosave fire again.
       toggle.click()
       await vi.advanceTimersByTimeAsync(700)
 
-      await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(2))
+      await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(2))
       // Must still explicitly send the reverted value — diffing against the
       // never-advanced page-load baseline would produce an empty patch here
       // (the field is back to its original value) and leave disk stuck at
       // `enabled: true` from the first save.
-      expect(saveKunomaxConfig.mock.calls[1][0]).toEqual({ checkpoints: { enabled: false } })
+      expect(saveMaxConfig.mock.calls[1][0]).toEqual({ checkpoints: { enabled: false } })
     } finally {
       vi.useRealTimers()
     }
@@ -262,19 +262,19 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
     // the write — a read scoped to B with a write that falls back to the
     // ambient (launch) profile is exactly the silent cross-profile write.
     scopeProfileMock.set('nash')
-    getKunomaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
+    getMaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
 
     vi.useFakeTimers({ shouldAdvanceTime: true })
 
     try {
       renderConfigSettings()
 
-      await vi.waitFor(() => expect(getKunomaxConfigRecord).toHaveBeenCalledWith('nash'))
+      await vi.waitFor(() => expect(getMaxConfigRecord).toHaveBeenCalledWith('nash'))
 
       ;(await screen.findByRole('switch', CHECKPOINTS)).click()
       await vi.advanceTimersByTimeAsync(700)
 
-      await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledWith({ checkpoints: { enabled: true } }, 'nash'))
+      await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledWith({ checkpoints: { enabled: true } }, 'nash'))
     } finally {
       vi.useRealTimers()
     }
@@ -282,8 +282,8 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
 
   it('creates a custom personality on the "Applies to" profile and selects it', async () => {
     scopeProfileMock.set('research')
-    getKunomaxConfigRecord.mockResolvedValue({ display: { personality: '' } })
-    getKunomaxConfigSchema.mockResolvedValue({ fields: { 'display.personality': { type: 'string' } } })
+    getMaxConfigRecord.mockResolvedValue({ display: { personality: '' } })
+    getMaxConfigSchema.mockResolvedValue({ fields: { 'display.personality': { type: 'string' } } })
     vi.useFakeTimers({ shouldAdvanceTime: true })
 
     // Radix Select scrolls the highlighted option into view; jsdom has no layout.
@@ -302,7 +302,7 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
       await vi.advanceTimersByTimeAsync(700)
 
       await vi.waitFor(() =>
-        expect(saveKunomaxConfig).toHaveBeenCalledWith(
+        expect(saveMaxConfig).toHaveBeenCalledWith(
           { display: { personality: 'poet' }, personalities: { poet: { system_prompt: 'Answer in rhyme.' } } },
           'research'
         )
@@ -314,11 +314,11 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
 
   it('deletes the selected custom personality from that profile, not just from the page', async () => {
     scopeProfileMock.set('research')
-    getKunomaxConfigRecord.mockResolvedValue({
+    getMaxConfigRecord.mockResolvedValue({
       display: { personality: 'poet' },
       personalities: { poet: { system_prompt: 'Answer in rhyme.' }, bard: 'Sing.' }
     })
-    getKunomaxConfigSchema.mockResolvedValue({ fields: { 'display.personality': { type: 'string' } } })
+    getMaxConfigSchema.mockResolvedValue({ fields: { 'display.personality': { type: 'string' } } })
     vi.useFakeTimers({ shouldAdvanceTime: true })
 
     try {
@@ -331,7 +331,7 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
 
       // The backend deep-merges the patch, so the removal travels as an explicit unset.
       await vi.waitFor(() =>
-        expect(saveKunomaxConfig).toHaveBeenCalledWith({ display: { personality: '' } }, 'research', {
+        expect(saveMaxConfig).toHaveBeenCalledWith({ display: { personality: '' } }, 'research', {
           unset: [['personalities', 'poet']]
         })
       )
@@ -344,11 +344,11 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
     // An older backend has no `config_unset`: its merge would keep the entry, so a Delete there
     // would clear the page and leave the personality on disk.
     getStatus.mockResolvedValue({})
-    getKunomaxConfigRecord.mockResolvedValue({
+    getMaxConfigRecord.mockResolvedValue({
       display: { personality: 'poet' },
       personalities: { poet: { system_prompt: 'Answer in rhyme.' } }
     })
-    getKunomaxConfigSchema.mockResolvedValue({ fields: { 'display.personality': { type: 'string' } } })
+    getMaxConfigSchema.mockResolvedValue({ fields: { 'display.personality': { type: 'string' } } })
     vi.useFakeTimers({ shouldAdvanceTime: true })
 
     try {
@@ -360,7 +360,7 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
       fireEvent.click(del)
       await vi.advanceTimersByTimeAsync(700)
 
-      expect(saveKunomaxConfig).not.toHaveBeenCalled()
+      expect(saveMaxConfig).not.toHaveBeenCalled()
     } finally {
       vi.useRealTimers()
     }
@@ -370,13 +370,13 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
     // Only a Delete removes an entry: an import that has no personality block merges like
     // every other section, keeping what the file has.
     scopeProfileMock.set('research')
-    getKunomaxConfigRecord.mockResolvedValue({
+    getMaxConfigRecord.mockResolvedValue({
       checkpoints: { enabled: false },
       display: { personality: 'poet' },
       personalities: { poet: { system_prompt: 'A.' } },
       agent: { personalities: { bard: 'Sing.' } }
     })
-    getKunomaxConfigSchema.mockResolvedValue({ fields: { 'display.personality': { type: 'string' } } })
+    getMaxConfigSchema.mockResolvedValue({ fields: { 'display.personality': { type: 'string' } } })
     vi.useFakeTimers({ shouldAdvanceTime: true })
 
     try {
@@ -390,8 +390,8 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
       await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull())
       await vi.advanceTimersByTimeAsync(700)
 
-      await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(1))
-      expect(saveKunomaxConfig.mock.calls[0]).toEqual([{ checkpoints: { enabled: true } }, 'research'])
+      await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(1))
+      expect(saveMaxConfig.mock.calls[0]).toEqual([{ checkpoints: { enabled: true } }, 'research'])
     } finally {
       vi.useRealTimers()
     }
@@ -401,14 +401,14 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
     // Each queued save once read one shared removal list: the first delete's save sent and cleared
     // the second's too, the re-create then restored the entry, and the last delete sent nothing.
     scopeProfileMock.set('research')
-    getKunomaxConfigRecord.mockResolvedValue({
+    getMaxConfigRecord.mockResolvedValue({
       display: { personality: 'poet' },
       personalities: { poet: { description: 'Verse', system_prompt: 'A.' } }
     })
-    getKunomaxConfigSchema.mockResolvedValue({ fields: { 'display.personality': { type: 'string' } } })
+    getMaxConfigSchema.mockResolvedValue({ fields: { 'display.personality': { type: 'string' } } })
     Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() })
     const slow = Promise.withResolvers<{ ok: boolean }>()
-    saveKunomaxConfig.mockReturnValueOnce(slow.promise)
+    saveMaxConfig.mockReturnValueOnce(slow.promise)
     vi.useFakeTimers({ shouldAdvanceTime: true })
 
     const remove = async () => {
@@ -428,9 +428,9 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
       fireEvent.change(within(editDialog).getByLabelText(/Description/), { target: { value: '' } })
       fireEvent.click(within(editDialog).getByRole('button', { name: 'Save' }))
       await vi.advanceTimersByTimeAsync(700)
-      await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(1))
+      await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(1))
       // A cleared description is written, not left out for the merge to keep.
-      expect(saveKunomaxConfig.mock.calls[0][0]).toEqual({ personalities: { poet: { description: '' } } })
+      expect(saveMaxConfig.mock.calls[0][0]).toEqual({ personalities: { poet: { description: '' } } })
 
       await remove()
       fireEvent.click(await screen.findByRole('combobox'))
@@ -443,8 +443,8 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
       await remove()
 
       slow.resolve({ ok: true })
-      await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(4))
-      expect(saveKunomaxConfig.mock.calls[3]).toEqual([
+      await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(4))
+      expect(saveMaxConfig.mock.calls[3]).toEqual([
         { display: { personality: '' } },
         'research',
         { unset: [['personalities', 'poet']] }
@@ -456,8 +456,8 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
 
   it("Settings → Voice shows and drives Desktop read-aloud, apart from the profile's voice.auto_tts", async () => {
     await setAutoSpeakReplies(true)
-    getKunomaxConfigRecord.mockResolvedValue({ voice: { auto_tts: false } })
-    getKunomaxConfigSchema.mockResolvedValue({ fields: { 'voice.auto_tts': { type: 'boolean' } } })
+    getMaxConfigRecord.mockResolvedValue({ voice: { auto_tts: false } })
+    getMaxConfigSchema.mockResolvedValue({ fields: { 'voice.auto_tts': { type: 'boolean' } } })
 
     renderConfigSettings('voice')
 
@@ -470,7 +470,7 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
 
     // The profile setting (possibly another profile's) never moves the Desktop switch.
     ;(await screen.findByRole('switch', { name: 'Read Responses Aloud' })).click()
-    await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalled())
+    await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalled())
     expect($autoSpeakReplies.get()).toBe(false)
   })
 
@@ -481,8 +481,8 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
   ] as const)(
     'Settings → Voice files the Desktop rows on their own tab, not above every tab (%s)',
     async (page, tabRow, expected) => {
-      getKunomaxConfigRecord.mockResolvedValue({ voice: { auto_tts: false } })
-      getKunomaxConfigSchema.mockResolvedValue({
+      getMaxConfigRecord.mockResolvedValue({ voice: { auto_tts: false } })
+      getMaxConfigSchema.mockResolvedValue({
         fields: {
           'stt.enabled': { type: 'boolean' },
           'voice.auto_tts': { type: 'boolean' },
@@ -510,7 +510,7 @@ const voiceProviderRow = () => globalThis.document.querySelector('[data-tour="fi
 
 it('adopts an externally saved voice config into a clean draft', async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  getKunomaxConfigRecord.mockResolvedValue({
+  getMaxConfigRecord.mockResolvedValue({
     tts: { provider: 'edge', edge: { voice: 'en-US-AriaNeural' }, openai: { model: 'gpt-4o-mini-tts' } }
   })
 
@@ -519,22 +519,22 @@ it('adopts an externally saved voice config into a clean draft', async () => {
   expect(globalThis.document.getElementById('setting-field-tts.openai.model')).toBeNull()
 
   // Another surface (Agent Overview, Tools & Keys) saves the provider.
-  getKunomaxConfigRecord.mockResolvedValue({
+  getMaxConfigRecord.mockResolvedValue({
     tts: { provider: 'nous', edge: { voice: 'en-US-AriaNeural' }, openai: { model: 'gpt-4o-mini-tts' } }
   })
   await client.invalidateQueries()
 
   // The retained draft adopts the saved record instead of showing the old
-  // provider, and the managed Kunomax selection exposes its OpenAI audio fields.
-  await waitFor(() => expect(voiceProviderRow()).toContain('Kunomax'))
+  // provider, and the managed Max selection exposes its OpenAI audio fields.
+  await waitFor(() => expect(voiceProviderRow()).toContain('Max'))
   expect(globalThis.document.getElementById('setting-field-tts.openai.model')).toBeTruthy()
 })
 
 it('leaves unsaved voice edits alone when an external config update lands', async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const pending = Promise.withResolvers<{ ok: boolean }>()
-  saveKunomaxConfig.mockReturnValueOnce(pending.promise)
-  getKunomaxConfigRecord.mockResolvedValue({ tts: { provider: 'edge' }, stt: { enabled: true } })
+  saveMaxConfig.mockReturnValueOnce(pending.promise)
+  getMaxConfigRecord.mockResolvedValue({ tts: { provider: 'edge' }, stt: { enabled: true } })
   vi.useFakeTimers({ shouldAdvanceTime: true })
 
   try {
@@ -542,10 +542,10 @@ it('leaves unsaved voice edits alone when an external config update lands', asyn
     const toggle = await screen.findByRole('switch', { name: 'Speech To Text' })
     toggle.click()
     await vi.advanceTimersByTimeAsync(700)
-    expect(saveKunomaxConfig).toHaveBeenCalledTimes(1)
+    expect(saveMaxConfig).toHaveBeenCalledTimes(1)
 
     // The save is still in flight, so the local edit is not saved yet.
-    getKunomaxConfigRecord.mockResolvedValue({ tts: { provider: 'nous' }, stt: { enabled: true } })
+    getMaxConfigRecord.mockResolvedValue({ tts: { provider: 'nous' }, stt: { enabled: true } })
     await client.invalidateQueries()
 
     expect(voiceProviderRow()).toContain('Edge')
@@ -560,24 +560,24 @@ it('leaves unsaved voice edits alone when an external config update lands', asyn
 it('cancels an in-flight config refetch before mirroring an autosave', async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const stale = Promise.withResolvers<Record<string, unknown>>()
-  getKunomaxConfigRecord.mockResolvedValueOnce({ tts: { provider: 'edge' }, stt: { enabled: true } })
-  getKunomaxConfigRecord.mockReturnValueOnce(stale.promise)
+  getMaxConfigRecord.mockResolvedValueOnce({ tts: { provider: 'edge' }, stt: { enabled: true } })
+  getMaxConfigRecord.mockReturnValueOnce(stale.promise)
   const cancel = vi.spyOn(client, 'cancelQueries')
   vi.useFakeTimers({ shouldAdvanceTime: true })
 
   try {
     renderConfigSettings('voice', undefined, '/', client)
     const toggle = await screen.findByRole('switch', { name: 'Speech To Text' })
-    await vi.waitFor(() => expect(getKunomaxConfigRecord).toHaveBeenCalledTimes(1))
+    await vi.waitFor(() => expect(getMaxConfigRecord).toHaveBeenCalledTimes(1))
 
     // A background GET started before the PUT stays in flight.
     void client.invalidateQueries()
-    await vi.waitFor(() => expect(getKunomaxConfigRecord).toHaveBeenCalledTimes(2))
+    await vi.waitFor(() => expect(getMaxConfigRecord).toHaveBeenCalledTimes(2))
 
     toggle.click()
     await vi.advanceTimersByTimeAsync(700)
-    await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(1))
-    await vi.waitFor(() => expect(cancel).toHaveBeenCalledWith({ queryKey: kunomaxConfigKey('default'), exact: true }))
+    await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(1))
+    await vi.waitFor(() => expect(cancel).toHaveBeenCalledWith({ queryKey: maxConfigKey('default'), exact: true }))
 
     // The stale response lands after the save; it must not undo the edit.
     stale.resolve({ tts: { provider: 'edge' }, stt: { enabled: true } })
@@ -593,7 +593,7 @@ it('lands a ?field deep link inside the folded Advanced even when the config loa
   Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() })
 
   const pending = Promise.withResolvers<Record<string, unknown>>()
-  getKunomaxConfigRecord.mockReturnValue(pending.promise)
+  getMaxConfigRecord.mockReturnValue(pending.promise)
 
   renderConfigSettings('safety', undefined, '/?tab=safety&page=approvals&field=approvals.timeout')
 
@@ -614,7 +614,7 @@ it('lands a ?field deep link inside the folded Advanced even when the config loa
 it('lands a ?field deep link on a promoted safety field outside any fold', async () => {
   $shellChoice.set(true)
   Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() })
-  getKunomaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
+  getMaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
 
   renderConfigSettings('safety', undefined, '/?tab=safety&page=checkpoints&field=checkpoints.enabled')
 
@@ -627,7 +627,7 @@ it('lands a ?field deep link on a promoted safety field outside any fold', async
 
 it('keeps a pending agent edit pinned when the global settings scope changes', async () => {
   const owner = { connectionId: 'agent-gateway', profile: 'research' }
-  getKunomaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
+  getMaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
   vi.useFakeTimers({ shouldAdvanceTime: true })
 
   try {
@@ -647,9 +647,9 @@ it('keeps a pending agent edit pinned when the global settings scope changes', a
     fireEvent.click(await screen.findByRole('switch'))
     scopeProfileMock.set('other-agent')
     await vi.advanceTimersByTimeAsync(700)
-    await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(1))
-    expect(getKunomaxConfigRecord).toHaveBeenCalledWith(owner)
-    expect(saveKunomaxConfig).toHaveBeenCalledWith({ checkpoints: { enabled: true } }, owner)
+    await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(1))
+    expect(getMaxConfigRecord).toHaveBeenCalledWith(owner)
+    expect(saveMaxConfig).toHaveBeenCalledWith({ checkpoints: { enabled: true } }, owner)
   } finally {
     vi.useRealTimers()
   }
@@ -660,7 +660,7 @@ it.each([
   ['another agent', 'research', 0]
 ])('rescans repositories after a workspace policy save only on %s', async (_label, profile, scans) => {
   $activeGatewayProfile.set('default')
-  getKunomaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
+  getMaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
   vi.useFakeTimers({ shouldAdvanceTime: true })
 
   try {
@@ -679,7 +679,7 @@ it.each([
     )
     fireEvent.click(await screen.findByRole('switch'))
     await vi.advanceTimersByTimeAsync(700)
-    await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(1))
+    await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(1))
     await vi.advanceTimersByTimeAsync(1)
     expect(scanAndRecordRepos).toHaveBeenCalledTimes(scans)
   } finally {
@@ -691,8 +691,8 @@ it("asks the owning agent's gateway what the terminal.backend row can run, befor
   // An embedded agent editor pins its gateway; the host-gated row must ask that gateway, not the
   // window's, even while no record has answered to say where it came from.
   const owner = { connectionId: 'agent-gateway', profile: 'research' }
-  getKunomaxConfigRecord.mockResolvedValue({ terminal: { backend: 'local' } })
-  getKunomaxConfigSchema.mockResolvedValue({
+  getMaxConfigRecord.mockResolvedValue({ terminal: { backend: 'local' } })
+  getMaxConfigSchema.mockResolvedValue({
     fields: { 'terminal.backend': { options: ['local', 'docker'], type: 'select' } }
   })
   getTerminalBackends.mockResolvedValue({ active: 'local', backends: [] })
@@ -714,8 +714,8 @@ it("asks the owning agent's gateway what the terminal.backend row can run, befor
 
 it("shows GPT-Live's key and cost note beside an agent page's voice mode, as app Settings → Voice does", async () => {
   $shellChoice.set(true)
-  getKunomaxConfigRecord.mockResolvedValue({ voice: { voice_chat_mode: 'chained' } })
-  getKunomaxConfigSchema.mockResolvedValue({
+  getMaxConfigRecord.mockResolvedValue({ voice: { voice_chat_mode: 'chained' } })
+  getMaxConfigSchema.mockResolvedValue({
     fields: { 'voice.voice_chat_mode': { options: ['chained', 'gpt-live'], type: 'select' } }
   })
 
@@ -739,8 +739,8 @@ it("shows GPT-Live's key and cost note beside an agent page's voice mode, as app
 
 it("an agent page's five voice modes are a dropdown that names each engine once", async () => {
   $shellChoice.set(true)
-  getKunomaxConfigRecord.mockResolvedValue({ voice: { voice_chat_mode: 'grok-live' } })
-  getKunomaxConfigSchema.mockResolvedValue({
+  getMaxConfigRecord.mockResolvedValue({ voice: { voice_chat_mode: 'grok-live' } })
+  getMaxConfigSchema.mockResolvedValue({
     fields: {
       'voice.voice_chat_mode': { options: ['auto', 'chained', 'gpt-live', 'grok-live', 'gemini-live'], type: 'select' }
     }
@@ -771,8 +771,8 @@ it('does not publish a completed save after its owner editor unmounts', async ()
   const owner = { connectionId: 'agent-gateway', profile: 'research' }
   const saved = vi.fn()
   const pending = Promise.withResolvers<{ ok: boolean }>()
-  getKunomaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
-  saveKunomaxConfig.mockReturnValueOnce(pending.promise)
+  getMaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
+  saveMaxConfig.mockReturnValueOnce(pending.promise)
   vi.useFakeTimers({ shouldAdvanceTime: true })
 
   try {
@@ -793,7 +793,7 @@ it('does not publish a completed save after its owner editor unmounts', async ()
 
     fireEvent.click(await screen.findByRole('switch'))
     await vi.advanceTimersByTimeAsync(700)
-    expect(saveKunomaxConfig).toHaveBeenCalledWith({ checkpoints: { enabled: true } }, owner)
+    expect(saveMaxConfig).toHaveBeenCalledWith({ checkpoints: { enabled: true } }, owner)
     view.unmount()
     pending.resolve({ ok: true })
     await vi.advanceTimersByTimeAsync(1)
@@ -810,10 +810,10 @@ it.each([false, true])(
     const draft = createRef<ConfigSettingsDraft | null>()
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     const pending = Promise.withResolvers<{ ok: boolean }>()
-    getKunomaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false }, untouched: 'server' })
+    getMaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false }, untouched: 'server' })
 
     if (inFlight) {
-      saveKunomaxConfig.mockReturnValueOnce(pending.promise)
+      saveMaxConfig.mockReturnValueOnce(pending.promise)
     }
 
     const editor = (presentation: string) => (
@@ -841,7 +841,7 @@ it.each([false, true])(
 
       if (inFlight) {
         await vi.advanceTimersByTimeAsync(700)
-        expect(saveKunomaxConfig).toHaveBeenCalledTimes(1)
+        expect(saveMaxConfig).toHaveBeenCalledTimes(1)
       }
 
       scopeProfileMock.set('other-agent')
@@ -852,16 +852,16 @@ it.each([false, true])(
       if (inFlight) {
         fireEvent.click(toggle)
         await vi.advanceTimersByTimeAsync(700)
-        expect(saveKunomaxConfig).toHaveBeenCalledTimes(1)
+        expect(saveMaxConfig).toHaveBeenCalledTimes(1)
         pending.resolve({ ok: true })
-        await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(2))
-        expect(saveKunomaxConfig.mock.calls[1]).toEqual([{ checkpoints: { enabled: false } }, owner])
+        await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(2))
+        expect(saveMaxConfig.mock.calls[1]).toEqual([{ checkpoints: { enabled: false } }, owner])
       } else {
         await vi.advanceTimersByTimeAsync(700)
-        await vi.waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledTimes(1))
+        await vi.waitFor(() => expect(saveMaxConfig).toHaveBeenCalledTimes(1))
       }
 
-      expect(saveKunomaxConfig.mock.calls[0]).toEqual([{ checkpoints: { enabled: true } }, owner])
+      expect(saveMaxConfig.mock.calls[0]).toEqual([{ checkpoints: { enabled: true } }, owner])
     } finally {
       vi.useRealTimers()
     }
@@ -870,7 +870,7 @@ it.each([false, true])(
 
 it('opens an Advanced subpage from its tab in the redesigned global page', async () => {
   $shellChoice.set(true)
-  getKunomaxConfigRecord.mockResolvedValue({ agent: { max_turns: 42 } })
+  getMaxConfigRecord.mockResolvedValue({ agent: { max_turns: 42 } })
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const input = createRef<HTMLInputElement>()
 
@@ -893,7 +893,7 @@ it('opens an Advanced subpage from its tab in the redesigned global page', async
 
 it('shows the whole agent Runtime & Limits page and leaves desktop and tool-key settings to their own pages', async () => {
   $shellChoice.set(true)
-  getKunomaxConfigRecord.mockResolvedValue({
+  getMaxConfigRecord.mockResolvedValue({
     agent: { max_turns: 42 },
     terminal: { timeout: 17 },
     tool_output: { max_bytes: 1234 },
@@ -928,20 +928,20 @@ describe('Desktop & startup rows that only act in the native app', () => {
   const nativeBridge = { setDisableF12: () => undefined, setKeepAwake: () => undefined }
 
   afterEach(() => {
-    delete document.documentElement.dataset.kunomaxDesktopHost
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    delete document.documentElement.dataset.maxDesktopHost
+    Reflect.deleteProperty(window, 'maxDesktop')
   })
 
   async function renderDesktopPage() {
-    getKunomaxConfigRecord.mockResolvedValue({ agent: { max_turns: 42 } })
+    getMaxConfigRecord.mockResolvedValue({ agent: { max_turns: 42 } })
     renderConfigSettings('advanced')
     await screen.findByText('Run onboarding again')
   }
 
   it('leaves them out of the redesigned Webapp, where they would change nothing', async () => {
     $shellChoice.set(true)
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-    Object.assign(window, { kunomaxDesktop: {} })
+    document.documentElement.dataset.maxDesktopHost = 'browser'
+    Object.assign(window, { maxDesktop: {} })
     await renderDesktopPage()
 
     expect(shownRows()).toEqual([])
@@ -949,7 +949,7 @@ describe('Desktop & startup rows that only act in the native app', () => {
 
   it('offers them in the redesigned native app', async () => {
     $shellChoice.set(true)
-    Object.assign(window, { kunomaxDesktop: nativeBridge })
+    Object.assign(window, { maxDesktop: nativeBridge })
     await renderDesktopPage()
 
     expect(shownRows()).toEqual(DEVICE_ROWS)
@@ -957,8 +957,8 @@ describe('Desktop & startup rows that only act in the native app', () => {
 
   it('keeps every row classic has always drawn, in the Webapp too', async () => {
     $shellChoice.set(false)
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-    Object.assign(window, { kunomaxDesktop: {} })
+    document.documentElement.dataset.maxDesktopHost = 'browser'
+    Object.assign(window, { maxDesktop: {} })
     await renderDesktopPage()
 
     expect(shownRows()).toEqual(DEVICE_ROWS)
@@ -968,7 +968,7 @@ describe('Desktop & startup rows that only act in the native app', () => {
 describe('Advanced sub-view tabs', () => {
   it('only offers the Advanced tabs on the global Advanced section', async () => {
     $shellChoice.set(true)
-    getKunomaxConfigRecord.mockResolvedValue({})
+    getMaxConfigRecord.mockResolvedValue({})
 
     const advanced = renderConfigSettings('advanced')
 
@@ -980,7 +980,7 @@ describe('Advanced sub-view tabs', () => {
     ).toContain('Agent limits')
     advanced.unmount()
 
-    getKunomaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
+    getMaxConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
     renderConfigSettings('safety')
     expect(await screen.findByRole('switch', CHECKPOINTS)).toBeTruthy()
     expect(screen.queryByRole('tablist')).toBeNull()

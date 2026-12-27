@@ -7,7 +7,7 @@
  * ACTIVE gateway's own, so on the usual setup the local default vanished
  * while the remote one stayed.
  *
- * Real app, real local backend, real second `kunomax serve` registered as a
+ * Real app, real local backend, real second `max serve` registered as a
  * remote connection; checked from both sides of a switch.
  */
 
@@ -29,10 +29,10 @@ const REMOTE_LABEL = 'Linux host'
 const LOCAL_NAMED = Array.from({ length: 12 }, (_, i) => `local${i + 1}`)
 const REMOTE_NAMED = ['inbox', 'research']
 
-function seedProfiles(kunomaxHome: string, names: string[]): void {
+function seedProfiles(maxHome: string, names: string[]): void {
   for (const name of names) {
-    fs.mkdirSync(path.join(kunomaxHome, 'profiles', name), { recursive: true })
-    fs.writeFileSync(path.join(kunomaxHome, 'profiles', name, 'config.yaml'), '')
+    fs.mkdirSync(path.join(maxHome, 'profiles', name), { recursive: true })
+    fs.writeFileSync(path.join(maxHome, 'profiles', name, 'config.yaml'), '')
   }
 }
 
@@ -88,15 +88,15 @@ test("the condensed fleet menu lists the active gateway's default on both sides 
   const provider = await startScriptedProvider()
   const clientBox = createCoreSandbox('fleet-default-client')
   const remoteBox = createCoreSandbox('fleet-default-remote')
-  writeProviderHome(clientBox.kunomaxHome, provider.url)
-  writeProviderHome(remoteBox.kunomaxHome, provider.url)
-  seedProfiles(clientBox.kunomaxHome, LOCAL_NAMED)
-  seedProfiles(remoteBox.kunomaxHome, REMOTE_NAMED)
+  writeProviderHome(clientBox.maxHome, provider.url)
+  writeProviderHome(remoteBox.maxHome, provider.url)
+  seedProfiles(clientBox.maxHome, LOCAL_NAMED)
+  seedProfiles(remoteBox.maxHome, REMOTE_NAMED)
   const remote = await startRemoteBackend(remoteBox)
   writeConnectionsRegistry(clientBox.userDataDir, remote.url, remote.token)
   // The condensed fleet rail and its dropdown are classic-shell chrome; the Portal shell renders
   // machines and agents instead (no [data-slot="profile-rail"]).
-  seedUiPreferences(clientBox.kunomaxHome, CLASSIC_SHELL)
+  seedUiPreferences(clientBox.maxHome, CLASSIC_SHELL)
 
   const { app, page } = await launchCoreApp(coreAppEnv(clientBox))
 
@@ -104,7 +104,7 @@ test("the condensed fleet menu lists the active gateway's default on both sides 
     await waitForInteractive(app, page)
 
     await test.step('on This device: its default is listed beside the remote one', async () => {
-      const menu = await expectActiveDefault(page, 'Kunomax')
+      const menu = await expectActiveDefault(page, 'Max')
       await expect(menu.getByRole('menuitemradio', { name: LOCAL_NAMED[0], exact: true })).toBeVisible()
       const remoteDefault = menu
         .locator(`[data-slot="profile-dropdown-gateway"][data-connection-id="${REMOTE_ID}"]`)

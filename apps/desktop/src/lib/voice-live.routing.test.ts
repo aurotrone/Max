@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { setApiRequestConnection, setApiRequestProfile } from '@/kunomax'
+import { setApiRequestConnection, setApiRequestProfile } from '@/max'
 
 import { type VoiceLiveHandlers, VoiceLiveSession } from './voice-live'
 
@@ -24,7 +24,7 @@ function installApi() {
     transport: { sdp: 'answer', type: 'answer' }
   }))
 
-  Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: { api } })
+  Object.defineProperty(window, 'maxDesktop', { configurable: true, value: { api } })
 
   return api
 }
@@ -54,7 +54,7 @@ function installWebRTC() {
 afterEach(() => {
   setApiRequestConnection(null)
   setApiRequestProfile(null)
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
+  Reflect.deleteProperty(window, 'maxDesktop')
   Reflect.deleteProperty(globalThis, 'RTCPeerConnection')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
 })

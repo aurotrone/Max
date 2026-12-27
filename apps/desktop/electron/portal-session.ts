@@ -1,8 +1,8 @@
 /**
  * portal-session.ts
  *
- * Kunomax Desktop's own session with the Kunomax portal, as the public OAuth
- * client `kunomax-desktop` (see portal-oauth.ts for the wire shapes).
+ * Max Desktop's own session with the Max portal, as the public OAuth
+ * client `max-desktop` (see portal-oauth.ts for the wire shapes).
  *
  *   - Sign-in opens the user's DEFAULT BROWSER (RFC 8252 loopback + PKCE);
  *     the portal handles login, team choice and consent there. No embedded
@@ -14,7 +14,7 @@
  *     concurrent callers share one refresh flight, the rotated refresh token
  *     is persisted BEFORE the new access token is handed out, and a rejected
  *     refresh (400 invalid_grant) clears the store — i.e. signed out.
- *   - exchangeForAgent() turns the desktop token into a bearer for one Kunomax
+ *   - exchangeForAgent() turns the desktop token into a bearer for one Max
  *     Cloud agent (RFC 8693, §5). It issues no refresh token; callers renew by
  *     exchanging again.
  *
@@ -94,13 +94,13 @@ function isRefreshRejection(error: unknown): boolean {
   return status === 401 || (status === 400 && (code === 'invalid_grant' || code === 'unauthorized_client'))
 }
 
-// Canonical Kunomax portal base URL, overridable for staging/dev. Mirrors the CLI
-// convention (kunomax_cli/auth.py DEFAULT_NOUS_PORTAL_URL + the same env names)
-// so a single override flips every Kunomax surface to the same portal.
+// Canonical Max portal base URL, overridable for staging/dev. Mirrors the CLI
+// convention (max_cli/auth.py DEFAULT_NOUS_PORTAL_URL + the same env names)
+// so a single override flips every Max surface to the same portal.
 const DEFAULT_NOUS_PORTAL_URL = 'https://portal.nousresearch.com'
 
 export function resolvePortalBaseUrl() {
-  const raw = process.env.KUNOMAX_PORTAL_BASE_URL || process.env.NOUS_PORTAL_BASE_URL || DEFAULT_NOUS_PORTAL_URL
+  const raw = process.env.MAX_PORTAL_BASE_URL || process.env.NOUS_PORTAL_BASE_URL || DEFAULT_NOUS_PORTAL_URL
 
   return String(raw).trim().replace(/\/+$/, '')
 }
@@ -199,7 +199,7 @@ export function createPortalSession(deps: PortalSessionDependencies) {
       )
     } catch (error) {
       if (error instanceof NativeLoginCancelledError) {
-        log('[cloud] Kunomax Cloud sign-in was cancelled')
+        log('[cloud] Max Cloud sign-in was cancelled')
 
         // A cancel changes nothing: an existing session stays signed in.
         return { signedIn: hasLivePortalSession(), cancelled: true }
@@ -221,13 +221,13 @@ export function createPortalSession(deps: PortalSessionDependencies) {
     // Cancel stays effective while the browser's code is being redeemed: a
     // reply that lands after it stores nothing.
     if (flow.controller.signal.aborted) {
-      log('[cloud] Kunomax Cloud sign-in was cancelled')
+      log('[cloud] Max Cloud sign-in was cancelled')
 
       return { signedIn: hasLivePortalSession(), cancelled: true }
     }
 
     coordinator.storeTokens(portalBaseUrl, tokens)
-    log('[cloud] signed in to Kunomax Cloud')
+    log('[cloud] signed in to Max Cloud')
     deps.onSignedIn?.(portalTokenPrincipal(tokens.accessToken))
 
     return { signedIn: true }
@@ -285,7 +285,7 @@ export function createPortalSession(deps: PortalSessionDependencies) {
           const wait = retryAfterSeconds(error, nowSeconds() * 1_000)
 
           exchangeNotBefore = monotonicSeconds() + wait
-          log(`[cloud] Kunomax Cloud token exchange rate limited; backing off ${wait}s`)
+          log(`[cloud] Max Cloud token exchange rate limited; backing off ${wait}s`)
 
           throw cloudExchangeRateLimitedError(wait, error)
         }

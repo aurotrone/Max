@@ -10,8 +10,8 @@ The pool is rolling: rebuilding a package DELETES the previous archive from
 gets a 404. The library set is the payload's recursive DT_NEEDED closure, so a
 pin may not simply track "newest" — a repin is a repair:
 
-    kunomax pm update --termux --check   # what the pool no longer serves
-    kunomax pm update --termux           # repin exactly those rows
+    max pm update --termux --check   # what the pool no longer serves
+    max pm update --termux           # repin exactly those rows
 
 Nothing here resolves versions. "Move to the newest" is a different job with a
 different blast radius (a repin can land a rebuilt library under a moved

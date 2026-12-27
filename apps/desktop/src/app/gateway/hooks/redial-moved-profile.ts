@@ -1,4 +1,4 @@
-import { reconnectBackoffDelayMs } from '@kunomax/shared'
+import { reconnectBackoffDelayMs } from '@max/shared'
 
 import { isActivePrimary, primaryGatewayProfile, redialProfileGateway } from '@/store/gateway'
 import { foregroundShows, normalizeProfileKey } from '@/store/profile'

@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { normalizeSessionSource } from '@/lib/session-source'
 import { messagingTotalsKey } from '@/store/profile'
 

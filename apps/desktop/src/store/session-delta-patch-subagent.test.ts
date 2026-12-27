@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
-import type { SessionInfo } from '@/kunomax'
+import type * as MaxApi from '@/max'
+import type { SessionInfo } from '@/max'
 import { $projectTree } from '@/store/projects'
 import { $sessions, setCronSessions, setMessagingSessions, setSessions } from '@/store/session'
 import { $removedSessionIds } from '@/store/session-removal'
@@ -9,8 +9,8 @@ import { $archivedSessions } from '@/store/sidebar-archive'
 
 const getSessionMock = vi.fn<(...args: [string, object?]) => Promise<SessionInfo & { show_subagents?: boolean }>>()
 
-vi.mock('@/kunomax', async importOriginal => {
-  const actual = await importOriginal<typeof KunomaxApi>()
+vi.mock('@/max', async importOriginal => {
+  const actual = await importOriginal<typeof MaxApi>()
 
   return {
     ...actual,

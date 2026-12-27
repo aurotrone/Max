@@ -2,7 +2,7 @@ import { cleanup } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { prepareDefaultNewSession } from '@/app/session/new-session-route'
-import { getProfiles } from '@/kunomax'
+import { getProfiles } from '@/max'
 import { $defaultProfileRoute } from '@/store/default-profile'
 import {
   $newChatProfile,
@@ -16,11 +16,11 @@ import { dropSessionState } from '@/store/session-states'
 import { actRender, Harness, type HarnessHandle, RUNTIME_SESSION_ID } from './index-test-utils'
 
 const fixture = vi.hoisted(() => ({ activate: vi.fn<() => Promise<void>>() }))
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: 'session' })),
   getProfiles: vi.fn(async () => ({ profiles: [{ name: 'alpha' }, { name: 'beta' }] })),
-  getKunomaxConfig: vi.fn(async () => ({ display: { timestamps: false } })),
-  getKunomaxConfigDefaults: vi.fn(async () => ({})),
+  getMaxConfig: vi.fn(async () => ({ display: { timestamps: false } })),
+  getMaxConfigDefaults: vi.fn(async () => ({})),
   getSession: vi.fn(),
   PROMPT_SUBMIT_REQUEST_TIMEOUT_MS: 1_800_000,
   setApiRequestProfile: vi.fn(),

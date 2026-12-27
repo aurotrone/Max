@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import type { ClientSessionState } from '@/app/types'
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import { I18nProvider } from '@/i18n/context'
 import { en } from '@/i18n/en'
 import { mainComposerScope } from '@/store/composer'
@@ -88,7 +88,7 @@ it.each([
   ['rejected queue', [], undefined, false, 'first message']
 ] as const)('settles a server queue receipt with %s', async (_case, edits, composition, accepted, expected) => {
   const previousConnection = $connection.get()
-  $connection.set({ mode: 'local', wsUrl: 'ws://localhost/api/ws?native_dial=unminted' } as KunomaxConnection)
+  $connection.set({ mode: 'local', wsUrl: 'ws://localhost/api/ws?native_dial=unminted' } as MaxConnection)
 
   try {
     const ack = Promise.withResolvers<boolean>()

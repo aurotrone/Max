@@ -1,5 +1,5 @@
-#ifndef KUNOMAX_HUD_MODIFIER_GESTURE_H
-#define KUNOMAX_HUD_MODIFIER_GESTURE_H
+#ifndef MAX_HUD_MODIFIER_GESTURE_H
+#define MAX_HUD_MODIFIER_GESTURE_H
 #include <stdbool.h>
 #include <stdint.h>
 

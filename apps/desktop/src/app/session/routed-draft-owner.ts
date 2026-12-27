@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 
 import type { ParsedSessionRouteOwner } from '@/app/routes'
 import { beginProfilePick } from '@/store/default-profile'

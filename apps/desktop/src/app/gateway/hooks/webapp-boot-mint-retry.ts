@@ -1,6 +1,6 @@
-import { isGatewayReauthRequired, LOCAL_CONNECTION_ID, reconnectBackoffDelayMs } from '@kunomax/shared'
+import { isGatewayReauthRequired, LOCAL_CONNECTION_ID, reconnectBackoffDelayMs } from '@max/shared'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import {
   BrowserApiError,
   BrowserNetworkError,
@@ -20,7 +20,7 @@ const RETRYABLE_WEBAPP_MINT_STATUSES = new Set([502, 503, 504])
 export type BootStage = 'connected' | 'dialing' | 'minting' | 'resolving'
 
 export function isBrowserHostedServingBoot(
-  connection: Pick<KunomaxConnection, 'connectionId' | 'registryScoped'> | null
+  connection: Pick<MaxConnection, 'connectionId' | 'registryScoped'> | null
 ): boolean {
   if (!isBrowserHostedDesktop() && !hasBrowserHostBootstrap()) {
     return false
@@ -46,8 +46,8 @@ export function isRetryableWebappMintError(error: unknown, signal?: AbortSignal)
 }
 
 export function mintBootGatewayWsUrl(
-  desktop: Window['kunomaxDesktop'],
-  connection: KunomaxConnection,
+  desktop: Window['maxDesktop'],
+  connection: MaxConnection,
   signal: AbortSignal
 ): Promise<string> {
   if (isBrowserHostedServingBoot(connection)) {
@@ -65,7 +65,7 @@ export function mintBootGatewayWsUrl(
 export interface BootRetryDecisionInput {
   attempt: number
   bootFailureIsRetryable: () => Promise<boolean>
-  connection: Pick<KunomaxConnection, 'connectionId' | 'registryScoped'> | null
+  connection: Pick<MaxConnection, 'connectionId' | 'registryScoped'> | null
   defaultBaseDelayMs: number
   error: unknown
   maxAttempts: number

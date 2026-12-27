@@ -1,4 +1,4 @@
-import { getApiRequestConnection, getApiRequestProfile, type ProfileScope } from '@/kunomax'
+import { getApiRequestConnection, getApiRequestProfile, type ProfileScope } from '@/max'
 import { translateNow } from '@/i18n'
 
 import { confirm } from './confirm'

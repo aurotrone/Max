@@ -1,7 +1,7 @@
 /**
  * PREVIEW TOUR — runs tour actions inside the preview pane's guest page, so a
  * tour can walk through ANY web app open in the in-app browser, not just
- * Kunomax itself.
+ * Max itself.
  *
  * The guest page is out-of-process; nothing here can touch its DOM directly.
  * Instead the first action injects a self-contained bundle over
@@ -28,23 +28,23 @@ import { activePreviewScriptRunner } from './preview-script-runner'
 function buildTourScript(action: TourAction): string {
   return `(function () {
   var w = window;
-  if (!w.__kunomaxTourEngine) {
+  if (!w.__maxTourEngine) {
     ${driverIife}
-    w.__kunomaxTourHolder = {};
-    w.__kunomaxTourCollect = (${collectTourTargets.toString()});
-    w.__kunomaxTourEngine = (${runTourEngine.toString()});
+    w.__maxTourHolder = {};
+    w.__maxTourCollect = (${collectTourTargets.toString()});
+    w.__maxTourEngine = (${runTourEngine.toString()});
   }
-  if (!document.getElementById('__kunomax-tour-style')) {
+  if (!document.getElementById('__max-tour-style')) {
     var style = document.createElement('style');
-    style.id = '__kunomax-tour-style';
+    style.id = '__max-tour-style';
     style.textContent = ${JSON.stringify(driverCss)};
     (document.head || document.documentElement).appendChild(style);
   }
-  return JSON.stringify(w.__kunomaxTourEngine(
+  return JSON.stringify(w.__maxTourEngine(
     w.driver.js.driver,
-    w.__kunomaxTourHolder,
+    w.__maxTourHolder,
     ${JSON.stringify(action)},
-    w.__kunomaxTourCollect,
+    w.__maxTourCollect,
     document
   ));
 })()`

@@ -1,4 +1,4 @@
-import { isDefinitiveSessionMutationRejection, LOCAL_CONNECTION_ID, randomUuid } from '@kunomax/shared'
+import { isDefinitiveSessionMutationRejection, LOCAL_CONNECTION_ID, randomUuid } from '@max/shared'
 
 import {
   getSession,
@@ -8,7 +8,7 @@ import {
   setSessionProjectMembershipRemote
 } from '@/api/sessions'
 import type { SidebarProjectTree } from '@/app/chat/sidebar/projects/workspace-groups'
-import type { ProjectMembershipEdit, SessionInfo } from '@/kunomax'
+import type { ProjectMembershipEdit, SessionInfo } from '@/max'
 import { isMessagingSource, normalizeSessionSource } from '@/lib/session-source'
 import { agentSidebarKey, type AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
 import {

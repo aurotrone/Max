@@ -51,10 +51,10 @@ function expectRequestHeaders(
 ) {
   const callback = vi.fn()
 
-  applyRemoteRequestHeaders({ url, requestHeaders: { Origin: 'app://kunomax' } }, callback, store.headersFor, new Map())
+  applyRemoteRequestHeaders({ url, requestHeaders: { Origin: 'app://max' } }, callback, store.headersFor, new Map())
 
   expect(callback).toHaveBeenCalledOnce()
-  expect(callback).toHaveBeenCalledWith(expected ? { requestHeaders: { Origin: 'app://kunomax', ...expected } } : {})
+  expect(callback).toHaveBeenCalledWith(expected ? { requestHeaders: { Origin: 'app://max', ...expected } } : {})
 }
 
 function expectNoHeadersForNearbyUrls(store: ReturnType<typeof createRemoteWsHeaderStore>, exactUrl: string) {
@@ -221,38 +221,38 @@ describe('OAuth login and registry extra headers', () => {
     const scopedHeaders = { ...accessHeaders, 'X-Api-Key': 'configured-secret' }
 
     const sources = collectRemoteHeaderSources({
-      connections: [{ kind: 'remote', url: 'https://gateway.example/kunomax', headers: scopedHeaders }]
+      connections: [{ kind: 'remote', url: 'https://gateway.example/max', headers: scopedHeaders }]
     })
 
     attachRemoteRequestHeaderListener(oauthSession, url => resolveRemoteRequestHeaders(url, { sources }))
 
     const initial = vi.fn()
     listeners[0](
-      { id: 1, url: 'https://gateway.example/kunomax/login', requestHeaders: { Origin: 'app://kunomax' } },
+      { id: 1, url: 'https://gateway.example/max/login', requestHeaders: { Origin: 'app://max' } },
       initial
     )
     expect(initial).toHaveBeenCalledWith({
-      requestHeaders: { Origin: 'app://kunomax', ...scopedHeaders }
+      requestHeaders: { Origin: 'app://max', ...scopedHeaders }
     })
 
     const sameScope = vi.fn()
     listeners[0](
       {
         id: 1,
-        url: 'https://gateway.example/kunomax/ready',
-        requestHeaders: { Origin: 'app://kunomax', Cookie: 'session=live', ...scopedHeaders }
+        url: 'https://gateway.example/max/ready',
+        requestHeaders: { Origin: 'app://max', Cookie: 'session=live', ...scopedHeaders }
       },
       sameScope
     )
     expect(sameScope).toHaveBeenCalledWith({
-      requestHeaders: { Origin: 'app://kunomax', Cookie: 'session=live', ...scopedHeaders }
+      requestHeaders: { Origin: 'app://max', Cookie: 'session=live', ...scopedHeaders }
     })
 
     for (const [id, redirectUrl] of [
       [2, 'https://gateway.example/login'],
       [3, 'https://identity.example/callback']
     ] as const) {
-      listeners[0]({ id, url: 'https://gateway.example/kunomax/start', requestHeaders: {} }, vi.fn())
+      listeners[0]({ id, url: 'https://gateway.example/max/start', requestHeaders: {} }, vi.fn())
 
       const redirected = vi.fn()
       listeners[0](
@@ -260,7 +260,7 @@ describe('OAuth login and registry extra headers', () => {
           id,
           url: redirectUrl,
           requestHeaders: {
-            Origin: 'app://kunomax',
+            Origin: 'app://max',
             Cookie: 'idp-session=live',
             'x-api-key': scopedHeaders['X-Api-Key'],
             'cf-access-client-id': scopedHeaders['CF-Access-Client-Id'],
@@ -270,7 +270,7 @@ describe('OAuth login and registry extra headers', () => {
         redirected
       )
       expect(redirected).toHaveBeenCalledWith({
-        requestHeaders: { Origin: 'app://kunomax', Cookie: 'idp-session=live' }
+        requestHeaders: { Origin: 'app://max', Cookie: 'idp-session=live' }
       })
     }
 

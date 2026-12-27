@@ -1,13 +1,13 @@
-name: kunomax-crm
-title: KunomaxCRM
-repo: https://github.com/gptnius/kunomax-crm
+name: max-crm
+title: MaxCRM
+repo: https://github.com/gptnius/max-crm
 sha: da1d1412eaf10c3ea8ba0b4431cafdbc59c6bcae
-description: "KunomaxCRM is a working CRM for Kunomax Desktop. Manage contacts, companies, deals, events and follow-ups in the same workspace your Kunomax agent uses. Build reports and dashboards with drill-down charts, and tailor the CRM with custom fields and deal stages. Ask Kunomax to schedule one-time task reminders, CRM analysis or public research you approve. Scheduled jobs run unattended and deliver results locally. They use CRM tools and, for public research, Kunomax web and search tools. They can’t schedule additional jobs. If you choose PostgreSQL, CRM records are stored in the database you configure. Disclosure — on your request the agent creates one-shot Kunomax cron jobs (task follow-ups, internal CRM analysis assignments, and scheduled research runs that use Kunomax' web/search tools on a public question you approve); jobs run unattended with CRM-only plus those tools, deliver locally, and cannot schedule further jobs. Optional PostgreSQL storage sends CRM records to the database URL you configure."
+description: "MaxCRM is a working CRM for Max Desktop. Manage contacts, companies, deals, events and follow-ups in the same workspace your Max agent uses. Build reports and dashboards with drill-down charts, and tailor the CRM with custom fields and deal stages. Ask Max to schedule one-time task reminders, CRM analysis or public research you approve. Scheduled jobs run unattended and deliver results locally. They use CRM tools and, for public research, Max web and search tools. They can’t schedule additional jobs. If you choose PostgreSQL, CRM records are stored in the database you configure. Disclosure — on your request the agent creates one-shot Max cron jobs (task follow-ups, internal CRM analysis assignments, and scheduled research runs that use Max' web/search tools on a public question you approve); jobs run unattended with CRM-only plus those tools, deliver locally, and cannot schedule further jobs. Optional PostgreSQL storage sends CRM records to the database URL you configure."
 maintainer: gptnius
 tier: community
 category: desktop
-requires_kunomax: ">=0.23.0"
-docs_url: https://github.com/gptnius/kunomax-crm/blob/da1d1412eaf10c3ea8ba0b4431cafdbc59c6bcae/docs/USER_GUIDE.md
+requires_max: ">=0.23.0"
+docs_url: https://github.com/gptnius/max-crm/blob/da1d1412eaf10c3ea8ba0b4431cafdbc59c6bcae/docs/USER_GUIDE.md
 version: "0.1.0"
 readme: true
 known_issues:

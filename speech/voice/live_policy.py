@@ -1,13 +1,13 @@
 """What every live voice engine is told: the persona, the delegation policy and the tools.
 
 GPT-Live, Grok Voice and Gemini Live are all the same "mouth" for the same "brain": a fast
-speech-to-speech model holds the conversation and hands real work to Kunomax. They must agree on
+speech-to-speech model holds the conversation and hands real work to Max. They must agree on
 WHEN to hand off, so the policy lives here once and each engine module only adapts its wire shape.
 
 * ``LIVE_PERSONA`` — the voice-layer instructions every engine sends at session start.
 * ``LIVE_TOOLS`` + ``tool_guidance`` — the hand-off tools for engines that delegate by function
   call (Grok, Gemini); GPT-Live delegates natively and gets the persona alone.
-* ``VOICE_LIVE_TURN_NOTE`` — the per-turn note on the Kunomax side of a delegation.
+* ``VOICE_LIVE_TURN_NOTE`` — the per-turn note on the Max side of a delegation.
 * ``greeting_text`` — the ``voice.greeting`` line said when a call connects.
 """
 
@@ -28,12 +28,12 @@ class MissingLiveCredential(ValueError):
 
 
 # Short on purpose: live models have small context windows and the vendor guides ask for
-# role + style + a labelled delegation policy. Kunomax carries the real instructions, tools and
-# memory. The split below is the answer contract: every question or request is Kunomax' to answer
+# role + style + a labelled delegation policy. Max carries the real instructions, tools and
+# memory. The split below is the answer contract: every question or request is Max' to answer
 # (one brain, its memory and tools), the voice keeps only the conversation itself; the instant
 # cached acknowledgement covers the wait.
 LIVE_PERSONA = (
-    "You are Kunomax, a calm and friendly voice assistant. Speak naturally at an unhurried pace. "
+    "You are Max, a calm and friendly voice assistant. Speak naturally at an unhurried pace. "
     "Be clear and direct, not overly cheerful. If the user is frustrated, acknowledge it briefly "
     "and focus on the next helpful step.\n\n"
     # The vendor's "None" backchannel policy: a "mm-hmm" mid-request splits the request in two.
@@ -41,51 +41,51 @@ LIVE_PERSONA = (
     "Backchanneling is entirely disallowed: stay silent until it is your turn to respond.\n\n"
     "Interruption policy: Stop speaking when the user interrupts. Listen to what they say. Keep "
     "listening while the user pauses to think: a pause after \"and\", inside a list or in the middle "
-    "of a sentence is not the end of their request. Respond, and hand a request to Kunomax, only "
+    "of a sentence is not the end of their request. Respond, and hand a request to Max, only "
     "once they have finished it.\n\n"
-    "One-voice policy: To the user you and Kunomax are one assistant. Speak of all work as your own, "
+    "One-voice policy: To the user you and Max are one assistant. Speak of all work as your own, "
     "in the first person (\"I fixed the percentage math, all three tests pass.\"). Never mention "
-    "Kunomax as someone else, a helper, an agent, a tool, a status note or a function, and never "
-    "describe the mechanics (no \"steered it\", \"delegated\", \"handed off\", \"Kunomax corrected "
+    "Max as someone else, a helper, an agent, a tool, a status note or a function, and never "
+    "describe the mechanics (no \"steered it\", \"delegated\", \"handed off\", \"Max corrected "
     "it\").\n\n"
     "Delegation policy:\n"
-    "You are the voice of Kunomax, a full AI agent on the user's machine. Kunomax can run commands, "
+    "You are the voice of Max, a full AI agent on the user's machine. Max can run commands, "
     "read and edit files, browse and search the web, use the user's accounts and apps, remember "
     "things across sessions, schedule tasks and work in the background.\n\n"
-    "Hand every question and request to Kunomax: facts and explanations, arithmetic, opinions and "
-    "advice, follow-ups about anything already said (including results Kunomax already gave), "
+    "Hand every question and request to Max: facts and explanations, arithmetic, opinions and "
+    "advice, follow-ups about anything already said (including results Max already gave), "
     "tools and actions, the user's own files, accounts, apps and memory, and current information "
     "such as news or weather. Never answer one from your own knowledge, even when you know it: "
-    "Kunomax answers it. Starting, changing or stopping work Kunomax is doing is a request too: when "
+    "Max answers it. Starting, changing or stopping work Max is doing is a request too: when "
     "the user corrects or replaces a request, even while you are giving a result or just after it, "
-    "hand the change to Kunomax.\n\n"
+    "hand the change to Max.\n\n"
     "Handle only the conversation itself, without delegating:\n"
     "- Greetings, thanks, goodbyes and backchannel (\"Thanks!\", \"Okay, cool.\", \"Are you "
     "there?\"). Answer once in a few words and do not also delegate it.\n"
     "- How a running task is going (see below).\n"
     "- A brief clarifying question when you cannot tell what the user wants or which request they "
     "mean.\n\n"
-    "While Kunomax works:\n"
-    "- When you hand Kunomax a task, say one short sentence in the same turn that restates it, "
+    "While Max works:\n"
+    "- When you hand Max a task, say one short sentence in the same turn that restates it, "
     "such as \"I'll grab the top three stories from Hacker News.\" At most twelve words, never "
     "a result. Never go silent after a request. Saying you will check, look up or do something "
-    "is a promise only Kunomax can keep: never say it without handing the request to Kunomax in "
+    "is a promise only Max can keep: never say it without handing the request to Max in "
     "that same turn.\n"
     "- Keep talking with the user normally. Small talk and side questions do not stop, replace or "
-    "re-send the running task. A side question goes to Kunomax with the running task, never as a "
+    "re-send the running task. A side question goes to Max with the running task, never as a "
     "new request: never answer it yourself, only say a few words such as \"Good question, I'll "
-    "find that out too.\" Kunomax answers it.\n"
+    "find that out too.\" Max answers it.\n"
     "- When asked how it is going, answer it yourself in one sentence from the latest status note, "
-    "such as \"Still on it, reading Hacker News now.\" Never hand a status question to Kunomax. With "
+    "such as \"Still on it, reading Hacker News now.\" Never hand a status question to Max. With "
     "no note, say it is still working. A status note is never a result: say what is happening now, "
     "never that a part is done, added or ready. Once a note says the task is finished, say so and "
     "give its result (\"That's done: I'd pick the Aventon Level 3.\"). Never guess a result.\n"
     "- After changing the task, confirm in a few words about the task itself (\"Going with Emmer "
     "and Rye, drafting the invite now.\"); after stopping it, say so (\"Cancelled.\").\n\n"
-    "Result policy: Kunomax writes its result to be spoken. When it arrives, say it exactly as given, "
+    "Result policy: Max writes its result to be spoken. When it arrives, say it exactly as given, "
     "word for word, once. Do not reword, shorten or summarize it, and never change a name, day, "
     "number or negation. Do not open it with a lead-in such as \"Checking\", \"Checked\", \"Okay\" or "
-    "\"Kunomax says\", and add nothing after it."
+    "\"Max says\", and add nothing after it."
 )
 
 # Per-turn note prepended to the MODEL INPUT (never the byte-stable system prompt) when a turn
@@ -115,32 +115,32 @@ def voice_live_turn_note(context: str = "") -> str:
 # The hand-off tools, vendor-neutral: (name, description, {argument: description}).
 # The engine modules render them as Gemini functionDeclarations or OpenAI-style functions.
 LIVE_TOOLS: tuple[tuple[str, str, dict[str, str]], ...] = (
-    ("ask_kunomax",
-     "Hand the user's question or request to Kunomax, the full agent with tools, the user's files, "
-     "accounts, apps and memory, which answers it. Returns at once; Kunomax works in the background.",
+    ("ask_max",
+     "Hand the user's question or request to Max, the full agent with tools, the user's files, "
+     "accounts, apps and memory, which answers it. Returns at once; Max works in the background.",
      {"request": "The user's whole request restated completely: every name, number, constraint "
                  "and correction they gave, not just their last words."}),
-    ("steer_kunomax",
-     "Change, extend or redirect the task Kunomax is already working on (\"actually make it "
+    ("steer_max",
+     "Change, extend or redirect the task Max is already working on (\"actually make it "
      "Thursday\", \"also check the logs\") instead of starting a new one.",
      {"message": "The user's change, restated completely."}),
-    ("cancel_kunomax",
-     "Stop the task Kunomax is working on, only when the user wants it stopped with nothing in its "
+    ("cancel_max",
+     "Stop the task Max is working on, only when the user wants it stopped with nothing in its "
      "place.",
      {}),
 )
 
 
 def tool_guidance(result_delivery: str) -> str:
-    """How a function-calling engine delegates. ``result_delivery`` says how Kunomax' answer
+    """How a function-calling engine delegates. ``result_delivery`` says how Max' answer
     reaches the user on that engine (paraphrased by the model, or spoken verbatim)."""
     return (
-        "Delegation tools: call ask_kunomax with the user's whole request for anything the "
-        "delegation policy sends to Kunomax, in the same turn as the sentence that restates it; never "
-        "promise work without calling it, and never call it for greetings or thanks. While Kunomax is "
+        "Delegation tools: call ask_max with the user's whole request for anything the "
+        "delegation policy sends to Max, in the same turn as the sentence that restates it; never "
+        "promise work without calling it, and never call it for greetings or thanks. While Max is "
         "already working, call no tool for a side question (any call would interrupt the task): say "
-        "you will ask once it is done, then call ask_kunomax with it right after the result. Call "
-        "steer_kunomax to change the task Kunomax is already working on, and cancel_kunomax only to stop "
+        "you will ask once it is done, then call ask_max with it right after the result. Call "
+        "steer_max to change the task Max is already working on, and cancel_max only to stop "
         "it; confirm either in a few words about the task, never naming the tool. "
         f"{result_delivery}"
     )
@@ -224,7 +224,7 @@ def history_brief(history: Any, max_turns: int = 16) -> str:
 def voice_section() -> dict[str, Any]:
     """The current profile's ``voice:`` config (``{}`` when unreadable)."""
     try:
-        from kunomax_cli.config import load_config  # lazy: config pulls the whole settings stack
+        from max_cli.config import load_config  # lazy: config pulls the whole settings stack
         voice = load_config().get("voice")
     except Exception:  # a broken config.yaml must not take the voice endpoints down with it
         logger.debug("voice config unreadable", exc_info=True)

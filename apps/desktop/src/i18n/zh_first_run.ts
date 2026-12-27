@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const zhFirstRun: FirstRunCopy = {
   guide: {
-    title: '设置 Kunomax',
+    title: '设置 Max',
     resume: '继续设置',
     upgradeRequired:
-      '此机器上的 Kunomax 需要更新才能进行无会话设置。请在该机器上运行 kunomax update，重启 Kunomax，然后重试。你的聊天保持不变。',
+      '此机器上的 Max 需要更新才能进行无会话设置。请在该机器上运行 max update，重启 Max，然后重试。你的聊天保持不变。',
     intro: '完成几项可选偏好设置后，即可正常聊天。设置过程不会创建对话。',
     appearance: '外观',
     model: '选择模型',
@@ -57,7 +57,7 @@ export const zhFirstRun: FirstRunCopy = {
     notNow: '暂不'
   },
   intro: {
-    greeting: '你好，我是 Kunomax。',
+    greeting: '你好，我是 Max。',
     plan: '我们先帮你把一切设置好，然后一起做点很酷的事。'
   },
   rerun: {

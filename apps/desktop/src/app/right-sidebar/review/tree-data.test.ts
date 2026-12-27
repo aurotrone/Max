@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import type { KunomaxReviewFile } from '@/global'
+import type { MaxReviewFile } from '@/global'
 
 import { buildReviewTree, countAllNodes, flattenReviewRows } from './tree-data'
 
-const file = (path: string, added = 1, removed = 0): KunomaxReviewFile => ({
+const file = (path: string, added = 1, removed = 0): MaxReviewFile => ({
   path,
   added,
   removed,

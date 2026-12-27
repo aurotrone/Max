@@ -12,11 +12,11 @@ const challenge = {
 }
 
 function installBridge(run: (request: unknown) => Promise<string>) {
-  ;(window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop = { freeTierChallenge: { run } }
+  ;(window as unknown as { maxDesktop?: unknown }).maxDesktop = { freeTierChallenge: { run } }
 }
 
 afterEach(() => {
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('runFreeTierChallenge', () => {

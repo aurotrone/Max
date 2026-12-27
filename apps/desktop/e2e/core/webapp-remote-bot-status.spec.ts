@@ -34,20 +34,20 @@ test('a secondary gateway reports only its own Bot Chat as running, then unread 
   await withWebapp('bots', async (hub, provider, browser) => {
     const other = createCoreSandbox('peer')
     for (const box of [hub, other]) {
-      writeProviderHome(path.join(box.kunomaxHome, 'profiles', 'research'), provider.url)
+      writeProviderHome(path.join(box.maxHome, 'profiles', 'research'), provider.url)
     }
-    writeProviderHome(other.kunomaxHome, provider.url)
+    writeProviderHome(other.maxHome, provider.url)
     const remote = await startRemoteBackend(other)
     const finish = gate()
     const second = gate()
     try {
       const id = execFileSync(
-        process.env.KUNOMAX_E2E_PYTHON || 'python3',
+        process.env.MAX_E2E_PYTHON || 'python3',
         [
           '-c',
           `
 import sys, json
-from kunomax_cli.gateway_connections import save_connection
+from max_cli.gateway_connections import save_connection
 print(save_connection(json.load(sys.stdin))[0]['id'])
 `
         ],
@@ -59,16 +59,16 @@ print(save_connection(json.load(sys.stdin))[0]['id'])
         }
       ).trim()
       const prefs = {
-        'kunomax.desktop.agentShell.v1': 'false',
-        'kunomax.desktop.interfaceMode.v1': 'advanced',
-        'kunomax.desktop.pluginDecisions.v2': JSON.stringify({ 'kunomax-bots': true }),
-        'kunomax.desktop.guidance.v1': JSON.stringify({
+        'max.desktop.agentShell.v1': 'false',
+        'max.desktop.interfaceMode.v1': 'advanced',
+        'max.desktop.pluginDecisions.v2': JSON.stringify({ 'max-bots': true }),
+        'max.desktop.guidance.v1': JSON.stringify({
           firstTimeSplash: 'seen',
           renameSplash: 'not_applicable',
           usageStatsOffer: 'cleared'
         })
       }
-      seedUiPreferences(hub.kunomaxHome, prefs)
+      seedUiPreferences(hub.maxHome, prefs)
       const viewer = await browser.newPage({ viewport: { width: 1440, height: 900 } })
       const sender = await browser.newPage({ viewport: { width: 1440, height: 900 } })
       for (const page of [viewer, sender]) {

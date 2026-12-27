@@ -35,14 +35,14 @@ function installPeerThatNeverFinishesGathering() {
     session: { id: 's1' },
     transport: { sdp: 'answer', type: 'answer' }
   }))
-  Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: { api } })
+  Object.defineProperty(window, 'maxDesktop', { configurable: true, value: { api } })
 
   return api
 }
 
 afterEach(() => {
   vi.useRealTimers()
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
+  Reflect.deleteProperty(window, 'maxDesktop')
   Reflect.deleteProperty(globalThis, 'RTCPeerConnection')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
 })

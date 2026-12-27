@@ -1,4 +1,4 @@
-import type { CronJob } from '@/kunomax'
+import type { CronJob } from '@/max'
 
 import { lastErrorSummary } from '../cron/cron-job-model'
 

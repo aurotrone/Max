@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $desktopOnboarding, type DesktopOnboardingState, type OnboardingContext } from '@/store/onboarding'
 import { makeOAuthProvider } from '@/test/oauth-provider'
-import type { OAuthProvider } from '@/types/kunomax'
+import type { OAuthProvider } from '@/types/max'
 
 import { FlowPanel } from './flow'
 import { connectedAccountEmail, ProviderRow } from './providers'

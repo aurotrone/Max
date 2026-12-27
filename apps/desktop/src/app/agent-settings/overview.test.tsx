@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type * as BotsI18n from '@/plugins/kunomax-bots/i18n'
+import type * as BotsI18n from '@/plugins/max-bots/i18n'
 
 import { AgentScreenRow } from './overview'
 
@@ -17,7 +17,7 @@ vi.mock('@/app/chat/sidebar/portal/portal-agent-screen', () => ({
   })
 }))
 
-vi.mock('@/plugins/kunomax-bots/i18n', async importOriginal => ({
+vi.mock('@/plugins/max-bots/i18n', async importOriginal => ({
   ...(await importOriginal<typeof BotsI18n>()),
   useBots: () => ({
     bot: { openReasonTimeout: () => 'Timed out' },
@@ -25,7 +25,7 @@ vi.mock('@/plugins/kunomax-bots/i18n', async importOriginal => ({
   })
 }))
 
-vi.mock('@/plugins/kunomax-bots/screen-open', () => ({ startBotScreen: vi.fn() }))
+vi.mock('@/plugins/max-bots/screen-open', () => ({ startBotScreen: vi.fn() }))
 
 const owner = { connectionId: 'local', profile: 'ops' }
 

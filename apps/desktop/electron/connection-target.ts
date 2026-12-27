@@ -15,7 +15,7 @@ export interface ConnectionTargetFields {
   user?: null | string
   port?: null | number
   keyPath?: null | string
-  remoteKunomaxPath?: null | string
+  remoteMaxPath?: null | string
   remoteProfile?: null | string
 }
 
@@ -29,7 +29,7 @@ export function connectionTargetKey(connection: ConnectionTargetFields): string 
     connection.user ?? null,
     connection.port ?? null,
     connection.keyPath ?? null,
-    connection.remoteKunomaxPath ?? null,
+    connection.remoteMaxPath ?? null,
     connection.remoteProfile ?? null
   ])
 }

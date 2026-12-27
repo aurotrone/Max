@@ -10,8 +10,8 @@
  * voice playback opens `/api/audio/speak-stream` beside `/api/ws`.
  */
 
-import { host, resolveSiblingWsUrl } from '@kunomax/plugin-sdk'
-import type { DisplayLease, DisplayStatus, PluginProfileRoute, RpcEvent } from '@kunomax/plugin-sdk'
+import { host, resolveSiblingWsUrl } from '@max/plugin-sdk'
+import type { DisplayLease, DisplayStatus, PluginProfileRoute, RpcEvent } from '@max/plugin-sdk'
 
 import { retainRouteSocket } from './route-lease'
 import { resolveBotConnectionRoute } from './routing'
@@ -24,7 +24,7 @@ export type {
   DisplayObserveResult,
   DisplayStatus,
   DisplayThumbnailResult as DisplayThumbnail
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 
 /** This window's identity for one attach: the minted id plus its lease-payload hash. */
 export interface ScreenViewer {
@@ -49,7 +49,7 @@ export function leaseHeldBy(lease: DisplayLease | null | undefined, viewer: Scre
   return lease.viewer_hash === viewer.hash
 }
 
-/** JSON-RPC method-not-found: the bot's Kunomax predates the `display.*` surface. */
+/** JSON-RPC method-not-found: the bot's Max predates the `display.*` surface. */
 export function isDisplayUnavailable(error: unknown): boolean {
   const record = typeof error === 'object' && error !== null ? (error as { code?: unknown; message?: unknown }) : null
 
@@ -62,13 +62,13 @@ export function isDisplayUnavailable(error: unknown): boolean {
   return message.includes('method not found') || message.includes('method-not-found')
 }
 
-/** The bot's backend is a Portal-managed runtime (Kunomax Cloud): its Kunomax is updated by the
- *  platform, never by the user, so "update the bot's Kunomax" is not an instruction the user
+/** The bot's backend is a Portal-managed runtime (Max Cloud): its Max is updated by the
+ *  platform, never by the user, so "update the bot's Max" is not an instruction the user
  *  can follow. A `display.*` method-not-found from a managed release simply means Screen has
  *  not reached that release yet (#120852).
  *
- *  A relayed Kunomax Cloud connection says so (`cloud`). The Webapp's own agents always ride the
- *  `local` connection, so on a tab a Kunomax Cloud agent serves they are managed too; a
+ *  A relayed Max Cloud connection says so (`cloud`). The Webapp's own agents always ride the
+ *  `local` connection, so on a tab a Max Cloud agent serves they are managed too; a
  *  self-managed remote/SSH connection relayed through that tab is not. */
 export function isManagedBackend(bot: RosterRow): boolean {
   if (bot.connectionKind === 'cloud') {
@@ -79,7 +79,7 @@ export function isManagedBackend(bot: RosterRow): boolean {
     (!bot.connectionId || bot.connectionId === 'local') && (!bot.connectionKind || bot.connectionKind === 'local')
 
   // Feature-detected like `retainProfile`: an older host has no such door and is never Cloud-served.
-  return servingOrigin && typeof host.servedByKunomaxCloud === 'function' && host.servedByKunomaxCloud()
+  return servingOrigin && typeof host.servedByMaxCloud === 'function' && host.servedByMaxCloud()
 }
 
 /**
@@ -117,7 +117,7 @@ export function isEventFromBotConnection(bot: RosterRow, event: Pick<RpcEvent, '
 
 /**
  * Does a `display.*` event belong to `bot`'s screen? Two hosts can share the same
- * `~/.kunomax` path, so the profile key alone is ambiguous: the event must also have
+ * `~/.max` path, so the profile key alone is ambiguous: the event must also have
  * arrived on the bot's registry connection (local/legacy events carry no tag).
  */
 export function isEventForBotScreen(bot: RosterRow, event: RpcEvent, profileKey: null | string | undefined): boolean {

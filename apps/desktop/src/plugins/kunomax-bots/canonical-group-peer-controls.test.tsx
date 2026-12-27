@@ -1,5 +1,5 @@
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
-import { jsonRpcErrorFromFrame } from '@kunomax/shared'
+import type * as MaxSdk from '@max/plugin-sdk'
+import { jsonRpcErrorFromFrame } from '@max/shared'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -13,8 +13,8 @@ import { $groupChats, updateGroupChat } from './group-chat'
 import { translateBotsIn } from './i18n-test-helper'
 
 const { request, locale } = vi.hoisted(() => ({ request: vi.fn(), locale: { value: 'en' } }))
-vi.mock('@kunomax/plugin-sdk', async importOriginal =>
-  localGatewaySdkMock(await importOriginal<typeof KunomaxSdk>(), request, () => translateBotsIn(locale.value)))
+vi.mock('@max/plugin-sdk', async importOriginal =>
+  localGatewaySdkMock(await importOriginal<typeof MaxSdk>(), request, () => translateBotsIn(locale.value)))
 
 // Captured through AuthorityConnection.dispatch at gateway 62f2b28d15. The fixture generator
 // verifies the durable receipt is absent/present; neither state exposes that receipt to Desktop.
@@ -25,7 +25,7 @@ const binding = { connectionId: 'local', profile: 'default', roomId: 'linked' }
 const everyLocale = Object.keys(CANONICAL_GROUP_LOCALES) as (keyof typeof CANONICAL_GROUP_LOCALES)[]
 // The path is the same in every language: one translation proves the words come from the active bundle.
 const locales = ['en', 'de'] as const
-const originalDesktop = window.kunomaxDesktop
+const originalDesktop = window.maxDesktop
 
 const recoveryAdvice = {
   en: ['when its computer is answering', 'haven’t all confirmed they’ve stopped'],
@@ -33,7 +33,7 @@ const recoveryAdvice = {
 }
 
 beforeEach(() => {
-  Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, writable: true, value: undefined })
+  Object.defineProperty(window, 'maxDesktop', { configurable: true, writable: true, value: undefined })
   $canonicalGroupBindings.set({})
   $groupChats.set({})
 })
@@ -41,7 +41,7 @@ afterEach(() => {
   cleanup()
   request.mockReset()
   localStorage.clear()
-  window.kunomaxDesktop = originalDesktop
+  window.maxDesktop = originalDesktop
 })
 
 function gateway(state: () => unknown, control: (method: string) => unknown, log = () => ({ events: [] })) {

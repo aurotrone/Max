@@ -25,10 +25,10 @@ def _today_for_prompt() -> str:
     """Date-only (user tz) for temporal anchoring; "" when the clock fails. Cache-safe: the summary is outside the prefix."""
     try:
         # Date-only granularity matches system_prompt.py:337 (PR #20451) and the user's configured timezone
-        # via kunomax_time.now(). The compaction summary is a mid-conversation message that is NOT part of
+        # via max_time.now(). The compaction summary is a mid-conversation message that is NOT part of
         # the cached prefix, so a date here never affects prompt-cache stability. Resolved defensively — a
         # clock failure must never block compaction.
-        from kunomax_time import now as _kunomax_now
-        return _kunomax_now().strftime("%Y-%m-%d")
+        from max_time import now as _max_now
+        return _max_now().strftime("%Y-%m-%d")
     except Exception:  # pragma: no cover - clock resolution is best-effort
         return ""

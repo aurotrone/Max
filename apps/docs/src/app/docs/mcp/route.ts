@@ -32,7 +32,7 @@ const search: SearchServer = {
 };
 
 const handler = createMcpHandler(() => {
-  const server = new McpServer({ name: 'kunomax-agent-docs', version: '1.0.0' });
+  const server = new McpServer({ name: 'max-agent-docs', version: '1.0.0' });
   registerSourceTools(server, docs, { ...markdown, index: () => index });
   registerSearchTool(server, search);
   return server;

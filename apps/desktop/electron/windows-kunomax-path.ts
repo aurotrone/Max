@@ -1,22 +1,22 @@
 /**
- * windows-kunomax-path.ts
+ * windows-max-path.ts
  *
- * Pure, dependency-injected pieces of Windows `kunomax` resolution pulled out
+ * Pure, dependency-injected pieces of Windows `max` resolution pulled out
  * of main.ts's findOnPath(), handOffWindowsBootstrapRecovery(), and
- * unwrapWindowsVenvKunomaxCommand(). Each of the three functions here pins one
+ * unwrapWindowsVenvMaxCommand(). Each of the three functions here pins one
  * of the Windows resolution bugs that caused desktop reinstall loops:
  *
  *   1. buildPathExtCandidates() — findOnPath() tried the empty extension
- *      FIRST, so an extensionless Git-Bash `kunomax` shim shadowed the real
- *      kunomax.cmd/kunomax.exe; the shim then failed the --version probe and
+ *      FIRST, so an extensionless Git-Bash `max` shim shadowed the real
+ *      max.cmd/max.exe; the shim then failed the --version probe and
  *      the desktop fell through to a spurious bootstrap/repair. The fix:
  *      PATHEXT extensions first, empty extension LAST.
  *   2. chooseUpdaterArgs() — handOffWindowsBootstrapRecovery() must separate
  *      install provenance from updater viability. A bootstrap-complete marker
  *      can outlive a deleted venv, while the updater needs BOTH the venv Python
- *      and Kunomax launcher. Marker-only or partial runtimes must use --repair;
+ *      and Max launcher. Marker-only or partial runtimes must use --repair;
  *      only a runnable pair can use --update.
- *   3. resolveVenvKunomaxCommand() — unwrapWindowsVenvKunomaxCommand() returned
+ *   3. resolveVenvMaxCommand() — unwrapWindowsVenvMaxCommand() returned
  *      the venv python with NO runtime probe (bypassing the caller's
  *      --version check too), so a venv broken mid-update (e.g. missing
  *      python-dotenv) was re-selected forever: Retry / "Repair install"
@@ -35,8 +35,8 @@
  * On Windows this MUST try PATHEXT extensions (.COM;.EXE;.BAT;.CMD by
  * default) BEFORE the bare/empty-extension name: a real command resolves via
  * its .exe/.cmd per Windows command-resolution semantics, and an
- * extensionless file (e.g. a Git-Bash shell-script shim named `kunomax`) must
- * not shadow `kunomax.cmd`/`kunomax.exe`. The empty entry is kept LAST so
+ * extensionless file (e.g. a Git-Bash shell-script shim named `max`) must
+ * not shadow `max.cmd`/`max.exe`. The empty entry is kept LAST so
  * callers that already include the extension (py.exe, pwsh.exe,
  * powershell.exe) still resolve.
  *
@@ -58,7 +58,7 @@ export function buildPathExtCandidates(pathext: string | undefined, isWindows: b
 /**
  * Choose the Windows bootstrap-recovery invocation. The gentle in-place
  * updater can only start when both pieces of its runtime contract exist: the
- * venv Python interpreter and the Kunomax launcher that drives `kunomax update`.
+ * venv Python interpreter and the Max launcher that drives `max update`.
  * A bootstrap-complete marker proves install provenance, not current runtime
  * usability, and may remain after the venv is removed or quarantined.
  *
@@ -74,12 +74,12 @@ export function chooseUpdaterArgs(signals: BootstrapRecoverySignals, branch: str
   return signals.runtimeUsable ? ['--update', '--branch', branch] : ['--repair', '--branch', branch]
 }
 
-export interface ResolveVenvKunomaxCommandDeps {
+export interface ResolveVenvMaxCommandDeps {
   isWindows: boolean
   isCommandScript: (command: string) => boolean
   fileExists: (filePath: string) => boolean
   directoryExists: (filePath: string) => boolean
-  canImportKunomaxCli: (python: string, opts?: { env?: Record<string, string>; cwd?: string }) => Promise<boolean>
+  canImportMaxCli: (python: string, opts?: { env?: Record<string, string>; cwd?: string }) => Promise<boolean>
   getVenvPython: (venvRoot: string) => string
   buildDesktopBackendEnv: () => Record<string, string>
   resolvePath: (...segments: string[]) => string
@@ -89,11 +89,11 @@ export interface ResolveVenvKunomaxCommandDeps {
 }
 
 /**
- * If `command` is a Windows venv `kunomax`/`kunomax.exe` console-script shim
- * (i.e. `<venvRoot>/Scripts/kunomax(.exe)`), resolve it to the underlying
- * venv python invoked as `python -m kunomax_cli.main <backendArgs>` — but
- * ONLY after smoke-testing that interpreter with canImportKunomaxCli(). A
- * venv whose update died mid-`pip install` still has python.exe + kunomax.exe
+ * If `command` is a Windows venv `max`/`max.exe` console-script shim
+ * (i.e. `<venvRoot>/Scripts/max(.exe)`), resolve it to the underlying
+ * venv python invoked as `python -m max_cli.main <backendArgs>` — but
+ * ONLY after smoke-testing that interpreter with canImportMaxCli(). A
+ * venv whose update died mid-`pip install` still has python.exe + max.exe
  * on disk, but the backend dies on its first import (e.g.
  * ModuleNotFoundError: dotenv) before the gateway ever binds. Returning it
  * unprobed also bypasses the caller's `--version` probe, so Retry/"Repair
@@ -103,14 +103,14 @@ export interface ResolveVenvKunomaxCommandDeps {
  * Mirrors isSourceRuntimeUsable() in main.ts: probes with the checkout on PYTHONPATH so
  * a healthy source-tree venv passes.
  *
- * Returns null when `command` is not a venv kunomax shim, the underlying
+ * Returns null when `command` is not a venv max shim, the underlying
  * python doesn't exist, or the import probe fails. Otherwise returns the
  * resolved backend descriptor.
  */
-export async function resolveVenvKunomaxCommand(
+export async function resolveVenvMaxCommand(
   command: string,
   backendArgs: string[],
-  deps: ResolveVenvKunomaxCommandDeps
+  deps: ResolveVenvMaxCommandDeps
 ): Promise<{
   label: string
   command: string
@@ -126,7 +126,7 @@ export async function resolveVenvKunomaxCommand(
     isCommandScript,
     fileExists,
     directoryExists,
-    canImportKunomaxCli,
+    canImportMaxCli,
     getVenvPython,
     buildDesktopBackendEnv,
     resolvePath,
@@ -141,7 +141,7 @@ export async function resolveVenvKunomaxCommand(
 
   const resolved = resolvePath(String(command))
 
-  if (!/^kunomax(?:\.exe)?$/i.test(basename(resolved))) {
+  if (!/^max(?:\.exe)?$/i.test(basename(resolved))) {
     return null
   }
 
@@ -162,18 +162,18 @@ export async function resolveVenvKunomaxCommand(
 
   // Probe with the same semantics the real spawn uses: venv interpreter,
   // cwd at the checkout root, no PYTHONPATH.
-  if (!(await canImportKunomaxCli(python, { cwd: directoryExists(root) ? root : undefined }))) {
+  if (!(await canImportMaxCli(python, { cwd: directoryExists(root) ? root : undefined }))) {
     rememberLog?.(
-      `Ignoring venv Kunomax at ${python}: runtime import probe failed (broken/partial venv); falling through to bootstrap.`
+      `Ignoring venv Max at ${python}: runtime import probe failed (broken/partial venv); falling through to bootstrap.`
     )
 
     return null
   }
 
   return {
-    label: `existing Kunomax Python at ${python}`,
+    label: `existing Max Python at ${python}`,
     command: python,
-    args: ['-m', 'kunomax_cli.main', ...backendArgs],
+    args: ['-m', 'max_cli.main', ...backendArgs],
     bootstrap: false,
     env: buildDesktopBackendEnv(),
     kind: 'python',

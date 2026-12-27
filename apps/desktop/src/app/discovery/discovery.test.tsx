@@ -16,7 +16,7 @@ import { $trayCleared, $traySeen } from '@/store/notification-tray'
 import { $renameSplash } from '@/store/rename-splash'
 import { $sessions, $sessionsLoadError, $sessionsLoading } from '@/store/session'
 import { $shellChoice } from '@/store/shell-variant'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { ChatDiscovery } from './chat-discovery'
 import { discoveryCopy } from './discovery-copy'
@@ -230,7 +230,7 @@ describe('the notifications tray', () => {
 
     fireEvent.click(bell)
     const tray = screen.getByRole('dialog', { name: copy.tray.title })
-    expect(within(tray).getByRole('heading', { name: copy.tray.fromKunomax })).toBeTruthy()
+    expect(within(tray).getByRole('heading', { name: copy.tray.fromMax })).toBeTruthy()
     const entry = within(tray).getByRole('article')
     expect(within(entry).getByText(copy.renameItem.title)).toBeTruthy()
     expect(entry.hasAttribute('data-unread')).toBe(true)
@@ -355,17 +355,17 @@ describe('the notifications tray', () => {
 
   it('renders CMS editorial cards with metadata and a safe external action', () => {
     const openExternal = vi.fn()
-    vi.stubGlobal('kunomaxDesktop', { openExternal })
+    vi.stubGlobal('maxDesktop', { openExternal })
     setEditorialNotices([
       {
         category: 'article',
-        cta: { destination: 'https://kunomax.cc.cd/blog/guide', external: true, label: 'Read the guide' },
+        cta: { destination: 'https://max.cc.cd/blog/guide', external: true, label: 'Read the guide' },
         headline: 'A field guide to agents',
         id: 'guide',
         publishedAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-        sourceLabel: 'Kunomax blog',
+        sourceLabel: 'Max blog',
         summary: 'How to put an agent to work.',
-        section: 'from-kunomax'
+        section: 'from-max'
       },
       { category: 'mystery', headline: 'Something else', id: 'mystery' }
     ])
@@ -374,11 +374,11 @@ describe('the notifications tray', () => {
 
     const tray = screen.getByRole('dialog', { name: copy.tray.title })
     const guide = within(tray).getByText('A field guide to agents').closest('article')!
-    expect(within(guide).getByText('Kunomax blog')).toBeTruthy()
+    expect(within(guide).getByText('Max blog')).toBeTruthy()
     expect(guide.querySelector('time')?.textContent).toBeTruthy()
 
     fireEvent.click(within(guide).getByRole('button', { name: /Read the guide/ }))
-    expect(openExternal).toHaveBeenCalledWith('https://kunomax.cc.cd/blog/guide')
+    expect(openExternal).toHaveBeenCalledWith('https://max.cc.cd/blog/guide')
     // The action reads the card where it stands: no need to reopen to see it demoted.
     expect(guide.hasAttribute('data-unread')).toBe(false)
 
@@ -400,18 +400,18 @@ describe('the notifications tray', () => {
   it('files an editorial card under the section it was authored for', () => {
     setEditorialNotices([
       { category: 'update', headline: 'A new engine', id: 'engine', section: 'app-updates' },
-      { category: 'article', headline: 'A field guide', id: 'guide', section: 'from-kunomax' }
+      { category: 'article', headline: 'A field guide', id: 'guide', section: 'from-max' }
     ])
     renderShell()
     fireEvent.click(screen.getByRole('button', { name: copy.tray.title }))
 
     const tray = screen.getByRole('dialog', { name: copy.tray.title })
     const updates = tray.querySelector<HTMLElement>('section[data-section="app-updates"]')!
-    const kunomax = tray.querySelector<HTMLElement>('section[data-section="from-kunomax"]')!
+    const max = tray.querySelector<HTMLElement>('section[data-section="from-max"]')!
     expect(within(updates).getByText('A new engine')).toBeTruthy()
     expect(within(updates).queryByText('A field guide')).toBeNull()
-    expect(within(kunomax).getByText('A field guide')).toBeTruthy()
-    expect(within(kunomax).queryByText('A new engine')).toBeNull()
+    expect(within(max).getByText('A field guide')).toBeTruthy()
+    expect(within(max).queryByText('A new engine')).toBeNull()
   })
 
   it('dismisses one card without reading its neighbour, and announces the new total', () => {

@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 
 import { closeMachineTerminals } from '@/app/right-sidebar/terminal/terminals'
 import type { DesktopConnectionsRegistry } from '@/global'
@@ -38,7 +38,7 @@ export async function disconnectSavedConnection(
   connectionId: string,
   options: DisconnectConnectionOptions
 ): Promise<DesktopConnectionsRegistry> {
-  const bridge = window.kunomaxDesktop?.connections
+  const bridge = window.maxDesktop?.connections
 
   if (!bridge?.remove) {
     throw new Error('Connection removal is unavailable.')

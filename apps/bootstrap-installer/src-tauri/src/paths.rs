@@ -1,12 +1,12 @@
 //! Filesystem paths + logging setup.
 //!
-//! Mirrors `kunomax_constants.get_kunomax_home()` from the Python CLI:
-//!   Windows: %LOCALAPPDATA%\kunomax
-//!   macOS:   ~/.kunomax
-//!   Linux:   ~/.kunomax  (override via $KUNOMAX_HOME)
+//! Mirrors `max_constants.get_max_home()` from the Python CLI:
+//!   Windows: %LOCALAPPDATA%\max
+//!   macOS:   ~/.max
+//!   Linux:   ~/.max  (override via $MAX_HOME)
 //!
-//! NOTE (macOS): Python's get_kunomax_home(), scripts/install.sh, and the
-//! Electron desktop's resolveKunomaxHome() ALL use ~/.kunomax on macOS — there
+//! NOTE (macOS): Python's get_max_home(), scripts/install.sh, and the
+//! Electron desktop's resolveMaxHome() ALL use ~/.max on macOS — there
 //! is no ~/Library/Application Support branch anywhere else. An earlier
 //! version of this file used Application Support, which drifted from every
 //! other component: the installer wrote the install to one dir and the
@@ -21,9 +21,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use tracing_appender::non_blocking::WorkerGuard;
 
-/// Returns the canonical Kunomax home directory, respecting $KUNOMAX_HOME if set.
-pub fn kunomax_home() -> PathBuf {
-    if let Ok(override_path) = std::env::var("KUNOMAX_HOME") {
+/// Returns the canonical Max home directory, respecting $MAX_HOME if set.
+pub fn max_home() -> PathBuf {
+    if let Ok(override_path) = std::env::var("MAX_HOME") {
         if !override_path.trim().is_empty() {
             return PathBuf::from(override_path);
         }
@@ -32,17 +32,17 @@ pub fn kunomax_home() -> PathBuf {
 }
 
 /// Root of the profile tree that holds this process's home. Mirrors
-/// `kunomax_constants.get_default_kunomax_root()`: a KUNOMAX_HOME under the
+/// `max_constants.get_default_max_root()`: a MAX_HOME under the
 /// platform default resolves to the default; otherwise a
-/// `<root>/profiles/<name>` home resolves to `<root>`; any other KUNOMAX_HOME
+/// `<root>/profiles/<name>` home resolves to `<root>`; any other MAX_HOME
 /// is its own root; unset means the platform default. Host-wide state (the
 /// update marker) must live here, never in a per-profile home.
-pub fn kunomax_root() -> PathBuf {
-    let env_home = std::env::var("KUNOMAX_HOME").ok();
-    kunomax_root_from(env_home.as_deref(), &platform_default_home())
+pub fn max_root() -> PathBuf {
+    let env_home = std::env::var("MAX_HOME").ok();
+    max_root_from(env_home.as_deref(), &platform_default_home())
 }
 
-fn kunomax_root_from(env_home: Option<&str>, native_home: &Path) -> PathBuf {
+fn max_root_from(env_home: Option<&str>, native_home: &Path) -> PathBuf {
     let Some(env_home) = env_home.map(str::trim).filter(|s| !s.is_empty()) else {
         return native_home.to_path_buf();
     };
@@ -62,35 +62,35 @@ fn kunomax_root_from(env_home: Option<&str>, native_home: &Path) -> PathBuf {
 }
 
 fn platform_default_home() -> PathBuf {
-    platform_default_home_with(&std::env::var("KUNOMAX_DATA_DIR_SUFFIX").unwrap_or_default())
+    platform_default_home_with(&std::env::var("MAX_DATA_DIR_SUFFIX").unwrap_or_default())
 }
 
-/// `suffix` is KUNOMAX_DATA_DIR_SUFFIX, appended literally to the leaf exactly as
-/// `kunomax_constants._get_platform_default_kunomax_home()` and the desktop's
-/// `platformDefaultKunomaxHome()` do: channel builds keep their own data dir,
+/// `suffix` is MAX_DATA_DIR_SUFFIX, appended literally to the leaf exactly as
+/// `max_constants._get_platform_default_max_home()` and the desktop's
+/// `platformDefaultMaxHome()` do: channel builds keep their own data dir,
 /// and with it their own update marker.
 fn platform_default_home_with(suffix: &str) -> PathBuf {
     #[cfg(target_os = "windows")]
     {
-        // %LOCALAPPDATA%\kunomax — matches scripts/install.ps1's $KunomaxHome.
+        // %LOCALAPPDATA%\max — matches scripts/install.ps1's $MaxHome.
         if let Some(local_app_data) = dirs::data_local_dir() {
-            return local_app_data.join(format!("kunomax{suffix}"));
+            return local_app_data.join(format!("max{suffix}"));
         }
     }
 
-    // macOS + Linux + fallback: ~/.kunomax (matches Python get_kunomax_home(),
-    // install.sh, and the Electron desktop's resolveKunomaxHome()).
+    // macOS + Linux + fallback: ~/.max (matches Python get_max_home(),
+    // install.sh, and the Electron desktop's resolveMaxHome()).
     if let Some(home) = dirs::home_dir() {
-        return home.join(format!(".kunomax{suffix}"));
+        return home.join(format!(".max{suffix}"));
     }
 
     // Last resort — current dir, almost certainly wrong but at least
     // doesn't panic.
-    PathBuf::from(format!(".kunomax{suffix}"))
+    PathBuf::from(format!(".max{suffix}"))
 }
 
 pub fn log_dir() -> PathBuf {
-    kunomax_home().join("logs")
+    max_home().join("logs")
 }
 
 pub fn log_path() -> PathBuf {
@@ -98,38 +98,38 @@ pub fn log_path() -> PathBuf {
 }
 
 pub fn bootstrap_cache_dir() -> PathBuf {
-    kunomax_home().join("bootstrap-cache")
+    max_home().join("bootstrap-cache")
 }
 
 /// Stable location the installer copies itself to after a successful install.
 /// The desktop app re-invokes this with `--update`, and the start-menu /
 /// desktop shortcuts can point users back to it. Lives directly under
-/// KUNOMAX_HOME so it survives repo checkout deletion (unlike anything under
-/// kunomax-agent/).
+/// MAX_HOME so it survives repo checkout deletion (unlike anything under
+/// max-agent/).
 ///
-/// On Windows this is `%LOCALAPPDATA%\kunomax\kunomax-setup.exe`; on other
+/// On Windows this is `%LOCALAPPDATA%\max\max-setup.exe`; on other
 /// platforms the extension differs but the directory is the same.
 pub fn installer_dest() -> PathBuf {
     let name = if cfg!(target_os = "windows") {
-        "kunomax-setup.exe"
+        "max-setup.exe"
     } else {
-        "kunomax-setup"
+        "max-setup"
     };
-    kunomax_home().join(name)
+    max_home().join(name)
 }
 
 /// Marker the updater writes for the duration of an in-app update and removes
 /// when it finishes (see update.rs `UpdateMarkerGuard`). A freshly-launched
 /// desktop checks this before spawning its own local backend: spawning one
-/// mid-update re-locks the venv shim and triggers `force_kill_other_kunomax`,
+/// mid-update re-locks the venv shim and triggers `force_kill_other_max`,
 /// which then kills that legitimate backend in a respawn loop (#50238).
 ///
-/// Lives directly under the profile-tree ROOT (`kunomax_root`), never a
+/// Lives directly under the profile-tree ROOT (`max_root`), never a
 /// `profiles/<name>` home: it is one host-wide lock shared with
-/// `kunomax_cli/update_lock.py` and the Electron gate, so a profile-scoped
-/// KUNOMAX_HOME must not split it into a second, unguarded file.
+/// `max_cli/update_lock.py` and the Electron gate, so a profile-scoped
+/// MAX_HOME must not split it into a second, unguarded file.
 pub fn update_in_progress_marker() -> PathBuf {
-    kunomax_root().join(".kunomax-update-in-progress")
+    max_root().join(".max-update-in-progress")
 }
 
 /// Copy the currently-running installer binary to `installer_dest()` so it's
@@ -146,7 +146,7 @@ pub fn update_in_progress_marker() -> PathBuf {
 /// so an installer-protocol change can strand the whole installed base on a
 /// binary that predates it (see `restage_from_checkout`, which repairs this
 /// from the freshly-updated checkout).
-pub fn copy_self_to_kunomax_home() -> std::io::Result<()> {
+pub fn copy_self_to_max_home() -> std::io::Result<()> {
     let src = std::env::current_exe()?;
     let dest = installer_dest();
 
@@ -167,7 +167,7 @@ pub fn copy_self_to_kunomax_home() -> std::io::Result<()> {
     }
     std::fs::copy(&src, &dest)?;
     repair_macos_installer_helper(&dest);
-    tracing::info!(?src, ?dest, "copied installer to KUNOMAX_HOME");
+    tracing::info!(?src, ?dest, "copied installer to MAX_HOME");
     Ok(())
 }
 
@@ -199,14 +199,14 @@ fn repair_macos_installer_helper(_path: &Path) {}
 
 /// Where the bootstrap-complete marker lives (existence-only for the Rust
 /// installer fast path; JSON schema-checked by the Electron app). Per main.ts:
-///   const BOOTSTRAP_COMPLETE_MARKER = path.join(ACTIVE_KUNOMAX_ROOT, '.kunomax-bootstrap-complete')
-/// We don't always know ACTIVE_KUNOMAX_ROOT until install.ps1 reports it, so
+///   const BOOTSTRAP_COMPLETE_MARKER = path.join(ACTIVE_MAX_ROOT, '.max-bootstrap-complete')
+/// We don't always know ACTIVE_MAX_ROOT until install.ps1 reports it, so
 /// this is a probe helper, not a definitive path.
 pub fn likely_bootstrap_marker(install_root: &Path) -> PathBuf {
-    install_root.join(".kunomax-bootstrap-complete")
+    install_root.join(".max-bootstrap-complete")
 }
 
-/// Initializes tracing to bootstrap-installer.log under KUNOMAX_HOME/logs/.
+/// Initializes tracing to bootstrap-installer.log under MAX_HOME/logs/.
 /// Returns a guard that flushes the appender on drop — keep it alive for
 /// the lifetime of the process.
 pub fn init_logging() -> Option<WorkerGuard> {
@@ -214,14 +214,14 @@ pub fn init_logging() -> Option<WorkerGuard> {
     if let Err(err) = std::fs::create_dir_all(&dir) {
         // No log dir → log to stderr only. Don't panic; the installer
         // should still be usable on an exotic filesystem.
-        eprintln!("[kunomax-setup] could not create log dir {dir:?}: {err}");
+        eprintln!("[max-setup] could not create log dir {dir:?}: {err}");
         return None;
     }
 
     let file_appender = tracing_appender::rolling::never(&dir, "bootstrap-installer.log");
     let (non_blocking, guard) = tracing_appender::non_blocking(file_appender);
 
-    let env_filter = tracing_subscriber::EnvFilter::try_from_env("KUNOMAX_BOOTSTRAP_LOG")
+    let env_filter = tracing_subscriber::EnvFilter::try_from_env("MAX_BOOTSTRAP_LOG")
         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info"));
 
     tracing_subscriber::fmt()
@@ -244,8 +244,8 @@ pub fn get_log_path() -> String {
 }
 
 #[tauri::command]
-pub fn get_kunomax_home() -> String {
-    kunomax_home().to_string_lossy().into_owned()
+pub fn get_max_home() -> String {
+    max_home().to_string_lossy().into_owned()
 }
 
 #[tauri::command]
@@ -263,23 +263,23 @@ mod tests {
 
     #[test]
     fn profile_home_resolves_to_its_tree_root() {
-        let native = Path::new("/nonexistent-native/.kunomax");
+        let native = Path::new("/nonexistent-native/.max");
         assert_eq!(
-            kunomax_root_from(Some("/srv/kunomax-root/profiles/work"), native),
-            PathBuf::from("/srv/kunomax-root"),
+            max_root_from(Some("/srv/max-root/profiles/work"), native),
+            PathBuf::from("/srv/max-root"),
             "a profiles/<name> home must share the root's single update marker"
         );
         assert_eq!(
-            kunomax_root_from(Some("/srv/kunomax-root"), native),
-            PathBuf::from("/srv/kunomax-root")
+            max_root_from(Some("/srv/max-root"), native),
+            PathBuf::from("/srv/max-root")
         );
         assert_eq!(
-            kunomax_root_from(Some("/nonexistent-native/.kunomax/profiles/work"), native),
+            max_root_from(Some("/nonexistent-native/.max/profiles/work"), native),
             native.to_path_buf(),
             "a home under the platform default resolves to the default"
         );
-        assert_eq!(kunomax_root_from(None, native), native.to_path_buf());
-        assert_eq!(kunomax_root_from(Some("  "), native), native.to_path_buf());
+        assert_eq!(max_root_from(None, native), native.to_path_buf());
+        assert_eq!(max_root_from(Some("  "), native), native.to_path_buf());
     }
 
     #[test]
@@ -295,6 +295,6 @@ mod tests {
             ),
             "the suffix is appended to the leaf, as Python and the desktop do"
         );
-        assert_eq!(kunomax_root_from(None, &channel), channel);
+        assert_eq!(max_root_from(None, &channel), channel);
     }
 }

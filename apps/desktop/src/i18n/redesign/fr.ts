@@ -11,11 +11,11 @@ export const frRedesign: RedesignOverlay = {
     collectedReliability:
       'Santé de l’app : plantages, vitesse de démarrage et de réponse, mises à jour, connexions de messagerie, combien de machines de chaque type vous connectez, comment elles se connectent et démarrent, et si la connexion réussit',
     sending:
-      'Si vous partagez, Kunomax envoie les statistiques à Kunomax une fois par jour avec un identifiant aléatoire propre à cet agent. Hormis une note unique indiquant que Kunomax a été installé, les statistiques d’avant votre accord ne sont jamais envoyées. Modifiez ce choix à tout moment dans les Paramètres.',
+      'Si vous partagez, Max envoie les statistiques à Max une fois par jour avec un identifiant aléatoire propre à cet agent. Hormis une note unique indiquant que Max a été installé, les statistiques d’avant votre accord ne sont jamais envoyées. Modifiez ce choix à tout moment dans les Paramètres.',
     sendDesc:
       'Uniquement des comptages, envoyés une fois par jour avec un identifiant aléatoire pour cet agent. Jamais vos messages, fichiers, chemins ni textes d’erreur.',
     consentBody:
-      'Kunomax peut compter la façon dont vous l’utilisez : durée des discussions, modèles et outils utilisés, et moments où quelque chose échoue. Il n’enregistre jamais vos messages, fichiers, chemins ni textes d’erreur.',
+      'Max peut compter la façon dont vous l’utilisez : durée des discussions, modèles et outils utilisés, et moments où quelque chose échoue. Il n’enregistre jamais vos messages, fichiers, chemins ni textes d’erreur.',
     collectedActivity: 'Discussions : durée, résultat, type d’erreur, temps actif par jour',
     collectedMilestones:
       'Configuration : étapes terminées, connexions aux fournisseurs, nombre de skills, plugins et routines'
@@ -26,7 +26,7 @@ export const frRedesign: RedesignOverlay = {
     },
     guide: {
       upgradeRequired:
-        'Kunomax sur cette machine doit être mis à jour pour la configuration sans discussion. Sur cette machine, exécutez kunomax update, redémarrez Kunomax, puis réessayez. Vos discussions restent inchangées.'
+        'Max sur cette machine doit être mis à jour pour la configuration sans discussion. Sur cette machine, exécutez max update, redémarrez Max, puis réessayez. Vos discussions restent inchangées.'
     }
   },
   connectors: {
@@ -40,14 +40,14 @@ export const frRedesign: RedesignOverlay = {
     },
     dialog: {
       disconnectBody:
-        'Ce compte sera déconnecté pour tous les agents utilisant le même compte Kunomax, pas seulement pour cet agent. Vous pourrez le reconnecter à tout moment.',
+        'Ce compte sera déconnecté pour tous les agents utilisant le même compte Max, pas seulement pour cet agent. Vous pourrez le reconnecter à tout moment.',
       appSwitch: (name: string) => `L’agent peut utiliser ${name}`,
-      nousLine: 'Les applications Kunomax suivent votre compte, pas l’agent.',
+      nousLine: 'Les applications Max suivent votre compte, pas l’agent.',
       rulesSignIn: 'Connectez-vous pour modifier ce que l’agent peut faire ici.'
     },
     accounts: {
       removeBody:
-        'Ce compte connecté sera retiré pour tous les agents utilisant le même compte Kunomax, pas seulement pour cet agent. Vos autres comptes restent connectés.'
+        'Ce compte connecté sera retiré pour tous les agents utilisant le même compte Max, pas seulement pour cet agent. Vos autres comptes restent connectés.'
     },
     tools: {
       summaryTitle: (name: string) => `Ce que l’agent peut faire avec ${name}`,
@@ -68,7 +68,7 @@ export const frRedesign: RedesignOverlay = {
     },
     failure: {
       description:
-        "Le service en arrière-plan de Kunomax n'a pas pu se lancer. Essayez l'une des étapes de récupération ci-dessous. Rien ici ne supprime vos conversations ou paramètres.",
+        "Le service en arrière-plan de Max n'a pas pu se lancer. Essayez l'une des étapes de récupération ci-dessous. Rien ici ne supprime vos conversations ou paramètres.",
       remoteTitle: 'Authentification sur la machine distante requise',
       remoteDescription:
         'Votre session sur la machine distante a expiré. Connectez-vous à nouveau pour vous reconnecter. Rien ici ne supprime vos discussions ou paramètres.',
@@ -79,7 +79,7 @@ export const frRedesign: RedesignOverlay = {
       remoteFailureHint:
         'Vérifiez l’URL et l’authentification dans les paramètres de la machine, ou passez à la machine locale.',
       cloudDownDescription:
-        'L’agent cloud géré par Kunomax auquel cette application se connecte renvoie une erreur serveur. Il ne peut pas être redémarré depuis ici — vérifiez son état, passez à la machine locale ou contactez l’assistance.',
+        'L’agent cloud géré par Max auquel cette application se connecte renvoie une erreur serveur. Il ne peut pas être redémarré depuis ici — vérifiez son état, passez à la machine locale ou contactez l’assistance.',
       signedInMessage: 'Reconnexion à la machine distante…',
       signInToRemoteGateway: 'Se connecter à la machine distante'
     }
@@ -116,14 +116,14 @@ export const frRedesign: RedesignOverlay = {
     },
     desktopCommands: {
       configFooter:
-        'Modifiez les réglages dans Réglages, ou éditez config.yaml avec `kunomax config edit` sur la machine qui exécute Kunomax.',
+        'Modifiez les réglages dans Réglages, ou éditez config.yaml avec `max config edit` sur la machine qui exécute Max.',
       saveLegacyRefused:
-        'Non enregistré : Kunomax sur cette machine ne peut pas exporter de copie expurgée, nommée ou autre que JSON. Mettez à jour Kunomax, ou lancez /save sans option pour écrire le JSON brut sur cette machine.',
-      savedOnHost: (path: string) => `Enregistré sur la machine qui exécute Kunomax : ${path}`,
+        'Non enregistré : Max sur cette machine ne peut pas exporter de copie expurgée, nommée ou autre que JSON. Mettez à jour Max, ou lancez /save sans option pour écrire le JSON brut sur cette machine.',
+      savedOnHost: (path: string) => `Enregistré sur la machine qui exécute Max : ${path}`,
       exportRemote:
-        '/export empaquette un agent depuis la machine qui exécute Kunomax, qui n’est pas cet appareil. Lancez `kunomax profile export` sur cette machine.',
+        '/export empaquette un agent depuis la machine qui exécute Max, qui n’est pas cet appareil. Lancez `max profile export` sur cette machine.',
       importRemote:
-        '/import installe un agent sur la machine qui exécute Kunomax, qui n’est pas cet appareil. Lancez `kunomax profile import <archive>` sur cette machine.',
+        '/import installe un agent sur la machine qui exécute Max, qui n’est pas cet appareil. Lancez `max profile import <archive>` sur cette machine.',
       checkpointsDisabled:
         'Les points de restauration ne sont pas activés pour cette discussion (définissez checkpoints.enabled dans config.yaml).',
       backupUsage: 'utilisation : /backup export [agent] | /backup import — /backup snapshot s’exécute dans le terminal'
@@ -134,7 +134,7 @@ export const frRedesign: RedesignOverlay = {
   },
   sendDiagnostics: {
     privacyNotice:
-      "Cela téléverse un paquet de débogage vers un stockage interne de Kunomax, et non vers un service de partage public. Il contient des informations système (système d'exploitation, versions, fournisseur et clés API configurées — jamais les clés elles-mêmes) ainsi que les journaux complets de l'agent, du service Kunomax et du Desktop (jusqu'à 512 Ko chacun), susceptibles de contenir des conversations, des résultats d'outils et des chemins de fichiers. Les secrets sont expurgés avant l'envoi. Seuls le personnel de Kunomax et les modérateurs Discord autorisés peuvent consulter le paquet, qui est automatiquement supprimé après 14 jours."
+      "Cela téléverse un paquet de débogage vers un stockage interne de Max, et non vers un service de partage public. Il contient des informations système (système d'exploitation, versions, fournisseur et clés API configurées — jamais les clés elles-mêmes) ainsi que les journaux complets de l'agent, du service Max et du Desktop (jusqu'à 512 Ko chacun), susceptibles de contenir des conversations, des résultats d'outils et des chemins de fichiers. Les secrets sont expurgés avant l'envoi. Seuls le personnel de Max et les modérateurs Discord autorisés peuvent consulter le paquet, qui est automatiquement supprimé après 14 jours."
   },
   keybinds: {
     categories: {
@@ -258,12 +258,12 @@ export const frRedesign: RedesignOverlay = {
       channel: {
         backendTitle: 'Canal de mise à jour de la machine',
         heldBody: (v: string) =>
-          `Cette version est plus récente que la version ${v}, et vos discussions utilisent déjà son environnement d’exécution Kunomax, que ${v} ne peut pas ouvrir. Kunomax reste sur cette version jusqu’à la prochaine version.`
+          `Cette version est plus récente que la version ${v}, et vos discussions utilisent déjà son environnement d’exécution Max, que ${v} ne peut pas ouvrir. Max reste sur cette version jusqu’à la prochaine version.`
       }
     },
     connections: {
       intro:
-        'Gérez cet appareil et chaque machine exécutant Kunomax qu’il peut atteindre par des connexions distantes, SSH ou Cloud.',
+        'Gérez cet appareil et chaque machine exécutant Max qu’il peut atteindre par des connexions distantes, SSH ou Cloud.',
       stagedNote:
         'Chaque machine reste connectée. Les agents, discussions, messageries et routines restent sur leur machine, et Discussions peut toutes les afficher à la fois.',
       launchModeTitle: 'Au démarrage, revenir aux discussions de la dernière machine utilisée',
@@ -271,11 +271,11 @@ export const frRedesign: RedesignOverlay = {
       searchPlaceholder: 'Rechercher des machines…',
       noSearchResults: 'Aucune machine ne correspond à votre recherche.',
       kindRemote: 'Machine distante',
-      kindRemoteDesc: 'Une machine exécutant Kunomax, accessible en HTTP(S) — par le LAN, Tailscale ou Internet.',
+      kindRemoteDesc: 'Une machine exécutant Max, accessible en HTTP(S) — par le LAN, Tailscale ou Internet.',
       urlTitle: 'URL de la machine',
       headersTitle: 'En-têtes de connexion supplémentaires',
       headersDesc:
-        'Envoyés avec chaque requête HTTP et WebSocket vers cette machine, notamment pour les proxys d’accès comme Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Les valeurs sont stockées chiffrées. Les en-têtes gérés par Kunomax (Authorization, Cookie, Host…) sont ignorés.',
+        'Envoyés avec chaque requête HTTP et WebSocket vers cette machine, notamment pour les proxys d’accès comme Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Les valeurs sont stockées chiffrées. Les en-têtes gérés par Max (Authorization, Cookie, Host…) sont ignorés.',
       duplicateUrl: label => `Une connexion à cette URL de machine existe déjà (« ${label} »).`,
       title: 'Machines enregistrées'
     },
@@ -291,34 +291,34 @@ export const frRedesign: RedesignOverlay = {
       unavailableTitle: 'Paramètres de la machine indisponibles',
       unavailableDesc: "Le pont IPC du desktop n'expose pas les paramètres de l’ordinateur.",
       webappHostDesc:
-        'La Webapp s’exécute toujours sur la machine qui la sert. Les connexions enregistrées ci-dessous sont la liste de cette machine, partagée avec l’app Kunomax Desktop ; les autres machines sont accessibles via celle-ci.',
+        'La Webapp s’exécute toujours sur la machine qui la sert. Les connexions enregistrées ci-dessous sont la liste de cette machine, partagée avec l’app Max Desktop ; les autres machines sont accessibles via celle-ci.',
       webappOauthPaste: {
         description:
-          'Si l’onglet de connexion s’est arrêté sur une adresse qui ne charge pas (ce navigateur n’est pas sur la machine qui exécute Kunomax), collez cette adresse ici.'
+          'Si l’onglet de connexion s’est arrêté sur une adresse qui ne charge pas (ce navigateur n’est pas sur la machine qui exécute Max), collez cette adresse ici.'
       },
       webAccess: {
-        pendingOn: "Enregistré. Kunomax servira l'application web après son redémarrage.",
-        pendingOff: "Désactivé, mais Kunomax continue de servir l'application web jusqu'à son redémarrage.",
-        unavailableDetail: reason => `Kunomax n'a pas pu servir l'application web : ${reason}`,
+        pendingOn: "Enregistré. Max servira l'application web après son redémarrage.",
+        pendingOff: "Désactivé, mais Max continue de servir l'application web jusqu'à son redémarrage.",
+        unavailableDetail: reason => `Max n'a pas pu servir l'application web : ${reason}`,
         restartBusy:
-          'Enregistré. Une discussion est en cours, Kunomax n’a donc pas redémarré. Choisissez « Redémarrer Kunomax » une fois qu’elle est terminée.',
+          'Enregistré. Une discussion est en cours, Max n’a donc pas redémarré. Choisissez « Redémarrer Max » une fois qu’elle est terminée.',
         restartFailed:
-          "Enregistré, mais Kunomax n'a pas pu redémarrer. Choisissez « Redémarrer Kunomax » pour réessayer.",
-        restartFailedBecause: reason => `Kunomax n'a pas pu redémarrer : ${reason}`,
-        startTimedOut: "Kunomax n'a pas servi l'application web en 90 secondes.",
-        stopTimedOut: "Kunomax n'a pas cessé de servir l'application web en 90 secondes.",
+          "Enregistré, mais Max n'a pas pu redémarrer. Choisissez « Redémarrer Max » pour réessayer.",
+        restartFailedBecause: reason => `Max n'a pas pu redémarrer : ${reason}`,
+        startTimedOut: "Max n'a pas servi l'application web en 90 secondes.",
+        stopTimedOut: "Max n'a pas cessé de servir l'application web en 90 secondes.",
         startStages: {
-          restarting: "Redémarrage de Kunomax pour servir l'application web."
+          restarting: "Redémarrage de Max pour servir l'application web."
         },
-        restartGateway: 'Redémarrer Kunomax'
+        restartGateway: 'Redémarrer Max'
       },
       title: 'Connexion à une machine',
       intro:
-        'Local par défaut. Utilisez distant quand cette application doit exécuter Kunomax ailleurs. Connectez une machine pour découvrir ses agents.',
+        'Local par défaut. Utilisez distant quand cette application doit exécuter Max ailleurs. Connectez une machine pour découvrir ses agents.',
       localTitle: 'Machine locale',
-      localDesc: 'Kunomax tourne sur cet ordinateur.',
+      localDesc: 'Max tourne sur cet ordinateur.',
       cloudDesc: 'Hébergé pour vous. Rien à installer.',
-      remoteDesc: 'Kunomax sur un serveur que vous gérez.',
+      remoteDesc: 'Max sur un serveur que vous gérez.',
       sshDesc: 'Connectez-vous à une machine via SSH.',
       remoteTitle: 'Machine distante',
       remoteAuthHint:
@@ -336,7 +336,7 @@ export const frRedesign: RedesignOverlay = {
       plainTextConfirmTitle: 'Stocker le jeton de connexion en clair ?',
       keychainEncryptionDesc:
         "Désactivé par défaut. Une fois activé, les jetons de connexion et les identifiants de connexion sont chiffrés avec le trousseau du système (Trousseaux d'accès, GNOME Keyring ou Windows DPAPI) ; le système peut demander une autorisation ou un mot de passe. Sinon, ils sont stockés dans des fichiers ordinaires lisibles uniquement par votre compte utilisateur.",
-      diagnosticsDesc: 'Afficher desktop.log dans votre gestionnaire de fichiers — utile quand Kunomax ne démarre pas.',
+      diagnosticsDesc: 'Afficher desktop.log dans votre gestionnaire de fichiers — utile quand Max ne démarre pas.',
       incompleteTitle: 'Configuration de la machine distante incomplète',
       restartingTitle: 'Reconnexion à la machine',
       savedTitle: 'Paramètres de la machine enregistrés',
@@ -346,8 +346,8 @@ export const frRedesign: RedesignOverlay = {
       testFailed: 'Échec du test de connexion à la machine distante',
       applyFailed: 'Impossible d’appliquer les paramètres de la machine',
       saveFailed: 'Impossible d’enregistrer les paramètres de la machine',
-      webappHostTitle: 'Machine Kunomax',
-      envOverrideTitle: 'Cette connexion a été imposée par la façon dont Kunomax a été lancé.'
+      webappHostTitle: 'Machine Max',
+      envOverrideTitle: 'Cette connexion a été imposée par la façon dont Max a été lancé.'
     },
     profileScope: {
       editsProfile: profile => `Les modifications de cette page s’appliquent à l’agent « ${profile} ».`
@@ -397,7 +397,7 @@ export const frRedesign: RedesignOverlay = {
           message: 'Votre session a été déconnectée. Reconnectez-vous depuis Paramètres → Machines.'
         },
         transport: {
-          message: 'La requête de facturation a échoué avant d’atteindre Kunomax.'
+          message: 'La requête de facturation a échoué avant d’atteindre Max.'
         }
       }
     },
@@ -448,7 +448,7 @@ export const frRedesign: RedesignOverlay = {
   skills: {
     plugins: {
       agentBlurb:
-        'Étendez l’agent sélectionné avec des outils, hooks et fournisseurs. Les changements prennent effet après le redémarrage de Kunomax.',
+        'Étendez l’agent sélectionné avec des outils, hooks et fournisseurs. Les changements prennent effet après le redémarrage de Max.',
       halfDesktopHint: 'cette application, identique pour tous les agents',
       halfAgentIn: profile => `Agent ${profile}`,
       defaultProfile: 'Agent par défaut',
@@ -459,12 +459,12 @@ export const frRedesign: RedesignOverlay = {
       empty: 'Aucun plugin installé pour cet agent.',
       alreadyInstalled: (name: string) => `${name} est déjà installé pour cet agent.`,
       updated: (name: string) =>
-        `${name} mis à jour vers l’épinglage actuel du catalogue. Redémarrez Kunomax pour l’appliquer.`,
+        `${name} mis à jour vers l’épinglage actuel du catalogue. Redémarrez Max pour l’appliquer.`,
       autoUpdateTip: (hours: number) =>
-        `Appliquer automatiquement les mises à jour des plugins lors de la vérification par Kunomax (toutes les ${hours} h). Le nouveau code se charge dans les nouvelles discussions.`,
+        `Appliquer automatiquement les mises à jour des plugins lors de la vérification par Max (toutes les ${hours} h). Le nouveau code se charge dans les nouvelles discussions.`,
       uninstallConfirmBody: (name: string, profile: string) =>
         `Cette action supprime les fichiers du plugin de l’agent ${profile}. Toute moitié bureau fournie est supprimée avec lui. Réinstallez-le depuis le catalogue ou depuis Git à tout moment.`,
-      uninstalled: (name: string) => `${name} désinstallé. Redémarrez Kunomax pour le décharger.`,
+      uninstalled: (name: string) => `${name} désinstallé. Redémarrez Max pour le décharger.`,
       settingsForm: {
         secretStoredAs: (env: string) =>
           `Stocké dans le .env de l’agent sous ${env}, jamais dans config.yaml ; laissez vide pour conserver la valeur actuelle.`
@@ -497,11 +497,11 @@ export const frRedesign: RedesignOverlay = {
     },
     gatewayRunning: 'La messagerie est en cours d’exécution',
     gatewayStopped: 'La messagerie est arrêtée',
-    restartGateway: 'Redémarrer Kunomax',
-    gatewayRestartFailed: 'Échec du redémarrage de Kunomax.',
-    sharedGatewayRestartTitle: 'Redémarrer Kunomax pour tous les agents ?',
+    restartGateway: 'Redémarrer Max',
+    gatewayRestartFailed: 'Échec du redémarrage de Max.',
+    sharedGatewayRestartTitle: 'Redémarrer Max pour tous les agents ?',
     sharedGatewayRestartDescription: bots => `Tous les agents de cet appareil se reconnecteront : ${bots}`,
-    sharedGatewayRestarted: count => `Kunomax redémarré (${count} ${count === 1 ? 'agent' : 'agents'})`,
+    sharedGatewayRestarted: count => `Max redémarré (${count} ${count === 1 ? 'agent' : 'agents'})`,
     searchPlaceholder: 'Rechercher des discussions, vues et actions',
     goToSession: 'Aller à la discussion',
     nav: {
@@ -522,29 +522,29 @@ export const frRedesign: RedesignOverlay = {
       backupDesc: 'Archiver en zip la configuration, les mémoires, les skills et les discussions'
     },
     newSessionInProject: project => `Nouvelle discussion dans ${project}`,
-    kunomaxActiveSessions: (version, count) => `Kunomax ${version} · Discussions actives ${count}`
+    maxActiveSessions: (version, count) => `Max ${version} · Discussions actives ${count}`
   },
   messaging: {
     states: {
       gateway_stopped: 'La messagerie est arrêtée'
     },
-    hintPendingRestart: "Redémarrez Kunomax depuis la barre d'état pour appliquer ce changement.",
-    sharedListenerUrl: 'Servi sur le point d’écoute partagé de Kunomax à',
-    hintGatewayStopped: "Démarrez Kunomax depuis la barre d'état pour vous connecter.",
+    hintPendingRestart: "Redémarrez Max depuis la barre d'état pour appliquer ce changement.",
+    sharedListenerUrl: 'Servi sur le point d’écoute partagé de Max à',
+    hintGatewayStopped: "Démarrez Max depuis la barre d'état pour vous connecter.",
     gatewayStopped: 'La messagerie est arrêtée',
-    restartToApply: 'Ce changement prend effet après un redémarrage de Kunomax.',
-    restartToReconnect: 'Les nouveaux identifiants prennent effet après un redémarrage de Kunomax.',
-    appliedLive: 'Appliqué à Kunomax en cours d’exécution.',
-    connectingLive: 'Kunomax se connecte avec les nouveaux identifiants.',
-    restartNeeded: 'Enregistré. Redémarrez Kunomax pour appliquer les nouveaux paramètres.',
-    restartFailedManual: 'Le redémarrage de Kunomax a échoué — redémarrez-le manuellement et consultez ses journaux.',
+    restartToApply: 'Ce changement prend effet après un redémarrage de Max.',
+    restartToReconnect: 'Les nouveaux identifiants prennent effet après un redémarrage de Max.',
+    appliedLive: 'Appliqué à Max en cours d’exécution.',
+    connectingLive: 'Max se connecte avec les nouveaux identifiants.',
+    restartNeeded: 'Enregistré. Redémarrez Max pour appliquer les nouveaux paramètres.',
+    restartFailedManual: 'Le redémarrage de Max a échoué — redémarrez-le manuellement et consultez ses journaux.',
     relayLink: {
       managedNote: (platform: string) =>
-        `Team Gateway assure la messagerie sur cette instance : Kunomax désactive donc la connexion directe ${platform} à chaque démarrage. Pour l’utiliser en plus du relais, définissez GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true dans l’environnement de Kunomax (une connexion directe empêche l’instance de descendre à zéro et peut livrer les messages deux fois).`
+        `Team Gateway assure la messagerie sur cette instance : Max désactive donc la connexion directe ${platform} à chaque démarrage. Pour l’utiliser en plus du relais, définissez GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true dans l’environnement de Max (une connexion directe empêche l’instance de descendre à zéro et peut livrer les messages deux fois).`
     },
     telegramQr: {
-      savedRestarting: 'Telegram enregistré ; redémarrage de Kunomax…',
-      savedRestartFailed: detail => `Telegram enregistré ; le redémarrage de Kunomax a échoué${detail}`
+      savedRestarting: 'Telegram enregistré ; redémarrage de Max…',
+      savedRestartFailed: detail => `Telegram enregistré ; le redémarrage de Max a échoué${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -558,12 +558,12 @@ export const frRedesign: RedesignOverlay = {
   webhooks: {
     disabledBody:
       'Les webhooks fonctionnent indépendamment des canaux de conversation. Activez-les ici pour accepter les événements HTTP entrants ; les canaux de conversation ne sont nécessaires que lorsqu’un abonnement livre vers Telegram, Discord, Slack ou un autre canal.',
-    restarting: 'Redémarrage de Kunomax...',
+    restarting: 'Redémarrage de Max...',
     restartNeeded:
-      "Les webhooks sont activés, mais Kunomax a toujours besoin d'un redémarrage avant que le récepteur puisse se connecter.",
-    restartGateway: 'Redémarrer Kunomax',
-    restartFailed: (detail: string) => `Échec du redémarrage de Kunomax${detail}`,
-    enabledRestarting: 'Webhooks activés ; redémarrage de Kunomax...'
+      "Les webhooks sont activés, mais Max a toujours besoin d'un redémarrage avant que le récepteur puisse se connecter.",
+    restartGateway: 'Redémarrer Max',
+    restartFailed: (detail: string) => `Échec du redémarrage de Max${detail}`,
+    enabledRestarting: 'Webhooks activés ; redémarrage de Max...'
   },
   profiles: {
     close: 'Fermer les agents',
@@ -579,7 +579,7 @@ export const frRedesign: RedesignOverlay = {
     failedImport: 'Échec de l’importation de l’agent',
     failedExport: 'Échec de l’exportation de l’agent',
     exportNeedsHost: name =>
-      `Le navigateur ne peut pas enregistrer une archive d’agent. Sur la machine qui exécute Kunomax, exécutez : kunomax profile export ${name}`,
+      `Le navigateur ne peut pas enregistrer une archive d’agent. Sur la machine qui exécute Max, exécutez : max profile export ${name}`,
     allProfiles: 'Tous les agents',
     showAllProfiles: 'Afficher tous les agents',
     manageProfiles: 'Gérer les agents…',
@@ -587,13 +587,13 @@ export const frRedesign: RedesignOverlay = {
     fleet: {
       allOnGateway: 'Tous les agents de cette machine',
       gateway: gateway => `Agents sur ${gateway}`,
-      localDevice: 'Cet appareil (backend local — installe Kunomax s’il manque, sinon ouvre une nouvelle discussion)',
+      localDevice: 'Cet appareil (backend local — installe Max s’il manque, sinon ouvre une nouvelle discussion)',
       installDeviceDesc:
-        'Kunomax sera installé localement, puis une nouvelle discussion s’ouvrira sur cet ordinateur. Rien n’est installé tant que vous ne confirmez pas.'
+        'Max sera installé localement, puis une nouvelle discussion s’ouvrira sur cet ordinateur. Rien n’est installé tant que vous ne confirmez pas.'
     },
     remoteOverride: {
       description:
-        'Les discussions de cet agent s’exécuteront sur le Kunomax distant que vous choisissez, plutôt que sur cet ordinateur.',
+        'Les discussions de cet agent s’exécuteront sur le Max distant que vous choisissez, plutôt que sur cet ordinateur.',
       collisionWarning: (label: string) =>
         `Une machine nommée « ${label} » existe déjà dans les paramètres. Cette connexion d’agent est indépendante et ne la modifiera pas.`,
       confirmTitle: 'Connecter cet agent à une machine distante ?',
@@ -607,7 +607,7 @@ export const frRedesign: RedesignOverlay = {
     defaultProfile: 'Agent par défaut',
     defaultSet: name => `${name} est maintenant l’agent par défaut`,
     defaultDescription:
-      'Utilisé à l’ouverture de Kunomax et pour les nouvelles discussions. Les discussions existantes restent avec leur agent.',
+      'Utilisé à l’ouverture de Max et pour les nouvelles discussions. Les discussions existantes restent avec leur agent.',
     failedSetDefault: 'Impossible de définir l’agent par défaut',
     noProfiles: 'Aucun agent pour le moment.',
     selectPrompt: 'Sélectionnez un agent pour afficher ses détails.',
@@ -707,7 +707,7 @@ export const frRedesign: RedesignOverlay = {
       action: 'Arrêtez cet agent, puis inspectez le fichier sans le modifier, ou restaurez un instantané :',
       title: 'La base de données des discussions est endommagée',
       body: (profiles: string) =>
-        `Kunomax ne peut pas lire tout l’historique des discussions de ${profiles}. Les discussions absentes de cette liste n’ont pas été supprimées ; le fichier qui les contient est endommagé.`
+        `Max ne peut pas lire tout l’historique des discussions de ${profiles}. Les discussions absentes de cette liste n’ont pas été supprimées ; le fichier qui les contient est endommagé.`
     },
     projects: {
       createdInPreviousContext:
@@ -768,7 +768,7 @@ export const frRedesign: RedesignOverlay = {
     },
     attachUrlDesc: 'L’agent récupérera la page et l’inclura comme contexte pour ce tour.',
     queueLostDiscardTip:
-      "Kunomax a redémarré en plein tour et ne peut pas le terminer. Ignorez-le pour que les tours en file d'attente derrière lui s'exécutent.",
+      "Max a redémarré en plein tour et ne peut pas le terminer. Ignorez-le pour que les tours en file d'attente derrière lui s'exécutent.",
     newSessionPlaceholders: [
       'Sur quoi travaillons-nous ?',
       'Donnez une tâche à l’agent',
@@ -797,24 +797,24 @@ export const frRedesign: RedesignOverlay = {
   },
   updates: {
     bundleOutOfSyncDesc:
-      "Le runtime Kunomax a été mis à jour, mais l'application Desktop utilise encore une ancienne version. Les nouvelles fonctions de l'interface, comme le mode Agent, resteront absentes jusqu'à sa mise à jour. Lancez la mise à jour ci-dessous pour reconstruire l'application. Si cet avertissement persiste, réinstallez-la avec le dernier installateur Desktop.",
+      "Le runtime Max a été mis à jour, mais l'application Desktop utilise encore une ancienne version. Les nouvelles fonctions de l'interface, comme le mode Agent, resteront absentes jusqu'à sa mise à jour. Lancez la mise à jour ci-dessous pour reconstruire l'application. Si cet avertissement persiste, réinstallez-la avec le dernier installateur Desktop.",
     applyStatus: {
       noReturn:
-        'Le backend ne s’est pas reconnecté. La mise à jour n’est peut-être pas terminée — vérifiez la machine qui exécute Kunomax.'
+        'Le backend ne s’est pas reconnecté. La mise à jour n’est peut-être pas terminée — vérifiez la machine qui exécute Max.'
     }
   },
   install: {
     setupChoiceDesc:
-      'Connectez cette application à une machine sur laquelle Kunomax fonctionne déjà, ou installez Kunomax localement sur cet ordinateur.',
+      'Connectez cette application à une machine sur laquelle Max fonctionne déjà, ou installez Max localement sur cet ordinateur.',
     remoteSetupDesc:
-      'Entrez l’URL de votre machine. Kunomax Desktop détectera s’il a besoin d’un jeton ou d’une connexion par navigateur.',
+      'Entrez l’URL de votre machine. Max Desktop détectera s’il a besoin d’un jeton ou d’une connexion par navigateur.',
     remoteUrlTitle: 'URL de la machine',
-    remoteUrlDesc: 'Utilisez l’URL de base de Kunomax sur la machine, y compris https:// pour les connexions distantes.',
+    remoteUrlDesc: 'Utilisez l’URL de base de Max sur la machine, y compris https:// pour les connexions distantes.',
     probing: 'Détection de l’authentification de la machine...',
-    probeError: "Impossible d'atteindre cet ordinateur avec Kunomax.",
+    probeError: "Impossible d'atteindre cet ordinateur avec Max.",
     authNeedsOauth: provider => `Connectez-vous avec ${provider} avant de tester la connexion à cette machine.`,
     enterUrlFirst: 'Entrez d’abord une URL de machine.',
-    tokenDesc: 'Collez le jeton de session issu du fichier .env de Kunomax sur la machine distante.',
+    tokenDesc: 'Collez le jeton de session issu du fichier .env de Max sur la machine distante.',
     incompleteSignInTest: 'Connectez-vous avant de tester la connexion protégée par OAuth à cette machine.',
     incompleteTokenTest: 'Entrez un jeton de session avant de tester la connexion à cette machine.',
     connectExistingDesc:
@@ -828,10 +828,10 @@ export const frRedesign: RedesignOverlay = {
       gateway: 'Ordinateur',
       reconnectGateway: 'Reconnecter la machine',
       machineSettings: 'Machines',
-      restartTitle: 'Redémarrer Kunomax sur cette machine ?',
+      restartTitle: 'Redémarrer Max sur cette machine ?',
       switchToMachine: 'Passer à cette machine',
       restartBody:
-        'Les réponses en cours sur cette machine s’arrêtent. Kunomax revient en quelques secondes et se reconnecte seul.'
+        'Les réponses en cours sur cette machine s’arrêtent. Max revient en quelques secondes et se reconnecte seul.'
     },
     approvalMode: {
       perProfile: 'Par agent',
@@ -839,7 +839,7 @@ export const frRedesign: RedesignOverlay = {
     },
     statusbar: {
       gateway: 'Ordinateur',
-      gatewayRestarting: 'redémarrage de Kunomax…',
+      gatewayRestarting: 'redémarrage de Max…',
       gatewayTitle: 'Ordinateur',
       openCron: 'Ouvrir les routines',
       toggleSessionTimer: 'Minuteur de discussion',
@@ -854,7 +854,7 @@ export const frRedesign: RedesignOverlay = {
     terminalGatewayNoShellBody:
       'Cette machine n’offre pas d’accès shell ; ce terminal ne peut pas être rouvert. Fermez cet onglet.',
     terminalGatewayTooOldBody:
-      'Le Kunomax de cette machine est trop ancien pour les terminaux distants. Mettez Kunomax à jour là-bas, puis ouvrez un nouveau terminal.',
+      'Le Max de cette machine est trop ancien pour les terminaux distants. Mettez Max à jour là-bas, puis ouvrez un nouveau terminal.',
     terminalGatewayUnresolvedBody:
       'Desktop n’a pas pu charger ses machines enregistrées ; ce terminal ne peut pas encore s’ouvrir. Il s’ouvrira dès leur chargement.'
   },
@@ -904,7 +904,7 @@ export const frRedesign: RedesignOverlay = {
             `L’agent n’a pas pu se connecter à ${provider} pour cette conversation. Réessayez ; si l’échec persiste, vérifiez le fournisseur dans Paramètres.`
         },
         free_tier_model_not_free: {
-          body: 'L’agent utilise le modèle gratuit pour le moment. Connectez-vous avec un compte Kunomax gratuit pour accéder à plus de modèles.'
+          body: 'L’agent utilise le modèle gratuit pour le moment. Connectez-vous avec un compte Max gratuit pour accéder à plus de modèles.'
         },
         launch_credentials_unavailable: {
           body: 'Cette discussion a démarré avec une clé API qui a depuis été modifiée ou supprimée ; votre message n’a donc pas été envoyé. Une discussion ouverte ne passe jamais d’elle-même à une autre clé. Utilisez « Démarrer une nouvelle discussion » pour utiliser votre clé actuelle.'
@@ -917,21 +917,21 @@ export const frRedesign: RedesignOverlay = {
     approval: {
       access: {
         alwaysDescription:
-          'Le dossier est ajouté au bac à sable de cet agent. Kunomax ne le redemandera dans aucun chat.'
+          'Le dossier est ajouté au bac à sable de cet agent. Max ne le redemandera dans aucun chat.'
       },
       network: {
         alwaysDescription:
-          'Le site est ajouté aux sites autorisés de cet agent. Kunomax ne le redemandera dans aucun chat.'
+          'Le site est ajouté aux sites autorisés de cet agent. Max ne le redemandera dans aucun chat.'
       },
-      gatewayDisconnected: "Kunomax n'est pas connecté",
+      gatewayDisconnected: "Max n'est pas connecté",
       timedOutSystemLine:
         'Le délai d’approbation a expiré — la commande n’a pas été exécutée. Demandez à l’agent de réessayer ou augmentez la limite dans Paramètres → Sécurité → Délai d’approbation.',
       alwaysDescription: pattern =>
-        `Cela ajoute le motif « ${pattern} » à votre liste d’autorisation permanente (~/.kunomax/config.yaml). L’agent ne redemandera plus pour ce type de commande — que ce soit dans cette discussion ou dans une discussion future.`,
+        `Cela ajoute le motif « ${pattern} » à votre liste d’autorisation permanente (~/.max/config.yaml). L’agent ne redemandera plus pour ce type de commande — que ce soit dans cette discussion ou dans une discussion future.`,
       allowSession: 'Autoriser pour cette discussion'
     },
     clarify: {
-      gatewayDisconnected: "Kunomax n'est pas connecté"
+      gatewayDisconnected: "Max n'est pas connecté"
     },
     themePicker: {
       basicDetail: 'Pour discuter avec l’agent.'
@@ -940,7 +940,7 @@ export const frRedesign: RedesignOverlay = {
       targetProfile: (profile: string) => `S’installe pour votre agent ${profile}`
     },
     mcpSetup: {
-      gatewayDisconnected: "Kunomax n'est pas connecté",
+      gatewayDisconnected: "Max n'est pas connecté",
       reloadFailed:
         'Serveur enregistré, mais le rechargement des outils MCP a échoué — ils seront chargés dans la prochaine discussion'
     },
@@ -959,11 +959,11 @@ export const frRedesign: RedesignOverlay = {
     }
   },
   prompts: {
-    gatewayDisconnected: "Kunomax n'est pas connecté",
+    gatewayDisconnected: "Max n'est pas connecté",
     sudoDesc:
       'L’agent a besoin de votre mot de passe sudo pour exécuter une commande privilégiée. Il n’est envoyé qu’à votre agent local.',
     sudoInstallDesc:
-      'Kunomax a besoin de votre mot de passe sudo pour installer les paquets de l’écran de l’agent (TigerVNC + Xfce) sur sa machine. Il n’est envoyé qu’à cette machine.',
+      'Max a besoin de votre mot de passe sudo pour installer les paquets de l’écran de l’agent (TigerVNC + Xfce) sur sa machine. Il n’est envoyé qu’à cette machine.',
     secretDesc: 'L’agent a besoin d’un identifiant pour continuer.',
     vaultSaveDesc: origin =>
       `L’agent a atteint une page de connexion sur ${origin} et ne possède aucun identifiant pour celle-ci. Saisissez-le une fois ici : il sera chiffré sur cette machine et rempli dans la page sans que le modèle voie le mot de passe.`,
@@ -982,12 +982,12 @@ export const frRedesign: RedesignOverlay = {
     newChatsProfile: name => `Les nouvelles discussions utiliseront l’agent ${name}.`,
     setProfileFailed: 'Échec de la sélection de l’agent',
     resumeStrandedBody:
-      'La connexion à cette discussion a échoué et les nouvelles tentatives automatiques ont été abandonnées. Vérifiez que Kunomax fonctionne sur la machine, puis réessayez.',
+      'La connexion à cette discussion a échoué et les nouvelles tentatives automatiques ont été abandonnées. Vérifiez que Max fonctionne sur la machine, puis réessayez.',
     poolSlotTimeoutBody:
       'Tous les emplacements de backend local sont occupés. Augmentez le nombre de backends d’agents maintenus actifs dans Paramètres → Avancé, ou réessayez après l’éviction d’un backend inactif.',
     handoff: {
       timedOut:
-        'Kunomax n’a pas pu joindre votre connexion de messagerie. Démarrez-la depuis Paramètres → Messagerie, puis réessayez le transfert.'
+        'Max n’a pas pu joindre votre connexion de messagerie. Démarrez-la depuis Paramètres → Messagerie, puis réessayez le transfert.'
     },
     sessionUnavailable: 'Discussion indisponible',
     createSessionFailed: 'Impossible de créer une nouvelle discussion',
@@ -1043,7 +1043,7 @@ export const frRedesign: RedesignOverlay = {
     emptyHelp: 'Les discussions Claude Code et Codex de cette machine apparaîtront ici.',
     searchHelp: 'Essayez un autre titre ou dossier, ou chargez davantage de discussions.',
     more: 'Charger davantage de discussions',
-    chooseHelp: 'Choisissez une discussion pour lire son historique avant de l’importer dans Kunomax.'
+    chooseHelp: 'Choisissez une discussion pour lire son historique avant de l’importer dans Max.'
   },
   titlebar: {
     searchTitle: 'Rechercher des discussions, vues et actions',
@@ -1065,13 +1065,13 @@ export const frRedesign: RedesignOverlay = {
   },
   freeTier: {
     unreachableBody:
-      'Kunomax n’a pas pu joindre le service Kunomax pour terminer votre connexion. Vérifiez votre connexion Internet et réessayez. Votre discussion reste disponible.',
+      'Max n’a pas pu joindre le service Max pour terminer votre connexion. Vérifiez votre connexion Internet et réessayez. Votre discussion reste disponible.',
     setupFailed: {
       locked:
-        'Cette discussion ne peut pas continuer sans connexion. Connectez-vous ou créez un compte Kunomax gratuit pour poursuivre.'
+        'Cette discussion ne peut pas continuer sans connexion. Connectez-vous ou créez un compte Max gratuit pour poursuivre.'
     },
     busyBody: wait =>
-      `Kunomax n’a pas pu terminer votre connexion car le service Kunomax est occupé. Réessayez dans ${wait}. Votre discussion reste disponible entre-temps.`
+      `Max n’a pas pu terminer votre connexion car le service Max est occupé. Réessayez dans ${wait}. Votre discussion reste disponible entre-temps.`
   },
   zones: {
     closeRunningBody:

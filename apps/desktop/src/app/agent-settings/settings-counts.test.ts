@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 
-import type { CronJob } from '@/kunomax'
-import type { SkillInfo, ToolsetInfo } from '@/types/kunomax'
+import type { CronJob } from '@/max'
+import type { SkillInfo, ToolsetInfo } from '@/types/max'
 
 import { agentCapabilityCounts } from './settings-counts'
 

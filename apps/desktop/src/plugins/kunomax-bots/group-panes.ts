@@ -7,7 +7,7 @@
  * tab without any of those paths importing a view.
  */
 
-import { atom } from '@kunomax/plugin-sdk'
+import { atom } from '@max/plugin-sdk'
 
 import type { CanonicalGroupOrigin } from './canonical-group-registry'
 import { $groupChatWorkspace, groupChatRoomKey } from './group-chat'

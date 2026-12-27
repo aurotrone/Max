@@ -21,14 +21,14 @@ test('group approvals stay per profile and never offer the ambient profile mode 
   const sandbox = createCoreSandbox('approval-mode')
   const receipt = path.join(sandbox.root, 'command-receipt')
   fs.writeFileSync(receipt, 'synthetic approval probe', { mode: 0o600 })
-  writeProviderHome(sandbox.kunomaxHome, provider.url)
-  writeProviderHome(path.join(sandbox.kunomaxHome, 'profiles', 'programmer'), provider.url, '', 'off')
-  writeProviderHome(path.join(sandbox.kunomaxHome, 'profiles', 'reviewer'), provider.url, '', 'manual')
+  writeProviderHome(sandbox.maxHome, provider.url)
+  writeProviderHome(path.join(sandbox.maxHome, 'profiles', 'programmer'), provider.url, '', 'off')
+  writeProviderHome(path.join(sandbox.maxHome, 'profiles', 'reviewer'), provider.url, '', 'manual')
 
   const { app, page } = await launchCoreApp(
     coreAppEnv(sandbox, {
-      KUNOMAX_INSTALL_STATE_DIR: path.join(sandbox.root, 'install-state'),
-      KUNOMAX_DISABLE_LAZY_INSTALLS: '1'
+      MAX_INSTALL_STATE_DIR: path.join(sandbox.root, 'install-state'),
+      MAX_DISABLE_LAZY_INSTALLS: '1'
     })
   )
 

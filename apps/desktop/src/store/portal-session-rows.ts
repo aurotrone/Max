@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import {
   $portalNonExplicitShelfSessions,
   $portalProjectSessions,

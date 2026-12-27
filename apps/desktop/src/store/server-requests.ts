@@ -1,4 +1,4 @@
-import type { ServerRequest } from '@kunomax/shared'
+import type { ServerRequest } from '@max/shared'
 
 /**
  * Live server→client requests (`tui_gateway/server_requests.py`) keyed by

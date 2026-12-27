@@ -1,4 +1,4 @@
-import { externalUrlTarget } from '@kunomax/shared'
+import { externalUrlTarget } from '@max/shared'
 
 import { providerDisplayName } from './model-status-label'
 
@@ -77,7 +77,7 @@ export const ERROR_CODE_KEYS = [
   // Raised by the desktop, never by the backend: the backend reported a turn
   // over after its events stopped, and no reply reached this window.
   'no_reply',
-  // The Kunomax free tier refused or could not serve the turn (agent/error_surface.py
+  // The Max free tier refused or could not serve the turn (agent/error_surface.py
   // `free_tier_<kind>`). The backend's sentence rides in `message` and is the card body.
   'free_tier_disabled',
   'free_tier_rate_limited',
@@ -108,7 +108,7 @@ export interface ErrorSurface {
    *  the fix is signing in again (expired/revoked grant); `api_key` means a
    *  key needs replacing. Absent from older backends. */
   authKind?: 'api_key' | 'oauth'
-  /** Auth layer only: display name of the failing provider ("Kunomax Portal"). */
+  /** Auth layer only: display name of the failing provider ("Max Portal"). */
   providerLabel?: string
   /** Auth layer, api_key only: the env var holding the rejected key
    *  (OPENAI_API_KEY). Deep-links Settings → Keys to that row. Absent from
@@ -207,7 +207,7 @@ const OAUTH_ONLY_PROVIDERS: ReadonlySet<string> = new Set([
 
 const OAUTH_AUTH_ERROR_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bnot logged into nous portal\b|\bno (?:access|refresh) token found for nous portal\b/i, 'nous'],
-  [/\bno codex credentials\b|\bkunomax auth add openai-codex\b/i, 'openai-codex'],
+  [/\bno codex credentials\b|\bmax auth add openai-codex\b/i, 'openai-codex'],
   [/\bno xai oauth credentials\b|\bnot logged into xai oauth\b/i, 'xai-oauth'],
   [/\bnot logged into minimax oauth\b|\bno minimax oauth credentials\b/i, 'minimax-oauth']
 ]
@@ -351,7 +351,7 @@ export function formatCountdown(remainingMs: number): string {
   return hours > 0 ? `${hours}h ${tail}` : tail.replace(/^0/, '')
 }
 
-/** True when the Kunomax free tier refused or could not serve the turn: the way
+/** True when the Max free tier refused or could not serve the turn: the way
  *  forward is the free sign-in (or another provider), never an OAuth re-login. */
 export function isFreeTierSurface(surface: ErrorSurface | null | undefined): boolean {
   return typeof surface?.code === 'string' && surface.code.startsWith('free_tier_')
@@ -406,7 +406,7 @@ export interface SessionRoute {
 }
 
 // Bare `custom` is the transport class every named endpoint shares, not a route
-// (kunomax_cli/runtime_provider_custom.py::is_routable_provider), so it names no
+// (max_cli/runtime_provider_custom.py::is_routable_provider), so it names no
 // provider to compare: the session reports the named endpoint instead.
 const comparableProvider = (provider: string | undefined): string => {
   const value = provider?.trim().toLowerCase() ?? ''
@@ -461,7 +461,7 @@ export function formatErrorDiagnostics(input: {
   const model = input.surface?.model || input.model
 
   const lines = [
-    '── Kunomax error details ──',
+    '── Max error details ──',
     input.failedAt ? `time: ${new Date(input.failedAt * 1000).toISOString()}` : null,
     input.surface ? `layer: ${input.surface.layer}` : null,
     input.surface ? `code: ${input.surface.code}` : null,
@@ -495,7 +495,7 @@ export type ErrorActionId =
   | 'compress'
   | 'start_new_session'
   | 'edit_message'
-  | 'open_kunomax_folder'
+  | 'open_max_folder'
   | 'continue'
   | 'open_provider_settings'
   | 'open_setup_guide_tls'
@@ -512,8 +512,8 @@ export interface ErrorCardActions {
 }
 
 export const ERROR_SETUP_GUIDE_URLS = {
-  tls: 'https://kunomax.cc.cd/docs/user-guide/security#tls-certificate-trust',
-  local: 'https://kunomax.cc.cd/docs/user-guide/local-models#using-your-own-llama-server'
+  tls: 'https://max.cc.cd/docs/user-guide/security#tls-certificate-trust',
+  local: 'https://max.cc.cd/docs/user-guide/local-models#using-your-own-llama-server'
 } as const
 
 /** Provider pages where the user fixes an account-level routing/privacy block. */
@@ -522,7 +522,7 @@ const PROVIDER_SETTINGS_URLS: Record<string, string> = {
   nous: 'https://portal.nousresearch.com'
 }
 
-/** The provider's own settings page (privacy/data policy), when Kunomax knows one. */
+/** The provider's own settings page (privacy/data policy), when Max knows one. */
 export function providerSettingsUrl(surface?: ErrorSurface | null): string | undefined {
   return PROVIDER_SETTINGS_URLS[(surface?.provider || '').toLowerCase()]
 }
@@ -533,7 +533,7 @@ const CODE_ACTIONS: Partial<Record<ErrorCodeKey, ErrorCardActions>> = {
   content_policy_blocked: { primary: 'edit_message' },
   context_overflow: { primary: 'compress', secondary: 'start_new_session' },
   data_policy_denied: { primary: 'choose_model', secondary: 'start_new_session' },
-  disk_full: { primary: 'open_kunomax_folder', secondary: 'retry' },
+  disk_full: { primary: 'open_max_folder', secondary: 'retry' },
   free_tier_at_capacity: { primary: 'sign_in_free_tier', secondary: 'retry' },
   // The allowance is several limits at once, so neither the card nor Retry promises a refresh.
   free_tier_rate_limited: { primary: 'sign_in_free_tier', secondary: 'connect_provider' },

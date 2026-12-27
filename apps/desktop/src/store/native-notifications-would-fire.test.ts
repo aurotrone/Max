@@ -18,7 +18,7 @@ import {
 import { __resetNativeNotifyBaselineForTests, markNativeNotifyBaseline } from './notify-baseline'
 import { setActiveSessionId } from './session'
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
 const shown: string[] = []
 
 class FakeNotification {
@@ -48,8 +48,8 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete desktopWindow.kunomaxDesktop
-  delete document.documentElement.dataset.kunomaxDesktopHost
+  delete desktopWindow.maxDesktop
+  delete document.documentElement.dataset.maxDesktopHost
   setActiveSessionId(null)
   __resetTrackedDesktopChatSessionsForTests()
   vi.unstubAllGlobals()
@@ -71,7 +71,7 @@ describe('turnDoneNotificationWouldFire', () => {
     'Desktop: enabled %s, turnDone %s, quiet %s, focused %s, hidden %s, active %s agrees with dispatch',
     async (enabled, turnDone, quiet, focused, hidden, active) => {
       const supported = Promise.resolve(true)
-      desktopWindow.kunomaxDesktop = { notify: vi.fn(async () => true), notifySupported: () => supported } as unknown as Window['kunomaxDesktop']
+      desktopWindow.maxDesktop = { notify: vi.fn(async () => true), notifySupported: () => supported } as unknown as Window['maxDesktop']
       const sessionId = `session-${(counter += 1)}`
       setNativeNotifyEnabled(enabled)
       setNativeNotifyKind('turnDone', turnDone)
@@ -99,7 +99,7 @@ describe('turnDoneNotificationWouldFire', () => {
     let answer = (_supported: boolean) => undefined as void
     const reply = new Promise<boolean>(resolve => (answer = resolve))
     const notifySupported = vi.fn(() => reply)
-    desktopWindow.kunomaxDesktop = { notify: vi.fn(async () => true), notifySupported } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { notify: vi.fn(async () => true), notifySupported } as unknown as Window['maxDesktop']
     const sessionId = `session-${(counter += 1)}`
     setActiveSessionId(sessionId)
     setWindow({ focused: false, hidden: true })
@@ -130,7 +130,7 @@ describe('turnDoneNotificationWouldFire', () => {
       .fn<() => Promise<boolean>>()
       .mockRejectedValueOnce(new Error('ipc transient failure'))
       .mockResolvedValueOnce(true)
-    desktopWindow.kunomaxDesktop = { notify: vi.fn(async () => true), notifySupported } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { notify: vi.fn(async () => true), notifySupported } as unknown as Window['maxDesktop']
 
     await readHostNotifySupport()
     expect(turnDoneHostCanAlert()).toBe(false)
@@ -145,8 +145,8 @@ describe('turnDoneNotificationWouldFire', () => {
   })
 
   it.each(['granted', 'denied', 'default'] as const)('Webapp: live permission %s agrees with what the browser shows', permission => {
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-    desktopWindow.kunomaxDesktop = { notify: async (payload: BrowserNotifyPayload) => showBrowserNotification(payload) } as unknown as Window['kunomaxDesktop']
+    document.documentElement.dataset.maxDesktopHost = 'browser'
+    desktopWindow.maxDesktop = { notify: async (payload: BrowserNotifyPayload) => showBrowserNotification(payload) } as unknown as Window['maxDesktop']
     FakeNotification.permission = permission
     const sessionId = `session-${(counter += 1)}`
     setActiveSessionId(sessionId)
@@ -161,7 +161,7 @@ describe('turnDoneNotificationWouldFire', () => {
 
   it('agrees with dispatch for tracked non-active Desktop chats when backgrounded and when focused', async () => {
     const supported = Promise.resolve(true)
-    desktopWindow.kunomaxDesktop = { notify: vi.fn(async () => true), notifySupported: () => supported } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { notify: vi.fn(async () => true), notifySupported: () => supported } as unknown as Window['maxDesktop']
     const trackedId = `session-${(counter += 1)}`
     setActiveSessionId('other-chat')
     noteDesktopChatSession(trackedId)
@@ -181,7 +181,7 @@ describe('turnDoneNotificationWouldFire', () => {
 describe('turnDoneHostCanAlert', () => {
   it('checks prefs, turnDone kind, baseline, and Desktop host support independent of active session', async () => {
     const supported = Promise.resolve(true)
-    desktopWindow.kunomaxDesktop = { notify: vi.fn(async () => true), notifySupported: () => supported } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { notify: vi.fn(async () => true), notifySupported: () => supported } as unknown as Window['maxDesktop']
     setActiveSessionId(null)
     setWindow({ focused: true, hidden: false })
 

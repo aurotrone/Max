@@ -1,4 +1,4 @@
-import type * as PluginSdk from '@kunomax/plugin-sdk'
+import type * as PluginSdk from '@max/plugin-sdk'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -8,14 +8,14 @@ import { $apiRequestScope } from '@/api/client'
 import { newAgentTarget } from '@/app/agent-settings/new-agent-button'
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { en } from '@/i18n/en'
 import { TOUCH_POINTER_QUERY } from '@/lib/touch-interaction'
-import { $botMeta, $lastRoster } from '@/plugins/kunomax-bots/data'
-import { botsText } from '@/plugins/kunomax-bots/i18n'
-import { rosterSectionRenderers } from '@/plugins/kunomax-bots/roster-pane-sections'
-import { botWorkspaceOwnerKey } from '@/plugins/kunomax-bots/routing'
-import { $botSections } from '@/plugins/kunomax-bots/user-sections'
+import { $botMeta, $lastRoster } from '@/plugins/max-bots/data'
+import { botsText } from '@/plugins/max-bots/i18n'
+import { rosterSectionRenderers } from '@/plugins/max-bots/roster-pane-sections'
+import { botWorkspaceOwnerKey } from '@/plugins/max-bots/routing'
+import { $botSections } from '@/plugins/max-bots/user-sections'
 import { $hiddenSidebarAgents, $hiddenSidebarAgentsExpanded } from '@/store/agent-sidebar-preferences'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $fleetRoster } from '@/store/fleet-roster'
@@ -44,10 +44,10 @@ import { PortalBotAgentDialogs } from './portal-bot-agent-items'
 
 // Bot Mode loaded; its Screen row stands in as a marker, so mounting it (which reads a status) shows.
 const botMode = vi.hoisted(() => ({ loaded: true }))
-vi.mock('@/plugins/kunomax-bots/i18n', async original =>
+vi.mock('@/plugins/max-bots/i18n', async original =>
   (await import('@/test/bots-screen-mocks')).botsI18nMock(original)
 )
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
+vi.mock('@max/plugin-sdk', async importOriginal => {
   const sdk = await importOriginal<typeof PluginSdk>()
 
   return { ...sdk, host: { ...sdk.host, requestProfile: async () => ({ profiles: [] }) } }
@@ -308,7 +308,7 @@ it('HADESK-625: a dragstarted press that never travels still folds the machine',
   const dataTransfer = {
     effectAllowed: 'none',
     setData: vi.fn(),
-    types: ['application/x-kunomax-portal-machine']
+    types: ['application/x-max-portal-machine']
   }
 
   fireEvent.pointerDown(row, { button: 0, clientX: 20, clientY: 20 })
@@ -332,7 +332,7 @@ it('HADESK-625: a real pointer drag still reorders machines', () => {
   const dataTransfer = {
     effectAllowed: 'none',
     setData: vi.fn(),
-    types: ['application/x-kunomax-portal-machine']
+    types: ['application/x-max-portal-machine']
   }
 
   fireEvent.pointerDown(studioRow, { button: 0, clientX: 10, clientY: 10 })
@@ -1245,7 +1245,7 @@ it('keeps Move up, Move down, and drag-drop inside the pinned or unpinned run', 
   const makeDrag = () => ({
     effectAllowed: 'none',
     setData: vi.fn(),
-    types: ['application/x-kunomax-portal-agent']
+    types: ['application/x-max-portal-agent']
   })
   const crossDrag = makeDrag()
   fireEvent.dragStart(headingOf('alpha'), { dataTransfer: crossDrag })
@@ -1350,8 +1350,8 @@ it('HADESK-439: merges null and local into one device heading and keeps DOM node
     label,
     profile
   })
-  const nullDefault = localRow(null, 'default', 'Kunomax')
-  const localDefault = localRow('local', 'default', 'Kunomax')
+  const nullDefault = localRow(null, 'default', 'Max')
+  const localDefault = localRow('local', 'default', 'Max')
   const localOps = localRow('local', 'ops', 'Ops')
 
   const onToggle = vi.fn()

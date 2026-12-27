@@ -14,7 +14,7 @@ Frontend design guidance, upstream-maintained (impeccable).
 
 | | |
 |---|---|
-| Source | Optional — install with `kunomax skills install official/creative/impeccable` |
+| Source | Optional — install with `max skills install official/creative/impeccable` |
 | Path | `optional-skills/creative/impeccable` |
 | Version | `4.1.2` |
 | Author | Paul Bakaus (pbakaus) |
@@ -26,15 +26,15 @@ Frontend design guidance, upstream-maintained (impeccable).
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Kunomax loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that Max loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # Impeccable (upstream-maintained)
 
 > **Catalog stub.** This entry is maintained upstream at
 > [pbakaus/impeccable](https://github.com/pbakaus/impeccable): the project
-> ships and verifies a Kunomax-native skill bundle under `.kunomax/skills/`.
-> `kunomax skills install impeccable` pulls the current bundle live from that
+> ships and verifies a Max-native skill bundle under `.max/skills/`.
+> `max skills install impeccable` pulls the current bundle live from that
 > repo (quarantined and scanned like any hub install) — this directory holds
 > only the catalog metadata, so the vendored copy can never go stale.
 

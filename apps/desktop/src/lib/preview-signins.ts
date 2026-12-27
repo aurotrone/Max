@@ -19,7 +19,7 @@ export async function syncPreviewSignins(
   enabled: boolean,
   scope: PreviewSigninsScope | undefined
 ): Promise<null | PreviewSigninsResult> {
-  const bridge = window.kunomaxDesktop?.syncPreviewSignins
+  const bridge = window.maxDesktop?.syncPreviewSignins
 
   if (!bridge) {
     return null

@@ -47,7 +47,7 @@ DEDUP_WINDOW_SECONDS = 300
 DEDUP_MAX_SIZE = 1000
 RECONNECT_BACKOFF = [2, 5, 10, 30, 60]
 STREAM_TIMEOUT_SECONDS = 90  # ntfy keepalive default is 55s; give margin
-_ECHO_TAG = "kunomax-agent"  # tag added to outgoing messages for echo-loop prevention
+_ECHO_TAG = "max-agent"  # tag added to outgoing messages for echo-loop prevention
 _MARKDOWN_TRUTHY = ("1", "true", "yes")
 
 
@@ -357,14 +357,14 @@ async def _standalone_send(
 
 
 def register(ctx) -> None:
-    """Plugin entry point — called by the Kunomax plugin system at startup."""
+    """Plugin entry point — called by the Max plugin system at startup."""
     ctx.register_platform(
         target_ref_syntax_fn=parse_nonempty,
         name="ntfy", label="ntfy", adapter_factory=lambda cfg: NtfyAdapter(cfg),
-        dashboard_description="Chat with Kunomax over ntfy push topics (ntfy.sh or self-hosted).",
-        docs_url="https://kunomax.cc.cd/docs/user-guide/messaging/ntfy",
+        dashboard_description="Chat with Max over ntfy push topics (ntfy.sh or self-hosted).",
+        docs_url="https://max.cc.cd/docs/user-guide/messaging/ntfy",
         check_fn=check_requirements, validate_config=validate_config, is_connected=is_connected,
-        required_env=["NTFY_TOPIC"], install_hint="pip install httpx   # already a Kunomax dependency",
+        required_env=["NTFY_TOPIC"], install_hint="pip install httpx   # already a Max dependency",
         env_enablement_fn=_env_enablement,  # env-only setups show in `gateway status`
         cron_deliver_env_var="NTFY_HOME_CHANNEL",
         standalone_sender_fn=_standalone_send,  # out-of-process cron delivery

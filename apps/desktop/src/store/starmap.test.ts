@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { StarmapGraph } from '@/types/kunomax'
+import type { StarmapGraph } from '@/types/max'
 
 const { fetches } = vi.hoisted(() => ({
   fetches: [] as Array<{ reject: (error: unknown) => void; resolve: (graph: StarmapGraph) => void }>
 }))
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getStarmapGraph: () =>
     new Promise<StarmapGraph>((resolve, reject) => {
       fetches.push({ reject, resolve })

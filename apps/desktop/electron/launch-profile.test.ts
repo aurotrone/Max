@@ -23,28 +23,28 @@ function withStoredProfile(profile: string, run: (target: string) => void) {
 }
 
 test('parses both --profile spellings and ignores a missing flag', () => {
-  assert.equal(parseLaunchProfile(['Kunomax.exe', '--profile', 'desktop']), 'desktop')
-  assert.equal(parseLaunchProfile(['Kunomax.exe', '--profile=desktop']), 'desktop')
-  assert.equal(parseLaunchProfile(['open', '-a', 'Kunomax', '--args', '--profile', 'work']), 'work')
-  assert.equal(parseLaunchProfile(['Kunomax.exe', '--local']), null)
-  assert.equal(parseLaunchProfile(['Kunomax.exe']), null)
+  assert.equal(parseLaunchProfile(['Max.exe', '--profile', 'desktop']), 'desktop')
+  assert.equal(parseLaunchProfile(['Max.exe', '--profile=desktop']), 'desktop')
+  assert.equal(parseLaunchProfile(['open', '-a', 'Max', '--args', '--profile', 'work']), 'work')
+  assert.equal(parseLaunchProfile(['Max.exe', '--local']), null)
+  assert.equal(parseLaunchProfile(['Max.exe']), null)
 })
 
 test('normalizes a launch profile the same way the CLI does', () => {
-  assert.equal(parseLaunchProfile(['Kunomax.exe', '--profile', '  Desktop  ']), 'desktop')
-  assert.equal(parseLaunchProfile(['Kunomax.exe', '--profile=Work']), 'work')
-  assert.equal(parseLaunchProfile(['Kunomax.exe', '--profile', 'default']), 'default')
-  assert.equal(parseLaunchProfile(['Kunomax.exe', '--profile']), null)
-  assert.equal(parseLaunchProfile(['Kunomax.exe', '--profile=']), null)
-  assert.equal(parseLaunchProfile(['Kunomax.exe', '--profile', 'my profile']), null)
-  assert.equal(parseLaunchProfile(['Kunomax.exe', '--profile', '-desktop']), null)
+  assert.equal(parseLaunchProfile(['Max.exe', '--profile', '  Desktop  ']), 'desktop')
+  assert.equal(parseLaunchProfile(['Max.exe', '--profile=Work']), 'work')
+  assert.equal(parseLaunchProfile(['Max.exe', '--profile', 'default']), 'default')
+  assert.equal(parseLaunchProfile(['Max.exe', '--profile']), null)
+  assert.equal(parseLaunchProfile(['Max.exe', '--profile=']), null)
+  assert.equal(parseLaunchProfile(['Max.exe', '--profile', 'my profile']), null)
+  assert.equal(parseLaunchProfile(['Max.exe', '--profile', '-desktop']), null)
 })
 
 test('a launch --profile is persisted before the backend reads active-profile.json', () => {
   withStoredProfile('stored', target => {
     const preferences = createDesktopProfilePreferences(target)
 
-    const launched = applyLaunchProfileOverride(['Kunomax.exe', '--profile', 'desktop'], name => {
+    const launched = applyLaunchProfileOverride(['Max.exe', '--profile', 'desktop'], name => {
       preferences.remember(name)
     })
 
@@ -60,7 +60,7 @@ test('--profile=<name> persists the same profile the space spelling does', () =>
   withStoredProfile('stored', target => {
     const preferences = createDesktopProfilePreferences(target)
 
-    applyLaunchProfileOverride(['Kunomax.exe', '--ozone-platform=wayland', '--profile=desktop'], name => {
+    applyLaunchProfileOverride(['Max.exe', '--ozone-platform=wayland', '--profile=desktop'], name => {
       preferences.remember(name)
     })
 
@@ -70,11 +70,11 @@ test('--profile=<name> persists the same profile the space spelling does', () =>
 
 test('a missing or invalid flag does not change the stored profile', () => {
   for (const argv of [
-    ['Kunomax.exe'],
-    ['Kunomax.exe', '--local'],
-    ['Kunomax.exe', '--profile'],
-    ['Kunomax.exe', '--profile', 'Not a name'],
-    ['Kunomax.exe', '--profile=../desktop']
+    ['Max.exe'],
+    ['Max.exe', '--local'],
+    ['Max.exe', '--profile'],
+    ['Max.exe', '--profile', 'Not a name'],
+    ['Max.exe', '--profile=../desktop']
   ]) {
     withStoredProfile('stored', target => {
       const before = fs.readFileSync(target, 'utf8')

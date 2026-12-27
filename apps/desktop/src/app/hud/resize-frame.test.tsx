@@ -23,7 +23,7 @@ describe('HudShell resize-frame engagement gates', () => {
   afterEach(() => {
     cleanup()
     vi.restoreAllMocks()
-    delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as { maxDesktop?: unknown }).maxDesktop
   })
 
   const shellOf = (container: HTMLElement) => {
@@ -80,7 +80,7 @@ describe('HudShell resize-frame engagement gates', () => {
   })
 
   it('a solid-input host keeps the frame live unconditionally', () => {
-    Object.assign(window, { kunomaxDesktop: { hud: { windowing: { solid: true } } } })
+    Object.assign(window, { maxDesktop: { hud: { windowing: { solid: true } } } })
 
     const { container } = render(
       <MemoryRouter>

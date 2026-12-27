@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { getKunomaxConfigRecord, peekConfigReadOrigin, retainConfigReadOrigin, saveKunomaxConfig } from '@/kunomax'
+import { getMaxConfigRecord, peekConfigReadOrigin, retainConfigReadOrigin, saveMaxConfig } from '@/max'
 import { notifyError } from '@/store/notifications'
-import type { KunomaxConfigRecord } from '@/types/kunomax'
+import type { MaxConfigRecord } from '@/types/max'
 
 const DEFAULT_AUTO_ARCHIVE_DAYS = 3
 
@@ -24,20 +24,20 @@ export interface AutoArchiveConfig {
 // setting. Pins are exempt on the backend, so pinned chats survive regardless.
 // Null until the config is read: the control stays unmounted if it cannot be.
 export function useAutoArchiveConfig(failedMessage: string): AutoArchiveConfig | null {
-  const [config, setConfig] = useState<KunomaxConfigRecord | null>(null)
+  const [config, setConfig] = useState<MaxConfigRecord | null>(null)
   const [enabled, setEnabled] = useState(false)
   const [days, setDays] = useState(DEFAULT_AUTO_ARCHIVE_DAYS)
 
   useEffect(() => {
     // Config REST is only reachable through the Electron bridge; skip in
     // non-Electron contexts (tests/storybook) rather than throwing.
-    if (!window.kunomaxDesktop) {
+    if (!window.maxDesktop) {
       return
     }
 
     let alive = true
 
-    void getKunomaxConfigRecord()
+    void getMaxConfigRecord()
       .then(record => {
         if (!alive) {
           return
@@ -82,7 +82,7 @@ export function useAutoArchiveConfig(failedMessage: string): AutoArchiveConfig |
 
       // Sparse patch: PUT /api/config deep-merges, and echoing the cached
       // snapshot would overwrite keys other surfaces changed since it loaded.
-      saveKunomaxConfig({ sessions: { auto_archive: autoArchive, auto_archive_days: archiveDays } }, writeScope).catch(
+      saveMaxConfig({ sessions: { auto_archive: autoArchive, auto_archive_days: archiveDays } }, writeScope).catch(
         err => notifyError(err, failedMessage)
       )
     },

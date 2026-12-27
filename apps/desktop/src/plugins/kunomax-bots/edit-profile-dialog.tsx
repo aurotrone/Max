@@ -18,7 +18,7 @@ import {
   Textarea,
   useI18n,
   useValue
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 import { useState } from 'react'
 
 import { botAppearance } from './avatar'

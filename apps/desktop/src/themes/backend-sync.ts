@@ -1,7 +1,7 @@
 /**
- * Live skin sync from the Kunomax backend.
+ * Live skin sync from the Max backend.
  *
- * The backend resolves the active skin (built-in or `$KUNOMAX_HOME/skins/*.yaml`)
+ * The backend resolves the active skin (built-in or `$MAX_HOME/skins/*.yaml`)
  * and announces it on `gateway.ready` / `skin.changed`, and answers `config.get
  * skin` with the same payload. `ingestBackendSkin` folds that into the desktop:
  *
@@ -12,12 +12,12 @@
  *      `$pendingSkinApply`, which the ThemeProvider drains through `setTheme`.
  *
  * `gateway.ready` seeds the baseline WITHOUT applying, so a fresh connect never
- * stomps the user's persisted desktop theme; only a genuine name change (Kunomax
+ * stomps the user's persisted desktop theme; only a genuine name change (Max
  * authoring/activating a skin from a prompt, or `/skin` elsewhere) repaints.
  */
 
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
-import type { KunomaxSkin } from '@kunomax/shared/skin'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
+import type { MaxSkin } from '@max/shared/skin'
 import { atom } from 'nanostores'
 
 import { readJson, writeJson } from '@/lib/storage'
@@ -31,12 +31,12 @@ import { type DesktopTheme, isValidTheme } from './types'
 // resolve a persisted skin pick synchronously, like a built-in or a user
 // install. Without it the stored name failed `resolveTheme` on every launch
 // and the app silently painted the default until the next `skin.changed`.
-const BACKEND_THEMES_KEY = 'kunomax-desktop-backend-themes-v1'
+const BACKEND_THEMES_KEY = 'max-desktop-backend-themes-v1'
 
 // Electron reads the active local `display.skin` before it creates the
 // renderer. Seed it alongside the existing cache so an unreachable primary
 // gateway cannot leave a first-time custom skin unknown to the theme registry.
-const localSkinPayload = typeof window === 'undefined' ? null : (window.kunomaxDesktop?.localSkin ?? null)
+const localSkinPayload = typeof window === 'undefined' ? null : (window.maxDesktop?.localSkin ?? null)
 const localSkin = localSkinPayload?.skin ?? null
 const localDisplaySkinName = (localSkin?.name ?? '').trim() || null
 export const localDisplaySkinProfile = localDisplaySkinName
@@ -48,7 +48,7 @@ export const localDisplaySkinProfile = localDisplaySkinName
 const cacheable = (name: string) => !BUILTIN_THEMES[name] && !RETIRED_SKINS.has(name)
 
 // Dropped entries are written back out, so a stale shadow (the reverted #130015
-// build cached the CLI `default` skin as a second "Classic Kunomax") is gone from
+// build cached the CLI `default` skin as a second "Classic Max") is gone from
 // disk on the first launch, not only hidden until the next registry change.
 const readCached = (): Record<string, DesktopTheme> => {
   const stored = Object.entries(readJson<Record<string, unknown>>(BACKEND_THEMES_KEY) ?? {})
@@ -96,7 +96,7 @@ const lastSyncedByOwner = new Map<string, { applied: boolean; name: string }>()
 // same profile on two gateways, can each own a `neon.yaml` (or a `mono` with its own CSS): a copy
 // that is not on screen waits here and replaces the shared entries only when its owner becomes
 // the active one. A gateway switch reuses the open socket, so no fresh `gateway.ready` repaints it.
-const skinsByOwner = new Map<string, Map<string, KunomaxSkin>>()
+const skinsByOwner = new Map<string, Map<string, MaxSkin>>()
 // Each owner's current skin name, so a gateway switch rebuilds `$backendProfileSkins` from its own.
 const currentSkinByOwner = new Map<string, string>()
 // The connection on screen (`''` until one is named: a single-gateway session never names it).
@@ -113,7 +113,7 @@ const ownerConnection = (connectionId?: null | string) => connectionId?.trim() |
 // Electron's boot-time local skin (`localSkin`): this computer's `display.skin`, i.e. the local
 // gateway's, read before that gateway reports. It is the boot profile's fallback until the local
 // gateway reports that profile, and it applies only while the local gateway is on screen.
-let bootSkin: null | { name: string; profile: string; skin: KunomaxSkin } = null
+let bootSkin: null | { name: string; profile: string; skin: MaxSkin } = null
 
 /** The boot skin when the connection on screen is this computer's (`local`, or not yet named). */
 const bootSkinOnScreen = () =>
@@ -243,8 +243,8 @@ function paletteOnly(name: string, theme: DesktopTheme | null): DesktopTheme | n
   return palette
 }
 
-function rememberOwnerSkin(owner: string, name: string, skin: KunomaxSkin): void {
-  const skins = skinsByOwner.get(owner) ?? new Map<string, KunomaxSkin>()
+function rememberOwnerSkin(owner: string, name: string, skin: MaxSkin): void {
+  const skins = skinsByOwner.get(owner) ?? new Map<string, MaxSkin>()
   // Report order: `default` and `nous` share a stylesheet key, and the later report wins it.
   skins.delete(name)
   skins.set(name, skin)
@@ -317,7 +317,7 @@ export function activateConnectionSkins(connectionId: null | string): void {
 /** Keep the report for its owner, whose key it returns (`null`: another gateway that named no
  *  connection); only the connection on screen fills `$backendProfileSkins`. */
 function rememberReport(
-  skin: KunomaxSkin,
+  skin: MaxSkin,
   name: string,
   profileKey: string,
   options: IngestBackendSkinOptions
@@ -374,7 +374,7 @@ function recordApplyBaseline(owner: string, name: string, apply: boolean): void 
  * records the baseline; `apply: true` (runtime change / poll) repaints on a name
  * change. Built-in names keep the desktop's own palette but can still be applied.
  */
-export function ingestBackendSkin(skin: KunomaxSkin | undefined | null, options: IngestBackendSkinOptions): void {
+export function ingestBackendSkin(skin: MaxSkin | undefined | null, options: IngestBackendSkinOptions): void {
   const { apply, activeConnection = true, background = false } = options
   const name = (skin && typeof skin === 'object' ? (skin.name ?? '') : '').trim()
 
@@ -382,14 +382,14 @@ export function ingestBackendSkin(skin: KunomaxSkin | undefined | null, options:
     return
   }
 
-  const theme = cacheable(name) ? skinToDesktopTheme(skin as KunomaxSkin) : null
+  const theme = cacheable(name) ? skinToDesktopTheme(skin as MaxSkin) : null
 
   if (cacheable(name) && !theme) {
     return
   }
 
   const profileKey = normalizeProfileKey(options.profile ?? skin?.profile ?? null)
-  const owner = rememberReport(skin as KunomaxSkin, name, profileKey, options)
+  const owner = rememberReport(skin as MaxSkin, name, profileKey, options)
 
   if (!background) {
     publishSkin(name, activeConnection ? theme : paletteOnly(name, theme), skin?.customCSS, activeConnection)

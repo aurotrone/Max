@@ -75,13 +75,13 @@ describe('host.settings', () => {
 
     expect(writes).toEqual(
       expect.arrayContaining([
-        ['kunomax.desktop.sessionListDensity', 'detailed'],
-        ['kunomax.desktop.tabStripDefault', 'never'],
-        ['kunomax.desktop.backdrop.v1', 'true'],
-        ['kunomax.desktop.intro-splash.v1', 'false'],
-        ['kunomax.desktop.reasoning.collapsedByDefault', 'true'],
-        ['kunomax.desktop.composerPopout.gesturesEnabled', 'false'],
-        ['kunomax.desktop.chat-text-scale.v1', '150']
+        ['max.desktop.sessionListDensity', 'detailed'],
+        ['max.desktop.tabStripDefault', 'never'],
+        ['max.desktop.backdrop.v1', 'true'],
+        ['max.desktop.intro-splash.v1', 'false'],
+        ['max.desktop.reasoning.collapsedByDefault', 'true'],
+        ['max.desktop.composerPopout.gesturesEnabled', 'false'],
+        ['max.desktop.chat-text-scale.v1', '150']
       ])
     )
   })

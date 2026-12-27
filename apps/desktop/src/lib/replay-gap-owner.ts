@@ -1,4 +1,4 @@
-import type { GatewayEvent } from '@kunomax/shared'
+import type { GatewayEvent } from '@max/shared'
 
 import type { SessionOwnerScope } from '@/store/session-request-router'
 

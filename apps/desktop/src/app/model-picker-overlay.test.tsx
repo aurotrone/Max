@@ -32,7 +32,7 @@ vi.mock('@/store/session-focus', async () => {
     TILE_PANE_PREFIX
   }
 })
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getLocalModelsStatus: vi.fn().mockResolvedValue({ loading: {} })
 }))

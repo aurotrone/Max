@@ -1,20 +1,20 @@
 /**
  * Shared resolver for in-app navigation targets that must stay compatible with
- * `kunomax://` deep links and `host.navigate('/path?…')`.
+ * `max://` deep links and `host.navigate('/path?…')`.
  *
  * Notification activation, deep-link delivery, and plugin `activate` payloads
  * all funnel through here so a toast click and an OS deep link land on the
  * same hash-router path.
  *
  * Supported deep-link shapes:
- *  - `kunomax://index-network/intent/1` → `/index-network/intent/1` (plugin-scoped)
- *  - `kunomax://open/my-page?item=x` → `/my-page?item=x` (generic open)
+ *  - `max://index-network/intent/1` → `/index-network/intent/1` (plugin-scoped)
+ *  - `max://open/my-page?item=x` → `/my-page?item=x` (generic open)
  *  - `/my-page?item=x` / `#/my-page?item=x` (hash-router paths)
  */
 
-export type KunomaxOpenTarget = string | { href: string } | { path: string; params?: Record<string, string> }
+export type MaxOpenTarget = string | { href: string } | { path: string; params?: Record<string, string> }
 
-const KUNOMAX_PROTOCOL = 'kunomax:'
+const MAX_PROTOCOL = 'max:'
 
 /** Hostnames owned by core deep-link handlers — never treated as plugin routes. */
 const RESERVED_DEEP_LINK_KINDS = new Set([
@@ -66,20 +66,20 @@ function isPluginDeepLinkHost(host: string): boolean {
 }
 
 /** Normalize a string target to a hash-router path, or null. */
-export function normalizeKunomaxOpenString(raw: string): string | null {
+export function normalizeMaxOpenString(raw: string): string | null {
   const trimmed = raw.trim()
 
   if (!trimmed) {
     return null
   }
 
-  if (trimmed.startsWith('kunomax://') || trimmed.startsWith(`${KUNOMAX_PROTOCOL}//`)) {
+  if (trimmed.startsWith('max://') || trimmed.startsWith(`${MAX_PROTOCOL}//`)) {
     try {
       const url = new URL(trimmed)
       const host = url.hostname || ''
       const rest = decodeURIComponent((url.pathname || '').replace(/^\//, ''))
 
-      // kunomax://open/<path>?… → /<path>?…
+      // max://open/<path>?… → /<path>?…
       if (host === 'open') {
         if (!rest) {
           return null
@@ -94,7 +94,7 @@ export function normalizeKunomaxOpenString(raw: string): string | null {
         return appendSearch(path, url.searchParams)
       }
 
-      // kunomax://index-network/intent/1 → /index-network/intent/1
+      // max://index-network/intent/1 → /index-network/intent/1
       if (!isPluginDeepLinkHost(host) || !rest) {
         return null
       }
@@ -121,13 +121,13 @@ export function normalizeKunomaxOpenString(raw: string): string | null {
 }
 
 /** Resolve any supported activate/open target to a hash-router path, or null. */
-export function resolveKunomaxOpenPath(target: KunomaxOpenTarget | null | undefined): string | null {
+export function resolveMaxOpenPath(target: MaxOpenTarget | null | undefined): string | null {
   if (target == null) {
     return null
   }
 
   if (typeof target === 'string') {
-    return normalizeKunomaxOpenString(target)
+    return normalizeMaxOpenString(target)
   }
 
   if (typeof target !== 'object') {
@@ -135,11 +135,11 @@ export function resolveKunomaxOpenPath(target: KunomaxOpenTarget | null | undefi
   }
 
   if ('href' in target && typeof target.href === 'string') {
-    return normalizeKunomaxOpenString(target.href)
+    return normalizeMaxOpenString(target.href)
   }
 
   if ('path' in target && typeof target.path === 'string') {
-    const base = normalizeKunomaxOpenString(target.path)
+    const base = normalizeMaxOpenString(target.path)
 
     if (!base) {
       return null
@@ -153,25 +153,25 @@ export function resolveKunomaxOpenPath(target: KunomaxOpenTarget | null | undefi
 
 /**
  * Build a navigate path from a parsed deep-link payload
- * (`kunomax://<kind>/<name>?…` → kind/name/params).
+ * (`max://<kind>/<name>?…` → kind/name/params).
  */
-export function pathFromKunomaxDeepLink(kind: string, name: string, params: Record<string, string> = {}): string | null {
+export function pathFromMaxDeepLink(kind: string, name: string, params: Record<string, string> = {}): string | null {
   if (!kind || !name) {
     return null
   }
 
   if (kind === 'open') {
-    return resolveKunomaxOpenPath({ path: `/${name.replace(/^\//, '')}`, params })
+    return resolveMaxOpenPath({ path: `/${name.replace(/^\//, '')}`, params })
   }
 
   if (!isPluginDeepLinkHost(kind)) {
     return null
   }
 
-  return resolveKunomaxOpenPath({ path: `/${kind}/${name.replace(/^\//, '')}`, params })
+  return resolveMaxOpenPath({ path: `/${kind}/${name.replace(/^\//, '')}`, params })
 }
 
-/** Convenience for `kunomax://open/<name>?…` payloads. */
+/** Convenience for `max://open/<name>?…` payloads. */
 export function pathFromOpenDeepLink(name: string, params: Record<string, string> = {}): string | null {
-  return pathFromKunomaxDeepLink('open', name, params)
+  return pathFromMaxDeepLink('open', name, params)
 }

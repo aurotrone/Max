@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ContextBreakdown } from '@/types/kunomax'
+import type { ContextBreakdown } from '@/types/max'
 
 import { deferred } from '../../../test/deferred'
 

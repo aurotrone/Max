@@ -31,7 +31,7 @@ interface SplashDefinition {
 
 /** The splashes that cover the chat area, first come first. A sign up that came back without signing
  *  the visitor in says so before anything else. The verdict decides which of the other two a person
- *  gets: the rename splash for someone who used Kunomax before, the first-time splash for someone new. */
+ *  gets: the rename splash for someone who used Max before, the first-time splash for someone new. */
 const SPLASHES: readonly SplashDefinition[] = [
   {
     $open: computed($signInFailed, failed => (failed ? 'shown' : null)),
@@ -146,7 +146,7 @@ interface SplashCoveredRoutesProps {
 
 // Keep the splash scrollport above the fixed toast stack so persistent errors never cover the last action.
 function reserveToastSpace(layer: HTMLDivElement | null) {
-  const region = document.querySelector<HTMLElement>('.kunomax-toast-region')
+  const region = document.querySelector<HTMLElement>('.max-toast-region')
 
   if (!layer || !region) {
     return

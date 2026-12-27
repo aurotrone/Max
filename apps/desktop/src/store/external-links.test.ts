@@ -5,7 +5,7 @@ import { storedBoolean } from '@/lib/storage'
 
 import { $alwaysExternalLinks, setAlwaysExternalLinks } from './external-links'
 
-const KEY = 'kunomax.desktop.alwaysExternalLinks.v1'
+const KEY = 'max.desktop.alwaysExternalLinks.v1'
 
 afterEach(() => {
   setAlwaysExternalLinks(false)

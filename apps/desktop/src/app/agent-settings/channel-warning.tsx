@@ -1,4 +1,4 @@
-import type { MessagingPlatformsResponse } from '@/kunomax'
+import type { MessagingPlatformsResponse } from '@/max'
 import { AlertTriangle } from '@/lib/icons'
 import { platformStatusTone } from '@/lib/platform-status'
 

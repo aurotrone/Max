@@ -52,7 +52,7 @@ const { focusOwner, hostMock } = vi.hoisted(() => {
   }
 })
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { atom } = await import('nanostores')
 
   const stub: unknown = new Proxy(function stubbed() {}, {

@@ -5,7 +5,7 @@ import type { DesktopAgentRoster } from '@/global'
 import { resolveChatAgent } from './chat-agent-identity'
 
 const LOCAL_DEFAULT = {
-  display_name: 'Kunomax',
+  display_name: 'Max',
   has_env: false,
   is_default: true,
   model: null,
@@ -23,7 +23,7 @@ const ROSTER: DesktopAgentRoster = {
       connectionLabel: 'Alpha',
       handle: 'default-alpha',
       profile: 'default',
-      profileMetadata: { title: 'Alpha Kunomax' }
+      profileMetadata: { title: 'Alpha Max' }
     },
     {
       connectionId: 'beta',
@@ -31,7 +31,7 @@ const ROSTER: DesktopAgentRoster = {
       connectionLabel: 'Beta',
       handle: 'default-beta',
       profile: 'default',
-      profileMetadata: { title: 'Beta Kunomax' }
+      profileMetadata: { title: 'Beta Max' }
     }
   ],
   primaryConnectionId: 'alpha',
@@ -59,7 +59,7 @@ describe('resolveChatAgent', () => {
       sessions: [CHAT]
     })
 
-    expect(agent).toEqual({ connectionId: 'beta', profile: 'default', title: 'Beta Kunomax' })
+    expect(agent).toEqual({ connectionId: 'beta', profile: 'default', title: 'Beta Max' })
   })
 
   it('keeps the active gateway’s profile label for a local chat', () => {
@@ -71,6 +71,6 @@ describe('resolveChatAgent', () => {
       sessions: [{ id: 'local-chat', message_count: 1, profile: 'default', title: 'Local notes' } as never]
     })
 
-    expect(agent).toEqual({ connectionId: null, profile: 'default', title: 'Kunomax' })
+    expect(agent).toEqual({ connectionId: null, profile: 'default', title: 'Max' })
   })
 })

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { ConnectorsConnectResult } from '@kunomax/shared'
+import type { ConnectorsConnectResult } from '@max/shared'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

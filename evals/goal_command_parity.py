@@ -13,11 +13,11 @@ import sys
 
 root, home, out = map(Path, sys.argv[1:4])
 home.mkdir(parents=True, exist_ok=False)
-os.environ['KUNOMAX_HOME'] = str(home)
-os.environ['KUNOMAX_NIX_BUILD'] = '1'
+os.environ['MAX_HOME'] = str(home)
+os.environ['MAX_NIX_BUILD'] = '1'
 sys.path.insert(0, str(root))
-commands = importlib.import_module("kunomax_cli.cli_commands_mixin")
-GoalManager = importlib.import_module("kunomax_cli.goals").GoalManager
+commands = importlib.import_module("max_cli.cli_commands_mixin")
+GoalManager = importlib.import_module("max_cli.goals").GoalManager
 
 manager = GoalManager(session_id='cli-oracle', default_max_turns=17)
 cli = commands.CLICommandsMixin()

@@ -1,4 +1,4 @@
-import { compactNumber } from '@kunomax/shared'
+import { compactNumber } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import type * as React from 'react'
 

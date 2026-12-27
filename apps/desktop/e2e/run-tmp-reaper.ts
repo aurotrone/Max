@@ -1,9 +1,9 @@
 /**
  * Stop the backends E2E runs start, at three points.
  *
- * Desktop dials its backend through `kunomax gateway ensure`, which spawns a detached
+ * Desktop dials its backend through `max gateway ensure`, which spawns a detached
  * `gateway run` that outlives the app on purpose (production attach mode). Closing the app
- * therefore never stops it, and an orphan rewrites its sandbox KUNOMAX_HOME after the
+ * therefore never stops it, and an orphan rewrites its sandbox MAX_HOME after the
  * fixture's rmSync, so the leaked run root reappears. Each layer below covers a teardown the
  * one before it cannot reach:
  *
@@ -15,7 +15,7 @@
  *    is dead (SIGKILLed by a CI or agent timeout, so neither teardown nor the exit hook ran).
  *
  * The run-level layers read /proc (Linux only; elsewhere they are no-ops). They only signal a
- * process whose environment carries BOTH `KUNOMAX_E2E_RUN_TMP=<root>` and a KUNOMAX_HOME under
+ * process whose environment carries BOTH `MAX_E2E_RUN_TMP=<root>` and a MAX_HOME under
  * that root, so a developer's own gateway (no run root) is never a candidate, and a root whose
  * runner is alive (a concurrent run) or unrecorded (an older harness) is left alone.
  */
@@ -67,25 +67,25 @@ export function terminateProcesses(pids: Iterable<number>, stillOurs: (pid: numb
   signal('SIGKILL')
 }
 
-function processHomeUnder(pid: number, root: string, kunomaxHome: string): boolean {
+function processHomeUnder(pid: number, root: string, maxHome: string): boolean {
   if (!procfsCensus) {
-    return isSandboxProcess(pid, kunomaxHome)
+    return isSandboxProcess(pid, maxHome)
   }
 
   const info = readProc(pid)
 
-  return Boolean(info?.cmdline) && info!.environ.split('\0').some(entry => entry.startsWith(`KUNOMAX_HOME=${root}`))
+  return Boolean(info?.cmdline) && info!.environ.split('\0').some(entry => entry.startsWith(`MAX_HOME=${root}`))
 }
 
 /**
  * SIGTERM (then SIGKILL after 15 s) every daemon recorded in a sandbox `gateway.lock` (launch
  * home and each profile home), while its environment still names this sandbox.
  */
-export function stopSandboxGatewayDaemons(root: string, kunomaxHome: string): void {
-  const profilesDir = path.join(kunomaxHome, 'profiles')
+export function stopSandboxGatewayDaemons(root: string, maxHome: string): void {
+  const profilesDir = path.join(maxHome, 'profiles')
 
   const homes = [
-    kunomaxHome,
+    maxHome,
     ...(fs.existsSync(profilesDir) ? fs.readdirSync(profilesDir).map(name => path.join(profilesDir, name)) : [])
   ]
 
@@ -95,7 +95,7 @@ export function stopSandboxGatewayDaemons(root: string, kunomaxHome: string): vo
     try {
       const pid = Number(JSON.parse(fs.readFileSync(path.join(home, 'gateway.lock'), 'utf8'))?.pid)
 
-      if (Number.isInteger(pid) && pid > 0 && processHomeUnder(pid, root, kunomaxHome)) {
+      if (Number.isInteger(pid) && pid > 0 && processHomeUnder(pid, root, maxHome)) {
         pids.add(pid)
       }
     } catch {
@@ -103,7 +103,7 @@ export function stopSandboxGatewayDaemons(root: string, kunomaxHome: string): vo
     }
   }
 
-  terminateProcesses(pids, pid => processHomeUnder(pid, root, kunomaxHome))
+  terminateProcesses(pids, pid => processHomeUnder(pid, root, maxHome))
 }
 
 /** Kernel start time of `pid` (/proc/<pid>/stat field 22): with the pid, a process identity no recycle repeats. */
@@ -135,11 +135,11 @@ function runnerAlive(root: string): boolean {
   return typeof owner.pid === 'number' && owner.start !== null && startTicks(owner.pid) === owner.start
 }
 
-/** The run root a process belongs to: its KUNOMAX_E2E_RUN_TMP, when its KUNOMAX_HOME also lies under it. */
+/** The run root a process belongs to: its MAX_E2E_RUN_TMP, when its MAX_HOME also lies under it. */
 function runRootOf(pid: number): null | string {
   const env = readProc(pid)?.environ.split('\0') ?? []
-  const root = env.find(entry => entry.startsWith('KUNOMAX_E2E_RUN_TMP='))?.slice('KUNOMAX_E2E_RUN_TMP='.length)
-  const home = env.find(entry => entry.startsWith('KUNOMAX_HOME='))?.slice('KUNOMAX_HOME='.length)
+  const root = env.find(entry => entry.startsWith('MAX_E2E_RUN_TMP='))?.slice('MAX_E2E_RUN_TMP='.length)
+  const home = env.find(entry => entry.startsWith('MAX_HOME='))?.slice('MAX_HOME='.length)
 
   return root && home?.startsWith(root + path.sep) ? root : null
 }

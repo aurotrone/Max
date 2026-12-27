@@ -2,8 +2,8 @@
  * A retry after a lost `groups.create` reply is the same request: display data that changed in
  * between (a Bot's title, a mirrored room taking the generated name) never mints a second room.
  */
-import { host } from '@kunomax/plugin-sdk'
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import { host } from '@max/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -20,8 +20,8 @@ import { setPluginCtx } from './shared'
 import type { RosterRow } from './types'
 
 const { request, notify } = vi.hoisted(() => ({ request: vi.fn(), notify: vi.fn() }))
-vi.mock('@kunomax/plugin-sdk', async importOriginal => (await import('./canonical-group-contract-test-utils'))
-  .localGatewaySdkMock(await importOriginal<typeof KunomaxSdk>(), request, () => translateBots, { notify }))
+vi.mock('@max/plugin-sdk', async importOriginal => (await import('./canonical-group-contract-test-utils'))
+  .localGatewaySdkMock(await importOriginal<typeof MaxSdk>(), request, () => translateBots, { notify }))
 
 const words = CANONICAL_GROUP_LOCALES.en
 const here: RosterRow = { name: 'default', connectionId: 'local' }
@@ -29,7 +29,7 @@ const beta: RosterRow = { name: 'beta', connectionId: 'local' }
 const mini = peerRosterRow('mini', 'Mac Mini')
 
 beforeEach(() => {
-  ;(host.state.gateway as ReturnType<typeof KunomaxSdk.atom<string>>).set('open')
+  ;(host.state.gateway as ReturnType<typeof MaxSdk.atom<string>>).set('open')
   $canonicalGroupBindings.set({})
   $botMeta.set({})
   $groupChats.set({})

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 
 import {
   $archiveUndoPending,

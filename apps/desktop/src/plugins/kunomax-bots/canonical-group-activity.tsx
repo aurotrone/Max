@@ -1,4 +1,4 @@
-import { Button } from '@kunomax/plugin-sdk'
+import { Button } from '@max/plugin-sdk'
 import { Fragment, type MouseEvent, useMemo, useRef } from 'react'
 
 import type { CanonicalGroupEvent } from './canonical-group-history'

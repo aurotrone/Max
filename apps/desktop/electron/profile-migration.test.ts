@@ -10,7 +10,7 @@
  *   2. stale PID rejection — recycled PID must not pass as a running gateway
  *   3. fallback behavior — single-profile installs and missing files are no-ops
  *   4. remote-boot path — verified by code review (the migration is moved to the
- *      top of startKunomax() in main.ts, before primaryProfileKey() is read); the
+ *      top of startMax() in main.ts, before primaryProfileKey() is read); the
  *      pure decision logic that the function relies on is covered below.
  */
 
@@ -138,14 +138,14 @@ function baseDeps(overrides: Record<string, unknown> = {}) {
   const fs = makeFs({})
 
   return {
-    legacyActivePath: '/home/u/.kunomax/active_profile',
-    kunomaxHome: '/home/u/.kunomax',
-    profilesRoot: '/home/u/.kunomax/profiles',
+    legacyActivePath: '/home/u/.max/active_profile',
+    maxHome: '/home/u/.max',
+    profilesRoot: '/home/u/.max/profiles',
     existsSync: fs.existsSync,
     readFileSync: fs.readFileSync,
     statSync: fs.statSync,
     readdirSync: fs.readdirSync,
-    isKunomaxProcess: () => true,
+    isMaxProcess: () => true,
     now: () => NOW,
     writeJson: () => {},
     isValidProfileName,
@@ -205,41 +205,41 @@ test('readLegacyActiveProfile returns null for empty/whitespace content', () => 
 // ---------------------------------------------------------------------------
 
 test('findRunningGatewayProfiles returns [] when no pid files exist', () => {
-  const fs = makeFs({ '/home/u/.kunomax/profiles/coder': { dir: true } })
+  const fs = makeFs({ '/home/u/.max/profiles/coder': { dir: true } })
   assert.deepEqual(
-    findRunningGatewayProfiles('/home/u/.kunomax/profiles', ['coder'], {
+    findRunningGatewayProfiles('/home/u/.max/profiles', ['coder'], {
       ...fs,
-      isKunomaxProcess: () => true
+      isMaxProcess: () => true
     }),
     []
   )
 })
 
-test('findRunningGatewayProfiles drops stale (non-kunomax) recycled PIDs', () => {
-  // Two profiles have pid files, but only coder's pid is a live kunomax process.
+test('findRunningGatewayProfiles drops stale (non-max) recycled PIDs', () => {
+  // Two profiles have pid files, but only coder's pid is a live max process.
   // The recycled PID at 5678 belongs to an unrelated process (e.g. Chrome).
   const fs = makeFs({
-    '/home/u/.kunomax/profiles/coder/gateway.pid': { content: '{"pid":1234}' },
-    '/home/u/.kunomax/profiles/writer/gateway.pid': { content: '{"pid":5678}' }
+    '/home/u/.max/profiles/coder/gateway.pid': { content: '{"pid":1234}' },
+    '/home/u/.max/profiles/writer/gateway.pid': { content: '{"pid":5678}' }
   })
 
   const deps = {
     ...fs,
-    isKunomaxProcess: (pid: number) => pid === 1234
+    isMaxProcess: (pid: number) => pid === 1234
   }
 
-  assert.deepEqual(findRunningGatewayProfiles('/home/u/.kunomax/profiles', ['coder', 'writer'], deps), ['coder'])
+  assert.deepEqual(findRunningGatewayProfiles('/home/u/.max/profiles', ['coder', 'writer'], deps), ['coder'])
 })
 
 test('findRunningGatewayProfiles tolerates malformed pid files', () => {
   const fs = makeFs({
-    '/home/u/.kunomax/profiles/coder/gateway.pid': { content: '{not json' }
+    '/home/u/.max/profiles/coder/gateway.pid': { content: '{not json' }
   })
 
   assert.deepEqual(
-    findRunningGatewayProfiles('/home/u/.kunomax/profiles', ['coder'], {
+    findRunningGatewayProfiles('/home/u/.max/profiles', ['coder'], {
       ...fs,
-      isKunomaxProcess: () => true
+      isMaxProcess: () => true
     }),
     []
   )
@@ -247,15 +247,15 @@ test('findRunningGatewayProfiles tolerates malformed pid files', () => {
 
 test('findRunningGatewayProfiles drops non-integer and non-positive PIDs', () => {
   const fs = makeFs({
-    '/home/u/.kunomax/profiles/coder/gateway.pid': { content: '{"pid":-1}' },
-    '/home/u/.kunomax/profiles/writer/gateway.pid': { content: '{"pid":1.5}' },
-    '/home/u/.kunomax/profiles/extra/gateway.pid': { content: '{"pid":0}' }
+    '/home/u/.max/profiles/coder/gateway.pid': { content: '{"pid":-1}' },
+    '/home/u/.max/profiles/writer/gateway.pid': { content: '{"pid":1.5}' },
+    '/home/u/.max/profiles/extra/gateway.pid': { content: '{"pid":0}' }
   })
 
   assert.deepEqual(
-    findRunningGatewayProfiles('/home/u/.kunomax/profiles', ['coder', 'writer', 'extra'], {
+    findRunningGatewayProfiles('/home/u/.max/profiles', ['coder', 'writer', 'extra'], {
       ...fs,
-      isKunomaxProcess: () => true
+      isMaxProcess: () => true
     }),
     []
   )
@@ -309,9 +309,9 @@ test('listProfileDirs returns [] for missing profiles root', () => {
 
 test('listProfileDirs includes default and any name passing the regex', () => {
   const fs = makeFs({
-    '/home/u/.kunomax/profiles/default': { dir: true },
-    '/home/u/.kunomax/profiles/coder': { dir: true },
-    '/home/u/.kunomax/profiles/writer': { dir: true }
+    '/home/u/.max/profiles/default': { dir: true },
+    '/home/u/.max/profiles/coder': { dir: true },
+    '/home/u/.max/profiles/writer': { dir: true }
   })
 
   assert.deepEqual(listProfileDirs(baseDeps({ ...fs })), ['default', 'coder', 'writer'])
@@ -319,9 +319,9 @@ test('listProfileDirs includes default and any name passing the regex', () => {
 
 test('listProfileDirs skips files (not directories) and invalid names', () => {
   const fs = makeFs({
-    '/home/u/.kunomax/profiles/default': { dir: true },
-    '/home/u/.kunomax/profiles/some-file.txt': { dir: false },
-    '/home/u/.kunomax/profiles/UPPERCASE': { dir: true } // regex rejects
+    '/home/u/.max/profiles/default': { dir: true },
+    '/home/u/.max/profiles/some-file.txt': { dir: false },
+    '/home/u/.max/profiles/UPPERCASE': { dir: true } // regex rejects
   })
 
   assert.deepEqual(listProfileDirs(baseDeps({ ...fs })), ['default'])
@@ -368,11 +368,11 @@ test('decideMigration returns null when no candidate scores and legacy is invali
 test('decideMigration suppresses write when best is default (single-profile fallback)', () => {
   // The whole point of the migration is to migrate AWAY from default when a
   // better candidate exists. If 'default' wins the score, the install is
-  // default-primary and we leave it alone. Default's DB is $KUNOMAX_HOME/state.db,
+  // default-primary and we leave it alone. Default's DB is $MAX_HOME/state.db,
   // not profiles/default/state.db.
   const deps = baseDeps()
 
-  const d = decideMigration(null, [], ['default', 'coder'], deps, p => (p.endsWith('/.kunomax/state.db') ? 99 : 50))
+  const d = decideMigration(null, [], ['default', 'coder'], deps, p => (p.endsWith('/.max/state.db') ? 99 : 50))
 
   assert.equal(d, null)
 })
@@ -396,9 +396,9 @@ test('migrateActiveProfileIfMissing is a no-op when a user-selected preference f
 
   const fs = makeFs({
     '/cfg/active-profile.json': { content: '{"profile":"coder"}' },
-    '/home/u/.kunomax/profiles/coder': { dir: true },
-    '/home/u/.kunomax/profiles/writer': { dir: true },
-    '/home/u/.kunomax/profiles/writer/state.db': { size: 400 * 1024 * 1024, mtime: NOW - 86_400_000 }
+    '/home/u/.max/profiles/coder': { dir: true },
+    '/home/u/.max/profiles/writer': { dir: true },
+    '/home/u/.max/profiles/writer/state.db': { size: 400 * 1024 * 1024, mtime: NOW - 86_400_000 }
   })
 
   const deps = baseDeps({
@@ -416,9 +416,9 @@ test('migrateActiveProfileIfMissing writes legacy choice with no _migrated flag'
   let written: unknown = null
 
   const fs = makeFs({
-    '/home/u/.kunomax/active_profile': { content: 'coder' },
-    '/home/u/.kunomax/profiles/coder': { dir: true },
-    '/home/u/.kunomax/profiles/writer': { dir: true }
+    '/home/u/.max/active_profile': { content: 'coder' },
+    '/home/u/.max/profiles/coder': { dir: true },
+    '/home/u/.max/profiles/writer': { dir: true }
   })
 
   const deps = baseDeps({
@@ -436,8 +436,8 @@ test('migrateActiveProfileIfMissing writes heuristic choice with _migrated=true'
   let written: unknown = null
 
   const fs = makeFs({
-    '/home/u/.kunomax/profiles/coder/state.db': { size: 50 * 1024 * 1024, mtime: NOW - 86_400_000 },
-    '/home/u/.kunomax/profiles/writer/state.db': { size: 200 * 1024 * 1024, mtime: NOW - 86_400_000 }
+    '/home/u/.max/profiles/coder/state.db': { size: 50 * 1024 * 1024, mtime: NOW - 86_400_000 },
+    '/home/u/.max/profiles/writer/state.db': { size: 200 * 1024 * 1024, mtime: NOW - 86_400_000 }
   })
 
   const deps = baseDeps({
@@ -454,11 +454,11 @@ test('migrateActiveProfileIfMissing writes heuristic choice with _migrated=true'
 test('migrateActiveProfileIfMissing is a no-op for single-profile (default-only) installs', () => {
   // No heuristic candidate can beat 'default', so the orchestrator must NOT
   // write a file — preserves legacy launch behavior for the 99% case.
-  // Production default DB is ~/.kunomax/state.db, not profiles/default/state.db.
+  // Production default DB is ~/.max/state.db, not profiles/default/state.db.
   let written: unknown = null
 
   const fs = makeFs({
-    '/home/u/.kunomax/state.db': { size: 10 * 1024 * 1024, mtime: NOW - 86_400_000 }
+    '/home/u/.max/state.db': { size: 10 * 1024 * 1024, mtime: NOW - 86_400_000 }
   })
 
   const deps = baseDeps({
@@ -493,13 +493,13 @@ test('migrateActiveProfileIfMissing prefers a single running gateway over heuris
   let written: unknown = null
 
   const fs = makeFs({
-    '/home/u/.kunomax/profiles/coder/gateway.pid': { content: '{"pid":42}' },
-    '/home/u/.kunomax/profiles/writer/state.db': { size: 500 * 1024 * 1024, mtime: NOW - 86_400_000 }
+    '/home/u/.max/profiles/coder/gateway.pid': { content: '{"pid":42}' },
+    '/home/u/.max/profiles/writer/state.db': { size: 500 * 1024 * 1024, mtime: NOW - 86_400_000 }
   })
 
   const deps = baseDeps({
     ...fs,
-    isKunomaxProcess: (pid: number) => pid === 42,
+    isMaxProcess: (pid: number) => pid === 42,
     writeJson: (_p: string, payload: unknown) => {
       written = payload
     }
@@ -510,25 +510,25 @@ test('migrateActiveProfileIfMissing prefers a single running gateway over heuris
 })
 
 // ---------------------------------------------------------------------------
-// Production layout: default is ~/.kunomax, not ~/.kunomax/profiles/default
+// Production layout: default is ~/.max, not ~/.max/profiles/default
 // ---------------------------------------------------------------------------
 
-test('profileStateDbPath puts default at kunomaxHome, named under profilesRoot', () => {
-  assert.equal(profileStateDbPath('default', '/home/u/.kunomax', '/home/u/.kunomax/profiles'), '/home/u/.kunomax/state.db')
+test('profileStateDbPath puts default at maxHome, named under profilesRoot', () => {
+  assert.equal(profileStateDbPath('default', '/home/u/.max', '/home/u/.max/profiles'), '/home/u/.max/state.db')
   assert.equal(
-    profileStateDbPath('conduit', '/home/u/.kunomax', '/home/u/.kunomax/profiles'),
-    '/home/u/.kunomax/profiles/conduit/state.db'
+    profileStateDbPath('conduit', '/home/u/.max', '/home/u/.max/profiles'),
+    '/home/u/.max/profiles/conduit/state.db'
   )
 })
 
-test('profileGatewayPidPath puts default at kunomaxHome', () => {
+test('profileGatewayPidPath puts default at maxHome', () => {
   assert.equal(
-    profileGatewayPidPath('default', '/home/u/.kunomax', '/home/u/.kunomax/profiles'),
-    '/home/u/.kunomax/gateway.pid'
+    profileGatewayPidPath('default', '/home/u/.max', '/home/u/.max/profiles'),
+    '/home/u/.max/gateway.pid'
   )
   assert.equal(
-    profileGatewayPidPath('coder', '/home/u/.kunomax', '/home/u/.kunomax/profiles'),
-    '/home/u/.kunomax/profiles/coder/gateway.pid'
+    profileGatewayPidPath('coder', '/home/u/.max', '/home/u/.max/profiles'),
+    '/home/u/.max/profiles/coder/gateway.pid'
   )
 })
 
@@ -538,17 +538,17 @@ test('withDefaultCandidate always leads with default and dedupes', () => {
   assert.deepEqual(withDefaultCandidate(['default', 'conduit']), ['default', 'conduit'])
 })
 
-test('findRunningGatewayProfiles sees default gateway.pid at kunomaxHome', () => {
+test('findRunningGatewayProfiles sees default gateway.pid at maxHome', () => {
   const fs = makeFs({
-    '/home/u/.kunomax/gateway.pid': { content: '{"pid":99}' },
-    '/home/u/.kunomax/profiles/coder/gateway.pid': { content: '{"pid":11}' }
+    '/home/u/.max/gateway.pid': { content: '{"pid":99}' },
+    '/home/u/.max/profiles/coder/gateway.pid': { content: '{"pid":11}' }
   })
 
   assert.deepEqual(
-    findRunningGatewayProfiles('/home/u/.kunomax/profiles', ['default', 'coder'], {
+    findRunningGatewayProfiles('/home/u/.max/profiles', ['default', 'coder'], {
       ...fs,
-      kunomaxHome: '/home/u/.kunomax',
-      isKunomaxProcess: pid => pid === 99
+      maxHome: '/home/u/.max',
+      isMaxProcess: pid => pid === 99
     }),
     ['default']
   )
@@ -556,14 +556,14 @@ test('findRunningGatewayProfiles sees default gateway.pid at kunomaxHome', () =>
 
 test('migrateActiveProfileIfMissing does not pin a tiny named profile over a large default DB', () => {
   // Regression for #100576: first-boot after update listed only
-  // ~/.kunomax/profiles/<name>, never scored ~/.kunomax/state.db, and wrote
+  // ~/.max/profiles/<name>, never scored ~/.max/state.db, and wrote
   // { profile: named, _migrated: true }.
   let written: unknown = null
 
   const fs = makeFs({
-    '/home/u/.kunomax/profiles/conduit': { dir: true },
-    '/home/u/.kunomax/state.db': { size: 409 * 1024 * 1024, mtime: NOW - 86_400_000 },
-    '/home/u/.kunomax/profiles/conduit/state.db': { size: 2 * 1024 * 1024, mtime: NOW - 60_000 }
+    '/home/u/.max/profiles/conduit': { dir: true },
+    '/home/u/.max/state.db': { size: 409 * 1024 * 1024, mtime: NOW - 86_400_000 },
+    '/home/u/.max/profiles/conduit/state.db': { size: 2 * 1024 * 1024, mtime: NOW - 60_000 }
   })
 
   const deps = baseDeps({
@@ -581,9 +581,9 @@ test('migrateActiveProfileIfMissing still pins a named profile that actually bea
   let written: unknown = null
 
   const fs = makeFs({
-    '/home/u/.kunomax/profiles/work': { dir: true },
-    '/home/u/.kunomax/state.db': { size: 5 * 1024 * 1024, mtime: NOW - 86_400_000 },
-    '/home/u/.kunomax/profiles/work/state.db': { size: 200 * 1024 * 1024, mtime: NOW - 86_400_000 }
+    '/home/u/.max/profiles/work': { dir: true },
+    '/home/u/.max/state.db': { size: 5 * 1024 * 1024, mtime: NOW - 86_400_000 },
+    '/home/u/.max/profiles/work/state.db': { size: 200 * 1024 * 1024, mtime: NOW - 86_400_000 }
   })
 
   const deps = baseDeps({
@@ -601,13 +601,13 @@ test('migrateActiveProfileIfMissing does not pin default when only default gatew
   let written: unknown = null
 
   const fs = makeFs({
-    '/home/u/.kunomax/gateway.pid': { content: '{"pid":7}' },
-    '/home/u/.kunomax/state.db': { size: 10 * 1024 * 1024, mtime: NOW - 86_400_000 }
+    '/home/u/.max/gateway.pid': { content: '{"pid":7}' },
+    '/home/u/.max/state.db': { size: 10 * 1024 * 1024, mtime: NOW - 86_400_000 }
   })
 
   const deps = baseDeps({
     ...fs,
-    isKunomaxProcess: (pid: number) => pid === 7,
+    isMaxProcess: (pid: number) => pid === 7,
     writeJson: (_p: string, payload: unknown) => {
       written = payload
     }
@@ -624,9 +624,9 @@ test('migrateActiveProfileIfMissing repairs a pre-existing heuristic pin when de
 
   const fs = makeFs({
     '/cfg/active-profile.json': { content: '{"profile":"conduit","_migrated":true}' },
-    '/home/u/.kunomax/profiles/conduit': { dir: true },
-    '/home/u/.kunomax/state.db': { size: 409 * 1024 * 1024, mtime: NOW - 86_400_000 },
-    '/home/u/.kunomax/profiles/conduit/state.db': { size: 2 * 1024 * 1024, mtime: NOW - 60_000 }
+    '/home/u/.max/profiles/conduit': { dir: true },
+    '/home/u/.max/state.db': { size: 409 * 1024 * 1024, mtime: NOW - 86_400_000 },
+    '/home/u/.max/profiles/conduit/state.db': { size: 2 * 1024 * 1024, mtime: NOW - 60_000 }
   })
 
   const deps = baseDeps({
@@ -645,9 +645,9 @@ test('migrateActiveProfileIfMissing leaves a still-correct heuristic pin alone',
 
   const fs = makeFs({
     '/cfg/active-profile.json': { content: '{"profile":"work","_migrated":true}' },
-    '/home/u/.kunomax/profiles/work': { dir: true },
-    '/home/u/.kunomax/state.db': { size: 5 * 1024 * 1024, mtime: NOW - 86_400_000 },
-    '/home/u/.kunomax/profiles/work/state.db': { size: 200 * 1024 * 1024, mtime: NOW - 86_400_000 }
+    '/home/u/.max/profiles/work': { dir: true },
+    '/home/u/.max/state.db': { size: 5 * 1024 * 1024, mtime: NOW - 86_400_000 },
+    '/home/u/.max/profiles/work/state.db': { size: 200 * 1024 * 1024, mtime: NOW - 86_400_000 }
   })
 
   const deps = baseDeps({

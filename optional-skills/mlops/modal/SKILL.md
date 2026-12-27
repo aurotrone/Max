@@ -7,7 +7,7 @@ license: MIT
 dependencies: [modal>=1.0]
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [Infrastructure, Serverless, GPU, Cloud, Deployment, Modal]
 
 ---

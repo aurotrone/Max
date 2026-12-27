@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const esFirstRun: FirstRunCopy = {
   guide: {
-    title: 'Configura Kunomax',
+    title: 'Configura Max',
     resume: 'Reanudar la configuración',
     upgradeRequired:
-      'Kunomax en esta máquina necesita una actualización para configurar sin sesión. Ejecuta kunomax update en esa máquina, reinicia Kunomax y vuelve a intentarlo. Tus chats no han cambiado.',
+      'Max en esta máquina necesita una actualización para configurar sin sesión. Ejecuta max update en esa máquina, reinicia Max y vuelve a intentarlo. Tus chats no han cambiado.',
     intro: 'Unas preferencias opcionales y luego tu chat habitual. La configuración nunca crea una conversación.',
     appearance: 'Apariencia',
     model: 'Elige un modelo',
@@ -58,7 +58,7 @@ export const esFirstRun: FirstRunCopy = {
     notNow: 'Ahora no'
   },
   intro: {
-    greeting: 'Hola, soy Kunomax.',
+    greeting: 'Hola, soy Max.',
     plan: 'Vamos a dejarlo todo listo para ti. Luego haremos algo genial.'
   },
   rerun: {

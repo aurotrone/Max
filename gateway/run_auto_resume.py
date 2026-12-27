@@ -125,19 +125,19 @@ def _start_continue(runner: Any, record: dict[str, Any], unit: dict[str, Any], m
 
 
 def _profile_homes(runner: Any) -> list[tuple[str, Path]]:
-    from kunomax_constants import get_kunomax_home
+    from max_constants import get_max_home
     homes = dict(getattr(runner, "_served_profile_homes", None) or {})
     primary = getattr(runner, "_primary_profile_name", None) or "default"
-    homes.setdefault(primary, get_kunomax_home())
+    homes.setdefault(primary, get_max_home())
     return [(name, Path(home)) for name, home in homes.items()]
 
 
 def _capacity() -> int:
     """The bound profile's ``delegation.max_concurrent_children`` minus the units THIS profile has running."""
-    from kunomax_constants import get_kunomax_home
+    from max_constants import get_max_home
     from agent.subagents.background import active_count
     from agent.subagents.config import _get_max_concurrent_children
-    return _get_max_concurrent_children() - active_count(home=get_kunomax_home())
+    return _get_max_concurrent_children() - active_count(home=get_max_home())
 
 
 def tick_profiles(runner: Any) -> list[str]:

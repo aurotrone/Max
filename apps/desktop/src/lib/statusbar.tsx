@@ -1,9 +1,9 @@
-import { compactNumber, promptCacheLive, promptCacheNextChangeMs, promptCacheTimeLeft } from '@kunomax/shared'
+import { compactNumber, promptCacheLive, promptCacheNextChangeMs, promptCacheTimeLeft } from '@max/shared'
 import { useEffect, useState } from 'react'
 
 import { StableText } from '@/components/chat/stable-text'
 import { useViewedInterval } from '@/hooks/use-viewed-interval'
-import type { UsageStats } from '@/types/kunomax'
+import type { UsageStats } from '@/types/max'
 
 export function formatDuration(elapsedMs: number): string {
   const totalSeconds = Math.max(0, Math.floor(elapsedMs / 1000))

@@ -2,11 +2,11 @@
 name: social-media-content-calendar
 description: "Plan multi-platform social campaigns: briefs to posting."
 version: 0.1.0
-author: Ben Barclay (benbarclay), Kunomax Agent
+author: Ben Barclay (benbarclay), Max Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [Social-Media, Content-Calendar, Campaigns, Publishing]
     related_skills: [xurl, humanizer]
 ---

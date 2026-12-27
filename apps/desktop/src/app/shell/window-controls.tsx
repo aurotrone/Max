@@ -29,7 +29,7 @@ const stopTitlebarDrag = (event: PointerEvent<HTMLButtonElement>) => {
 }
 
 export function WindowControls({ isFullscreen, isMaximized }: WindowControlsProps) {
-  const controls = window.kunomaxDesktop?.windowControls
+  const controls = window.maxDesktop?.windowControls
 
   if (!controls || isFullscreen) {
     return null

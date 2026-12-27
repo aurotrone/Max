@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 import type { ReactElement, ReactNode } from 'react'
 
 import { useWakingClock } from '@/hooks/use-waking-clock'

@@ -1,5 +1,5 @@
 name: tirith
-repo: https://github.com/sheeki03/kunomax-plugin-tirith
+repo: https://github.com/sheeki03/max-plugin-tirith
 sha: 42862b4e49cc5a46985973d982e2bf3969ad724f
 subdir: tirith
 version: "0.1.1"
@@ -7,7 +7,7 @@ title: tirith
 description: >-
   Check every terminal command with your installed tirith before it runs: lookalike and homograph
   URLs, pipe-to-shell, obfuscated execution, credential and .env exfiltration, malicious packages and
-  terminal injection. tirith blocks and required policy approvals go to Kunomax's approval prompt,
+  terminal injection. tirith blocks and required policy approvals go to Max's approval prompt,
   critical findings are refused, warnings run with the warning added to the result; unattended runs
   follow approvals.*_mode.
   Disclosure — runs the user-installed tirith binary (0.5.0 or later; never downloaded, installed or
@@ -20,15 +20,15 @@ description: >-
 maintainer: sheeki03
 tier: community
 category: tools
-requires_kunomax: ">=0.21.5"
-docs_url: https://github.com/sheeki03/kunomax-plugin-tirith/blob/main/tirith/README.md
+requires_max: ">=0.21.5"
+docs_url: https://github.com/sheeki03/max-plugin-tirith/blob/main/tirith/README.md
 readme: true
 platforms: []
 known_issues:
   - >-
-    Kunomax 0.21.5 still runs a built-in tirith check before plugins; run
-    `kunomax config set security.tirith_enabled false` so each command is not checked twice.
-    Kunomax 0.21.6 and later do not have it.
+    Max 0.21.5 still runs a built-in tirith check before plugins; run
+    `max config set security.tirith_enabled false` so each command is not checked twice.
+    Max 0.21.6 and later do not have it.
 capabilities:
   provides_tools: []
   provides_hooks:

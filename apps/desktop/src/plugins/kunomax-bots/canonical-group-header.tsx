@@ -1,4 +1,4 @@
-import * as sdk from '@kunomax/plugin-sdk'
+import * as sdk from '@max/plugin-sdk'
 import {
   Button,
   Codicon,
@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
   Input,
   Tip
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 import { useRef, useState } from 'react'
 
 import {

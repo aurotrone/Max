@@ -1,6 +1,6 @@
 """Max's brain: incoming Message -> reply.
 
-Round 2 (one-pethi): the agent loop is kunomax's own AIAgent (repo root
+Round 2 (one-pethi): the agent loop is max's own AIAgent (repo root
 run_agent.py) — the single shared core. Max's old direct NVIDIA call stays
 only as the fallback path so the gateway never dies when the full runtime
 cannot start (it keeps its own per-chat memory for that path).
@@ -43,11 +43,11 @@ class Brain:
     def register_tool(self, name: str, fn: Callable) -> None:
         self._tools[name] = fn
 
-    # ---- kunomax core agent loop (the one shared brain) ----
+    # ---- max core agent loop (the one shared brain) ----
     def _agent_for(self, chat_id: int):
         if chat_id in self._agents:
             return self._agents[chat_id]
-        from run_agent import AIAgent  # kunomax core, repo root
+        from run_agent import AIAgent  # max core, repo root
 
         ks = nvidia_keys()
         if not ks:
@@ -60,7 +60,7 @@ class Brain:
             verbose_logging=False,
             ephemeral_system_prompt=SYSTEM,
         )
-        try:  # one kunomax session per Telegram chat
+        try:  # one max session per Telegram chat
             agent = AIAgent(session_id=f"tg{chat_id}", **kwargs)
         except TypeError:
             agent = AIAgent(**kwargs)
@@ -98,7 +98,7 @@ class Brain:
             memory.clear(message.chat_id)
             return "Is chat ki memory clear kar di."
         if lowered == "/status":
-            state = "kunomax core brain" if not self._agent_error else f"fallback brain ({self._agent_error})"
+            state = "max core brain" if not self._agent_error else f"fallback brain ({self._agent_error})"
             return f"Max zinda hai, Telegram gateway chal raha hai, brain: {state}."
         core = self._core_reply(text, message.chat_id)
         if core is not None:

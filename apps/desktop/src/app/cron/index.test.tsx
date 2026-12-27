@@ -4,8 +4,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
-import type { CronJob, SessionInfo } from '@/kunomax'
+import type * as MaxApi from '@/max'
+import type { CronJob, SessionInfo } from '@/max'
 import { en } from '@/i18n/en'
 import { queryClient } from '@/lib/query-client'
 import { $cronJobsFailedScope, setCronFocusJobId, setCronJobs } from '@/store/cron'
@@ -20,8 +20,8 @@ const getCronJobRuns = vi.fn()
 const getCronJobs = vi.fn()
 const triggerCronJob = vi.fn()
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getCronJobRuns: (jobId: string) => getCronJobRuns(jobId),
   getCronJobs: (profile?: string) => getCronJobs(profile),
   triggerCronJob: (jobId: string) => triggerCronJob(jobId)

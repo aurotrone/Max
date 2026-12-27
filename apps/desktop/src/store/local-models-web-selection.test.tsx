@@ -8,7 +8,7 @@
 //
 // Model rows below are test FIXTURES returned by a mocked options request; no
 // real inference or llama.cpp server is involved.
-import type { ModelOptionsResult } from '@kunomax/shared'
+import type { ModelOptionsResult } from '@max/shared'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -24,16 +24,16 @@ import { $localModelsEnabled, localModelsSelectable } from '@/store/local-models
 import { localModelsKey, localModelsOwner } from '@/store/local-runtime-jobs'
 import { $shellChoice } from '@/store/shell-variant'
 import { stubMenuDomApis, stubResizeObserver } from '@/test/jsdom'
-import type { LocalRuntimeJob } from '@/types/kunomax'
+import type { LocalRuntimeJob } from '@/types/max'
 
-const kunomax = vi.hoisted(() => ({
+const max = vi.hoisted(() => ({
   getLocalCatalog: vi.fn(async () => ({ models: [] })),
   getLocalHardware: vi.fn(async () => ({})),
   getLocalModelsJobs: vi.fn(async () => ({ jobs: [] })),
   getLocalModelsStatus: vi.fn(async () => ({ loading: {} }))
 }))
 
-vi.mock('@/kunomax', () => kunomax)
+vi.mock('@/max', () => max)
 vi.mock('@/lib/model-options', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   requestModelOptions: vi.fn()
@@ -51,7 +51,7 @@ const LOCAL_MENU_ROW = /Qwen3\.6 27B/i
 const OPTIONS: ModelOptionsResult = {
   providers: [
     { slug: 'llamacpp', name: 'Local', models: [LOCAL_MODEL], authenticated: true },
-    { slug: 'nous', name: 'Kunomax', models: ['fixture-remote-model'], authenticated: true }
+    { slug: 'nous', name: 'Max', models: ['fixture-remote-model'], authenticated: true }
   ]
 }
 
@@ -73,7 +73,7 @@ type Host = 'browser' | 'browser-bootstrap' | 'desktop-on' | 'desktop-off' | 'de
 
 const browserWindow = (): Window & BrowserHostGlobals => window as Window & BrowserHostGlobals
 
-// Reproduce each host's `window.kunomaxDesktop` shape:
+// Reproduce each host's `window.maxDesktop` shape:
 //  - browser: the web bridge (no `localModelsEnabled` key) + its host marker; the atom
 //    is false because the Electron preload flag is absent.
 //  - browser-bootstrap: Webapp bootstrap global present before the bridge installs.
@@ -81,23 +81,23 @@ const browserWindow = (): Window & BrowserHostGlobals => window as Window & Brow
 function setHost(host: Host): void {
   const win = browserWindow()
 
-  delete win.__KUNOMAX_UI_SURFACE__
-  delete win.__KUNOMAX_AUTH_REQUIRED__
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
+  delete win.__MAX_UI_SURFACE__
+  delete win.__MAX_AUTH_REQUIRED__
+  delete window.document.documentElement.dataset.maxDesktopHost
+  Reflect.deleteProperty(window, 'maxDesktop')
 
   if (host === 'browser') {
-    Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: {} })
-    window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    Object.defineProperty(window, 'maxDesktop', { configurable: true, value: {} })
+    window.document.documentElement.dataset.maxDesktopHost = 'browser'
   } else if (host === 'browser-bootstrap') {
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_UI_SURFACE__ = 'webapp'
   } else {
     const enabled = host === 'desktop-on'
 
-    Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: { localModelsEnabled: enabled } })
+    Object.defineProperty(window, 'maxDesktop', { configurable: true, value: { localModelsEnabled: enabled } })
 
     if (host === 'desktop-off-stale-global') {
-      win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+      win.__MAX_UI_SURFACE__ = 'webapp'
     }
   }
 
@@ -114,10 +114,10 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   client.clear()
-  delete browserWindow().__KUNOMAX_UI_SURFACE__
-  delete browserWindow().__KUNOMAX_AUTH_REQUIRED__
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
+  delete browserWindow().__MAX_UI_SURFACE__
+  delete browserWindow().__MAX_AUTH_REQUIRED__
+  delete window.document.documentElement.dataset.maxDesktopHost
+  Reflect.deleteProperty(window, 'maxDesktop')
   $localModelsEnabled.set(false)
   $shellChoice.set(null)
   vi.clearAllMocks()
@@ -221,10 +221,10 @@ describe('Webapp (no Electron preload flag): configured Local models are selecta
     expect(statusbar.current.hidden).toBe(true)
     expect(statusbar.current.toggleLabel).toBeUndefined()
 
-    expect(kunomax.getLocalModelsStatus).not.toHaveBeenCalled()
-    expect(kunomax.getLocalModelsJobs).not.toHaveBeenCalled()
-    expect(kunomax.getLocalCatalog).not.toHaveBeenCalled()
-    expect(kunomax.getLocalHardware).not.toHaveBeenCalled()
+    expect(max.getLocalModelsStatus).not.toHaveBeenCalled()
+    expect(max.getLocalModelsJobs).not.toHaveBeenCalled()
+    expect(max.getLocalCatalog).not.toHaveBeenCalled()
+    expect(max.getLocalHardware).not.toHaveBeenCalled()
   })
 
   it('recomputes visible Local rows when localModelsSelectable() flips across a re-render', async () => {

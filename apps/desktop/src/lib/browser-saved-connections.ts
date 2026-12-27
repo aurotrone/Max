@@ -1,11 +1,11 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 
 import type {
   DesktopConnectionsRegistry,
   DesktopRegistryConnection,
   DesktopRosterAgent,
-  KunomaxApiRequest,
-  KunomaxConnection
+  MaxApiRequest,
+  MaxConnection
 } from '@/global'
 import { createServedProfiles, SERVED_SET_READ_TIMEOUT_MS, type ServedProfiles } from '@/lib/browser-served-profiles'
 import {
@@ -20,25 +20,25 @@ import { BACKEND_BOOT_WAIT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
 
 /**
  * This machine's saved gateway connections, browser side: the ONE list native Desktop keeps
- * (`kunomax_cli/gateway_connections.py`), read and written over `/api/gateway-connections`, so the
+ * (`max_cli/gateway_connections.py`), read and written over `/api/gateway-connections`, so the
  * Webapp's Settings → Gateways is Desktop's own Saved connections page and both see every change.
  *
  * Every request to a saved gateway goes to this same origin under `/api/relay/<connection id>`; the
  * serving gateway sends it on with the credential saved for that connection, as Desktop sends it
- * (`kunomax_cli/webapp_relay_target.py`). So a saved connection is a bootstrap with that base path:
+ * (`max_cli/webapp_relay_target.py`). So a saved connection is a bootstrap with that base path:
  * REST, file links and uploads reuse the serving gateway's transport unchanged. A relayed socket
  * carries only this gateway's one-use `relay_ticket`; the serving gateway mints the other gateway's
  * credential for each dial. The ids are the registry's own, the ones native Desktop routes by, so
  * profile routes, Bot Mode and group-chat records name the same gateway on both hosts.
  */
 
-type Api = <T>(request: KunomaxApiRequest) => Promise<T>
+type Api = <T>(request: MaxApiRequest) => Promise<T>
 
 type ChangeReason = 'removed' | 'saved' | 'updated'
 
 type ChangeListener = (payload: { connectionId: string; reason: ChangeReason }) => void
 
-type Bridge = NonNullable<Window['kunomaxDesktop']['connections']>
+type Bridge = NonNullable<Window['maxDesktop']['connections']>
 
 const ROUTE = '/api/gateway-connections'
 
@@ -70,7 +70,7 @@ const dialKey = (row: DesktopRegistryConnection) =>
     row.user,
     row.port,
     row.keyPath,
-    row.remoteKunomaxPath,
+    row.remoteMaxPath,
     row.remoteProfile
   ])
 
@@ -166,7 +166,7 @@ export interface BrowserSavedConnections {
   bootstrapFor: (connectionId: null | string | undefined) => BrowserBootstrap
   /** A fresh socket URL on *connectionId* for *path*, admitted by a relay ticket minted for this dial. */
   socketUrl: (connectionId: string, path: RelayedSocketPath, profile?: null | string) => Promise<string>
-  connection: (connectionId: string, profile?: null | string) => KunomaxConnection
+  connection: (connectionId: string, profile?: null | string) => MaxConnection
   rosterAgents: (connectionId: string) => Promise<DesktopRosterAgent[]>
   /** Whether *connectionId* serves *profile*, from the set its last inventory read reported. */
   serves: (connectionId: string, profile?: null | string) => boolean
@@ -221,7 +221,7 @@ export function createBrowserSavedConnections({
     const pending: Promise<DesktopConnectionsRegistry> = api<DesktopConnectionsRegistry | null>({ path: ROUTE })
       .then(read => {
         if (!Array.isArray(read?.connections)) {
-          throw new Error('Kunomax did not return the saved connections')
+          throw new Error('Max did not return the saved connections')
         }
 
         // A successful mutation retired this GET. Its callers need the newer
@@ -239,7 +239,7 @@ export function createBrowserSavedConnections({
     return pending
   }
 
-  const mutated = async <T extends { registry: DesktopConnectionsRegistry }>(request: KunomaxApiRequest) => {
+  const mutated = async <T extends { registry: DesktopConnectionsRegistry }>(request: MaxApiRequest) => {
     const result = await api<T>(request)
     listInFlight = null
     publish(result.registry)
@@ -272,7 +272,7 @@ export function createBrowserSavedConnections({
     const ticket = String(minted?.ticket || '').trim()
 
     if (!ticket) {
-      throw new Error('Kunomax did not return a relay ticket')
+      throw new Error('Max did not return a relay ticket')
     }
 
     const url = new URL(websocketUrl(relayed.basePath, path, {}, profile))
@@ -281,7 +281,7 @@ export function createBrowserSavedConnections({
     return url.toString()
   }
 
-  const connection = (connectionId: string, profile?: null | string): KunomaxConnection => {
+  const connection = (connectionId: string, profile?: null | string): MaxConnection => {
     const row = gateway(connectionId)
     const relayed = bootstrapFor(connectionId)
 
@@ -324,7 +324,7 @@ export function createBrowserSavedConnections({
     let set = served.get(key)
 
     if (!set) {
-      const relayed: Api = <T>(request: KunomaxApiRequest) => browserApi<T>(bootstrapFor(connectionId), request)
+      const relayed: Api = <T>(request: MaxApiRequest) => browserApi<T>(bootstrapFor(connectionId), request)
 
       set = createServedProfiles(
         relayed,
@@ -342,7 +342,7 @@ export function createBrowserSavedConnections({
   const serves = (connectionId: string, profile?: null | string) =>
     !profile?.trim() || (served.get(servedKey(connectionId))?.serves(profile) ?? true)
 
-  // `background`: the roster's poll, which must not wake a sleeping Kunomax Cloud machine.
+  // `background`: the roster's poll, which must not wake a sleeping Max Cloud machine.
   const installedProfiles = async (connectionId: string, timeoutMs: number, background = false) => {
     const result = await browserApi<{ profiles?: { name?: string }[] }>(bootstrapFor(connectionId), {
       path: '/api/profiles',

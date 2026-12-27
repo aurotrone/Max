@@ -108,16 +108,16 @@ describe('⌘F / Ctrl+F on Settings', () => {
 })
 
 describe('main-process Ctrl+F IPC', () => {
-  const originalDesktop = window.kunomaxDesktop
+  const originalDesktop = window.maxDesktop
 
   afterEach(() => {
-    window.kunomaxDesktop = originalDesktop
+    window.maxDesktop = originalDesktop
   })
 
   function mountWithIpc(route: string) {
     let request: (() => void) | undefined
 
-    window.kunomaxDesktop = {
+    window.maxDesktop = {
       onOpenFindBarRequested: (callback: () => void) => {
         request = callback
 
@@ -125,7 +125,7 @@ describe('main-process Ctrl+F IPC', () => {
           request = undefined
         }
       }
-    } as unknown as typeof window.kunomaxDesktop
+    } as unknown as typeof window.maxDesktop
 
     const view = mount(route)
 

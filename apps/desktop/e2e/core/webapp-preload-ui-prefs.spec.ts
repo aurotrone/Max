@@ -7,8 +7,8 @@ import { DISCOVERY_SPLASHES_SEEN } from '../ui-preferences-seed'
 
 import { composer, DESKTOP_ROOT, webappLaunchLink, withWebapp } from './harness'
 
-const SKIN_KEY = 'kunomax-desktop-theme-v2'
-const FAVORITES_KEY = 'kunomax.desktop.favorite-models'
+const SKIN_KEY = 'max-desktop-theme-v2'
+const FAVORITES_KEY = 'max.desktop.favorite-models'
 const UI_PREFS_DELAY_MS = 1000
 
 interface ManifestEntry {
@@ -78,7 +78,7 @@ function readMainManifestAssets(): { lazyHighlighterFiles: string[]; mainCss: st
 test('Webapp preloads main bundle during ui-preferences boot, downloads assets once, hydrates before eval, and sends one GET /api/ui-preferences', async () => {
   await withWebapp('preload-ui-prefs', async (sandbox, _provider, browser) => {
     fs.writeFileSync(
-      path.join(sandbox.kunomaxHome, 'ui-preferences.json'),
+      path.join(sandbox.maxHome, 'ui-preferences.json'),
       JSON.stringify({
         generation: 'e2e-preload-gen',
         revision: 3,
@@ -124,7 +124,7 @@ test('Webapp preloads main bundle during ui-preferences boot, downloads assets o
 
         let desktopBridge: unknown = undefined
 
-        Object.defineProperty(window, 'kunomaxDesktop', {
+        Object.defineProperty(window, 'maxDesktop', {
           configurable: true,
           get() {
             return desktopBridge
@@ -140,8 +140,8 @@ test('Webapp preloads main bundle during ui-preferences boot, downloads assets o
 
         const observer = new MutationObserver(records => {
           for (const record of records) {
-            if (record.attributeName === 'data-kunomax-theme' && record.target === document.documentElement) {
-              const value = document.documentElement.dataset.kunomaxTheme
+            if (record.attributeName === 'data-max-theme' && record.target === document.documentElement) {
+              const value = document.documentElement.dataset.maxTheme
 
               if (value) {
                 probe.observedThemes.push(value)
@@ -151,7 +151,7 @@ test('Webapp preloads main bundle during ui-preferences boot, downloads assets o
         })
 
         observer.observe(document, {
-          attributeFilter: ['data-kunomax-theme'],
+          attributeFilter: ['data-max-theme'],
           attributes: true,
           subtree: true
         })
@@ -209,14 +209,14 @@ test('Webapp preloads main bundle during ui-preferences boot, downloads assets o
 
     const probe = await page.evaluate(
       ({ favoritesKey }) => ({
-        currentTheme: document.documentElement.dataset.kunomaxTheme ?? null,
+        currentTheme: document.documentElement.dataset.maxTheme ?? null,
         favorites: window.localStorage.getItem(favoritesKey),
         probe: (window as unknown as Record<string, unknown>).__e2ePreloadProbe as {
           bridgeInstalledAt: null | number
           hydratedAt: null | number
           observedThemes: string[]
         },
-        snapshot: (window as unknown as { kunomaxDesktop?: { uiPreferences?: { snapshot?: unknown } } }).kunomaxDesktop
+        snapshot: (window as unknown as { maxDesktop?: { uiPreferences?: { snapshot?: unknown } } }).maxDesktop
           ?.uiPreferences?.snapshot
       }),
       { favoritesKey: FAVORITES_KEY }

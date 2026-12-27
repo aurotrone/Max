@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from 'vitest'
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getActionStatus: vi.fn(),
   installSkillFromHub: vi.fn(),
   scanSkillHub: vi.fn(),
@@ -25,15 +25,15 @@ beforeEach(() => clearNotifications())
 // must turn it into a cause and a next step — `--force` does not exist on the
 // Desktop route, so it must never be the remedy shown.
 
-// Current CLI (`kunomax_cli/skills_hub.py::_scan_block_message`): "Not installed:"
+// Current CLI (`max_cli/skills_hub.py::_scan_block_message`): "Not installed:"
 // label + plain sentence; the "never installs unverified" clause marks the
 // hard-block (unverified source) case.
 test('the current CLI "Not installed:" tail parses into findings + trust', () => {
   const hardBlock = [
     'Scan: 3 findings. Verdict: DANGEROUS',
     "Not installed: the security scan found 3 high-risk pattern(s) in 'org/skill' (listed above). " +
-      'Kunomax never installs unverified skills with high-risk findings, even with --force. ' +
-      'Review the findings or ask the author to fix them; to read the skill without installing, run `kunomax skills inspect org/skill`.'
+      'Max never installs unverified skills with high-risk findings, even with --force. ' +
+      'Review the findings or ask the author to fix them; to read the skill without installing, run `max skills inspect org/skill`.'
   ]
 
   expect(parseInstallBlocked(hardBlock)).toEqual({ findings: 3, unverified: true })
@@ -57,7 +57,7 @@ test('the current CLI "Not installed:" tail parses into findings + trust', () =>
   // hard-block clause between "never" and "installs" (seen on a live arxiv install).
   const wrappedHardBlock = [
     'Not installed: the security scan found 9 high-risk pattern(s) in ',
-    "'aurotrone/kunomax/skills/research/arxiv' (listed above). Kunomax never ",
+    "'aurotrone/max/skills/research/arxiv' (listed above). Max never ",
     'installs unverified skills with high-risk findings, even with --force. Review '
   ]
 

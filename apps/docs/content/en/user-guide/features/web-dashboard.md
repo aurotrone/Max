@@ -1,39 +1,39 @@
 ---
 sidebar_position: 15
-title: "Kunomax Web Dashboard"
+title: "Max Web Dashboard"
 sidebar_label: "Web Dashboard (Deprecated)"
-description: "Deprecated browser-based administration panel — replaced by the gateway Webapp (kunomax webapp) and Kunomax Desktop"
+description: "Deprecated browser-based administration panel — replaced by the gateway Webapp (max webapp) and Max Desktop"
 ---
 
-# Kunomax Web Dashboard
+# Max Web Dashboard
 
 :::warning[Deprecated — slated for removal]
-The standalone web dashboard (`kunomax dashboard`) is **deprecated and being removed**. Use the gateway's
-[Webapp](../desktop.md#use-the-desktop-workspace-from-a-browser) (`kunomax webapp`) or [Kunomax Desktop](../desktop.md)
-instead, and configure remote sign-in with [Webapp Authentication](./webapp-auth.md) (`kunomax webapp register` /
-`kunomax webapp password`).
+The standalone web dashboard (`max dashboard`) is **deprecated and being removed**. Use the gateway's
+[Webapp](../desktop.md#use-the-desktop-workspace-from-a-browser) (`max webapp`) or [Max Desktop](../desktop.md)
+instead, and configure remote sign-in with [Webapp Authentication](./webapp-auth.md) (`max webapp register` /
+`max webapp password`).
 
 To migrate an existing dashboard backend to the gateway, preview the move with
-`kunomax gateway migrate --backends` (see
-[Moving a dashboard backend to the gateway](#moving-a-dashboard-backend-to-the-gateway)). `kunomax serve` is also
-deprecated for hosting chats: the gateway is the supported backend for Kunomax Desktop, the Webapp, and the mobile apps.
+`max gateway migrate --backends` (see
+[Moving a dashboard backend to the gateway](#moving-a-dashboard-backend-to-the-gateway)). `max serve` is also
+deprecated for hosting chats: the gateway is the supported backend for Max Desktop, the Webapp, and the mobile apps.
 :::
 
-The web dashboard is a legacy browser-based UI for managing your Kunomax Agent installation.
+The web dashboard is a legacy browser-based UI for managing your Max Agent installation.
 
 :::tip
-For remote sign-in on new setups, use [Webapp Authentication](./webapp-auth.md) (`kunomax webapp register`). If you also want Nous Portal to wire up the model and tool gateway, see [Nous Portal](../../integrations/nous-portal.md).
+For remote sign-in on new setups, use [Webapp Authentication](./webapp-auth.md) (`max webapp register`). If you also want Nous Portal to wire up the model and tool gateway, see [Nous Portal](../../integrations/nous-portal.md).
 :::
 
 ## Quick Start
 
 ```bash
-kunomax dashboard
+max dashboard
 ```
 
 This starts a local web server and opens `http://127.0.0.1:9119` in your browser. The dashboard runs entirely on your machine — no data leaves localhost.
 
-On a loopback address the dashboard's pages never carry its session token, so another account on the machine (or a sandbox that can reach this port) cannot read it from `http://127.0.0.1:9119`. `kunomax dashboard` instead prints a one-use link (valid for 60 seconds) and opens it in your browser; on macOS, the BSDs and WSL it opens the link through a page only you can read, or you open the printed link yourself. The link is printed only to a terminal: when the output goes to a log or a pipe (a service manager), the dashboard prints only a reminder to run `kunomax dashboard` in a terminal. The link signs that browser tab in, and reloading the tab keeps working. A tab opened by typing the address, or a tab left open across a dashboard restart, asks you to run `kunomax dashboard` again: with a dashboard already running, that command prints a new link for it (valid for 30 seconds). Scripts that read the token from the page must provision it instead with `KUNOMAX_DASHBOARD_SESSION_TOKEN`, and `kunomax serve` no longer serves a token page at `/`.
+On a loopback address the dashboard's pages never carry its session token, so another account on the machine (or a sandbox that can reach this port) cannot read it from `http://127.0.0.1:9119`. `max dashboard` instead prints a one-use link (valid for 60 seconds) and opens it in your browser; on macOS, the BSDs and WSL it opens the link through a page only you can read, or you open the printed link yourself. The link is printed only to a terminal: when the output goes to a log or a pipe (a service manager), the dashboard prints only a reminder to run `max dashboard` in a terminal. The link signs that browser tab in, and reloading the tab keeps working. A tab opened by typing the address, or a tab left open across a dashboard restart, asks you to run `max dashboard` again: with a dashboard already running, that command prints a new link for it (valid for 30 seconds). Scripts that read the token from the page must provision it instead with `MAX_DASHBOARD_SESSION_TOKEN`, and `max serve` no longer serves a token page at `/`.
 
 ### Options
 
@@ -47,13 +47,13 @@ On a loopback address the dashboard's pages never carry its session token, so an
 
 ```bash
 # Custom port
-kunomax dashboard --port 8080
+max dashboard --port 8080
 
 # Start without opening browser
-kunomax dashboard --no-open
+max dashboard --no-open
 ```
 
-For remote/non-loopback browser access, use the gateway Webapp (`kunomax webapp register` or `kunomax webapp password`, followed by `kunomax webapp --host 0.0.0.0`) — see [Webapp Authentication](./webapp-auth.md).
+For remote/non-loopback browser access, use the gateway Webapp (`max webapp register` or `max webapp password`, followed by `max webapp --host 0.0.0.0`) — see [Webapp Authentication](./webapp-auth.md).
 
 ## Managing multiple agents [#managing-multiple-profiles]
 
@@ -94,14 +94,14 @@ SOUL editor) show only the launch agent.
 Every agent under one OS user can read every other agent's files: on
 the dedicated server, routes that take an agent selector, `/api/fs/*` and
 the agent's own terminal and file tools can still reach sibling agents
-(`~/.kunomax/profiles/*`). Different auth per agent's server
+(`~/.max/profiles/*`). Different auth per agent's server
 does not change that. To keep people's data apart (family members,
-customers, teams), run each tenant's Kunomax as a **separate OS user** or in
-a **separate container**. See [SECURITY.md](https://github.com/aurotrone/kunomax/blob/main/SECURITY.md) §2.2.
+customers, teams), run each tenant's Max as a **separate OS user** or in
+a **separate container**. See [SECURITY.md](https://github.com/aurotrone/max/blob/main/SECURITY.md) §2.2.
 :::
 
 The **Chat** tab follows the switcher too: a scoped chat spawns its PTY
-child with the selected agent's `KUNOMAX_HOME`, so the conversation runs
+child with the selected agent's `MAX_HOME`, so the conversation runs
 with that agent's model, skills, memory, and session history. Switching
 agents starts a fresh terminal session.
 
@@ -111,24 +111,24 @@ secret sources — not the dashboard process's environment; this includes
 actions targeting the `default` agent from the machine dashboard.
 
 What stays per-agent and is *not* absorbed by the switcher: gateway
-processes (manage them via `kunomax -p <name> gateway …`), each agent's
+processes (manage them via `max -p <name> gateway …`), each agent's
 session database, and cron schedulers (the Cron page already aggregates
 across agents with its own filter).
 
 ## Prerequisites
 
-FastAPI, Uvicorn, and the platform PTY helper are core Kunomax dependencies.
+FastAPI, Uvicorn, and the platform PTY helper are core Max dependencies.
 The `web` extra adds exact constraints for the HTTP stack. The `pty` extra is
 empty because its dependencies are already core. Standard PM setup includes
 `web` through `all`.
 
-If these dependencies are damaged, run `kunomax pm repair` and restart Kunomax.
+If these dependencies are damaged, run `max pm repair` and restart Max.
 For source setup, use the [PM developer workflow](../../reference/package-management.md#developer-workflow).
 Messaging and voice extras are separate requests, not implied by `all`.
 
-When you run `kunomax dashboard` without the dependencies, it will tell you what to install. If the frontend hasn't been built yet, it builds automatically on first launch with the Node and pnpm Kunomax provisions.
+When you run `max dashboard` without the dependencies, it will tell you what to install. If the frontend hasn't been built yet, it builds automatically on first launch with the Node and pnpm Max provisions.
 
-The Chat tab is part of every `kunomax dashboard` launch — the embedded browser chat pane (running the TUI over PTY/WebSocket) is always available, with no extra flag required.
+The Chat tab is part of every `max dashboard` launch — the embedded browser chat pane (running the TUI over PTY/WebSocket) is always available, with no extra flag required.
 
 ## Pages
 
@@ -154,7 +154,7 @@ the dashboard (fed by the same status poll — no extra requests):
 - **"Your agent restarted unexpectedly, most likely because it ran out of
   memory"** — the lifecycle ledger recorded an unclean exit under memory
   pressure on the previous boot (a suspected OOM kill).
-- **Disk warnings** — the volume holding `~/.kunomax` is nearly full
+- **Disk warnings** — the volume holding `~/.max` is nearly full
   (*elevated* below 512 MB free, *critical* below 256 MB free).
 
 Only the most severe active warning shows at a time (disk critical > memory
@@ -165,12 +165,12 @@ it, and a stale heartbeat renders nothing rather than a spurious alert.
 
 ### Chat
 
-The **Chat** tab embeds the full Kunomax TUI (the same interface you get from `kunomax --tui`) directly in the browser. Everything you can do in the terminal TUI — slash commands, model picker, tool-call cards, markdown streaming, clarify/sudo/approval prompts, skin theming — works identically here, because the dashboard is running the real TUI binary and rendering its ANSI output through [xterm.js](https://xtermjs.org/) with its WebGL renderer for pixel-perfect cell layout.
+The **Chat** tab embeds the full Max TUI (the same interface you get from `max --tui`) directly in the browser. Everything you can do in the terminal TUI — slash commands, model picker, tool-call cards, markdown streaming, clarify/sudo/approval prompts, skin theming — works identically here, because the dashboard is running the real TUI binary and rendering its ANSI output through [xterm.js](https://xtermjs.org/) with its WebGL renderer for pixel-perfect cell layout.
 
 **How it works:**
 
 - `/api/pty` opens a WebSocket authenticated with the dashboard's session token
-- The server spawns `kunomax --tui` behind a POSIX pseudo-terminal
+- The server spawns `max --tui` behind a POSIX pseudo-terminal
 - Keystrokes travel to the PTY; ANSI output streams back to the browser
 - xterm.js's WebGL renderer paints each cell to an integer-pixel grid; mouse tracking (SGR 1006), wide characters (Unicode 11), and box-drawing glyphs all render natively
 - Resizing the browser window resizes the TUI via the `@xterm/addon-fit` addon
@@ -180,24 +180,24 @@ The **Chat** tab embeds the full Kunomax TUI (the same interface you get from `k
 
 **Session switcher (right rail):** the Chat tab carries its own ChatGPT-style conversation list in a thin right rail beside the terminal, so you can swap conversations without leaving the page. The rail stacks the model picker on top and the session list directly below it; the terminal takes up most of the screen. The list shows your most recent sessions for the active agent — title (falling back to a message preview), relative last-active time, message count, and the source channel for non-CLI sessions. Click any row to resume it in place (the terminal respawns with that conversation's history); the active session is highlighted. **New chat** starts a fresh session, and a refresh control re-pulls the list. The rail is read-only for switching — delete, rename, export, and bulk cleanup still live on the **Sessions** tab. On narrow screens it folds into a slide-over panel.
 
-**Workspace picker:** a fresh chat starts wherever the dashboard process was launched — useless when you are driving Kunomax from a phone and want it in `~/code/foo`. The rail's **workspace** selector lists the same directories the Desktop sidebar knows: your explicit projects (`kunomax project`) and every discovered git repository (session-derived plus the `desktop.repo_scan_roots` scan), most recently active first, with an **Other path…** entry for anything else. The choice is remembered per agent and applies to the next **New chat** (a resumed session keeps its own working directory); the rescan button re-walks the discovery roots on the host, so a repo you just cloned over SSH shows up without a restart. A path that no longer exists is refused with an error instead of silently starting in the launch directory. Backed by `GET /api/chat/workspaces` and the `cwd` parameter of the `/api/pty` WebSocket.
+**Workspace picker:** a fresh chat starts wherever the dashboard process was launched — useless when you are driving Max from a phone and want it in `~/code/foo`. The rail's **workspace** selector lists the same directories the Desktop sidebar knows: your explicit projects (`max project`) and every discovered git repository (session-derived plus the `desktop.repo_scan_roots` scan), most recently active first, with an **Other path…** entry for anything else. The choice is remembered per agent and applies to the next **New chat** (a resumed session keeps its own working directory); the rescan button re-walks the discovery roots on the host, so a repo you just cloned over SSH shows up without a restart. A path that no longer exists is refused with an error instead of silently starting in the launch directory. Backed by `GET /api/chat/workspaces` and the `cwd` parameter of the `/api/pty` WebSocket.
 
 **Prerequisites:**
 
-- Node.js (same requirement as `kunomax --tui`; the TUI bundle is built on first launch)
+- Node.js (same requirement as `max --tui`; the TUI bundle is built on first launch)
 - `ptyprocess` — a core dependency on POSIX
 - POSIX kernel (Linux, macOS, or WSL2).  The `/chat` terminal pane specifically needs a POSIX PTY — native Windows Python has no equivalent, so on a native Windows install the rest of the dashboard (sessions, jobs, metrics, config editor) works but the `/chat` tab will show a banner telling you to use WSL2 for that feature.
 
 Close the browser tab and the PTY is reaped cleanly on the server. Re-opening spawns a fresh session.
 
-To point [Kunomax Desktop](#connecting-kunomax-desktop-to-a-remote-backend) at a dashboard running on another machine instead of its own bundled backend, see the remote-backend section below.
+To point [Max Desktop](#connecting-max-desktop-to-a-remote-backend) at a dashboard running on another machine instead of its own bundled backend, see the remote-backend section below.
 
-### Connecting Kunomax Desktop to a remote backend
+### Connecting Max Desktop to a remote backend
 
-Kunomax Desktop normally launches its own local backend, but it can also attach to a dashboard running on a remote machine (a VM, a homelab box, etc.) via **Settings → Machines → Remote machine**. This is the most common source of "Desktop says the backend is ready but chat never works" reports, because Desktop's readiness check verifies less than the live chat connection actually needs.
+Max Desktop normally launches its own local backend, but it can also attach to a dashboard running on a remote machine (a VM, a homelab box, etc.) via **Settings → Machines → Remote machine**. This is the most common source of "Desktop says the backend is ready but chat never works" reports, because Desktop's readiness check verifies less than the live chat connection actually needs.
 
-:::info[Prerequisite: a `kunomax dashboard` must be running on the remote host]
-The "remote backend" Desktop connects to **is** a `kunomax dashboard` process running on the remote machine — the same server this page documents. It has to be up and reachable before any of the steps below matter; Desktop attaches to it, it doesn't start it for you. Keep it running under `systemd`/`tmux`/etc. so it survives logout and reboots. The **gateway** (Telegram/Discord/Slack/etc.) is a *separate* long-running process — start it independently if you rely on messaging channels; it is not the thing the desktop app connects to.
+:::info[Prerequisite: a `max dashboard` must be running on the remote host]
+The "remote backend" Desktop connects to **is** a `max dashboard` process running on the remote machine — the same server this page documents. It has to be up and reachable before any of the steps below matter; Desktop attaches to it, it doesn't start it for you. Keep it running under `systemd`/`tmux`/etc. so it survives logout and reboots. The **gateway** (Telegram/Discord/Slack/etc.) is a *separate* long-running process — start it independently if you rely on messaging channels; it is not the thing the desktop app connects to.
 :::
 
 Desktop's "remote backend is ready" probe only hits `GET /api/status`, which is a public endpoint — it answers as soon as *any* dashboard is running on the host. The live chat connection is a **separate** WebSocket to `/api/ws` (and `/api/pty`), and that socket is gated by two more checks the status probe never touches:
@@ -207,14 +207,14 @@ Desktop's "remote backend is ready" probe only hits `GET /api/status`, which is 
 
 #### Remote dashboard setup
 
-For new remote setups, prefer the gateway Webapp (`kunomax webapp register` or `kunomax webapp password`, followed by `kunomax webapp --host 0.0.0.0`) — see [Webapp Authentication](./webapp-auth.md) and [Desktop → Connecting to a remote backend](../desktop.md#connecting-to-a-remote-backend).
+For new remote setups, prefer the gateway Webapp (`max webapp register` or `max webapp password`, followed by `max webapp --host 0.0.0.0`) — see [Webapp Authentication](./webapp-auth.md) and [Desktop → Connecting to a remote backend](../desktop.md#connecting-to-a-remote-backend).
 
-If you still run a legacy `kunomax dashboard` under `systemd`:
+If you still run a legacy `max dashboard` under `systemd`:
 
 ```ini
 [Service]
-EnvironmentFile=%h/.kunomax/.env
-ExecStart=/path/to/venv/bin/python -m kunomax_cli.main dashboard \
+EnvironmentFile=%h/.max/.env
+ExecStart=/path/to/venv/bin/python -m max_cli.main dashboard \
     --host 0.0.0.0 --port 9119 --no-open
 Restart=always
 RestartSec=10
@@ -223,12 +223,12 @@ RestartSec=10
 RestartPreventExitStatus=78
 ```
 
-One backend serves a whole host, so when `kunomax dashboard` finds a live backend it cannot
+One backend serves a whole host, so when `max dashboard` finds a live backend it cannot
 serve your typed `--host`/`--port` with, it refuses with exit 78 and names the owner. Stop that
 backend, or give the service its own dedicated server with `--isolated`. The Desktop app's own
 loopback backends never claim host ownership, so the two can coexist without either flag.
 
-Configure a sign-in provider (`kunomax webapp password` or `KUNOMAX_DASHBOARD_BASIC_AUTH_*` in `~/.kunomax/.env`), then in Desktop enter the **Remote URL** (e.g. `http://VM_IP:9119`) and **Sign in**. See [Webapp Authentication → Username and password](./webapp-auth.md#username-password) for the full configuration surface.
+Configure a sign-in provider (`max webapp password` or `MAX_DASHBOARD_BASIC_AUTH_*` in `~/.max/.env`), then in Desktop enter the **Remote URL** (e.g. `http://VM_IP:9119`) and **Sign in**. See [Webapp Authentication → Username and password](./webapp-auth.md#username-password) for the full configuration surface.
 
 :::tip[Verify the gate is on before retrying Desktop]
 From any machine, check that the dashboard advertises the username/password provider:
@@ -248,16 +248,16 @@ If `/api/status` shows the gate is on with the `"basic"` provider and Desktop *s
 
 #### Dashboard chats run in the gateway (`dashboard.sessions`)
 
-By default (`dashboard.sessions: gateway`, or unset) a standalone `kunomax serve` / `kunomax dashboard` hands each `/api/ws` chat to the gateway that owns the same agent instead of running it in its own process. To keep the old behavior, where serve runs each chat turn itself beside the gateway, set it in `config.yaml`:
+By default (`dashboard.sessions: gateway`, or unset) a standalone `max serve` / `max dashboard` hands each `/api/ws` chat to the gateway that owns the same agent instead of running it in its own process. To keep the old behavior, where serve runs each chat turn itself beside the gateway, set it in `config.yaml`:
 
 ```yaml
 dashboard:
   sessions: legacy   # gateway (default) | legacy (false/off/no also mean legacy); read once when serve starts
 ```
 
-On an agent that Kunomax Cloud runs (the Portal sets `KUNOMAX_HOSTING=nous_cloud`) the default is `legacy`: the dashboard keeps running its own chats, as before, unless that agent's config sets `dashboard.sessions: gateway`.
+On an agent that Max Cloud runs (the Portal sets `MAX_HOSTING=nous_cloud`) the default is `legacy`: the dashboard keeps running its own chats, as before, unless that agent's config sets `dashboard.sessions: gateway`.
 
-**Starting the dashboard starts a sessions-only gateway.** With the default, starting `kunomax dashboard` or `kunomax serve` starts this agent's gateway if none is running. A gateway the dashboard starts this way serves chats only: it does not connect the messaging platforms configured for the agent (Telegram, Discord, Slack and the rest) and does not run scheduled (cron) jobs on their schedule. **Run now** on the Cron page still works through it. It exits on its own once idle after the dashboard stops. If a gateway is already running (an installed gateway service, `kunomax gateway run`, or the one Kunomax Desktop starts), the dashboard uses it as it is, and if a gateway service is installed but stopped, the dashboard starts that service, which is the full gateway. Starting the full gateway later (an installed gateway service, `kunomax gateway run`, Kunomax Desktop, or `kunomax webapp`) replaces the sessions-only one, so your bots and scheduled jobs come up. Set `dashboard.sessions: legacy` to keep the old behavior, where the dashboard runs chats itself and starts no gateway.
+**Starting the dashboard starts a sessions-only gateway.** With the default, starting `max dashboard` or `max serve` starts this agent's gateway if none is running. A gateway the dashboard starts this way serves chats only: it does not connect the messaging platforms configured for the agent (Telegram, Discord, Slack and the rest) and does not run scheduled (cron) jobs on their schedule. **Run now** on the Cron page still works through it. It exits on its own once idle after the dashboard stops. If a gateway is already running (an installed gateway service, `max gateway run`, or the one Max Desktop starts), the dashboard uses it as it is, and if a gateway service is installed but stopped, the dashboard starts that service, which is the full gateway. Starting the full gateway later (an installed gateway service, `max gateway run`, Max Desktop, or `max webapp`) replaces the sessions-only one, so your bots and scheduled jobs come up. Set `dashboard.sessions: legacy` to keep the old behavior, where the dashboard runs chats itself and starts no gateway.
 
 With `gateway`, each `/api/ws` socket is piped to that agent's gateway, which admits and runs every turn, so a turn keeps going when serve restarts or stops (except with `local_runtime.enabled` when serve started the managed local model server, which stops with serve). Serve starts the gateway when it starts and whenever a chat connects and none runs, and keeps it up while serve runs. A gateway you stop yourself stays stopped until a chat connects again; one serve started exits on its own once idle after serve stops. Hosted Bot rooms ride the same piped socket, so serve does not run its own hosted-room service beside the gateway.
 
@@ -296,7 +296,7 @@ Fields with known valid values (terminal backend, skin, approval mode, etc.) ren
 - **Import** — uploads a JSON config file to replace the current values
 
 :::tip
-Config changes take effect on the next agent session or gateway restart. The web dashboard edits the same `config.yaml` file that `kunomax config set` and the gateway read from.
+Config changes take effect on the next agent session or gateway restart. The web dashboard edits the same `config.yaml` file that `max config set` and the gateway read from.
 :::
 
 ### API Keys
@@ -366,31 +366,31 @@ Create and manage scheduled cron jobs that run agent prompts on a recurring sche
 
 ### Profiles
 
-Create and manage [agents](../profiles.md) — isolated Kunomax instances with their own config, skills, and sessions.
+Create and manage [agents](../profiles.md) — isolated Max instances with their own config, skills, and sessions.
 
 - **Profile cards** — each shows its model/provider, skill count, gateway state, description, and badges (active, default, alias)
 - **Create** — name + optional clone-from-default / clone-everything / no-bundled-skills, description, and model; the dedicated Profile Builder page (`/profiles/new`) offers the full flow (model, MCPs, skills)
 - **Manage skills & tools** — jumps to the Skills page scoped to that agent (sets the sidebar agent switcher)
-- **Set as active** — flips the sticky default that **future CLI/gateway runs** pick up (same as `kunomax profile use`). This does *not* change what the dashboard manages — that's the agent switcher's job
+- **Set as active** — flips the sticky default that **future CLI/gateway runs** pick up (same as `max profile use`). This does *not* change what the dashboard manages — that's the agent switcher's job
 - **Edit model / description / SOUL** — inline editors writing into that agent
 - **Rename / Delete** — named agents only
 
 ### Skills
 
-Browse, search, and toggle installed skills and toolsets, and install new ones from the hub. Skills are loaded from `~/.kunomax/skills/` and grouped by category.
+Browse, search, and toggle installed skills and toolsets, and install new ones from the hub. Skills are loaded from `~/.max/skills/` and grouped by category.
 
 - **Search** — filter installed skills and toolsets by name, description, or category
 - **Category filter** — click category pills to narrow the list (e.g. MLOps, MCP, Red Teaming, AI)
 - **Toggle** — enable or disable individual skills with a switch. Changes take effect on the next session.
 - **Toolsets** — a separate view shows built-in toolsets (file operations, web browsing, etc.) with their active/inactive status, setup requirements, and list of included tools
-- **Browse hub** — a third view searches the skill hub across all sources (the same as `kunomax skills search`), installs any result by identifier with a live install log, and offers an "Update all" button to refresh installed skills.
+- **Browse hub** — a third view searches the skill hub across all sources (the same as `max skills search`), installs any result by identifier with a live install log, and offers an "Update all" button to refresh installed skills.
 
 ![Skills admin page — the Browse hub view: search, install, and update](/img/dashboard/admin-skills-hub.png)
 
 ### MCP
 
 Manage [MCP](./mcp) servers without the CLI. The same `mcp_servers`
-block in `config.yaml` that `kunomax mcp` reads from.
+block in `config.yaml` that `max mcp` reads from.
 
 **Your MCP servers:**
 
@@ -417,7 +417,7 @@ hint when it isn't.
 
 Approve and revoke messaging users without the CLI — how a remote admin
 onboards Telegram/Discord/etc. users to a paired gateway. Full parity with
-`kunomax pairing`.
+`max pairing`.
 
 - **Pending requests** — each shows platform, code, user, and age, with an Approve button
 - **Approved users** — each shows platform and user, with a Revoke button
@@ -427,8 +427,8 @@ onboards Telegram/Discord/etc. users to a paired gateway. Full parity with
 
 ### Channels
 
-Connect Kunomax to any messaging platform from the browser — full parity with
-`kunomax setup gateway`. The page lists every supported channel (Telegram,
+Connect Max to any messaging platform from the browser — full parity with
+`max setup gateway`. The page lists every supported channel (Telegram,
 Discord, Slack, Matrix, Mattermost, WhatsApp, Signal, BlueBubbles/iMessage,
 Email, SMS/Twilio, Feishu/Lark, plus
 the API server and webhook endpoints) with its live connection status; platforms from installed plugins (WeChat, QQ Bot, Yuanbao, DingTalk, WeCom, Home Assistant, ...) appear too.
@@ -436,7 +436,7 @@ the API server and webhook endpoints) with its live connection status; platforms
 - **Configure** — open a per-platform form with exactly the fields that channel needs (bot token, app token, server URL, allowlist, etc.). Secrets render as password inputs and are stored redacted; leaving a field blank keeps the existing value. Required fields are marked and validated. A "Setup guide" link points to the platform's credential docs.
 - **Enable / disable** — toggle a channel on or off. The credential stays on disk; only the active state changes.
 - **Test** — check whether the channel is configured, enabled, and reporting a live connection from the gateway.
-- **Restart gateway** — credentials are written to `~/.kunomax/.env` and the enabled flag to `config.yaml`; the gateway connects each enabled channel on its next restart, which you can trigger right from the page. On a system-scope install (`kunomax gateway install --system`) the dashboard runs the restart under `sudo -n`, so the dashboard user needs passwordless sudo; without it the request fails immediately instead of reporting a restart that the CLI then refuses.
+- **Restart gateway** — credentials are written to `~/.max/.env` and the enabled flag to `config.yaml`; the gateway connects each enabled channel on its next restart, which you can trigger right from the page. On a system-scope install (`max gateway install --system`) the dashboard runs the restart under `sudo -n`, so the dashboard user needs passwordless sudo; without it the request fails immediately instead of reporting a restart that the CLI then refuses.
 
 ![Channels admin page — every messaging platform with status, enable toggles, and per-platform setup forms](/img/dashboard/admin-channels.png)
 
@@ -444,16 +444,16 @@ the API server and webhook endpoints) with its live connection status; platforms
 
 A consolidated administration panel for installation-wide operations:
 
-- **Host** — live system stats: OS / kernel, architecture, hostname, Python and Kunomax versions, CPU core count + utilization, memory, disk usage of the Kunomax home, uptime, and load average. (CPU/memory/disk come from `psutil` when installed; identity fields are always shown.) The Kunomax version shows an **update-status badge** (up to date / N commits behind) and a **Check for updates** button. When an update is available on a git install, an **Update now** button opens a confirmation dialog — showing how many commits you'll pull — before running `kunomax update` in the background. On Docker/Nix installs the dashboard can't apply the update in place, so it shows the correct out-of-band command instead.
-- **Nous Portal** — login status, the active inference provider, and the Tool Gateway routing table (which tools run via the Portal vs. locally), with a link to manage your subscription. Read-only mirror of `kunomax portal`.
-- **Skill curator** — the background skill-maintenance status (active / paused, interval, last run) with pause/resume and a run-now button. Mirrors `kunomax curator`.
+- **Host** — live system stats: OS / kernel, architecture, hostname, Python and Max versions, CPU core count + utilization, memory, disk usage of the Max home, uptime, and load average. (CPU/memory/disk come from `psutil` when installed; identity fields are always shown.) The Max version shows an **update-status badge** (up to date / N commits behind) and a **Check for updates** button. When an update is available on a git install, an **Update now** button opens a confirmation dialog — showing how many commits you'll pull — before running `max update` in the background. On Docker/Nix installs the dashboard can't apply the update in place, so it shows the correct out-of-band command instead.
+- **Nous Portal** — login status, the active inference provider, and the Tool Gateway routing table (which tools run via the Portal vs. locally), with a link to manage your subscription. Read-only mirror of `max portal`.
+- **Skill curator** — the background skill-maintenance status (active / paused, interval, last run) with pause/resume and a run-now button. Mirrors `max curator`.
 - **Gateway** — start, stop, and restart the messaging gateway, with live status (running/stopped, PID, state)
 - **Memory** — pick the external memory provider (or built-in only), and reset the built-in `MEMORY.md` / `USER.md` stores
 - **Credential pool** — add and remove the rotating API keys the agent round-robins through (per provider). Keys are redacted in the list; the raw value only ever reaches the agent.
 - **Operations** — run `doctor`, a security audit, create a backup, restore from a backup archive, update skills, show the system-prompt size breakdown, generate a support dump, or migrate config for retired settings. Each spawns a background action whose live log streams into the page.
 - **Checkpoints** — see the `/rollback` shadow store size and prune it
 - **Shell hooks** — list configured hooks with their consent + executable status, **create** a hook (event, command, matcher, timeout, with an opt-in consent grant), and remove one. Hooks run arbitrary commands, so the create form carries a security warning and the hook only fires after consent is granted.
-- **Move to a single Kunomax** — shown only when an older Kunomax server (`kunomax dashboard` or `kunomax serve`) still serves the selected agent's home, or when the last move needs reporting. See [Moving a dashboard backend to the gateway](#moving-a-dashboard-backend-to-the-gateway).
+- **Move to a single Max** — shown only when an older Max server (`max dashboard` or `max serve`) still serves the selected agent's home, or when the last move needs reporting. See [Moving a dashboard backend to the gateway](#moving-a-dashboard-backend-to-the-gateway).
 
 ![System admin page — host stats and Nous Portal status](/img/dashboard/admin-system-top.png)
 
@@ -471,46 +471,46 @@ The web dashboard reads and writes your `.env` file, which contains API keys and
 
 ## Reporting dashboard background services
 
-Kunomax never installs a service for `kunomax dashboard` or `kunomax serve`, so any that run in the
+Max never installs a service for `max dashboard` or `max serve`, so any that run in the
 background were set up by hand: a systemd unit copied from this page, a launchd plist, the Nix
-`kunomax-backend` unit, the Docker image's `dashboard` slot or Compose sidecar, or a Desktop SSH
-backend. Run `kunomax gateway migrate --backends` to see what Kunomax finds for the current home
+`max-backend` unit, the Docker image's `dashboard` slot or Compose sidecar, or a Desktop SSH
+backend. Run `max gateway migrate --backends` to see what Max finds for the current home
 and [preview the move](#planning-a-move-to-the-gateway-dry-run). The preview does not stop or
-restart services or edit their configuration. Normal Kunomax startup still runs first, as for any
-`kunomax` command: it creates the `KUNOMAX_HOME` layout and a default `SOUL.md` if missing, records the
-install under `KUNOMAX_HOME/installs/`, opens `logs/agent.log` and `logs/errors.log`, and prunes
+restart services or edit their configuration. Normal Max startup still runs first, as for any
+`max` command: it creates the `MAX_HOME` layout and a default `SOUL.md` if missing, records the
+install under `MAX_HOME/installs/`, opens `logs/agent.log` and `logs/errors.log`, and prunes
 `cache/scratch`. Running backends are found by what they run, whatever the unit is called; units
-that are enabled but not running are listed only when they are named `kunomax-serve*`,
-`kunomax-dashboard*` or `kunomax-backend*`. On macOS a backend started through the install's `kunomax`
+that are enabled but not running are listed only when they are named `max-serve*`,
+`max-dashboard*` or `max-backend*`. On macOS a backend started through the install's `max`
 launcher is found too.
 
 ### Previewing a move to the gateway [#planning-a-move-to-the-gateway-dry-run]
 
 ```bash
-kunomax gateway migrate --backends
+max gateway migrate --backends
 ```
 
-The dry run prints what moving this home's old `kunomax dashboard` / `kunomax serve` backend onto the
+The dry run prints what moving this home's old `max dashboard` / `max serve` backend onto the
 gateway's Webapp would do. The command itself changes nothing: no file, unit, plist, config, `.env` or
 process. It reads `GET /api/health` and, when sign-in is required, `GET /api/auth/providers` for
-interactive sign-in choices. A failed provider-list read leaves those choices unknown. A backend from Kunomax before v2026.7.30 has no `/api/health`: the dry run then
-stops and says to restart that backend with the updated kunomax, then preview the move again. Add
+interactive sign-in choices. A failed provider-list read leaves those choices unknown. A backend from Max before v2026.7.30 has no `/api/health`: the dry run then
+stops and says to restart that backend with the updated max, then preview the move again. Add
 `--apply` to make the move (see
 [Moving a dashboard backend to the gateway](#moving-a-dashboard-backend-to-the-gateway)).
 
 The plan names the old backend (its supervisor, pid and address) and the address the Webapp would
 take: the same bind and port (loopback stays loopback, a wildcard stays a wildcard, one IP address
-stays that address). It says whether sign-in is required, which `KUNOMAX_DASHBOARD_*` settings would be
+stays that address). It says whether sign-in is required, which `MAX_DASHBOARD_*` settings would be
 copied into `.env` (names only; values are never printed; one `.env` already sets is not copied, and a
 `.env` line that sets a sign-in setting as a `${VAR}` template reading a VAR from outside the `.env` blocks
 the move when the gateway's service would not start with the value VAR has for the old backend (a gateway
-service not installed yet is judged as `kunomax gateway install` would write it: the user manager's
+service not installed yet is judged as `max gateway install` would write it: the user manager's
 environment plus the unit's `Environment=` lines, or the LaunchAgent's variables), or when
 the old unit's `env` launcher sets VAR: put the literal value in `.env`, or set VAR where the gateway
 runs), the public URL it would copy into
 `webapp.public_url` (only one the gateway accepts; a refused one is a blocker and is not printed — and
 when an external secret source is enabled under `secrets:`, the planner never reads vault values to
-guess whether it sets `KUNOMAX_DASHBOARD_PUBLIC_URL`, so it blocks until `webapp.public_url` is set;
+guess whether it sets `MAX_DASHBOARD_PUBLIC_URL`, so it blocks until `webapp.public_url` is set;
 "public" here just means the browser-facing `http://` or `https://` address used for sign-in
 callbacks and Host/Origin checks, so a LAN hostname/IP or a loopback URL such as
 `http://127.0.0.1:9119` works for local or Desktop-only setups without exposing anything to the
@@ -525,11 +525,11 @@ Exit codes: 0 the move could run, or no old backend serves this home; 2 invalid 
 or a bind address or public URL the gateway would refuse);
 6 this kind of backend cannot be migrated automatically (Nix, s6 or another container, a systemd
 system unit, Windows, or a host where the gateway cannot be a service). Exit 6 prints the steps to do
-it by hand, one per line, each `kunomax` command naming this home (`kunomax -p PROFILE ...`; for the default
-home `kunomax -p default ...`, so an agent chosen with `kunomax profile use` does not redirect it; under a
-Kunomax root other than the standard one they also set it, e.g. `KUNOMAX_HOME=/srv/team-kunomax kunomax -p work ...`, or
-`$env:KUNOMAX_HOME='C:\Teams\kunomax'; kunomax -p work ...` in PowerShell). They stop the old backend first, then install, start or restart the gateway by the line `kunomax
-gateway status` prints (the steps quote it), and end with `kunomax webapp --status`. A gateway that has just
+it by hand, one per line, each `max` command naming this home (`max -p PROFILE ...`; for the default
+home `max -p default ...`, so an agent chosen with `max profile use` does not redirect it; under a
+Max root other than the standard one they also set it, e.g. `MAX_HOME=/srv/team-max max -p work ...`, or
+`$env:MAX_HOME='C:\Teams\max'; max -p work ...` in PowerShell). They stop the old backend first, then install, start or restart the gateway by the line `max
+gateway status` prints (the steps quote it), and end with `max webapp --status`. A gateway that has just
 started takes a few seconds to serve the address; until then that prints "The gateway is not running", so
 wait a few seconds and run it again. A by-hand move passes the same checks as an automatic one: an address the gateway
 would refuse or a `webapp:` block the gateway would still refuse
@@ -538,16 +538,16 @@ planned: the dry run names that gateway and stops. When it cannot tell which gat
 (no service of its own and no running gateway serving it), it blocks and asks you to identify it. For a system unit only one line, `sudo
 systemctl disable --now UNIT`, needs root, and the next one shows the unit is no longer active. For Nix
 and containers the steps say what to change in the Nix configuration or the container definition
-instead (Nix refuses `kunomax config set` on a managed install; the image ships the Webapp built). Where
-the gateway cannot be a service, the last step is `kunomax gateway run`, for the supervisor you use. A
+instead (Nix refuses `max config set` on a managed install; the image ships the Webapp built). Where
+the gateway cannot be a service, the last step is `max gateway run`, for the supervisor you use. A
 stopped system unit counts for this home only when it runs as you (`User=`) and pins no other
-`KUNOMAX_HOME`, judged by the environment systemd gives it (`Environment=`, then each `EnvironmentFile=`
+`MAX_HOME`, judged by the environment systemd gives it (`Environment=`, then each `EnvironmentFile=`
 in order, the later value winning); when a file it needs cannot be read, the dry run is blocked instead
-of guessing. An `env` launcher in its ExecStart (`/usr/bin/env KUNOMAX_HOME=/srv/other kunomax dashboard`)
+of guessing. An `env` launcher in its ExecStart (`/usr/bin/env MAX_HOME=/srv/other max dashboard`)
 runs after that environment, and `systemctl show` joins its arguments with spaces, so the planner does
-not read values on that line: one that sets or unsets a home variable (`KUNOMAX_HOME`, `HOME`), uses an
+not read values on that line: one that sets or unsets a home variable (`MAX_HOME`, `HOME`), uses an
 option that changes the environment as a whole (`-i`, `-S`) or one it does not know, or has a `$` anywhere
-but inside another variable's value (`-u ${DROP}`), blocks the dry run for that unit. Put `KUNOMAX_HOME` in the unit's `Environment=` instead, or stop and disable that unit by
+but inside another variable's value (`-u ${DROP}`), blocks the dry run for that unit. Put `MAX_HOME` in the unit's `Environment=` instead, or stop and disable that unit by
 hand. A line that sets or unsets only other variables leaves the home to the unit's environment. A `.env`
 sign-in template that reads a variable from outside the `.env` blocks the move when that line sets that
 variable, or has a `-u`, `-C` or `-S` option at all, because the joined line does not show what those
@@ -561,28 +561,28 @@ LaunchAgent is planned like a systemd user unit.
 ### Moving a dashboard backend to the gateway [#moving-a-dashboard-backend-to-the-gateway]
 
 ```bash
-kunomax gateway migrate --backends           # preview the move and check for blockers
-kunomax gateway migrate --backends --apply   # make the move after reviewing the plan
+max gateway migrate --backends           # preview the move and check for blockers
+max gateway migrate --backends --apply   # make the move after reviewing the plan
 ```
 
-The gateway's Webapp takes over the **existing address** of `kunomax dashboard` or `kunomax serve`.
+The gateway's Webapp takes over the **existing address** of `max dashboard` or `max serve`.
 If the dashboard runs on `:9119` and the Webapp already runs on `:9120`, the Webapp moves to
 `:9119`. If you chose a custom host or port for the old backend, the Webapp uses that instead.
 New installs that never ran either backend default to `:9120` and need no migration.
 
 Automatic migration preserves **Nous OAuth** sign-in. If the dashboard's OAuth client in `.env`
-already works on `:9119`, Kunomax sets aside any stale Webapp registration for `:9120` and uses
+already works on `:9119`, Max sets aside any stale Webapp registration for `:9120` and uses
 that client. Otherwise it uses the Web Access registration. A rollback or `--restore` restores the
-previous Webapp settings and any registration Kunomax set aside.
+previous Webapp settings and any registration Max set aside.
 
-Use `kunomax gateway migrate --backends --status` to check the current or last run, or
-`kunomax gateway migrate --backends --restore` to undo a finished move. Add `-y`/`--yes` to skip
+Use `max gateway migrate --backends --status` to check the current or last run, or
+`max gateway migrate --backends --restore` to undo a finished move. Add `-y`/`--yes` to skip
 confirmation. `--dry-run` prevents changes even with `--apply`; the preview needs neither flag.
 
 #### What changes in the browser [#what-changes-in-the-browser]
 
 After a move, the old backend's address is served by the gateway's **Webapp**, the browser version of
-Kunomax Desktop. The Web Dashboard is not served at that address any more, so its pages are not there:
+Max Desktop. The Web Dashboard is not served at that address any more, so its pages are not there:
 Chat, Sessions, Files, Analytics, Models, Logs, Cron, Skills, Plugins, MCP, Channels, Webhooks, Pairing,
 Profiles, Config, Keys and System. The Webapp is a different interface with its own layout.
 
@@ -592,31 +592,31 @@ How you get in afterwards depends on the address (details in
 - **An address that asks for sign-in** (a wildcard, one IP address, or a public URL): each browser signs
   in once more at the same address.
 - **A loopback address with no sign-in** (`127.0.0.1`, `::1` or `localhost`): typing or reloading the
-  address shows a notice instead of the Webapp. Run `kunomax webapp` on that computer: it opens the Webapp
+  address shows a notice instead of the Webapp. Run `max webapp` on that computer: it opens the Webapp
   through a one-use link.
 
 The dry run's last lines and the **Move** card with its confirmation say this before anything changes.
-The `kunomax update` notice says that the address will serve the Webapp and points at the dry run.
+The `max update` notice says that the address will serve the Webapp and points at the dry run.
 
-An agent that Kunomax Cloud runs (the Portal sets `KUNOMAX_HOSTING=nous_cloud`) is never moved: the dry run, `--apply` and the **Move** card answer "This agent is run by Kunomax Cloud, whose Portal uses its dashboard, so it is not moved to the gateway here." and change nothing (exit 6); `--restore` and `--status` work as usual.
+An agent that Max Cloud runs (the Portal sets `MAX_HOSTING=nous_cloud`) is never moved: the dry run, `--apply` and the **Move** card answer "This agent is run by Max Cloud, whose Portal uses its dashboard, so it is not moved to the gateway here." and change nothing (exit 6); `--restore` and `--status` work as usual.
 
 #### Keeping or restoring the dashboard [#keeping-or-restoring-the-dashboard]
 
 - **To keep the Web Dashboard at its address, do not move it.** Nothing moves by itself: the move runs
-  only when you run `--apply` or confirm the **Move** card, and `kunomax update` only prints a notice.
-- **To undo a finished move**, run `kunomax gateway migrate --backends --restore`. It puts back
+  only when you run `--apply` or confirm the **Move** card, and `max update` only prints a notice.
+- **To undo a finished move**, run `max gateway migrate --backends --restore`. It puts back
   `config.yaml` and `.env` from the backups, the gateway service as it was, and the old backend on its
   address with the enablement it had. It refuses when one of those files changed after the move (see
   below). `--restore` undoes a move the command carried out: a move done by hand (the steps the plan
   prints where it cannot carry out the move itself) has no record to restore from.
-- **After a move, `kunomax dashboard` cannot start on the gateway's port**: it names the gateway and exits
+- **After a move, `max dashboard` cannot start on the gateway's port**: it names the gateway and exits
   78. Its message offers `--port <other>` to run it beside the gateway. A dashboard started that way is a
-  server of its own: a second copy of Kunomax that runs its own chats, apart from the gateway, and
-  `kunomax update` names a running one as an old backend again. The old unit stays stopped and disabled,
+  server of its own: a second copy of Max that runs its own chats, apart from the gateway, and
+  `max update` names a running one as an old backend again. The old unit stays stopped and disabled,
   so such a dashboard needs its own launcher.
 - **If an earlier migration left the Webapp on its own port** and the old dashboard address no
-  longer answers, run `kunomax gateway migrate --backends --restore` first. Then preview with
-  `kunomax gateway migrate --backends` and reapply with `kunomax gateway migrate --backends --apply`
+  longer answers, run `max gateway migrate --backends --restore` first. Then preview with
+  `max gateway migrate --backends` and reapply with `max gateway migrate --backends --apply`
   to use the old backend's address.
 
 The gateway does not serve the dashboard's pages itself, at the moved address or beside the Webapp.
@@ -625,10 +625,10 @@ The gateway does not serve the dashboard's pages itself, at the moved address or
 loopback, a wildcard stays a wildcard, one IP address stays that address, plus the loopback socket the
 gateway adds beside it for this machine's own clients) and same port. Before changing anything it records
 the current state in `backend_migration.json` in the home, with mode-600 backups of `config.yaml` and
-`.env`. Then it builds the Webapp bundle if it is missing, copies `KUNOMAX_DASHBOARD_*` sign-in settings
+`.env`. Then it builds the Webapp bundle if it is missing, copies `MAX_DASHBOARD_*` sign-in settings
 that exist only in the old unit's environment into `.env` (names are printed, values never), installs the
-gateway as a user service (`kunomax gateway install`, which also tries to enable lingering; a launchd agent
-on macOS), stops and disables the old unit (its file is kept; a drop-in `UNIT.d/kunomax-migrated.conf` with
+gateway as a user service (`max gateway install`, which also tries to enable lingering; a launchd agent
+on macOS), stops and disables the old unit (its file is kept; a drop-in `UNIT.d/max-migrated.conf` with
 `RestartPreventExitStatus=78` makes a later manual start exit once and stay down), starts the gateway and
 checks every address it now listens on within 300 seconds: `/api/status` answers from the gateway and the
 Webapp page itself is served. A backend you started by hand is stopped by its recorded process ID (only
@@ -646,16 +646,16 @@ exactly (for example a `linked` unit), when a hand-started backend's start time 
 `config.yaml` or `.env` is a symbolic link (replace it with a copy first), when `backend_migration/` or
 `backend_migration.json` is a symbolic link (also for `--restore` and the rollback of an unfinished run: the
 backups would land outside the home; put a real folder or file in its place), when the gateway's unit or
-LaunchAgent of the same name belongs to another Kunomax home, when a legacy `kunomax.service` cannot be
+LaunchAgent of the same name belongs to another Max home, when a legacy `max.service` cannot be
 replaced (a system-wide one, or one that serves another home or whose home cannot be read: remove it from the
 home it serves first), when a config backend other than the file one is selected
-(`KUNOMAX_CONFIG_BACKEND`, for example `remote`: the backups and the undo cover `config.yaml` only), when the
+(`MAX_CONFIG_BACKEND`, for example `remote`: the backups and the undo cover `config.yaml` only), when the
 old backend requires sign-in but its `/api/auth/providers` list cannot be read (the check after the move compares
-it), when an administrator's managed config (`KUNOMAX_MANAGED_DIR` or `/etc/kunomax`) sets a `webapp.*` key
+it), when an administrator's managed config (`MAX_MANAGED_DIR` or `/etc/max`) sets a `webapp.*` key
 that would keep the gateway's Webapp off or elsewhere after the move (the gateway applies it last), when a
 hand-started backend was launched by a relative path, a relative Python script or `python -m` and its working
 directory cannot be read (the installed launcher's `python -c` bootstrap is not a script), when a hand-started
-backend's working directory no longer exists or cannot be entered (it is started again there), when the old unit's `kunomax-migrated.conf` drop-in (or, on macOS, the plist's
+backend's working directory no longer exists or cannot be entered (it is started again there), when the old unit's `max-migrated.conf` drop-in (or, on macOS, the plist's
 `.disabled` name) already exists, when the command runs inside
 the gateway's own service (also for the rollback of an unfinished run), or when `backend_migration.json`
 exists but cannot be read or holds a state the engine does not know (move it aside after checking the home by
@@ -678,21 +678,21 @@ backend down (exit 5) and prints the `--restore` command to run from a terminal.
 On macOS the old backend's LaunchAgent is booted out, disabled (`launchctl disable gui/UID/LABEL`) and its plist
 renamed to `.disabled`, so neither the next login nor a later `launchctl bootstrap` starts it; `--restore` and a
 rollback undo all three.
-After a migration, `kunomax update` leaves the stopped old backend stopped, and a second `--apply` says
+After a migration, `max update` leaves the stopped old backend stopped, and a second `--apply` says
 there is nothing to migrate.
 
 The plan's "The move also" list (JSON `takes_over`) names what the move stops or replaces besides the old
 backend:
 
-- **A legacy `kunomax.service`** (a user unit from a pre-rename install that serves this home) is replaced by
+- **A legacy `max.service`** (a user unit from a pre-rename install that serves this home) is replaced by
   the gateway service. Its own `Environment=` and `EnvironmentFile=` lines are kept in a mode-600
-  `kunomax-gateway.service.d/kunomax-legacy-environment.conf` drop-in (without the ones the gateway unit sets
-  itself: `HOME`, `PATH`, `KUNOMAX_HOME`, ...), and a private copy of its unit file is kept in
+  `max-gateway.service.d/max-legacy-environment.conf` drop-in (without the ones the gateway unit sets
+  itself: `HOME`, `PATH`, `MAX_HOME`, ...), and a private copy of its unit file is kept in
   `backend_migration/`. Bot tokens and pairings live in the home, so no messaging platform signs in again. A
   rollback or `--restore` removes the drop-in and puts the unit back, enabled and running as it was.
 - **A gateway of this home running outside its service** is stopped right after the old backend, and the
   gateway service takes over its chats and bots. One that was started to end itself when idle (the gateway a
-  dashboard or `kunomax serve` starts for its own chats, or a chat window's) and has nothing running (no chat,
+  dashboard or `max serve` starts for its own chats, or a chat window's) and has nothing running (no chat,
   cron job or background work; the gateway is asked, not its state file) needs no consent: stopping it
   interrupts nobody, and an open chat window reconnects to the gateway service. One with a chat or other work
   running, one whose activity cannot be read, and one started by hand need consent like a running turn:
@@ -704,7 +704,7 @@ The dashboard's **Move** confirmation lists any replies or gateways it would sto
 move allows those interruptions. Other blockers still disable the button. If the old backend changes
 between the check and the move, preview again before retrying.
 
-Commands printed by the migration name this agent (`kunomax -p NAME ...`). `--status` lists any
+Commands printed by the migration name this agent (`max -p NAME ...`). `--status` lists any
 manual steps needed after an incomplete rollback. Only one run (apply, restore, or the rollback of an
 interrupted run) can change a home at a time: a second one started meanwhile exits 3 with "already
 running" and changes nothing (the dashboard's buttons answer 409); `--status` and the preview never wait for it.
@@ -715,9 +715,9 @@ migrated automatically (Nix, s6/containers, a systemd system unit, Windows; the 
 command per line, and for a system unit only one of them, `sudo systemctl disable --now UNIT`, needs
 root). On Windows the report names the Task Scheduler task or Startup-folder entry that starts the old
 backend, and the steps end and disable that task (`schtasks /End`, `schtasks /Change ... /DISABLE`) or set
-the entry aside before `kunomax gateway install`; they run as typed in PowerShell or Command Prompt.
+the entry aside before `max gateway install`; they run as typed in PowerShell or Command Prompt.
 
-The dashboard's **System** page offers the same move as a **Move to a single Kunomax** card. The card
+The dashboard's **System** page offers the same move as a **Move to a single Max** card. The card
 appears only when an older server serves the home of the agent the dashboard manages, or when the
 last run needs reporting (rolled back, failed or still running); otherwise the page looks as before. It
 says what was found and what the move changes, shows the blockers in plain words, and asks for a
@@ -726,20 +726,20 @@ backend and address you confirmed: if the server now finds a different one, noth
 card shows what it found and asks you to confirm again. While the move runs, the card follows
 `--status` across the switch. When the dashboard that served the page
 stops, the same address answers from the gateway and asks you to sign in again (on a loopback address
-with no sign-in it opens only through `kunomax webapp`, and the card names that command instead). Before
+with no sign-in it opens only through `max webapp`, and the card names that command instead). Before
 you confirm, the card and its confirmation say that the address will serve the Webapp instead of this
 dashboard's pages, and give the `--restore` command that undoes a finished move. A second click, or a
 move started from another window, follows the run already going instead of starting another. When
 nothing confirms that the move started (the start request gets no answer, or the background run does
 not report in time), the card says the outcome is not known and gives the
-`kunomax -p PROFILE gateway migrate --backends --status` command. It reports that the move did not start
+`max -p PROFILE gateway migrate --backends --status` command. It reports that the move did not start
 only when the run recorded why. After a finished move it gives the `--restore` command for undoing it,
 and for a run whose process died part-way it gives the same command as the way back. Every command the
 card shows names the agent. The card asks the server for the plan once per page load. The server
 answers repeated loads for five minutes from one scan of this machine's processes and units, and
 starting a move or an undo always scans again.
 
-The card uses four routes, which other clients (Kunomax Desktop's Web Access banner) use too:
+The card uses four routes, which other clients (Max Desktop's Web Access banner) use too:
 `GET /api/gateway/migrate/backends/plan`, `POST .../apply`, `POST .../restore` and `GET .../status`.
 Each takes `?profile=NAME` and acts on that agent's home, or on the server's own home without it. An
 agent this server does not have gets a 404 with `"error": "unknown_profile"` and never falls back to
@@ -752,16 +752,16 @@ unfinished, a home already migrated, and a run that could not be started outside
 (`not_started`) get a 409, and so does an `apply` whose `expect` (the plan's opaque `expect_token`) no longer
 matches the server's fresh plan (`plan_changed`, with that plan); the background run checks the token again before it changes anything. A `running` status also says whether the run's process is still
 `alive`. Commands in the answers name the agent, spelled as the CLI prints them (an agent outside
-the standard root keeps its `KUNOMAX_HOME=…` pin; plan and status carry the status and restore commands
+the standard root keeps its `MAX_HOME=…` pin; plan and status carry the status and restore commands
 as `commands`), and no answer carries a URL's user name or password.
 
 Where the command exits 6, the move is done by hand: [Docker and Compose](../docker.md#moving-a-dashboard-backend-to-the-gateway),
 [Nix](../../getting-started/nix-setup.md#moving-the-backend-to-the-gateway),
 [Windows](../windows-native.md#moving-a-dashboard-backend-to-the-gateway). There `--apply` prints the same steps and exits 6. When the command exits 3 instead, something blocks the move and it
-prints no steps: fix what it names and run it again. After an update, `kunomax update` names an old backend that
-still serves this agent and points at the dry run; it changes nothing itself. A backend still running a Kunomax
+prints no steps: fix what it names and run it again. After an update, `max update` names an old backend that
+still serves this agent and points at the dry run; it changes nothing itself. A backend still running a Max
 older than v2026.7.30 has no `/api/health`, so the dry run stops and says to restart that backend with the updated
-kunomax first, then run the dry run again.
+max first, then run the dry run again.
 
 #### What clients notice after the move [#after-the-move]
 
@@ -770,8 +770,8 @@ The address stays the same, and so do the sign-in providers, but clients notice 
 - **An address that asks for sign-in: one more sign-in per browser and app.** On a wildcard address, one IP address
   or a public URL, the gateway's sign-in cookies are not the old backend's, so each browser and each app connected
   there signs in once more, with the same username and password or provider.
-- **A loopback address: open the Webapp with `kunomax webapp`.** On loopback the old dashboard put a session token in
-  every page it served, with no sign-in. The private loopback Webapp does not: `kunomax webapp` hands the browser a
+- **A loopback address: open the Webapp with `max webapp`.** On loopback the old dashboard put a session token in
+  every page it served, with no sign-in. The private loopback Webapp does not: `max webapp` hands the browser a
   one-use link that carries its credential, and reloading or typing the address does not create one. A script or
   tool that read the token from the page has no credential any more.
 - **A Webapp on one IP address also listens on loopback.** When the old backend listened on one specific IP address,
@@ -780,7 +780,7 @@ The address stays the same, and so do the sign-in providers, but clients notice 
   loopback too. Loopback is reachable only from this machine, so nothing is exposed further.
 - **A dashboard tab left open through the move: reload it.** The tab still runs the old dashboard's page, and its
   next new chat shows an error. Reload the page: it opens the gateway's Webapp (then sign in, or on loopback open it
-  with `kunomax webapp` as above).
+  with `max webapp` as above).
 
 ## `/reload` Slash Command
 
@@ -791,7 +791,7 @@ You → /reload
   Reloaded .env (3 var(s) updated)
 ```
 
-This re-reads `~/.kunomax/.env` into the running process's environment. Useful when you've added a new provider key via the dashboard and want to use it immediately.
+This re-reads `~/.max/.env` into the running process's environment. Useful when you've added a new provider key via the dashboard and want to use it immediately.
 
 ## REST API
 
@@ -805,7 +805,7 @@ The management endpoint families — `/api/config`, `/api/env`, `/api/skills`,
 `/api/ops/debug-share`, `/api/learning/{graph,node}`, and `/api/dashboard/plugins/hub` —
 accept an optional `?profile=<name>` query parameter (or `"profile"` in the
 JSON body for writes) that scopes the read/write to that agent's
-`KUNOMAX_HOME`. Omitted = the dashboard's own agent. Unknown agent names
+`MAX_HOME`. Omitted = the dashboard's own agent. Unknown agent names
 return `404`. The `/api/pty` WebSocket accepts the same parameter to spawn
 a chat under the selected agent.
 :::
@@ -839,7 +839,7 @@ The response also carries two advisory resource blocks (they never affect the
   numbers but degrade `pressure` to `unknown`, so a dead gateway's last
   sample can't masquerade as a live reading.
 - **`disk`** — a live `shutil.disk_usage()` sample of the volume holding
-  `~/.kunomax`. Fields: `pressure`, `free_mb`, `total_mb`, `used_percent`,
+  `~/.max`. Fields: `pressure`, `free_mb`, `total_mb`, `used_percent`,
   `sampled_at`. Pressure is `elevated` below 512 MB free (or ≥85% used with
   under 4 GB headroom) and `critical` below 256 MB free (or ≥95% used with
   under 1 GB headroom).
@@ -870,7 +870,7 @@ Returns a schema describing every config field — type, description, category, 
 
 ### PUT /api/config
 
-Saves a new configuration. Body: `{"config": {...}}`. The body is deep-merged over the saved file, so a key it leaves out is kept; to remove one, add `"unset"` with its key path, e.g. `{"config": {}, "unset": [["personalities", "poet"]]}`. Only one entry of `personalities` or `agent.personalities` can be unset; any other path refuses the whole request (422). Unset paths are removed before the merge, so unsetting an entry and sending it in `config` replaces it. A key path segment matches a YAML key by its text (`"42"` matches an unquoted `42:`). `GET /api/status` lists those blocks as `config_unset` (empty on a package-managed install); a backend without that field cannot remove keys. On a package-managed install (NixOS) every save is refused with 409, as Kunomax does not write that `config.yaml`.
+Saves a new configuration. Body: `{"config": {...}}`. The body is deep-merged over the saved file, so a key it leaves out is kept; to remove one, add `"unset"` with its key path, e.g. `{"config": {}, "unset": [["personalities", "poet"]]}`. Only one entry of `personalities` or `agent.personalities` can be unset; any other path refuses the whole request (422). Unset paths are removed before the merge, so unsetting an entry and sending it in `config` replaces it. A key path segment matches a YAML key by its text (`"42"` matches an unquoted `42:`). `GET /api/status` lists those blocks as `config_unset` (empty on a package-managed install); a backend without that field cannot remove keys. On a package-managed install (NixOS) every save is refused with 409, as Max does not write that `config.yaml`.
 
 ### GET /api/env
 
@@ -930,7 +930,7 @@ bypass the per-session revision fence, so they are **offline maintenance**: they
 agent's exclusive `gateway.lock`. While that agent's gateway is running they return
 `409` with `Exclusive maintenance refused: Gateway runtime already owns profile <home>.
 Drain and stop the gateway, then retry.` and change nothing. Stop the gateway
-(`kunomax gateway stop`), run the maintenance call, then start it again. `dry_run` prune
+(`max gateway stop`), run the maintenance call, then start it again. `dry_run` prune
 and every read endpoint keep working against a live gateway. The Desktop's one-shot legacy
 owner backfill treats this `409` as the steady state of an attached gateway (like a backend
 without the route) and does not retry it on every sidebar refresh.
@@ -992,7 +992,7 @@ same auth gate as the rest of `/api/`.
 | `PUT /api/mcp/servers/{name}/enabled` | Enable / disable a server |
 | `DELETE /api/mcp/servers/{name}` | Remove a server |
 | `GET /api/mcp/catalog` | Removed catalog; kept for older clients, always `{entries: [], diagnostics: []}` |
-| `POST /api/mcp/catalog/install` | Removed catalog; answers 410 pointing at `kunomax mcp add` |
+| `POST /api/mcp/catalog/install` | Removed catalog; answers 410 pointing at `max mcp add` |
 | `GET /api/messaging/platforms` | List every messaging channel with status + per-platform setup fields |
 | `PUT /api/messaging/platforms/{id}` | Configure a channel. Body: `{enabled?, env?, clear_env?}` (env writes to `.env`, enabled to `config.yaml`) |
 | `POST /api/messaging/platforms/{id}/test` | Report whether a channel is configured, enabled, and connected |
@@ -1015,16 +1015,16 @@ same auth gate as the rest of `/api/`.
 | `GET /api/ops/checkpoints` · `POST .../prune` | Inspect / prune the `/rollback` store |
 | `POST /api/ops/hooks` · `DELETE /api/ops/hooks` | Create / remove a shell hook (consent-gated) |
 | `GET /api/system/stats` | Host stats — OS, CPU, memory, disk, uptime |
-| `GET /api/kunomax/update/check` | Report update availability (commits behind, install method) without applying. For git installs that are behind, also returns a `commits` list (`sha`, `summary`, `author`, `at`) of what's changed. `?force=1` busts the 24h cache (the check goes through the GitHub API, never `git fetch`) |
+| `GET /api/max/update/check` | Report update availability (commits behind, install method) without applying. For git installs that are behind, also returns a `commits` list (`sha`, `summary`, `author`, `at`) of what's changed. `?force=1` busts the 24h cache (the check goes through the GitHub API, never `git fetch`) |
 | `GET /api/curator` · `PUT .../paused` · `POST .../run` | Skill-curator status + pause/resume + run |
 | `GET /api/portal` | Nous Portal auth + Tool Gateway routing (read-only) |
-| `GET /api/cloud/machines` · `POST /api/cloud/machines/refresh` | Kunomax Cloud machines of this Kunomax's own Nous sign-in (the default agent's: the Nous sign-in is global, so every `/api/cloud/*` route reads it whichever agent the request names): `{portalBaseUrl, canDisconnect: true, accounts: [{account: {id, userId, label, org, canCreate, canConnect, source: install}, machines: [{id, name, status, dashboardUrl, dashboardGatewayState, isSleeping, asleep, health, accountId, connectionId, missing, disconnected, self}], state, error, listedAt}], self: {machineId}}`. The GET reads cached listings and re-lists any older than 60 s in the background; refresh (body `{accountId?}`) re-lists first, joining a re-list already running for the account. A Nous sign-in completed on this gateway lists on its own. The Webapp reaches a saved machine through this gateway's relay for every request (a sleeping one wakes on it); a read marked `X-Kunomax-Background: 1` (the Webapp's roster poll) answers `409 {error: "machine_asleep"}` instead of waking it. The header means nothing to this gateway's own routes. Each successful listing saves connectable machines as `cloud` connections (a hand-saved row at the same address is adopted: it keeps its kind and label and gains the machine link; the machine this gateway is, `self`, never; machines listed in `disconnectedCloudMachines` are skipped until reconnected or signed out) |
-| `GET /api/cloud/agents` | Kunomax Cloud machines of this Kunomax's own Nous sign-in (`?account=`, when given, must name it, else `404 unknown_account`): `{agents, org, account}`, or `{needsOrgSelection, orgs}` (pick with `?org=`). Not signed in → `409 portal_signin_required` |
+| `GET /api/cloud/machines` · `POST /api/cloud/machines/refresh` | Max Cloud machines of this Max's own Nous sign-in (the default agent's: the Nous sign-in is global, so every `/api/cloud/*` route reads it whichever agent the request names): `{portalBaseUrl, canDisconnect: true, accounts: [{account: {id, userId, label, org, canCreate, canConnect, source: install}, machines: [{id, name, status, dashboardUrl, dashboardGatewayState, isSleeping, asleep, health, accountId, connectionId, missing, disconnected, self}], state, error, listedAt}], self: {machineId}}`. The GET reads cached listings and re-lists any older than 60 s in the background; refresh (body `{accountId?}`) re-lists first, joining a re-list already running for the account. A Nous sign-in completed on this gateway lists on its own. The Webapp reaches a saved machine through this gateway's relay for every request (a sleeping one wakes on it); a read marked `X-Max-Background: 1` (the Webapp's roster poll) answers `409 {error: "machine_asleep"}` instead of waking it. The header means nothing to this gateway's own routes. Each successful listing saves connectable machines as `cloud` connections (a hand-saved row at the same address is adopted: it keeps its kind and label and gains the machine link; the machine this gateway is, `self`, never; machines listed in `disconnectedCloudMachines` are skipped until reconnected or signed out) |
+| `GET /api/cloud/agents` | Max Cloud machines of this Max's own Nous sign-in (`?account=`, when given, must name it, else `404 unknown_account`): `{agents, org, account}`, or `{needsOrgSelection, orgs}` (pick with `?org=`). Not signed in → `409 portal_signin_required` |
 | `POST /api/cloud/agents/{id}/start` | Start one machine (`?account=`): `{agent}` with `lastError` / `statusChangedAt`, `200` running or `202` still starting. Portal refusals keep their status and code (`402` carries `minBalanceUsd`) |
 | `POST /api/cloud/agents/{id}/connect` | Reconnect one previously disconnected machine without waking it (`?account=`): clears its `disconnectedCloudMachines` entry and re-saves its connection atomically (re-listing if cached state is cold, errored, or not yet connectable), returning the refreshed `/api/cloud/machines` snapshot (`404 agent_not_found` / `409 not_connectable` / `409 busy` keep suppression intact) |
 | `POST /api/cloud/agents/{id}/token` | A machine pass from the account's sign-in (`?account=`; RFC 8693 exchange; `Cache-Control: no-store`), reused from the relay's pass cache until about 60 s before it expires, so repeat calls cost one portal exchange; body `{rejectedToken}` names a pass the machine just refused, which is re-minted instead of returned. Only for a machine the account's listing names (re-listed once when it does not) → else `404 invalid_target`; a re-list the portal fails is `502`, never `invalid_target`. A portal that does not allow it → `409 exchange_unsupported` |
 | `POST /api/ops/prompt-size` · `/dump` · `/config-migrate` | Diagnostics (backgrounded) |
-| `POST /api/ops/debug-share` | `kunomax debug share --nous` for the scoped profile: upload the redacted report and full logs privately to Nous diagnostics storage (never a public paste) and return `{destination: "nous", view_url, upload_id, expires_at}` (synchronous). Body: `{nous_consent: true, lines?}`; without `"nous_consent": true` (including a legacy `consent: true`) it returns `400` and uploads nothing |
+| `POST /api/ops/debug-share` | `max debug share --nous` for the scoped profile: upload the redacted report and full logs privately to Nous diagnostics storage (never a public paste) and return `{destination: "nous", view_url, upload_id, expires_at}` (synchronous). Body: `{nous_consent: true, lines?}`; without `"nous_consent": true` (including a legacy `consent: true`) it returns `400` and uploads nothing |
 | `PUT /api/webhooks/{name}/enabled` | Enable / disable a webhook route |
 | `POST /api/skills/hub/install` · `/uninstall` · `/update` | Skills hub actions (backgrounded) |
 | `GET /api/skills/hub/search` | Search the skill hub across all sources |
@@ -1038,21 +1038,21 @@ same auth gate as the rest of `/api/`.
 
 Authentication and remote sign-in setup now live on the dedicated **[Webapp Authentication](./webapp-auth.md)** page.
 
-Use `kunomax webapp` to configure and serve authenticated remote access — do not use `kunomax dashboard` for auth setup:
+Use `max webapp` to configure and serve authenticated remote access — do not use `max dashboard` for auth setup:
 
-- **Nous Portal OAuth (LAN / Tailscale or HTTPS reverse proxy / tunnel):** `kunomax webapp register` — see [Webapp Authentication → Kunomax](./webapp-auth.md#nous-research).
-- **Username and password (trusted LAN / VPN only):** `kunomax webapp password` — see [Webapp Authentication → Username and password](./webapp-auth.md#username-password).
+- **Nous Portal OAuth (LAN / Tailscale or HTTPS reverse proxy / tunnel):** `max webapp register` — see [Webapp Authentication → Max](./webapp-auth.md#nous-research).
+- **Username and password (trusted LAN / VPN only):** `max webapp password` — see [Webapp Authentication → Username and password](./webapp-auth.md#username-password).
 - **Self-hosted OIDC (Keycloak, Authentik, Okta, etc.):** see [Webapp Authentication → Self-hosted OIDC](./webapp-auth.md#self-hosted-oidc).
-- **Deployment session token (`KUNOMAX_DASHBOARD_SESSION_TOKEN`):** see [Webapp Authentication → Deployment session token](./webapp-auth.md#deployment-session-token).
+- **Deployment session token (`MAX_DASHBOARD_SESSION_TOKEN`):** see [Webapp Authentication → Deployment session token](./webapp-auth.md#deployment-session-token).
 - **Public URL (`webapp.public_url`), `dashboard.trusted_proxies`, custom `DashboardAuthProvider` plugins, bearer/drain auth, and `/api/peer` passes:** see [Webapp Authentication](./webapp-auth.md).
 
-For connecting Kunomax Desktop to a remote machine, see [Desktop → Connecting to a remote backend](../desktop.md#connecting-to-a-remote-backend) and [Webapp Authentication](./webapp-auth.md).
+For connecting Max Desktop to a remote machine, see [Desktop → Connecting to a remote backend](../desktop.md#connecting-to-a-remote-backend) and [Webapp Authentication](./webapp-auth.md).
 
 ## Cookie writes behind a reverse proxy
 
-On a standalone `kunomax dashboard` with sign-in enabled, browser writes (including sign-out)
+On a standalone `max dashboard` with sign-in enabled, browser writes (including sign-out)
 must match the dashboard's origin: scheme, host and port. Set `dashboard.public_url` to the
-browser-facing URL. Otherwise Kunomax uses the first `X-Forwarded-Host` with the first
+browser-facing URL. Otherwise Max uses the first `X-Forwarded-Host` with the first
 `X-Forwarded-Proto` (or the request scheme), falling back to `Host` and the request scheme
 when `X-Forwarded-Host` is absent. Preserve `Origin` and overwrite forwarded headers at the
 proxy rather than passing client values through. A mismatch returns HTTP 403.
@@ -1061,11 +1061,11 @@ proxy rather than passing client values through. A mismatch returns HTTP 403.
 
 The web server grants CORS, and accepts browser WebSocket upgrades, only for its own origin: a
 loopback origin (`localhost`, `127.0.0.1`, `[::1]`) on the port the server is bound to. That is
-`http://127.0.0.1:9119` for a default `kunomax dashboard`, the `--port` you chose, or the ephemeral
+`http://127.0.0.1:9119` for a default `max dashboard`, the `--port` you chose, or the ephemeral
 port a Desktop backend binds. The packaged desktop app loads from `file://` and is not affected.
 
 A backend spawned by a desktop dev build also trusts that build's own renderer (the loopback
-`KUNOMAX_DESKTOP_DEV_SERVER` it inherits, such as an [`hgui` slot](../../developer-guide/worktree-ui-dev.md#hgui--desktop-app-from-the-worktree)
+`MAX_DESKTOP_DEV_SERVER` it inherits, such as an [`hgui` slot](../../developer-guide/worktree-ui-dev.md#hgui--desktop-app-from-the-worktree)
 on `5174+N`). No fixed dev-server port is trusted: pages served from any other local port, including
 Vite apps on `5173` or `5174`, get no CORS headers and their WebSocket upgrades are refused, so they
 cannot read the session token or open the terminal.
@@ -1086,7 +1086,7 @@ machine are one-use, ticketed native dials that carry no Origin, so a dev build 
 gateway that is already running without restarting it, and it does not pass the variable to a
 gateway it starts (that gateway outlives the dev session). Only a connection that presents the dev
 renderer's Origin to a backend Desktop did not start (for example a remote backend you start
-yourself and reach directly) needs that backend started with `KUNOMAX_DESKTOP_DEV_SERVER` set to the
+yourself and reach directly) needs that backend started with `MAX_DESKTOP_DEV_SERVER` set to the
 build's renderer URL.
 
 ## Development
@@ -1095,7 +1095,7 @@ If you're contributing to the web dashboard frontend:
 
 ```bash
 # Terminal 1: start the backend API
-kunomax dashboard --no-open
+max dashboard --no-open
 
 # Terminal 2: start the Vite dev server with HMR
 cd web/
@@ -1103,15 +1103,15 @@ pnpm install
 pnpm run dev
 ```
 
-The Vite dev server at `http://localhost:5173` proxies `/api` requests, WebSockets included, to the FastAPI backend at `http://127.0.0.1:9119` (set `KUNOMAX_DASHBOARD_URL` to use another backend). It serves no session token in any page. Start the backend and `pnpm run dev` with the same `KUNOMAX_DASHBOARD_SESSION_TOKEN`; the dev server prints a one-use sign-in link (valid for 60 seconds) to its terminal, which signs one tab in through its sessionStorage. It forwards WebSocket upgrades with their `Host` and `Origin` unchanged, so the page's Origin names the host and port it dialled and the backend admits it as same-origin without trusting port `5173`. This holds when `KUNOMAX_DASHBOARD_URL` points at a port forward to the backend (for example `http://127.0.0.1:8000` through `ssh -L 8000:localhost:9119`). Vite's own CORS is turned off, so other local pages cannot read the dev server's responses either.
+The Vite dev server at `http://localhost:5173` proxies `/api` requests, WebSockets included, to the FastAPI backend at `http://127.0.0.1:9119` (set `MAX_DASHBOARD_URL` to use another backend). It serves no session token in any page. Start the backend and `pnpm run dev` with the same `MAX_DASHBOARD_SESSION_TOKEN`; the dev server prints a one-use sign-in link (valid for 60 seconds) to its terminal, which signs one tab in through its sessionStorage. It forwards WebSocket upgrades with their `Host` and `Origin` unchanged, so the page's Origin names the host and port it dialled and the backend admits it as same-origin without trusting port `5173`. This holds when `MAX_DASHBOARD_URL` points at a port forward to the backend (for example `http://127.0.0.1:8000` through `ssh -L 8000:localhost:9119`). Vite's own CORS is turned off, so other local pages cannot read the dev server's responses either.
 
-The frontend is built with React 19, TypeScript, Tailwind CSS v4, and shadcn/ui-style components. Production builds output to `kunomax_cli/web_dist/` which the FastAPI server serves as a static SPA.
+The frontend is built with React 19, TypeScript, Tailwind CSS v4, and shadcn/ui-style components. Production builds output to `max_cli/web_dist/` which the FastAPI server serves as a static SPA.
 
-The build is CPU- and memory-intensive (Vite 8's Rust-native Rolldown bundler parallelizes across cores), so it is **resource-bounded by default**: the V8 heap is capped (`--max-old-space-size`, sized from the container's memory limit) and the native bundler's thread pool is limited to half the available cores (`RAYON_NUM_THREADS`), preventing the 200%+ CPU spikes and OOMs small VPS hosts otherwise hit during a build (#63338). Override with `KUNOMAX_WEB_BUILD_MAX_OLD_SPACE_SIZE` / `KUNOMAX_WEB_BUILD_THREADS`; set `KUNOMAX_WEB_BUILD_LIGHT=1` to tighten the caps (1 thread, 1 GB heap) when the host cannot spare full CPU.
+The build is CPU- and memory-intensive (Vite 8's Rust-native Rolldown bundler parallelizes across cores), so it is **resource-bounded by default**: the V8 heap is capped (`--max-old-space-size`, sized from the container's memory limit) and the native bundler's thread pool is limited to half the available cores (`RAYON_NUM_THREADS`), preventing the 200%+ CPU spikes and OOMs small VPS hosts otherwise hit during a build (#63338). Override with `MAX_WEB_BUILD_MAX_OLD_SPACE_SIZE` / `MAX_WEB_BUILD_THREADS`; set `MAX_WEB_BUILD_LIGHT=1` to tighten the caps (1 thread, 1 GB heap) when the host cannot spare full CPU.
 
 ## Automatic Build on Update
 
-When you run `kunomax update`, the web frontend is automatically rebuilt with the Node and pnpm Kunomax provisions. This keeps the dashboard in sync with code updates. If the update cannot provision them (for example with lazy installs disabled), it skips the frontend build and `kunomax dashboard` will build it on first launch.
+When you run `max update`, the web frontend is automatically rebuilt with the Node and pnpm Max provisions. This keeps the dashboard in sync with code updates. If the update cannot provision them (for example with lazy installs disabled), it skips the frontend build and `max dashboard` will build it on first launch.
 
 ## Themes & plugins
 
@@ -1125,8 +1125,8 @@ Built-in themes:
 
 | Theme | Character |
 |-------|-----------|
-| **Kunomax Teal** (`default`) | Dark teal + cream, system fonts, comfortable spacing |
-| **Kunomax Teal (Large)** (`default-large`) | Same as default with 18px text and roomier spacing |
+| **Max Teal** (`default`) | Dark teal + cream, system fonts, comfortable spacing |
+| **Max Teal (Large)** (`default-large`) | Same as default with 18px text and roomier spacing |
 | **Nous Blue** (`nous-blue`) | Nous-branded blue accents with airy spacing |
 | **Midnight** (`midnight`) | Deep blue-violet, Inter + JetBrains Mono |
 | **Ember** (`ember`) | Warm crimson + bronze, Spectral serif + IBM Plex Mono |

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { renderRosterContent } from './roster-pane-content'
 
-vi.mock('@kunomax/plugin-sdk', () => ({
+vi.mock('@max/plugin-sdk', () => ({
   Button: 'button',
   Codicon: () => null,
   DisclosureCaret: () => null,

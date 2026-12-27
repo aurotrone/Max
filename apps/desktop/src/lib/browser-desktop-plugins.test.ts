@@ -8,9 +8,9 @@ import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 import { createBrowserDesktopPluginsBridge } from './browser-desktop-plugins'
 
-// The server half (kunomax_cli/web_routers/desktop_plugins.py) is pinned in
-// tests/kunomax_cli/test_webapp_desktop_plugins.py; this is the server's answer for one plugin.
-const ROOT = 'C:\\Users\\me\\.kunomax\\desktop-plugins'
+// The server half (max_cli/web_routers/desktop_plugins.py) is pinned in
+// tests/max_cli/test_webapp_desktop_plugins.py; this is the server's answer for one plugin.
+const ROOT = 'C:\\Users\\me\\.max\\desktop-plugins'
 const FOLDER = `${ROOT}\\notes`
 
 const SERVER: Record<string, unknown> = {
@@ -30,8 +30,8 @@ const SERVER: Record<string, unknown> = {
 
 afterEach(() => {
   clearWebappSession()
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  Reflect.deleteProperty(window, 'maxDesktop')
+  document.documentElement.removeAttribute('data-max-desktop-host')
   delete (globalThis as { __notesRegister?: unknown }).__notesRegister
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -109,7 +109,7 @@ describe('browser-hosted Desktop plugins', () => {
   })
 
   it('intercepts plugin-folder watches without calling previews while delegating workspace files', async () => {
-    const api = vi.fn(async () => ({ root: '/srv/.kunomax/desktop-plugins' }))
+    const api = vi.fn(async () => ({ root: '/srv/.max/desktop-plugins' }))
     const files = { readDir: vi.fn(), readFileText: vi.fn() }
     const previews = {
       onPreviewFileChanged: vi.fn(() => () => undefined),
@@ -119,13 +119,13 @@ describe('browser-hosted Desktop plugins', () => {
     const bridge = createBrowserDesktopPluginsBridge({ api: api as never, files: files as never, previews })
 
     await bridge.desktopPluginsRoot?.()
-    const pluginWatch = await bridge.watchPreviewFile?.('/srv/.kunomax/desktop-plugins/notes/plugin.js')
+    const pluginWatch = await bridge.watchPreviewFile?.('/srv/.max/desktop-plugins/notes/plugin.js')
     expect(pluginWatch).toEqual({
-      id: 'desktop-plugin:/srv/.kunomax/desktop-plugins/notes/plugin.js',
-      path: '/srv/.kunomax/desktop-plugins/notes/plugin.js'
+      id: 'desktop-plugin:/srv/.max/desktop-plugins/notes/plugin.js',
+      path: '/srv/.max/desktop-plugins/notes/plugin.js'
     })
     expect(previews.watchPreviewFile).not.toHaveBeenCalled()
-    await expect(bridge.stopPreviewFileWatch?.('desktop-plugin:/srv/.kunomax/desktop-plugins/notes/plugin.js')).resolves.toBe(true)
+    await expect(bridge.stopPreviewFileWatch?.('desktop-plugin:/srv/.max/desktop-plugins/notes/plugin.js')).resolves.toBe(true)
     expect(previews.stopPreviewFileWatch).not.toHaveBeenCalled()
 
     await expect(bridge.watchPreviewFile?.('file:///srv/workspace/report.html')).resolves.toEqual({

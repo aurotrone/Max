@@ -1,4 +1,4 @@
-import type { ConnectionState } from '@kunomax/shared'
+import type { ConnectionState } from '@max/shared'
 import { atom } from 'nanostores'
 
 /** What this window's own sockets to a saved connection say about it right now. */

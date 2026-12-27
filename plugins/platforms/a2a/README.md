@@ -1,18 +1,18 @@
-# A2A — Agent-to-Agent protocol for Kunomax
+# A2A — Agent-to-Agent protocol for Max
 
 Talk to other agents, and let other agents talk to you, over the open
 [A2A protocol](https://a2a-protocol.org) **v1.0**. Works with any A2A-compliant
-peer (another Kunomax, LangChain, CrewAI, Google ADK, OpenClaw, …). Stdlib only —
+peer (another Max, LangChain, CrewAI, Google ADK, OpenClaw, …). Stdlib only —
 no `a2a-sdk` dependency.
 
 ## Enable
 
 ```bash
-kunomax gateway setup      # pick A2A, or:
+max gateway setup      # pick A2A, or:
 ```
 
 ```yaml
-# ~/.kunomax/config.yaml
+# ~/.max/config.yaml
 gateway:
   platforms:
     a2a:
@@ -42,7 +42,7 @@ The agent gets five tools:
 
 ## Inbound — be callable
 
-When the `a2a` platform is enabled, Kunomax serves a v1.0 Agent Card at
+When the `a2a` platform is enabled, Max serves a v1.0 Agent Card at
 `http://<host>:<port>/.well-known/agent-card.json` (the legacy
 `/.well-known/agent.json` path is also answered for pre-1.0 clients) and
 accepts JSON-RPC
@@ -85,8 +85,8 @@ via `tasks/get`.
   card can instead drop its signature, so set `A2A_REQUIRE_CARD_SIGNATURE` to
   also reject unsigned or unfetchable peer cards.
 - Push callbacks are SSRF-guarded and HMAC-SHA256 signed (`X-A2A-Signature`).
-- Every exchange is logged to `~/.kunomax/a2a_audit.jsonl`.
-- Conversations persist to `~/.kunomax/a2a_conversations/` — they survive context
+- Every exchange is logged to `~/.max/a2a_audit.jsonl`.
+- Conversations persist to `~/.max/a2a_conversations/` — they survive context
   compaction and restarts (`a2a_history` recalls them).
 
 ## Env vars

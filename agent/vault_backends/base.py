@@ -95,7 +95,7 @@ def run_with_secret_env(argv: Sequence[str], *, env: dict[str, str], secret_env:
 
 
 def _cfg() -> dict:
-    from kunomax_cli.config import load_config_readonly
+    from max_cli.config import load_config_readonly
     cfg = load_config_readonly().get("vault") or {}
     return cfg if isinstance(cfg, dict) else {}
 

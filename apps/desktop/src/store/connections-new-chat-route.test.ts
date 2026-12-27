@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { DesktopConnectionsRegistry, KunomaxConnection } from '@/global'
-import type * as Kunomax from '@/kunomax'
+import type { DesktopConnectionsRegistry, MaxConnection } from '@/global'
+import type * as Max from '@/max'
 
 import { deferred } from '../test/deferred'
 
 vi.mock('@/app/contrib/hooks/use-background-sync', () => ({ resetLiveRuntimeTracking: vi.fn() }))
-vi.mock('@/kunomax', async importOriginal => {
-  const actual = await importOriginal<typeof Kunomax>()
+vi.mock('@/max', async importOriginal => {
+  const actual = await importOriginal<typeof Max>()
 
   return {
     ...actual,
     getProfiles: vi.fn(async () => ({ profiles: [{ name: 'default' }] })),
-    kunomaxApi: vi.fn(async () => ({ current: 'default', profiles: [{ name: 'default' }] })),
-    KunomaxGateway: class {
+    maxApi: vi.fn(async () => ({ current: 'default', profiles: [{ name: 'default' }] })),
+    MaxGateway: class {
       connectionState = 'closed'
       wsUrl = ''
       connect = async (url: string) => {
@@ -59,7 +59,7 @@ const registry: DesktopConnectionsRegistry = {
   ]
 }
 
-function descriptor(connectionId: string, profile = 'default'): KunomaxConnection {
+function descriptor(connectionId: string, profile = 'default'): MaxConnection {
   return {
     connectionId,
     profile,
@@ -84,7 +84,7 @@ beforeEach(async () => {
   _resetConnectionsForTests()
   getConnectionFor.mockReset()
   getConnectionFor.mockImplementation(async ({ connectionId, profile }) => descriptor(connectionId, profile))
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: {
       getConnectionFor,
@@ -144,13 +144,13 @@ it('preserves the explicit draft when the target dial fails', async () => {
 
 it('does not overwrite a newer draft when remembering a committed switch settles late', async () => {
   const remembered = deferred<{ ok: boolean; registry: DesktopConnectionsRegistry }>()
-  Object.assign(window.kunomaxDesktop!, {
+  Object.assign(window.maxDesktop!, {
     connections: {
       setLastUsed: vi.fn().mockReturnValueOnce(remembered.promise).mockResolvedValue({ ok: true, registry })
     }
   })
   const first = selectConnection('local')
-  await vi.waitFor(() => expect(window.kunomaxDesktop!.connections!.setLastUsed).toHaveBeenCalled())
+  await vi.waitFor(() => expect(window.maxDesktop!.connections!.setLastUsed).toHaveBeenCalled())
   await selectConnection('homelab')
   const route = { connectionId: 'homelab', profile: 'default' }
   $newChatRoute.set(route)
@@ -171,15 +171,15 @@ it('keeps a newer agent draft started while an ordinary switch is still bookkeep
 
   setConnectionsRegistry(withOther)
   const remembered = deferred<{ ok: boolean; registry: DesktopConnectionsRegistry }>()
-  Object.assign(window.kunomaxDesktop!, {
+  Object.assign(window.maxDesktop!, {
     connections: {
       setLastUsed: vi.fn().mockReturnValueOnce(remembered.promise).mockResolvedValue({ ok: true, registry: withOther })
     }
   })
   const first = selectConnection('local')
-  await vi.waitFor(() => expect(window.kunomaxDesktop!.connections!.setLastUsed).toHaveBeenCalled())
+  await vi.waitFor(() => expect(window.maxDesktop!.connections!.setLastUsed).toHaveBeenCalled())
   // The newer draft's source is still dialing, so local stays in the foreground.
-  const dial = deferred<KunomaxConnection>()
+  const dial = deferred<MaxConnection>()
   getConnectionFor.mockImplementation(async ({ connectionId, profile }) =>
     connectionId === 'other' ? dial.promise : descriptor(connectionId, profile)
   )
@@ -197,7 +197,7 @@ it('keeps a newer agent draft started while an ordinary switch is still bookkeep
 })
 
 it('does not let a superseded dial clear a newer explicit draft', async () => {
-  const dial = deferred<KunomaxConnection>()
+  const dial = deferred<MaxConnection>()
   getConnectionFor.mockImplementationOnce(() => dial.promise)
   const first = selectConnection('local')
   await vi.waitFor(() => expect(getConnectionFor).toHaveBeenCalled())

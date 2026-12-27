@@ -1,12 +1,12 @@
-// Launching the Kunomax TUI in the user's OWN terminal emulator.
+// Launching the Max TUI in the user's OWN terminal emulator.
 //
 // This is deliberately NOT the in-app terminal pane: the point of the verb is
 // to hand a session to the terminal the user already lives in, running
-// `kunomax --tui --resume <id>` there. Two problems have to be solved for that
+// `max --tui --resume <id>` there. Two problems have to be solved for that
 // to work anywhere:
 //
-//  1. WHAT to run. The desktop's Kunomax runtime is often a venv Python invoked
-//     as `python -m kunomax_cli.main`, not a `kunomax` on PATH — so the command
+//  1. WHAT to run. The desktop's Max runtime is often a venv Python invoked
+//     as `python -m max_cli.main`, not a `max` on PATH — so the command
 //     and its PYTHONPATH have to be carried over verbatim. We write them into a
 //     small launcher script instead of trying to quote a nested command through
 //     a terminal emulator's `-e` argument, which every emulator parses
@@ -105,12 +105,12 @@ export function windowsQuote(value: string): string {
  *
  * PATH is deliberately dropped: the script runs inside a login shell that
  * already has the user's own PATH, and the desktop's PATH (assembled for a
- * headless child) is the wrong answer for an interactive terminal. The Kunomax
+ * headless child) is the wrong answer for an interactive terminal. The Max
  * command is invoked by absolute path, so nothing here depends on PATH.
  */
 export function terminalScriptEnv(
   backendEnv: Record<string, string | undefined> = {},
-  kunomaxHome?: string
+  maxHome?: string
 ): Record<string, string> {
   const out: Record<string, string> = {}
 
@@ -122,8 +122,8 @@ export function terminalScriptEnv(
     out[key] = value
   }
 
-  if (kunomaxHome) {
-    out.KUNOMAX_HOME = kunomaxHome
+  if (maxHome) {
+    out.MAX_HOME = maxHome
   }
 
   return out

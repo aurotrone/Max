@@ -7,7 +7,7 @@ import {
   ejectLocalModel,
   quickstartLocalModels,
   setLocalServer
-} from '@/kunomax'
+} from '@/max'
 import { useI18n } from '@/i18n'
 import type { Translations } from '@/i18n/types'
 import {
@@ -19,7 +19,7 @@ import {
   watchLocalRuntimeJobs
 } from '@/store/local-runtime-jobs'
 import { notify, notifyError } from '@/store/notifications'
-import type { LocalCatalogModel, LocalRuntimeJob } from '@/types/kunomax'
+import type { LocalCatalogModel, LocalRuntimeJob } from '@/types/max'
 
 import { useScopedLocalModelsOwner } from './local-models-owner'
 

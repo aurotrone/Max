@@ -31,9 +31,9 @@ import { withStringText, withUniqueToolCallIdsWithinMessage } from '@/lib/chat-m
 //     bare-id keys) carry no owner and are unreachable by construction —
 //     they are swept once per window so a stale tail can never paint again.
 
-const PREFIX = 'kunomax.transcript-tail.v2:'
-const LEGACY_ROOT = 'kunomax.transcript-tail.v1'
-const INDEX_KEY = 'kunomax.transcript-tail.v2-index'
+const PREFIX = 'max.transcript-tail.v2:'
+const LEGACY_ROOT = 'max.transcript-tail.v1'
+const INDEX_KEY = 'max.transcript-tail.v2-index'
 const TAIL_MESSAGES = 40
 // Preserve the existing serialized-string limit (UTF-16 code units).
 const MAX_ENTRY_LENGTH = 256 * 1024

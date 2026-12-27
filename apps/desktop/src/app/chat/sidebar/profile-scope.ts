@@ -1,5 +1,5 @@
 import { ALL_PROFILES, normalizeProfileKey } from '@/store/profile'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 /**
  * Sessions visible in one sidebar profile scope.

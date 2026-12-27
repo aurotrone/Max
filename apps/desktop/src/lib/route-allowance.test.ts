@@ -1,4 +1,4 @@
-import type { ModelOptionProvider, ModelOptionsResult } from '@kunomax/shared'
+import type { ModelOptionProvider, ModelOptionsResult } from '@max/shared'
 import { describe, expect, it } from 'vitest'
 
 import { nextAllowanceResetMs, routeAllowance } from './route-allowance'
@@ -27,7 +27,7 @@ describe('routeAllowance', () => {
   it("reads the session route's own row, never another provider's allowance", () => {
     const options = catalog('openai-codex', [
       {
-        name: 'Kunomax',
+        name: 'Max',
         plan_usage: {
           gauges: [{ label: 'day', left_fraction: 0.1, style: 'red' }],
           kind: 'usage_window'

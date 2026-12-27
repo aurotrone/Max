@@ -23,8 +23,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from kunomax_cli.config_backend import ConfigBackendUnavailable
-from kunomax_cli.sqlite_safe_read import UntrackableConnectionError
+from max_cli.config_backend import ConfigBackendUnavailable
+from max_cli.sqlite_safe_read import UntrackableConnectionError
 from persistence.core.errors import PersistenceError
 from persistence.housekeeping.maintenance import SessionChangeWindow, SessionFingerprint
 

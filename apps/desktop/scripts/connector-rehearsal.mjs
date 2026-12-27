@@ -2,8 +2,8 @@
 // Real desktop + real backend. Isolated identity; no copied credentials.
 // Adds a fixed Vite port and CDP (9344) so the run can be driven and read
 // from outside. When you only want to click through it yourself:
-//   D=$(mktemp -d) && env -u KUNOMAX_SHARED_AUTH_DIR \
-//     KUNOMAX_HOME="$D/home" KUNOMAX_DESKTOP_USER_DATA_DIR="$D/userdata" kunomax desktop
+//   D=$(mktemp -d) && env -u MAX_SHARED_AUTH_DIR \
+//     MAX_HOME="$D/home" MAX_DESKTOP_USER_DATA_DIR="$D/userdata" max desktop
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
@@ -16,25 +16,25 @@ const desktop = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const root = path.resolve(desktop, '../..')
 const desktopRequire = createRequire(path.join(desktop, 'package.json'))
 const packageDir = name => path.dirname(desktopRequire.resolve(`${name}/package.json`))
-const sandbox = process.argv[2] ? path.resolve(process.argv[2]) : fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-connectors-'))
+const sandbox = process.argv[2] ? path.resolve(process.argv[2]) : fs.mkdtempSync(path.join(os.tmpdir(), 'max-connectors-'))
 const port = 5194
 const url = `http://127.0.0.1:${port}`
-const python = process.env.KUNOMAX_DESKTOP_PYTHON
-if (!python || !fs.existsSync(python)) throw new Error('Set KUNOMAX_DESKTOP_PYTHON to your installed Kunomax Python executable.')
+const python = process.env.MAX_DESKTOP_PYTHON
+if (!python || !fs.existsSync(python)) throw new Error('Set MAX_DESKTOP_PYTHON to your installed Max Python executable.')
 if (!fs.existsSync(path.join(desktop, 'dist/electron-main.mjs'))) throw new Error('Run node scripts/bundle-electron-main.mjs --dev first.')
 await new Promise((resolve, reject) => {
   const probe = net.createServer()
   probe.once('error', () => reject(new Error(`Port ${port} is occupied; refusing to use another worktree server.`)))
   probe.listen(port, '127.0.0.1', () => probe.close(resolve))
 })
-for (const dir of ['.kunomax/shared', 'electron', 'work']) fs.mkdirSync(path.join(sandbox, dir), { recursive: true })
+for (const dir of ['.max/shared', 'electron', 'work']) fs.mkdirSync(path.join(sandbox, dir), { recursive: true })
 const env = Object.fromEntries(['PATH', 'TMPDIR', 'LANG', 'SHELL'].filter(key => process.env[key]).map(key => [key, process.env[key]]))
 Object.assign(env, {
-  HOME: sandbox, KUNOMAX_HOME: path.join(sandbox, '.kunomax'), KUNOMAX_SHARED_AUTH_DIR: path.join(sandbox, '.kunomax/shared'),
-  KUNOMAX_DESKTOP_USER_DATA_DIR: path.join(sandbox, 'electron'), KUNOMAX_DESKTOP_CWD: path.join(sandbox, 'work'),
-  KUNOMAX_DESKTOP_KUNOMAX_ROOT: root, KUNOMAX_DESKTOP_PYTHON: python,
-  KUNOMAX_DESKTOP_IGNORE_EXISTING: '1', KUNOMAX_DESKTOP_APP_NAME: 'Kunomax Connector Rehearsal',
-  KUNOMAX_DESKTOP_DEV_SERVER: url, KUNOMAX_DESKTOP_CDP_PORT: '9344'
+  HOME: sandbox, MAX_HOME: path.join(sandbox, '.max'), MAX_SHARED_AUTH_DIR: path.join(sandbox, '.max/shared'),
+  MAX_DESKTOP_USER_DATA_DIR: path.join(sandbox, 'electron'), MAX_DESKTOP_CWD: path.join(sandbox, 'work'),
+  MAX_DESKTOP_MAX_ROOT: root, MAX_DESKTOP_PYTHON: python,
+  MAX_DESKTOP_IGNORE_EXISTING: '1', MAX_DESKTOP_APP_NAME: 'Max Connector Rehearsal',
+  MAX_DESKTOP_DEV_SERVER: url, MAX_DESKTOP_CDP_PORT: '9344'
 })
 const entry = path.join(desktop, 'dist/connector-rehearsal.mjs')
 fs.writeFileSync(entry, `import { app } from 'electron'\napp.setAsDefaultProtocolClient = () => false\napp.setAppPath(${JSON.stringify(desktop)})\nawait import('./electron-main.mjs')\n`)

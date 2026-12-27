@@ -1,41 +1,41 @@
 ---
 title: "Session Storage Recovery"
-description: "What to do when Kunomax says another process holds an old copy of the session database's write-ahead log, and what the files beside state.db are"
+description: "What to do when Max says another process holds an old copy of the session database's write-ahead log, and what the files beside state.db are"
 ---
 
 # Session storage recovery
 
-Kunomax keeps every conversation in one SQLite file per agent, `state.db`, with two
+Max keeps every conversation in one SQLite file per agent, `state.db`, with two
 sidecar files SQLite manages itself: `state.db-wal` (the write-ahead log) and `state.db-shm`.
-Several Kunomax processes can share that file safely — the gateway, the Desktop app, the
+Several Max processes can share that file safely — the gateway, the Desktop app, the
 dashboard, cron, and CLI commands all write through SQLite's own locking.
 
 One thing is not safe: **rewriting the store while another process is writing to it**.
 When that happens, the processes still holding the *old* copy of the log stop writing on
 purpose and every turn answers with a message like:
 
-> another Kunomax process still holds an old copy of the session database's write-ahead log,
-> so Kunomax stopped writing to keep the file safe …
+> another Max process still holds an old copy of the session database's write-ahead log,
+> so Max stopped writing to keep the file safe …
 
 This page is the guide that message links to. Nothing is lost when you see it; the
 refusal exists precisely so nothing gets lost.
 
 ## The fix in three steps
 
-1. **Quit every Kunomax process on that agent.** Desktop app, gateway, dashboard, cron:
+1. **Quit every Max process on that agent.** Desktop app, gateway, dashboard, cron:
 
    ```bash
-   kunomax gateway stop          # add -p <profile> for a named profile
+   max gateway stop          # add -p <profile> for a named profile
    ```
 
-   then quit the Desktop app from its menu and stop any dashboard (`kunomax dashboard --stop`)
+   then quit the Desktop app from its menu and stop any dashboard (`max dashboard --stop`)
    or custom service you run. Restarting *one* of them is not enough — a single process left
    holding the old log keeps every new one refusing.
 
 2. **Ask doctor who is still holding the log.**
 
    ```bash
-   kunomax doctor                # add -p <profile> for a named profile
+   max doctor                # add -p <profile> for a named profile
    ```
 
    While anything still holds the retired log, doctor prints each holder as
@@ -43,36 +43,36 @@ refusal exists precisely so nothing gets lost.
    so it cannot become another writer. Stop the listed processes and run it again until the
    line is gone.
 
-3. **Start Kunomax again** (one process first — the gateway or the Desktop app) and send your
+3. **Start Max again** (one process first — the gateway or the Desktop app) and send your
    message once more. Your conversation resumes from where it stopped.
 
 ## Do not
 
-- **Do not run `kunomax doctor --fix` while the processes are running.** Doctor refuses the
+- **Do not run `max doctor --fix` while the processes are running.** Doctor refuses the
   checkpoint while it can see a process holding the retired log, but on a host where it cannot
   inspect processes the fix path is exactly the second writer that caused the problem.
 - **Do not delete `state.db-wal` or `state.db-shm`.** The log holds committed conversations
   that are not yet in `state.db`. Deleting it is the one action that turns a refusal into
   real data loss.
 - **Do not copy `state.db` alone.** The three files are one image. Use a snapshot
-  (`kunomax backup`) or `kunomax sessions recover`, never `cp state.db somewhere/`.
+  (`max backup`) or `max sessions recover`, never `cp state.db somewhere/`.
 - **Do not ask the agent to fix it.** The agent's own session is in the same store; it will
   hit the same refusal.
 
 ## Maintenance commands refuse while someone is writing
 
-`kunomax sessions optimize`, `kunomax sessions optimize-storage` and `kunomax sessions prune`
+`max sessions optimize`, `max sessions optimize-storage` and `max sessions prune`
 rewrite the store (VACUUM, a full-text index rebuild, bulk deletes). Running one of them under
 a live gateway is how a fleet of agents ends up in the refusal above, so they now check first
 and refuse while another process holds the database:
 
 ```text
-Refusing `kunomax sessions optimize-storage`: another process is using ~/.kunomax/state.db.
-  PID 41230 (kunomax gateway run): state.db, state.db-shm, state.db-wal
-  PID 41355 (kunomax serve --profile work): state.db-wal
+Refusing `max sessions optimize-storage`: another process is using ~/.max/state.db.
+  PID 41230 (max gateway run): state.db, state.db-shm, state.db-wal
+  PID 41355 (max serve --profile work): state.db-wal
 Rewriting the database under a live writer is how every agent ends up refusing turns with the
 retired state.db-wal error. Nothing is lost.
-Stop them first (`kunomax gateway stop`, quit the Desktop app, pause cron), then re-run.
+Stop them first (`max gateway stop`, quit the Desktop app, pause cron), then re-run.
 Override with --force if you accept the risk.
 ```
 
@@ -82,7 +82,7 @@ runs when you type `sessions optimize` in the Desktop console. `optimize-storage
 while it runs: whenever another process holds the database (under `--force`, or one that opens it
 mid-run) it pauses between chunks so that process's writes get through, which makes it much slower.
 
-`kunomax sessions prune` is the exception while the gateway is running: the gateway owns
+`max sessions prune` is the exception while the gateway is running: the gateway owns
 `state.db`, so prune shows its preview from a read-only view and the gateway itself deletes
 the selected sessions (skipping any with a turn still running). It refuses as above only when
 no gateway is running and some other process holds the database.
@@ -92,19 +92,19 @@ no gateway is running and some other process holds the database.
 | File or directory | What it is | What to do |
 |---|---|---|
 | `state.db-wal`, `state.db-shm` | SQLite's live write-ahead log and its shared-memory index. A large `-wal` is normal while the gateway or Desktop is running. | Leave them alone. They shrink on their own at the next checkpoint. |
-| `state.db.retired-wal-<timestamp>-<pid>/` | A capture Kunomax made of the log copy a process was still holding when it refused to write, plus a `manifest.json` describing it. Forensic evidence, not a backup you restore blindly. | Keep it. If conversations from just before the incident are missing after recovery, attach the directory to a bug report; a maintainer can tell from `manifest.json` whether those frames belong on top of the current file. |
-| `state.db.pre-update-emergency-<timestamp>.bak` | A snapshot the Desktop updater takes before it touches the store. | Keep it until you have used the updated app for a while. Restore only with every Kunomax process stopped: `kunomax sessions recover --source <file> --inspect-only` first. |
-| `state.db.corrupt.<timestamp>.bak`, `*.malformed-backup` | Copies of a file Kunomax found damaged before it repaired or quarantined it. | Do not restore them over `state.db` — they are the same damage. Keep for a report; safe to delete once you are back to normal. |
-| `state-snapshots/` | Quick snapshots `kunomax update` and `kunomax backup` take. | Restore with every Kunomax process stopped; see [`kunomax backup`](../reference/cli-commands.md#kunomax-backup). |
+| `state.db.retired-wal-<timestamp>-<pid>/` | A capture Max made of the log copy a process was still holding when it refused to write, plus a `manifest.json` describing it. Forensic evidence, not a backup you restore blindly. | Keep it. If conversations from just before the incident are missing after recovery, attach the directory to a bug report; a maintainer can tell from `manifest.json` whether those frames belong on top of the current file. |
+| `state.db.pre-update-emergency-<timestamp>.bak` | A snapshot the Desktop updater takes before it touches the store. | Keep it until you have used the updated app for a while. Restore only with every Max process stopped: `max sessions recover --source <file> --inspect-only` first. |
+| `state.db.corrupt.<timestamp>.bak`, `*.malformed-backup` | Copies of a file Max found damaged before it repaired or quarantined it. | Do not restore them over `state.db` — they are the same damage. Keep for a report; safe to delete once you are back to normal. |
+| `state-snapshots/` | Quick snapshots `max update` and `max backup` take. | Restore with every Max process stopped; see [`max backup`](../reference/cli-commands.md#max-backup). |
 
 ## When the three steps do not work
 
-If every Kunomax process is stopped, `kunomax doctor` no longer lists a holder, and the
+If every Max process is stopped, `max doctor` no longer lists a holder, and the
 gateway still refuses to write when you start it, the file itself may be damaged. Stop
 everything again and inspect without writing:
 
 ```bash
-kunomax sessions recover --source ~/.kunomax/state.db --inspect-only
+max sessions recover --source ~/.max/state.db --inspect-only
 ```
 
 `--inspect-only` never modifies the file. If it reports the store as recoverable, follow the
@@ -118,10 +118,10 @@ behind all of this are in the developer guide:
 An old log handle is not evidence of corruption. Try the steps above first. If the database itself is damaged, stop writers and keep the original database and its sidecars together. Work offline on a preserved copy:
 
 ```bash
-kunomax sessions recover --source saved/state.db --inspect-only
-kunomax sessions recover --source saved/state.db --output recovered.db
+max sessions recover --source saved/state.db --inspect-only
+max sessions recover --source saved/state.db --output recovered.db
 ```
 
-If normal recovery fails, `kunomax sessions recover --source saved/state.db --output partial.db --allow-partial` attempts to salvage readable ranges. Use a **new output path**. Check `partial.db.recovery.json` for skipped ranges before relying on the result: a verified output can still be missing data. Recovery does not replace the active database. `--allow-partial` cannot be combined with `--inspect-only`.
+If normal recovery fails, `max sessions recover --source saved/state.db --output partial.db --allow-partial` attempts to salvage readable ranges. Use a **new output path**. Check `partial.db.recovery.json` for skipped ranges before relying on the result: a verified output can still be missing data. Recovery does not replace the active database. `--allow-partial` cannot be combined with `--inspect-only`.
 
 If the table schemas themselves are unreadable, `--allow-partial` falls back to last-resort page-level salvage through the `sqlite3` command-line shell. That lane requires `sqlite3` 3.55.0 or newer built with `sqlite_dbpage` (for example from `brew install sqlite` or the precompiled `sqlite-tools` from sqlite.org) on `PATH`. Ordinary recovery and row-range salvage run through Python's SQLite library and do not require the `sqlite3` shell.

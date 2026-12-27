@@ -849,13 +849,13 @@ describe('useComposerSubmit while the reply is paused for an automatic continuat
 describe('useComposerSubmit keyboard after send', () => {
   beforeEach(() => {
     // Touch handling is the browser-hosted Desktop's.
-    window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    window.document.documentElement.dataset.maxDesktopHost = 'browser'
   })
 
   afterEach(() => {
     cleanup()
     window.document.body.replaceChildren()
-    delete window.document.documentElement.dataset.kunomaxDesktopHost
+    delete window.document.documentElement.dataset.maxDesktopHost
     vi.unstubAllGlobals()
   })
 

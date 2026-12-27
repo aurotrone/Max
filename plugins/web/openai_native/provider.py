@@ -1,7 +1,7 @@
 """OpenAI native web search — declares the Responses API server-side ``web_search`` built-in.
 
 Config: ``web.search_backend: openai-native`` (or ``web.backend``).
-Auth: openai-codex OAuth (``kunomax auth add openai-codex``); no API key of its own.
+Auth: openai-codex OAuth (``max auth add openai-codex``); no API key of its own.
 
 Unlike every other provider here, this one never executes a search itself. Selecting it
 tells the Codex Responses transport to declare the provider-executed ``web_search`` tool
@@ -35,18 +35,18 @@ def _dget(obj: Any, key: str) -> Any:
 def has_codex_credentials() -> bool:
     """Cheap probe: True when openai-codex OAuth tokens are *likely* usable.
 
-    Mirrors ``kunomax_cli.auth_xai.has_xai_credentials`` — deliberately avoids
+    Mirrors ``max_cli.auth_xai.has_xai_credentials`` — deliberately avoids
     ``resolve_codex_runtime_credentials`` (disk locks, OAuth network refresh), because
-    this runs on every ``kunomax tools`` repaint. Checks, fast-to-slow:
+    this runs on every ``max tools`` repaint. Checks, fast-to-slow:
     ``providers.openai-codex.tokens.access_token`` in ``auth.json``, then any
     ``credential_pool.openai-codex`` entry carrying an ``access_token`` (pool-only
     multi-account grants never write the providers singleton). Returns False on any
     exception so a corrupted auth store cannot block other availability scans.
     """
     try:
-        from kunomax_constants import get_kunomax_home
+        from max_constants import get_max_home
 
-        auth_path = get_kunomax_home() / "auth.json"
+        auth_path = get_max_home() / "auth.json"
         if not auth_path.exists():
             return False
         store = json.loads(auth_path.read_text(encoding="utf-8-sig"))

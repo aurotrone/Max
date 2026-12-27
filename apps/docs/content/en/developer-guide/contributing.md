@@ -1,12 +1,12 @@
 ---
 sidebar_position: 4
 title: "Contributing"
-description: "How to contribute to Kunomax Agent — dev setup, code style, PR process"
+description: "How to contribute to Max Agent — dev setup, code style, PR process"
 ---
 
 # Contributing
 
-Thank you for contributing to Kunomax Agent! This guide covers setting up your dev environment, understanding the codebase, and getting your PR merged.
+Thank you for contributing to Max Agent! This guide covers setting up your dev environment, understanding the codebase, and getting your PR merged.
 
 ## Contribution Priorities
 
@@ -23,7 +23,7 @@ We value contributions in this order:
 ## Contribution rubric
 
 The project's intent layer, summarised in the root `AGENTS.md`; this is the long form with the
-examples. Kunomax ships a lot: most merges are bug fixes and the product surface (platforms,
+examples. Max ships a lot: most merges are bug fixes and the product surface (platforms,
 providers, models, desktop/TUI features) expands on purpose. The restraint targets the core agent
 and the model tool schema, where every addition is paid for on every API call: expansive at the
 edges, conservative at the waist.
@@ -34,7 +34,7 @@ edges, conservative at the waist.
   where it manifests, and fix the whole bug class — sibling call paths included.
 - **Expand reach at the edges.** New adapters, channels, providers, models, desktop/TUI/
   dashboard features land routinely, including large ones — as long as they integrate with
-  the existing setup/config UX (`kunomax tools`, `kunomax setup`, auto-install) rather than
+  the existing setup/config UX (`max tools`, `max setup`, auto-install) rather than
   bolting on a raw env var.
 - **Refactor god-files into clean modules.** Huge mechanical `+N/-N` extraction PRs are
   wanted work. "Every line traces to the request" applies to *feature* PRs; a declared
@@ -49,7 +49,7 @@ edges, conservative at the waist.
   freeze a current value (see `tests/AGENTS.md`).
 - **E2E validation, not just green unit mocks.** Anything touching resolution chains, config
   propagation, security boundaries, remote backends, or file/network I/O must exercise the
-  real path with real imports against a temp `KUNOMAX_HOME` — two of them (A→B→A) when the
+  real path with real imports against a temp `MAX_HOME` — two of them (A→B→A) when the
   change touches agent scope. Mocks hide integration bugs.
 - **Cache-, alternation-, and invariant-safe.** Preserve prompt caching, strict role
   alternation (never two same-role messages in a row; never a synthetic user message injected
@@ -62,7 +62,7 @@ edges, conservative at the waist.
 - **Speculative infrastructure.** Hooks/callbacks/extension points with no concrete consumer.
   Adding a hook is easy; removing one after plugins depend on it is hard. A hook with a real,
   stated use case is NOT speculative even if the consumer ships separately.
-- **New `KUNOMAX_*` env vars for non-secret config.** `.env` is for secrets only. Behavioral
+- **New `MAX_*` env vars for non-secret config.** `.env` is for secrets only. Behavioral
   settings (timeouts, thresholds, flags, display prefs) go in `config.yaml`; bridge to an
   internal env var in code if the mechanism needs one. Reject "set X in your .env" docs
   unless X is a credential.
@@ -75,15 +75,15 @@ edges, conservative at the waist.
   (`git log -p -S`) before restricting behavior; find a fix that preserves the feature.
 - **Outbound telemetry / usage attribution without opt-in gating.** No analytics,
   third-party identifier tagging, or attribution tags until a generic user-facing opt-in
-  (config gate + setup prompt + `kunomax tools` toggle) exists. Park behind a label.
+  (config gate + setup prompt + `max tools` toggle) exists. Park behind a label.
 - **Change-detector tests, cache-breaking mid-conversation, dead code wired in without E2E
   proof, plugins that touch core files.** Plugins work within the ABCs/hooks we provide; if
   one needs more, widen the generic plugin surface, never special-case it in core.
 - **Third-party products integrated into the core tree.** Observability backends, vendor
   SaaS connectors, analytics dashboards, and other "someone else's product" plugins do NOT
   land under `plugins/` — every one becomes our burden against a fast-moving core for a
-  backend we don't own. Ship as a **standalone plugin repo** (`~/.kunomax/plugins/` or pip
-  entry point), promoted in the Kunomax Discord `#plugins-skills-and-skins`. This is a
+  backend we don't own. Ship as a **standalone plugin repo** (`~/.max/plugins/` or pip
+  entry point), promoted in the Max Discord `#plugins-skills-and-skins`. This is a
   coupling decision, not a quality bar; such PRs are closed with a pointer to publish.
 
 ### Before you call it a bug — verify the premise (and when NOT to close)
@@ -121,14 +121,14 @@ Choose the highest (least-footprint) rung that correctly solves the problem:
 
 1. **Extend existing code** — a variation of something that exists. Zero new surface.
 2. **CLI command + skill** — config/state/infra expressible as shell commands; the agent runs
-   `kunomax <subcommand>` guided by a skill. Default for subscriptions, scheduled tasks,
-   service setup (`kunomax webhook`, `kunomax cron`, `kunomax tools`).
+   `max <subcommand>` guided by a skill. Default for subscriptions, scheduled tasks,
+   service setup (`max webhook`, `max cron`, `max tools`).
 3. **Service-gated tool (`check_fn`)** — needs structured params/returns AND only appears when
    a prerequisite is configured (Home Assistant tools, memory-provider tools). This rung gates
    reachability/opt-in process-wide; a capability that varies per SESSION (who is watching) is
    a named toolset folded in by the toolset resolver, not a `check_fn` — see `tools/AGENTS.md` § "Surface
    capability is a property of the SESSION".
-4. **Plugin** — third-party/niche/user-specific; lives in `~/.kunomax/plugins/` or a pip
+4. **Plugin** — third-party/niche/user-specific; lives in `~/.max/plugins/` or a pip
    package, discovered at runtime.
 5. **New core tool** — only when fundamental, broadly useful to nearly every user, and
    unreachable via terminal + file or an MCP server (terminal, read_file, web_search,
@@ -136,8 +136,8 @@ Choose the highest (least-footprint) rung that correctly solves the problem:
 
 ## Common contribution paths
 
-- Building a custom/local tool without modifying Kunomax core? Start with [Build a Kunomax Plugin](../developer-guide/plugins/index.md)
-- Building a new built-in core tool for Kunomax itself? Start with [Adding Tools](./adding-tools.md)
+- Building a custom/local tool without modifying Max core? Start with [Build a Max Plugin](../developer-guide/plugins/index.md)
+- Building a new built-in core tool for Max itself? Start with [Adding Tools](./adding-tools.md)
 - Building a new skill? Start with [Creating Skills](./creating-skills.md)
 - Building a new inference provider? Start with [Adding Providers](./adding-providers.md)
 
@@ -165,18 +165,18 @@ Bash:
 
 ```bash
 source ./activate
-kunomax --version
+max --version
 ```
 
 PowerShell:
 
 ```powershell
 . .\activate.ps1
-kunomax --version
+max --version
 ```
 
-Run `kunomax` for this checkout. Activation defines it as a function for this
-worktree, so it hides a global `kunomax` alias and refuses outside the worktree.
+Run `max` for this checkout. Activation defines it as a function for this
+worktree, so it hides a global `max` alias and refuses outside the worktree.
 PM activation syncs tools and Python dependencies before adding them to the shell. It does
 not install JS workspaces or rewrite launchers and shell configuration. `deactivate` restores the prior shell environment and removes the function.
 
@@ -188,12 +188,12 @@ script or tool in this repository, so the commands below also work without
 
 | Recipe | Runs |
 |---|---|
-| `just setup` | `setup-kunomax.sh --runtime-only --test-environment` (PowerShell: `setup-kunomax.ps1 -RuntimeOnly`) |
+| `just setup` | `setup-max.sh --runtime-only --test-environment` (PowerShell: `setup-max.ps1 -RuntimeOnly`) |
 | `just check` | `scripts/check`, every blocking lint check, on what the diff against `origin/main` can affect (`--full`: the whole tree); `just check --only health` selects checks |
 | `just fix` | the pinned ruff with `--fix`, then `pnpm -r fix` |
 | `just test <paths>` | `scripts/run_tests.sh <paths>`; refuses to start without a path, even with flags |
 | `just test-all` | the full Python suite |
-| `just js-install`, `just check-js`, `just test-js` | `pnpm install --frozen-lockfile`, `pnpm -r check`, `pnpm -r test` (after building `@kunomax/ink`) |
+| `just js-install`, `just check-js`, `just test-js` | `pnpm install --frozen-lockfile`, `pnpm -r check`, `pnpm -r test` (after building `@max/ink`) |
 | `just desktop`, `just tui` | the desktop and TUI dev servers |
 | `just docs-install`, `just docs-build` | the website's `npm ci` and `build:fast` |
 | `just docs-generate`, `just docs-check` | regenerate the skill docs pages; then every docs check CI runs (committed pages match, links, diagrams) |
@@ -202,13 +202,13 @@ script or tool in this repository, so the commands below also work without
 | `just check-icons`, `just lint-docker`, `just check-plugin-catalog`, `just check-nix` | the committed-icons check, hadolint and shellcheck on the container inputs, the catalog validator, `nix flake check` |
 | `just test-catalog`, `just test-whatsapp-bridge`, `just test-rust` | the plugin-catalog tests, the WhatsApp bridge's node tests (after `just js-install-whatsapp-bridge`), the bootstrap installer's `cargo test --lib` |
 
-Recipes that run Python go through `scripts/run-in-kunomax-env`, so they work in
+Recipes that run Python go through `scripts/run-in-max-env`, so they work in
 a shell that was never activated. A new developer command is a script under
 `scripts/` plus a recipe that calls it; the recipe holds no logic.
 
 `vitest run` on a workstation takes worker slots from one pool per machine and
 user: one slot per hardware thread, one worker per slot, locked with `flock` in
-`/run/user/<uid>/kunomax-worker-slots` (or a per-host directory under
+`/run/user/<uid>/max-worker-slots` (or a per-host directory under
 `~/.cache`, `~/Library/Caches` on macOS). The package `vitest.config.ts` files
 call `scripts/worker_slots.py` through `scripts/vitest-worker-slots.mjs`.
 A run with the pool to itself takes vitest's usual size (one worker fewer than
@@ -222,7 +222,7 @@ and when `VITEST_MAX_WORKERS` or `--maxWorkers` chooses the size.
 
 Use the [PM developer workflow](../reference/package-management.md#developer-workflow) to prepare Python 3.14 first.
 Run these commands from that checkout with its prepared Python. Keep the same
-development `KUNOMAX_HOME`. PM must be able to start before it can build another
+development `MAX_HOME`. PM must be able to start before it can build another
 environment. On Windows, initialize the native C++ build environment for your
 architecture before building source dependencies.
 
@@ -243,18 +243,18 @@ that disposable environment first. PM does not delete an existing destination.
 Do not run raw pip or uv commands to change a PM-built environment.
 
 To keep the test environment outside the checkout, replace `.venv` with a fresh absolute
-path. Set `KUNOMAX_PYTHON` to that environment's interpreter:
+path. Set `MAX_PYTHON` to that environment's interpreter:
 
-- POSIX: `export KUNOMAX_PYTHON="/absolute/path/to/kunomax-dev/bin/python"`
-- PowerShell: `$env:KUNOMAX_PYTHON = 'C:\absolute\path\to\kunomax-dev\Scripts\python.exe'`
+- POSIX: `export MAX_PYTHON="/absolute/path/to/max-dev/bin/python"`
+- PowerShell: `$env:MAX_PYTHON = 'C:\absolute\path\to\max-dev\Scripts\python.exe'`
 
 The canonical runner discovers repository `.venv` automatically. It clears
 `PYTHONPATH`, so pytest must be installed in the interpreter's own environment.
 This test environment does not replace PM's application selection or tool
 store. Do not point a bundled app at it or install into an MSIX payload.
 
-For an isolated development instance, select a disposable `KUNOMAX_HOME` before
-starting the source command. Use `kunomax setup` to configure it rather
+For an isolated development instance, select a disposable `MAX_HOME` before
+starting the source command. Use `max setup` to configure it rather
 than copying production credentials into the checkout.
 
 ### JavaScript workspaces and website
@@ -287,7 +287,7 @@ refusal.
 `npx`, `npm exec` and `npm run` keep working, so MCP servers and tools still start.
 But `engine-strict` applies anywhere in the checkout: in these folders, and through
 the root `.npmrc` in every folder without a `package.json` of its own (`agent/`,
-`tools/`, the Docker image's `/opt/kunomax`). There `npx` refuses to install a package
+`tools/`, the Docker image's `/opt/max`). There `npx` refuses to install a package
 when it or any non-optional dependency it pulls in declares `engines` the current Node
 or npm does not satisfy, where it would only warn outside the checkout.
 
@@ -296,7 +296,7 @@ Native desktop dependencies can also require the platform build toolchain.
 
 Logos and icons are generated from `assets/nous-girl-*.svg` and
 `assets/backgrounds/`. `node scripts/generate-icons.mjs` (`just icons`) renders them with the
-Kunomax runtime Python (`KUNOMAX_PYTHON`, else `python` on PATH): Pillow and
+Max runtime Python (`MAX_PYTHON`, else `python` on PATH): Pillow and
 resvg-py are core dependencies. Do not commit generated PNG/ICO/ICNS outputs.
 
 ### Run tests
@@ -312,13 +312,13 @@ Both recipes call `scripts/run_tests.sh`; `just test` refuses to start
 without a path, and `just test-all` runs the full suite.
 
 On Windows, run the script through Bash. When no local `.venv` or `venv`
-contains pytest, the runner accepts the explicit `KUNOMAX_PYTHON` above. It
-clears credentials, isolates `KUNOMAX_HOME`, and runs each test file in a separate
+contains pytest, the runner accepts the explicit `MAX_PYTHON` above. It
+clears credentials, isolates `MAX_HOME`, and runs each test file in a separate
 subprocess through `scripts/run_tests_parallel.py`. It does not use xdist.
-When `tests/conftest.py` redirects a production `KUNOMAX_HOME` to a temporary
-session home, it sets the internal `KUNOMAX_TEST_SANDBOX_HOME` marker. This lets
+When `tests/conftest.py` redirects a production `MAX_HOME` to a temporary
+session home, it sets the internal `MAX_TEST_SANDBOX_HOME` marker. This lets
 re-imported test fixtures recognize their own sandbox instead of flagging it as
-real-home I/O. Do not set this marker yourself; set `KUNOMAX_HOME` for a
+real-home I/O. Do not set this marker yourself; set `MAX_HOME` for a
 disposable development home and let the test runner isolate it.
 
 CI splits the suite into slices (`--slice I/N`). Every slice job computes the
@@ -351,7 +351,7 @@ See [Package management](../reference/package-management.md) for PM commands and
 - **Comments**: Only when explaining non-obvious intent, trade-offs, or API quirks
 - **Error handling**: Catch specific exceptions. Use `logger.warning()`/`logger.error()` with `exc_info=True` for unexpected errors
 - **Cross-platform**: Never assume Unix (see below)
-- **Agent-safe paths**: Never hardcode `~/.kunomax` — use `get_kunomax_home()` from `kunomax_constants` for code paths and `display_kunomax_home()` for user-facing messages. See [AGENTS.md](https://github.com/aurotrone/kunomax/blob/main/AGENTS.md#profiles-multi-instance-support) for full rules.
+- **Agent-safe paths**: Never hardcode `~/.max` — use `get_max_home()` from `max_constants` for code paths and `display_max_home()` for user-facing messages. See [AGENTS.md](https://github.com/aurotrone/max/blob/main/AGENTS.md#profiles-multi-instance-support) for full rules.
 
 ## Cross-Platform Compatibility
 
@@ -394,7 +394,7 @@ Use `pathlib.Path` instead of string concatenation with `/`.
 
 ## Security Considerations
 
-Kunomax has terminal access. Security matters.
+Max has terminal access. Security matters.
 
 ### Existing Protections
 
@@ -431,10 +431,10 @@ refactor/description   # Code restructuring
 ### Before Submitting
 
 1. **Run tests**: `scripts/run_tests.sh` for CI-parity. Use direct `python -m pytest ...` only when the wrapper is unavailable or you are intentionally debugging outside the wrapper.
-2. **Test manually**: Run `kunomax` and exercise the code path you changed
+2. **Test manually**: Run `max` and exercise the code path you changed
 3. **Check cross-platform impact**: Consider macOS, Linux, WSL2, and native Windows. If you touch file I/O, process management, terminal handling, subprocesses, or signals, run `scripts/check-windows-footguns.py`.
 4. **Keep PRs focused**: One logical change per PR
-5. **Prompt or tool-schema changes**: if `tests/ci/test_prompt_surface.py` fails, your change alters the system prompt or a tool schema that every session sends. Regenerate with `scripts/run-in-kunomax-env python scripts/ci/prompt_surface.py render` and commit the snapshot. Changes there need a maintainer approval (see [Prompt Assembly](./prompt-assembly.md#reviewing-changes-to-the-prompt-surface)).
+5. **Prompt or tool-schema changes**: if `tests/ci/test_prompt_surface.py` fails, your change alters the system prompt or a tool schema that every session sends. Regenerate with `scripts/run-in-max-env python scripts/ci/prompt_surface.py render` and commit the snapshot. Changes there need a maintainer approval (see [Prompt Assembly](./prompt-assembly.md#reviewing-changes-to-the-prompt-surface)).
 6. **New config keys or slash commands**: if `tests/ci/test_docs_drift.py` fails, a `DEFAULT_CONFIG` key or slash command you added has no docs. Mention the dotted key (`agent.max_turns`) or show it in a YAML example under `apps/docs/content/en/` (usually `user-guide/configuration.mdx`), and add slash commands to `reference/slash-commands.md`. If a key really should stay undocumented, `python scripts/ci/check_docs_drift.py --update` adds it to `scripts/ci/docs_drift_baseline.json` where reviewers see it. Keys that were undocumented when the check landed are already baselined; documenting one never fails.
 
 ### PR Description
@@ -475,7 +475,7 @@ fix(security): prevent shell injection in sudo password piping
 
 ### Repo-local review checklists: `.agents/checks/*.md`
 
-Projects built on (or reviewed by) Kunomax can keep reviewer checklists inside the repository under `.agents/checks/`. Each file is a focused, plain-markdown checklist that an agent loads before reviewing a change touching the matching area:
+Projects built on (or reviewed by) Max can keep reviewer checklists inside the repository under `.agents/checks/`. Each file is a focused, plain-markdown checklist that an agent loads before reviewing a change touching the matching area:
 
 ```
 .agents/
@@ -492,22 +492,22 @@ Conventions that make these work well:
 - **State the trigger at the top** — which paths or change types the checklist applies to — so an agent (or human) can skip irrelevant ones cheaply.
 - Keep them in version control next to the code they guard: they evolve with the codebase, and a PR that changes the rules changes the checklist in the same diff.
 
-When you ask Kunomax to review a PR in a repository that has `.agents/checks/`, tell it (or teach it via a skill) to read the relevant checklists first and report against them. This gives review agents the project-specific bar that generic review prompts miss.
+When you ask Max to review a PR in a repository that has `.agents/checks/`, tell it (or teach it via a skill) to read the relevant checklists first and report against them. This gives review agents the project-specific bar that generic review prompts miss.
 
 ## Reporting Issues
 
-- Use [GitHub Issues](https://github.com/aurotrone/kunomax/issues)
-- Include: OS, Python version, Kunomax version (`kunomax --version`), full error traceback
+- Use [GitHub Issues](https://github.com/aurotrone/max/issues)
+- Include: OS, Python version, Max version (`max --version`), full error traceback
 - Include steps to reproduce
 - Check existing issues before creating duplicates
 - For security vulnerabilities, please report privately
 
 ## Community
 
-- **Discord**: [github.com/aurotrone/kunomax](https://github.com/aurotrone/kunomax)
+- **Discord**: [github.com/aurotrone/max](https://github.com/aurotrone/max)
 - **GitHub Discussions**: For design proposals and architecture discussions
 - **Skills Hub**: Upload specialized skills and share with the community
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/aurotrone/kunomax/blob/main/LICENSE).
+By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/aurotrone/max/blob/main/LICENSE).

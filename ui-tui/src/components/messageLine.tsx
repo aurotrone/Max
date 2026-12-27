@@ -1,5 +1,5 @@
-import { Ansi, Box, NoSelect, Text } from '@kunomax/ink'
-import { hasAnsi, sanitizeAnsiForRender, stripAnsi } from '@kunomax/shared/ansi'
+import { Ansi, Box, NoSelect, Text } from '@max/ink'
+import { hasAnsi, sanitizeAnsiForRender, stripAnsi } from '@max/shared/ansi'
 import { memo, useState } from 'react'
 
 import { TERMUX_TUI_MODE } from '../config/env.js'

@@ -22,17 +22,17 @@ export interface LayoutScope {
 }
 
 export const LAYOUT_KEYS = {
-  floating: 'kunomax.desktop.floatingPanes.v1',
-  tree: 'kunomax.desktop.layoutTree.v2',
-  preset: 'kunomax.desktop.layoutPreset.active',
-  panes: 'kunomax.desktop.paneStates.v1',
-  dismissed: 'kunomax.desktop.dismissedPanes.v1',
-  shares: 'kunomax.desktop.paneShare.v1',
-  sharePartners: 'kunomax.desktop.paneSharePartners.v1',
-  hiddenTabs: 'kunomax.desktop.hiddenStripTabs.v1',
-  placed: 'kunomax.desktop.userPlacedPanes.v1',
-  flipped: 'kunomax.desktop.panesFlipped',
-  collapsed: 'kunomax.desktop.collapsedTreeSides.v1'
+  floating: 'max.desktop.floatingPanes.v1',
+  tree: 'max.desktop.layoutTree.v2',
+  preset: 'max.desktop.layoutPreset.active',
+  panes: 'max.desktop.paneStates.v1',
+  dismissed: 'max.desktop.dismissedPanes.v1',
+  shares: 'max.desktop.paneShare.v1',
+  sharePartners: 'max.desktop.paneSharePartners.v1',
+  hiddenTabs: 'max.desktop.hiddenStripTabs.v1',
+  placed: 'max.desktop.userPlacedPanes.v1',
+  flipped: 'max.desktop.panesFlipped',
+  collapsed: 'max.desktop.collapsedTreeSides.v1'
 } as const
 
 // The classic shell keeps the keys it shipped with (bare = Advanced, `.simple`), so classic
@@ -49,7 +49,7 @@ const scopeId = (scope: LayoutScope) => SCOPE_SUFFIX[scope.shell][scope.mode]
 const hasLegacyFallback = (scope: LayoutScope) => scope.shell === 'classic' && scope.mode === 'simple'
 
 function migrateLayoutScopes(initial: LayoutScope) {
-  const marker = 'kunomax.desktop.layoutModeScopes.v1'
+  const marker = 'max.desktop.layoutModeScopes.v1'
   const legacy = new Map<string, string>()
 
   if (readKey(marker) !== null) {

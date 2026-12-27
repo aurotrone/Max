@@ -9,7 +9,7 @@ const errors = vi.hoisted(() => vi.fn())
 vi.mock('@/store/notifications', () => ({ notifyError: errors }))
 vi.mock('@/lib/haptics', () => ({ triggerHaptic: vi.fn() }))
 
-const original = window.kunomaxDesktop
+const original = window.maxDesktop
 const c = en.settings.config
 interface Status {
   enabled: boolean
@@ -36,14 +36,14 @@ function bridge(initial: Status) {
     }
   }
 
-  window.kunomaxDesktop = { ...original, minimizeToTray: api }
+  window.maxDesktop = { ...original, minimizeToTray: api }
 
   return { api, listeners }
 }
 
 afterEach(() => {
   cleanup()
-  window.kunomaxDesktop = original
+  window.maxDesktop = original
   vi.clearAllMocks()
 })
 

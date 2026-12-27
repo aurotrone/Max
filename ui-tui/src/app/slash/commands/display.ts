@@ -1,4 +1,4 @@
-import type { ConfigGetValueResponse, ConfigSetResponse, SystemBatteryResponse } from '@kunomax/shared/gateway-types'
+import type { ConfigGetValueResponse, ConfigSetResponse, SystemBatteryResponse } from '@max/shared/gateway-types'
 
 import { isSectionName, nextDetailsMode, parseDetailsMode, SECTION_NAMES } from '../../../domain/details.js'
 import { t } from '../../../i18n/runtime.js'

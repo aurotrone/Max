@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 import { describe, expect, it } from 'vitest'
 
 import { accountResetMs, modelResetMs, usageWindows } from './provider-limit'

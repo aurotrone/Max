@@ -1,4 +1,4 @@
-import type { ModelOptionsResult } from '@kunomax/shared'
+import type { ModelOptionsResult } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'

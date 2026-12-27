@@ -1,4 +1,4 @@
-import type { ConnectorsConnectParams } from '@kunomax/shared'
+import type { ConnectorsConnectParams } from '@max/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { setPrimaryGateway } from '@/store/gateway'

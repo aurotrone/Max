@@ -24,7 +24,7 @@ node scripts/dev-no-hmr.mjs
 
 # Terminal B — start Electron with CDP exposed
 cd apps/desktop
-XCURSOR_SIZE=24 KUNOMAX_DESKTOP_DEV_SERVER=http://127.0.0.1:5174 \
+XCURSOR_SIZE=24 MAX_DESKTOP_DEV_SERVER=http://127.0.0.1:5174 \
   node_modules/.bin/electron --remote-debugging-port=9222 .
 ```
 
@@ -101,10 +101,10 @@ you can do a comparison diff in Chrome DevTools Memory tab.
 
 ```bash
 node apps/desktop/scripts/profile-typing.mjs \
-  --chars=400 --cps=30 --out=$HOME/.kunomax/cache/scratch/kunomax-typing
-# → ~/.kunomax/cache/scratch/kunomax-typing.cpuprofile  (open in Chrome DevTools Performance)
-# → ~/.kunomax/cache/scratch/kunomax-typing.before.heapsnapshot
-# → ~/.kunomax/cache/scratch/kunomax-typing.after.heapsnapshot
+  --chars=400 --cps=30 --out=$HOME/.max/cache/scratch/max-typing
+# → ~/.max/cache/scratch/max-typing.cpuprofile  (open in Chrome DevTools Performance)
+# → ~/.max/cache/scratch/max-typing.before.heapsnapshot
+# → ~/.max/cache/scratch/max-typing.after.heapsnapshot
 ```
 
 Loading the cpuprofile: Chrome DevTools → Performance tab → drag the file

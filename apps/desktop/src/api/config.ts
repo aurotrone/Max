@@ -6,17 +6,17 @@ import type {
   CustomEndpointUpdate,
   CustomEndpointValidationResponse,
   EnvVarInfo,
-  KunomaxConfig,
-  KunomaxConfigRecord,
+  MaxConfig,
+  MaxConfigRecord,
   LogsResponse,
   OAuthPollResponse,
   OAuthProvidersResponse,
   OAuthStartResponse,
   OAuthSubmitResponse,
   StatusResponse
-} from '@/types/kunomax'
+} from '@/types/max'
 
-import { capabilityScoped, kunomaxApi, type ProfileScope, STARTUP_REQUEST_TIMEOUT_MS } from './client'
+import { capabilityScoped, maxApi, type ProfileScope, STARTUP_REQUEST_TIMEOUT_MS } from './client'
 
 type ConfigReadOrigin = { connectionId?: string; priority?: 'foreground'; profile?: string }
 
@@ -87,7 +87,7 @@ export function resolveConfigWriteScope(
 }
 
 export function getStatus(profile?: ProfileScope): Promise<StatusResponse> {
-  return kunomaxApi<StatusResponse>({
+  return maxApi<StatusResponse>({
     ...capabilityScoped(profile),
     path: '/api/status'
   })
@@ -127,14 +127,14 @@ export function getLogs(
 
   const suffix = query.toString()
 
-  return kunomaxApi<LogsResponse>({
+  return maxApi<LogsResponse>({
     ...capabilityScoped(profile),
     path: suffix ? `/api/logs?${suffix}` : '/api/logs'
   })
 }
 
-export function getKunomaxConfig(profile?: ProfileScope): Promise<KunomaxConfig> {
-  return kunomaxApi<KunomaxConfig>({
+export function getMaxConfig(profile?: ProfileScope): Promise<MaxConfig> {
+  return maxApi<MaxConfig>({
     ...capabilityScoped(profile),
     path: '/api/config',
     timeoutMs: STARTUP_REQUEST_TIMEOUT_MS
@@ -146,10 +146,10 @@ export function getKunomaxConfig(profile?: ProfileScope): Promise<KunomaxConfig>
 async function fetchBoundConfigRecord(
   profile: ProfileScope,
   request: { path: string; timeoutMs?: number }
-): Promise<KunomaxConfigRecord> {
+): Promise<MaxConfigRecord> {
   const origin = capabilityScoped(profile ?? undefined)
 
-  const record = await window.kunomaxDesktop.api<KunomaxConfigRecord>({ ...origin, ...request })
+  const record = await window.maxDesktop.api<MaxConfigRecord>({ ...origin, ...request })
 
   if (record && typeof record === 'object') {
     bindConfigReadOrigin(record, origin)
@@ -158,25 +158,25 @@ async function fetchBoundConfigRecord(
   return record
 }
 
-export function getKunomaxConfigRecord(
+export function getMaxConfigRecord(
   profile?: ProfileScope,
   { includeDefaults = true }: { includeDefaults?: boolean } = {}
-): Promise<KunomaxConfigRecord> {
+): Promise<MaxConfigRecord> {
   return fetchBoundConfigRecord(profile, {
     path: includeDefaults ? '/api/config' : '/api/config?include_defaults=false'
   })
 }
 
-/** `profile` binds the read to the backend a following saveKunomaxConfig (reset) writes to. */
-export function getKunomaxConfigDefaults(profile?: ProfileScope): Promise<KunomaxConfigRecord> {
+/** `profile` binds the read to the backend a following saveMaxConfig (reset) writes to. */
+export function getMaxConfigDefaults(profile?: ProfileScope): Promise<MaxConfigRecord> {
   return fetchBoundConfigRecord(profile, {
     path: '/api/config/defaults',
     timeoutMs: STARTUP_REQUEST_TIMEOUT_MS
   })
 }
 
-export function getKunomaxConfigSchema(profile?: ProfileScope): Promise<ConfigSchemaResponse> {
-  return kunomaxApi<ConfigSchemaResponse>({
+export function getMaxConfigSchema(profile?: ProfileScope): Promise<ConfigSchemaResponse> {
+  return maxApi<ConfigSchemaResponse>({
     ...capabilityScoped(profile),
     path: '/api/config/schema'
   })
@@ -190,18 +190,18 @@ export interface ConfigIssue {
 
 /** The config.yaml structure warnings the gateway prints to stderr at launch. */
 export function getConfigIssues(profile?: ProfileScope): Promise<{ issues: ConfigIssue[] }> {
-  return kunomaxApi<{ issues: ConfigIssue[] }>({
+  return maxApi<{ issues: ConfigIssue[] }>({
     ...capabilityScoped(profile),
     path: '/api/config/issues'
   })
 }
 
-export function saveKunomaxConfig(
-  config: KunomaxConfigRecord,
+export function saveMaxConfig(
+  config: MaxConfigRecord,
   profile?: ProfileScope,
   { preserveLanguage = false, unset = [] }: { preserveLanguage?: boolean; unset?: readonly string[][] } = {}
 ): Promise<{ ok: boolean }> {
-  return window.kunomaxDesktop.api<{ ok: boolean }>({
+  return window.maxDesktop.api<{ ok: boolean }>({
     ...resolveConfigWriteScope(config, profile),
     path: preserveLanguage ? '/api/config?preserve_language=true' : '/api/config',
     method: 'PUT',
@@ -210,11 +210,11 @@ export function saveKunomaxConfig(
   })
 }
 
-/** Capability-scoped counterpart of saveKunomaxConfig — writes the config of
+/** Capability-scoped counterpart of saveMaxConfig — writes the config of
  *  the profile/connection the Capabilities scope selector points at (possibly
- *  on another registered gateway), mirroring getKunomaxConfigRecord. */
-export function saveKunomaxConfigRecord(config: KunomaxConfigRecord, profile?: ProfileScope): Promise<{ ok: boolean }> {
-  return window.kunomaxDesktop.api<{ ok: boolean }>({
+ *  on another registered gateway), mirroring getMaxConfigRecord. */
+export function saveMaxConfigRecord(config: MaxConfigRecord, profile?: ProfileScope): Promise<{ ok: boolean }> {
+  return window.maxDesktop.api<{ ok: boolean }>({
     ...resolveConfigWriteScope(config, profile),
     path: '/api/config',
     method: 'PUT',
@@ -223,7 +223,7 @@ export function saveKunomaxConfigRecord(config: KunomaxConfigRecord, profile?: P
 }
 
 export function getEnvVars(profile?: ProfileScope): Promise<Record<string, EnvVarInfo>> {
-  return kunomaxApi<Record<string, EnvVarInfo>>({
+  return maxApi<Record<string, EnvVarInfo>>({
     ...capabilityScoped(profile),
     path: '/api/env'
   })
@@ -237,7 +237,7 @@ export function setEnvVar(
   profile?: ProfileScope,
   { providerSetup = false }: { providerSetup?: boolean } = {}
 ): Promise<{ ok: boolean }> {
-  return window.kunomaxDesktop.api<{ ok: boolean }>({
+  return window.maxDesktop.api<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/env',
     method: 'PUT',
@@ -246,7 +246,7 @@ export function setEnvVar(
 }
 
 export function deleteEnvVar(key: string, profile?: ProfileScope): Promise<{ ok: boolean }> {
-  return window.kunomaxDesktop.api<{ ok: boolean }>({
+  return window.maxDesktop.api<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/env',
     method: 'DELETE',
@@ -255,7 +255,7 @@ export function deleteEnvVar(key: string, profile?: ProfileScope): Promise<{ ok:
 }
 
 export function revealEnvVar(key: string, profile?: ProfileScope): Promise<{ key: string; value: string }> {
-  return window.kunomaxDesktop.api<{ key: string; value: string }>({
+  return window.maxDesktop.api<{ key: string; value: string }>({
     ...capabilityScoped(profile),
     path: '/api/env/reveal',
     method: 'POST',
@@ -269,7 +269,7 @@ export function validateProviderCredential(
   apiKey?: string,
   profile?: ProfileScope
 ): Promise<{ ok: boolean; reachable: boolean; message: string; models?: string[]; resolved_base_url?: string }> {
-  return window.kunomaxDesktop.api<{
+  return window.maxDesktop.api<{
     ok: boolean
     reachable: boolean
     message: string
@@ -284,7 +284,7 @@ export function validateProviderCredential(
 }
 
 export function getCustomEndpoints(profile?: ProfileScope): Promise<CustomEndpointsResponse> {
-  return kunomaxApi<CustomEndpointsResponse>({
+  return maxApi<CustomEndpointsResponse>({
     ...capabilityScoped(profile),
     path: '/api/providers/custom-endpoints'
   })
@@ -294,7 +294,7 @@ export function saveCustomEndpoint(
   endpoint: CustomEndpointUpdate,
   profile?: ProfileScope
 ): Promise<CustomEndpointsResponse> {
-  return kunomaxApi<CustomEndpointsResponse>({
+  return maxApi<CustomEndpointsResponse>({
     ...capabilityScoped(profile),
     path: '/api/providers/custom-endpoints',
     method: 'POST',
@@ -306,7 +306,7 @@ export function validateCustomEndpoint(
   endpoint: CustomEndpointUpdate,
   profile?: ProfileScope
 ): Promise<CustomEndpointValidationResponse> {
-  return kunomaxApi<CustomEndpointValidationResponse>({
+  return maxApi<CustomEndpointValidationResponse>({
     ...capabilityScoped(profile),
     path: '/api/providers/custom-endpoints/validate',
     method: 'POST',
@@ -318,7 +318,7 @@ export function activateCustomEndpoint(
   id: string,
   profile?: ProfileScope
 ): Promise<{ ok: boolean; provider: string; model: string }> {
-  return kunomaxApi<{ ok: boolean; provider: string; model: string }>({
+  return maxApi<{ ok: boolean; provider: string; model: string }>({
     ...capabilityScoped(profile),
     path: `/api/providers/custom-endpoints/${encodeURIComponent(id)}/activate`,
     method: 'POST'
@@ -326,7 +326,7 @@ export function activateCustomEndpoint(
 }
 
 export function deleteCustomEndpoint(id: string, profile?: ProfileScope): Promise<CustomEndpointsResponse> {
-  return kunomaxApi<CustomEndpointsResponse>({
+  return maxApi<CustomEndpointsResponse>({
     ...capabilityScoped(profile),
     path: `/api/providers/custom-endpoints/${encodeURIComponent(id)}`,
     method: 'DELETE'
@@ -334,7 +334,7 @@ export function deleteCustomEndpoint(id: string, profile?: ProfileScope): Promis
 }
 
 export function listOAuthProviders(profile?: ProfileScope): Promise<OAuthProvidersResponse> {
-  return window.kunomaxDesktop.api<OAuthProvidersResponse>({
+  return window.maxDesktop.api<OAuthProvidersResponse>({
     ...capabilityScoped(profile),
     path: '/api/providers/oauth'
   })
@@ -366,7 +366,7 @@ export function disconnectOAuthProvider(
 
   const query = params.toString()
 
-  return kunomaxApi<DisconnectOAuthResult>({
+  return maxApi<DisconnectOAuthResult>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}${query ? `?${query}` : ''}`,
     method: 'DELETE'
@@ -379,7 +379,7 @@ export function startOAuthLogin(
   profile?: ProfileScope,
   account?: string
 ): Promise<OAuthStartResponse> {
-  return window.kunomaxDesktop.api<OAuthStartResponse>({
+  return window.maxDesktop.api<OAuthStartResponse>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}/start`,
     method: 'POST',
@@ -391,14 +391,14 @@ export function listCliLoginAccounts(
   providerId: string,
   profile?: ProfileScope
 ): Promise<{ accounts: CliLoginAccount[]; provider: string }> {
-  return window.kunomaxDesktop.api<{ accounts: CliLoginAccount[]; provider: string }>({
+  return window.maxDesktop.api<{ accounts: CliLoginAccount[]; provider: string }>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}/accounts`
   })
 }
 
 export function removeCliLoginAccount(providerId: string, entryId: string, profile?: ProfileScope) {
-  return kunomaxApi<{ ok: boolean }>({
+  return maxApi<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}/accounts/${encodeURIComponent(entryId)}`,
     method: 'DELETE'
@@ -411,7 +411,7 @@ export function submitOAuthCode(
   code: string,
   profile?: ProfileScope
 ): Promise<OAuthSubmitResponse> {
-  return window.kunomaxDesktop.api<OAuthSubmitResponse>({
+  return window.maxDesktop.api<OAuthSubmitResponse>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}/submit`,
     method: 'POST',
@@ -434,19 +434,19 @@ export function pollOAuthSession(
 ): Promise<OAuthPollResponse> {
   const query = waitSeconds > 0 ? `?wait=${waitSeconds}` : ''
 
-  return window.kunomaxDesktop.api<OAuthPollResponse>({
+  return window.maxDesktop.api<OAuthPollResponse>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}/poll/${encodeURIComponent(sessionId)}${query}`,
     ...(waitSeconds > 0 ? { timeoutMs: OAUTH_LONG_POLL_TIMEOUT_MS } : {})
   })
 }
 
-/** The free tier's handoff after a Kunomax sign-in. A long-poll: given `since`
+/** The free tier's handoff after a Max sign-in. A long-poll: given `since`
  *  (the `updated_at` on screen) the backend answers once the record changes. */
 export function getNousHandoffStatus(since: null | string, profile?: ProfileScope): Promise<AppHandoffStatus> {
   const query = new URLSearchParams({ wait: String(OAUTH_LONG_POLL_SECONDS), ...(since ? { since } : {}) })
 
-  return window.kunomaxDesktop.api<AppHandoffStatus>({
+  return window.maxDesktop.api<AppHandoffStatus>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/nous/handoff?${query}`,
     timeoutMs: OAUTH_LONG_POLL_TIMEOUT_MS
@@ -454,7 +454,7 @@ export function getNousHandoffStatus(since: null | string, profile?: ProfileScop
 }
 
 export function cancelOAuthSession(sessionId: string, profile?: ProfileScope): Promise<{ ok: boolean }> {
-  return window.kunomaxDesktop.api<{ ok: boolean }>({
+  return window.maxDesktop.api<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/sessions/${encodeURIComponent(sessionId)}`,
     method: 'DELETE'

@@ -1,7 +1,7 @@
 """Local wire-contract probe: which thinking blocks a real AIAgent replays to an
 Anthropic-compatible relay. Synthetic SSE fixtures; NOT live-provider proof.
 
-Run with the repo interpreter in an isolated HOME/KUNOMAX_HOME:
+Run with the repo interpreter in an isolated HOME/MAX_HOME:
     python evals/anthropic_proxy_thinking_replay.py <out.json>
 """
 import json
@@ -99,5 +99,5 @@ def main():
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="proxy-thinking-") as home:
-        os.environ.update(HOME=home, KUNOMAX_HOME=home, KUNOMAX_DISABLE_PLUGINS="1")
+        os.environ.update(HOME=home, MAX_HOME=home, MAX_DISABLE_PLUGINS="1")
         main()

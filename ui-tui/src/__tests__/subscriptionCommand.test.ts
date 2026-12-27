@@ -1,4 +1,4 @@
-import type { SubscriptionStateResponse } from '@kunomax/shared/gateway-types'
+import type { SubscriptionStateResponse } from '@max/shared/gateway-types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getOverlayState, resetOverlayState } from '../app/overlayStore.js'

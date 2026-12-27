@@ -14,7 +14,7 @@ Generate images, video, and audio via diffusion workflows.
 
 | | |
 |---|---|
-| Source | Optional — install with `kunomax skills install official/creative/comfyui` |
+| Source | Optional — install with `max skills install official/creative/comfyui` |
 | Path | `optional-skills/creative/comfyui` |
 | Version | `5.1.0` |
 | Author | ['kshitijk4poor', 'alt-glitch', 'purzbeats'] |
@@ -25,7 +25,7 @@ Generate images, video, and audio via diffusion workflows.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Kunomax loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that Max loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # ComfyUI

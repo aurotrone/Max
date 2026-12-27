@@ -528,11 +528,11 @@ describe('narrow-viewport horizontal clamping (#166427)', () => {
 
   it('re-clamps an open menu when Webapp zoom changes and stops listening on unmount', () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1366 })
-    const bridge = window.kunomaxDesktop
+    const bridge = window.maxDesktop
     let zoomChanged: (() => void) | undefined
     const unsubscribe = vi.fn()
     Object.assign(window, {
-      kunomaxDesktop: {
+      maxDesktop: {
         zoom: {
           onChanged: (callback: () => void) => {
             zoomChanged = callback
@@ -585,7 +585,7 @@ describe('narrow-viewport horizontal clamping (#166427)', () => {
       unmount()
       expect(unsubscribe).toHaveBeenCalledTimes(1)
     } finally {
-      Object.assign(window, { kunomaxDesktop: bridge })
+      Object.assign(window, { maxDesktop: bridge })
     }
   })
 })

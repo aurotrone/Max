@@ -7,18 +7,18 @@ import { usageStatsCopy } from './usage-stats-copy'
 import { UsageStatsDialog } from './usage-stats-dialog'
 
 const copy = usageStatsCopy('en')
-const originalDesktop = window.kunomaxDesktop
+const originalDesktop = window.maxDesktop
 
 afterEach(() => {
   cleanup()
-  window.kunomaxDesktop = originalDesktop
+  window.maxDesktop = originalDesktop
 })
 
 describe('UsageStatsDialog', () => {
   it('hands "See what’s shared" to the system browser instead of a blocked popup (HADESK-506)', () => {
     const openExternal = vi.fn()
 
-    window.kunomaxDesktop = { ...originalDesktop, openExternal } as typeof window.kunomaxDesktop
+    window.maxDesktop = { ...originalDesktop, openExternal } as typeof window.maxDesktop
 
     render(<UsageStatsDialog choose={vi.fn()} onClose={vi.fn()} reask={false} saving={false} />)
 

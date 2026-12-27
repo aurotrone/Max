@@ -1,7 +1,7 @@
-import type { ConnectorAccountsResult, ConnectorPolicyGetResult } from '@kunomax/shared'
+import type { ConnectorAccountsResult, ConnectorPolicyGetResult } from '@max/shared'
 import { useCallback, useRef, useState } from 'react'
 
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import { translateNow } from '@/i18n'
 import { queryClient } from '@/lib/query-client'
 import { notifyError } from '@/store/notifications'

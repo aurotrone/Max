@@ -10,7 +10,7 @@ import {
   setPreviewScope
 } from './preview'
 
-const TABS_STORAGE_KEY = 'kunomax.desktop.previewTabs.v2'
+const TABS_STORAGE_KEY = 'max.desktop.previewTabs.v2'
 
 function fileTarget(source: string): PreviewTarget {
   return { kind: 'file', label: source, path: source, previewKind: 'text', source, url: `file://${source}` }

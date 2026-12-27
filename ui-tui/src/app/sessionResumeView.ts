@@ -1,5 +1,5 @@
-import type { ScrollBoxHandle } from '@kunomax/ink'
-import { evictInkCaches, forceRedraw } from '@kunomax/ink'
+import type { ScrollBoxHandle } from '@max/ink'
+import { evictInkCaches, forceRedraw } from '@max/ink'
 import type { RefObject } from 'react'
 
 export const refreshSessionView = (stdout: NodeJS.WriteStream = process.stdout) => {

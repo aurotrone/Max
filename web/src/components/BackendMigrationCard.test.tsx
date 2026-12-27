@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The System page's "move to a single Kunomax" card and the poll reading behind it.
+// The System page's "move to a single Max" card and the poll reading behind it.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
@@ -64,7 +64,7 @@ function planWith(
     profile,
     plan: {
       old_address: "0.0.0.0:9119", new_address: "0.0.0.0:9119",
-      old_backend: { supervisor: "systemd", unit: "kunomax-dashboard.service", scope: "user", pid: 1, was_active: true },
+      old_backend: { supervisor: "systemd", unit: "max-dashboard.service", scope: "user", pid: 1, was_active: true },
       keep_webapp_address: false, copy_env_keys: [], generate_secret: true, public_url: null,
       auth_before: { auth_required: true, providers: ["basic"] }, gateway: { installed: false, active: false },
       linger: false, webapp_bundle_missing: "missing", running_turns: 0, blockers: [], unsupported: [], notices: [],
@@ -133,14 +133,14 @@ describe("BackendMigrationCard", () => {
 
     await render(planWith(blockerOnly, { ...none, state: "rolled_back", started_at: 10, message: "verify failed; rolled back" }));
     expect(container.querySelector('[data-slot="backend-migration-rolled-back"]')).not.toBeNull();
-    expect(container.textContent).not.toContain("An older Kunomax server is running");
+    expect(container.textContent).not.toContain("An older Max server is running");
     expect(moveButton()).toBeUndefined();
   });
 
   it("says what was found and keeps the existing sign-in method for OAuth users", async () => {
     await render(planWith({ auth_before: { auth_required: true, providers: ["nous"] } }));
     expect(container.textContent).toContain(
-      "An older Kunomax server is running on port 9119. Phones and browsers that use it talk to a second copy of Kunomax.",
+      "An older Max server is running on port 9119. Phones and browsers that use it talk to a second copy of Max.",
     );
     expect(container.textContent).toContain("Your current sign-in method keeps working.");
     expect(moveButton()?.disabled).toBe(false);
@@ -170,7 +170,7 @@ describe("BackendMigrationCard", () => {
   it("lets a gateway running outside its service not hold Move (the engine's text, without forceable_blockers)", async () => {
     const stray = "A gateway for this home runs outside its service (pid 6041, started by a chat window; it ends by "
       + "itself when idle). The move stops it and runs the gateway as a service in its place; re-run with "
-      + "--force-interrupt to allow that (or stop it first: kunomax -p work gateway stop).";
+      + "--force-interrupt to allow that (or stop it first: max -p work gateway stop).";
     await render(planWith({ blockers: [stray] }));
     expect(moveButton()?.disabled).toBe(false);
     expect(container.textContent).not.toContain("pid 6041");
@@ -178,7 +178,7 @@ describe("BackendMigrationCard", () => {
 
   it("keeps Move held by a blocker consent does not clear, next to one it does", async () => {
     const running = "1 turn(s) are running on the old backend. Wait for them to finish, or re-run with --force-interrupt (they are interrupted).";
-    const other = "A legacy system-wide gateway unit is installed (/etc/systemd/system/kunomax.service), and this command changes no system unit.";
+    const other = "A legacy system-wide gateway unit is installed (/etc/systemd/system/max.service), and this command changes no system unit.";
     await render(planWith({ blockers: [running, other], forceable_blockers: [running] }));
     expect(moveButton()?.disabled).toBe(true);
     expect(container.querySelector('[data-slot="backend-migration-blocker"]')?.textContent).toBe(`• ${other}`);
@@ -195,17 +195,17 @@ describe("BackendMigrationCard", () => {
   it("shows what an incomplete rollback could not do, in the engine's words, next to the steps", async () => {
     const detail = "restored config.yaml: /h/config.yaml changed since the migration wrote it, so it was not written "
       + "back and your edits were kept; merge them with /h/backend_migration/config.yaml.bak by hand; did not start "
-      + "the old backend again: this background run is in kunomax-backend-migration-1.service, which stops what it "
-      + "starts when the run ends; start it again from a terminal, without --detach: kunomax gateway migrate --backends --restore";
+      + "the old backend again: this background run is in max-backend-migration-1.service, which stops what it "
+      + "starts when the run ends; start it again from a terminal, without --detach: max gateway migrate --backends --restore";
     await render(planWith({ nothing_to_do: true }, {
       ...none, state: "failed", step: "verify", started_at: 10, finished_at: 20,
       message: `verify failed: no HTTP 200; rollback incomplete: ${detail}`,
-      reason: "verify failed: no HTTP 200", manual_steps: ["kunomax -p work gateway stop"],
+      reason: "verify failed: no HTTP 200", manual_steps: ["max -p work gateway stop"],
     }));
     const manual = container.querySelector('[data-slot="backend-migration-manual"]')?.textContent ?? "";
     expect(manual).toContain("(verify failed: no HTTP 200)");
     expect(manual).toContain("so it was not written back and your edits were kept; merge them with /h/backend_migration/config.yaml.bak by hand");
-    expect(manual).toContain("start it again from a terminal, without --detach: kunomax -p work gateway migrate --backends --restore");
+    expect(manual).toContain("start it again from a terminal, without --detach: max -p work gateway migrate --backends --restore");
   });
 
   it("shows the engine's per-file notes as words to follow, never as commands to copy", async () => {
@@ -217,7 +217,7 @@ describe("BackendMigrationCard", () => {
     const missing = "the backup /h/backend_migration/env.bak of .env is missing or cannot be read: recover it, or "
       + "put /h/.env back "
       + "as it was before the migration by hand, before you start the old backend";
-    const commands = ["kunomax -p work gateway uninstall", "systemctl --user start kunomax-dashboard.service"];
+    const commands = ["max -p work gateway uninstall", "systemctl --user start max-dashboard.service"];
     await render(planWith({ nothing_to_do: true }, {
       ...none, state: "failed", step: "verify", started_at: 10, finished_at: 20,
       message: "verify failed; rollback incomplete: x", reason: "verify failed",
@@ -307,7 +307,7 @@ describe("BackendMigrationCard", () => {
       expect(manual.textContent).toContain("so it may hold the migration's changes; it was not written back");
       expect([...manual.querySelectorAll("li")].map((li) => li.textContent)).toEqual(steps);
       expect([...manual.querySelectorAll("li code")].map((c) => c.textContent))
-        .toEqual(steps.filter((s) => s.startsWith("kunomax ") || s.startsWith("systemctl ")));
+        .toEqual(steps.filter((s) => s.startsWith("max ") || s.startsWith("systemctl ")));
       expect(note).toBeDefined();
     });
 
@@ -394,7 +394,7 @@ describe("BackendMigrationCard", () => {
       await confirmMove();
       await wait(5000);
       const refusal = container.querySelector('[data-slot="backend-migration-refusal"]')?.textContent ?? "";
-      expect(refusal).toContain("KUNOMAX_CONFIG_BACKEND=remote keeps the settings outside config.yaml");
+      expect(refusal).toContain("MAX_CONFIG_BACKEND=remote keeps the settings outside config.yaml");
       expect(container.querySelector('[data-slot="backend-migration-progress"]')).toBeNull();
       expect(calls.filter((c) => c.includes("/status"))).toHaveLength(0);
       expect(moveButton()).toBeDefined();
@@ -504,7 +504,7 @@ describe("BackendMigrationCard", () => {
     await wait(65_000);
     const unknown = container.querySelector('[data-slot="backend-migration-unknown"]');
     expect(unknown?.textContent).toContain("It is not known yet whether the move started.");
-    expect(unknown?.textContent).toContain("kunomax -p work gateway migrate --backends --status");
+    expect(unknown?.textContent).toContain("max -p work gateway migrate --backends --status");
     expect(container.textContent).not.toContain("did not start");
     expect(moveButton()).toBeUndefined();
     expect(button("Check again")).toBeDefined();
@@ -514,7 +514,7 @@ describe("BackendMigrationCard", () => {
   it("names the profile in the undo command, and in the recovery command of a run whose process is gone", async () => {
     await render(planWith({ nothing_to_do: true }, { ...none, state: "done", started_at: 100, new_address: "0.0.0.0:9119" }));
     expect(container.querySelector('[data-slot="backend-migration-done"]')?.textContent).toContain(
-      "kunomax -p work gateway migrate --backends --restore",
+      "max -p work gateway migrate --backends --restore",
     );
     await act(async () => root.unmount());
     container.remove();
@@ -522,7 +522,7 @@ describe("BackendMigrationCard", () => {
     // The engine may leave the address out of a record: the card never prints "null".
     await render(planWith({ nothing_to_do: true }, { ...none, state: "done", started_at: 100, new_address: null }));
     expect(container.querySelector('[data-slot="backend-migration-done"]')?.textContent).toContain(
-      "Kunomax now answers at the same address",
+      "Max now answers at the same address",
     );
     await act(async () => root.unmount());
     container.remove();
@@ -530,23 +530,23 @@ describe("BackendMigrationCard", () => {
     await render(planWith({ nothing_to_do: true },
       { ...none, state: "running", step: "start_gateway", started_at: 100, alive: false }));
     expect(container.querySelector('[data-slot="backend-migration-stalled"]')?.textContent).toContain(
-      "kunomax -p work gateway migrate --backends --restore",
+      "max -p work gateway migrate --backends --restore",
     );
   });
 
-  it("shows the server's commands as given: a profile outside the standard root keeps its KUNOMAX_HOME pin", async () => {
-    const pinned = "KUNOMAX_HOME=/srv/team kunomax -p work gateway migrate --backends";
+  it("shows the server's commands as given: a profile outside the standard root keeps its MAX_HOME pin", async () => {
+    const pinned = "MAX_HOME=/srv/team max -p work gateway migrate --backends";
     await render({
       ...planWith({ nothing_to_do: true }, { ...none, state: "done", started_at: 100, new_address: "0.0.0.0:9119" }),
       commands: { status: `${pinned} --status`, restore: `${pinned} --restore` },
     });
     const done = container.querySelector('[data-slot="backend-migration-done"]')?.textContent ?? "";
     expect(done).toContain(`${pinned} --restore`);
-    expect(done).not.toContain("kunomax -p work gateway migrate --backends --restore to");
+    expect(done).not.toContain("max -p work gateway migrate --backends --restore to");
   });
 
   it("shows a manual plan's own steps in order, as given, only when nothing blocks it", async () => {
-    const steps = ["kunomax -p work config set webapp.port 9119", "move \"Kunomax Dashboard.lnk\" %TEMP%\\"];
+    const steps = ["max -p work config set webapp.port 9119", "move \"Max Dashboard.lnk\" %TEMP%\\"];
     const manual = {
       unsupported: [{ supervisor: "startup", unit: null, instructions: "Run the steps below.", steps }],
     };
@@ -563,7 +563,7 @@ describe("BackendMigrationCard", () => {
 
   it("never prints an unknown new address", async () => {
     await render(planWith({ new_address: null }));
-    expect(container.textContent).toContain("Kunomax itself takes over its address.");
+    expect(container.textContent).toContain("Max itself takes over its address.");
     expect(container.textContent).not.toContain("null");
   });
 
@@ -621,7 +621,7 @@ describe("BackendMigrationCard", () => {
     const progress = container.querySelector('[data-slot="backend-migration-progress"]')?.textContent ?? "";
     expect(progress).toContain("Switching over");
     expect(progress).not.toContain("for a few seconds");
-    expect(container.textContent).toContain("kunomax -p work gateway migrate --backends --status");
+    expect(container.textContent).toContain("max -p work gateway migrate --backends --status");
   });
 });
 
@@ -678,9 +678,9 @@ describe("readPoll", () => {
   it("leaves the save-both-files warning out when the steps already say what to do with each file", () => {
     const keep = "keep /h/.env as it is (it was edited after the migration wrote it): merge the lines you need from "
       + "/h/backend_migration/env.bak into it by hand before you start the old backend";
-    const refused = { ...run("failed"), refused: true, message: "did not start", manual_steps: ["kunomax -p work gateway uninstall", keep] };
+    const refused = { ...run("failed"), refused: true, message: "did not start", manual_steps: ["max -p work gateway uninstall", keep] };
     const view = readPoll({ kind: "status", status: refused }, asked, at(2));
-    expect(view).toEqual({ kind: "notStarted", lines: ["did not start", "kunomax -p work gateway uninstall", keep] });
+    expect(view).toEqual({ kind: "notStarted", lines: ["did not start", "max -p work gateway uninstall", keep] });
   });
 
   it.each([
@@ -787,9 +787,9 @@ describe("blockerAdvice and rolledBackReason on a home whose path holds the engi
 
 describe("isProseStep", () => {
   it("tells every step the engine can emit apart: prose to read, or a command to run", () => {
-    // A command starts with a program the engine names (or the KUNOMAX_HOME pin in front of `kunomax`); the
+    // A command starts with a program the engine names (or the MAX_HOME pin in front of `max`); the
     // engine's prose is its `#` lines, its per-file notes and "start the old backend again …".
-    const command = /^(\$env:KUNOMAX_HOME=\S.*?; kunomax |KUNOMAX_HOME=\S+ kunomax |KUNOMAX_HOME='[^']+' kunomax |kunomax |(cp|rm|mv|mkdir|move|launchctl|schtasks|sudo|systemctl|taskkill) )/;
+    const command = /^(\$env:MAX_HOME=\S.*?; max |MAX_HOME=\S+ max |MAX_HOME='[^']+' max |max |(cp|rm|mv|mkdir|move|launchctl|schtasks|sudo|systemctl|taskkill) )/;
     for (const step of engineStepStrings) {
       expect([step, isProseStep(step)]).toEqual([step, !command.test(step)]);
     }
@@ -858,7 +858,7 @@ describe("BackendMigrationCard review round", () => {
     expect(container.textContent).toContain("Finding out whether the move started");
     await wait(40_000);
     expect(container.querySelector('[data-slot="backend-migration-unknown"]')?.textContent).toContain(
-      "kunomax -p work gateway migrate --backends --status",
+      "max -p work gateway migrate --backends --status",
     );
     expect(container.textContent).not.toContain("did not start");
   });
@@ -866,13 +866,13 @@ describe("BackendMigrationCard review round", () => {
   it("never shows an engine step without the profile", async () => {
     await render(planWith({ nothing_to_do: true }, {
       ...none, state: "failed", started_at: 10, message: "verify failed; rollback incomplete: x",
-      manual_steps: ["kunomax gateway stop", "cp /b/config.yaml.bak /h/.kunomax/config.yaml", "kunomax -p work gateway start"],
+      manual_steps: ["max gateway stop", "cp /b/config.yaml.bak /h/.max/config.yaml", "max -p work gateway start"],
     }));
     const manual = container.querySelector('[data-slot="backend-migration-manual"]')?.textContent ?? "";
-    expect(manual).toContain("kunomax -p work gateway stop");
-    expect(manual).toContain("cp /b/config.yaml.bak /h/.kunomax/config.yaml");
-    expect(manual).toContain("kunomax -p work gateway start");
-    expect(manual).not.toMatch(/kunomax gateway/);
+    expect(manual).toContain("max -p work gateway stop");
+    expect(manual).toContain("cp /b/config.yaml.bak /h/.max/config.yaml");
+    expect(manual).toContain("max -p work gateway start");
+    expect(manual).not.toMatch(/max gateway/);
   });
 });
 
@@ -880,25 +880,25 @@ describe("BackendMigrationCard says what the browser gets before the move is con
   const loopback = {
     old_address: "127.0.0.1:9119", new_address: "127.0.0.1:9119", auth_before: { auth_required: false, providers: [] },
   };
-  const restore = "To undo a finished move, run kunomax -p work gateway migrate --backends --restore on this computer.";
+  const restore = "To undo a finished move, run max -p work gateway migrate --backends --restore on this computer.";
 
-  it("names kunomax webapp, the web app and the undo command for a loopback address with no sign-in", async () => {
+  it("names max webapp, the web app and the undo command for a loopback address with no sign-in", async () => {
     server(() => json(200, { ok: true, confirmed: true, requested_at: 100, ...loopback }),
       [{ ...none, state: "done", started_at: 100, new_address: "127.0.0.1:9119" }]);
     await render(planWith(loopback));
     expect(container.textContent).toContain(
-      "127.0.0.1:9119 then serves the Kunomax web app (the browser version of Kunomax Desktop), not this dashboard: "
+      "127.0.0.1:9119 then serves the Max web app (the browser version of Max Desktop), not this dashboard: "
       + "this dashboard's pages (Sessions, Analytics, Logs, Cron, Skills, Plugins, MCP, Channels, Pairing, Config, Keys, "
       + "System and its other pages) are not served there.",
     );
-    expect(container.textContent).toContain("run kunomax -p work webapp on this computer, which opens it through a one-use link.");
+    expect(container.textContent).toContain("run max -p work webapp on this computer, which opens it through a one-use link.");
     expect(container.textContent).not.toContain("signs in once more");
 
     await act(async () => moveButton()!.click());
     const dialog = document.body.textContent ?? "";
     expect(dialog).toContain(
-      "Afterwards 127.0.0.1:9119 serves the Kunomax web app instead of this dashboard, and this dashboard's pages are "
-      + "not part of it. No sign-in is set up on this loopback address: open the web app by running kunomax -p work "
+      "Afterwards 127.0.0.1:9119 serves the Max web app instead of this dashboard, and this dashboard's pages are "
+      + "not part of it. No sign-in is set up on this loopback address: open the web app by running max -p work "
       + "webapp on this computer.",
     );
     expect(dialog).toContain(restore);
@@ -907,20 +907,20 @@ describe("BackendMigrationCard says what the browser gets before the move is con
     await act(async () => button("Move now")!.click());
     await wait(2000);
     const done = container.querySelector('[data-slot="backend-migration-done"]')?.textContent ?? "";
-    expect(done).toContain("open the web app by running kunomax -p work webapp on this computer.");
+    expect(done).toContain("open the web app by running max -p work webapp on this computer.");
     expect(done).not.toContain("Sign in again");
   });
 
-  it("shows the server's own kunomax webapp command whatever the restore command says", async () => {
-    const pinned = "KUNOMAX_HOME=/srv/team kunomax -p work";
+  it("shows the server's own max webapp command whatever the restore command says", async () => {
+    const pinned = "MAX_HOME=/srv/team max -p work";
     const migrate = { status: `${pinned} gateway migrate --backends --status`, restore: `${pinned} gateway migrate --backends --restore` };
     expect(webappCommand("work", { ...migrate, webapp: `${pinned} webapp` })).toBe(`${pinned} webapp`);
-    const powershell = "$env:KUNOMAX_HOME = 'C:\\team'; kunomax -p work webapp";
+    const powershell = "$env:MAX_HOME = 'C:\\team'; max -p work webapp";
     expect(webappCommand("work", { ...migrate, webapp: powershell })).toBe(powershell);
     // No `webapp` key (an older server that was not restarted since the update): its root pin is kept.
     expect(webappCommand("work", migrate)).toBe(`${pinned} webapp`);
     expect(webappCommand("work", { ...migrate, webapp: "" })).toBe(`${pinned} webapp`);
-    expect(webappCommand("work", null)).toBe("kunomax -p work webapp");
+    expect(webappCommand("work", null)).toBe("max -p work webapp");
     // A restore command spelled another way changes nothing.
     const respelled = { ...migrate, restore: `${pinned} gateway migrate --restore --backends`, webapp: `${pinned} webapp` };
     expect(webappCommand("work", respelled)).toBe(`${pinned} webapp`);
@@ -931,17 +931,17 @@ describe("BackendMigrationCard says what the browser gets before the move is con
     expect(document.body.textContent).toContain(`open the web app by running ${pinned} webapp on this computer.`);
   });
 
-  it("keeps the sign-in sentence, without kunomax webapp, for an address that asks for sign-in", async () => {
+  it("keeps the sign-in sentence, without max webapp, for an address that asks for sign-in", async () => {
     await render(planWith({}));
-    expect(container.textContent).toContain("0.0.0.0:9119 then serves the Kunomax web app");
+    expect(container.textContent).toContain("0.0.0.0:9119 then serves the Max web app");
     expect(container.textContent).toContain(
       "To keep this dashboard at this address, do not move it. After a finished move, "
-      + "kunomax -p work gateway migrate --backends --restore on this computer puts it back.",
+      + "max -p work gateway migrate --backends --restore on this computer puts it back.",
     );
     await act(async () => moveButton()!.click());
     const dialog = document.body.textContent ?? "";
     expect(dialog).toContain(
-      "Afterwards 0.0.0.0:9119 serves the Kunomax web app instead of this dashboard, and this dashboard's pages are "
+      "Afterwards 0.0.0.0:9119 serves the Max web app instead of this dashboard, and this dashboard's pages are "
       + "not part of it. Sign in again at this same address.",
     );
     expect(dialog).toContain(restore);
@@ -953,7 +953,7 @@ describe("BackendMigrationCard says what the browser gets before the move is con
     ["loopback, old sign-in unknown", { ...loopback, auth_before: null }, "launch"],
     ["loopback, old backend stopped", {
       ...loopback, auth_before: null,
-      old_backend: { supervisor: "systemd", unit: "kunomax-dashboard.service", scope: "user", pid: null, was_active: false },
+      old_backend: { supervisor: "systemd", unit: "max-dashboard.service", scope: "user", pid: null, was_active: false },
     }, "launch"],
     ["legacy plan with a loopback address", { ...loopback, keep_webapp_address: true }, "launch"],
     ["wildcard", {}, "signIn"],
@@ -970,7 +970,7 @@ describe("BackendMigrationCard says what the browser gets before the move is con
   it("never promises the undo command beside steps to follow by hand", async () => {
     await render(planWith({
       old_address: null, new_address: null, auth_before: null,
-      unsupported: [{ supervisor: "schtasks", unit: null, instructions: "Run the steps below.", steps: ["kunomax -p work webapp --build-only"] }],
+      unsupported: [{ supervisor: "schtasks", unit: null, instructions: "Run the steps below.", steps: ["max -p work webapp --build-only"] }],
     }));
     expect(container.querySelectorAll("ol li code")).toHaveLength(1);
     expect(container.textContent).toContain("To keep this dashboard at this address, do not carry out the move.");

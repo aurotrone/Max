@@ -72,15 +72,15 @@ export function registerPreparedSubmissions() {
   const store = (event: Electron.IpcMainInvokeEvent) =>
     preparedJournal(app.getPath('userData'), new URL(event.senderFrame!.url).origin)
 
-  ipcMain.handle('kunomax:prepared-submissions:read', event => JSON.stringify(store(event).read()))
-  ipcMain.handle('kunomax:prepared-submissions:update', (event, key: string, entry: string | null) => {
+  ipcMain.handle('max:prepared-submissions:read', event => JSON.stringify(store(event).read()))
+  ipcMain.handle('max:prepared-submissions:update', (event, key: string, entry: string | null) => {
     if (typeof key !== 'string' || (entry !== null && typeof entry !== 'string')) {
       throw new Error('Invalid prepared submission')
     }
 
     store(event).update(key, entry === null ? null : JSON.parse(entry))
   })
-  ipcMain.handle('kunomax:prepared-submissions:compare-and-set', (event, key: string, expected: string | null, entry: string | null) => {
+  ipcMain.handle('max:prepared-submissions:compare-and-set', (event, key: string, expected: string | null, entry: string | null) => {
     if (typeof key !== 'string' || [expected, entry].some(value => value !== null && typeof value !== 'string')) {
       throw new Error('Invalid prepared submission comparison')
     }

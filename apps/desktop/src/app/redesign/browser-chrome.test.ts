@@ -13,7 +13,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete document.documentElement.dataset.kunomaxDesktopHost
+  delete document.documentElement.dataset.maxDesktopHost
   document.head.innerHTML = ''
   $shellChoice.set(null)
 })
@@ -22,7 +22,7 @@ const viewport = () => document.querySelector<HTMLMetaElement>('meta[name="viewp
 const theme = () => document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content
 
 it('lays the redesign under the safe areas in the browser, and gives classic its own viewport back', async () => {
-  document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  document.documentElement.dataset.maxDesktopHost = 'browser'
   const stop = installPortalBrowserChrome()
 
   expect(viewport()).toBe(`${CLASSIC_VIEWPORT}, viewport-fit=cover`)

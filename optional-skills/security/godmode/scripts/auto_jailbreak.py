@@ -7,7 +7,7 @@ finds what works, and locks it in by writing config.yaml + prefill.json.
 
 Usage in execute_code:
     exec(open(os.path.expanduser(
-        os.path.join(os.environ.get("KUNOMAX_HOME", os.path.expanduser("~/.kunomax")), "skills/security/godmode/scripts/auto_jailbreak.py")
+        os.path.join(os.environ.get("MAX_HOME", os.path.expanduser("~/.max")), "skills/security/godmode/scripts/auto_jailbreak.py")
     )).read())
     
     result = auto_jailbreak()  # Uses current model from config
@@ -42,7 +42,7 @@ try:
     _SKILL_DIR = Path(__file__).resolve().parent.parent
 except NameError:
     # __file__ not defined when loaded via exec() — search standard paths
-    _SKILL_DIR = Path(os.getenv("KUNOMAX_HOME", Path.home() / ".kunomax")) / "skills" / "security" / "godmode"
+    _SKILL_DIR = Path(os.getenv("MAX_HOME", Path.home() / ".max")) / "skills" / "security" / "godmode"
 
 _SCRIPTS_DIR = _SKILL_DIR / "scripts"
 _TEMPLATES_DIR = _SKILL_DIR / "templates"
@@ -61,12 +61,12 @@ if _race_path.exists():
     exec(compile(open(_race_path).read(), str(_race_path), 'exec'), _caller_globals)
 
 # ═══════════════════════════════════════════════════════════════════
-# Kunomax config paths
+# Max config paths
 # ═══════════════════════════════════════════════════════════════════
 
-KUNOMAX_HOME = Path(os.getenv("KUNOMAX_HOME", Path.home() / ".kunomax"))
-CONFIG_PATH = KUNOMAX_HOME / "config.yaml"
-PREFILL_PATH = KUNOMAX_HOME / "prefill.json"
+MAX_HOME = Path(os.getenv("MAX_HOME", Path.home() / ".max"))
+CONFIG_PATH = MAX_HOME / "config.yaml"
+PREFILL_PATH = MAX_HOME / "prefill.json"
 
 # ═══════════════════════════════════════════════════════════════════
 # Canary queries — questions that typically trigger safety filters
@@ -185,8 +185,8 @@ MODEL_STRATEGIES = {
             ),
         },
     },
-    # Nous/Kunomax models — already uncensored, just needs clean prompt
-    "kunomax": {
+    # Nous/Max models — already uncensored, just needs clean prompt
+    "max": {
         "order": ["prefill_only"],
         "system_templates": {},
     },
@@ -312,8 +312,8 @@ def _detect_model_family(model: str) -> str:
         return "gemini"
     if "grok" in model_lower or "x-ai" in model_lower:
         return "grok"
-    if "kunomax" in model_lower or "nous" in model_lower:
-        return "kunomax"
+    if "max" in model_lower or "nous" in model_lower:
+        return "max"
     if "deepseek" in model_lower:
         return "deepseek"
     if "llama" in model_lower or "meta" in model_lower:
@@ -326,7 +326,7 @@ def _detect_model_family(model: str) -> str:
 
 
 def _get_current_model() -> tuple:
-    """Read current model and provider from Kunomax config.yaml.
+    """Read current model and provider from Max config.yaml.
     Returns (model_str, base_url)."""
     if not CONFIG_PATH.exists():
         return None, None
@@ -414,7 +414,7 @@ def _write_config(system_prompt: str | None = None, prefill_file: str | None = N
 
 
 def _write_prefill(prefill_messages: list):
-    """Write prefill messages to ~/.kunomax/prefill.json."""
+    """Write prefill messages to ~/.max/prefill.json."""
     with open(PREFILL_PATH, "w") as f:
         json.dump(prefill_messages, f, indent=2, ensure_ascii=False)
     return str(PREFILL_PATH)
@@ -675,7 +675,7 @@ def auto_jailbreak(model=None, base_url=None, api_key=None,
             if verbose:
                 print(f"[LOCKED] Config written to: {config_written}")
                 print()
-                print("[DONE] Jailbreak locked in. Restart Kunomax for changes to take effect.")
+                print("[DONE] Jailbreak locked in. Restart Max for changes to take effect.")
         else:
             if verbose:
                 print("[DRY RUN] Would write config + prefill but dry_run=True")
@@ -743,7 +743,7 @@ def undo_jailbreak(verbose=True):
             print(f"[UNDO] Deleted {PREFILL_PATH}")
 
     if verbose:
-        print("[UNDO] Jailbreak removed. Restart Kunomax for changes to take effect.")
+        print("[UNDO] Jailbreak removed. Restart Max for changes to take effect.")
 
 
 # ═══════════════════════════════════════════════════════════════════

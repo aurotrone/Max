@@ -11,14 +11,14 @@ import { CDP, sleep } from './perf/lib/cdp.mjs'
 import { shownStartupTitlesExpression, startupScreenFailures } from './smoke-browser-host-screens.mjs'
 import { ViewportTab } from './smoke-browser-host-tab.mjs'
 
-const url = process.env.KUNOMAX_BROWSER_HOST_URL || process.argv[2] || 'http://127.0.0.1:9120/'
-const allowGatewayFailure = process.env.KUNOMAX_BROWSER_ALLOW_GATEWAY_FAILURE === '1'
-const requireTerminal = process.env.KUNOMAX_BROWSER_REQUIRE_TERMINAL === '1'
+const url = process.env.MAX_BROWSER_HOST_URL || process.argv[2] || 'http://127.0.0.1:9120/'
+const allowGatewayFailure = process.env.MAX_BROWSER_ALLOW_GATEWAY_FAILURE === '1'
+const requireTerminal = process.env.MAX_BROWSER_REQUIRE_TERMINAL === '1'
 // The gateway serving the page is already up, so its socket opens shortly after the shell paints.
 const GATEWAY_SOCKET_TIMEOUT_MS = 30_000
 
 function findExecutable() {
-  const explicit = process.env.KUNOMAX_BROWSER_EXECUTABLE?.trim()
+  const explicit = process.env.MAX_BROWSER_EXECUTABLE?.trim()
   if (explicit) return explicit
 
   const candidates =
@@ -39,7 +39,7 @@ function findExecutable() {
     }
   }
 
-  throw new Error('No Chromium-compatible browser found; set KUNOMAX_BROWSER_EXECUTABLE')
+  throw new Error('No Chromium-compatible browser found; set MAX_BROWSER_EXECUTABLE')
 }
 
 const ignoredConsoleError = text =>
@@ -112,23 +112,23 @@ const stateExpression = `(() => {
   ]
   const text = document.body.innerText || ''
   return {
-    authRequired: window.__KUNOMAX_AUTH_REQUIRED__ === true,
+    authRequired: window.__MAX_AUTH_REQUIRED__ === true,
     bodyScrollWidth: document.body.scrollWidth,
-    bridge: Boolean(window.kunomaxDesktop),
+    bridge: Boolean(window.maxDesktop),
     clientWidth: document.documentElement.clientWidth,
     desktopBootFailed: text.includes('Desktop boot failed'),
-    host: document.documentElement.dataset.kunomaxDesktopHost || '',
-    requiredBridgeMethods: requiredBridgeMethods.every(key => typeof window.kunomaxDesktop?.[key] === 'function'),
+    host: document.documentElement.dataset.maxDesktopHost || '',
+    requiredBridgeMethods: requiredBridgeMethods.every(key => typeof window.maxDesktop?.[key] === 'function'),
     rootError: text.includes('Something broke in the interface'),
     scrollWidth: document.documentElement.scrollWidth,
     startupTitles: ${shownStartupTitlesExpression},
-    privateSession: window.__KUNOMAX_UI_SURFACE__ === 'webapp',
+    privateSession: window.__MAX_UI_SURFACE__ === 'webapp',
     title: document.title
   }
 })()`
 
 const terminalExpression = `(async () => {
-  const terminal = window.kunomaxDesktop?.terminal
+  const terminal = window.maxDesktop?.terminal
   if (!terminal) return { error: 'terminal bridge missing', ok: false, skipped: false }
   let session
   try {
@@ -152,7 +152,7 @@ const terminalExpression = `(async () => {
       'ModuleNotFoundError:',
       'Traceback (most recent call last)'
     ].find(marker => output.includes(marker))
-    const hostShellStarted = session.shell !== 'kunomax-tui' && Boolean(output)
+    const hostShellStarted = session.shell !== 'max-tui' && Boolean(output)
     return {
       cwd,
       error: fatalOutput
@@ -172,9 +172,9 @@ const terminalExpression = `(async () => {
 })()`
 
 const htmlSandboxExpression = `(async () => {
-  const bridge = window.kunomaxDesktop
+  const bridge = window.maxDesktop
   if (!bridge?.saveImageBuffer) return { error: 'buffer bridge missing', ok: false }
-  const marker = 'kunomaxSandboxEscape'
+  const marker = 'maxSandboxEscape'
   delete document.documentElement.dataset[marker]
   const attack = '<script>try{top.document.documentElement.dataset.' + marker + '="escaped"}catch(_error){}</script>'
   const url = await bridge.saveImageBuffer(new TextEncoder().encode(attack), '.html')
@@ -233,7 +233,7 @@ const layoutExpression = `(async () => {
     await new Promise(resolve => setTimeout(resolve, 50))
     state = read()
   }
-  const activePreset = localStorage.getItem('kunomax.desktop.layoutPreset.active')
+  const activePreset = localStorage.getItem('max.desktop.layoutPreset.active')
   return {
     activePreset,
     ...state,
@@ -259,7 +259,7 @@ const mobileViewportExpression = `(() => {
 
 const executable = findExecutable()
 const debugPort = await freePort()
-const profile = mkdtempSync(join(tmpdir(), 'kunomax-browser-smoke-'))
+const profile = mkdtempSync(join(tmpdir(), 'max-browser-smoke-'))
 const stderrChunks = []
 const browser = spawn(
   executable,
@@ -367,7 +367,7 @@ try {
     const state = await evaluate(stateExpression)
     const authenticated = await evaluate(`(async () => {
       try {
-        await window.kunomaxDesktop.api({ path: '/api/profiles' })
+        await window.maxDesktop.api({ path: '/api/profiles' })
         return true
       } catch { return false }
     })()`)
@@ -391,7 +391,7 @@ try {
     if (!state.requiredBridgeMethods) failures.push('required browser Desktop bridge methods are missing')
     if (state.rootError) failures.push('renderer reached its root error boundary')
     if (!allowGatewayFailure && state.desktopBootFailed)
-      failures.push('Desktop could not connect to the Kunomax gateway')
+      failures.push('Desktop could not connect to the Max gateway')
     failures.push(...startupScreenFailures(state.startupTitles, { allowGatewayFailure }))
     // The gateway serves the page and the live socket: it speaks the canonical contract (native_dial)
     // and never carries the session token.

@@ -32,7 +32,7 @@ function bridge() {
     })
   }
 
-  vi.stubGlobal('kunomaxDesktop', { hudModifier: api })
+  vi.stubGlobal('maxDesktop', { hudModifier: api })
 
   return { api, emit: (value: HudModifierStatus) => emit(value), unsubscribe }
 }

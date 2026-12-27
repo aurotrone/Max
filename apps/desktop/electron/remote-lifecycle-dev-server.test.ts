@@ -27,19 +27,19 @@ const REUSE_TOKEN = 'stored-token'
 test.skipIf(process.platform === 'win32')(
   'a dev build hands its renderer origin to the remote serve (real sh parse)',
   async (): Promise<void> => {
-    // The backend trusts a dev renderer's http origin only when it inherits KUNOMAX_DESKTOP_DEV_SERVER,
+    // The backend trusts a dev renderer's http origin only when it inherits MAX_DESKTOP_DEV_SERVER,
     // as a locally spawned backend does. A packaged build (no dev server) must not set it at all.
     const shell: string = (await exec('command -v bash', { shell: 'bash' })).stdout.trim()
-    const directory: string = await mkdtemp(path.join(os.tmpdir(), 'kunomax-dev-server-env-'))
-    const kunomaxPath: string = path.join(directory, 'kunomax')
+    const directory: string = await mkdtemp(path.join(os.tmpdir(), 'max-dev-server-env-'))
+    const maxPath: string = path.join(directory, 'max')
     const reportPath: string = path.join(directory, 'dev-server-report')
 
     try {
       // The serve is detached: it reports through a FIFO, whose read blocks until it has written.
       await execFile('mkfifo', [reportPath])
       await writeFile(
-        kunomaxPath,
-        `#!${shell}\nprintf '%s' "\${KUNOMAX_DESKTOP_DEV_SERVER-unset}" > ${expandRemotePath(reportPath)}\n`,
+        maxPath,
+        `#!${shell}\nprintf '%s' "\${MAX_DESKTOP_DEV_SERVER-unset}" > ${expandRemotePath(reportPath)}\n`,
         { encoding: 'utf8', mode: 0o700 }
       )
 
@@ -51,18 +51,18 @@ test.skipIf(process.platform === 'win32')(
         ['', undefined, 'unset'],
         ['', 'http://127.0.0.1:5174', 'unset']
       ]) {
-        const command: string = buildSpawnCommand(kunomaxPath, '', {
+        const command: string = buildSpawnCommand(maxPath, '', {
           devServer,
-          kunomaxHome: path.join(directory, 'home'),
+          maxHome: path.join(directory, 'home'),
           logPath: path.join(directory, 'spawn.log')
         })
 
         // A runner launched from a dev shell may export the variable itself; only `remote` may reach the spawn.
-        const env: NodeJS.ProcessEnv = { ...process.env, HOME: directory, KUNOMAX_HOME: directory }
-        delete env.KUNOMAX_DESKTOP_DEV_SERVER
+        const env: NodeJS.ProcessEnv = { ...process.env, HOME: directory, MAX_HOME: directory }
+        delete env.MAX_DESKTOP_DEV_SERVER
 
         if (remote !== undefined) {
-          env.KUNOMAX_DESKTOP_DEV_SERVER = remote
+          env.MAX_DESKTOP_DEV_SERVER = remote
         }
 
         await exec(command, { shell, env })
@@ -85,8 +85,8 @@ function ownedLock(devServer?: string): Record<string, unknown> {
     pid: 333,
     port: 40000,
     profile: '',
-    kunomaxPath: '~/.local/bin/kunomax',
-    kunomaxHome: '~/.kunomax',
+    maxPath: '~/.local/bin/max',
+    maxHome: '~/.max',
     logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE),
     tokenFingerprint: fingerprintToken(REUSE_TOKEN),
     startedAt: '2026-07-14T00:00:00.000Z',
@@ -110,7 +110,7 @@ function ownedBackendSsh(lock: Record<string, unknown>): { calls: string[]; exec
         return '890\n'
       }
 
-      if (cmd.includes('.kunomax-update-in-progress')) {
+      if (cmd.includes('.max-update-in-progress')) {
         return 'CLEAR'
       }
 
@@ -126,7 +126,7 @@ function ownedBackendSsh(lock: Record<string, unknown>): { calls: string[]; exec
         [/print\("OWNED"/, 'OWNED\n'],
         [/pidfd_open/, 'TERMINATED\n'],
         [/grep -q ssh-session-token-file/, 'YES\n'],
-        [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=52050\n']
+        [/cat .*\.log/, 'MAX_DASHBOARD_READY port=52050\n']
       ]
 
       return rules.find(([matcher]) => matcher.test(cmd))?.[1] ?? ''
@@ -142,7 +142,7 @@ for (const [label, recorded, current, reused] of [
   ['a packaged build reuses a packaged backend', undefined, '', true]
 ] as const) {
   test(`SSH reuse: ${label}`, async (): Promise<void> => {
-    // The backend trusts the renderer's http origin only from the KUNOMAX_DESKTOP_DEV_SERVER it was
+    // The backend trusts the renderer's http origin only from the MAX_DESKTOP_DEV_SERVER it was
     // spawned with, so reusing one spawned for another renderer would refuse every renderer socket.
     const ssh = ownedBackendSsh(ownedLock(recorded))
 
@@ -156,7 +156,7 @@ for (const [label, recorded, current, reused] of [
       forward: async () => {},
       cancelForward: async () => {},
       pickLocalPort: async () => 50001,
-      waitForKunomax: async () => {},
+      waitForMax: async () => {},
       probeReuseProof: async () => 'authenticated-ok',
       readyTimeoutMs: 2000
     })

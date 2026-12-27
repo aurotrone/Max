@@ -1,6 +1,6 @@
-// Relative, not `@kunomax/shared`: esbuild bundles electron/ without tsconfig paths.
+// Relative, not `@max/shared`: esbuild bundles electron/ without tsconfig paths.
 import { BACKEND_BOOT_WAIT_TIMEOUT_MS } from '../../shared/src/desktop-wait-budgets'
-import { isKunomaxCloudUrl } from '../../shared/src/kunomax-cloud'
+import { isMaxCloudUrl } from '../../shared/src/max-cloud'
 
 import { shellMessages } from './shell-wording'
 
@@ -23,7 +23,7 @@ export const DEFAULT_HEALTH_PROBE_TIMEOUT_MS = 5_000
 type FetchPublicJson = (url: string, options?: { timeoutMs?: number }) => Promise<unknown>
 type FetchJson = (url: string, token?: string | null, options?: { timeoutMs?: number }) => Promise<unknown>
 
-export interface KunomaxReadyOptions {
+export interface MaxReadyOptions {
   fetchPublicJson: FetchPublicJson
   fetchJson: FetchJson
   token?: string | null
@@ -43,7 +43,7 @@ export interface KunomaxReadyOptions {
   probeHealth?: (url: string, options?: { timeoutMs?: number }) => Promise<unknown>
   /**
    * Whether `probeHealth` actually presents credentials. Distinguishes the
-   * two very different meanings of a 401 (see `waitForKunomaxReady`).
+   * two very different meanings of a 401 (see `waitForMaxReady`).
    */
   probeIsCredentialed?: boolean
   /**
@@ -111,14 +111,14 @@ export function isServerSideHttpError(error: unknown): {
 }
 
 /**
- * The one factory for the actionable Kunomax Cloud agent-is-down error, shared by
+ * The one factory for the actionable Max Cloud agent-is-down error, shared by
  * both startup boundaries that can observe a server-side HTTP fault:
  *
  *  - OAuth WS-ticket mint (buildRemoteConnection → mintGatewayWsTicket), which
  *    runs BEFORE the readiness loop; and
- *  - readiness-probe exhaustion in waitForKunomaxReady().
+ *  - readiness-probe exhaustion in waitForMaxReady().
  *
- * Returns null unless the backend is a *.agents.kunomax.cc.cd host AND the
+ * Returns null unless the backend is a *.agents.max.cc.cd host AND the
  * error classifies as 502/503/504. When it matches, returns an error carrying:
  * isCloudBackendDown, statusCode, detail, and the original cause. The renderer
  * overlay keys on isCloudBackendDown/statusCode; main owns the classification.
@@ -146,11 +146,11 @@ export function makeNousCloudBackendDownError(baseUrl: string, error: unknown): 
   const detail = error instanceof Error ? error.message : String(error ?? '')
 
   const err = new Error(
-    `Kunomax Cloud agent ${hostname} is down ` +
+    `Max Cloud agent ${hostname} is down ` +
       `(HTTP ${serverError.statusCode}: server-side fault). ` +
       'Check https://portal.nousresearch.com for backend status, ' +
       shellMessages.switchToLocalMode() +
-      'You can also reach out on Discord at github.com/aurotrone/kunomax ' +
+      'You can also reach out on Discord at github.com/aurotrone/max ' +
       'for immediate assistance. ' +
       `Original detail: ${detail}`
   ) as any
@@ -164,13 +164,13 @@ export function makeNousCloudBackendDownError(baseUrl: string, error: unknown): 
 }
 
 /**
- * True when the backend URL points at a Kunomax-managed Kunomax Cloud instance
- * (e.g. ares-3009.agents.kunomax.cc.cd, or its staging twin). These are
+ * True when the backend URL points at a Max-managed Max Cloud instance
+ * (e.g. ares-3009.agents.max.cc.cd, or its staging twin). These are
  * hosted machines the user cannot restart themselves — a 503 from one means
  * the server is down and the recovery path is Portal/Discord/wait.
  */
 export function isNousCloudAgentUrl(baseUrl: string): boolean {
-  return isKunomaxCloudUrl(baseUrl)
+  return isMaxCloudUrl(baseUrl)
 }
 
 export function isMissingHealthEndpointError(error: unknown): boolean {
@@ -219,7 +219,7 @@ export function makeReauthRequiredError(detail?: string): Error {
 
 /**
  * No native token and no live cookie: boot cannot self-heal. Must carry
- * `isReauthRequired` so startKunomax latches; a bare `needsOauthLogin` (the
+ * `isReauthRequired` so startMax latches; a bare `needsOauthLogin` (the
  * IPC-shaped hint) only drives Sign in copy and would retry after #88070,
  * hiding the overlay. A confirmed ticket-mint 401/403 carries the same tag
  * (see gatewayTicketFailure, #95701).
@@ -243,7 +243,7 @@ function supersededError() {
   return error
 }
 
-export async function waitForKunomaxReady(baseUrl: string, options: KunomaxReadyOptions): Promise<void> {
+export async function waitForMaxReady(baseUrl: string, options: MaxReadyOptions): Promise<void> {
   const timeoutMs = options.timeoutMs ?? DEFAULT_BACKEND_READY_TIMEOUT_MS
   const pollMs = options.pollMs ?? DEFAULT_BACKEND_READY_POLL_MS
   const healthProbeTimeoutMs = options.healthProbeTimeoutMs ?? DEFAULT_HEALTH_PROBE_TIMEOUT_MS
@@ -299,7 +299,7 @@ export async function waitForKunomaxReady(baseUrl: string, options: KunomaxReady
       }
 
       if (options.alreadyBound && isConnectionRefusedError(error)) {
-        throw new Error(`Kunomax backend did not become ready: ${(error as Error).message}`)
+        throw new Error(`Max backend did not become ready: ${(error as Error).message}`)
       }
 
       // An explicitly missing route means the backend predates /api/health.
@@ -320,7 +320,7 @@ export async function waitForKunomaxReady(baseUrl: string, options: KunomaxReady
 
   const detail = lastError instanceof Error ? lastError.message : 'timeout'
 
-  // When a Kunomax-managed cloud agent returns a server-side HTTP error
+  // When a Max-managed cloud agent returns a server-side HTTP error
   // (502/503/504), the backend server itself is down — the user cannot
   // restart it and the generic "did not become ready" message is opaque.
   // Surface an actionable error instead (#85335). This is the SAME factory
@@ -332,5 +332,5 @@ export async function waitForKunomaxReady(baseUrl: string, options: KunomaxReady
     throw cloudError
   }
 
-  throw new Error(`Kunomax backend did not become ready: ${detail}`)
+  throw new Error(`Max backend did not become ready: ${detail}`)
 }

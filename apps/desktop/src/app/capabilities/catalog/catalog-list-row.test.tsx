@@ -18,7 +18,7 @@ const entry = {
   sha: '',
   subdir: '',
   version: '',
-  requiresKunomax: '',
+  requiresMax: '',
   tags: [],
   platforms: [],
   requirements: [],

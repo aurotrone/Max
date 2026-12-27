@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-import type { CronJob } from '@/kunomax'
+import type { CronJob } from '@/max'
 import { notifyError } from '@/store/notifications'
 
 import {

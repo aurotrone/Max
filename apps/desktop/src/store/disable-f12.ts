@@ -10,7 +10,7 @@ import { atom } from 'nanostores'
 
 import { persistBoolean, storedBoolean } from '@/lib/storage'
 
-const KEY = 'kunomax.desktop.disableF12.v1'
+const KEY = 'max.desktop.disableF12.v1'
 
 export const $disableF12 = atom<boolean>(typeof window === 'undefined' ? false : storedBoolean(KEY, false))
 
@@ -21,6 +21,6 @@ export function setDisableF12(on: boolean): void {
 if (typeof window !== 'undefined') {
   $disableF12.subscribe(on => {
     persistBoolean(KEY, on)
-    window.kunomaxDesktop?.setDisableF12?.(on)
+    window.maxDesktop?.setDisableF12?.(on)
   })
 }

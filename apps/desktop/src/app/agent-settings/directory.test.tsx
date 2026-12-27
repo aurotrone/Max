@@ -8,11 +8,11 @@ import { $apiRequestScope } from '@/api/client'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
 import { en } from '@/i18n/en'
 import { queryClient } from '@/lib/query-client'
-import { $botMeta, $lastRoster } from '@/plugins/kunomax-bots/data'
-import { botsText } from '@/plugins/kunomax-bots/i18n'
-import { rosterSectionRenderers } from '@/plugins/kunomax-bots/roster-pane-sections'
-import type { RosterRow } from '@/plugins/kunomax-bots/types'
-import { $botSections } from '@/plugins/kunomax-bots/user-sections'
+import { $botMeta, $lastRoster } from '@/plugins/max-bots/data'
+import { botsText } from '@/plugins/max-bots/i18n'
+import { rosterSectionRenderers } from '@/plugins/max-bots/roster-pane-sections'
+import type { RosterRow } from '@/plugins/max-bots/types'
+import { $botSections } from '@/plugins/max-bots/user-sections'
 import { $sidebarAgentExpanded } from '@/store/agent-sidebar-preferences'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $defaultProfileRoute } from '@/store/default-profile'
@@ -37,7 +37,7 @@ let botMode = false
 vi.mock('@/hooks/use-media-query', () => ({ matchesQuery: () => false, useMediaQuery: () => narrow }))
 vi.mock('../chat/sidebar/use-fleet-roster', () => ({ useFleetRoster: () => {} }))
 vi.mock('../chat/sidebar/simplified-bot-chat-row', () => ({ useBotModeLoaded: () => botMode }))
-vi.mock('@/plugins/kunomax-bots/i18n', async original =>
+vi.mock('@/plugins/max-bots/i18n', async original =>
   (await import('@/test/bots-screen-mocks')).botsI18nMock(original)
 )
 const roster: { agents: SimplifiedAgent[]; owner: string | null } = { agents: [], owner: 'alpha' }
@@ -226,8 +226,8 @@ it.each(['directory', 'navigation'])(
 it('keeps the unfinished-delete notice when the roster loads empty', async () => {
   narrow = false
   roster.agents = []
-  const message = "Deletion of profile 'worker' did not finish. Finish it with `kunomax profile delete worker`."
-  $unfinishedProfileDeletes.set([{ message, name: 'worker', path: '/home/user/.kunomax/profiles/worker' }])
+  const message = "Deletion of profile 'worker' did not finish. Finish it with `max profile delete worker`."
+  $unfinishedProfileDeletes.set([{ message, name: 'worker', path: '/home/user/.max/profiles/worker' }])
 
   try {
     render(
@@ -256,7 +256,7 @@ it.each(['local', null] as const)(
     $profiles.set([
       {
         name: 'default',
-        path: '/home/user/.kunomax',
+        path: '/home/user/.max',
         has_env: false,
         is_default: true,
         model: null,
@@ -265,7 +265,7 @@ it.each(['local', null] as const)(
       },
       {
         name: 'analyst',
-        path: '/home/user/.kunomax/profiles/analyst',
+        path: '/home/user/.max/profiles/analyst',
         has_env: false,
         is_default: false,
         model: null,

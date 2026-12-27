@@ -13,17 +13,17 @@ description: >-
   ephemeral metadata only. No network, no telemetry, no disk cache, and no
   background watcher. It does not hash dotenv names, auth.json, or paths
   under vault, mcp-tokens, browser-profile, webapp, or pairing. Hits stay
-  off unless READ_ONCE_HITS=1. A repeat of the same read can be Kunomax's
+  off unless READ_ONCE_HITS=1. A repeat of the same read can be Max's
   unchanged-stub rather than the file bytes.
 maintainer: batmnnn
 tier: community
 category: tools
-requires_kunomax: ">=0.23.0"
+requires_max: ">=0.23.0"
 readme: true
 platforms: []
 known_issues:
-  - "Tested on Kunomax 0.23.0 only."
-  - "A terminal backend cached inside Kunomax and not visible as TERMINAL_ENV or the kunomax_terminal_scope context var can still be treated as local."
+  - "Tested on Max 0.23.0 only."
+  - "A terminal backend cached inside Max and not visible as TERMINAL_ENV or the max_terminal_scope context var can still be treated as local."
 capabilities:
   provides_tools: []
   provides_hooks:

@@ -8,13 +8,13 @@
  * multi-hundred-megabyte board of attachments out of the renderer heap.
  */
 
-import { host, type PluginOs } from '@kunomax/plugin-sdk'
+import { host, type PluginOs } from '@max/plugin-sdk'
 
 import { exportBoard, importBoard } from './api'
 import type { KanbanText } from './i18n'
 import { errText } from './ui'
 
-const ARCHIVE_FILTERS = [{ extensions: ['tar.gz', 'tgz'], name: 'Kunomax board' }]
+const ARCHIVE_FILTERS = [{ extensions: ['tar.gz', 'tgz'], name: 'Max board' }]
 
 /** Pick a destination and export `slug`. Returns the archive path, or null
  *  when the user cancelled or the export failed. */

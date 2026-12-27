@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Kunomax",
+  "productName": "Max",
   "version": "0.0.0",
-  "identifier": "com.kunomaxagent.kunomax.setup",
+  "identifier": "com.maxagent.max.setup",
   "build": {
     "beforeDevCommand": "pnpm run dev",
     "devUrl": "http://127.0.0.1:5175",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Kunomax",
+        "title": "Max",
         "width": 880,
         "height": 620,
         "minWidth": 720,
@@ -34,10 +34,10 @@
   "bundle": {
     "active": true,
     "category": "DeveloperTool",
-    "shortDescription": "Kunomax",
-    "longDescription": "Installs Kunomax Agent on your machine. Drives scripts/install.ps1 (Windows) and scripts/install.sh (macOS/Linux).",
-    "publisher": "Kunomax",
-    "copyright": "Copyright © 2026 Kunomax",
+    "shortDescription": "Max",
+    "longDescription": "Installs Max Agent on your machine. Drives scripts/install.ps1 (Windows) and scripts/install.sh (macOS/Linux).",
+    "publisher": "Max",
+    "copyright": "Copyright © 2026 Max",
     "targets": [
       "app",
       "dmg",

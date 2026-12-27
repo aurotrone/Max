@@ -1,4 +1,4 @@
-import { fuzzyScoreMulti } from "@kunomax/shared";
+import { fuzzyScoreMulti } from "@max/shared";
 
 /**
  * True when `trimmedQuery` located the selected provider by name/slug but

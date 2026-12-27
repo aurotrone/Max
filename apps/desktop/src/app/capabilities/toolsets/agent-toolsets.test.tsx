@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 import { queryClient } from '@/lib/query-client'
-import type { ToolsetInfo } from '@/types/kunomax'
+import type { ToolsetInfo } from '@/types/max'
 
 import { AgentToolsets } from './agent-toolsets'
 
@@ -20,11 +20,11 @@ const toolset: ToolsetInfo = {
 
 beforeEach(() => {
   queryClient.clear()
-  window.kunomaxDesktop = {
-    ...window.kunomaxDesktop,
+  window.maxDesktop = {
+    ...window.maxDesktop,
     // The toolset's own settings panel loads its provider matrix; an empty one is enough here.
-    api: async (_request: KunomaxApiRequest) => ({})
-  } as typeof window.kunomaxDesktop
+    api: async (_request: MaxApiRequest) => ({})
+  } as typeof window.maxDesktop
 })
 
 afterEach(cleanup)

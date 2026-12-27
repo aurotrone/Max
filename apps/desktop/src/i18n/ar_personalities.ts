@@ -14,7 +14,7 @@ export const arPersonalities: PersonalitiesTranslations = {
   descriptionPlaceholder: 'ملاحظة قصيرة تظهر في قوائم الشخصيات',
   optional: 'اختياري',
   systemPrompt: 'موجّه النظام',
-  systemPromptPlaceholder: 'صف كيف يجب أن يتحدث Kunomax ويتصرف.',
+  systemPromptPlaceholder: 'صف كيف يجب أن يتحدث Max ويتصرف.',
   errors: {
     nameRequired: 'أدخل اسمًا.',
     nameInvalid: 'استخدم كلمة واحدة: أحرف أو أرقام أو - أو _.',
@@ -27,5 +27,5 @@ export const arPersonalities: PersonalitiesTranslations = {
   deleteTitle: name => `حذف الشخصية ${name}؟`,
   deleteDescription: 'إذا كانت محددة، تعود المحادثات الجديدة إلى عدم استخدام شخصية.',
   deleteUnsupported:
-    'لا يستطيع هذا الوكيل حذف الشخصيات من هنا: إصدار Kunomax لديه أقدم، أو يدير مدير حزم إعداداته. أزل الإدخال من المكان الذي تُحفظ فيه إعداداته.'
+    'لا يستطيع هذا الوكيل حذف الشخصيات من هنا: إصدار Max لديه أقدم، أو يدير مدير حزم إعداداته. أزل الإدخال من المكان الذي تُحفظ فيه إعداداته.'
 }

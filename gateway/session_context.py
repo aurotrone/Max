@@ -1,6 +1,6 @@
-"""Session-scoped context variables for the Kunomax gateway.
+"""Session-scoped context variables for the Max gateway.
 
-Replaces the old ``os.environ``-based ``KUNOMAX_SESSION_*`` state with task-local ``ContextVar``s
+Replaces the old ``os.environ``-based ``MAX_SESSION_*`` state with task-local ``ContextVar``s
 (inherited by ``run_in_executor`` threads), so concurrently handled messages no longer clobber each
 other's routing ids.  ``get_session_env`` is a drop-in for ``os.getenv``.
 """
@@ -44,36 +44,36 @@ _SESSION_VARS = (
     _SESSION_UI_SESSION_ID, _SESSION_MESSAGE_ID, _SESSION_PROFILE, _CRON_SESSION, _SESSION_PARENT_CHAT_ID,
     _SESSION_ACTOR_ID, _SESSION_ACTOR_NAME,
 ) = tuple(ContextVar(name, default=_UNSET) for name in (
-    "KUNOMAX_SESSION_PLATFORM", "KUNOMAX_SESSION_SOURCE", "KUNOMAX_SESSION_CHAT_ID",
-    "KUNOMAX_SESSION_CHAT_TYPE", "KUNOMAX_SESSION_CHAT_NAME", "KUNOMAX_SESSION_THREAD_ID",
-    "KUNOMAX_SESSION_USER_ID", "KUNOMAX_SESSION_USER_ID_ALT", "KUNOMAX_SESSION_USER_NAME",
-    "KUNOMAX_SESSION_SCOPE_ID", "KUNOMAX_SESSION_KEY", "KUNOMAX_SESSION_ID",
-    "KUNOMAX_UI_SESSION_ID", "KUNOMAX_SESSION_MESSAGE_ID", "KUNOMAX_SESSION_PROFILE",
-    "KUNOMAX_CRON_SESSION", "KUNOMAX_SESSION_PARENT_CHAT_ID",
+    "MAX_SESSION_PLATFORM", "MAX_SESSION_SOURCE", "MAX_SESSION_CHAT_ID",
+    "MAX_SESSION_CHAT_TYPE", "MAX_SESSION_CHAT_NAME", "MAX_SESSION_THREAD_ID",
+    "MAX_SESSION_USER_ID", "MAX_SESSION_USER_ID_ALT", "MAX_SESSION_USER_NAME",
+    "MAX_SESSION_SCOPE_ID", "MAX_SESSION_KEY", "MAX_SESSION_ID",
+    "MAX_UI_SESSION_ID", "MAX_SESSION_MESSAGE_ID", "MAX_SESSION_PROFILE",
+    "MAX_CRON_SESSION", "MAX_SESSION_PARENT_CHAT_ID",
     # The trusted sender of THIS turn. USER_ID is the session ROUTE (kanban/cron/send_message rebuild
     # routes from it) and is empty in a shared chat (Telegram observe mode); ACTOR is who asked.
-    "KUNOMAX_SESSION_ACTOR_ID", "KUNOMAX_SESSION_ACTOR_NAME",
+    "MAX_SESSION_ACTOR_ID", "MAX_SESSION_ACTOR_NAME",
 ))
 
 # The MessageEvent of the running gateway turn. Another sender's input folded into the running turn
 # (steer, redirect) clears its user in place (``absorb_turn_input``); the worker's copied ACTOR vars
 # cannot change from outside, so ``get_session_env`` re-reads the actor through it.
-_SESSION_TURN_EVENT: ContextVar[Any] = ContextVar("KUNOMAX_SESSION_TURN_EVENT", default=None)
-_ACTOR_VAR_NAMES = frozenset({"KUNOMAX_SESSION_ACTOR_ID", "KUNOMAX_SESSION_ACTOR_NAME"})
+_SESSION_TURN_EVENT: ContextVar[Any] = ContextVar("MAX_SESSION_TURN_EVENT", default=None)
+_ACTOR_VAR_NAMES = frozenset({"MAX_SESSION_ACTOR_ID", "MAX_SESSION_ACTOR_NAME"})
 
 # Whether this channel can route an ASYNC completion back AFTER the turn ends (see
 # ``async_delivery_supported()``).  _UNSET => supported (CLI, contextvar-unaware paths); stateless
 # adapters (API server, Kanban workers) opt OUT via ``supports_async_delivery = False`` at bind.
-_SESSION_ASYNC_DELIVERY = ContextVar("KUNOMAX_SESSION_ASYNC_DELIVERY", default=_UNSET)
+_SESSION_ASYNC_DELIVERY = ContextVar("MAX_SESSION_ASYNC_DELIVERY", default=_UNSET)
 
 # Request-local proof that the client resumes SessionDB history. No env fallback
 # or child-process export: a bound id alone cannot authorize detached delivery.
-_SESSION_HISTORY_DELIVERY = ContextVar("KUNOMAX_SESSION_HISTORY_DELIVERY", default=_UNSET)
+_SESSION_HISTORY_DELIVERY = ContextVar("MAX_SESSION_HISTORY_DELIVERY", default=_UNSET)
 
 # Cron auto-delivery vars, set per-job in run_job() so concurrent jobs don't clobber.
-_CRON_AUTO_DELIVER_PLATFORM = ContextVar("KUNOMAX_CRON_AUTO_DELIVER_PLATFORM", default=_UNSET)
-_CRON_AUTO_DELIVER_CHAT_ID = ContextVar("KUNOMAX_CRON_AUTO_DELIVER_CHAT_ID", default=_UNSET)
-_CRON_AUTO_DELIVER_THREAD_ID = ContextVar("KUNOMAX_CRON_AUTO_DELIVER_THREAD_ID", default=_UNSET)
+_CRON_AUTO_DELIVER_PLATFORM = ContextVar("MAX_CRON_AUTO_DELIVER_PLATFORM", default=_UNSET)
+_CRON_AUTO_DELIVER_CHAT_ID = ContextVar("MAX_CRON_AUTO_DELIVER_CHAT_ID", default=_UNSET)
+_CRON_AUTO_DELIVER_THREAD_ID = ContextVar("MAX_CRON_AUTO_DELIVER_THREAD_ID", default=_UNSET)
 
 # Legacy env-var name -> ContextVar for get_session_env (_SESSION_ASYNC_DELIVERY deliberately
 # absent: it is a bool capability, read via async_delivery_supported).
@@ -93,7 +93,7 @@ def _runtime_cwd(func: str, *args: Any) -> None:
 
 
 def set_current_session_id(session_id: str) -> None:
-    """Synchronize ``KUNOMAX_SESSION_ID`` across ContextVar and ``os.environ`` (tools read it
+    """Synchronize ``MAX_SESSION_ID`` across ContextVar and ``os.environ`` (tools read it
     with an os.environ fallback).  Delegated subagent children (built in the parent process)
     get ONLY the task-local write, or they would clobber the parent's id."""
     _SESSION_ID.set(session_id)
@@ -103,7 +103,7 @@ def set_current_session_id(session_id: str) -> None:
             return
     except Exception:
         pass
-    os.environ["KUNOMAX_SESSION_ID"] = session_id
+    os.environ["MAX_SESSION_ID"] = session_id
 
 
 @contextmanager
@@ -274,15 +274,15 @@ def bound_session_env(name: str) -> str:
 
 
 def get_session_env(name: str, default: str = "") -> str:
-    """Read a session var by legacy ``KUNOMAX_SESSION_*`` name; drop-in for os.getenv.  The
+    """Read a session var by legacy ``MAX_SESSION_*`` name; drop-in for os.getenv.  The
     ContextVar wins if ever set here (even to ``""``); else ``os.environ``; else *default*."""
     if (value := _bound_session_value(name)) is not _UNSET:
         return value
     return os.getenv(name, default)
 
 
-# Surfaces that are not a human chat channel (gateway binds KUNOMAX_SESSION_PLATFORM, CLI/TUI/
-# desktop bind KUNOMAX_SESSION_SOURCE, so both are consulted).  Default-deny: an unrecognized
+# Surfaces that are not a human chat channel (gateway binds MAX_SESSION_PLATFORM, CLI/TUI/
+# desktop bind MAX_SESSION_SOURCE, so both are consulted).  Default-deny: an unrecognized
 # identity counts as messaging.  Mirrors LOCAL_SESSION_SOURCE_IDS in apps/desktop session-source.ts.
 NON_MESSAGING_SESSION_SURFACES = frozenset({
     "", "api_server", "cli", "codex", "desktop", "gateway", "kanban", "local",
@@ -292,9 +292,9 @@ NON_MESSAGING_SESSION_SURFACES = frozenset({
 
 def session_is_messaging_surface() -> bool:
     """Whether this turn is delivered over a human messaging channel (checks
-    ``KUNOMAX_PLATFORM``, then the session platform, then the session source)."""
-    platform = os.getenv("KUNOMAX_PLATFORM") or get_session_env("KUNOMAX_SESSION_PLATFORM", "")
-    idents = (platform, get_session_env("KUNOMAX_SESSION_SOURCE", ""))
+    ``MAX_PLATFORM``, then the session platform, then the session source)."""
+    platform = os.getenv("MAX_PLATFORM") or get_session_env("MAX_SESSION_PLATFORM", "")
+    idents = (platform, get_session_env("MAX_SESSION_SOURCE", ""))
     idents = (str(v or "").strip().lower() for v in idents)
     return any(ident and ident not in NON_MESSAGING_SESSION_SURFACES for ident in idents)
 
@@ -304,7 +304,7 @@ def declare_stateless_channel() -> None:
     ``set_session_vars(async_delivery=False)`` this does NOT latch ``_session_context_engaged``
     (flipping the subprocess env bridge), which a one-shot CLI must not do as a side effect.
 
-    See aurotrone/kunomax#53027 and #63142.
+    See aurotrone/max#53027 and #63142.
     """
     _SESSION_ASYNC_DELIVERY.set(False)
 
@@ -312,11 +312,11 @@ def declare_stateless_channel() -> None:
 def async_delivery_supported() -> bool:
     """Whether the current session can deliver a background completion later.  False for
     stateless channels (:func:`declare_stateless_channel`), Kanban workers
-    (``KUNOMAX_KANBAN_TASK``: one-shot subprocesses whose parent disappears after the turn) and
+    (``MAX_KANBAN_TASK``: one-shot subprocesses whose parent disappears after the turn) and
     registered worker processes: a managed worker exits at its turn boundary, so detached work
     it scheduled would be lost (recovered ``unknown``) and its completion queue has no reader."""
     from agent.runtime_session_store import is_worker_process
-    if os.environ.get("KUNOMAX_KANBAN_TASK") or is_worker_process():
+    if os.environ.get("MAX_KANBAN_TASK") or is_worker_process():
         return False
     value = _SESSION_ASYNC_DELIVERY.get()
     return True if value is _UNSET else bool(value)

@@ -72,7 +72,7 @@ beforeEach(() => {
   $shellChoice.set(false)
   apiMocks.fetchBillingState.mockResolvedValue(okBilling(todayBillingState))
   apiMocks.fetchSubscriptionState.mockResolvedValue(okSubscription(todaySubscriptionState))
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: {
       openExternal: apiMocks.openExternal
@@ -596,7 +596,7 @@ describe('BillingSettings', () => {
 
     renderBilling()
 
-    expect(await screen.findByText('Connect your Kunomax account')).toBeTruthy()
+    expect(await screen.findByText('Connect your Max account')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     expect($freeTierSignIn.get()).toEqual({ status: 'requested' })
     expect(apiMocks.openExternal).not.toHaveBeenCalled()

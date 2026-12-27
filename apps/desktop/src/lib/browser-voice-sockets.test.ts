@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { setApiRequestConnection, setApiRequestProfile } from '@/kunomax'
+import { setApiRequestConnection, setApiRequestProfile } from '@/max'
 import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
@@ -14,9 +14,9 @@ import { resolveSpeakStreamUrl } from './voice-playback'
 // sent streaming voice to its whole-reply fallback every time.
 
 type MutableWindow = Window & {
-  __KUNOMAX_AUTH_REQUIRED__?: boolean
-  __KUNOMAX_BASE_PATH__?: string
-  kunomaxDesktop?: Window['kunomaxDesktop']
+  __MAX_AUTH_REQUIRED__?: boolean
+  __MAX_BASE_PATH__?: string
+  maxDesktop?: Window['maxDesktop']
 }
 
 const mutableWindow = () => window as unknown as MutableWindow
@@ -43,11 +43,11 @@ const minted = (fetchMock: ReturnType<typeof serveTickets>) =>
 
 afterEach(() => {
   const win = mutableWindow()
-  delete win.__KUNOMAX_AUTH_REQUIRED__
-  delete win.__KUNOMAX_BASE_PATH__
+  delete win.__MAX_AUTH_REQUIRED__
+  delete win.__MAX_BASE_PATH__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'kunomaxDesktop')
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  Reflect.deleteProperty(win, 'maxDesktop')
+  document.documentElement.removeAttribute('data-max-desktop-host')
   setApiRequestConnection(null)
   setApiRequestProfile(null)
   vi.unstubAllGlobals()
@@ -57,22 +57,22 @@ afterEach(() => {
 describe('browser-hosted Desktop voice streams', () => {
   it('speaks on a ticket minted for the speech stream, never the gateway ticket', async () => {
     const win = mutableWindow()
-    win.__KUNOMAX_AUTH_REQUIRED__ = true
-    win.__KUNOMAX_BASE_PATH__ = '/kunomax'
+    win.__MAX_AUTH_REQUIRED__ = true
+    win.__MAX_BASE_PATH__ = '/max'
     const fetchMock = serveTickets()
     expect(installBrowserDesktopBridge()).toBe(true)
     setApiRequestProfile('worker-a')
 
     const url = new URL((await resolveSpeakStreamUrl())!)
 
-    expect(url.pathname).toBe('/kunomax/api/audio/speak-stream')
+    expect(url.pathname).toBe('/max/api/audio/speak-stream')
     expect(url.searchParams.get('ticket')).toBe('speak-stream-ticket')
     expect(url.searchParams.get('profile')).toBe('worker-a')
     expect(url.searchParams.has('token')).toBe(false)
 
     const [mint, ...others] = minted(fetchMock)
     expect(others).toEqual([])
-    expect(mint.url.pathname).toBe('/kunomax/api/webapp/socket-ticket')
+    expect(mint.url.pathname).toBe('/max/api/webapp/socket-ticket')
     expect(mint.url.searchParams.get('socket')).toBe('speak-stream')
     expect(mint.init?.method).toBe('POST')
     expect(mint.init?.credentials).toBe('same-origin')
@@ -94,6 +94,6 @@ describe('browser-hosted Desktop voice streams', () => {
     expect(others).toEqual([])
     expect(mint.url.pathname).toBe('/api/webapp/socket-ticket')
     expect(mint.url.searchParams.get('socket')).toBe('transcribe-stream')
-    expect(new Headers(mint.init?.headers).get('X-Kunomax-Session-Token')).toBe('served-token')
+    expect(new Headers(mint.init?.headers).get('X-Max-Session-Token')).toBe('served-token')
   })
 })

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { setApiRequestConnection, setApiRequestProfile } from '@/kunomax'
+import { setApiRequestConnection, setApiRequestProfile } from '@/max'
 
 import { clearVoiceClientConfigCache, type DirectSttConfig, transcribeAudioClientDirect } from './voice-client-direct'
 
 const wires: DirectSttConfig['wire'][] = ['openai-multipart', 'xai-stt', 'elevenlabs-stt']
 
 function configure(wire: DirectSttConfig['wire']) {
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: {
       api: vi.fn(async () => ({
@@ -38,7 +38,7 @@ describe('direct STT response boundary', () => {
   afterEach(() => {
     setApiRequestConnection(null)
     setApiRequestProfile(null)
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
     vi.useRealTimers()
     vi.restoreAllMocks()
     vi.unstubAllGlobals()

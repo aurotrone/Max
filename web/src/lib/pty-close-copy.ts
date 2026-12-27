@@ -16,7 +16,7 @@ export interface PtyBanner {
 
 /** Chat tab opened without the injected login token (loopback mode only). */
 export const PTY_TOKEN_MISSING_BANNER: PtyBanner = {
-  text: "Chat can't connect because this page was opened without a login token. Reload the page, or start it again with `kunomax dashboard` in a terminal.",
+  text: "Chat can't connect because this page was opened without a login token. Reload the page, or start it again with `max dashboard` in a terminal.",
   action: 'reload'
 }
 
@@ -27,15 +27,15 @@ const REJECTION_BANNERS: Record<number, PtyBanner> = {
     action: 'reload'
   },
   4403: {
-    text: 'The dashboard refused this chat connection because the page address does not match the server it was opened from. Open the dashboard from the address `kunomax dashboard` printed.',
+    text: 'The dashboard refused this chat connection because the page address does not match the server it was opened from. Open the dashboard from the address `max dashboard` printed.',
     action: null
   },
   4404: {
-    text: 'This Kunomax server does not offer the terminal chat. Update Kunomax (`kunomax update`) and reload the page.',
+    text: 'This Max server does not offer the terminal chat. Update Max (`max update`) and reload the page.',
     action: 'reload'
   },
   4408: {
-    text: 'This Kunomax server only accepts chat from the machine it runs on. Open the dashboard on that machine, or start it with a public bind.',
+    text: 'This Max server only accepts chat from the machine it runs on. Open the dashboard on that machine, or start it with a public bind.',
     action: null
   }
 }
@@ -49,11 +49,11 @@ export const PTY_RECONNECTING_BANNER = 'Chat connection interrupted. Reconnectin
 
 /** Shown after the last automatic attempt failed (overlay + banner). */
 export const PTY_GAVE_UP_BANNER: PtyBanner = {
-  text: 'Lost connection to the Kunomax dashboard server. If you stopped `kunomax dashboard`, start it again; otherwise click Reconnect now.',
+  text: 'Lost connection to the Max dashboard server. If you stopped `max dashboard`, start it again; otherwise click Reconnect now.',
   action: 'check-server'
 }
 
-/** Overlay copy: the kunomax --tui child exited; a crash looks identical to `/exit`. */
+/** Overlay copy: the max --tui child exited; a crash looks identical to `/exit`. */
 export const PTY_SESSION_ENDED_MESSAGE =
   'Chat session ended. If you did not end it yourself, the agent may have crashed — open Logs to see why, or start a new session.'
 

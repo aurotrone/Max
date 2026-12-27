@@ -22,6 +22,6 @@ describe('chatBits catalog', () => {
 
     resetLocale()
 
-    expect(messages().chatBits.entry.noTty).toBe('kunomax-tui: no TTY')
+    expect(messages().chatBits.entry.noTty).toBe('max-tui: no TTY')
   })
 })

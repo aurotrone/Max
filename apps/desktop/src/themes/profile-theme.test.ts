@@ -6,7 +6,7 @@ import { $shellChoice } from '@/store/shell-variant'
 import { modePref, skinPref } from './context'
 import { DEFAULT_SKIN_NAME } from './presets'
 
-// These cases pin the CLASSIC shell's default skin (Kunomax); the redesign's own
+// These cases pin the CLASSIC shell's default skin (Max); the redesign's own
 // default (Portal) is covered in shell-default-skin.test.tsx.
 beforeEach(() => $shellChoice.set(false))
 afterEach(() => $shellChoice.set(null))
@@ -66,7 +66,7 @@ describe('named-profile appearance seeds the global fallback (#101216)', () => {
   })
 
   it('promotes a unanimous pre-existing per-profile mode into the empty global slot', () => {
-    window.localStorage.setItem('kunomax-desktop-profile-modes-v1', JSON.stringify({ forge: 'dark' }))
+    window.localStorage.setItem('max-desktop-profile-modes-v1', JSON.stringify({ forge: 'dark' }))
     expect(modePref.resolve('atlas')).toBe('dark')
   })
 })

@@ -23,8 +23,8 @@ from typing import Any, Callable, Iterator, Optional
 from agent.deadline import poll_until
 from agent.redact import redact_sensitive_text
 from cron.executions import _owner_is_live, _process_start_time, touch_execution_progress
-from kunomax_constants import get_kunomax_home
-from kunomax_time import now as _kunomax_now
+from max_constants import get_max_home
+from max_time import now as _max_now
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +79,7 @@ def queue_path(home: Optional[Path] = None) -> Path:
     """The queue file of ``home`` (the active home when None); a test override wins."""
     if DELIVERY_DB is not None:
         return DELIVERY_DB
-    root = Path(home) if home is not None else get_kunomax_home()
+    root = Path(home) if home is not None else get_max_home()
     return root.resolve() / "cron" / "deliveries.db"
 
 
@@ -88,7 +88,7 @@ def _path() -> Path:
 
 
 def _initialize_schema(conn: sqlite3.Connection) -> None:
-    from kunomax_cli.sqlite_util import add_column_if_missing
+    from max_cli.sqlite_util import add_column_if_missing
 
     # SQLite cannot widen a CHECK in place. Preserve all old rows atomically,
     # including claimed sends, while admitting a distinct never-sent disposition.
@@ -139,9 +139,9 @@ def _initialize_schema(conn: sqlite3.Connection) -> None:
 
 def _connect() -> sqlite3.Connection:
     # Late imports: a scheduler daemon that outlives an on-disk upgrade already has the OLD
-    # ``kunomax_cli.sqlite_util`` / ``cron.jobs`` cached, so new names must be resolved at call time,
+    # ``max_cli.sqlite_util`` / ``cron.jobs`` cached, so new names must be resolved at call time,
     # not at import time (the guarantee cron/ledger.py used to carry, see e24c8499).
-    from kunomax_cli.sqlite_util import open_db
+    from max_cli.sqlite_util import open_db
 
     path = _path()
     conn = open_db(path, db_label="cron/deliveries.db", synchronous_full=True, initialize=_initialize_schema)
@@ -157,7 +157,7 @@ def _transaction() -> Iterator[sqlite3.Connection]:
     # Pruning is done explicitly by the paths that create terminal
     # rows (_finish / recover_abandoned / _terminalize_wait_timeout);
     # read-only polls must not pay for a full-table UPDATE + COUNT.
-    from kunomax_cli.sqlite_util import transaction
+    from max_cli.sqlite_util import transaction
 
     with _lock, transaction(_connect()) as conn:
         yield conn
@@ -195,7 +195,7 @@ def enqueue(
                 json.dumps(job, ensure_ascii=False, sort_keys=True),
                 str(content),
                 int(bool(for_failure)),
-                _kunomax_now().isoformat(),
+                _max_now().isoformat(),
             ),
         )
         row = conn.execute(
@@ -271,7 +271,7 @@ def _finish(execution_id: str, *, error: Optional[str], suppressed: bool = False
                  AND owner_process_id=? AND owner_pid=?""",
             (
                 status,
-                _kunomax_now().isoformat(),
+                _max_now().isoformat(),
                 safe_error,
                 execution_id,
                 _PROCESS_ID,
@@ -312,7 +312,7 @@ def recover_abandoned() -> int:
                 """UPDATE deliveries SET status='unknown', finished_at=?, error=?
                    WHERE execution_id=? AND status='delivering'""",
                 (
-                    _kunomax_now().isoformat(),
+                    _max_now().isoformat(),
                     error,
                     row["execution_id"],
                 ),
@@ -375,7 +375,7 @@ def _terminalize_wait_timeout(execution_id: str) -> str:
     a message the drain will still send.  Only a row caught mid-send is
     uncertain and gets fenced ``unknown``.
     """
-    now = _kunomax_now().isoformat()
+    now = _max_now().isoformat()
     uncertain_error = (
         "timed out while gateway delivery was in progress; outcome is unknown and "
         "was not retried"

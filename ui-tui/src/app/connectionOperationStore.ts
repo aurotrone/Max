@@ -2,7 +2,7 @@ import type {
   ConnectionOperationTarget,
   ConnectionRequestPayload,
   ConnectionUpdatePayload
-} from '@kunomax/shared/gateway-events'
+} from '@max/shared/gateway-events'
 import { atom } from 'nanostores'
 
 import { t } from '../i18n/runtime.js'

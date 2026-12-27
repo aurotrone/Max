@@ -163,9 +163,9 @@ def _binding(runner, source, profile):
                 raise AuthorityRefusal('profile_mismatch')
             homes[name] = canonical
         # The primary is the reserved entry whose home IS the launch home (identity, not the
-        # display name: a custom KUNOMAX_HOME reports 'custom' while its reservation says 'default').
-        from kunomax_constants import get_process_kunomax_home
-        launch = get_process_kunomax_home().resolve()
+        # display name: a custom MAX_HOME reports 'custom' while its reservation says 'default').
+        from max_constants import get_process_max_home
+        launch = get_process_max_home().resolve()
         primary = next((name for name, path in homes.items() if path == launch), None)
         if primary is None:
             raise AuthorityRefusal('profile_mismatch')

@@ -113,24 +113,24 @@ def pip_conf_index_url(env: Mapping[str, str]) -> str | None:
 NPM_PUBLIC_REGISTRY = "https://registry.npmjs.org/"
 
 
-def kunomax_npmrc() -> Path | None:
-    """The profile's ``$KUNOMAX_HOME/npmrc`` when it exists."""
-    from kunomax_constants import get_kunomax_home
+def max_npmrc() -> Path | None:
+    """The profile's ``$MAX_HOME/npmrc`` when it exists."""
+    from max_constants import get_max_home
 
-    path = get_kunomax_home() / "npmrc"
+    path = get_max_home() / "npmrc"
     return path if path.is_file() else None
 
 
 def user_npmrc(env: Mapping[str, str]) -> Path:
-    """The user npmrc Kunomax's npm and pnpm children read: a non-empty ``npm_config_userconfig``
-    (that exact name first, as pnpm and the desktop read it, then any case), else ``kunomax_npmrc()``
+    """The user npmrc Max's npm and pnpm children read: a non-empty ``npm_config_userconfig``
+    (that exact name first, as pnpm and the desktop read it, then any case), else ``max_npmrc()``
     (``source_build_env`` points ``NPM_CONFIG_USERCONFIG`` at it), else ``~/.npmrc``. As npm's
-    userconfig, the Kunomax file replaces ``~/.npmrc``; the two never merge."""
+    userconfig, the Max file replaces ``~/.npmrc``; the two never merge."""
     names = sorted((key for key in env if key.lower() == "npm_config_userconfig"), key=lambda key: key != "npm_config_userconfig")
     explicit = next((env[key] for key in names if env[key]), "")
     if explicit:
         return Path(explicit).expanduser()
-    return kunomax_npmrc() or Path.home() / ".npmrc"
+    return max_npmrc() or Path.home() / ".npmrc"
 
 
 # npm's line grammar (the ``ini`` package @npmcli/config parses with) and its ${VAR} / ${VAR?}

@@ -11,13 +11,13 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import type { ProfileScope } from '@/kunomax'
-import { saveMemoryProviderConfig } from '@/kunomax'
+import type { ProfileScope } from '@/max'
+import { saveMemoryProviderConfig } from '@/max'
 import { ExternalLink, Loader2, Save, SlidersHorizontal } from '@/lib/icons'
 import { shellCopy } from '@/lib/shell-copy'
 import { notify, notifyError } from '@/store/notifications'
 import { $activeGatewayProfile } from '@/store/profile'
-import type { MemoryProviderConfig, MemoryProviderField } from '@/types/kunomax'
+import type { MemoryProviderConfig, MemoryProviderField } from '@/types/max'
 
 import { ListRow } from '../primitives'
 
@@ -112,7 +112,7 @@ export function ProviderConfigModal({
               href={config.docs_url}
               onClick={event => {
                 event.preventDefault()
-                void window.kunomaxDesktop?.openExternal?.(config.docs_url)
+                void window.maxDesktop?.openExternal?.(config.docs_url)
               }}
               rel="noreferrer"
               target="_blank"

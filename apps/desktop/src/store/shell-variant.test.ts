@@ -10,7 +10,7 @@ vi.mock('./desktop-metrics', () => ({
   recordFeatureToggle: vi.fn()
 }))
 
-const shellKey = 'kunomax.desktop.agentShell.v1'
+const shellKey = 'max.desktop.agentShell.v1'
 const paintedShell = () => document.documentElement.getAttribute('data-shell')
 
 let uninstall: (() => void) | undefined

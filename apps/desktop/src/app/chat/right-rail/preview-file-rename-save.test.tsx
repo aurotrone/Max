@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile, setSessionOwnerResolver } from '@/api/client'
-import type { KunomaxApiRequest, KunomaxConnection } from '@/global'
+import type { MaxApiRequest, MaxConnection } from '@/global'
 import { executeFileRename } from '@/store/file-actions'
 import { $previewTabs, openPreview, retargetPreviewTabsForRename, setPreviewScope } from '@/store/preview'
 import { $connection } from '@/store/session'
@@ -15,7 +15,7 @@ vi.mock('@/components/chat/shiki-highlighter', () => ({
   LazyShiki: ({ code }: { code: string }) => <pre>{code}</pre>
 }))
 
-const ORIGIN = { connectionId: 'gateway-a', mode: 'remote', profile: 'default' } as KunomaxConnection
+const ORIGIN = { connectionId: 'gateway-a', mode: 'remote', profile: 'default' } as MaxConnection
 const rangeDescriptors = Object.getOwnPropertyDescriptors(Range.prototype)
 
 interface Deferred {
@@ -34,10 +34,10 @@ function createDeferred(): Deferred {
 
 interface FakeFsOptions {
   files?: Record<string, string>
-  onReadDataUrl?: (request: KunomaxApiRequest) => Promise<{ dataUrl: string }> | { dataUrl: string }
-  onReadText?: (request: KunomaxApiRequest, requestedPath: string, readIndex: number) => Promise<void> | void
-  onRename?: (request: KunomaxApiRequest, body: { name: string; path: string }) => Promise<{ ok: boolean; path: string }>
-  onWriteText?: (request: KunomaxApiRequest, body: { content: string; path: string }) => Promise<void> | void
+  onReadDataUrl?: (request: MaxApiRequest) => Promise<{ dataUrl: string }> | { dataUrl: string }
+  onReadText?: (request: MaxApiRequest, requestedPath: string, readIndex: number) => Promise<void> | void
+  onRename?: (request: MaxApiRequest, body: { name: string; path: string }) => Promise<{ ok: boolean; path: string }>
+  onWriteText?: (request: MaxApiRequest, body: { content: string; path: string }) => Promise<void> | void
 }
 
 function installFakeFs(options: FakeFsOptions = {}) {
@@ -46,8 +46,8 @@ function installFakeFs(options: FakeFsOptions = {}) {
   const events: string[] = []
   let readCount = 0
 
-  vi.stubGlobal('kunomaxDesktop', {
-    api: async (request: KunomaxApiRequest) => {
+  vi.stubGlobal('maxDesktop', {
+    api: async (request: MaxApiRequest) => {
       if (request.path.startsWith('/api/fs/read-text?')) {
         const requestedPath = new URL(request.path, 'http://localhost').searchParams.get('path') || ''
         readCount += 1
@@ -106,7 +106,7 @@ function installFakeFs(options: FakeFsOptions = {}) {
   return { events, files, writes }
 }
 
-function activateConnection(connection: KunomaxConnection, apiProfile: null | string = connection.profile ?? null) {
+function activateConnection(connection: MaxConnection, apiProfile: null | string = connection.profile ?? null) {
   $connection.set(connection)
   setApiRequestConnection(connection.connectionId ?? null)
   setApiRequestProfile(apiProfile)
@@ -387,7 +387,7 @@ describe('preview file rename and save coordination', () => {
     const renameA = executeFileRename('/workspace/shared.txt', 'shared-renamed.txt')
     await vi.waitFor(() => expect(renameStarted).toBe(true))
 
-    activateConnection({ connectionId: 'gateway-b', mode: 'remote', profile: 'default' } as KunomaxConnection)
+    activateConnection({ connectionId: 'gateway-b', mode: 'remote', profile: 'default' } as MaxConnection)
     openFileTab('/workspace/shared.txt', 'sess-b', 'gateway-b')
     const tabBIndex = $previewTabs.get().findIndex(tab => tab.connectionId === 'gateway-b')
     const { editor } = await renderEditorForTab(tabBIndex)
@@ -422,7 +422,7 @@ describe('preview file rename and save coordination', () => {
 
     setPreviewScope('work')
     $previewTabs.set([])
-    activateConnection({ connectionId: 'gateway-a', mode: 'remote' } as KunomaxConnection, null)
+    activateConnection({ connectionId: 'gateway-a', mode: 'remote' } as MaxConnection, null)
     openFileTab('/workspace/shared.txt')
     const sameRouteRename = executeFileRename('/workspace/shared.txt', 'shared-moved.txt')
     await vi.waitFor(() => expect(renameStarted).toBe(true))
@@ -464,14 +464,14 @@ describe('preview file rename and save coordination', () => {
 
     setPreviewScope('work')
     $previewTabs.set([])
-    activateConnection({ connectionId: 'gateway-a', mode: 'remote', profile: 'work' } as KunomaxConnection, 'work')
+    activateConnection({ connectionId: 'gateway-a', mode: 'remote', profile: 'work' } as MaxConnection, 'work')
     openFileTab('/workspace/shared.txt')
     const workRename = executeFileRename('/workspace/shared.txt', 'shared-work-v2.txt')
     await vi.waitFor(() => expect(renameStarted).toBe(true))
 
     setPreviewScope('personal')
     $previewTabs.set([])
-    activateConnection({ connectionId: 'gateway-a', mode: 'remote', profile: 'personal' } as KunomaxConnection, 'personal')
+    activateConnection({ connectionId: 'gateway-a', mode: 'remote', profile: 'personal' } as MaxConnection, 'personal')
     openFileTab('/workspace/shared.txt')
     const { editor } = await renderEditorForTab()
     replaceEditorText(editor, 'saved-personal')

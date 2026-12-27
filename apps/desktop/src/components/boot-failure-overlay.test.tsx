@@ -24,7 +24,7 @@ vi.mock('@/store/notifications', async importOriginal => ({
 
 function failBoot() {
   $desktopBoot.set({
-    error: 'Could not connect to Kunomax gateway',
+    error: 'Could not connect to Max gateway',
     fakeMode: false,
     message: 'boot failed',
     phase: 'renderer.error',
@@ -36,8 +36,8 @@ function failBoot() {
 }
 
 function stubDesktop(config: Record<string, unknown>, overrides: Record<string, unknown> = {}) {
-  const original = window.kunomaxDesktop
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  const original = window.maxDesktop
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: {
       getRecentLogs: async () => ({ lines: [] }),
@@ -58,7 +58,7 @@ function stubDesktop(config: Record<string, unknown>, overrides: Record<string, 
     }
   })
 
-  return () => Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: original })
+  return () => Object.defineProperty(window, 'maxDesktop', { configurable: true, value: original })
 }
 
 const remoteToken = {
@@ -100,7 +100,7 @@ describe('BootFailureOverlay', () => {
       </>
     )
 
-    const recoverySurface = screen.getByRole('dialog', { name: /Kunomax couldn't start/i })
+    const recoverySurface = screen.getByRole('dialog', { name: /Max couldn't start/i })
     const retry = screen.getByRole('button', { name: /retry/i })
     const backgroundAction = screen.getByText(/background action/i)
 
@@ -139,7 +139,7 @@ describe('BootFailureOverlay', () => {
 
     $desktopBoot.set({ ...$desktopBoot.get(), error: 'A different startup failure' })
     rerender(<BootFailureOverlay />)
-    expect(screen.getByRole('dialog', { name: /Kunomax couldn't start/i })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: /Max couldn't start/i })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /^close$/i }))
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -149,14 +149,14 @@ describe('BootFailureOverlay', () => {
     $desktopBoot.set({ ...$desktopBoot.get(), error, running: false })
     rerender(<BootFailureOverlay />)
 
-    expect(screen.getByRole('dialog', { name: /Kunomax couldn't start/i })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: /Max couldn't start/i })).toBeTruthy()
   })
 
   it('dismisses on Escape and keeps the boot error latched', () => {
     render(<BootFailureOverlay />)
     const error = $desktopBoot.get().error
 
-    fireEvent.keyDown(screen.getByRole('dialog', { name: /Kunomax couldn't start/i }), { key: 'Escape' })
+    fireEvent.keyDown(screen.getByRole('dialog', { name: /Max couldn't start/i }), { key: 'Escape' })
 
     expect(screen.queryByRole('dialog')).toBeNull()
     expect($desktopBoot.get().error).toBe(error)
@@ -184,7 +184,7 @@ describe('BootFailureOverlay', () => {
     act(() => $desktopBoot.set({ ...$desktopBoot.get(), running: true }))
     act(() => $desktopBoot.set({ ...$desktopBoot.get(), error, running: false }))
 
-    expect(screen.getByRole('dialog', { name: /Kunomax couldn't start/i })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: /Max couldn't start/i })).toBeTruthy()
   })
 
   it('drops local-only Repair and Use-local-gateway on a local failure', () => {
@@ -256,7 +256,7 @@ describe('BootFailureOverlay', () => {
   })
 
   it('recovers a cloud connection through the portal cascade instead of native OAuth', async () => {
-    const gatewayUrl = 'https://agent-1.agents.kunomax.cc.cd'
+    const gatewayUrl = 'https://agent-1.agents.max.cc.cd'
     const logout = vi.fn().mockResolvedValue({ ok: true, connected: false })
     const nativeLogin = vi.fn().mockResolvedValue({ ok: true, connected: false })
     const cloudStatus = vi.fn().mockResolvedValue({ portalBaseUrl: 'https://portal.nousresearch.com', signedIn: false })
@@ -307,7 +307,7 @@ describe('BootFailureOverlay', () => {
     remoteAuthMode: 'oauth',
     remoteOauthConnected: false,
     remoteTokenSet: false,
-    remoteUrl: 'https://agent-1.agents.kunomax.cc.cd'
+    remoteUrl: 'https://agent-1.agents.max.cc.cd'
   }
 
   const cloudReauthDeps = (cloud: Record<string, unknown>) => ({
@@ -369,7 +369,7 @@ describe('BootFailureOverlay', () => {
 
   it('while the cloud browser sign-in is pending, offers Copy sign-in link (once a URL exists) and Cancel sign-in', async () => {
     let finishLogin!: (value: unknown) => void
-    const url = 'https://portal.nousresearch.com/oauth/authorize?client_id=kunomax-desktop'
+    const url = 'https://portal.nousresearch.com/oauth/authorize?client_id=max-desktop'
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
 
@@ -449,10 +449,10 @@ describe('BootFailureOverlay', () => {
     }
   })
 
-  it('shows the Kunomax Cloud down recovery when the backend flags isCloudBackendDown', async () => {
+  it('shows the Max Cloud down recovery when the backend flags isCloudBackendDown', async () => {
     const restore = stubDesktop(remoteToken)
     $desktopBoot.set({
-      error: 'Kunomax Cloud agent ares-3009.agents.kunomax.cc.cd is down (HTTP 503: server-side fault).',
+      error: 'Max Cloud agent ares-3009.agents.max.cc.cd is down (HTTP 503: server-side fault).',
       fakeMode: false,
       isCloudBackendDown: true,
       message: 'boot failed',
@@ -468,7 +468,7 @@ describe('BootFailureOverlay', () => {
       render(<BootFailureOverlay />)
       // Cloud-specific title + actionable recovery instead of the generic
       // remote-failure copy.
-      expect(await screen.findByText(/Kunomax Cloud agent is down/i)).toBeTruthy()
+      expect(await screen.findByText(/Max Cloud agent is down/i)).toBeTruthy()
       // Portal and Discord are dedicated action buttons (localized labels
       // can't drift the URLs, which live in code).
       expect(screen.getByRole('button', { name: /check portal status/i })).toBeTruthy()
@@ -505,7 +505,7 @@ describe('BootFailureOverlay', () => {
     $desktopBoot.set({
       ...$desktopBoot.get(),
       error:
-        'This app bundles its own Kunomax runtime, but the runtime files are missing or damaged. Reinstall Kunomax Desktop to restore it.'
+        'This app bundles its own Max runtime, but the runtime files are missing or damaged. Reinstall Max Desktop to restore it.'
     })
 
     try {
@@ -519,7 +519,7 @@ describe('BootFailureOverlay', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /reinstall the app/i }))
       await waitFor(() =>
-        expect(openExternal).toHaveBeenCalledWith('https://kunomax.cc.cd/docs/user-guide/desktop')
+        expect(openExternal).toHaveBeenCalledWith('https://max.cc.cd/docs/user-guide/desktop')
       )
     } finally {
       restore()
@@ -614,7 +614,7 @@ describe('BootFailureOverlay', () => {
 
   it('hides Gateway settings and Use local gateway on browser-hosted Webapp remote failures', async () => {
     const restore = stubDesktop({ ...remoteToken, remoteUrl: window.location.origin })
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
 
     try {
       render(<BootFailureOverlay />)
@@ -624,7 +624,7 @@ describe('BootFailureOverlay', () => {
       expect(screen.queryByRole('button', { name: /use local gateway/i })).toBeNull()
       expect(screen.queryByText(en.boot.failure.remoteFailureHint)).toBeNull()
     } finally {
-      globalThis.document.documentElement.removeAttribute('data-kunomax-desktop-host')
+      globalThis.document.documentElement.removeAttribute('data-max-desktop-host')
       restore()
     }
   })
@@ -638,7 +638,7 @@ describe('BootFailureOverlay', () => {
       remoteUrl: window.location.origin
     })
 
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
 
     try {
       render(<BootFailureOverlay />)
@@ -653,19 +653,19 @@ describe('BootFailureOverlay', () => {
     const restoreCloud = stubDesktop({ ...remoteToken, remoteUrl: window.location.origin })
     $desktopBoot.set({
       ...$desktopBoot.get(),
-      error: 'Kunomax Cloud agent is down (HTTP 503).',
+      error: 'Max Cloud agent is down (HTTP 503).',
       isCloudBackendDown: true,
       statusCode: 503
     })
 
     try {
       render(<BootFailureOverlay />)
-      expect(await screen.findByRole('heading', { name: /Kunomax Cloud agent is down/i })).toBeTruthy()
+      expect(await screen.findByRole('heading', { name: /Max Cloud agent is down/i })).toBeTruthy()
       expect(screen.getByRole('button', { name: /retry/i })).toBeTruthy()
       expect(screen.queryByRole('button', { name: /gateway settings/i })).toBeNull()
       expect(screen.queryByRole('button', { name: /use local gateway/i })).toBeNull()
     } finally {
-      globalThis.document.documentElement.removeAttribute('data-kunomax-desktop-host')
+      globalThis.document.documentElement.removeAttribute('data-max-desktop-host')
       restoreCloud()
     }
   })
@@ -680,7 +680,7 @@ describe('BootFailureOverlay', () => {
     })
 
     const restore = stubDesktop({ ...remoteToken, remoteUrl: window.location.origin }, { resetBootstrap })
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
 
     try {
       render(<BootFailureOverlay />)
@@ -689,7 +689,7 @@ describe('BootFailureOverlay', () => {
       await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
       expect(resetBootstrap).not.toHaveBeenCalled()
     } finally {
-      globalThis.document.documentElement.removeAttribute('data-kunomax-desktop-host')
+      globalThis.document.documentElement.removeAttribute('data-max-desktop-host')
       Object.defineProperty(window, 'location', originalLocation)
       restore()
     }
@@ -709,7 +709,7 @@ describe('BootFailureOverlay', () => {
       }
     )
 
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
 
     try {
       render(<BootFailureOverlay />)
@@ -721,7 +721,7 @@ describe('BootFailureOverlay', () => {
         '2026-12-06 01:02:03,001 [browser warn] first warning\n2026-12-06 01:02:03,002 [browser error] second error'
       )
     } finally {
-      globalThis.document.documentElement.removeAttribute('data-kunomax-desktop-host')
+      globalThis.document.documentElement.removeAttribute('data-max-desktop-host')
       restore()
     }
   })

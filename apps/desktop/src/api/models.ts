@@ -1,4 +1,4 @@
-import type { ModelOptionsResult } from '@kunomax/shared'
+import type { ModelOptionsResult } from '@max/shared'
 
 import type {
   AnalyticsResponse,
@@ -7,9 +7,9 @@ import type {
   ModelAssignmentRequest,
   ModelAssignmentResponse,
   ModelInfoResponse
-} from '@/types/kunomax'
+} from '@/types/max'
 
-import { capabilityScoped, kunomaxApi, type ProfileScope, profileScoped, STARTUP_REQUEST_TIMEOUT_MS } from './client'
+import { capabilityScoped, maxApi, type ProfileScope, profileScoped, STARTUP_REQUEST_TIMEOUT_MS } from './client'
 
 // /api/model/info resolves the live context window, which probes the configured
 // provider's /models endpoint. An unreachable provider must not hold the Model
@@ -19,7 +19,7 @@ import { capabilityScoped, kunomaxApi, type ProfileScope, profileScoped, STARTUP
 const MODEL_INFO_REQUEST_TIMEOUT_MS = 10_000
 
 export function getGlobalModelInfo(profile?: ProfileScope): Promise<ModelInfoResponse> {
-  return kunomaxApi<ModelInfoResponse>({
+  return maxApi<ModelInfoResponse>({
     ...capabilityScoped(profile),
     path: '/api/model/info',
     timeoutMs: MODEL_INFO_REQUEST_TIMEOUT_MS
@@ -27,7 +27,7 @@ export function getGlobalModelInfo(profile?: ProfileScope): Promise<ModelInfoRes
 }
 
 export function getUsageAnalytics(days = 30, profile?: ProfileScope): Promise<AnalyticsResponse> {
-  return window.kunomaxDesktop.api<AnalyticsResponse>({
+  return window.maxDesktop.api<AnalyticsResponse>({
     ...capabilityScoped(profile),
     path: `/api/analytics/usage?days=${Math.max(1, Math.floor(days))}`
   })
@@ -60,7 +60,7 @@ export function getGlobalModelOptions(
     params.set('explicit_only', '1')
   }
 
-  return window.kunomaxDesktop.api<ModelOptionsResult>({
+  return window.maxDesktop.api<ModelOptionsResult>({
     ...capabilityScoped(profile),
     path: params.size > 0 ? `/api/model/options?${params.toString()}` : '/api/model/options',
     timeoutMs: STARTUP_REQUEST_TIMEOUT_MS
@@ -70,15 +70,15 @@ export function getGlobalModelOptions(
 export interface RecommendedDefaultModel {
   provider: string
   model: string
-  /** True/false for Kunomax (free vs paid tier); null for other providers. */
+  /** True/false for Max (free vs paid tier); null for other providers. */
   free_tier: boolean | null
 }
 
 // Recommended default model for a freshly-authenticated provider. Mirrors the
-// curation `kunomax model` does — for Kunomax it honors the free/paid tier so a
+// curation `max model` does — for Max it honors the free/paid tier so a
 // free user gets a free model instead of a paid default.
 export function getRecommendedDefaultModel(provider: string, profile?: ProfileScope): Promise<RecommendedDefaultModel> {
-  return window.kunomaxDesktop.api<RecommendedDefaultModel>({
+  return window.maxDesktop.api<RecommendedDefaultModel>({
     ...capabilityScoped(profile),
     path: `/api/model/recommended-default?provider=${encodeURIComponent(provider)}`
   })
@@ -88,7 +88,7 @@ export function setGlobalModel(
   provider: string,
   model: string
 ): Promise<{ ok: boolean; provider: string; model: string }> {
-  return kunomaxApi<{ ok: boolean; provider: string; model: string }>({
+  return maxApi<{ ok: boolean; provider: string; model: string }>({
     ...profileScoped(),
     path: '/api/model/set',
     method: 'POST',
@@ -101,14 +101,14 @@ export function setGlobalModel(
 }
 
 export function getAuxiliaryModels(profile?: ProfileScope): Promise<AuxiliaryModelsResponse> {
-  return kunomaxApi<AuxiliaryModelsResponse>({
+  return maxApi<AuxiliaryModelsResponse>({
     ...capabilityScoped(profile),
     path: '/api/model/auxiliary'
   })
 }
 
 export function getMoaModels(profile?: ProfileScope): Promise<MoaConfigResponse> {
-  return kunomaxApi<MoaConfigResponse>({
+  return maxApi<MoaConfigResponse>({
     ...capabilityScoped(profile),
     path: '/api/model/moa'
   })
@@ -118,7 +118,7 @@ export function saveMoaModels(
   body: MoaConfigResponse,
   profile?: ProfileScope
 ): Promise<MoaConfigResponse & { ok: boolean }> {
-  return kunomaxApi<MoaConfigResponse & { ok: boolean }>({
+  return maxApi<MoaConfigResponse & { ok: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/model/moa',
     method: 'PUT',
@@ -130,7 +130,7 @@ export function setModelAssignment(
   body: ModelAssignmentRequest,
   profile?: ProfileScope
 ): Promise<ModelAssignmentResponse> {
-  return window.kunomaxDesktop.api<ModelAssignmentResponse>({
+  return window.maxDesktop.api<ModelAssignmentResponse>({
     ...capabilityScoped(profile),
     path: '/api/model/set',
     method: 'POST',

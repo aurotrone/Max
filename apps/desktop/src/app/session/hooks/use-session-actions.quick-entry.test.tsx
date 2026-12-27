@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 import { act, cleanup, render } from '@testing-library/react'
 import type { MutableRefObject } from 'react'
 import { useEffect } from 'react'
@@ -21,7 +21,7 @@ import type { ClientSessionState } from '../../types'
 import { pinnedOwnerCount } from './session-context-drift'
 import { useSessionActions } from './use-session-actions'
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   deleteSession: vi.fn(),
   getSession: vi.fn(),
@@ -169,7 +169,7 @@ describe('Quick Entry gateway compatibility', () => {
     setNativeNotifyEnabled(true)
     setNativeNotifyKind('turnDone', true)
     const notify = vi.fn(async () => true)
-    window.kunomaxDesktop = { notify, notifySupported: () => Promise.resolve(true) } as never
+    window.maxDesktop = { notify, notifySupported: () => Promise.resolve(true) } as never
     vi.spyOn(globalThis.document, 'hasFocus').mockReturnValue(false)
 
     try {
@@ -189,7 +189,7 @@ describe('Quick Entry gateway compatibility', () => {
       expect(notify).toHaveBeenCalledTimes(1)
     } finally {
       __resetTrackedDesktopChatSessionsForTests()
-      delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+      delete (window as { maxDesktop?: unknown }).maxDesktop
       vi.restoreAllMocks()
     }
   })

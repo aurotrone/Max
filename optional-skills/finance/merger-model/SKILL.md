@@ -2,11 +2,11 @@
 name: merger-model
 description: Build M&A accretion/dilution workbooks in Excel.
 version: 1.0.0
-author: Anthropic (adapted by Kunomax)
+author: Anthropic (adapted by Max)
 license: Apache-2.0
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [finance, m-and-a, merger, accretion-dilution, excel, openpyxl, modeling, investment-banking]
     related_skills: [excel-author, pptx-author, dcf-model, 3-statement-model]
 ---
@@ -129,9 +129,9 @@ Calculate the minimum synergies needed for the deal to be EPS-neutral in Year 1.
 
 ## Data sources — MCP first, web fallback
 
-Many passages below say "use the S&P Kensho MCP / Daloopa MCP / FactSet MCP". Those are commercial financial-data MCPs from the original Cowork plugin context. In Kunomax:
+Many passages below say "use the S&P Kensho MCP / Daloopa MCP / FactSet MCP". Those are commercial financial-data MCPs from the original Cowork plugin context. In Max:
 
-- **If you have any structured financial-data MCP configured** (Kunomax supports MCP — see `native-mcp` skill), prefer it for point-in-time comps, precedent transactions, and filings.
+- **If you have any structured financial-data MCP configured** (Max supports MCP — see `native-mcp` skill), prefer it for point-in-time comps, precedent transactions, and filings.
 - **Otherwise**, fall back to:
   - `web_search` / `web_extract` against SEC EDGAR (`https://www.sec.gov/cgi-bin/browse-edgar`) for US filings
   - Company IR pages for press releases, earnings decks

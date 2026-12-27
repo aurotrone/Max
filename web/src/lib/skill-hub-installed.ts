@@ -1,4 +1,4 @@
-import { skillCatalogInstallIdentifier } from "@kunomax/shared";
+import { skillCatalogInstallIdentifier } from "@max/shared";
 
 import type { SkillHubInstalledEntry, SkillHubResult } from "@/lib/api";
 

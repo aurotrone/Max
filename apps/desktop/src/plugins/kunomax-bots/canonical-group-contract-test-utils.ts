@@ -9,8 +9,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
-import { jsonRpcErrorFromFrame } from '@kunomax/shared'
+import type * as MaxSdk from '@max/plugin-sdk'
+import { jsonRpcErrorFromFrame } from '@max/shared'
 import { afterEach } from 'vitest'
 
 import type { CanonicalRoom } from './canonical-groups'
@@ -159,7 +159,7 @@ export function answerGroupRequests(request: { mockImplementation: (fn: ProfileR
   })
 }
 
-/** The standalone server's answer (`kunomax serve`, `kunomax dashboard`; tui_gateway/methods_groups.py
+/** The standalone server's answer (`max serve`, `max dashboard`; tui_gateway/methods_groups.py
  *  `_METHODS`): it starts its own room driver at boot, so `driver` is true too. */
 export const STANDALONE_GROUP_CAPABILITIES = declaredCapabilities({
   protocol_version: 2,
@@ -257,10 +257,10 @@ export function captureGroupRequests(request: ProfileRequest) {
   }
 }
 
-/** `@kunomax/plugin-sdk` for a dialog or gate on the `local` connection's default profile, with its
+/** `@max/plugin-sdk` for a dialog or gate on the `local` connection's default profile, with its
  *  group requests going to `request` (contract-checked), Bot Mode words from `translate()` (read at
  *  render, since the plugin's bundle imports this module) and `host` overrides. */
-export async function localGatewaySdkMock(sdk: typeof KunomaxSdk, request: ProfileRequest, translate: () => unknown,
+export async function localGatewaySdkMock(sdk: typeof MaxSdk, request: ProfileRequest, translate: () => unknown,
   host: Record<string, unknown> = {}) {
   const { en } = await import('@/i18n/en')
 

@@ -16,16 +16,16 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = sys.argv[1]
 sys.path.insert(0, ROOT)
-os.environ["KUNOMAX_HOME"] = tempfile.mkdtemp(prefix="kunomax-e2e-55712-")
-for m in [k for k in sys.modules if k.startswith(("kunomax", "tools", "plugins"))]:
+os.environ["MAX_HOME"] = tempfile.mkdtemp(prefix="max-e2e-55712-")
+for m in [k for k in sys.modules if k.startswith(("max", "tools", "plugins"))]:
     del sys.modules[m]
 
 import uvicorn
 
-from kunomax_cli import web_server
-from kunomax_cli.dashboard_auth import register_provider
-from kunomax_cli.dashboard_auth.base import RefreshExpiredError, Session
-from tests.kunomax_cli.conftest_dashboard_auth import StubAuthProvider
+from max_cli import web_server
+from max_cli.dashboard_auth import register_provider
+from max_cli.dashboard_auth.base import RefreshExpiredError, Session
+from tests.max_cli.conftest_dashboard_auth import StubAuthProvider
 
 
 class SlowRotatingIdP(StubAuthProvider):
@@ -93,7 +93,7 @@ results["native_burst"] = {"codes": codes, "provider_calls": idp.calls}
 
 # (2) cookie gate path: 4 concurrent gated requests with an expired AT + one stale RT
 idp.calls = 0
-ck = "kunomax_session_at=expired-at; kunomax_session_rt=cookie-stale; kunomax_session_provider=stub"
+ck = "max_session_at=expired-at; max_session_rt=cookie-stale; max_session_provider=stub"
 with ThreadPoolExecutor(4) as pool:
     codes = sorted(pool.map(lambda _: http("/api/auth/me", headers={"cookie": ck}), range(4)))
 results["cookie_burst"] = {"codes": codes, "provider_calls": idp.calls}

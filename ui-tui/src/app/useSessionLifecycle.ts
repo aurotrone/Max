@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 
-import type { ScrollBoxHandle } from '@kunomax/ink'
-import { evictInkCaches } from '@kunomax/ink'
-import type { InflightTurn, SessionResumeResult, Usage } from '@kunomax/shared/gateway-events'
+import type { ScrollBoxHandle } from '@max/ink'
+import { evictInkCaches } from '@max/ink'
+import type { InflightTurn, SessionResumeResult, Usage } from '@max/shared/gateway-events'
 import type {
   SessionActivateResponse,
   SessionCloseResponse,
@@ -12,7 +12,7 @@ import type {
   SessionInfo,
   SessionTitleResponse,
   SetupStatusResponse
-} from '@kunomax/shared/gateway-types'
+} from '@max/shared/gateway-types'
 import { type RefObject, useCallback, useEffect, useMemo, useRef } from 'react'
 
 import { STARTUP_WORKSPACE_CWD } from '../config/env.js'
@@ -78,7 +78,7 @@ const unsavedCauses = new Map<string, string>()
 // without that reply.
 export const writeActiveSessionFile = (
   sessionId: null | string,
-  file = process.env.KUNOMAX_TUI_ACTIVE_SESSION_FILE,
+  file = process.env.MAX_TUI_ACTIVE_SESSION_FILE,
   unsaved: null | string = null
 ) => {
   if (!sessionId) {
@@ -527,7 +527,7 @@ export function useSessionLifecycle(opts: UseSessionLifecycleOptions) {
           return null
         }
 
-        // KUNOMAX_TUI_CWD is the dashboard-picked workspace: an explicit cwd on
+        // MAX_TUI_CWD is the dashboard-picked workspace: an explicit cwd on
         // session.create on both transports, so /new stays in that workspace.
         const workspaceCwd = STARTUP_WORKSPACE_CWD ? { cwd: STARTUP_WORKSPACE_CWD } : {}
 

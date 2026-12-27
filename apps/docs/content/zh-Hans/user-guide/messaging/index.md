@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 title: "消息网关"
-description: "通过 Telegram、Discord、Slack、WhatsApp、Signal、SMS、Email、Home Assistant、Mattermost、Matrix、DingTalk、Yuanbao、Microsoft Teams、LINE、Webhooks 或任何兼容 OpenAI 的前端与 Kunomax 对话 — 架构与配置概览"
+description: "通过 Telegram、Discord、Slack、WhatsApp、Signal、SMS、Email、Home Assistant、Mattermost、Matrix、DingTalk、Yuanbao、Microsoft Teams、LINE、Webhooks 或任何兼容 OpenAI 的前端与 Max 对话 — 架构与配置概览"
 ---
 
 # 消息网关
 
-通过 Telegram、Discord、Slack、WhatsApp、Signal、SMS、Email、Home Assistant、Mattermost、Matrix、DingTalk、Feishu/Lark、WeCom、Weixin、BlueBubbles（iMessage）、QQ、Yuanbao、Microsoft Teams、LINE、ntfy 或浏览器与 Kunomax 对话。网关是一个单一后台进程，连接所有已配置的平台，管理会话，运行 cron 任务，并传递语音消息。
+通过 Telegram、Discord、Slack、WhatsApp、Signal、SMS、Email、Home Assistant、Mattermost、Matrix、DingTalk、Feishu/Lark、WeCom、Weixin、BlueBubbles（iMessage）、QQ、Yuanbao、Microsoft Teams、LINE、ntfy 或浏览器与 Max 对话。网关是一个单一后台进程，连接所有已配置的平台，管理会话，运行 cron 任务，并传递语音消息。
 
-完整的语音功能集——包括 CLI 麦克风模式、消息中的语音回复以及 Discord 语音频道对话——请参阅 [Voice Mode](../features/voice-mode.md) 和 [Use Voice Mode with Kunomax](../../guides/use-voice-mode-with-kunomax.md)。
+完整的语音功能集——包括 CLI 麦克风模式、消息中的语音回复以及 Discord 语音频道对话——请参阅 [Voice Mode](../features/voice-mode.md) 和 [Use Voice Mode with Max](../../guides/use-voice-mode-with-max.md)。
 
 ## 平台对比
 
@@ -43,7 +43,7 @@ description: "通过 Telegram、Discord、Slack、WhatsApp、Signal、SMS、Emai
 
 ```mermaid
 flowchart TB
-    subgraph Gateway["Kunomax Gateway"]
+    subgraph Gateway["Max Gateway"]
         subgraph Adapters["Platform adapters"]
             tg[Telegram]
             dc[Discord]
@@ -104,7 +104,7 @@ flowchart TB
 
 ## 有意静默令牌
 
-在群聊、hooks 和自动化流程中，Kunomax 支持显式的静默令牌。若 agent 的最终回复恰好只是一个受支持的令牌，网关会抑制外发投递，不向聊天发送任何内容。
+在群聊、hooks 和自动化流程中，Max 支持显式的静默令牌。若 agent 的最终回复恰好只是一个受支持的令牌，网关会抑制外发投递，不向聊天发送任何内容。
 
 支持的令牌：
 
@@ -116,14 +116,14 @@ flowchart TB
 
 空白与大小写会被规范化，但整条最终回复必须只是该令牌。像"没有变化时请用 `[SILENT]`"这样的句子会正常投递。
 
-静默只是投递层面的决定：Kunomax 仍会把这条静默回复保存在会话记录中，因此对话依旧正常交替。失败的回合仍会以错误形式呈现；不会因为文本形似静默令牌而隐藏失败。
+静默只是投递层面的决定：Max 仍会把这条静默回复保存在会话记录中，因此对话依旧正常交替。失败的回合仍会以错误形式呈现；不会因为文本形似静默令牌而隐藏失败。
 
 ## 快速配置
 
 配置消息平台最简单的方式是使用交互式向导：
 
 ```bash
-kunomax gateway setup        # 交互式配置所有消息平台
+max gateway setup        # 交互式配置所有消息平台
 ```
 
 该向导引导你通过方向键选择配置各平台，显示哪些平台已配置，并在完成后提示启动/重启网关。
@@ -131,14 +131,14 @@ kunomax gateway setup        # 交互式配置所有消息平台
 ## 网关命令
 
 ```bash
-kunomax gateway              # 在前台运行
-kunomax gateway setup        # 交互式配置消息平台
-kunomax gateway install      # 安装为用户服务（Linux）/ launchd 服务（macOS）
-sudo kunomax gateway install --system   # 仅 Linux：安装开机启动的系统服务
-kunomax gateway start        # 启动默认服务
-kunomax gateway stop         # 停止默认服务
-kunomax gateway status       # 检查默认服务状态
-kunomax gateway status --system         # 仅 Linux：显式检查系统服务
+max gateway              # 在前台运行
+max gateway setup        # 交互式配置消息平台
+max gateway install      # 安装为用户服务（Linux）/ launchd 服务（macOS）
+sudo max gateway install --system   # 仅 Linux：安装开机启动的系统服务
+max gateway start        # 启动默认服务
+max gateway stop         # 停止默认服务
+max gateway status       # 检查默认服务状态
+max gateway status --system         # 仅 Linux：显式检查系统服务
 ```
 
 ## 聊天命令（在消息平台内使用）
@@ -167,7 +167,7 @@ kunomax gateway status --system         # 仅 Linux：显式检查系统服务
 | `/bg <prompt>` | 在独立后台会话中运行 prompt（提示词） |
 | `/btw <question>` | 在不打断当前对话的情况下，就当前对话提出顺带问题 |
 | `/reload mcp` | 从配置重新加载 MCP 服务器 |
-| `/update` | 将 Kunomax Agent 更新至最新版本 |
+| `/update` | 将 Max Agent 更新至最新版本 |
 | `/help` | 显示可用命令 |
 | `/<skill-name>` | 调用任意已安装的技能 |
 
@@ -218,11 +218,11 @@ GATEWAY_ALLOW_ALL_USERS=true
 ```bash
 # 用户看到："Pairing code: XKGH5N7P"
 # 你通过以下命令批准：
-kunomax pairing approve telegram XKGH5N7P
+max pairing approve telegram XKGH5N7P
 
 # 其他配对命令：
-kunomax pairing list          # 查看待审核和已批准的用户
-kunomax pairing revoke telegram 123456789  # 撤销访问权限
+max pairing list          # 查看待审核和已批准的用户
+max pairing revoke telegram 123456789  # 撤销访问权限
 ```
 
 配对码 1 小时后过期，有频率限制，并使用密码学随机数生成。
@@ -285,13 +285,13 @@ display:
   busy_ack_enabled: true   # 设为 false 可完全抑制 ⚡/⏳/⏩ 聊天回复
 ```
 
-第一次在任意平台向繁忙的 agent 发送消息时，Kunomax 会在繁忙确认中附加一行提示，说明该配置项（`"💡 First-time tip — …"`）。该提示每次安装只触发一次——由 `onboarding.seen.busy_input_prompt` 下的标志锁定。删除该键可再次看到提示。
+第一次在任意平台向繁忙的 agent 发送消息时，Max 会在繁忙确认中附加一行提示，说明该配置项（`"💡 First-time tip — …"`）。该提示每次安装只触发一次——由 `onboarding.seen.busy_input_prompt` 下的标志锁定。删除该键可再次看到提示。
 
 如果你觉得繁忙确认消息过多——尤其是使用语音输入或快速连续发送消息时——可设置 `display.busy_ack_enabled: false`。你的输入仍会正常排队/引导/中断，只是聊天回复被静默。
 
 ## 工具进度通知
 
-在 `~/.kunomax/config.yaml` 中控制显示多少工具活动信息：
+在 `~/.max/config.yaml` 中控制显示多少工具活动信息：
 
 ```yaml
 display:
@@ -316,7 +316,7 @@ display:
 /bg Check all servers in the cluster and report any that are down
 ```
 
-Kunomax 立即确认：
+Max 立即确认：
 
 ```
 🔄 Background task started: "Check all servers in the cluster..."
@@ -334,7 +334,7 @@ Kunomax 立即确认：
 
 ### 后台进程通知
 
-当运行后台会话的 agent 使用 `terminal(background=true)` 启动长时间运行的进程（服务器、构建等）时，网关可以向你的聊天推送状态更新。通过 `~/.kunomax/config.yaml` 中的 `display.background_process_notifications` 控制：
+当运行后台会话的 agent 使用 `terminal(background=true)` 启动长时间运行的进程（服务器、构建等）时，网关可以向你的聊天推送状态更新。通过 `~/.max/config.yaml` 中的 `display.background_process_notifications` 控制：
 
 ```yaml
 display:
@@ -352,7 +352,7 @@ display:
 也可通过环境变量设置：
 
 ```bash
-KUNOMAX_BACKGROUND_NOTIFICATIONS=result
+MAX_BACKGROUND_NOTIFICATIONS=result
 ```
 
 ### 使用场景
@@ -371,52 +371,52 @@ KUNOMAX_BACKGROUND_NOTIFICATIONS=result
 ### Linux（systemd）
 
 ```bash
-kunomax gateway install               # 安装为用户服务
-kunomax gateway start                 # 启动服务
-kunomax gateway stop                  # 停止服务
-kunomax gateway status                # 检查状态
-journalctl --user -u kunomax-gateway -f  # 查看日志
+max gateway install               # 安装为用户服务
+max gateway start                 # 启动服务
+max gateway stop                  # 停止服务
+max gateway status                # 检查状态
+journalctl --user -u max-gateway -f  # 查看日志
 
 # 启用 lingering（注销后保持运行）
 sudo loginctl enable-linger $USER
 
 # 或安装开机启动的系统服务，仍以你的用户身份运行
-sudo kunomax gateway install --system
-sudo kunomax gateway start --system
-sudo kunomax gateway status --system
-journalctl -u kunomax-gateway -f
+sudo max gateway install --system
+sudo max gateway start --system
+sudo max gateway status --system
+journalctl -u max-gateway -f
 ```
 
 笔记本和开发机使用用户服务。VPS 或无头主机（需要开机自动启动而不依赖 systemd linger）使用系统服务。
 
-除非你确实有此需要，否则避免同时安装用户和系统网关单元。Kunomax 检测到两者同时存在时会发出警告，因为 start/stop/status 行为会变得不明确。
+除非你确实有此需要，否则避免同时安装用户和系统网关单元。Max 检测到两者同时存在时会发出警告，因为 start/stop/status 行为会变得不明确。
 
 :::info[多个安装]
-如果你在同一台机器上运行多个 Kunomax 安装（使用不同的 `KUNOMAX_HOME` 目录），每个安装都有自己的 systemd 服务名称。默认的 `~/.kunomax` 使用 `kunomax-gateway`；其他安装使用 `kunomax-gateway-<hash>`。`kunomax gateway` 命令会自动针对当前 `KUNOMAX_HOME` 对应的正确服务。
+如果你在同一台机器上运行多个 Max 安装（使用不同的 `MAX_HOME` 目录），每个安装都有自己的 systemd 服务名称。默认的 `~/.max` 使用 `max-gateway`；其他安装使用 `max-gateway-<hash>`。`max gateway` 命令会自动针对当前 `MAX_HOME` 对应的正确服务。
 :::
 
 ### macOS（launchd）
 
 ```bash
-kunomax gateway install               # 安装为 launchd agent
-kunomax gateway start                 # 启动服务
-kunomax gateway stop                  # 停止服务
-kunomax gateway status                # 检查状态
-tail -f ~/.kunomax/logs/gateway.log   # 查看日志
+max gateway install               # 安装为 launchd agent
+max gateway start                 # 启动服务
+max gateway stop                  # 停止服务
+max gateway status                # 检查状态
+tail -f ~/.max/logs/gateway.log   # 查看日志
 ```
 
-生成的 plist 文件位于 `~/Library/LaunchAgents/ai.kunomax.gateway.plist`。它包含三个环境变量：
+生成的 plist 文件位于 `~/Library/LaunchAgents/ai.max.gateway.plist`。它包含三个环境变量：
 
 - **PATH** — 安装时你的完整 shell PATH，并在前面添加了 venv `bin/` 和 `node_modules/.bin`。这确保用户安装的工具（Node.js、ffmpeg 等）可供网关子进程（如 WhatsApp 桥接）使用。
 - **VIRTUAL_ENV** — 指向 Python 虚拟环境，使工具能正确解析包。
-- **KUNOMAX_HOME** — 将网关限定到你的 Kunomax 安装。
+- **MAX_HOME** — 将网关限定到你的 Max 安装。
 
 :::tip[安装后 PATH 变更]
-launchd plist 是静态的——如果你在配置网关后安装了新工具（例如通过 nvm 安装新版 Node.js，或通过 Homebrew 安装 ffmpeg），请重新运行 `kunomax gateway install` 以捕获更新后的 PATH。网关会检测到过时的 plist 并自动重新加载。
+launchd plist 是静态的——如果你在配置网关后安装了新工具（例如通过 nvm 安装新版 Node.js，或通过 Homebrew 安装 ffmpeg），请重新运行 `max gateway install` 以捕获更新后的 PATH。网关会检测到过时的 plist 并自动重新加载。
 :::
 
 :::info[多个安装]
-与 Linux systemd 服务类似，每个 `KUNOMAX_HOME` 目录都有自己的 launchd 标签。默认的 `~/.kunomax` 使用 `ai.kunomax.gateway`；其他安装使用 `ai.kunomax.gateway-<suffix>`。
+与 Linux systemd 服务类似，每个 `MAX_HOME` 目录都有自己的 launchd 标签。默认的 `~/.max` 使用 `ai.max.gateway`；其他安装使用 `ai.max.gateway-<suffix>`。
 :::
 
 ## 平台专属工具集
@@ -425,29 +425,29 @@ launchd plist 是静态的——如果你在配置网关后安装了新工具（
 
 | 平台 | 工具集 | 功能 |
 |----------|---------|--------------|
-| CLI | `kunomax-cli` | 完全访问 |
-| Telegram | `kunomax-telegram` | 完整工具，包括终端 |
-| Discord | `kunomax-discord` | 完整工具，包括终端 |
-| WhatsApp | `kunomax-whatsapp` | 完整工具，包括终端 |
-| Slack | `kunomax-slack` | 完整工具，包括终端 |
-| Google Chat | `kunomax-google_chat` | 完整工具，包括终端 |
-| Signal | `kunomax-signal` | 完整工具，包括终端 |
-| SMS | `kunomax-sms` | 完整工具，包括终端 |
-| Email | `kunomax-email` | 完整工具，包括终端 |
-| Home Assistant（插件） | `kunomax-homeassistant` | 完整工具 + HA 设备控制（ha_list_entities、ha_get_state、ha_call_service、ha_list_services），由插件目录中的 `homeassistant` 插件提供 |
-| Mattermost | `kunomax-mattermost` | 完整工具，包括终端 |
-| Matrix | `kunomax-matrix` | 完整工具，包括终端 |
-| DingTalk（Labs 插件） | `kunomax-dingtalk` | 完整工具，包括终端，由 `dingtalk` Kunomax Labs 插件提供 |
-| Feishu/Lark（插件） | `kunomax-feishu` | 完整工具 + 官方 `feishu` 插件提供的 `feishu_doc` / `feishu_drive` 文档评论工具 |
-| WeCom（Labs 插件） | `kunomax-wecom` | 完整工具，包括终端，由 `wecom` 插件提供 |
-| WeCom Callback（Labs 插件） | `kunomax-wecom-callback` | 完整工具，包括终端，由 `wecom` 插件提供 |
-| Weixin（插件） | `kunomax-weixin` | 完整工具，包括终端，由官方 `weixin` 插件提供（默认安装） |
-| BlueBubbles | `kunomax-bluebubbles` | 完整工具，包括终端 |
-| QQBot（插件） | `kunomax-qqbot` | 完整工具，包括终端，由默认安装的官方 `qqbot` 插件提供 |
-| Yuanbao（Labs 插件） | `kunomax-yuanbao` | 完整工具，外加 `yuanbao` Kunomax Labs 插件提供的 `yb_*` 群组/私聊/贴纸工具 |
-| Microsoft Teams | `kunomax-teams` | 完整工具，包括终端 |
-| API Server | `kunomax-api-server` | 完整工具（去除 `clarify`、`send_message`、`text_to_speech`——程序化访问没有交互用户） |
-| Webhooks | `kunomax-webhook` | 完整工具，包括终端 |
+| CLI | `max-cli` | 完全访问 |
+| Telegram | `max-telegram` | 完整工具，包括终端 |
+| Discord | `max-discord` | 完整工具，包括终端 |
+| WhatsApp | `max-whatsapp` | 完整工具，包括终端 |
+| Slack | `max-slack` | 完整工具，包括终端 |
+| Google Chat | `max-google_chat` | 完整工具，包括终端 |
+| Signal | `max-signal` | 完整工具，包括终端 |
+| SMS | `max-sms` | 完整工具，包括终端 |
+| Email | `max-email` | 完整工具，包括终端 |
+| Home Assistant（插件） | `max-homeassistant` | 完整工具 + HA 设备控制（ha_list_entities、ha_get_state、ha_call_service、ha_list_services），由插件目录中的 `homeassistant` 插件提供 |
+| Mattermost | `max-mattermost` | 完整工具，包括终端 |
+| Matrix | `max-matrix` | 完整工具，包括终端 |
+| DingTalk（Labs 插件） | `max-dingtalk` | 完整工具，包括终端，由 `dingtalk` Max Labs 插件提供 |
+| Feishu/Lark（插件） | `max-feishu` | 完整工具 + 官方 `feishu` 插件提供的 `feishu_doc` / `feishu_drive` 文档评论工具 |
+| WeCom（Labs 插件） | `max-wecom` | 完整工具，包括终端，由 `wecom` 插件提供 |
+| WeCom Callback（Labs 插件） | `max-wecom-callback` | 完整工具，包括终端，由 `wecom` 插件提供 |
+| Weixin（插件） | `max-weixin` | 完整工具，包括终端，由官方 `weixin` 插件提供（默认安装） |
+| BlueBubbles | `max-bluebubbles` | 完整工具，包括终端 |
+| QQBot（插件） | `max-qqbot` | 完整工具，包括终端，由默认安装的官方 `qqbot` 插件提供 |
+| Yuanbao（Labs 插件） | `max-yuanbao` | 完整工具，外加 `yuanbao` Max Labs 插件提供的 `yb_*` 群组/私聊/贴纸工具 |
+| Microsoft Teams | `max-teams` | 完整工具，包括终端 |
+| API Server | `max-api-server` | 完整工具（去除 `clarify`、`send_message`、`text_to_speech`——程序化访问没有交互用户） |
+| Webhooks | `max-webhook` | 完整工具，包括终端 |
 
 ## 运营多平台网关
 
@@ -477,7 +477,7 @@ launchd plist 是静态的——如果你在配置网关后安装了新工具（
 
 当适配器暂停时，检查：
 
-1. **网关日志**（`~/.kunomax/logs/gateway.log` 或 systemd / launchd 单元日志）。搜索平台名称以及 `circuit breaker`、`paused` 或 `disabled`。触发事件包含失败次数和最后一个错误。
+1. **网关日志**（`~/.max/logs/gateway.log` 或 systemd / launchd 单元日志）。搜索平台名称以及 `circuit breaker`、`paused` 或 `disabled`。触发事件包含失败次数和最后一个错误。
 2. **`/platforms list`** 输出——显示当前状态和最后原因。
 3. **提供商状态页面**（Telegram bot API 状态、Discord 状态等）。熔断器触发是因为平台不健康；在平台恢复之前不要尝试恢复。
 
@@ -561,14 +561,14 @@ display:
 - [Home Assistant 集成](homeassistant.md)（插件目录）
 - [Mattermost 配置](mattermost.md)
 - [Matrix 配置](matrix.md)
-- [DingTalk](dingtalk.md)（Kunomax Labs 插件）
+- [DingTalk](dingtalk.md)（Max Labs 插件）
 - [Feishu/Lark](feishu.md)（官方插件）
 - [WeCom](wecom.md)（Labs 插件）
 - [WeCom Callback](wecom-callback.md)（Labs 插件）
 - [Weixin（微信）](weixin.md)（官方插件，默认安装）
 - [BlueBubbles 配置（iMessage）](bluebubbles.md)
 - [QQ Bot](qqbot.md)（官方插件，默认安装）
-- [Yuanbao](yuanbao.md)（Kunomax Labs 插件）
+- [Yuanbao](yuanbao.md)（Max Labs 插件）
 - [Microsoft Teams 配置](teams.md)
 - [Teams 会议流水线](teams-meetings.md)
 - [Open WebUI + API Server](open-webui.md)

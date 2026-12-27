@@ -1,5 +1,5 @@
-import * as sdk from '@kunomax/plugin-sdk'
-import { Codicon, Tip, type ToolRecord } from '@kunomax/plugin-sdk'
+import * as sdk from '@max/plugin-sdk'
+import { Codicon, Tip, type ToolRecord } from '@max/plugin-sdk'
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 
 import { type CanonicalGroupAttachment, CanonicalGroupAttachments, fetchCanonicalGroupAttachment } from './canonical-group-attachments'

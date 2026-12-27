@@ -21,7 +21,7 @@ from persistence.sqlite.conversation._store.sql_common import (
 from persistence.sqlite._holder import ReadHolder, StoreHolder
 
 
-logger = logging.getLogger("kunomax_state")
+logger = logging.getLogger("max_state")
 
 
 _COOLDOWN_ROW_SQL = (

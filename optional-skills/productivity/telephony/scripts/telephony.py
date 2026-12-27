@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Telephony helper for the Kunomax optional telephony skill.
+"""Telephony helper for the Max optional telephony skill.
 
 Capabilities:
-- Persist telephony provider credentials to the Kunomax .env file ($KUNOMAX_HOME/.env)
+- Persist telephony provider credentials to the Max .env file ($MAX_HOME/.env)
 - Search for, buy, and remember Twilio phone numbers
 - Make direct Twilio calls (TwiML <Say> or <Play>)
 - Send SMS / MMS via Twilio
@@ -11,7 +11,7 @@ Capabilities:
 - Make outbound AI voice calls via Bland.ai or Vapi
 
 This file intentionally uses Python stdlib HTTP clients so the skill can run in a
-minimal environment with no extra pip installs. Reading Kunomax config.yaml is
+minimal environment with no extra pip installs. Reading Max config.yaml is
 optional and requires ruamel.yaml (standalone install: ruamel.yaml==0.18.17).
 """
 
@@ -69,20 +69,20 @@ class OwnedTwilioNumber:
     capabilities: dict[str, Any]
 
 
-def _kunomax_home() -> Path:
-    return Path(os.environ.get("KUNOMAX_HOME", "~/.kunomax")).expanduser()
+def _max_home() -> Path:
+    return Path(os.environ.get("MAX_HOME", "~/.max")).expanduser()
 
 
 def _env_path() -> Path:
-    return _kunomax_home() / ".env"
+    return _max_home() / ".env"
 
 
 def _config_path() -> Path:
-    return _kunomax_home() / "config.yaml"
+    return _max_home() / "config.yaml"
 
 
 def _state_path() -> Path:
-    return _kunomax_home() / "telephony_state.json"
+    return _max_home() / "telephony_state.json"
 
 
 def _load_root_config() -> dict[str, Any]:
@@ -90,7 +90,7 @@ def _load_root_config() -> dict[str, Any]:
     if not path.exists():
         return {}
     try:
-        from ruamel.yaml import YAML  # optional dependency; Kunomax ships ruamel.yaml
+        from ruamel.yaml import YAML  # optional dependency; Max ships ruamel.yaml
     except Exception:
         return {}
     try:
@@ -1149,22 +1149,22 @@ def save_vapi(
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Kunomax telephony helper")
+    parser = argparse.ArgumentParser(description="Max telephony helper")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("diagnose", help="Show saved telephony state and provider readiness")
 
-    p = sub.add_parser("save-twilio", help="Save Twilio credentials to the Kunomax .env file")
+    p = sub.add_parser("save-twilio", help="Save Twilio credentials to the Max .env file")
     p.add_argument("account_sid")
     p.add_argument("auth_token")
     p.add_argument("--phone-number", default="")
     p.add_argument("--phone-sid", default="")
 
-    p = sub.add_parser("save-bland", help="Save Bland.ai settings to the Kunomax .env file")
+    p = sub.add_parser("save-bland", help="Save Bland.ai settings to the Max .env file")
     p.add_argument("api_key")
     p.add_argument("--voice", default=BLAND_DEFAULT_VOICE)
 
-    p = sub.add_parser("save-vapi", help="Save Vapi settings to the Kunomax .env file")
+    p = sub.add_parser("save-vapi", help="Save Vapi settings to the Max .env file")
     p.add_argument("api_key")
     p.add_argument("--phone-number-id", default="")
     p.add_argument("--voice-provider", default=VAPI_DEFAULT_VOICE_PROVIDER)

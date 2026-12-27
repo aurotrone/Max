@@ -150,7 +150,7 @@ function pendingMovePrompt(): {
 } {
   let answer: (response: number) => void = () => undefined
   let markShown: () => void = () => undefined
-  const exe = '/Volumes/Kunomax Agent/Kunomax Agent.app/Contents/MacOS/Kunomax Agent'
+  const exe = '/Volumes/Max Agent/Max Agent.app/Contents/MacOS/Max Agent'
 
   // The guard reaches showMessageBox synchronously, so this must exist before it starts.
   const shown = new Promise<void>(resolve => {
@@ -159,7 +159,7 @@ function pendingMovePrompt(): {
 
   const result = guardMacApplicationsLaunch({
     app: {
-      getPath: ((name: string) => (name === 'exe' ? exe : '/nonexistent/kunomax-user-data')) as never,
+      getPath: ((name: string) => (name === 'exe' ? exe : '/nonexistent/max-user-data')) as never,
       getVersion: () => '0.24.0',
       isInApplicationsFolder: () => false,
       moveToApplicationsFolder: () => false
@@ -173,7 +173,7 @@ function pendingMovePrompt(): {
         })
       }) as never
     },
-    appName: 'Kunomax Agent',
+    appName: 'Max Agent',
     isPackaged: true,
     installStamp: { payload: 'bundled', updateMechanism: 'electron-updater' },
     platform: 'darwin',
@@ -200,7 +200,7 @@ test('a second launch opens no window behind the Applications move prompt, and o
     handleSecondInstance(argv, {
       mainWindow: null,
       launchGuard,
-      deepLinkSchemes: ['kunomax'],
+      deepLinkSchemes: ['max'],
       handleDeepLink: url => void links.push(url),
       createWindow: () => void created.push('window'),
       focusWindow: () => undefined,
@@ -208,20 +208,20 @@ test('a second launch opens no window behind the Applications move prompt, and o
     })
 
   await prompt.shown
-  secondLaunch(['Kunomax Agent'])
-  secondLaunch(['Kunomax Agent', 'kunomax://session/abc', '--close-preview'])
+  secondLaunch(['Max Agent'])
+  secondLaunch(['Max Agent', 'max://session/abc', '--close-preview'])
   assert.deepEqual(created, [])
   // Links still go to handleDeepLink, which queues them until the renderer is ready.
-  assert.deepEqual(links, ['kunomax://close-preview', 'kunomax://session/abc'])
+  assert.deepEqual(links, ['max://close-preview', 'max://session/abc'])
   assert.equal(logs.length, 2)
 
   prompt.answer(1)
   launchGuard = await prompt.result
   assert.equal(launchGuard.action, 'continue')
-  secondLaunch(['Kunomax Agent'])
+  secondLaunch(['Max Agent'])
   assert.deepEqual(created, ['window'])
 
   launchGuard = { action: 'relaunching', location: 'read-only-volume' }
-  secondLaunch(['Kunomax Agent'])
+  secondLaunch(['Max Agent'])
   assert.deepEqual(created, ['window'])
 })

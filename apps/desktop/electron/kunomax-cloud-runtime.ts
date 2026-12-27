@@ -1,17 +1,17 @@
 /**
- * kunomax-cloud-runtime.ts
+ * max-cloud-runtime.ts
  *
- * Kunomax Cloud in the main process, built once by main.ts:
+ * Max Cloud in the main process, built once by main.ts:
  *
- *   - the system-browser sign-in (client `kunomax-desktop`, RFC 8252 loopback + PKCE) whose
+ *   - the system-browser sign-in (client `max-desktop`, RFC 8252 loopback + PKCE) whose
  *     desktop token authenticates portal discovery and mints per-agent bearers by RFC 8693
- *     exchange (portal-session.ts, cloud-agent-auth.ts). It serves the `kunomax:cloud:*` IPC
+ *     exchange (portal-session.ts, cloud-agent-auth.ts). It serves the `max:cloud:*` IPC
  *     (Settings ▸ Backup & Transfer, the boot overlay, hand-saved cloud rows);
- *   - the rows the local gateway saved for its Kunomax accounts (cloud-gateway-machines.ts),
+ *   - the rows the local gateway saved for its Max accounts (cloud-gateway-machines.ts),
  *     which mint through that gateway instead;
  *   - `tokenRoute`, the per-URL choice between the two the native-token coordinator uses.
  *
- * `kunomax-cloud-agents.json` (userData) keeps the portal-confirmed dashboardUrl → agent
+ * `max-cloud-agents.json` (userData) keeps the portal-confirmed dashboardUrl → agent
  * bindings of the desktop sign-in.
  */
 
@@ -34,7 +34,7 @@ import type { NativeTokenSet } from './native-oauth'
 import { isUserWake } from './oauth-rest-request'
 import { createPortalSession } from './portal-session'
 
-export interface KunomaxCloudRuntimeDeps {
+export interface MaxCloudRuntimeDeps {
   userDataDir: () => string
   portalBaseUrl: () => string
   normalizeUrl: (url: string) => string
@@ -63,7 +63,7 @@ export interface KunomaxCloudRuntimeDeps {
   log: (line: string) => void
 }
 
-export function createKunomaxCloudRuntime(deps: KunomaxCloudRuntimeDeps) {
+export function createMaxCloudRuntime(deps: MaxCloudRuntimeDeps) {
   const portalSession = createPortalSession({
     resolvePortalBaseUrl: deps.portalBaseUrl,
     loadTokens: deps.nativeTokens.load,
@@ -77,7 +77,7 @@ export function createKunomaxCloudRuntime(deps: KunomaxCloudRuntimeDeps) {
     onSignedIn: principal => agentAuth.adoptSessionOrg(principal)
   })
 
-  const registryPath = () => path.join(deps.userDataDir(), 'kunomax-cloud-agents.json')
+  const registryPath = () => path.join(deps.userDataDir(), 'max-cloud-agents.json')
 
   const agentRegistry = createCloudAgentRegistry(
     {
@@ -162,7 +162,7 @@ export function createKunomaxCloudRuntime(deps: KunomaxCloudRuntimeDeps) {
   return { portalSession, agentRegistry, agentAuth, discover, machines, tokenRoute, normalizeUrl: deps.normalizeUrl }
 }
 
-export type KunomaxCloudRuntime = ReturnType<typeof createKunomaxCloudRuntime>
+export type MaxCloudRuntime = ReturnType<typeof createMaxCloudRuntime>
 
 /** The runtime's token route resolved per call, for the coordinator built before the runtime. */
 export function lateCloudTokenRoute(route: () => CloudTokenRoute): CloudTokenRoute {
@@ -175,7 +175,7 @@ export function lateCloudTokenRoute(route: () => CloudTokenRoute): CloudTokenRou
   }
 }
 
-export interface KunomaxCloudIpcDeps {
+export interface MaxCloudIpcDeps {
   portalBaseUrl: () => string
   clearLegacyPortalCookies: () => Promise<boolean>
   /** The coordinator's ensure: bootstraps (mints and stores) a missing bearer. */
@@ -183,8 +183,8 @@ export interface KunomaxCloudIpcDeps {
 }
 
 async function agentSignIn(
-  cloud: KunomaxCloudRuntime,
-  deps: KunomaxCloudIpcDeps,
+  cloud: MaxCloudRuntime,
+  deps: MaxCloudIpcDeps,
   dashboardUrl: unknown,
   agentId: unknown
 ) {
@@ -199,21 +199,21 @@ async function agentSignIn(
   return cloud.agentAuth.signIn(url, typeof agentId === 'string' && agentId ? agentId : null)
 }
 
-/** The single-session `kunomax:cloud:*` channels the renderer's `cloud` bridge rides. */
-export function registerKunomaxCloudIpc(
+/** The single-session `max:cloud:*` channels the renderer's `cloud` bridge rides. */
+export function registerMaxCloudIpc(
   ipcMain: Pick<IpcMain, 'handle'>,
-  cloud: KunomaxCloudRuntime,
-  deps: KunomaxCloudIpcDeps
+  cloud: MaxCloudRuntime,
+  deps: MaxCloudIpcDeps
 ) {
   const session = cloud.portalSession
 
-  ipcMain.handle('kunomax:cloud:status', async () => ({
+  ipcMain.handle('max:cloud:status', async () => ({
     portalBaseUrl: deps.portalBaseUrl(),
     signedIn: session.hasLivePortalSession()
   }))
   // Opens the default browser; resolves when the loopback redirect lands. A Deny (or
   // login-cancel) is a clean `{ ok: false, cancelled }` that keeps an existing session.
-  ipcMain.handle('kunomax:cloud:login', async () => {
+  ipcMain.handle('max:cloud:login', async () => {
     const result = await session.login()
 
     return {
@@ -222,18 +222,18 @@ export function registerKunomaxCloudIpc(
       ...(result.cancelled ? { cancelled: true } : {})
     }
   })
-  ipcMain.handle('kunomax:cloud:login-cancel', async () => ({ cancelled: session.cancelLogin() }))
+  ipcMain.handle('max:cloud:login-cancel', async () => ({ cancelled: session.cancelLogin() }))
   // The pending sign-in's authorize URL, for "browser didn't open? copy link".
-  ipcMain.handle('kunomax:cloud:login-url', async () => ({ url: session.pendingAuthorizeUrl() }))
+  ipcMain.handle('max:cloud:login-url', async () => ({ url: session.pendingAuthorizeUrl() }))
   // Clears the desktop portal session AND every bearer it derived (no revoke endpoint).
-  ipcMain.handle('kunomax:cloud:logout', async () => {
+  ipcMain.handle('max:cloud:logout', async () => {
     cloud.agentAuth.logout()
     await deps.clearLegacyPortalCookies()
 
     return { ok: true, signedIn: session.hasLivePortalSession() }
   })
-  ipcMain.handle('kunomax:cloud:discover', async () => cloud.discover())
-  ipcMain.handle('kunomax:cloud:agent-sign-in', async (_event, dashboardUrl, agentId) =>
+  ipcMain.handle('max:cloud:discover', async () => cloud.discover())
+  ipcMain.handle('max:cloud:agent-sign-in', async (_event, dashboardUrl, agentId) =>
     agentSignIn(cloud, deps, dashboardUrl, agentId)
   )
 }

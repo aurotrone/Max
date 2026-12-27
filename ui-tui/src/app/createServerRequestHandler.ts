@@ -1,4 +1,4 @@
-import type { ServerRequest } from '@kunomax/shared/json-rpc-channel'
+import type { ServerRequest } from '@max/shared/json-rpc-channel'
 
 import { t } from '../i18n/runtime.js'
 import type { ClarifyQuestion } from '../types.js'

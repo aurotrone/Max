@@ -1,10 +1,10 @@
-name: kunomax-strudel-studio
-title: Kunomax Strudel Studio
+name: max-strudel-studio
+title: Max Strudel Studio
 repo: https://github.com/mojomast/poptart
 sha: 42356ddb9eff2eea2419bbd223ee159f353e4632
-subdir: integration/kunomax
+subdir: integration/max
 description: >-
-  Local Strudel live-coding studio for Kunomax: write patterns, hit Play, and
+  Local Strudel live-coding studio for Max: write patterns, hit Play, and
   let the agent compose alongside you with one poptart_studio tool and a
   Desktop SandboxedFrame pane. Disclosure — lazily starts a Node sidecar on
   127.0.0.1 with a random per-install token in private profile plugin-data
@@ -18,14 +18,14 @@ description: >-
 maintainer: mojomast
 tier: community
 category: desktop
-requires_kunomax: ">=0.22.7"
+requires_max: ">=0.22.7"
 version: "0.2.5"
 docs_url: https://github.com/mojomast/poptart/blob/42356ddb9eff2eea2419bbd223ee159f353e4632/INTEGRATION.md
 readme: true
 platforms: []
 image: https://raw.githubusercontent.com/mojomast/poptart/42356ddb9eff2eea2419bbd223ee159f353e4632/docs/assets/banner.png
 screenshots:
-  - https://raw.githubusercontent.com/mojomast/poptart/42356ddb9eff2eea2419bbd223ee159f353e4632/docs/assets/kunomax-webapp.png
+  - https://raw.githubusercontent.com/mojomast/poptart/42356ddb9eff2eea2419bbd223ee159f353e4632/docs/assets/max-webapp.png
   - https://raw.githubusercontent.com/mojomast/poptart/42356ddb9eff2eea2419bbd223ee159f353e4632/docs/assets/studio-playing.png
   - https://raw.githubusercontent.com/mojomast/poptart/42356ddb9eff2eea2419bbd223ee159f353e4632/docs/assets/layout-right-library.png
   - https://raw.githubusercontent.com/mojomast/poptart/42356ddb9eff2eea2419bbd223ee159f353e4632/docs/assets/plugin-card.png

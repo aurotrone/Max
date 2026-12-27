@@ -1,22 +1,22 @@
-name: kunomax-sysadmin
-title: Kunomax Sysadmin · Active Directory
-repo: https://github.com/kdegeek/kunomaxsysadmin
+name: max-sysadmin
+title: Max Sysadmin · Active Directory
+repo: https://github.com/kdegeek/maxsysadmin
 sha: bf972526ae24cd5bcb1441a2f91882e030c2cab5
-description: "Windows and Active Directory RMM for Kunomax Agent and Kunomax Desktop: users, groups and lockouts, Group Policy, RDP, Windows Server Backup, a desktop fleet and 231 vetted PowerShell scripts, all behind tiered approvals with a preview before every change, protected objects and a local audit log. Disclosure — runs PowerShell on the Kunomax machine (local transport on a domain-joined Windows host, optionally as a configured account via runas /netonly) or over WinRM to one configured jump host, and from there talks to your domain controllers and the computers you target (AD, SMB, RPC, WinRM). Reads the account password only through Kunomax secret scope. While the dashboard is open a background collector in the gateway refreshes read-only snapshots (setting background_collector turns it off); scheduled monitoring adds a Kunomax cron job (and two launcher scripts in the Kunomax scripts folder) only when you turn it on, and a cron run cannot create or remove it unless cron.allow_agent_scheduling is true. In permissive mode standard writes run without an approval prompt. Writes a local SQLite audit log with passwords redacted. Never reads .env or any other credential store; the opt-in monitoring cron script gets the password only if the user lists SYSADMIN_WINRM_PASSWORD in terminal.env_passthrough. No telemetry and no other network calls; the raw PowerShell tool is off by default."
+description: "Windows and Active Directory RMM for Max Agent and Max Desktop: users, groups and lockouts, Group Policy, RDP, Windows Server Backup, a desktop fleet and 231 vetted PowerShell scripts, all behind tiered approvals with a preview before every change, protected objects and a local audit log. Disclosure — runs PowerShell on the Max machine (local transport on a domain-joined Windows host, optionally as a configured account via runas /netonly) or over WinRM to one configured jump host, and from there talks to your domain controllers and the computers you target (AD, SMB, RPC, WinRM). Reads the account password only through Max secret scope. While the dashboard is open a background collector in the gateway refreshes read-only snapshots (setting background_collector turns it off); scheduled monitoring adds a Max cron job (and two launcher scripts in the Max scripts folder) only when you turn it on, and a cron run cannot create or remove it unless cron.allow_agent_scheduling is true. In permissive mode standard writes run without an approval prompt. Writes a local SQLite audit log with passwords redacted. Never reads .env or any other credential store; the opt-in monitoring cron script gets the password only if the user lists SYSADMIN_WINRM_PASSWORD in terminal.env_passthrough. No telemetry and no other network calls; the raw PowerShell tool is off by default."
 maintainer: kdegeek
 tier: community
 category: desktop
-requires_kunomax: ">=0.22.6"
-docs_url: https://github.com/kdegeek/kunomaxsysadmin#readme
+requires_max: ">=0.22.6"
+docs_url: https://github.com/kdegeek/maxsysadmin#readme
 version: "0.2.2"
-image: https://raw.githubusercontent.com/kdegeek/kunomaxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/assets/banner.png
+image: https://raw.githubusercontent.com/kdegeek/maxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/assets/banner.png
 screenshots:
-  - https://raw.githubusercontent.com/kdegeek/kunomaxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/overview.png
-  - https://raw.githubusercontent.com/kdegeek/kunomaxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/preview.png
-  - https://raw.githubusercontent.com/kdegeek/kunomaxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/fleet-remote.png
-  - https://raw.githubusercontent.com/kdegeek/kunomaxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/catalog.png
-  - https://raw.githubusercontent.com/kdegeek/kunomaxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/ask-kunomax.png
-  - https://raw.githubusercontent.com/kdegeek/kunomaxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/gpo.png
+  - https://raw.githubusercontent.com/kdegeek/maxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/overview.png
+  - https://raw.githubusercontent.com/kdegeek/maxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/preview.png
+  - https://raw.githubusercontent.com/kdegeek/maxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/fleet-remote.png
+  - https://raw.githubusercontent.com/kdegeek/maxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/catalog.png
+  - https://raw.githubusercontent.com/kdegeek/maxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/ask-max.png
+  - https://raw.githubusercontent.com/kdegeek/maxsysadmin/bf972526ae24cd5bcb1441a2f91882e030c2cab5/docs/screenshots/gpo.png
 readme: true
 capabilities:
   provides_tools:

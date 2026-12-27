@@ -30,7 +30,7 @@ const message = (id: string, text: string, role: 'assistant' | 'user' = 'assista
 
 afterEach(() => {
   cleanup()
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
   vi.doUnmock('@/lib/voice-playback')
   vi.resetModules()
 })
@@ -108,7 +108,7 @@ async function openWindow(name: string, plays: string[]) {
 it('reads the final reply once, in the window that read the progress update, after that clip ends', async () => {
   const owns = createAmbientClaimArbiter()
 
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { claimAmbientCue: async (key: string) => owns(key) }
+  ;(window as { maxDesktop?: unknown }).maxDesktop = { claimAmbientCue: async (key: string) => owns(key) }
 
   const plays: string[] = []
   const a = await openWindow('A', plays)

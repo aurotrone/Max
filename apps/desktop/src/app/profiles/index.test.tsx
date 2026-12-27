@@ -2,12 +2,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import type * as Nanostores from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { deleteProfile, getProfileSoul, updateProfileSoul } from '@/kunomax'
+import { deleteProfile, getProfileSoul, updateProfileSoul } from '@/max'
 import { en } from '@/i18n/en'
 import { retireLocalProfileGateways } from '@/store/gateway'
 import { refreshProfiles, selectProfile, setActiveProfile } from '@/store/profile'
 import { $shellChoice } from '@/store/shell-variant'
-import type { ProfileInfo, UnfinishedProfileDelete } from '@/types/kunomax'
+import type { ProfileInfo, UnfinishedProfileDelete } from '@/types/max'
 
 import { ProfilesView } from './index'
 
@@ -35,7 +35,7 @@ vi.mock('@/components/chat/code-editor', () => ({
   )
 }))
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   createProfile: vi.fn(async () => ({ name: 'x', ok: true, path: '/x' })),
   deleteProfile: vi.fn(async () => ({ ok: true, path: '/x' })),
   getProfileSoul: vi.fn(async () => ({ content: '', exists: true })),
@@ -94,7 +94,7 @@ function makeProfile(name: string, isDefault = false): ProfileInfo {
     is_default: isDefault,
     model: null,
     name,
-    path: `/home/user/.kunomax/profiles/${name}`,
+    path: `/home/user/.max/profiles/${name}`,
     provider: null,
     skill_count: 0
   }
@@ -174,11 +174,11 @@ describe('ProfilesView', () => {
 
   it('names a profile whose delete did not finish, with the commands that finish or keep it', async () => {
     const message =
-      "Deletion of profile 'gone' did not finish: /home/user/.kunomax/profiles/gone still holds its files. " +
-      'Finish it with `kunomax profile delete gone`, or keep it with `kunomax profile rename gone <new-name>`.'
+      "Deletion of profile 'gone' did not finish: /home/user/.max/profiles/gone still holds its files. " +
+      'Finish it with `max profile delete gone`, or keep it with `max profile rename gone <new-name>`.'
 
     vi.mocked(refreshProfiles).mockResolvedValue([makeProfile('default', true)])
-    $unfinishedProfileDeletes.set([{ message, name: 'gone', path: '/home/user/.kunomax/profiles/gone' }])
+    $unfinishedProfileDeletes.set([{ message, name: 'gone', path: '/home/user/.max/profiles/gone' }])
 
     try {
       await renderProfilesView()
@@ -193,11 +193,11 @@ describe('ProfilesView', () => {
   })
 
   it('keeps the unfinished-delete notice on an empty profile list', async () => {
-    const message = "Deletion of profile 'worker' did not finish. Finish it with `kunomax profile delete worker`."
+    const message = "Deletion of profile 'worker' did not finish. Finish it with `max profile delete worker`."
 
     // An isolated `-p worker serve` backend lists no profiles but still reports the tombstone.
     vi.mocked(refreshProfiles).mockResolvedValue([])
-    $unfinishedProfileDeletes.set([{ message, name: 'worker', path: '/home/user/.kunomax/profiles/worker' }])
+    $unfinishedProfileDeletes.set([{ message, name: 'worker', path: '/home/user/.max/profiles/worker' }])
 
     try {
       await renderProfilesView()

@@ -1,6 +1,6 @@
-import type { GatewayWsUrlResult } from '@kunomax/shared'
-import type { KunomaxSkin } from '@kunomax/shared/skin'
-import type { TranslucencyState } from '@kunomax/shared/translucency'
+import type { GatewayWsUrlResult } from '@max/shared'
+import type { MaxSkin } from '@max/shared/skin'
+import type { TranslucencyState } from '@max/shared/translucency'
 
 import type { ChallengeOutcome } from '../electron/challenge-window'
 import type { CloudMachinesBridge } from '../electron/cloud-machines-types'
@@ -8,7 +8,7 @@ import type { ScreenshotApi } from '../electron/command-screenshot-types'
 import type { GatewayServiceBridge } from '../electron/gateway-service-types'
 import type { HudModifierApi } from '../electron/hud-modifier-types'
 import type { MachineProfile } from '../electron/machine-profile'
-import type { KunomaxNotification } from '../electron/notification-types'
+import type { MaxNotification } from '../electron/notification-types'
 import type { KeepAwakeMode } from '../electron/power-save'
 import type { PresenceSnapshot } from '../electron/presence'
 import type { QuickEntryWindowCaptureResult, QuickEntryWindowList } from '../electron/quick-entry-window-picker'
@@ -39,29 +39,29 @@ export type DesktopMachineProfile = MachineProfile
 
 declare global {
   interface Window {
-    kunomaxDesktop: {
+    maxDesktop: {
       // Resolve a backend connection. Omit `profile` (or pass the primary) for
       // the window's backend; pass a named profile to dial/reuse that profile's
       // cached gateway descriptor.
       /** `wake`: the user's own reconnect, which may re-ask a refused Cloud sign-in. */
-      getConnection: (profile?: string | null, opts?: { wake?: boolean }) => Promise<KunomaxConnection>
+      getConnection: (profile?: string | null, opts?: { wake?: boolean }) => Promise<MaxConnection>
       // Registry-scoped backend resolution: dial (connectionId, profile). An
       // empty/local connectionId delegates to the legacy getConnection path.
       getConnectionFor?: (payload: {
         connectionId?: null | string
         profile?: null | string
         /** True only for the user's own open (the store's foreground dial): the one dial that may
-         *  wake a sleeping Kunomax Cloud machine. Every other caller (reconnects, probes, boot,
+         *  wake a sleeping Max Cloud machine. Every other caller (reconnects, probes, boot,
          *  plugins, voice) leaves it unset and never wakes one. */
         wake?: boolean
-      }) => Promise<KunomaxConnection>
+      }) => Promise<MaxConnection>
       // Registry-scoped fresh WS URL (same result contract as getGatewayWsUrl).
       getGatewayWsUrlFor?: (
         payload: {
           connectionId?: null | string
           profile?: null | string
           /** The store's dial says whether it is the user's own open (true) or automatic (false):
-           *  an automatic one never wakes a sleeping Kunomax Cloud machine, and only the user's own
+           *  an automatic one never wakes a sleeping Max Cloud machine, and only the user's own
            *  reconnect may re-ask a refused Cloud sign-in. */
           wake?: boolean
         },
@@ -87,7 +87,7 @@ declare global {
       }) => Promise<string>
       // Union agent roster across every registered connection.
       getAgentRoster?: () => Promise<DesktopAgentRoster>
-      // A source the last roster enumeration deferred became enumerable (a cold-start Kunomax
+      // A source the last roster enumeration deferred became enumerable (a cold-start Max
       // Cloud listing confirmed its machine awake after the wait timed out). Consumers re-pull
       // `getAgentRoster` now; absent on hosts that never defer.
       onAgentRosterChanged?: (callback: () => void) => () => void
@@ -122,7 +122,7 @@ declare global {
         sessionId: string,
         opts?: { connectionId?: null | string; profile?: null | string; watch?: boolean }
       ) => Promise<{ ok: boolean; error?: string }>
-      // Resume this session in the user's own terminal emulator (`kunomax --tui
+      // Resume this session in the user's own terminal emulator (`max --tui
       // --resume <id>`) — the external terminal, not the in-app pane.
       openSessionInTerminal?: (
         sessionId: string,
@@ -137,7 +137,7 @@ declare global {
       // `onBrowserPopoutClosed` so the caller can dock the tab again.
       openBrowserWindow?: (tabId: string) => Promise<{ ok: boolean; error?: string }>
       // Cross-window renderer relay (pop-out Browser ↔ chat windows). Electron
-      // main relays opaque payloads to the other Kunomax renderer windows;
+      // main relays opaque payloads to the other Max renderer windows;
       // renderer code keeps the destination exact and rejects anything not
       // addressed to its window.
       windowRelay?: {
@@ -151,7 +151,7 @@ declare global {
       claimAmbientCue: (key: string) => Promise<boolean>
       // Renderer-drawn min/max/close (Windows, Linux and WSLg; `custom` is true there and
       // false on macOS, which keeps its native traffic lights), sent over
-      // kunomax:window-control.
+      // max:window-control.
       windowControls: {
         custom: boolean
         minimize: () => void
@@ -289,7 +289,7 @@ declare global {
         // Drain/update/restore one Desktop-managed SSH install. External URL
         // and cloud sources are refused without touching their processes.
         updateManaged?: (id: string) => Promise<DesktopManagedConnectionUpdateResult>
-        // Fan out `kunomax update` to every eligible registered connection;
+        // Fan out `max update` to every eligible registered connection;
         // cloud entries are skipped (platform-managed), each row independent.
         // excludeIds skips connections the caller updates through another
         // path (the everything-update flow's active backend + local client);
@@ -314,7 +314,7 @@ declare global {
       oauthLoginConnectionConfig: (remoteUrl: string, options?: DesktopOauthLoginOptions) => Promise<DesktopOauthLoginResult>
       onRemoteLogout?: (callback: (id: string) => void) => () => void
       oauthLogoutConnectionConfig: (remoteUrl: string) => Promise<DesktopOauthLogoutResult>
-      // Kunomax Cloud: one system-browser sign-in powers discovery + silent
+      // Max Cloud: one system-browser sign-in powers discovery + silent
       // per-agent sign-in (portal token exchange). `agentId` is an optional
       // hint; main honours it only when it matches portal discovery.
       cloud: {
@@ -329,7 +329,7 @@ declare global {
         // `org` picks a team for the Webapp's gateway-side discovery; Desktop ignores it.
         discover: (org?: string) => Promise<DesktopCloudDiscoverResult>
         agentSignIn: (dashboardUrl: string, agentId?: string) => Promise<DesktopCloudAgentSignInResult>
-        // Every Kunomax account the attached gateway holds and its machines (electron/cloud-machines-types.ts).
+        // Every Max account the attached gateway holds and its machines (electron/cloud-machines-types.ts).
         // The Webapp's browser bridge sets the renderer REST client here; native Desktop resolves the
         // same client through cloudMachinesBridge() (src/app/settings/cloud-machines-state.ts).
         machines?: CloudMachinesBridge
@@ -350,7 +350,7 @@ declare global {
         importConnections?: (record: Record<string, string>) => Promise<void>
         rememberConnection?: (connectionId: string, profile: string) => Promise<void>
         // Persists the desktop's profile choice and relaunches the local
-        // backend under the new KUNOMAX_HOME (reloads the window). Pass null to
+        // backend under the new MAX_HOME (reloads the window). Pass null to
         // clear the preference.
         set: (name: string | null) => Promise<DesktopActiveProfile>
         // Browser host only: stream a profile archive from the gateway and trigger a browser download.
@@ -359,9 +359,9 @@ declare global {
           options?: { connectionId?: null | string; extraFiles?: Record<string, string> }
         ) => Promise<{ filename: string }>
       }
-      api: <T>(request: KunomaxApiRequest) => Promise<T>
-      notify: (payload: KunomaxNotification) => Promise<boolean>
-      /** Whether main can show an OS notification at all (`kunomax:notify` answers false when not). Missing
+      api: <T>(request: MaxApiRequest) => Promise<T>
+      notify: (payload: MaxNotification) => Promise<boolean>
+      /** Whether main can show an OS notification at all (`max:notify` answers false when not). Missing
        *  on an older preload and in a browser. */
       notifySupported?: () => Promise<boolean>
       /** Launch -> ready ms for the first caller per app launch, null afterwards. Absent on older shells. */
@@ -379,9 +379,9 @@ declare global {
           title: string
         } | null
       } | null>
-      readFileDataUrl: (filePath: string, mode?: 'automatic') => Promise<string | KunomaxReadFileErrorResult>
+      readFileDataUrl: (filePath: string, mode?: 'automatic') => Promise<string | MaxReadFileErrorResult>
       /** Remote non-image attach: higher dedicated cap than preview/Settings default. */
-      readFileDataUrlForAttach?: (filePath: string) => Promise<string | KunomaxReadFileErrorResult>
+      readFileDataUrlForAttach?: (filePath: string) => Promise<string | MaxReadFileErrorResult>
       /** Settings → Chat: max size for local files loaded as data URLs (attach/preview). */
       dataUrlReadMax?: {
         get: () => Promise<{ defaultMaxMb: number; maxBytes: number; maxMb: number }>
@@ -390,12 +390,12 @@ declare global {
       readFileText: (
         filePath: string,
         options?: { automatic?: boolean; full?: boolean; workspaceRoot?: string }
-      ) => Promise<KunomaxReadFileTextResult | KunomaxReadFileErrorResult>
+      ) => Promise<MaxReadFileTextResult | MaxReadFileErrorResult>
       /** Full-source read for runtime desktop plugins (readFileText truncates
        *  at the default preview cap unless `{ full: true }`). Absent on older
        *  shells — callers fall back to readFileText and must reject `truncated`. */
-      readPluginSource?: (filePath: string) => Promise<KunomaxReadFileTextResult>
-      selectPaths: (options?: KunomaxSelectPathsOptions) => Promise<string[]>
+      readPluginSource?: (filePath: string) => Promise<MaxReadFileTextResult>
+      selectPaths: (options?: MaxSelectPathsOptions) => Promise<string[]>
       /** Native save dialog; returns the chosen path or null on cancel. */
       selectSavePath?: (options?: {
         defaultPath?: string
@@ -467,29 +467,29 @@ declare global {
        *  profile-scoped host storage. Native shells already expose real paths. */
       stageFileForAttach?: (file: File) => Promise<string>
       /** Source ownership returned when this browser stages a file on its host. */
-      getStagedFileForAttach?: (path: string) => KunomaxStagedUpload | undefined
+      getStagedFileForAttach?: (path: string) => MaxStagedUpload | undefined
       /** Browser-picked display name; never replaces the host path or source identity. */
       getStagedFileDisplayName?: (path: string) => string | undefined
       /** Webapp: MIME of an audio/video clip already staged on the server (/api/chat/media-upload). */
       getStagedMediaMime?: (path: string) => string | undefined
-      normalizePreviewTarget: (target: string, baseDir?: string, mode?: 'automatic') => Promise<KunomaxPreviewTarget | null>
-      /** Resolves to `KunomaxReadFileErrorResult` when the watched file was
+      normalizePreviewTarget: (target: string, baseDir?: string, mode?: 'automatic') => Promise<MaxPreviewTarget | null>
+      /** Resolves to `MaxReadFileErrorResult` when the watched file was
        *  already gone at call time (a restored tab probing a deleted path) —
        *  structured data instead of a rejection, matching the read handlers. */
       watchPreviewFile: (
         url: string,
-        options?: KunomaxPreviewWatchOptions
-      ) => Promise<KunomaxPreviewWatch | KunomaxReadFileErrorResult>
+        options?: MaxPreviewWatchOptions
+      ) => Promise<MaxPreviewWatch | MaxReadFileErrorResult>
       /** Watch a directory for entry churn (disk-plugin door); same watcher
        *  registry + onPreviewFileChanged channel as watchPreviewFile. Optional:
        *  older Electron shells predate it and fall back to the readdir poll. */
-      watchDirectory?: (dir: string) => Promise<KunomaxPreviewWatch>
+      watchDirectory?: (dir: string) => Promise<MaxPreviewWatch>
       stopPreviewFileWatch: (id: string) => Promise<boolean>
-      setActiveWork?: (payload: KunomaxActiveWork) => void
+      setActiveWork?: (payload: MaxActiveWork) => void
       /** Bounded functional stream deadlines; does not enable hidden-window painting. */
       scheduleStreamWorkWake?: (token: string, delayMs: number | null) => void
       onStreamWorkWake?: (callback: (token: string) => void) => () => void
-      setTitleBarTheme?: (payload: KunomaxTitleBarTheme) => void
+      setTitleBarTheme?: (payload: MaxTitleBarTheme) => void
       setNativeTheme?: (mode: 'dark' | 'light' | 'system') => void
       /** Main-process fact: this OS can back glass with a native material. */
       glassSupported?: boolean
@@ -502,7 +502,7 @@ declare global {
       /** Main-process fact: this app launch's id, the same in every window until the app quits. */
       launchId?: string
       /** Sanitized local `display.skin`, available before any gateway connects. */
-      localSkin?: { profile: string; skin: KunomaxSkin } | null
+      localSkin?: { profile: string; skin: MaxSkin } | null
       /** This machine's shared UI preferences store (#145213): preload IPC natively,
        *  `/api/ui-preferences` on the Webapp. */
       uiPreferences?: UiPreferencesBridge
@@ -594,7 +594,7 @@ declare global {
         onChanged: (callback: (payload: { level: number; percent: number }) => void) => () => void
       }
       revealLogs: () => Promise<{ ok: boolean; path: string; error?: string }>
-      /** One-shot: what Kunomax recovered from since the renderer last asked (renderer reload, unclean last quit). */
+      /** One-shot: what Max recovered from since the renderer last asked (renderer reload, unclean last quit). */
       takeCrashRecoveryNotices?: () => Promise<
         Array<
           | { kind: 'renderer-recovered'; reason: string; at: number }
@@ -611,13 +611,13 @@ declare global {
       }) => void
       /** Append one raw line to desktop.log (fire-and-forget, notifyError path). */
       logLine?: (line: string) => void
-      readDir: (path: string) => Promise<KunomaxReadDirResult>
+      readDir: (path: string) => Promise<MaxReadDirResult>
       gitRoot?: (path: string) => Promise<string | null>
       // Reveal a path in the OS file manager (Finder / Explorer).
       revealPath?: (path: string) => Promise<boolean>
       // Open a DIRECTORY (created if missing) in the OS file manager.
       openDir?: (path: string) => Promise<{ ok: boolean; error?: string }>
-      // Local Desktop runtime-plugin root (<KUNOMAX_HOME>/desktop-plugins),
+      // Local Desktop runtime-plugin root (<MAX_HOME>/desktop-plugins),
       // resolved by Electron independently of the connected backend (#66899).
       // Created on demand; returns the normalized absolute path.
       desktopPluginsRoot?: () => Promise<string>
@@ -633,10 +633,10 @@ declare global {
         published: string[]
         refused: { name: string; profile?: string; reason: string }[]
       }>
-      /** LOCAL `<KUNOMAX_HOME>/logs` of `profile` (default: the active Desktop
+      /** LOCAL `<MAX_HOME>/logs` of `profile` (default: the active Desktop
        *  profile) — error card "Open Logs". */
       logsRoot?: (profile?: string) => Promise<string>
-      // Local AGENT-plugin root (<KUNOMAX_HOME>/plugins), same Electron-local
+      // Local AGENT-plugin root (<MAX_HOME>/plugins), same Electron-local
       // resolution. The disk door also scans it for `<name>/desktop/plugin.js`
       // so one agent-plugin package can ship a desktop UI half. Optional:
       // older Electron shells predate it — the scanner then skips this root.
@@ -653,19 +653,19 @@ declare global {
         request: (
           pluginId: string,
           labels: { buttonLabel: string; title: string }
-        ) => Promise<KunomaxPluginFilesResult<{ folder: KunomaxPluginFolderGrant | null }>>
-        grants: (pluginId: string) => Promise<KunomaxPluginFolderGrant[]>
+        ) => Promise<MaxPluginFilesResult<{ folder: MaxPluginFolderGrant | null }>>
+        grants: (pluginId: string) => Promise<MaxPluginFolderGrant[]>
         revoke: (pluginId: string, folderId?: string) => Promise<{ ok: true; removed: number }>
-        op: (pluginId: string, request: Record<string, unknown>) => Promise<KunomaxPluginFilesResult>
+        op: (pluginId: string, request: Record<string, unknown>) => Promise<MaxPluginFilesResult>
         /** A grant was added or revoked in any window; returns an unsubscribe. */
         onChanged?: (callback: (change: { pluginId: string }) => void) => () => void
       }
       // Git-driven worktree management for the "Start work" flow.
       git?: {
-        worktreeList: (repoPath: string) => Promise<KunomaxGitWorktree[]>
+        worktreeList: (repoPath: string) => Promise<MaxGitWorktree[]>
         worktreeAdd: (
           repoPath: string,
-          options?: KunomaxWorktreeAddOptions
+          options?: MaxWorktreeAddOptions
         ) => Promise<{ path: string; branch: string; repoRoot: string }>
         worktreeRemove: (
           repoPath: string,
@@ -675,25 +675,25 @@ declare global {
         branchSwitch: (repoPath: string, branch: string) => Promise<{ branch: string }>
         // The local branches, plus the remote-tracking refs that have no local
         // branch, for the "convert a branch into a worktree" picker.
-        branchList: (repoPath: string) => Promise<KunomaxGitBranch[]>
+        branchList: (repoPath: string) => Promise<MaxGitBranch[]>
         // Local + remote-tracking branches for the "base branch" picker in the
         // new-worktree dialog. The remote default (origin/HEAD) is flagged so
         // the UI can preselect it.
-        baseBranchList: (repoPath: string) => Promise<KunomaxGitBaseBranch[]>
+        baseBranchList: (repoPath: string) => Promise<MaxGitBaseBranch[]>
         // Compact working-tree status for the composer coding rail. Null on a
         // non-repo / remote backend (where the Electron probe can't run).
-        repoStatus: (repoPath: string) => Promise<KunomaxRepoStatus | null>
+        repoStatus: (repoPath: string) => Promise<MaxRepoStatus | null>
         // Working-tree-vs-HEAD unified diff for one file (the preview's diff
         // view). Empty string when the file is unchanged or not in a repo.
         fileDiff: (repoPath: string, filePath: string) => Promise<string>
         // Codex-style review pane: changed files per scope, per-file diff, and
         // stage / unstage / revert.
         review: {
-          list: (repoPath: string, scope: KunomaxReviewScope, baseRef?: null | string) => Promise<KunomaxReviewList>
+          list: (repoPath: string, scope: MaxReviewScope, baseRef?: null | string) => Promise<MaxReviewList>
           diff: (
             repoPath: string,
             filePath: string,
-            scope: KunomaxReviewScope,
+            scope: MaxReviewScope,
             baseRef?: null | string,
             staged?: boolean
           ) => Promise<string>
@@ -706,11 +706,11 @@ declare global {
           // commit message. Reads only; empty strings off-repo.
           commitContext: (repoPath: string) => Promise<{ diff: string; recent: string }>
           push: (repoPath: string) => Promise<{ ok: boolean }>
-          shipInfo: (repoPath: string) => Promise<KunomaxReviewShipInfo>
+          shipInfo: (repoPath: string) => Promise<MaxReviewShipInfo>
           // The PR on each of the given branches — plus any known only by
           // number — for badging a list of sessions in one request instead of
           // one `pr view` per checkout.
-          prList: (repoPath: string, branches: string[], numbers?: number[]) => Promise<KunomaxRepoPullRequests>
+          prList: (repoPath: string, branches: string[], numbers?: number[]) => Promise<MaxRepoPullRequests>
           createPr: (repoPath: string) => Promise<{ url: string }>
         }
         // Repo-first discovery: scan bounded roots for git repos (depth-capped).
@@ -731,9 +731,9 @@ declare global {
         /** Browser cleanup releases the viewer without terminating its shell. */
         detach?: (id: string) => Promise<boolean>
         closeSaved?: (restoreKey: string) => Promise<boolean>
-        onState?: (id: string, callback: (state: KunomaxTerminalState) => void) => () => void
+        onState?: (id: string, callback: (state: MaxTerminalState) => void) => () => void
         onData: (id: string, callback: (payload: string, options?: { replay: boolean }) => void) => () => void
-        onExit: (id: string, callback: (payload: KunomaxTerminalExit) => void) => () => void
+        onExit: (id: string, callback: (payload: MaxTerminalExit) => void) => () => void
         resize: (id: string, size: { cols: number; rows: number }) => Promise<boolean>
         start: (options?: {
           cols?: number
@@ -743,7 +743,7 @@ declare global {
           rows?: number
           restoreKey?: string
           resumeOnly?: boolean
-        }) => Promise<KunomaxTerminalSession>
+        }) => Promise<MaxTerminalSession>
         write: (id: string, data: string) => Promise<boolean>
       }
       reachPreviewUrl?: (url: string) => Promise<string>
@@ -776,14 +776,14 @@ declare global {
         callback: (payload: { kind: string; name: string; params: Record<string, string> }) => void
       ) => () => void
       signalDeepLinkReady?: () => Promise<{ ok: boolean }>
-      /** A pop-out's Sign in to Kunomax: the main window runs it. */
+      /** A pop-out's Sign in to Max: the main window runs it. */
       requestCloudSignIn?: () => void
       /** The main window's half: whether a pop-out's sign-in request is queued (and take it). */
       takeCloudSignInRequest?: () => Promise<boolean>
       onCloudSignInRequested?: (callback: () => void) => () => void
-      /** The main window's Cloud Kunomax sign-in succeeded: tell every window. */
+      /** The main window's Cloud Max sign-in succeeded: tell every window. */
       cloudSignInDone?: () => void
-      /** Every window: the Cloud Kunomax sign-in succeeded (a parked Cloud machine redials). */
+      /** Every window: the Cloud Max sign-in succeeded (a parked Cloud machine redials). */
       onCloudSignedIn?: (callback: () => void) => () => void
       probePluginRepo?: (payload: {
         identifier?: string
@@ -830,7 +830,7 @@ declare global {
       /** Delete a STANDALONE desktop plugin folder (`<desktop-plugins root>/<name>`);
        *  Electron re-checks containment and refuses unified-package halves. */
       removeDesktopPlugin?: (payload: { name: string }) => Promise<{ ok: boolean; path?: string; error?: string }>
-      onWindowStateChanged?: (callback: (payload: KunomaxWindowState) => void) => () => void
+      onWindowStateChanged?: (callback: (payload: MaxWindowState) => void) => () => void
       onFocusSession?: (
         callback: (sessionId: string, owner?: { connectionId?: null | string; profile?: null | string }) => void
       ) => () => void
@@ -839,7 +839,7 @@ declare global {
       onNotificationActivate?: (
         callback: (payload: { actionId?: string; activate?: string; notifyId?: string; tag?: string }) => void
       ) => () => void
-      onPreviewFileChanged: (callback: (payload: KunomaxPreviewFileChanged) => void) => () => void
+      onPreviewFileChanged: (callback: (payload: MaxPreviewFileChanged) => void) => () => void
       onBackendExit: (callback: (payload: BackendExit) => void) => () => void
       // Soft gateway-mode apply: primary backend was torn down without a window
       // reload. Wipe session lists (skeletons) and re-dial.
@@ -930,14 +930,14 @@ declare global {
   }
 }
 
-export interface KunomaxPluginFolderGrant {
+export interface MaxPluginFolderGrant {
   id: string
   name: string
   path: string
   grantedAt: string
 }
 
-export type KunomaxPluginFilesResult<T extends object = Record<string, unknown>> =
+export type MaxPluginFilesResult<T extends object = Record<string, unknown>> =
   | ({ ok: true } & T)
   | { ok: false; error: string; message: string }
 
@@ -963,23 +963,23 @@ export interface DesktopMarketplaceThemeResult {
   themes: DesktopMarketplaceThemeFile[]
 }
 
-export type KunomaxTerminalState = 'open' | 'reconnecting' | 'disconnected'
+export type MaxTerminalState = 'open' | 'reconnecting' | 'disconnected'
 
-export interface KunomaxTerminalSession {
+export interface MaxTerminalSession {
   /** Gateway the shell runs on (`local` = This device); Electron only. */
   connectionId?: null | string
   cwd: string
   id: string
   shell: string
   /** No shell was started: the tab's gateway was removed (`missing`), has no
-   *  shell transport (`no-shell`), or runs a Kunomax that predates remote host
+   *  shell transport (`no-shell`), or runs a Max that predates remote host
    *  terminals (`too-old`). */
   unavailable?: 'missing' | 'no-shell' | 'too-old' | 'unresolved'
   /** Server-owned process and replay; do not restore renderer scrollback. */
   persistent?: boolean
 }
 
-export interface KunomaxTerminalExit {
+export interface MaxTerminalExit {
   code: number | null
   signal: string | null
 }
@@ -989,14 +989,14 @@ export interface DesktopVersionInfo {
   appVersion: string
   /** The active connection's backend runtime version ('' when unreachable). */
   backendVersion?: string
-  /** This machine's install: the stamp for packages, `kunomax --version` for source installs. */
+  /** This machine's install: the stamp for packages, `max --version` for source installs. */
   clientVersion?: string
   /** Fixed release identity. Commit builds have no update channel. */
   channel?: string | null
   electronVersion: string
   nodeVersion: string
   platform: string
-  kunomaxRoot: string
+  maxRoot: string
   /** True when the running renderer bundle predates desktop changes in the
    *  installed source tree (runtime updated, app binary not rebuilt/swapped). */
   bundleOutOfSync?: boolean
@@ -1020,38 +1020,38 @@ export interface DesktopVersionInfo {
    *  a managed checkout; the Distribution label keys on it. */
   payload?: 'bootstrap' | 'bundled' | 'light'
   /** True when the runtime checkout carries the bootstrap installers'
-   *  `.kunomax-bootstrap-complete` receipt — install.sh / install.ps1 (or the
+   *  `.max-bootstrap-complete` receipt — install.sh / install.ps1 (or the
    *  desktop first-launch bootstrap) created it, a manual clone did not. */
   installedByScript?: boolean
   /** sha16 of the canonical install-root path — the per-install channel key and
-   *  the shape `kunomax update --install-id` prints. */
+   *  the shape `max update --install-id` prints. */
   installId?: string
   /** What this build carries (embedded / light / external) and where an
    *  external backend resolved from. Bundled artifacts run their payload; light
    *  artifacts have no runtime and only reach remote backends. */
-  kunomaxRuntime?: { type: 'embedded' } | { type: 'light' } | { type: 'external'; source?: RuntimeSource }
+  maxRuntime?: { type: 'embedded' } | { type: 'light' } | { type: 'external'; source?: RuntimeSource }
   /** True when the bundle on disk is newer than the running process — a plain
    *  app restart (no rebuild, no installer) is enough to load it. */
   bundleSwapPending?: boolean
 }
 
 /** Where an external build's backend came from. Mirrors the resolution ladder
- *  in `resolveKunomaxBackend()`: `git` / `source` / sealed stewards are the
+ *  in `resolveMaxBackend()`: `git` / `source` / sealed stewards are the
  *  Python install methods from `installation.tree.install_method()`; the
- *  Electron-only rungs (`kunomax-root`, `path`, `system-python`, `bootstrap`)
+ *  Electron-only rungs (`max-root`, `path`, `system-python`, `bootstrap`)
  *  are resolution facts the backend cannot see. Each variant carries the
  *  location it resolved from, when there is one. */
 export type RuntimeSource =
-  | { type: 'kunomax-root'; root: string } // KUNOMAX_DESKTOP_KUNOMAX_ROOT — explicit developer override
-  | { type: 'git'; root: string } // checkout at a managed install root, $KUNOMAX_HOME/kunomax-agent
+  | { type: 'max-root'; root: string } // MAX_DESKTOP_MAX_ROOT — explicit developer override
+  | { type: 'git'; root: string } // checkout at a managed install root, $MAX_HOME/max-agent
   | { type: 'source'; root: string } // a git checkout anywhere else
   | { type: 'docker'; root: string | null } // sealed tree stewarded by Docker
   | { type: 'nix'; root: string | null } // sealed tree stewarded by Nix
   | { type: 'desktop-app'; root: string | null } // sealed tree stewarded by the desktop bundle
   | { type: 'desktop-bootstrap'; root: string } // canonical install created by the desktop first-launch bootstrap
   | { type: 'unknown' } // no stamp, no .git — provenance cannot be told
-  | { type: 'path'; command: string } // an existing `kunomax` CLI found on PATH
-  | { type: 'system-python'; command: string } // pip-installed kunomax_cli on system Python
+  | { type: 'path'; command: string } // an existing `max` CLI found on PATH
+  | { type: 'system-python'; command: string } // pip-installed max_cli on system Python
   | { type: 'bootstrap' } // nothing usable yet; the first-launch installer runs
 
 export type DesktopUninstallMode = 'full' | 'gui' | 'lite'
@@ -1061,7 +1061,7 @@ export interface DesktopUninstallSummary {
   code_removal_allowed: boolean
   /** Native removal steps when the OS or a package manager owns removal. */
   native_removal_instructions: null | string
-  kunomax_home: string
+  max_home: string
   agent_installed: boolean
   gui_installed: boolean
   source_built_artifacts: string[]
@@ -1153,7 +1153,7 @@ export interface DesktopUpdateStatus {
   aheadOfRelease?: boolean | null
   /** Source stable: the checkout already contains the release, so installing it moves back. */
   rollback?: boolean
-  /** Source stable: `kunomax update` would refuse the release (it predates the gateway runtime these
+  /** Source stable: `max update` would refuse the release (it predates the gateway runtime these
    *  session stores use), so it is held instead of offered. */
   held?: 'downgrade'
   targetSha?: string
@@ -1177,10 +1177,10 @@ export interface DesktopUpdateApplyResult {
   message?: string
 
   /** True when no staged updater exists (CLI install) and the user should run
-   *  `kunomax update` themselves. `command` is the exact line to run. */
+   *  `max update` themselves. `command` is the exact line to run. */
   manual?: boolean
   command?: string
-  kunomaxRoot?: string
+  maxRoot?: string
   /** True when the backend was updated but the GUI couldn't be relaunched in
    *  place (AppImage / dev run): the new version loads on next launch. */
   backendUpdated?: boolean
@@ -1249,7 +1249,7 @@ export interface PreviewSigninsResult {
   error?: string
 }
 
-export interface KunomaxConnection {
+export interface MaxConnection {
   baseUrl: string
   customWindowControls?: boolean
   darwinMajor?: number
@@ -1264,7 +1264,7 @@ export interface KunomaxConnection {
   remoteHost?: string
   remoteIdentity?: string
   remoteKind?: 'cloud' | 'ssh' | 'url'
-  remoteKunomaxVersion?: string
+  remoteMaxVersion?: string
   // An SSH connection's configured destination; `port` is absent for 22.
   ssh?: { port?: null | number }
   nativeChrome?: { start: number; top: number; end: number }
@@ -1297,20 +1297,20 @@ export interface KunomaxConnection {
   windowButtonPosition: { x: number; y: number } | null
 }
 
-export interface KunomaxTitleBarTheme {
+export interface MaxTitleBarTheme {
   background: string
   foreground: string
 }
 
 /** Turns in flight, so the main process can confirm before a quit kills them. */
-export interface KunomaxActiveWork {
+export interface MaxActiveWork {
   count: number
   titles: string[]
   /** Speech output still consumes the frame-published transcript while streaming. */
   voiceActive?: boolean
 }
 
-export interface KunomaxWindowState {
+export interface MaxWindowState {
   customWindowControls?: boolean
   darwinMajor?: number
   isFullscreen: boolean
@@ -1338,7 +1338,7 @@ export interface DesktopActiveProfile {
 
 export interface DesktopConnectionConfig {
   envOverride: boolean
-  // The saved connection mode. 'cloud' is a Kunomax Cloud connection: it carries
+  // The saved connection mode. 'cloud' is a Max Cloud connection: it carries
   // a remote-shaped block (remoteUrl = the selected agent's dashboardUrl,
   // remoteAuthMode 'oauth') but is remembered as cloud so settings reopens into
   // the cloud picker. Resolution treats cloud exactly as remote
@@ -1361,7 +1361,7 @@ export interface DesktopConnectionConfig {
   // encryption is opted out — plain text is the chosen mode there.
   remoteTokenPlainText: boolean
   remoteUrl: string
-  // For a 'cloud' connection: the persisted Kunomax Cloud org (slug or id) the
+  // For a 'cloud' connection: the persisted Max Cloud org (slug or id) the
   // connected instance was discovered under, so Settings → Gateway can reopen
   // into that org. Empty string for remote/local.
   cloudOrg: string
@@ -1369,7 +1369,7 @@ export interface DesktopConnectionConfig {
   sshUser: string
   sshPort: number | null
   sshKeyPath: string
-  sshRemoteKunomaxPath: string
+  sshRemoteMaxPath: string
   sshRemoteProfile: string
   // Per-profile scope only: the plugin that runs this profile's backend, or null.
   launcher?: null | { plugin: string }
@@ -1408,7 +1408,7 @@ export interface DesktopConnectionConfigInput {
   // user opt-in from the renderer.
   allowPlainTextToken?: boolean
   remoteUrl?: string
-  // For a 'cloud' connection: the selected Kunomax Cloud org (slug or id) to
+  // For a 'cloud' connection: the selected Max Cloud org (slug or id) to
   // persist so Settings can reopen into it. Ignored for remote/local modes.
   cloudOrg?: string
   cloudName?: string
@@ -1416,7 +1416,7 @@ export interface DesktopConnectionConfigInput {
   sshUser?: string
   sshPort?: number | null
   sshKeyPath?: string
-  sshRemoteKunomaxPath?: string
+  sshRemoteMaxPath?: string
   sshRemoteProfile?: string
   // For a URL-remote/cloud per-profile override: the profile name on the remote
   // host when it differs from this Desktop routing label.
@@ -1430,7 +1430,7 @@ export interface DesktopConnectionTestResult {
   reachable?: boolean
   sshError?:
     | 'auth-failed'
-    | 'kunomax-not-found'
+    | 'max-not-found'
     | 'host-key-changed'
     | 'interactive-auth'
     | 'timeout'
@@ -1441,8 +1441,8 @@ export interface DesktopConnectionTestResult {
     | null
   error?: string | null
   host?: string
-  remoteKunomaxPath?: string
-  remoteKunomaxVersion?: string
+  remoteMaxPath?: string
+  remoteMaxVersion?: string
   remotePlatform?: string
 }
 
@@ -1464,7 +1464,7 @@ export interface DesktopRegistryConnection {
   user?: string
   port?: number
   keyPath?: string
-  remoteKunomaxPath?: string
+  remoteMaxPath?: string
   remoteProfile?: string
   agentExec?: boolean
   tokenSet: boolean
@@ -1478,7 +1478,7 @@ export interface DesktopRegistryConnection {
   // connections sharing it are one physical backend registered under two
   // addresses (display-only "Same backend as …" hint in Settings).
   installId?: string
-  // Kunomax Cloud machine sync: the account (`${userId}:${orgId}`, CloudAccount.id) and the
+  // Max Cloud machine sync: the account (`${userId}:${orgId}`, CloudAccount.id) and the
   // portal machine this row stands for, and whether the sync saved it (vs adopted a row the
   // user saved by hand). See electron/cloud-machines-types.ts.
   cloudAccountId?: string
@@ -1522,7 +1522,7 @@ export interface DesktopRegistryConnectionInput {
   user?: string
   port?: null | number
   keyPath?: string
-  remoteKunomaxPath?: string
+  remoteMaxPath?: string
   remoteProfile?: string
   agentExec?: boolean
 }
@@ -1695,7 +1695,7 @@ export interface DesktopOauthLogoutResult {
   connected: boolean
 }
 
-// --- Kunomax Cloud ---
+// --- Max Cloud ---
 
 export interface DesktopCloudStatus {
   // The portal base URL the desktop talks to (default or env-overridden).
@@ -1705,7 +1705,7 @@ export interface DesktopCloudStatus {
   signedIn: boolean
 }
 
-// A discovered Kunomax Cloud agent — the trimmed DTO from NAS GET /api/agents.
+// A discovered Max Cloud agent — the trimmed DTO from NAS GET /api/agents.
 export interface DesktopCloudAgent {
   id: string
   name: string
@@ -1748,7 +1748,7 @@ export interface DesktopBootProgress {
   /** The kind of the error main reported, when it has one the overlay reads (an SSH gateway attach failure). */
   errorKind?: string | null
   fakeMode: boolean
-  /** True when the boot failure is a Kunomax Cloud agent that is down (HTTP 502/503/504). */
+  /** True when the boot failure is a Max Cloud agent that is down (HTTP 502/503/504). */
   isCloudBackendDown?: boolean
   message: string
   phase: string
@@ -1853,7 +1853,7 @@ export type DesktopBootstrapEvent =
       docsUrl: string
     }
 
-export interface KunomaxApiRequest {
+export interface MaxApiRequest {
   /** Transfer-only pin checked against the resolved registry backend on each send. */
   expectedTransferUrl?: string
   /** Transfer-only pin for an SSH source, checked against its saved row on each send. */
@@ -1887,7 +1887,7 @@ export interface KunomaxApiRequest {
   priority?: 'foreground'
 }
 
-export interface KunomaxPreviewTarget {
+export interface MaxPreviewTarget {
   binary?: boolean
   byteSize?: number
   kind: 'file' | 'url'
@@ -1902,7 +1902,7 @@ export interface KunomaxPreviewTarget {
   url: string
 }
 
-export interface KunomaxReadFileTextResult {
+export interface MaxReadFileTextResult {
   binary?: boolean
   byteSize?: number
   language?: string
@@ -1918,26 +1918,26 @@ export interface KunomaxReadFileTextResult {
  *  file, or a path under a cleared /tmp, is an expected outcome that the
  *  renderer already displays as "preview unavailable". Other errors still
  *  reject as before. */
-export interface KunomaxReadFileErrorResult {
+export interface MaxReadFileErrorResult {
   ok: false
   error: string
   message: string
   path?: string
 }
 
-export interface KunomaxPreviewWatchOptions {
+export interface MaxPreviewWatchOptions {
   connectionId?: string
   profile?: string
   sessionId?: string
 }
 
-export interface KunomaxPreviewWatch {
+export interface MaxPreviewWatch {
   id: string
   path: string
 }
 
 // What the "Start work" flow asks `git worktree add` for.
-export interface KunomaxWorktreeAddOptions {
+export interface MaxWorktreeAddOptions {
   name?: string
   branch?: string
   base?: string
@@ -1948,7 +1948,7 @@ export interface KunomaxWorktreeAddOptions {
 
 // A real git worktree as reported by `git worktree list` (source of truth for
 // the "Start work" flow), as opposed to the session-cwd-derived grouping above.
-export interface KunomaxGitWorktree {
+export interface MaxGitWorktree {
   path: string
   branch: null | string
   isMain: boolean
@@ -1962,7 +1962,7 @@ export interface KunomaxGitWorktree {
 // that a selection switches the main checkout, and does not make
 // `.worktrees/main`. `isRemote` means that a selection first makes a local
 // branch that tracks the remote one.
-export interface KunomaxGitBranch {
+export interface MaxGitBranch {
   name: string
   checkedOut: boolean
   isDefault: boolean
@@ -1974,7 +1974,7 @@ export interface KunomaxGitBranch {
 // refs. `isRemote` distinguishes `origin/main` from a local `main` (the UI
 // may show a remote glyph); `isDefault` flags origin/HEAD so the dialog can
 // preselect it.
-export interface KunomaxGitBaseBranch {
+export interface MaxGitBaseBranch {
   name: string
   isRemote: boolean
   isDefault: boolean
@@ -1982,7 +1982,7 @@ export interface KunomaxGitBaseBranch {
 
 // A single changed path from `git status --porcelain=v2`, classified by state
 // so the coding rail / switcher can group + open the right diff.
-export interface KunomaxRepoStatusFile {
+export interface MaxRepoStatusFile {
   path: string
   staged: boolean
   unstaged: boolean
@@ -1992,7 +1992,7 @@ export interface KunomaxRepoStatusFile {
 
 // Compact working-tree status for the composer coding rail (parsed from
 // `git status --porcelain=v2 --branch`).
-export interface KunomaxRepoStatus {
+export interface MaxRepoStatus {
   branch: null | string
   // The repo's trunk ("main" / "master" / …), so the UI can offer "branch off
   // the default" from anywhere. Null when no trunk is detected.
@@ -2011,16 +2011,16 @@ export interface KunomaxRepoStatus {
   added: number
   removed: number
   // Capped changed-file list (REPO_STATUS_FILE_CAP) for the diff/open actions.
-  files: KunomaxRepoStatusFile[]
+  files: MaxRepoStatusFile[]
 }
 
 // Diff scope for the review pane, mirroring Codex: uncommitted working-tree
 // changes, all changes vs the branch base, or everything since the current
 // turn began.
-export type KunomaxReviewScope = 'branch' | 'lastTurn' | 'uncommitted'
+export type MaxReviewScope = 'branch' | 'lastTurn' | 'uncommitted'
 
 // One changed file in the review pane (status letter, +/- lines, staged flag).
-export interface KunomaxReviewFile {
+export interface MaxReviewFile {
   path: string
   added: number
   removed: number
@@ -2029,15 +2029,15 @@ export interface KunomaxReviewFile {
   staged: boolean
 }
 
-export interface KunomaxReviewList {
-  files: KunomaxReviewFile[]
+export interface MaxReviewList {
+  files: MaxReviewFile[]
   // The resolved base ref the scope diffed against (branch merge-base / turn
   // baseline), or null for the uncommitted scope.
   base: null | string
 }
 
 // The branch's PR (if any) as reported by `gh pr view`.
-export interface KunomaxReviewPr {
+export interface MaxReviewPr {
   url: string
   state: string
   number: number
@@ -2045,7 +2045,7 @@ export interface KunomaxReviewPr {
 
 // One repo's PRs as reported by `gh pr list`, each tied to the branch it was
 // opened from — how a session row finds its own PR.
-export interface KunomaxBranchPullRequest {
+export interface MaxBranchPullRequest {
   branch: string
   draft: boolean
   number: number
@@ -2055,43 +2055,43 @@ export interface KunomaxBranchPullRequest {
   url: string
 }
 
-export interface KunomaxRepoPullRequests {
+export interface MaxRepoPullRequests {
   ghReady: boolean
-  prs: KunomaxBranchPullRequest[]
+  prs: MaxBranchPullRequest[]
 }
 
 // gh availability/auth + the current branch's PR — drives the review pane's PR
 // button (disabled when gh isn't ready, "Open PR" vs "Create PR" otherwise).
-export interface KunomaxReviewShipInfo {
+export interface MaxReviewShipInfo {
   ghReady: boolean
-  pr: KunomaxReviewPr | null
+  pr: MaxReviewPr | null
 }
 
-export interface KunomaxReadDirEntry {
+export interface MaxReadDirEntry {
   name: string
   path: string
   isDirectory: boolean
 }
 
-export interface KunomaxReadDirResult {
-  entries: KunomaxReadDirEntry[]
+export interface MaxReadDirResult {
+  entries: MaxReadDirEntry[]
   error?: string
 }
 
-export interface KunomaxPreviewFileChanged {
+export interface MaxPreviewFileChanged {
   id: string
   path: string
   url: string
 }
 
 /** Backend-provided source identity, not an authorization token. */
-export interface KunomaxStagedUpload {
+export interface MaxStagedUpload {
   install_id: string
   path: string
   profile_home: string
 }
 
-export interface KunomaxSelectPathsOptions {
+export interface MaxSelectPathsOptions {
   title?: string
   defaultPath?: string
   directories?: boolean

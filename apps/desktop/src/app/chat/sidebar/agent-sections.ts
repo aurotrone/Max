@@ -1,10 +1,10 @@
 import { useStore } from '@nanostores/react'
 import { useMemo } from 'react'
 
-import { $botMeta, $lastRoster } from '@/plugins/kunomax-bots/data'
-import { screenBotForRoute } from '@/plugins/kunomax-bots/screen-portal'
-import type { RosterRow } from '@/plugins/kunomax-bots/types'
-import { $botSections, groupRowsBySection, type SectionBlock } from '@/plugins/kunomax-bots/user-sections'
+import { $botMeta, $lastRoster } from '@/plugins/max-bots/data'
+import { screenBotForRoute } from '@/plugins/max-bots/screen-portal'
+import type { RosterRow } from '@/plugins/max-bots/types'
+import { $botSections, groupRowsBySection, type SectionBlock } from '@/plugins/max-bots/user-sections'
 
 import { useBotModeLoaded } from './simplified-bot-chat-row'
 import { type SimplifiedAgent, useSimplifiedOwner } from './use-simplified-agents'

@@ -3,12 +3,12 @@ name: fitness-nutrition
 description: "Workout planning, macros, and body metrics via wger/USDA."
 platforms: [linux, macos, windows]
 version: 1.0.0
-author: Hailey Marshall (haileymarshall), Kunomax Agent
+author: Hailey Marshall (haileymarshall), Max Agent
 authors:
   - haileymarshall
 license: MIT
 metadata:
-  kunomax:
+  max:
     tags: [health, fitness, nutrition, gym, workout, diet, exercise]
     category: health
     prerequisites:

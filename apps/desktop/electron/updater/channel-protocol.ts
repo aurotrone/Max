@@ -95,7 +95,7 @@ const VERSION =
 const ARCHIVE_REF = /^rc\.(?:[1-9]\d*)-v(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/
 
 // Published channel builds may still carry these retired bundle environment keys.
-const RETIRED_BUNDLE_ENV_KEYS = new Set(['KUNOMAX_SKIP_INTRO', 'KUNOMAX_GUEST_ONBOARDING'])
+const RETIRED_BUNDLE_ENV_KEYS = new Set(['MAX_SKIP_INTRO', 'MAX_GUEST_ONBOARDING'])
 
 function parseChannelJson(body: string): unknown {
   const parsed: unknown = JSON.parse(body)
@@ -368,11 +368,11 @@ function request(fields: Fields): ChannelRequest {
 
   // Match the build-time allowlist: a channel request cannot inject process flags.
   const allowed = new Set([
-    'KUNOMAX_HOME',
-    'KUNOMAX_DATA_DIR_SUFFIX',
-    'KUNOMAX_DESKTOP_USER_DATA_DIR',
-    'KUNOMAX_SHARED_AUTH_DIR',
-    'KUNOMAX_PREVIEW_FULL_CONNECTORS'
+    'MAX_HOME',
+    'MAX_DATA_DIR_SUFFIX',
+    'MAX_DESKTOP_USER_DATA_DIR',
+    'MAX_SHARED_AUTH_DIR',
+    'MAX_PREVIEW_FULL_CONNECTORS'
   ])
 
   for (const key of environment.keys()) {

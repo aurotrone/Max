@@ -1,4 +1,4 @@
-"""What a running tool call can ask Kunomax, read from the thread or context it runs on.
+"""What a running tool call can ask Max, read from the thread or context it runs on.
 
 **Interruption.** Interrupt signaling is per thread, so interrupting one agent session does not
 kill tools in other sessions (the gateway runs many agents in one process). The agent passes its execution thread id to set_interrupt(); tools call
@@ -26,9 +26,9 @@ until someone shows it acts only through the agent's sandbox:
 A local install (no scope, or a local one) is untouched: neither set is consulted, and every
 function here answers "allowed", with one exception. The features that start a command the profile's
 own files name (:data:`RUNS_PROFILE_COMMANDS`) are also off while a plugin runs this process's
-profile elsewhere (``kunomax_cli.profiles_run_elsewhere``): that backend writes those files and starts
-the commands itself, so no host process does, whichever command asks (``kunomax hooks test``,
-``kunomax mcp test``, a process that was already running when the profile was marked).
+profile elsewhere (``max_cli.profiles_run_elsewhere``): that backend writes those files and starts
+the commands itself, so no host process does, whichever command asks (``max hooks test``,
+``max mcp test``, a process that was already running when the profile was marked).
 
 **Worker threads.** A bare ``threading.Thread`` / ``ThreadPoolExecutor`` worker starts with an empty
 ``contextvars.Context`` and no thread-local approval/sudo callbacks, so tool dispatch inside it
@@ -71,8 +71,8 @@ logger = logging.getLogger(__name__)
 
 # --- Interruption ---
 
-# Opt-in debug tracing — pairs with KUNOMAX_DEBUG_INTERRUPT in terminal_backends/environment.py.
-_DEBUG_INTERRUPT = env_var_enabled("KUNOMAX_DEBUG_INTERRUPT")
+# Opt-in debug tracing — pairs with MAX_DEBUG_INTERRUPT in terminal_backends/environment.py.
+_DEBUG_INTERRUPT = env_var_enabled("MAX_DEBUG_INTERRUPT")
 # The trace has its own logger, so forcing its level leaves the other sections of this file alone.
 _interrupt_trace = logger.getChild("interrupt")
 if _DEBUG_INTERRUPT:
@@ -91,7 +91,7 @@ _lock = threading.Lock()
 # ``contextvars.copy_context()``, so a guard chain moved onto that worker still honours
 # ``/stop`` aimed at the tool thread that spawned it (``is_interrupted`` checks both).
 acting_for_tid: contextvars.ContextVar[int | None] = contextvars.ContextVar(
-    "kunomax_interrupt_acting_for_tid", default=None,
+    "max_interrupt_acting_for_tid", default=None,
 )
 
 
@@ -256,9 +256,9 @@ def hosted_tool_refusal(tool_name: str) -> Optional[str]:
 def _home_elsewhere() -> bool:
     """Whether a plugin runs this process's profile elsewhere (the home a multi-profile host has
     bound for the caller). Kept per home, so asking at every hook event is cheap."""
-    from kunomax_cli.profiles_run_elsewhere import home_runs_elsewhere
-    from kunomax_constants import get_kunomax_home
-    return home_runs_elsewhere(get_kunomax_home())
+    from max_cli.profiles_run_elsewhere import home_runs_elsewhere
+    from max_constants import get_max_home
+    return home_runs_elsewhere(get_max_home())
 
 
 def host_feature_enabled(feature: str) -> bool:
@@ -276,9 +276,9 @@ def host_feature_refusal(feature: str, what: str) -> Optional[str]:
     if host_feature_enabled(feature):
         return None
     if not _hosted():
-        from kunomax_cli.profiles_run_elsewhere import run_elsewhere_for_home
-        from kunomax_constants import get_kunomax_home
-        if (elsewhere := run_elsewhere_for_home(get_kunomax_home())) is not None:
+        from max_cli.profiles_run_elsewhere import run_elsewhere_for_home
+        from max_constants import get_max_home
+        if (elsewhere := run_elsewhere_for_home(get_max_home())) is not None:
             return elsewhere.message()
     return _message(what, f"it uses this host's {feature.replace('_', ' ')}")
 
@@ -312,14 +312,14 @@ def prompt_callback_accessors():
 
 def _get_tool_whitelist():
     """The thread's ``pre_tool_call`` tool whitelist as ``(allowed, deny_fmt)``, or None."""
-    from kunomax_cli.plugins import _thread_tool_whitelist
+    from max_cli.plugins import _thread_tool_whitelist
 
     allowed = getattr(_thread_tool_whitelist, "allowed", None)
     return None if allowed is None else (allowed, getattr(_thread_tool_whitelist, "fmt", None))
 
 
 def _set_tool_whitelist(state) -> None:
-    from kunomax_cli.plugins import clear_thread_tool_whitelist, set_thread_tool_whitelist
+    from max_cli.plugins import clear_thread_tool_whitelist, set_thread_tool_whitelist
 
     if state is None:
         clear_thread_tool_whitelist()
@@ -442,7 +442,7 @@ def run_async(coro):
                 worker_loop.close()
 
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
-        # Carry profile + approval/sudo context so get_kunomax_home() resolves correctly.
+        # Carry profile + approval/sudo context so get_max_home() resolves correctly.
         future = pool.submit(propagate_context_to_thread(_run_in_worker))
         try:
             return future.result(timeout=300)

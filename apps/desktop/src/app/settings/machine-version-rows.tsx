@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useState } from 'react'
 

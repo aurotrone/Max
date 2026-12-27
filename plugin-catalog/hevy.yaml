@@ -1,14 +1,14 @@
 name: hevy
 title: "Hevy (unofficial)"
-repo: https://github.com/adrianlaborda/kunomax-hevy
+repo: https://github.com/adrianlaborda/max-hevy
 sha: "6aba642f9c90b3bee151b2d53029bb0e431ec064"
 version: "0.1.0"
-description: "Unofficial community plugin for Hevy strength training through Hevy's official public API: workouts, exercise progress with estimated 1RM, personal records, weekly sets per muscle group against your own baseline (hevy_training_load), consistency, routines and body measurements. Kunomax can also log workouts, build routines and record measurements, each one approved by you first (Kunomax' approval gate; the ask-before-writing setting can turn it off). Needs Hevy Pro. Fifteen tools: nine read-only, six that write. The key is entered in Kunomax Desktop under Settings > Plugins > hevy (or with kunomax config set), stored in the profile's .env as HEVY_API_KEY and read through Kunomax's secret route. Disclosure: unofficial, not affiliated with Hevy. Contacts only api.hevyapp.com, over HTTPS, with the key in the api-key header. Workouts and exercise templates are cached under the profile's plugin-data folder (the cache includes workout notes). No background threads, telemetry or self-update."
+description: "Unofficial community plugin for Hevy strength training through Hevy's official public API: workouts, exercise progress with estimated 1RM, personal records, weekly sets per muscle group against your own baseline (hevy_training_load), consistency, routines and body measurements. Max can also log workouts, build routines and record measurements, each one approved by you first (Max' approval gate; the ask-before-writing setting can turn it off). Needs Hevy Pro. Fifteen tools: nine read-only, six that write. The key is entered in Max Desktop under Settings > Plugins > hevy (or with max config set), stored in the profile's .env as HEVY_API_KEY and read through Max's secret route. Disclosure: unofficial, not affiliated with Hevy. Contacts only api.hevyapp.com, over HTTPS, with the key in the api-key header. Workouts and exercise templates are cached under the profile's plugin-data folder (the cache includes workout notes). No background threads, telemetry or self-update."
 maintainer: adrianlaborda
 tier: community
 category: tools
-docs_url: https://github.com/adrianlaborda/kunomax-hevy#readme
-requires_kunomax: ">=0.23.0"
+docs_url: https://github.com/adrianlaborda/max-hevy#readme
+requires_max: ">=0.23.0"
 readme: true
 platforms: []
 known_issues:

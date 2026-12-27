@@ -5,12 +5,12 @@ export { sshGatewayAttachErrorKind, withSshGatewayAttachKind } from '../../share
 
 import { GATEWAY_TICKET_PURPOSES, type GatewayEndpoint, type GatewayTicketPurpose } from './local-gateway'
 /**
- * Desktop's SSH connection to the remote host's own Kunomax gateway: the host commands
- * `kunomax gateway tickets --probe|--serve --json` and `kunomax gateway attach [--start] --json`
- * (kunomax_cli/gateway_runtime_tickets.py, kunomax_cli/gateway_runtime_cli.py).
+ * Desktop's SSH connection to the remote host's own Max gateway: the host commands
+ * `max gateway tickets --probe|--serve --json` and `max gateway attach [--start] --json`
+ * (max_cli/gateway_runtime_tickets.py, max_cli/gateway_runtime_cli.py).
  *
  * - The probe runs once per connect. Only a definite answer that the host lacks it (the command
- *   ran and exited non-zero, as an older Kunomax without `tickets` does, or answered without
+ *   ran and exited non-zero, as an older Max without `tickets` does, or answered without
  *   protocol 1 and every ticket purpose Desktop mints) gets null, and the caller keeps today's
  *   private `serve --isolated` path. A probe that ends without an answer is retried, then fails
  *   the connect: it never selects the private serve.
@@ -26,9 +26,9 @@ import { backendProfileArg } from './profile-id-guard'
 import {
   assertRemoteInstallUpdateClear,
   expandRemotePath,
-  locateKunomax,
-  probeKunomaxVersion,
-  probeRemoteKunomaxHome
+  locateMax,
+  probeMaxVersion,
+  probeRemoteMaxHome
 } from './remote-lifecycle'
 import { controlSocketPath, SSH_ERROR, withRemoteTimeout } from './ssh-connection'
 import { createSshLineChannel, type RemoteLineStream, type SshLineChannel } from './ssh-line-channel'
@@ -94,7 +94,7 @@ function gatewayRetry(ssh: SshGatewayExec, profile: string, now = Date.now) {
 /** What Desktop needs from `tickets --serve`: every purpose it mints (REST grants, the profile
  *  create/rename/delete grants and the host-scoped socket ticket), from the one list. */
 export const REQUIRED_TICKET_PURPOSES = GATEWAY_TICKET_PURPOSES
-// Probe budget. The first `kunomax` call after an update prepares the install and has been seen to
+// Probe budget. The first `max` call after an update prepares the install and has been seen to
 // take about 50-60 s, so one attempt gets 75 s. Every attempt shares the connect deadline below.
 export const PROBE_TIMEOUT_MS = 75_000
 export const PROBE_ATTEMPTS = 2
@@ -121,7 +121,7 @@ export function probeAttemptBoundMs(timeoutMs: number): number {
   return timeoutMs + PROBE_LOCAL_MARGIN_MS
 }
 
-/** `attach --start` may prepare Kunomax after an update before its gateway answers. */
+/** `attach --start` may prepare Max after an update before its gateway answers. */
 export const ATTACH_TIMEOUT_MS = 90_000
 /** The remote `--timeout` is the local bound less this, so the verdict arrives before it. */
 const ATTACH_REMOTE_MARGIN_MS = 15_000
@@ -130,10 +130,10 @@ const ATTACH_MIN_MS = ATTACH_REMOTE_MARGIN_MS + 5_000
 /** What the flow keeps after attach: the forward (DEFAULT_FORWARD_TIMEOUT_MS, 15 s) and the ticket
  *  command's hello (20 s). */
 export const ATTACH_FOLLOW_UP_RESERVE_MS = 35_000
-const EXIT_MARKER = '__KUNOMAX_DESKTOP_EXIT='
+const EXIT_MARKER = '__MAX_DESKTOP_EXIT='
 
 export const SERVICE_SESSION_NOT_RUNNING =
-  "Kunomax gateway is not running on that machine. Start Kunomax from a normal (non-administrator) window on that machine's desktop."
+  "Max gateway is not running on that machine. Start Max from a normal (non-administrator) window on that machine's desktop."
 
 export interface GatewayTicketsProbe {
   protocol: number
@@ -151,8 +151,8 @@ export interface SshGatewayExec {
   openLines(command: string): RemoteLineStream
 }
 
-/** The remote `kunomax` argv prefix, already shell-safe (`expandRemotePath` output). */
-export type RemoteKunomaxCommand = string
+/** The remote `max` argv prefix, already shell-safe (`expandRemotePath` output). */
+export type RemoteMaxCommand = string
 
 function lastJsonLine(stdout: string): any {
   const lines = String(stdout || '')
@@ -199,7 +199,7 @@ function profileArgs(profile: string): string {
 
   // Leaving `--profile` off would also follow the saved active_profile: refuse a name that is not one.
   if (!pinned) {
-    throw attachError(`The remote Kunomax profile '${String(profile).trim()}' is not a valid profile name. Select an existing remote profile.`, 'gateway-attach-refused', {}, { optOut: false })
+    throw attachError(`The remote Max profile '${String(profile).trim()}' is not a valid profile name. Select an existing remote profile.`, 'gateway-attach-refused', {}, { optOut: false })
   }
 
   // backendProfileArg only passes a profile slug, so it needs no quoting.
@@ -219,13 +219,13 @@ export type ProbeOutcome =
  * hung CLI) is indeterminate.
  */
 export function classifyProbeOutput(stdout: string): ProbeOutcome {
-  const probe = parseTicketsProbe(String(stdout || '').replace(/__KUNOMAX_DESKTOP_EXIT=\d+/g, ''))
+  const probe = parseTicketsProbe(String(stdout || '').replace(/__MAX_DESKTOP_EXIT=\d+/g, ''))
 
   if (probe) {
     return { kind: 'supported', probe }
   }
 
-  const exit = /__KUNOMAX_DESKTOP_EXIT=(\d+)/.exec(String(stdout || ''))
+  const exit = /__MAX_DESKTOP_EXIT=(\d+)/.exec(String(stdout || ''))
 
   if (!exit) {
     return { kind: 'indeterminate', reason: 'the probe reported no exit status' }
@@ -243,23 +243,23 @@ export function classifyProbeOutput(stdout: string): ProbeOutcome {
   }
 }
 
-export function probeCommand(kunomax: RemoteKunomaxCommand, timeoutMs = PROBE_TIMEOUT_MS): string {
+export function probeCommand(max: RemoteMaxCommand, timeoutMs = PROBE_TIMEOUT_MS): string {
   // The remote watchdog outlives the budget slightly, so a hung CLI never orphans there; the
   // subshell keeps its `exit` from skipping the exit-status line.
   const remoteSecs = Math.ceil((timeoutMs + PROBE_REMOTE_MARGIN_MS) / 1000)
 
-  return `(${withRemoteTimeout(`${kunomax} gateway tickets --probe --json 2>/dev/null`, remoteSecs)}); echo "${EXIT_MARKER}$?"`
+  return `(${withRemoteTimeout(`${max} gateway tickets --probe --json 2>/dev/null`, remoteSecs)}); echo "${EXIT_MARKER}$?"`
 }
 
 /**
- * `kunomax gateway tickets --probe --json`: the probe for a usable host, null for a host whose
- * Kunomax definitely lacks it. A run that ends without an answer (timeout, dropped transport,
+ * `max gateway tickets --probe --json`: the probe for a usable host, null for a host whose
+ * Max definitely lacks it. A run that ends without an answer (timeout, dropped transport,
  * killed CLI) is retried; if every attempt is indeterminate this throws
  * `gateway-probe-indeterminate`, so a slow host never gets a private serve beside its gateway.
  */
 export async function probeSshGateway(
   ssh: SshGatewayExec,
-  kunomax: RemoteKunomaxCommand,
+  max: RemoteMaxCommand,
   {
     timeoutMs = PROBE_TIMEOUT_MS,
     attempts = PROBE_ATTEMPTS,
@@ -284,7 +284,7 @@ export async function probeSshGateway(
     let outcome: ProbeOutcome
 
     try {
-      outcome = classifyProbeOutput(await ssh.exec(probeCommand(kunomax, budget), { timeoutMs: probeAttemptBoundMs(budget) }))
+      outcome = classifyProbeOutput(await ssh.exec(probeCommand(max, budget), { timeoutMs: probeAttemptBoundMs(budget) }))
     } catch (error: any) {
       if (error?.kind === 'superseded') {
         throw error
@@ -305,25 +305,25 @@ export async function probeSshGateway(
   }
 
   throw attachError(
-    `Could not tell whether Kunomax on this host can attach Desktop to its gateway (${reason}). ` +
+    `Could not tell whether Max on this host can attach Desktop to its gateway (${reason}). ` +
       'Desktop did not start a private session instead. Check the SSH connection and retry.',
     'gateway-probe-indeterminate'
   )
 }
 
-export function attachCommand(kunomax: RemoteKunomaxCommand, profile: string, start: boolean, timeoutMs = ATTACH_TIMEOUT_MS): string {
+export function attachCommand(max: RemoteMaxCommand, profile: string, start: boolean, timeoutMs = ATTACH_TIMEOUT_MS): string {
   const waitSeconds = Math.max(1, Math.floor((timeoutMs - ATTACH_REMOTE_MARGIN_MS) / 1000))
 
   // stdout carries the verdict even when attach exits non-zero; the marker keeps that code
   // without turning a refusal into a transport failure.
   return (
-    `${kunomax}${profileArgs(profile)} gateway attach${start ? ' --start' : ''} --json --timeout ${waitSeconds} 2>/dev/null; ` +
+    `${max}${profileArgs(profile)} gateway attach${start ? ' --start' : ''} --json --timeout ${waitSeconds} 2>/dev/null; ` +
     `echo "${EXIT_MARKER}$?"`
   )
 }
 
-export function ticketsServeCommand(kunomax: RemoteKunomaxCommand, profile: string): string {
-  return `${kunomax}${profileArgs(profile)} gateway tickets --serve --json`
+export function ticketsServeCommand(max: RemoteMaxCommand, profile: string): string {
+  return `${max}${profileArgs(profile)} gateway tickets --serve --json`
 }
 
 /** The way out of an attach failure on a host the private `serve --isolated` path would serve. */
@@ -379,30 +379,30 @@ function attachable(payload: any): boolean {
 }
 
 /**
- * `kunomax gateway attach [--start] --json`. Resolves the endpoint it attached to; rejects with the
+ * `max gateway attach [--start] --json`. Resolves the endpoint it attached to; rejects with the
  * gateway's own message. `kind`: `gateway-not-running` (service session, nothing running),
  * `gateway-attach-retry` (still starting, going away, command could not finish: try again as a lost
  * connection), `gateway-attach-refused` (any other refusal: shown as is).
  */
 export async function attachSshGateway(
   ssh: SshGatewayExec,
-  kunomax: RemoteKunomaxCommand,
+  max: RemoteMaxCommand,
   { profile = '', start = true, timeoutMs = ATTACH_TIMEOUT_MS }: { profile?: string; start?: boolean; timeoutMs?: number } = {}
 ): Promise<{ endpoint: GatewayEndpoint; payload: any }> {
-  const command = attachCommand(kunomax, profile, start, timeoutMs)
+  const command = attachCommand(max, profile, start, timeoutMs)
   let stdout: string
 
   try {
     stdout = await ssh.exec(command, { timeoutMs })
   } catch (cause: any) {
-    throw attachError(`Could not run kunomax gateway attach: ${cause?.message || cause}`, 'gateway-attach-retry', { cause })
+    throw attachError(`Could not run max gateway attach: ${cause?.message || cause}`, 'gateway-attach-retry', { cause })
   }
 
-  const code = Number(/__KUNOMAX_DESKTOP_EXIT=(\d+)/.exec(stdout)?.[1] ?? NaN)
-  const payload = lastJsonLine(stdout.replace(/__KUNOMAX_DESKTOP_EXIT=\d+/, ''))
+  const code = Number(/__MAX_DESKTOP_EXIT=(\d+)/.exec(stdout)?.[1] ?? NaN)
+  const payload = lastJsonLine(stdout.replace(/__MAX_DESKTOP_EXIT=\d+/, ''))
 
   if (!payload) {
-    throw attachError(`kunomax gateway attach gave no answer (exit ${Number.isNaN(code) ? 'unknown' : code}).`, 'gateway-attach-retry')
+    throw attachError(`max gateway attach gave no answer (exit ${Number.isNaN(code) ? 'unknown' : code}).`, 'gateway-attach-retry')
   }
 
   if (code === 0 && attachable(payload) && payload.endpoint) {
@@ -432,7 +432,7 @@ export interface SshGatewayTickets {
  */
 export function createSshGatewayTickets(
   ssh: SshGatewayExec,
-  kunomax: RemoteKunomaxCommand,
+  max: RemoteMaxCommand,
   endpoint: GatewayEndpoint,
   { profile = '', requestTimeoutMs, helloTimeoutMs, now }: { profile?: string; now?: () => number; requestTimeoutMs?: number; helloTimeoutMs?: number } = {}
 ): SshGatewayTickets & { channel: SshLineChannel } {
@@ -441,7 +441,7 @@ export function createSshGatewayTickets(
     open: () => {
       retry.check()
 
-      return ssh.openLines(ticketsServeCommand(kunomax, profile))
+      return ssh.openLines(ticketsServeCommand(max, profile))
     },
     onTimeout: retry.failed,
     helloTimeoutMs,
@@ -518,7 +518,7 @@ export interface SshGatewayConnection {
 
 export interface ConnectSshGatewayDeps {
   ssh: SshGatewayExec
-  kunomax: RemoteKunomaxCommand
+  max: RemoteMaxCommand
   profile?: string
   probe?: GatewayTicketsProbe | null
   openForward: (remotePort: number, remoteHost: string) => Promise<number>
@@ -545,10 +545,10 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
   const deadlineAt = deps.deadlineAt ?? now() + SSH_GATEWAY_CONNECT_DEADLINE_MS
 
   const probe =
-    deps.probe === undefined ? await probeSshGateway(deps.ssh, deps.kunomax, { assertCurrent: deps.assertCurrent, deadlineAt, now }) : deps.probe
+    deps.probe === undefined ? await probeSshGateway(deps.ssh, deps.max, { assertCurrent: deps.assertCurrent, deadlineAt, now }) : deps.probe
 
   if (!probe) {
-    log('host has no usable kunomax gateway tickets; keeping the private serve path')
+    log('host has no usable max gateway tickets; keeping the private serve path')
 
     return null
   }
@@ -564,12 +564,12 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
   const attachTimeoutMs = Math.min(deps.attachTimeoutMs ?? ATTACH_TIMEOUT_MS, deadlineAt - now() - ATTACH_FOLLOW_UP_RESERVE_MS)
 
   if (attachTimeoutMs < ATTACH_MIN_MS) {
-    const error = attachError('Kunomax on this host took too long to answer before Desktop could attach. Retry the connection.', 'gateway-attach-retry')
+    const error = attachError('Max on this host took too long to answer before Desktop could attach. Retry the connection.', 'gateway-attach-retry')
     retry.failed(error)
     throw error
   }
 
-  const { endpoint } = await attachSshGateway(deps.ssh, deps.kunomax, { profile: deps.profile, start, timeoutMs: attachTimeoutMs }).catch(error => {
+  const { endpoint } = await attachSshGateway(deps.ssh, deps.max, { profile: deps.profile, start, timeoutMs: attachTimeoutMs }).catch(error => {
     deps.assertCurrent?.()
     const excluded = ['superseded', SSH_ERROR.AUTH_FAILED, SSH_ERROR.HOST_KEY_CHANGED, SSH_ERROR.INTERACTIVE_AUTH]
     if (error?.kind === 'gateway-attach-retry' && !excluded.includes(error.cause?.kind)) {
@@ -584,7 +584,7 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
   const remotePort = Number(origin.port)
   const remoteHost = origin.hostname
   const localPort = await deps.openForward(remotePort, remoteHost)
-  const tickets = createSshGatewayTickets(deps.ssh, deps.kunomax, endpoint, { profile: deps.profile, now })
+  const tickets = createSshGatewayTickets(deps.ssh, deps.max, endpoint, { profile: deps.profile, now })
 
   const detach = async () => {
     await tickets.close().catch(() => undefined)
@@ -616,34 +616,34 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
 
 export interface PosixSshGatewayResult {
   gateway: SshGatewayConnection
-  kunomaxPath: string
-  kunomaxHome: string
-  kunomaxVersion: string
+  maxPath: string
+  maxHome: string
+  maxVersion: string
 }
 
 /**
- * The gateway path of a Linux/macOS SSH connect: the same update-marker gate and `kunomax` lookup
+ * The gateway path of a Linux/macOS SSH connect: the same update-marker gate and `max` lookup
  * as the private serve path, then `connectSshGateway`. Null: keep the private serve path.
  */
 export async function connectPosixSshGateway(
-  deps: Omit<ConnectSshGatewayDeps, 'kunomax' | 'ssh'> & { ssh: any; remoteKunomaxPath?: string }
+  deps: Omit<ConnectSshGatewayDeps, 'max' | 'ssh'> & { ssh: any; remoteMaxPath?: string }
 ): Promise<null | PosixSshGatewayResult> {
   const { ssh } = deps
   // The deadline covers the lookups below too.
   const deadlineAt = deps.deadlineAt ?? (deps.now ?? Date.now)() + SSH_GATEWAY_CONNECT_DEADLINE_MS
-  const kunomaxHome = await probeRemoteKunomaxHome(ssh)
-  await assertRemoteInstallUpdateClear(ssh, kunomaxHome)
-  const kunomaxPath = await locateKunomax(ssh, deps.remoteKunomaxPath || '')
-  await assertRemoteInstallUpdateClear(ssh, kunomaxHome, kunomaxPath)
-  const gateway = await connectSshGateway({ ...deps, ssh, kunomax: expandRemotePath(kunomaxPath), deadlineAt })
+  const maxHome = await probeRemoteMaxHome(ssh)
+  await assertRemoteInstallUpdateClear(ssh, maxHome)
+  const maxPath = await locateMax(ssh, deps.remoteMaxPath || '')
+  await assertRemoteInstallUpdateClear(ssh, maxHome, maxPath)
+  const gateway = await connectSshGateway({ ...deps, ssh, max: expandRemotePath(maxPath), deadlineAt })
 
   if (!gateway) {
     return null
   }
 
-  const kunomaxVersion = (await probeKunomaxVersion(ssh, kunomaxPath).catch(() => '')) || ''
+  const maxVersion = (await probeMaxVersion(ssh, maxPath).catch(() => '')) || ''
 
-  return { gateway, kunomaxPath, kunomaxHome, kunomaxVersion }
+  return { gateway, maxPath, maxHome, maxVersion }
 }
 
 /** The bootstrap result main publishes for an attached connection: no owned process, no token. */
@@ -655,9 +655,9 @@ export function sshGatewayBootstrapResult(attached: PosixSshGatewayResult, platf
     remotePort: attached.gateway.remotePort,
     remoteHost: attached.gateway.remoteHost,
     platform,
-    kunomaxPath: attached.kunomaxPath,
-    kunomaxHome: attached.kunomaxHome,
-    kunomaxVersion: attached.kunomaxVersion,
+    maxPath: attached.maxPath,
+    maxHome: attached.maxHome,
+    maxVersion: attached.maxVersion,
     ownershipId,
     reused: false
   }

@@ -1,5 +1,5 @@
 {
-  "name": "kunomax-tui",
+  "name": "max-tui",
   "version": "0.0.1",
   "private": true,
   "engines": {
@@ -12,7 +12,7 @@
     "build": "node ../scripts/build/tui.mjs",
     "i18n:keys": "tsx scripts/i18n-keys.ts",
     "i18n:keys:check": "tsx scripts/i18n-keys.ts --check",
-    "build:ink": "pnpm --dir packages/kunomax-ink run build",
+    "build:ink": "pnpm --dir packages/max-ink run build",
     "visual": "node scripts/visual/run.mjs",
     "typecheck": "node ../scripts/build/run-tsrs.mjs --noEmit -p tsconfig.json",
     "lint": "node ../scripts/ci/oxlint-check.mjs src/",
@@ -24,8 +24,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@kunomax/ink": "workspace:*",
-    "@kunomax/shared": "workspace:*",
+    "@max/ink": "workspace:*",
+    "@max/shared": "workspace:*",
     "@nanostores/react": "1.1.0",
     "ink-text-input": "6.0.0",
     "nanostores": "1.4.2",

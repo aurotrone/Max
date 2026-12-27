@@ -1,9 +1,9 @@
 /** The simplified composer's copy contract (HADESK-378), kept out of the line-capped `types.ts`. */
 export interface PortalComposerCopy {
-  messageKunomax: string
+  messageMax: string
   /** The rotating starter lines, each rendered with this chat's agent display name. */
   portalPlaceholders: readonly ((agent: string) => string)[]
-  talkToKunomax: string
+  talkToMax: string
   dictate: string
   /** The dictation switch while it is on. */
   turnOffDictation: string
@@ -12,20 +12,20 @@ export interface PortalComposerCopy {
   dictationStarted: string
   dictationAdded: string
   dictationCanceled: string
-  kunomaxWorking: string
+  maxWorking: string
   stopAnnouncement: string
-  kunomaxListening: (agent: string) => string
-  kunomaxTalking: (agent: string) => string
+  maxListening: (agent: string) => string
+  maxTalking: (agent: string) => string
   announceListening: (agent: string) => string
   announceTalking: (agent: string) => string
-  kunomaxMuted: (agent: string) => string
+  maxMuted: (agent: string) => string
   voiceConversationEnded: string
   fileAdded: (name: string) => string
   voiceOptions: string
   voiceSettings: string
   wakeWordLabel: string
   wakeWordHint: (phrase: string) => string
-  /** The ear listens but cannot hear these agents' phrases, e.g. "'Hey José' (Kunomax)". */
+  /** The ear listens but cannot hear these agents' phrases, e.g. "'Hey José' (Max)". */
   wakeWordUnspellable: (phrases: string) => string
   /** Two agents set one phrase; e.g. "'Hey Team' is also set for b; it opens a". */
   wakeWordPhraseTaken: (phrase: string, agent: string, winner: string) => string

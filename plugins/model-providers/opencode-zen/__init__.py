@@ -7,7 +7,7 @@ chat_completions reasoning translations (GLM-5.2, Kimi K2, DeepSeek, Ox Alpha).
 from typing import Any, Callable
 
 from agent import reasoning_effort as re_
-from kunomax_cli.version_info import kunomax_user_agent
+from max_cli.version_info import max_user_agent
 from providers import register_provider
 from providers.base import LazyHeaders, ProviderProfile
 from datetime import UTC
@@ -15,9 +15,9 @@ from datetime import UTC
 # Attribution headers (same values as OpenRouter / Vercel / Fireworks); via
 # default_headers so they survive model switches and credential rotation.
 _ATTRIBUTION_HEADERS = {
-    "HTTP-Referer": "https://kunomax.cc.cd",
-    "X-Title": "Kunomax Agent",
-    "User-Agent": lambda: kunomax_user_agent("KunomaxAgent"),
+    "HTTP-Referer": "https://max.cc.cd",
+    "X-Title": "Max Agent",
+    "User-Agent": lambda: max_user_agent("MaxAgent"),
 }
 
 
@@ -77,7 +77,7 @@ class OpenCodeGoProfile(ProviderProfile):
         import httpx
 
         from agent.account_usage import AccountUsageSnapshot, AccountUsageWindow
-        from kunomax_cli.runtime_provider import resolve_runtime_provider
+        from max_cli.runtime_provider import resolve_runtime_provider
 
         if api_key is not None and not isinstance(api_key, str):
             return None

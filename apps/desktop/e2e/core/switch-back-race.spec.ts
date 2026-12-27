@@ -5,7 +5,7 @@
  * Session B streams (provider held) -> user opens A -> user returns to B. The
  * return issues a REST page read (/api/sessions/B/messages) that races the
  * live message.complete. Both orders are forced deterministically: the REST
- * read is parked in main (ipcMain 'kunomax:api' wrapper) until the test opens
+ * read is parked in main (ipcMain 'max:api' wrapper) until the test opens
  * it, and the provider stream is parked on a gate. No sleeps.
  *
  * complete-before-hydrate was red on base (reply rendered twice: committed row
@@ -59,7 +59,7 @@ for (const { order, shape } of cases) {
   test(`switch back while away session completes: ${order}${shape === 'reply' ? '' : ` (${shape})`}`, async () => {
     const provider = await startScriptedProvider()
     const sandbox = createCoreSandbox('race')
-    writeProviderHome(sandbox.kunomaxHome, provider.url)
+    writeProviderHome(sandbox.maxHome, provider.url)
     const { app, page } = await launchCoreApp(coreAppEnv(sandbox))
     const ws = recordWebSockets(page)
 
@@ -111,14 +111,14 @@ for (const { order, shape } of cases) {
           // Electron keeps invoke handlers in a private map; if that ever moves,
           // fail loudly here rather than silently not gating.
           const handlers = (ipcMain as any)._invokeHandlers as Map<string, (...args: any[]) => Promise<any>> | undefined
-          const original = handlers?.get('kunomax:api')
+          const original = handlers?.get('max:api')
 
           if (!original) {
             return false
           }
 
-          ipcMain.removeHandler('kunomax:api')
-          ipcMain.handle('kunomax:api', async (event: any, request: any) => {
+          ipcMain.removeHandler('max:api')
+          ipcMain.handle('max:api', async (event: any, request: any) => {
             const p = String(request?.path ?? '')
 
             if (p.includes(`/api/sessions/${b}`) && !g.__gateOpen) {
@@ -132,7 +132,7 @@ for (const { order, shape } of cases) {
           return true
         }, b)
 
-        expect(wrapped, 'kunomax:api handler wrapped for gating').toBe(true)
+        expect(wrapped, 'max:api handler wrapped for gating').toBe(true)
       }
 
       await page.evaluate(id => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { AutomationBlueprint, CronJob } from '@/kunomax'
+import type { AutomationBlueprint, CronJob } from '@/max'
 
 import { cronModelChoiceValue } from '../cron/cron-job-model'
 

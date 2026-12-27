@@ -4,7 +4,7 @@ import path from 'node:path'
 
 import { app } from 'electron'
 
-import { resolveDesktopKunomaxHome } from './data-paths'
+import { resolveDesktopMaxHome } from './data-paths'
 import { releasePackagedWorkingDirectory } from './packaged-working-directory'
 import { readDesktopLaunchConfig } from './renderer-heap-flags'
 import { restoreUserProxyEnv } from './updater/system-proxy-env'
@@ -13,7 +13,7 @@ import { spawnWslgLaunch } from './wslg-launch-process'
 
 // Resolve minified dev stack traces back to TypeScript source locations.
 // Packaged builds rely on keepNames without shipping 2+ MB of .map files.
-if (!app.isPackaged && !process.env.KUNOMAX_DESKTOP_IS_PACKAGED) {
+if (!app.isPackaged && !process.env.MAX_DESKTOP_IS_PACKAGED) {
   process.setSourceMapsEnabled?.(true)
 }
 
@@ -21,23 +21,23 @@ if (!app.isPackaged && !process.env.KUNOMAX_DESKTOP_IS_PACKAGED) {
 // Start-Process) must not keep the system proxy the update's children were given.
 restoreUserProxyEnv(process.env)
 
-// `kunomax desktop` asks this binary whether Chromium's namespace sandbox starts under the host's
+// `max desktop` asks this binary whether Chromium's namespace sandbox starts under the host's
 // AppArmor policy (#130177). Chromium creates its sandboxed zygote before any JS runs, so reaching
 // this line answers yes; exit before any window, single-instance lock, backend or relaunch.
-if (process.argv.includes('--kunomax-sandbox-probe')) {
+if (process.argv.includes('--max-sandbox-probe')) {
   process.exit(0)
 }
 
 // Run before main creates windows/IME integrations or spawns resident helpers.
-// Closing Kunomax cannot release a CWD inherited by an out-of-tree process.
-releasePackagedWorkingDirectory(app.isPackaged || Boolean(process.env.KUNOMAX_DESKTOP_IS_PACKAGED))
+// Closing Max cannot release a CWD inherited by an out-of-tree process.
+releasePackagedWorkingDirectory(app.isPackaged || Boolean(process.env.MAX_DESKTOP_IS_PACKAGED))
 
 function configuredElectronFlags(env: NodeJS.ProcessEnv): string[] {
   // Resolve the home exactly like main.ts does, through the shared resolver:
-  // KUNOMAX_DATA_DIR_SUFFIX channel installs and profiles/-rooted KUNOMAX_HOME
+  // MAX_DATA_DIR_SUFFIX channel installs and profiles/-rooted MAX_HOME
   // values must pick the same config.yaml before the relaunch and inside the
   // app, or desktop.electron_flags silently never reaches the relaunch.
-  const home = resolveDesktopKunomaxHome({
+  const home = resolveDesktopMaxHome({
     home: os.homedir(),
     env,
     // Linux-only pre-launch path; the win32 legacy-migration probe is never
@@ -72,7 +72,7 @@ if (args) {
   const child = spawnWslgLaunch(args)
 
   child.once('error', error => {
-    console.error('[kunomax] Wayland ozone launch failed:', error)
+    console.error('[max] Wayland ozone launch failed:', error)
     app.exit(1)
   })
   child.once('exit', code => app.exit(code ?? 1))

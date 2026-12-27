@@ -1,7 +1,7 @@
-import { GatewayReauthRequiredError, isGatewayReauthRequired, resolveGatewayWsUrl } from '@kunomax/shared'
+import { GatewayReauthRequiredError, isGatewayReauthRequired, resolveGatewayWsUrl } from '@max/shared'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 
 import { resolveDesktopGatewayWsUrl } from './gateway-ws-url'
 
@@ -17,18 +17,18 @@ describe('desktop connection scope', () => {
       connectionId: 'remote-device',
       profile: 'client-alias',
       wsUrl: 'wss://remote.invalid/api/ws?token=cached'
-    } as KunomaxConnection
+    } as MaxConnection
   }
 
   function registeredConnection(authMode: (typeof authModes)[number]) {
-    return { ...aliasConnection(authMode), profile: 'remote-profile', registryScoped: true } as KunomaxConnection
+    return { ...aliasConnection(authMode), profile: 'remote-profile', registryScoped: true } as MaxConnection
   }
 
   function fakeDesktop(withScopedMint = true) {
     return {
       getGatewayWsUrl: vi.fn(async () => 'wss://legacy.invalid/api/ws?token=fresh'),
       ...(withScopedMint ? { getGatewayWsUrlFor: vi.fn(async () => 'wss://remote.invalid/api/ws?ticket=fresh') } : {})
-    } as unknown as Window['kunomaxDesktop']
+    } as unknown as Window['maxDesktop']
   }
 
   it.each(authModes)('an inferred connectionId keeps the legacy profile-alias mint (%s)', async authMode => {
@@ -52,7 +52,7 @@ describe('desktop connection scope', () => {
     expect(desktop.getGatewayWsUrl).not.toHaveBeenCalled()
   })
 
-  // A manual Reconnect after Sign in to Kunomax: the descriptor is cached from an earlier connect, so
+  // A manual Reconnect after Sign in to Max: the descriptor is cached from an earlier connect, so
   // the fresh ticket is the only mint, and it must carry the user's intent or main answers it with
   // the parked refusal again.
   it.each(authModes)("the user's reconnect carries wake to the fresh-ticket mint (%s)", async authMode => {
@@ -71,7 +71,7 @@ describe('desktop connection scope', () => {
 
   it('a registry-scoped flag without a connectionId still takes the legacy mint', async () => {
     const desktop = fakeDesktop()
-    const scopedWithoutId = { ...registeredConnection('token'), connectionId: undefined } as KunomaxConnection
+    const scopedWithoutId = { ...registeredConnection('token'), connectionId: undefined } as MaxConnection
 
     await expect(resolveDesktopGatewayWsUrl(desktop, scopedWithoutId)).resolves.toContain('legacy.invalid')
     expect(desktop.getGatewayWsUrl).toHaveBeenCalledWith('remote-profile')

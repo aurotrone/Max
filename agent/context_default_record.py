@@ -32,8 +32,8 @@ _MAX_RECORDS = 512
 
 
 def _key(model, base_url) -> tuple[str, str, str]:
-    from kunomax_constants import kunomax_home_key
-    return kunomax_home_key(), str(model or "").strip(), str(base_url or "").strip().rstrip("/")
+    from max_constants import max_home_key
+    return max_home_key(), str(model or "").strip(), str(base_url or "").strip().rstrip("/")
 
 
 def mark_context_defaulted() -> None:

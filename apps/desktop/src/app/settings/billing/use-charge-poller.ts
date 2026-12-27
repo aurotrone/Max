@@ -1,9 +1,9 @@
-import { refusalPolicy } from '@kunomax/shared/billing-policy'
+import { refusalPolicy } from '@max/shared/billing-policy'
 import {
   driveChargeSettlement,
   SETTLEMENT_POLL_CAP_MS,
   SETTLEMENT_POLL_INTERVAL_MS
-} from '@kunomax/shared/charge-settlement'
+} from '@max/shared/charge-settlement'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useRef, useState } from 'react'
 

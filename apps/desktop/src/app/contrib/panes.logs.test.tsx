@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
+import type * as MaxApi from '@/max'
 
 import { LogsPane } from './panes'
 
@@ -14,8 +14,8 @@ import { LogsPane } from './panes'
 // each effect's frame can be awaited deterministically.
 let lines: string[] = []
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getLogs: vi.fn(async () => ({ lines: [...lines] }))
 }))
 

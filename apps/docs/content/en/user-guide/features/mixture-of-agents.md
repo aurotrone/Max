@@ -11,10 +11,10 @@ Mixture of Agents is a virtual model provider. Each named MoA preset appears as 
 When you select a MoA preset, the preset's aggregator is the acting model. It is the model that writes the assistant response and emits tool calls. Reference models run first and provide analysis for the aggregator to use.
 
 :::info[Who pays for a MoA run]
-The **aggregator is billed for the whole run**: it runs every step of the tool loop, so almost all of a preset's cost lands on the aggregator's provider. References only advise once per user turn (with the default `fanout`). If your main model is on a subscription provider but the aggregator sits elsewhere, the run is billed to the aggregator's provider, not to your subscription — `kunomax moa configure` and `kunomax moa list` print a one-line notice whenever the aggregator's provider differs from `model.provider`, and the Desktop editor, `kunomax model`, and `/model` mark the aggregator slot as the acting, billed model.
+The **aggregator is billed for the whole run**: it runs every step of the tool loop, so almost all of a preset's cost lands on the aggregator's provider. References only advise once per user turn (with the default `fanout`). If your main model is on a subscription provider but the aggregator sits elsewhere, the run is billed to the aggregator's provider, not to your subscription — `max moa configure` and `max moa list` print a one-line notice whenever the aggregator's provider differs from `model.provider`, and the Desktop editor, `max model`, and `/model` mark the aggregator slot as the acting, billed model.
 :::
 
-Use MoA when a hard task benefits from multiple model perspectives but still needs Kunomax' normal agent loop: tool calls, follow-up iterations, interrupts, transcript persistence, and the same session context as any other message.
+Use MoA when a hard task benefits from multiple model perspectives but still needs Max' normal agent loop: tool calls, follow-up iterations, interrupts, transcript persistence, and the same session context as any other message.
 
 ## Select a MoA preset as your model
 
@@ -25,10 +25,10 @@ You can select a preset through the normal model picker surfaces:
 /model review --provider moa
 ```
 
-MoA presets are selectable on **every Kunomax surface**, because MoA is a normal provider in the model system:
+MoA presets are selectable on **every Max surface**, because MoA is a normal provider in the model system:
 
 - **CLI / gateway / TUI `/model`** — `/model <preset> --provider moa`, or `/model --provider moa` for the default preset. A bare `/model <preset>` also works when the name exactly matches a configured preset.
-- **`kunomax model`** and the **Dashboard model picker** — a `Mixture of Agents` provider row appears with your preset names as its models.
+- **`max model`** and the **Dashboard model picker** — a `Mixture of Agents` provider row appears with your preset names as its models.
 - **Desktop GUI app** — the model dropdown lists your presets under a `Mixture of Agents` provider, like any other provider; selecting one switches the active model to that preset. The Desktop settings panel also creates and edits presets.
 
 Configured presets therefore show up wherever you would pick any other model.
@@ -41,7 +41,7 @@ Configured presets therefore show up wherever you would pick any other model.
 /moa design and implement a migration plan for this flaky test cluster
 ```
 
-Kunomax temporarily switches to the default MoA preset for that one turn, sends the prompt, then restores your previous model afterward. The whole argument is the prompt — `/moa` no longer interprets it as a preset name.
+Max temporarily switches to the default MoA preset for that one turn, sends the prompt, then restores your previous model afterward. The whole argument is the prompt — `/moa` no longer interprets it as a preset name.
 
 ```bash
 /moa
@@ -53,14 +53,14 @@ To **switch** to a MoA preset for the rest of the session, select it from the mo
 
 ## How it works in the agent loop
 
-For each main model call when provider `moa` is selected, Kunomax:
+For each main model call when provider `moa` is selected, Max:
 
 1. resolves the selected preset by name;
-2. runs the configured reference models without tool schemas (they receive only the conversation's user/assistant text — not the Kunomax system prompt or tool-call transcript — so reference calls stay cheap and avoid strict-provider rejections);
+2. runs the configured reference models without tool schemas (they receive only the conversation's user/assistant text — not the Max system prompt or tool-call transcript — so reference calls stay cheap and avoid strict-provider rejections);
 3. appends the reference outputs as private context for the aggregator;
-4. calls the configured aggregator with the normal Kunomax tool schema;
+4. calls the configured aggregator with the normal Max tool schema;
 5. treats the aggregator response as the real model response;
-6. if the aggregator calls tools, Kunomax executes those tools normally;
+6. if the aggregator calls tools, Max executes those tools normally;
 7. on the next model iteration, the same MoA process runs again over the updated conversation, including tool results.
 
 Because MoA is selected through the normal model system, it composes automatically with `/goal`, gateway sessions, TUI sessions, and Desktop chat.
@@ -71,7 +71,7 @@ You can configure named MoA presets from:
 
 - Dashboard → Models → Model Settings → Mixture of Agents
 - Desktop app → Settings → Model → Mixture of Agents
-- `kunomax moa configure [name]`
+- `max moa configure [name]`
 - `config.yaml`
 
 The config stores explicit provider/model pairs, so you can mix providers and use multiple models from the same provider:
@@ -91,7 +91,7 @@ moa:
         model: anthropic/claude-opus-4.8
       # Optional: pin sampling temperatures. When omitted (the default),
       # temperature is NOT sent and each model uses its provider default —
-      # the same behavior as a single-model Kunomax agent.
+      # the same behavior as a single-model Max agent.
       # reference_temperature: 0.6
       # aggregator_temperature: 0.4
 
@@ -105,15 +105,15 @@ Default preset:
 - aggregator / acting model: `openrouter:anthropic/claude-opus-4.8`
 
 The Codex advisor was `gpt-5.5` until Codex with ChatGPT sign-in retired it. A saved preset still
-naming `openai-codex:gpt-5.5` moves to `gpt-6.1-sol` on the next config migration (`kunomax update`
-or `kunomax config migrate`); other slots are left as they are.
+naming `openai-codex:gpt-5.5` moves to `gpt-6.1-sol` on the next config migration (`max update`
+or `max config migrate`); other slots are left as they are.
 
 ### Advisor output
 
 MoA uses provider-owned output limits. Preset and per-slot output-token cap
 settings are no longer supported. Provider defaults vary; omission does not
 always mean the model maximum. Native protocols that require an output limit
-receive an internal value from Kunomax.
+receive an internal value from Max.
 
 ### Advisor cadence with `fanout`
 
@@ -178,7 +178,7 @@ moa:
   aggregator prompt.
 
 Credential shapes (API-key prefixes, JWTs, private keys, DB connection
-strings) are masked by Kunomax' central secret redactor; the MoA filter adds
+strings) are masked by Max' central secret redactor; the MoA filter adds
 email and clearly formatted phone-number redaction on top. Patterns are
 deliberately conservative for code-review-style advice: bare digit runs, line
 numbers, timestamps, git SHAs, and IP addresses are never touched — only
@@ -189,7 +189,7 @@ delimited phone formats like `(555) 123-4567` or `555-123-4567` match.
 Reference and aggregator slots may also set `reasoning_effort`. Use this when
 you want the same model to contribute at different depths, or when the
 aggregator should think harder than the advisory references. Valid values match
-Kunomax' normal reasoning controls: `none`, `minimal`, `low`, `medium`, `high`,
+Max' normal reasoning controls: `none`, `minimal`, `low`, `medium`, `high`,
 `xhigh`, `max`, and `ultra`.
 
 ```yaml
@@ -211,18 +211,18 @@ moa:
         reasoning_effort: high
 ```
 
-Omit `reasoning_effort` to use the provider/Kunomax default for that slot.
+Omit `reasoning_effort` to use the provider/Max default for that slot.
 
 ## Terminal preset management
 
 ```bash
-kunomax moa list
-kunomax moa configure              # update the default preset
-kunomax moa configure review       # create or update a named preset
-kunomax moa delete review
+max moa list
+max moa configure              # update the default preset
+max moa configure review       # create or update a named preset
+max moa delete review
 ```
 
-`kunomax moa list` marks the aggregator as the acting model that carries almost all of the cost and lists references as advising once per user turn (by default). When the aggregator's provider differs from your main `model.provider`, both `list` and `configure` add:
+`max moa list` marks the aggregator as the acting model that carries almost all of the cost and lists references as advising once per user turn (by default). When the aggregator's provider differs from your main `model.provider`, both `list` and `configure` add:
 
 ```text
 Aggregator is on nous; the whole tool loop will be billed there, not to openai-codex.
@@ -230,9 +230,9 @@ Aggregator is on nous; the whole tool loop will be billed there, not to openai-c
 
 ## Benchmarks
 
-On KunomaxBench, a two-model MoA preset — `claude-opus-4.8` aggregating over a `gpt-5.5` reference — outscores either model run on its own:
+On MaxBench, a two-model MoA preset — `claude-opus-4.8` aggregating over a `gpt-5.5` reference — outscores either model run on its own:
 
-| Model | KunomaxBench score |
+| Model | MaxBench score |
 |---|---|
 | **Opus aggregator (opus-4.8 + gpt-5.5 reference) — MoA** | **0.8202** |
 | `anthropic/claude-opus-4.8` | 0.7607 |
@@ -249,15 +249,15 @@ Both internal call types cache normally:
 - **Reference models** receive a trimmed, deterministic view of the conversation (system prompt and tool transcript stripped — see the loop above). Because that view is a stable function of the stable history, a reference model's prompt prefix repeats across iterations and caches normally. References are short advisory calls with no tools.
 - **The aggregator** is the acting model. The reference outputs are appended as their *own* trailing user message of private guidance — never merged into your message. Because that block sits at the tail — below the entire stable prefix (system prompt + your message + prior tool history) — it does not invalidate any cached prefix: every request in a tool loop is a byte-identical extension of the previous one minus its guidance block, so the aggregator gets a cache hit on everything above the injection and only the freshly appended tail is new. That is exactly how every normal turn behaves, where each new user message is also uncached tail tokens. Aggregators on the Anthropic Messages, Bedrock Converse or native Gemini wire merge the two adjacent user turns into one message, but as separate content blocks: your message's block is byte-identical to the one later iterations replay, and the guidance block follows it, so the cached prefix still runs through your message.
 
-  On the OpenAI-compatible wire the request ends `user(your message), user(guidance)` on the first iteration of a turn. A few chat templates that enforce strict user/assistant alternation (llama.cpp and vLLM Jinja templates, some OpenRouter routes) reject that with a 400 such as `Conversation roles must alternate`. Kunomax recovers on its own: it retries that one request with the two adjacent user messages merged, remembers that aggregator destination (endpoint + model) for the rest of the session so later turns are merged up front, and leaves every other destination on the split, cache-stable shape. The merge is applied only where a destination demanded it, because merging everywhere would reintroduce the prefix divergence described above.
+  On the OpenAI-compatible wire the request ends `user(your message), user(guidance)` on the first iteration of a turn. A few chat templates that enforce strict user/assistant alternation (llama.cpp and vLLM Jinja templates, some OpenRouter routes) reject that with a 400 such as `Conversation roles must alternate`. Max recovers on its own: it retries that one request with the two adjacent user messages merged, remembers that aggregator destination (endpoint + model) for the rest of the session so later turns are merged up front, and leaves every other destination on the split, cache-stable shape. The merge is applied only where a destination demanded it, because merging everywhere would reintroduce the prefix divergence described above.
 
-So MoA does not sacrifice prompt caching on either call type. Its only real cost is the extra reference calls (once per user turn with the default `fanout`) — you pay for multiple model perspectives, not for broken caches. The long-lived conversation prefix shared with the rest of Kunomax is fully intact.
+So MoA does not sacrifice prompt caching on either call type. Its only real cost is the extra reference calls (once per user turn with the default `fanout`) — you pay for multiple model perspectives, not for broken caches. The long-lived conversation prefix shared with the rest of Max is fully intact.
 
 ## Notes
 
-- MoA is no longer listed under `kunomax tools`; there is no `moa` toolset to enable.
+- MoA is no longer listed under `max tools`; there is no `moa` toolset to enable.
 - Setting `enabled: false` on a preset disables the reference fan-out for that preset: the aggregator acts alone, exactly as if you selected it as a plain model. This is the per-preset off switch surfaced in the dashboard and desktop settings.
 - A preset's aggregator cannot be another MoA preset. Recursive MoA trees are intentionally blocked.
-- Credential failures on one reference model do not abort the turn. Kunomax includes the failure in the reference context and continues with whatever models returned.
+- Credential failures on one reference model do not abort the turn. Max includes the failure in the reference context and continues with whatever models returned.
 - MoA increases model-call count. A single model iteration can involve multiple reference calls plus the aggregator call.
-- A preset can be a fallback entry (`fallback_providers: [{provider: moa, model: <preset>}]`). When the primary fails, Kunomax activates the preset itself — references and aggregator, with `moa://local` as the virtual endpoint — the same way `/model <preset> --provider moa` does. The entry is skipped when the preset does not resolve or its aggregator has no credentials.
+- A preset can be a fallback entry (`fallback_providers: [{provider: moa, model: <preset>}]`). When the primary fails, Max activates the preset itself — references and aggregator, with `moa://local` as the virtual endpoint — the same way `/model <preset> --provider moa` does. The entry is skipped when the preset does not resolve or its aggregator has no credentials.

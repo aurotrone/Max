@@ -109,7 +109,7 @@ beforeEach(() => {
   openGatewayAgent.mockReset()
   setLastUsed.mockClear()
   vi.stubGlobal('window', {
-    kunomaxDesktop: {
+    maxDesktop: {
       api: vi.fn(async () => ({ profiles: [] })),
       connections: { list: vi.fn(async () => registry), setLastUsed },
       getAgentRoster: async () => reachable

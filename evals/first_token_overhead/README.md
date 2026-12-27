@@ -1,16 +1,16 @@
-# First-token overhead: Kunomax vs a direct call with the same bytes
+# First-token overhead: Max vs a direct call with the same bytes
 
-`overhead.py` measures how much time Kunomax adds before the first reply character appears, on three
-surfaces: the classic CLI (`kunomax chat` in tmux), the TUI (`kunomax chat --tui` in tmux) and native
+`overhead.py` measures how much time Max adds before the first reply character appears, on three
+surfaces: the classic CLI (`max chat` in tmux), the TUI (`max chat --tui` in tmux) and native
 Desktop (Electron, driven over CDP by `desktop_driver.py`).
 
     overhead = (Enter -> first reply character drawn) - (direct POST of the byte-identical body -> first output byte)
 
-After each Kunomax turn, the harness replays the request body that turn put on the wire. It sends the
+After each Max turn, the harness replays the request body that turn put on the wire. It sends the
 captured bytes with the same headers on one warm keep-alive connection, `--replays` times (default 2).
 The two legs run back to back, so provider drift affects both. Provider time to first token on
 Opus 5.5 varies by several seconds from call to call, so the e2e-minus-direct difference stays noisy
-at N=10. The more stable number is **Kunomax-side ms**: Enter -> first character drawn, minus this
+at N=10. The more stable number is **Max-side ms**: Enter -> first character drawn, minus this
 turn's own provider leg (request headers sent -> first output byte), measured on one clock.
 
 ## What is stamped (one wall clock, `time.time()` on one host)
@@ -47,13 +47,13 @@ matched by time order. `first_output` comes from a buffered SSE decoder, shared 
 Use the Python env the gateway runs on (needs httpx and websockets; Desktop also needs node/pnpm deps
 in the worktree, see `desktop_driver.py`).
 
-    PY=<kunomax env python>; RUN=<private scratch dir>
-    $PY overhead.py home --run $RUN                  # probe home; key read read-only from ~/.kunomax/auth.json
+    PY=<max env python>; RUN=<private scratch dir>
+    $PY overhead.py home --run $RUN                  # probe home; key read read-only from ~/.max/auth.json
     $PY overhead.py gateway start --run $RUN --python $PY
     $PY overhead.py run --run $RUN --surface cli     --label cli-quiet     --n 10
     $PY overhead.py run --run $RUN --surface tui     --label tui-quiet     --n 10 --boot 25
     $PY overhead.py run --run $RUN --surface desktop --label desktop-quiet --n 10
-    $PY overhead.py load start --run $RUN --sessions 8    # 8 looping `kunomax -z` essays on a cheap model
+    $PY overhead.py load start --run $RUN --sessions 8    # 8 looping `max -z` essays on a cheap model
     ...same three runs with *-loaded labels...
     $PY overhead.py load stop --run $RUN             # (`load status` only reports; `load start` refuses a live batch)
     $PY overhead.py report $RUN/runs/*.jsonl --out $RUN/report.md
@@ -68,16 +68,16 @@ rebuilds rows from the witness after a matcher change.
 
 ## What the harness touches
 
-- **Probe home.** The run dir is 0700. `config.yaml` (0600) is your `~/.kunomax/config.yaml` parsed
+- **Probe home.** The run dir is 0700. `config.yaml` (0600) is your `~/.max/config.yaml` parsed
   with the safe YAML loader, re-dumped with only the allowlisted top-level keys (`CONFIG_ALLOW` in
   `overhead.py`: toolsets, agent, display, streaming, skills, memory, compression, prompt_caching,
   context, tool_output, platform_toolsets), plus its own `model:` block pointing at Nous. Aliases are
   resolved and comments are dropped. `agent.reasoning_effort` is set to `none` by default
-  (`home --reasoning keep` keeps yours). Both legs send whatever Kunomax sent, so the comparison holds
+  (`home --reasoning keep` keeps yours). Both legs send whatever Max sent, so the comparison holds
   either way, but no reasoning means less provider variance.
-- **Source home.** `auth.json` and `config.yaml` are read from `get_kunomax_home()`, so `KUNOMAX_HOME`
-  and profiles are honoured. Below, `~/.kunomax` means that home.
-- **Key.** The Portal agent key is read read-only from `~/.kunomax/auth.json` into the probe home's
+- **Source home.** `auth.json` and `config.yaml` are read from `get_max_home()`, so `MAX_HOME`
+  and profiles are honoured. Below, `~/.max` means that home.
+- **Key.** The Portal agent key is read read-only from `~/.max/auth.json` into the probe home's
   `.env` (0600) at `home` and at each `gateway start`. Both refuse if the key expires within 30
   minutes. Only non-reversible fingerprints of each copied key are kept (`<run>/key_fingerprints`:
   sha256 plus a rolling hash used as a prefilter). `forget` deletes `.env`, then walks the run dir and
@@ -85,8 +85,8 @@ rebuilds rows from the witness after a matcher change.
   `fto-<pid>` socket dir, `--desktop-scratch`). Hidden files are included and every file is streamed
   whole, with no size limit. It reports any file holding a copied key, including one that has since
   rotated out of `auth.json`.
-- **Tools.** `KUNOMAX_RUNTIME_DIR` is `<run>/tools`, so Kunomax provisions its own runtime there. Your
-  `~/.kunomax/tools` is never used. Warm-up: the first `gateway start` of a new run fills `<run>/tools`
+- **Tools.** `MAX_RUNTIME_DIR` is `<run>/tools`, so Max provisions its own runtime there. Your
+  `~/.max/tools` is never used. Warm-up: the first `gateway start` of a new run fills `<run>/tools`
   (a Python runtime and uv, a few hundred MB, from the network or the package cache). That makes the
   first start and the first turn slow. Let the warm-up turn (`--warmup`, default 1) absorb it, and
   never time a fresh run's first turn.
@@ -109,4 +109,4 @@ rebuilds rows from the witness after a matcher change.
   `first_delta->client_recv` can read slightly negative.
 - Desktop uses the worktree's Vite dev renderer (dev React). `screen` is when the frame was sampled
   in the page, not when it was presented on the display.
-- The replay uses HTTP/1.1 keep-alive (the env has no `h2`), the same protocol Kunomax uses.
+- The replay uses HTTP/1.1 keep-alive (the env has no `h2`), the same protocol Max uses.

@@ -1,4 +1,4 @@
-import { fileUrlToNativePath, pathToFileUrl } from '@kunomax/shared'
+import { fileUrlToNativePath, pathToFileUrl } from '@max/shared'
 import DOMPurify from 'dompurify'
 
 import {
@@ -820,7 +820,7 @@ export function sanitizeRemoteHtml(html: string): string {
 }
 
 export async function openPreviewTargetInBrowser(target: PreviewTarget): Promise<void> {
-  const bridge = window.kunomaxDesktop
+  const bridge = window.maxDesktop
 
   if (!bridge?.openPreviewInBrowser) {
     throw new Error('Desktop preview browser bridge is unavailable')
@@ -942,7 +942,7 @@ export async function normalizeOrLocalPreviewTarget(
   options?: { includeLocalDirectory?: boolean }
 ): Promise<PreviewTarget | null> {
   try {
-    const normalized = await window.kunomaxDesktop?.normalizePreviewTarget?.(rawTarget, cwd || undefined)
+    const normalized = await window.maxDesktop?.normalizePreviewTarget?.(rawTarget, cwd || undefined)
 
     if (normalized) {
       // Directories and dead links arrive as typed non-previewable results

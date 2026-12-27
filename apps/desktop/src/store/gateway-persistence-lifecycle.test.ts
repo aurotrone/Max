@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import { TimeoutError } from '@/lib/with-timeout'
 import { deferred } from '@/test/deferred'
 import { FakeWebSocket } from '@/test/fake-gateway-socket'
@@ -30,7 +30,7 @@ const { liveSecondaryConnectionIds } = await import('./gateway-live-secondaries'
 const { startPersistentGateways } = await import('./gateway-persistence')
 const { onKeptRouteOpened } = await import('./gateway-kept-routes')
 
-function descriptor(): KunomaxConnection {
+function descriptor(): MaxConnection {
   return {
     connectionId: 'local',
     profile: 'default',
@@ -60,7 +60,7 @@ beforeEach(() => {
   configureGatewayRegistry({ onEvent: vi.fn() })
   setPrimaryGateway({ connectionState: 'open' } as never, 'default')
   setPrimaryGatewayConnection({ connectionId: 'remote-primary', mode: 'remote' })
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: {
       probeLocalBackend: vi.fn(async () => ({ bootstrapNeeded: false })),
@@ -87,7 +87,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 it('parks an initial permanent failure until an explicit retry', async () => {
@@ -173,7 +173,7 @@ it('keeps retrying a stall-parked gateway slowly, without refilling its budget, 
 })
 
 it('coalesces overlapping maintenance and never resurrects a removed gateway when its dial finishes', async () => {
-  const pending = deferred<KunomaxConnection>()
+  const pending = deferred<MaxConnection>()
   getConnectionFor.mockReturnValueOnce(pending.promise)
   stop = startPersistentGateways()
   await vi.advanceTimersByTimeAsync(0)

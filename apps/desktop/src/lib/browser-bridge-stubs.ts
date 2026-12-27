@@ -110,13 +110,13 @@ export const BROWSER_BRIDGE_STUBS = {
   },
   uninstall: {
     openAppsSettings: async () => undefined,
-    run: async () => ({ error: 'Run `kunomax uninstall` on the server host', ok: false }),
+    run: async () => ({ error: 'Run `max uninstall` on the server host', ok: false }),
     summary: async () => ({
       agent_installed: true,
       // Package removal belongs to the server host, never this browser tab.
       code_removal_allowed: false,
       gui_installed: true,
-      kunomax_home: '',
+      max_home: '',
       // No OS package owns a browser tab either: About shows no uninstall section.
       native_removal_instructions: null,
       packaged_app_paths: [],
@@ -134,16 +134,16 @@ export const BROWSER_BRIDGE_STUBS = {
   },
   updates: {
     apply: async () => ({
-      command: 'kunomax update',
+      command: 'max update',
       manual: true,
-      message: 'Run `kunomax update` on the server host',
+      message: 'Run `max update` on the server host',
       ok: false
     }),
     check: async () => ({
-      message: 'Use `kunomax update` on the server host',
+      message: 'Use `max update` on the server host',
       reason: 'browser-hosted',
       supported: false
     }),
     onProgress: noopUnsubscribe
   }
-} satisfies Partial<Window['kunomaxDesktop']>
+} satisfies Partial<Window['maxDesktop']>

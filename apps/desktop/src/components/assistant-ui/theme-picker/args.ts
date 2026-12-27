@@ -1,5 +1,5 @@
 import type { ToolCallMessagePart } from '@assistant-ui/react'
-import type { ThemePicker } from '@kunomax/shared'
+import type { ThemePicker } from '@max/shared'
 
 import { recordOf } from '@/lib/connector-tools'
 

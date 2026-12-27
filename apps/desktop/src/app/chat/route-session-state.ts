@@ -1,5 +1,5 @@
 import { sessionMatchesStoredId } from '@/store/session'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { routeSessionId, sessionRouteOwner } from '../routes'
 

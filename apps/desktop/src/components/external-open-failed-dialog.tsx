@@ -23,11 +23,11 @@ export function ExternalOpenFailedDialog() {
   const [failure, setFailure] = useState<ExternalOpenFailedPayload | null>(null)
 
   useEffect(() => {
-    if (!window.kunomaxDesktop?.onExternalOpenFailed) {
+    if (!window.maxDesktop?.onExternalOpenFailed) {
       return
     }
 
-    return window.kunomaxDesktop.onExternalOpenFailed(setFailure)
+    return window.maxDesktop.onExternalOpenFailed(setFailure)
   }, [])
 
   if (isHudWindow() || isBrowserWindow()) {

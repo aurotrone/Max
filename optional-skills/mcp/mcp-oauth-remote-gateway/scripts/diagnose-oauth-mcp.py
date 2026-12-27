@@ -19,7 +19,7 @@ Branches printed at the end:
 Usage:
   python3 diagnose-oauth-mcp.py <server_name> [--mcp-url URL] [--token-endpoint URL] [--write]
 
-  <server_name> matches the files in $KUNOMAX_HOME/mcp-tokens/<server>.json etc.
+  <server_name> matches the files in $MAX_HOME/mcp-tokens/<server>.json etc.
   If --mcp-url / --token-endpoint are omitted, they're read from the token's
   `resource` field and the AS .well-known metadata respectively.
 
@@ -33,17 +33,17 @@ from pathlib import Path
 UA = "python-httpx/0.27"  # CF blocks default urllib UA on many providers
 
 
-def _kunomax_home():
-    # Prefer Kunomax' own resolver (profile-safe); fall back to env then ~/.kunomax.
+def _max_home():
+    # Prefer Max' own resolver (profile-safe); fall back to env then ~/.max.
     try:
-        from kunomax_constants import get_kunomax_home
-        return str(get_kunomax_home())
+        from max_constants import get_max_home
+        return str(get_max_home())
     except Exception:
-        return os.environ.get("KUNOMAX_HOME") or os.path.expanduser("~/.kunomax")
+        return os.environ.get("MAX_HOME") or os.path.expanduser("~/.max")
 
 
 def _tokens_dir():
-    return os.path.join(_kunomax_home(), "mcp-tokens")
+    return os.path.join(_max_home(), "mcp-tokens")
 
 
 def _post(url, data=None, headers=None, form=False, timeout=30):
@@ -73,7 +73,7 @@ def _mcp_initialize(mcp_url, access_token):
         data={
             "jsonrpc": "2.0", "id": 1, "method": "initialize",
             "params": {"protocolVersion": "2025-06-18", "capabilities": {},
-                       "clientInfo": {"name": "kunomax-diag", "version": "1.0"}},
+                       "clientInfo": {"name": "max-diag", "version": "1.0"}},
         },
         headers={
             "Authorization": "Bearer " + access_token,

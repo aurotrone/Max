@@ -1,2 +1,2 @@
 lease-logic
-# Lease Logic Technologies (lease-logic) — kunomax-agent contributor
+# Lease Logic Technologies (lease-logic) — max-agent contributor

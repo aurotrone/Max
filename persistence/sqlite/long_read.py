@@ -13,8 +13,8 @@ from persistence.core.errors import PersistenceError
 from persistence.sqlite import _registry
 from persistence.sqlite._state.readpool import _read_budget_for
 
-# caplog tests pin the "kunomax_state" logger name.
-logger = logging.getLogger("kunomax_state")
+# caplog tests pin the "max_state" logger name.
+logger = logging.getLogger("max_state")
 
 
 @contextmanager

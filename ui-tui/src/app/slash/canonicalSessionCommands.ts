@@ -3,10 +3,10 @@
 // `session.mutate` rename / rewind (`gateway/session_mutations.py`), the committed admission
 // result (`prompt.receipt include_result`) and the frozen launch policy (`session.info`).
 
-import type { SessionAccountUsage, SessionStats } from '@kunomax/shared/gateway-events'
-import type { RollbackListResponse } from '@kunomax/shared/gateway-types'
-import { JsonRpcGatewayError } from '@kunomax/shared/json-rpc-channel'
-import { CANONICAL_REASONING_EFFORTS } from '@kunomax/shared/slash-input'
+import type { SessionAccountUsage, SessionStats } from '@max/shared/gateway-events'
+import type { RollbackListResponse } from '@max/shared/gateway-types'
+import { JsonRpcGatewayError } from '@max/shared/json-rpc-channel'
+import { CANONICAL_REASONING_EFFORTS } from '@max/shared/slash-input'
 
 import { usageFromTick } from '../../domain/usage.js'
 import { t } from '../../i18n/runtime.js'
@@ -287,7 +287,7 @@ interface ToolsShowResult {
   total?: number
 }
 
-/** Main's `/tools` text (kunomax_cli/cli_info_mixin.py show_tools): kawaii header box, one
+/** Main's `/tools` text (max_cli/cli_info_mixin.py show_tools): kawaii header box, one
  *  `[toolset]` block per section with the first description sentence, then the total. */
 export function renderToolsListing(result: ToolsShowResult): string {
   const sections = result.sections ?? []

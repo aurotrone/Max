@@ -1,4 +1,4 @@
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -10,8 +10,8 @@ import { $botMeta, $lastRoster } from './data'
 import { RoomBotAvatar } from './group-room-avatar'
 
 const request = vi.hoisted(() => vi.fn())
-vi.mock('@kunomax/plugin-sdk', async importOriginal =>
-  localGatewaySdkMock(await importOriginal<typeof KunomaxSdk>(), request, () => (key: string) =>
+vi.mock('@max/plugin-sdk', async importOriginal =>
+  localGatewaySdkMock(await importOriginal<typeof MaxSdk>(), request, () => (key: string) =>
     CANONICAL_GROUP_LOCALES.en[key.replace('canonical.', '') as keyof typeof CANONICAL_GROUP_LOCALES.en] ?? key))
 
 const localPhoto = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB'

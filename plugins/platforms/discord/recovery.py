@@ -11,7 +11,7 @@ from contextlib import suppress
 from pathlib import Path
 from typing import Any, Callable
 
-from kunomax_constants import get_kunomax_home, mkdir_under_kunomax_home
+from max_constants import get_max_home, mkdir_under_max_home
 
 logger = logging.getLogger(__name__)
 
@@ -22,13 +22,13 @@ _RETENTION_DAYS = 30
 class DiscordRecoveryStore:
     """Small profile-scoped SQLite ledger for completed Discord messages."""
 
-    def __init__(self, kunomax_home: Path | None = None) -> None:
+    def __init__(self, max_home: Path | None = None) -> None:
         self._lock = threading.Lock()
         self._initialized = False
-        self._kunomax_home = Path(kunomax_home or get_kunomax_home())
+        self._max_home = Path(max_home or get_max_home())
 
     def path(self) -> Path:
-        return mkdir_under_kunomax_home(self._kunomax_home / "gateway") / _DB_FILENAME
+        return mkdir_under_max_home(self._max_home / "gateway") / _DB_FILENAME
 
     def call(self, fn: Callable[[sqlite3.Connection], Any], default: Any = None) -> Any:
         try:

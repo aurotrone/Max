@@ -40,9 +40,9 @@ const { blobatarSvgMock, createSdkMock } = vi.hoisted(() => {
   return { blobatarSvgMock, createSdkMock }
 })
 
-vi.mock('@kunomax/plugin-sdk', () => createSdkMock())
+vi.mock('@max/plugin-sdk', () => createSdkMock())
 
-vi.mock('./shared', () => ({ getPluginCtx: () => null, ID: 'kunomax-bots' }))
+vi.mock('./shared', () => ({ getPluginCtx: () => null, ID: 'max-bots' }))
 
 /** The library's frozen band per silhouette (gen2 thresholds). */
 const BANDS: Record<string, [number, number]> = {

@@ -13,7 +13,7 @@ vi.mock('@/store/profile', async (): Promise<object> => {
     normalizeProfileKey: (profile: string | null): string => profile || 'default'
   }
 })
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   getWebAccessStatus: vi.fn(),
   restartWebAccess: vi.fn(),
@@ -27,7 +27,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { WebAccessStatus } from '@/api/webapp-access'
-import * as kunomax from '@/kunomax'
+import * as max from '@/max'
 import { I18nProvider } from '@/i18n'
 import { en } from '@/i18n/en'
 import { queryClient } from '@/lib/query-client'
@@ -36,7 +36,7 @@ import { $shellChoice } from '@/store/shell-variant'
 
 import { WebAccessSettings } from './web-access-settings'
 
-const mocked = vi.mocked(kunomax)
+const mocked = vi.mocked(max)
 
 const OFF: WebAccessStatus = {
   enabled: false,
@@ -80,7 +80,7 @@ afterEach(() => {
   queryClient.clear()
   clearNotifications()
   $shellChoice.set(null)
-  delete document.documentElement.dataset.kunomaxDesktopHost
+  delete document.documentElement.dataset.maxDesktopHost
   platform.browserHosted = false
   vi.clearAllMocks()
   // A test that queued status/action answers (or never-resolving promises) must not hand them to the next one.
@@ -98,14 +98,14 @@ describe('Web Access (Portal shell)', () => {
     expect(await screen.findByRole('link', { name: /192\.168\.1\.50:9120/ })).toBeTruthy()
 
     const description = container.querySelector('[data-slot="page-description"]')
-    expect(description?.textContent).toContain('Open Kunomax on this computer from your phone')
+    expect(description?.textContent).toContain('Open Max on this computer from your phone')
 
     expect(screen.getByText('Running')).toBeTruthy()
   })
 })
 
 describe('WebAccessSettings', () => {
-  it('offers Start only with a Kunomax account to sign in with', async () => {
+  it('offers Start only with a Max account to sign in with', async () => {
     const signedOut = renderPane({ ...OFF, nous_signed_in: false })
 
     expect((await screen.findByRole('button', { name: 'Start' })).hasAttribute('disabled')).toBe(true)
@@ -120,8 +120,8 @@ describe('WebAccessSettings', () => {
     renderPane({ ...SERVING, gateway: { ...SERVING.gateway, multi_account_sign_in: ['self-hosted'] } })
 
     expect(await screen.findByText(/Sign-in through self-hosted can let in more than one account/)).toBeTruthy()
-    const link = screen.getByRole('link', { name: /One owner per Kunomax/ })
-    expect(link.getAttribute('href')).toContain('#one-owner-per-kunomax')
+    const link = screen.getByRole('link', { name: /One owner per Max/ })
+    expect(link.getAttribute('href')).toContain('#one-owner-per-max')
   })
 
   it('keeps the multi-account warning while a refused Stop leaves the gateway serving', async () => {
@@ -158,7 +158,7 @@ describe('WebAccessSettings', () => {
   })
 
   it('shows a web app served on this computer only as local, never as your own URL', async () => {
-    // `webapp.enabled: true` on loopback (the `kunomax webapp` setup): reachable from this computer only.
+    // `webapp.enabled: true` on loopback (the `max webapp` setup): reachable from this computer only.
     renderPane({
       ...OFF,
       enabled: true,
@@ -211,12 +211,12 @@ describe('WebAccessSettings', () => {
     expect(JSON.stringify(toast)).not.toMatch(/Refusing|interrupt|Couldn't change/)
   })
 
-  // `kunomax config set webapp.*` (or another window) changes the status while the pane is open.
+  // `max config set webapp.*` (or another window) changes the status while the pane is open.
   const EDITED_ELSEWHERE: WebAccessStatus = {
     ...OFF,
     enabled: true,
     mode: 'public',
-    public_url: 'https://kunomax.example.org'
+    public_url: 'https://max.example.org'
   }
 
   it('picks up a web access change saved elsewhere when the window regains focus', async () => {
@@ -228,13 +228,13 @@ describe('WebAccessSettings', () => {
 
     expect(await screen.findByText('Restart needed')).toBeTruthy()
     // The address choice follows the saved config, not the one the pane opened with.
-    expect(screen.getByDisplayValue('https://kunomax.example.org')).toBeTruthy()
+    expect(screen.getByDisplayValue('https://max.example.org')).toBeTruthy()
   })
 
   it('keeps an unsaved address choice through a refetch that changes nothing', async () => {
     renderPane(OFF)
     fireEvent.click(await screen.findByRole('button', { name: 'My own URL' }))
-    fireEvent.change(screen.getByPlaceholderText('https://kunomax.example.com'), {
+    fireEvent.change(screen.getByPlaceholderText('https://max.example.com'), {
       target: { value: 'https://typed.example.net' }
     })
     mocked.getWebAccessStatus.mockClear()
@@ -265,7 +265,7 @@ describe('WebAccessSettings', () => {
   it('shows nothing and asks nothing where the settings nav hides it', async () => {
     // `?tab=web-access` in the Webapp: the nav has no Web Access entry there.
     platform.browserHosted = true
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    document.documentElement.dataset.maxDesktopHost = 'browser'
     renderPane(OFF)
 
     await new Promise(resolve => setTimeout(resolve, 50))
@@ -383,14 +383,14 @@ describe('WebAccessSettings', () => {
     const start = await screen.findByRole('button', { name: 'Start' })
     mocked.getWebAccessStatus
       .mockResolvedValueOnce({ ...pending, restart_failure: failure(1111, 'an older restart') })
-      .mockResolvedValue({ ...pending, restart_failure: failure(4242, 'run `kunomax pm repair`') })
+      .mockResolvedValue({ ...pending, restart_failure: failure(4242, 'run `max pm repair`') })
 
     fireEvent.click(start)
 
     await waitFor(() => expect($notifications.get()).toHaveLength(1), { timeout: 8000 })
     const [toast] = $notifications.get()
     expect(toast.kind).toBe('error')
-    expect(toast.message).toContain('run `kunomax pm repair`')
+    expect(toast.message).toContain('run `max pm repair`')
   }, 15_000)
 
   it('names the cause when a Stop restart fails while the gateway could not serve the web app', async () => {
@@ -406,7 +406,7 @@ describe('WebAccessSettings', () => {
     const stop = await screen.findByRole('button', { name: 'Stop' })
     mocked.getWebAccessStatus.mockResolvedValue({
       ...unavailable,
-      restart_failure: { exit_code: 1, pid: 7, reason: 'run `kunomax pm repair`' }
+      restart_failure: { exit_code: 1, pid: 7, reason: 'run `max pm repair`' }
     })
 
     fireEvent.click(stop)
@@ -414,7 +414,7 @@ describe('WebAccessSettings', () => {
     await waitFor(() => expect($notifications.get()).toHaveLength(1), { timeout: 8000 })
     expect($notifications.get()[0]).toMatchObject({
       kind: 'error',
-      message: expect.stringContaining('run `kunomax pm repair`')
+      message: expect.stringContaining('run `max pm repair`')
     })
   }, 15_000)
 
@@ -424,11 +424,11 @@ describe('WebAccessSettings', () => {
 
     expect(screen.queryByText(/192\.168\.1\.50/)).toBeNull()
 
-    fireEvent.change(screen.getByPlaceholderText('https://kunomax.example.com'), {
-      target: { value: 'https://kunomax.tail.ts.net' }
+    fireEvent.change(screen.getByPlaceholderText('https://max.example.com'), {
+      target: { value: 'https://max.tail.ts.net' }
     })
 
-    expect(screen.getByText('https://kunomax.tail.ts.net')).toBeTruthy()
+    expect(screen.getByText('https://max.tail.ts.net')).toBeTruthy()
   })
 
   it('says that network access is not encrypted', async () => {
@@ -479,7 +479,7 @@ describe('WebAccessSettings while Start runs', () => {
     })
     vi.advanceTimersByTime(1000)
 
-    expect(await screen.findByText('Setting up Kunomax sign-in for this address.')).toBeTruthy()
+    expect(await screen.findByText('Setting up Max sign-in for this address.')).toBeTruthy()
   })
 
   it('shows a Start already running when the pane opens during it, and its result when it ends', async () => {

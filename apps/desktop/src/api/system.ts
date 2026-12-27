@@ -14,12 +14,12 @@ import type {
   MemoryProviderOAuthStatus,
   MemoryStatusResponse,
   UpdateActiveWorkResponse
-} from '@/types/kunomax'
+} from '@/types/max'
 
 import {
   capabilityScoped,
-  kunomaxApi,
-  kunomaxApiAs,
+  maxApi,
+  maxApiAs,
   type OwnerScope,
   ownerScoped,
   type ProfileScope,
@@ -60,7 +60,7 @@ export function audioTranscribeRequestTimeoutMs(dataUrl: string): number {
 
 // surface=declared serves the curated desktop schema; the dashboard consumes the raw plugin schema.
 export function getMemoryProviderConfig(provider: string, profile?: ProfileScope): Promise<MemoryProviderConfig> {
-  return kunomaxApi<MemoryProviderConfig>({
+  return maxApi<MemoryProviderConfig>({
     ...capabilityScoped(profile),
     path: `/api/memory/providers/${encodeURIComponent(provider)}/config?surface=declared`
   })
@@ -71,7 +71,7 @@ export function saveMemoryProviderConfig(
   values: Record<string, string>,
   profile?: ProfileScope
 ): Promise<{ ok: boolean }> {
-  return kunomaxApi<{ ok: boolean }>({
+  return maxApi<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/memory/providers/${encodeURIComponent(provider)}/config?surface=declared`,
     method: 'PUT',
@@ -82,7 +82,7 @@ export function saveMemoryProviderConfig(
 // Memory-provider OAuth connect (provider-keyed; 404s for providers without an
 // OAuth flow). Profile-scoped: the grant lands in the active profile's config.
 export function startMemoryProviderOAuth(provider: string, profile?: ProfileScope): Promise<MemoryProviderOAuthStatus> {
-  return kunomaxApi<MemoryProviderOAuthStatus>({
+  return maxApi<MemoryProviderOAuthStatus>({
     ...capabilityScoped(profile),
     path: `/api/memory/providers/${encodeURIComponent(provider)}/oauth/start`,
     method: 'POST'
@@ -93,25 +93,25 @@ export function getMemoryProviderOAuthStatus(
   provider: string,
   profile?: ProfileScope
 ): Promise<MemoryProviderOAuthStatus> {
-  return kunomaxApi<MemoryProviderOAuthStatus>({
+  return maxApi<MemoryProviderOAuthStatus>({
     ...capabilityScoped(profile),
     path: `/api/memory/providers/${encodeURIComponent(provider)}/oauth/status`
   })
 }
 
 // ---------------------------------------------------------------------------
-// Memory data + curator (parity with `kunomax memory` / `kunomax curator`).
+// Memory data + curator (parity with `max memory` / `max curator`).
 // ---------------------------------------------------------------------------
 
 export function getMemoryStatus(profile?: ProfileScope): Promise<MemoryStatusResponse> {
-  return kunomaxApi<MemoryStatusResponse>({
+  return maxApi<MemoryStatusResponse>({
     ...capabilityScoped(profile),
     path: '/api/memory'
   })
 }
 
 export function resetMemory(target: 'all' | 'memory' | 'user'): Promise<{ ok: boolean; deleted: string[] }> {
-  return kunomaxApi<{ ok: boolean; deleted: string[] }>({
+  return maxApi<{ ok: boolean; deleted: string[] }>({
     ...profileScoped(),
     path: '/api/memory/reset',
     method: 'POST',
@@ -120,14 +120,14 @@ export function resetMemory(target: 'all' | 'memory' | 'user'): Promise<{ ok: bo
 }
 
 export function getCuratorStatus(): Promise<CuratorStatusResponse> {
-  return kunomaxApi<CuratorStatusResponse>({
+  return maxApi<CuratorStatusResponse>({
     ...profileScoped(),
     path: '/api/curator'
   })
 }
 
 export function setCuratorPaused(paused: boolean): Promise<{ ok: boolean; paused: boolean }> {
-  return kunomaxApi<{ ok: boolean; paused: boolean }>({
+  return maxApi<{ ok: boolean; paused: boolean }>({
     ...profileScoped(),
     path: '/api/curator/paused',
     method: 'PUT',
@@ -136,7 +136,7 @@ export function setCuratorPaused(paused: boolean): Promise<{ ok: boolean; paused
 }
 
 export function runCurator(): Promise<ActionResponse> {
-  return kunomaxApi<ActionResponse>({
+  return maxApi<ActionResponse>({
     ...profileScoped(),
     path: '/api/curator/run',
     method: 'POST',
@@ -145,14 +145,14 @@ export function runCurator(): Promise<ActionResponse> {
 }
 
 export function restartGateway(profile?: ProfileScope): Promise<ActionResponse> {
-  return kunomaxApi<ActionResponse>({
+  return maxApi<ActionResponse>({
     ...capabilityScoped(profile),
     path: '/api/gateway/restart',
     method: 'POST'
   })
 }
 
-export function updateKunomax(options?: {
+export function updateMax(options?: {
   force?: boolean
   escalate?: boolean
   actionId?: string
@@ -173,38 +173,38 @@ export function updateKunomax(options?: {
   }
 
   const request = {
-    path: '/api/kunomax/update',
+    path: '/api/max/update',
     method: 'POST' as const,
     ...(Object.keys(body).length > 0 ? { body } : {})
   }
 
   return options?.owner
-    ? kunomaxApiAs<ActionResponse>(options.owner, request)
-    : kunomaxApi<ActionResponse>({ ...profileScoped(), ...request })
+    ? maxApiAs<ActionResponse>(options.owner, request)
+    : maxApi<ActionResponse>({ ...profileScoped(), ...request })
 }
 
 export function getUpdateActiveWork(owner?: ResolvedOwner): Promise<UpdateActiveWorkResponse> {
-  const request = { path: '/api/kunomax/update/active-work' }
+  const request = { path: '/api/max/update/active-work' }
 
   return owner
-    ? kunomaxApiAs<UpdateActiveWorkResponse>(owner, request)
-    : kunomaxApi<UpdateActiveWorkResponse>({ ...profileScoped(), ...request })
+    ? maxApiAs<UpdateActiveWorkResponse>(owner, request)
+    : maxApi<UpdateActiveWorkResponse>({ ...profileScoped(), ...request })
 }
 
-export function cancelKunomaxUpdate(
+export function cancelMaxUpdate(
   options?: { owner?: ResolvedOwner; actionId?: string }
 ): Promise<CancelUpdateResponse> {
   const owner = options?.owner
   const actionId = options?.actionId
   const request = {
-    path: '/api/kunomax/update/cancel',
+    path: '/api/max/update/cancel',
     method: 'POST' as const,
     ...(actionId ? { body: { action_id: actionId } } : {})
   }
 
   return owner
-    ? kunomaxApiAs<CancelUpdateResponse>(owner, request)
-    : kunomaxApi<CancelUpdateResponse>({ ...profileScoped(), ...request })
+    ? maxApiAs<CancelUpdateResponse>(owner, request)
+    : maxApi<CancelUpdateResponse>({ ...profileScoped(), ...request })
 }
 
 /** Query the connected backend's own update state. In remote mode this is the
@@ -212,33 +212,33 @@ export function cancelKunomaxUpdate(
  *  distinct from the Electron client clone's git state. `passive` asks only an
  *  already-warm backend (main never dials, bootstraps or spawns for it);
  *  `timeoutMs` bounds the request for a caller the user is waiting on. */
-export function checkKunomaxUpdate(
+export function checkMaxUpdate(
   force = false,
   owner?: ResolvedOwner,
   { passive, timeoutMs }: { passive?: boolean; timeoutMs?: number } = {}
 ): Promise<BackendUpdateCheckResponse> {
   const request = {
-    path: `/api/kunomax/update/check${force ? '?force=true' : ''}`,
+    path: `/api/max/update/check${force ? '?force=true' : ''}`,
     ...(passive ? { passive: true } : {}),
     ...(timeoutMs ? { timeoutMs } : {})
   }
 
   return owner
-    ? kunomaxApiAs<BackendUpdateCheckResponse>(owner, request)
-    : kunomaxApi<BackendUpdateCheckResponse>({ ...profileScoped(), ...request })
+    ? maxApiAs<BackendUpdateCheckResponse>(owner, request)
+    : maxApi<BackendUpdateCheckResponse>({ ...profileScoped(), ...request })
 }
 
 /** Persist the connected source backend's update channel (`stable` | `canary` | `main`)
  *  in its root config.yaml and return a fresh forced update check against that channel. */
-export function setKunomaxUpdateChannel(
+export function setMaxUpdateChannel(
   channel: 'stable' | 'canary' | 'main',
   owner?: ResolvedOwner
 ): Promise<BackendUpdateCheckResponse> {
-  const request = { path: '/api/kunomax/update/channel', method: 'POST', body: { channel } }
+  const request = { path: '/api/max/update/channel', method: 'POST', body: { channel } }
 
   return owner
-    ? kunomaxApiAs<BackendUpdateCheckResponse>(owner, request)
-    : kunomaxApi<BackendUpdateCheckResponse>({ ...profileScoped(), ...request })
+    ? maxApiAs<BackendUpdateCheckResponse>(owner, request)
+    : maxApi<BackendUpdateCheckResponse>({ ...profileScoped(), ...request })
 }
 
 export function getActionStatus(
@@ -252,10 +252,10 @@ export function getActionStatus(
   const path = `/api/actions/${encodeURIComponent(name)}/status?lines=${Math.max(1, lines)}${actionQuery}`
 
   if (owner) {
-    return kunomaxApiAs<ActionStatusResponse>(owner, { path })
+    return maxApiAs<ActionStatusResponse>(owner, { path })
   }
 
-  return window.kunomaxDesktop.api<ActionStatusResponse>({
+  return window.maxDesktop.api<ActionStatusResponse>({
     ...capabilityScoped(profile),
     path
   })
@@ -282,14 +282,14 @@ export function transcribeAudio(
   }
 
   return owner
-    ? kunomaxApiAs<AudioTranscriptionResponse>(owner, request)
-    : kunomaxApi<AudioTranscriptionResponse>({ ...profileScoped(), ...request })
+    ? maxApiAs<AudioTranscriptionResponse>(owner, request)
+    : maxApi<AudioTranscriptionResponse>({ ...profileScoped(), ...request })
 }
 
 // `owner` = the speaking session's (connection, profile) — a Bot's own TTS
 // voice on its own gateway; omitted halves → the active scope.
 export function speakText(text: string, owner?: OwnerScope): Promise<AudioSpeakResponse> {
-  return kunomaxApi<AudioSpeakResponse>({
+  return maxApi<AudioSpeakResponse>({
     ...ownerScoped(owner),
     path: '/api/audio/speak',
     method: 'POST',
@@ -321,8 +321,8 @@ export function setTtsLease(lease: string, active: boolean, owner?: ResolvedOwne
   }
 
   return owner
-    ? kunomaxApiAs<AudioTtsLeaseResponse>(owner, request)
-    : kunomaxApi<AudioTtsLeaseResponse>({ ...profileScoped(), ...request })
+    ? maxApiAs<AudioTtsLeaseResponse>(owner, request)
+    : maxApi<AudioTtsLeaseResponse>({ ...profileScoped(), ...request })
 }
 
 // Same cold-start class as TTS: acquiring a lease pre-loads the local STT
@@ -340,7 +340,7 @@ export const AUDIO_STT_LEASE_REQUEST_TIMEOUT_MS = 180_000
  * is never re-routed by a later gateway/profile switch.
  */
 export function setSttLease(lease: string, active: boolean, owner: ResolvedOwner): Promise<AudioSttLeaseResponse> {
-  return kunomaxApiAs<AudioSttLeaseResponse>(owner, {
+  return maxApiAs<AudioSttLeaseResponse>(owner, {
     path: '/api/audio/stt-lease',
     method: 'POST',
     body: { active, lease },
@@ -349,15 +349,15 @@ export function setSttLease(lease: string, active: boolean, owner: ResolvedOwner
 }
 
 export function getElevenLabsVoices(profile?: ProfileScope): Promise<ElevenLabsVoicesResponse> {
-  return kunomaxApi<ElevenLabsVoicesResponse>({
+  return maxApi<ElevenLabsVoicesResponse>({
     path: '/api/audio/elevenlabs/voices',
     ...capabilityScoped(profile)
   })
 }
 
 // ---------------------------------------------------------------------------
-// Maintenance operations (parity with `kunomax doctor` / `kunomax security
-// audit` / `kunomax backup` / `kunomax debug share` and the dashboard System
+// Maintenance operations (parity with `max doctor` / `max security
+// audit` / `max backup` / `max debug share` and the dashboard System
 // page). All except debug share are spawn-based background actions tailed via
 // getActionStatus().
 //
@@ -368,11 +368,11 @@ export function getElevenLabsVoices(profile?: ProfileScope): Promise<ElevenLabsV
 // ---------------------------------------------------------------------------
 
 export function runDoctor(): Promise<ActionResponse> {
-  return kunomaxApi<ActionResponse>({ ...profileScoped(), path: '/api/ops/doctor', method: 'POST', body: {} })
+  return maxApi<ActionResponse>({ ...profileScoped(), path: '/api/ops/doctor', method: 'POST', body: {} })
 }
 
 export function runSecurityAudit(): Promise<ActionResponse> {
-  return kunomaxApi<ActionResponse>({
+  return maxApi<ActionResponse>({
     ...profileScoped(),
     path: '/api/ops/security-audit',
     method: 'POST',
@@ -381,7 +381,7 @@ export function runSecurityAudit(): Promise<ActionResponse> {
 }
 
 export function runBackup(): Promise<ActionResponse & { archive?: string }> {
-  return kunomaxApi<ActionResponse & { archive?: string }>({
+  return maxApi<ActionResponse & { archive?: string }>({
     ...profileScoped(),
     path: '/api/ops/backup',
     method: 'POST',
@@ -392,19 +392,19 @@ export function runBackup(): Promise<ActionResponse & { archive?: string }> {
 // `owner` is resolved before the consent dialog opens: profile shortcuts stay
 // live behind it, so the ambient scope at upload time may be another profile.
 export function runDebugShare(owner: ResolvedOwner): Promise<DebugShareResponse> {
-  return kunomaxApiAs<DebugShareResponse>(owner, {
+  return maxApiAs<DebugShareResponse>(owner, {
     path: '/api/ops/debug-share',
     method: 'POST',
-    // Only called after the user confirmed the Kunomax-private notice. `nous_consent`, not the old
+    // Only called after the user confirmed the Max-private notice. `nous_consent`, not the old
     // `consent`: an older backend refuses this body (400) instead of publishing a public paste.
     body: { nous_consent: true },
-    // Synchronous: collect the full logs and upload them to Kunomax diagnostics storage.
+    // Synchronous: collect the full logs and upload them to Max diagnostics storage.
     timeoutMs: 120_000
   })
 }
 
 // A backend from before the private debug share knows only the public-paste `consent` field, so it
-// refuses `nous_consent` with this 400. Nothing was uploaded; the fix is updating Kunomax on that
+// refuses `nous_consent` with this 400. Nothing was uploaded; the fix is updating Max on that
 // machine, not retrying. The current backend's own refusal names `nous_consent` and is not this.
 export function isPreNousDebugShareRefusal(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error ?? '')

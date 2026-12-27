@@ -20,19 +20,19 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { Monitor } from '@/lib/icons'
-import { ensureBotMetadata, ensureBotProfile } from '@/plugins/kunomax-bots/canonical-chat'
-import { $botMeta, saveBotMeta } from '@/plugins/kunomax-bots/data'
-import { openGroupChat } from '@/plugins/kunomax-bots/group-chat-view'
-import { botGroups } from '@/plugins/kunomax-bots/group-membership'
-import { isBotPinned } from '@/plugins/kunomax-bots/hidden-bots'
-import { useBots } from '@/plugins/kunomax-bots/i18n'
-import { displayName } from '@/plugins/kunomax-bots/labels'
-import { botRecentSession, openBotRecentSession } from '@/plugins/kunomax-bots/recent-session'
-import { $activityToasts, openRosterBot, setActivityToasts } from '@/plugins/kunomax-bots/roster-actions'
-import { botRosterMeta } from '@/plugins/kunomax-bots/routing'
-import { toggleBotScreenAutoOpen } from '@/plugins/kunomax-bots/screen-open'
-import type { RosterRow } from '@/plugins/kunomax-bots/types'
-import { $botSections, botSectionId, createBotSection, moveBotsToSection } from '@/plugins/kunomax-bots/user-sections'
+import { ensureBotMetadata, ensureBotProfile } from '@/plugins/max-bots/canonical-chat'
+import { $botMeta, saveBotMeta } from '@/plugins/max-bots/data'
+import { openGroupChat } from '@/plugins/max-bots/group-chat-view'
+import { botGroups } from '@/plugins/max-bots/group-membership'
+import { isBotPinned } from '@/plugins/max-bots/hidden-bots'
+import { useBots } from '@/plugins/max-bots/i18n'
+import { displayName } from '@/plugins/max-bots/labels'
+import { botRecentSession, openBotRecentSession } from '@/plugins/max-bots/recent-session'
+import { $activityToasts, openRosterBot, setActivityToasts } from '@/plugins/max-bots/roster-actions'
+import { botRosterMeta } from '@/plugins/max-bots/routing'
+import { toggleBotScreenAutoOpen } from '@/plugins/max-bots/screen-open'
+import type { RosterRow } from '@/plugins/max-bots/types'
+import { $botSections, botSectionId, createBotSection, moveBotsToSection } from '@/plugins/max-bots/user-sections'
 import { refreshFleetRoster } from '@/store/fleet-roster'
 import { notify, notifyError } from '@/store/notifications'
 import { refreshProfiles } from '@/store/profile'
@@ -43,13 +43,13 @@ import { agentOwner, type SimplifiedAgent } from '../use-simplified-agents'
 import { openAgentScreen, useScreenBot } from './portal-agent-screen'
 
 const LazyEditProfileDialog = lazy(async () => ({
-  default: (await import('@/plugins/kunomax-bots/edit-profile-dialog')).EditProfileDialog
+  default: (await import('@/plugins/max-bots/edit-profile-dialog')).EditProfileDialog
 }))
 const LazyGroupDialog = lazy(async () => ({
-  default: (await import('@/plugins/kunomax-bots/create-dialog')).GroupDialog
+  default: (await import('@/plugins/max-bots/create-dialog')).GroupDialog
 }))
 const LazySectionNameDialog = lazy(async () => ({
-  default: (await import('@/plugins/kunomax-bots/user-sections-ui')).SectionNameDialog
+  default: (await import('@/plugins/max-bots/user-sections-ui')).SectionNameDialog
 }))
 
 const $portalEditBot = atom<RosterRow | null>(null)
@@ -137,7 +137,7 @@ export function AgentSectionSubmenu({
 }
 
 /** Bot Mode actions inside the Redesign agent kebab & right-click menu. Mounted only while the
- *  kunomax-bots plugin is loaded; keeps every verb functional and styled in the design system. */
+ *  max-bots plugin is loaded; keeps every verb functional and styled in the design system. */
 export function PortalBotAgentItems({ agent, kit }: { agent: SimplifiedAgent; kit: AgentMenuKit }) {
   const b = useBots()
   const meta = useStore($botMeta)

@@ -1,12 +1,12 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 
-import { getApiRequestConnection, kunomaxApi, sessionFileOwnerScope } from '@/api/client'
+import { getApiRequestConnection, maxApi, sessionFileOwnerScope } from '@/api/client'
 import type {
-  KunomaxConnection,
-  KunomaxReadDirResult,
-  KunomaxReadFileErrorResult,
-  KunomaxReadFileTextResult,
-  KunomaxSelectPathsOptions
+  MaxConnection,
+  MaxReadDirResult,
+  MaxReadFileErrorResult,
+  MaxReadFileTextResult,
+  MaxSelectPathsOptions
 } from '@/global'
 import { translateNow } from '@/i18n'
 import { hostHas } from '@/lib/host-capabilities'
@@ -22,7 +22,7 @@ import { $workspaceChangeTick } from '@/store/workspace-events'
 
 export interface DesktopFsRemotePicker {
   /** `scope` names whose filesystem to browse (listing and New folder); absent = the window's. */
-  selectPaths: (options?: KunomaxSelectPathsOptions, scope?: DesktopFsSessionScope) => Promise<string[]>
+  selectPaths: (options?: MaxSelectPathsOptions, scope?: DesktopFsSessionScope) => Promise<string[]>
 }
 
 let remotePicker: DesktopFsRemotePicker | null = null
@@ -31,7 +31,7 @@ export function setDesktopFsRemotePicker(next: DesktopFsRemotePicker | null) {
   remotePicker = next
 }
 
-function connectionCacheKey(connection: KunomaxConnection | null) {
+function connectionCacheKey(connection: MaxConnection | null) {
   if (!connection) {
     return 'local:'
   }
@@ -51,7 +51,7 @@ function connectionCacheKey(connection: KunomaxConnection | null) {
   return `${connection.mode || 'local'}:${connection.remoteKind || ''}:${connection.profile || ''}:${target}`
 }
 
-export function desktopFsCacheKey(connection: KunomaxConnection | null = $connection.get()) {
+export function desktopFsCacheKey(connection: MaxConnection | null = $connection.get()) {
   return connectionCacheKey(connection)
 }
 
@@ -168,10 +168,10 @@ function fsPath(endpoint: string, filePath: string, sessionId?: string) {
 }
 
 function bridge() {
-  const desktop = window.kunomaxDesktop
+  const desktop = window.maxDesktop
 
   if (!desktop) {
-    throw new Error('Kunomax Desktop bridge is unavailable')
+    throw new Error('Max Desktop bridge is unavailable')
   }
 
   return desktop
@@ -183,7 +183,7 @@ function remoteFsApi<T>(
   owner = fsRoute().owner,
   options?: { timeoutMs: number }
 ): Promise<T> {
-  return kunomaxApi<T>(body ? { ...owner, ...options, body, method: 'POST', path } : { ...owner, ...options, path })
+  return maxApi<T>(body ? { ...owner, ...options, body, method: 'POST', path } : { ...owner, ...options, path })
 }
 
 /** A file route that only the gateway serves (no Electron twin), sent to the gateway owning the
@@ -213,11 +213,11 @@ export function desktopFsGatewayApi<T>(
  *  not spam Electron's console with a stack trace per probe). Callers that
  *  already try/catch their read get the same behavior as a rejection: throw
  *  with the original message. */
-export function isReadFileErrorResult(value: unknown): value is KunomaxReadFileErrorResult {
+export function isReadFileErrorResult(value: unknown): value is MaxReadFileErrorResult {
   return !!value && typeof value === 'object' && (value as { ok?: unknown }).ok === false
 }
 
-function throwForReadErrorResult(result: KunomaxReadFileErrorResult): never {
+function throwForReadErrorResult(result: MaxReadFileErrorResult): never {
   throw new DesktopFileMissingError(result)
 }
 
@@ -228,26 +228,26 @@ function throwForReadErrorResult(result: KunomaxReadFileErrorResult): never {
 export class DesktopFileMissingError extends Error {
   readonly code: string
 
-  constructor(result: KunomaxReadFileErrorResult) {
+  constructor(result: MaxReadFileErrorResult) {
     super(result.message || `File read failed: ${result.error}`)
     this.name = 'DesktopFileMissingError'
     this.code = result.error
   }
 }
 
-export async function readDesktopDir(path: string, scope?: DesktopFsSessionScope): Promise<KunomaxReadDirResult> {
+export async function readDesktopDir(path: string, scope?: DesktopFsSessionScope): Promise<MaxReadDirResult> {
   if (!routesToGateway(scope)) {
     return bridge().readDir(path)
   }
 
-  return remoteFsApi<KunomaxReadDirResult>(fsPath('list', path), undefined, fsRoute(scope).owner)
+  return remoteFsApi<MaxReadDirResult>(fsPath('list', path), undefined, fsRoute(scope).owner)
 }
 
 export async function readDesktopFileText(
   path: string,
   scope?: DesktopFsSessionScope,
   options?: boolean | { automatic?: boolean; full?: boolean; workspaceRoot?: string }
-): Promise<KunomaxReadFileTextResult> {
+): Promise<MaxReadFileTextResult> {
   const route = fsRoute(scope)
   const fullHtml = options === true
   const full = fullHtml || Boolean(typeof options === 'object' && options?.full)
@@ -266,7 +266,7 @@ export async function readDesktopFileText(
   const baseUrl = fsPath('read-text', path, route.sessionId)
   const url = fullHtml ? `${baseUrl}&full_html=true` : full ? `${baseUrl}&full=1` : baseUrl
 
-  return remoteFsApi<KunomaxReadFileTextResult>(url, undefined, route.owner)
+  return remoteFsApi<MaxReadFileTextResult>(url, undefined, route.owner)
 }
 
 // Save UTF-8 text back to a file. Local writes go through the hardened Electron
@@ -336,7 +336,7 @@ export async function readDesktopFileDataUrl(path: string, scope?: DesktopFsSess
  */
 export async function readDesktopFileDataUrlLocalFirst(path: string): Promise<string> {
   try {
-    const local = await window.kunomaxDesktop?.readFileDataUrl?.(path)
+    const local = await window.maxDesktop?.readFileDataUrl?.(path)
 
     if (local && !isReadFileErrorResult(local)) {
       return local
@@ -457,7 +457,7 @@ export async function renameDesktopPath(
 
   if (operation.mode === 'remote') {
     try {
-      const result = await kunomaxApi<{ ok?: boolean; path?: string }>({
+      const result = await maxApi<{ ok?: boolean; path?: string }>({
         body: { name, path },
         connectionId: operation.connectionId,
         method: 'POST',
@@ -521,7 +521,7 @@ export async function desktopFileDiff(repoRoot: string, filePath: string): Promi
 /** `scope` names whose folders a directory pick browses; another machine's owner gets the
  *  in-app picker over that machine's gateway even in a local window (HADESK-814). */
 export async function selectDesktopPaths(
-  options?: KunomaxSelectPathsOptions,
+  options?: MaxSelectPathsOptions,
   scope?: DesktopFsSessionScope
 ): Promise<string[]> {
   const desktop = bridge()

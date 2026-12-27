@@ -34,11 +34,11 @@ export function useFleetRoster(enabled: boolean): void {
 
     window.addEventListener('focus', onFocus)
     document.addEventListener('visibilitychange', onVisibility)
-    const offRegistry = window.kunomaxDesktop?.connections?.onChanged?.(() => void refreshFleetRoster({ force: true }))
-    // A source the last pull had to defer became enumerable (a cold-start Kunomax Cloud listing
+    const offRegistry = window.maxDesktop?.connections?.onChanged?.(() => void refreshFleetRoster({ force: true }))
+    // A source the last pull had to defer became enumerable (a cold-start Max Cloud listing
     // confirmed its machine awake after the per-source wait). Force past the stale window: the
     // answer this event invalidates is the incomplete roster the store would otherwise keep.
-    const offRosterChanged = window.kunomaxDesktop?.onAgentRosterChanged?.(
+    const offRosterChanged = window.maxDesktop?.onAgentRosterChanged?.(
       () => void refreshFleetRoster({ force: true })
     )
     let wasOpen = $gatewayState.get() === 'open'

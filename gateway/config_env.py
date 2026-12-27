@@ -90,8 +90,8 @@ def _loading_secondary_under_multiplexer() -> bool:
     """True while a multiplexer loads a NON-default profile's config (``_profile_runtime_scope`` sets the
     home override; the runner sets the multiplex flag). Same signal ``gateway.config`` uses for scoped reads."""
     from agent.secret_scope import is_multiplex_active
-    from kunomax_constants import get_kunomax_home_override, profile_name_for_home
-    override = get_kunomax_home_override()
+    from max_constants import get_max_home_override, profile_name_for_home
+    override = get_max_home_override()
     return bool(override) and is_multiplex_active() and profile_name_for_home(override) != "default"
 
 
@@ -272,7 +272,7 @@ def _configured_plugin_entries(config: GatewayConfig) -> list:
     config.yaml blocks already materialized their adapters in load_yaml_layer (and every merged
     block is in config.platforms), so the YAML is not parsed a second time here."""
     try:
-        from kunomax_cli.plugins import discover_plugins
+        from max_cli.plugins import discover_plugins
         discover_plugins()  # idempotent
         from gateway.platform_registry import platform_registry
         from gateway.platform_activation import configured_plugin_entries
@@ -438,8 +438,8 @@ def builtin_platform_status(platform_id: str, yaml_cfg: dict) -> Optional[tuple[
         _apply_managed_extra, bridge_platform_shared_keys, merge_platform_sections, snapshot_authored_extra,
         with_yaml_fallback,
     )
-    from kunomax_cli.managed_scope import apply_managed_overlay
-    from kunomax_constants import get_kunomax_home
+    from max_cli.managed_scope import apply_managed_overlay
+    from max_constants import get_max_home
 
     platform = Platform(platform_id)
     names = {platform_id, Platform.RELAY.value}
@@ -457,7 +457,7 @@ def builtin_platform_status(platform_id: str, yaml_cfg: dict) -> Optional[tuple[
 
     # A block that makes the gateway's own load drop config.yaml (user or managed layer) leaves this
     # verdict to env alone, as there; the fallback must not re-read the managed layer that may have raised.
-    config = with_yaml_fallback(get_kunomax_home(), yaml_platforms, lambda: GatewayConfig.from_dict({}))
+    config = with_yaml_fallback(get_max_home(), yaml_platforms, lambda: GatewayConfig.from_dict({}))
     token = _STATUS_READ.set(True)
     try:
         _apply_env_overrides(config, only=platform)
@@ -492,9 +492,9 @@ def own_platform_config(home: Path, entry) -> PlatformConfig:
     ``enabled``, the platform is on when it is configured and its requirements are met or installable, as in
     the gateway. A disabled platform gets its environment values too. A hook that reads the settings being
     resolved, its own or another platform's, gets what is known so far."""
-    from kunomax_constants import kunomax_home_key
+    from max_constants import max_home_key
 
-    resolving, key = _OWN_CONFIG.get(), (kunomax_home_key(home), entry.name)
+    resolving, key = _OWN_CONFIG.get(), (max_home_key(home), entry.name)
     if key in resolving:
         return resolving[key]
     config = saved_platform_config(home, entry.name)

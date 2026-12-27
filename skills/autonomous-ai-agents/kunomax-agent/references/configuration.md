@@ -1,7 +1,7 @@
 # Configuration, Toolsets & Voice
 
-Edit with `kunomax config edit` or `kunomax config set section.key value`.
-Full reference: https://kunomax.cc.cd/docs/user-guide/configuration
+Edit with `max config edit` or `max config set section.key value`.
+Full reference: https://max.cc.cd/docs/user-guide/configuration
 
 ### Config Sections (most-used keys)
 
@@ -22,12 +22,12 @@ Full reference: https://kunomax.cc.cd/docs/user-guide/configuration
 | `checkpoints` | `enabled`, `max_snapshots` (50) |
 | `curator` | `enabled`, `consolidate` (false, opt-in aux-model consolidation), `interval_hours`, `stale_after_days` |
 
-`kunomax config check` reports sections missing from an older config.
+`max config check` reports sections missing from an older config.
 
 ### Toolsets
 
-Enable/disable via `kunomax tools` (interactive) or `kunomax tools enable/disable NAME`.
-Full enumeration: `TOOLSETS` dict in `tools/toolsets.py` (`_KUNOMAX_CORE_TOOLS` is the default bundle most platforms inherit).
+Enable/disable via `max tools` (interactive) or `max tools enable/disable NAME`.
+Full enumeration: `TOOLSETS` dict in `tools/toolsets.py` (`_MAX_CORE_TOOLS` is the default bundle most platforms inherit).
 
 | Toolset | What it provides |
 |---------|-----------------|
@@ -55,9 +55,9 @@ Full enumeration: `TOOLSETS` dict in `tools/toolsets.py` (`_KUNOMAX_CORE_TOOLS` 
 | `kanban` | Multi-agent work-queue tools (gated to workers) |
 | `debugging` | Extra introspection tools (off by default) |
 | `safe` | Minimal low-risk toolset for locked-down sessions |
-| `discord`, `discord_admin` | Service integrations (gated on their credentials). `homeassistant` (`ha_*` tools), `spotify` (`spotify_*` tools), `yuanbao` (`yb_*` tools) and `feishu_doc` / `feishu_drive` (`feishu_*` tools) are not built in: they come from the `homeassistant` / `spotify` / `yuanbao` / `feishu` catalog plugins (`kunomax plugins install <name>`) |
+| `discord`, `discord_admin` | Service integrations (gated on their credentials). `homeassistant` (`ha_*` tools), `spotify` (`spotify_*` tools), `yuanbao` (`yb_*` tools) and `feishu_doc` / `feishu_drive` (`feishu_*` tools) are not built in: they come from the `homeassistant` / `spotify` / `yuanbao` / `feishu` catalog plugins (`max plugins install <name>`) |
 
-Camofox is no longer built in: `kunomax plugins install camofox` adds it as the `camofox` toolset with its own browser tools. Existing Camofox setups are migrated automatically on `kunomax update`.
+Camofox is no longer built in: `max plugins install camofox` adds it as the `camofox` toolset with its own browser tools. Existing Camofox setups are migrated automatically on `max update`.
 
 Tool changes take effect on `/reset` (new session) — never mid-conversation, to preserve prompt caching.
 

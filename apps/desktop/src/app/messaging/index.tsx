@@ -18,7 +18,7 @@ import { SearchField } from '@/components/ui/search-field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { ResponsiveTabs } from '@/components/ui/tab-dropdown'
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import {
   approvePairing,
   getMessagingPlatforms,
@@ -30,7 +30,7 @@ import {
   revokePairing,
   type TelegramOnboardingApplyResponse,
   updateMessagingPlatform
-} from '@/kunomax'
+} from '@/max'
 import { type Translations, useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
 import { AlertTriangle, ExternalLink, RefreshCw, Save } from '@/lib/icons'
@@ -693,7 +693,7 @@ export function MessagingView({ embedded = false, setStatusbarItemGroup: _setSta
           action: { label: m.restartAgain, onClick: () => void runGatewayRestart(restartScope) },
           secondaryAction: {
             label: m.openLogs,
-            onClick: () => void window.kunomaxDesktop?.revealLogs?.().catch(() => undefined)
+            onClick: () => void window.maxDesktop?.revealLogs?.().catch(() => undefined)
           }
         })
       }

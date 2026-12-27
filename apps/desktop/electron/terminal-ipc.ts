@@ -1,5 +1,5 @@
 // The embedded terminal's PTY host: shell resolution, env scrubbing, session
-// registry, and the kunomax:terminal:* IPC surface. Extracted from main.ts; the
+// registry, and the max:terminal:* IPC surface. Extracted from main.ts; the
 // factory owns the session map and returns the dispose helpers main.ts needs
 // for SSH teardown. findOnPath / logging / connection routing stay injected.
 import { execFile } from 'node:child_process'
@@ -133,11 +133,11 @@ export function registerTerminalIpc({
   // Resolve the interactive shell for the embedded terminal: an explicit user
   // override wins, otherwise auto-detect the best one installed for the platform.
   function terminalShellCommand() {
-    // KUNOMAX_DESKTOP_SHELL is the cross-platform escape hatch (a path or a bare
+    // MAX_DESKTOP_SHELL is the cross-platform escape hatch (a path or a bare
     // name on PATH); $SHELL is honored on POSIX, where it's the user's canonical
     // choice, but ignored on Windows, where it's usually a stray MSYS/Git path
     // node-pty can't spawn natively.
-    const override = (process.env.KUNOMAX_DESKTOP_SHELL || (isWindows ? '' : process.env.SHELL) || '').trim()
+    const override = (process.env.MAX_DESKTOP_SHELL || (isWindows ? '' : process.env.SHELL) || '').trim()
 
     if (override) {
       const resolved = isExecutableFile(override) ? override : findOnPath(override)
@@ -183,7 +183,7 @@ export function registerTerminalIpc({
 
     // Strip color/theme-detection vars that ride along when Electron is launched
     // from a non-tty agent shell (Cursor's runner sets NO_COLOR/FORCE_COLOR=0
-    // /TERM=dumb; some terminals set COLORFGBG which would flip Kunomax' TUI into
+    // /TERM=dumb; some terminals set COLORFGBG which would flip Max' TUI into
     // light-mode). Our PTY is a real xterm-compat terminal — force truecolor.
     delete env.NO_COLOR
     delete env.FORCE_COLOR
@@ -192,19 +192,19 @@ export function registerTerminalIpc({
     env.COLORTERM = 'truecolor'
     env.LC_CTYPE = terminalLcCtype(env)
     env.TERM = 'xterm-256color'
-    env.TERM_PROGRAM = 'Kunomax'
+    env.TERM_PROGRAM = 'Max'
     env.TERM_PROGRAM_VERSION = app.getVersion()
 
-    // Let a kunomax/--tui launched in this pane know it's embedded in the desktop
-    // GUI (build_environment_hints surfaces this). Distinct from KUNOMAX_DESKTOP,
+    // Let a max/--tui launched in this pane know it's embedded in the desktop
+    // GUI (build_environment_hints surfaces this). Distinct from MAX_DESKTOP,
     // which marks the agent *backend* and gates cron/gateway behavior.
-    env.KUNOMAX_DESKTOP_TERMINAL = '1'
+    env.MAX_DESKTOP_TERMINAL = '1'
 
     return applyWindowsMsysBashEnvDefaults(env, isWindows)
   }
 
   function terminalChannel(id, suffix) {
-    return `kunomax:terminal:${id}:${suffix}`
+    return `max:terminal:${id}:${suffix}`
   }
 
   // Best-effort read of a live PTY child's current working directory so a
@@ -366,7 +366,7 @@ export function registerTerminalIpc({
     return sshTarget ? getSshConnectionState(sshTarget.scope)?.registryConnectionId || null : 'local'
   }
 
-  ipcMain.handle('kunomax:terminal:start', async (event, payload = {}) => {
+  ipcMain.handle('max:terminal:start', async (event, payload = {}) => {
     ensureNodePtySpawnHelper()
 
     const id = crypto.randomUUID()
@@ -441,7 +441,7 @@ export function registerTerminalIpc({
     return { connectionId: spawnedOn(owner, sshTarget), cwd: sshTarget ? null : cwd, id, shell: sshTarget ? 'ssh' : name }
   })
 
-  ipcMain.handle('kunomax:terminal:attach', (event, id) => {
+  ipcMain.handle('max:terminal:attach', (event, id) => {
     const sessionInfo = terminalSessions.get(String(id || ''))
 
     if (!sessionInfo || sessionInfo.webContentsId !== event.sender.id) {
@@ -453,7 +453,7 @@ export function registerTerminalIpc({
     return true
   })
 
-  ipcMain.handle('kunomax:terminal:write', (_event, id, data) => {
+  ipcMain.handle('max:terminal:write', (_event, id, data) => {
     const sessionInfo = terminalSessions.get(String(id || ''))
 
     if (!sessionInfo) {
@@ -469,7 +469,7 @@ export function registerTerminalIpc({
     return true
   })
 
-  ipcMain.handle('kunomax:terminal:resize', (_event, id, size = {}) => {
+  ipcMain.handle('max:terminal:resize', (_event, id, size = {}) => {
     const sessionInfo = terminalSessions.get(String(id || ''))
 
     if (!sessionInfo) {
@@ -487,7 +487,7 @@ export function registerTerminalIpc({
 
     return true
   })
-  ipcMain.handle('kunomax:terminal:cwd', async (_event, id) => {
+  ipcMain.handle('max:terminal:cwd', async (_event, id) => {
     const sessionInfo = terminalSessions.get(String(id || ''))
 
     if (!sessionInfo) {
@@ -497,7 +497,7 @@ export function registerTerminalIpc({
     return sessionInfo.sshScope !== undefined ? null : readProcessCwd(sessionInfo.pty.pid)
   })
 
-  ipcMain.handle('kunomax:terminal:dispose', (_event, id) => disposeTerminalSession(String(id || '')))
+  ipcMain.handle('max:terminal:dispose', (_event, id) => disposeTerminalSession(String(id || '')))
 
   return { disposeTerminalSession, disposeTerminalSessionsForSshScope, disposeAllTerminalSessions }
 }

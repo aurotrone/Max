@@ -1,22 +1,22 @@
 # Desktop App Plugins — UI Panes, Commands, Widgets
 
-Write plugins for the Kunomax desktop app: statusbar items, layout panes,
+Write plugins for the Max desktop app: statusbar items, layout panes,
 command-palette commands, keybinds, routes, and themes. A plugin is a single
 plain-JavaScript ESM file the app loads at runtime — no build step, no repo
 changes. A plugin can also talk to its own Python backend namespace
 (`ctx.rest`/`ctx.socket` → `/api/plugins/<id>`); the general Python plugin
-system (`~/.kunomax/plugins/`) is otherwise documented separately.
+system (`~/.max/plugins/`) is otherwise documented separately.
 
 There are TWO on-disk doors, same contract and hot reload:
 
-- `$KUNOMAX_HOME/desktop-plugins/<id>/plugin.js` — standalone desktop plugin.
+- `$MAX_HOME/desktop-plugins/<id>/plugin.js` — standalone desktop plugin.
   Loads enabled by default.
-- `$KUNOMAX_HOME/plugins/<id>/desktop/plugin.js` — the desktop HALF of a
+- `$MAX_HOME/plugins/<id>/desktop/plugin.js` — the desktop HALF of a
   unified agent-plugin package: the same folder that carries the Python
   plugin (`plugin.yaml`) and its `dashboard/plugin_api.py` backend ships its
   desktop UI beside them, so one feature installs/uninstalls as one folder.
   The Electron shell copies that half into `desktop-plugins/<id>/` (with a
-  `.kunomax-package.json` marker) — the ONLY root the renderer loads from — so
+  `.max-package.json` marker) — the ONLY root the renderer loads from — so
   the pane is app-level and does not come and go with the selected profile.
   This half is OPT-IN: it inventories in Capabilities → Plugins but stays off
   until the user toggles it (matching the Python half's `plugins.enabled`
@@ -34,15 +34,15 @@ Full human reference (every export, area payloads, backend, security):
 
 ## Prerequisites
 
-- The Kunomax desktop app (it loads plugins; the CLI/gateway alone does not).
-- Write access to `$KUNOMAX_HOME/desktop-plugins/` (usually
-  `~/.kunomax/desktop-plugins/`).
+- The Max desktop app (it loads plugins; the CLI/gateway alone does not).
+- Write access to `$MAX_HOME/desktop-plugins/` (usually
+  `~/.max/desktop-plugins/`).
 
 ## How to Run
 
-1. Create `$KUNOMAX_HOME/desktop-plugins/<name>/plugin.js` from
+1. Create `$MAX_HOME/desktop-plugins/<name>/plugin.js` from
    `templates/plugin.js` (in this skill directory) — that's
-   `~/.kunomax/...` by default, or `~/.kunomax/profiles/<profile>/...` under a
+   `~/.max/...` by default, or `~/.max/profiles/<profile>/...` under a
    named profile. Keep `<name>` equal to the plugin `id`.
 2. The desktop app watches that directory: the plugin loads within a few
    seconds of the file landing, and every later save hot-reloads it in
@@ -53,7 +53,7 @@ Full human reference (every export, area payloads, backend, security):
 
 ## Quick Reference
 
-The ONLY import surface is `@kunomax/plugin-sdk` (plus `react` /
+The ONLY import surface is `@max/plugin-sdk` (plus `react` /
 `react/jsx-runtime`, which resolve to the app's own React — write UI with
 `jsx()` calls, not JSX syntax; the file is not compiled).
 
@@ -127,15 +127,15 @@ The ONLY import surface is `@kunomax/plugin-sdk` (plus `react` /
   folder handle plus a RELATIVE path (`list`, `stat`, `readText`,
   `readDataUrl`, `writeText(…, { exclusive })`, `rename`, `trash`) and resolve
   `{ ok, … }` / `{ ok: false, error }`; `..`, absolute paths, escaping
-  symlinks and Kunomax' own data are refused by the main process. Never call
-  `window.kunomaxDesktop` file methods from a plugin.
+  symlinks and Max' own data are refused by the main process. Never call
+  `window.maxDesktop` file methods from a plugin.
 - `ctx.os` — the curated OS door, attributed to your plugin:
   `ctx.os.notify({ title, body?, silent?, icon?, activate?, onActivate?, actions? })`
-  posts a native OS notification. Fires only while the user is away from Kunomax
+  posts a native OS notification. Fires only while the user is away from Max
   (use `host.notify` for the in-app toast); gated by Settings ▸ Notifications ▸
   "Plugin notifications" and throttled per plugin — reserve it for genuinely
   notable events. `activate` accepts a plugin deep link
-  (`kunomax://index-network/intent/1`), a hash path (`/index-network/intent/1`),
+  (`max://index-network/intent/1`), a hash path (`/index-network/intent/1`),
   or `{ path, params }` — same resolver as OS deep links. Action buttons may
   set their own `activate` or an `onAction`
   callback (renderer-only; only the action id crosses IPC).
@@ -177,7 +177,7 @@ The ONLY import surface is `@kunomax/plugin-sdk` (plus `react` /
   React Query client — cache, dedupe, `refetchInterval`, invalidate like core;
   never hand-roll a poll loop), plus `atom`/`computed` for plugin-local state.
 - Backend: if the plugin ships a Python `plugin_api.py` (under
-  `~/.kunomax/plugins/<id>/dashboard/`, manifest `"api": "plugin_api.py"`), reach
+  `~/.max/plugins/<id>/dashboard/`, manifest `"api": "plugin_api.py"`), reach
   it with `ctx.rest('/path', { method?, body?, timeoutMs? })` and its live twin
   `ctx.socket('/events', onMessage)` — both scoped to `/api/plugins/<id>` by
   construction (traversal rejected). `ctx.socket` is a **no-op on OAuth
@@ -264,7 +264,7 @@ areas work in both; what moves is where they show up:
   blank space or blurry scaling.
 - JSX syntax will not parse — the file loads uncompiled. Use
   `jsx('div', { children: ... })` from `react/jsx-runtime`.
-- Do not import anything except `@kunomax/plugin-sdk`, `react`, and
+- Do not import anything except `@max/plugin-sdk`, `react`, and
   `react/jsx-runtime`; other specifiers fail to resolve.
 - Handlers must read state imperatively (`$atom.get()`), never from render
   closures — rapid events will otherwise see stale values.

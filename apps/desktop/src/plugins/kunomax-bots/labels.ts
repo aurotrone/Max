@@ -33,8 +33,8 @@ export function isMachineDisplayName(label: null | string | undefined): boolean 
   if (
     lowered === 'this device' ||
     lowered === 'this computer' ||
-    lowered === 'kunomax host' ||
-    lowered === 'kunomax machine' ||
+    lowered === 'max host' ||
+    lowered === 'max machine' ||
     lowered === 'local' ||
     lowered === 'localhost'
   ) {
@@ -79,13 +79,13 @@ export function displayName(bot: Partial<RosterRow>, meta?: BotMeta | null): str
   // rung as botFriendlyNames, so the row and its @handle name the same bot.
   const backendTitle = alias
     ? ''
-    : String(bot?.ui_meta?.['kunomax-bots']?.title || (typeof bot?.title === 'string' ? bot.title : '')).trim()
+    : String(bot?.ui_meta?.['max-bots']?.title || (typeof bot?.title === 'string' ? bot.title : '')).trim()
   const explicitDisplayName = explicitBotDisplayName(bot, Boolean(alias))
 
   // An untitled "default" reads as the name of the machine its row lives on —
   // the active gateway's own included (a Webapp on "Spark" shows "Spark", as
   // the fleet's other machines do) — but only when that label is a real name,
-  // never "This device" or a raw address, which would replace "Kunomax" with
+  // never "This device" or a raw address, which would replace "Max" with
   // something no person named (community report, Aug 17 2026). Annotated
   // active rows carry sourceScoped too, so this keys off the label itself. A
   // name its own backend reports is a real name, never traded for a label.
@@ -108,7 +108,7 @@ export function displayName(bot: Partial<RosterRow>, meta?: BotMeta | null): str
     return backendTitle
   }
 
-  // Core-profile display name (profile.yaml, set via `kunomax profile rename
+  // Core-profile display name (profile.yaml, set via `max profile rename
   // default <name>` or the dashboard) — the CLI-level equivalent of a Bot
   // Mode title. Rides the profiles.list row; presentation-only.
   if (explicitDisplayName) {
@@ -116,7 +116,7 @@ export function displayName(bot: Partial<RosterRow>, meta?: BotMeta | null): str
   }
 
   // An untitled backend row claimed by an alias reads as the alias name —
-  // never generic "Kunomax" or a hostname-derived label.
+  // never generic "Max" or a hostname-derived label.
   if (alias) {
     const raw = alias.name.replace(/[-_]+/g, ' ').trim()
 
@@ -124,10 +124,10 @@ export function displayName(bot: Partial<RosterRow>, meta?: BotMeta | null): str
   }
 
   // The primary profile is literally named "default" — as a bot identity
-  // that reads like nobody bothered. Present it as Kunomax (the agent it is)
+  // that reads like nobody bothered. Present it as Max (the agent it is)
   // unless the user gives it a real title.
   if ((bot.name || '').trim().toLowerCase() === 'default' && !bot.title) {
-    return 'Kunomax'
+    return 'Max'
   }
 
   const raw = (bot.title || bot.name || '').replace(/[-_]+/g, ' ').trim()
@@ -143,7 +143,7 @@ export function slugify(value: string, max = 64) {
     .slice(0, max)
 }
 
-/** The profile id the backend accepts (`kunomax_cli.profiles._PROFILE_ID_RE`
+/** The profile id the backend accepts (`max_cli.profiles._PROFILE_ID_RE`
  *  is ASCII-only), derived from whatever the user typed as the bot's name.
  *  Accented Latin folds to its base letters (`Résumé` → `resume`); every other
  *  letter or digit becomes a deterministic `u<hex>` token per NFC code point —

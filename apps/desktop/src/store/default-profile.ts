@@ -59,7 +59,7 @@ function publish(route: DesktopProfileRoute | null, change: 'loaded' | DesktopDe
 }
 
 export async function refreshDefaultProfile(): Promise<DesktopProfileRoute | null> {
-  const getDefault = window.kunomaxDesktop?.profile?.getDefault
+  const getDefault = window.maxDesktop?.profile?.getDefault
 
   if (!getDefault) {
     return $defaultProfileRoute.get()
@@ -78,7 +78,7 @@ export async function refreshDefaultProfile(): Promise<DesktopProfileRoute | nul
 }
 
 export async function setDefaultProfile(route: DesktopProfileRoute): Promise<DesktopProfileRoute> {
-  const setDefault = window.kunomaxDesktop?.profile?.setDefault
+  const setDefault = window.maxDesktop?.profile?.setDefault
 
   if (!setDefault) {
     throw new Error('This Desktop version cannot save a default profile.')
@@ -102,7 +102,7 @@ export function noteDefaultProfileRoute(route: DesktopProfileRoute | null): void
 
 export function subscribeDefaultProfile(): (() => void) | undefined {
   // A bridge that names no change predates the distinction: treat it as chosen.
-  return window.kunomaxDesktop?.profile?.onDefaultChanged?.((route, change = 'chosen') => {
+  return window.maxDesktop?.profile?.onDefaultChanged?.((route, change = 'chosen') => {
     revision += 1
     publish(route, change)
   })

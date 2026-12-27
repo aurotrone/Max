@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { DelegationModelMap } from '@/kunomax'
+import type { DelegationModelMap } from '@/max'
 
 import {
   draftFromRoute,

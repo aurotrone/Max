@@ -1,5 +1,5 @@
 import { setCurrentBranch, setCurrentUsage, setSessionStartedAt } from '@/store/session'
-import type { UsageStats } from '@/types/kunomax'
+import type { UsageStats } from '@/types/max'
 
 import type { ClientSessionState } from '../../../types'
 

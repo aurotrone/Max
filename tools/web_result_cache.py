@@ -13,7 +13,7 @@ import logging
 import re
 import threading
 import time
-import kunomax_time
+import max_time
 from contextlib import suppress
 from pathlib import Path
 from typing import Dict, Optional, Tuple
@@ -98,7 +98,7 @@ class SearchMemo:
         key = self._key(provider, query, limit)
         with self._store_lock:
             hit = self._store.get(key)
-            if hit is None or kunomax_time.deadline_clock() >= hit[0]:
+            if hit is None or max_time.deadline_clock() >= hit[0]:
                 self._store.pop(key, None)
                 return None
         logger.info("web_search cache hit: %r via %s", query, provider)
@@ -110,7 +110,7 @@ class SearchMemo:
             return
         key = self._key(provider, query, limit)
         with self._store_lock:
-            now = kunomax_time.deadline_clock()  # opportunistic expiry sweep bounds memory
+            now = max_time.deadline_clock()  # opportunistic expiry sweep bounds memory
             for k in [k for k, (exp, _) in self._store.items() if now >= exp]:
                 del self._store[k]
             self._store[key] = (now + ttl_seconds(), _deep_copy(response))
@@ -160,8 +160,8 @@ _index_lock = threading.Lock()
 
 def _cache_dir() -> Optional[Path]:
     try:
-        from kunomax_constants import get_kunomax_dir
-        d = get_kunomax_dir("cache/web", "web_cache")
+        from max_constants import get_max_dir
+        d = get_max_dir("cache/web", "web_cache")
         d.mkdir(parents=True, exist_ok=True)
         return d
     except Exception:

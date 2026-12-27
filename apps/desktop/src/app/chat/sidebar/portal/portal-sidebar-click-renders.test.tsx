@@ -8,7 +8,7 @@ import * as api from '@/api/client'
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $activeGatewayProfile } from '@/store/profile'
 import {
@@ -60,9 +60,9 @@ vi.mock('@/store/projects', async importOriginal => ({
   refreshProjectTree: vi.fn(async () => undefined),
   scanAndRecordRepos: vi.fn(async () => undefined)
 }))
-vi.mock('@/plugins/kunomax-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
-vi.mock('@/plugins/kunomax-bots/create-dialog', () => ({ CreateGroupChatDialog: () => null }))
-vi.mock('@/plugins/kunomax-bots/i18n', async original =>
+vi.mock('@/plugins/max-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
+vi.mock('@/plugins/max-bots/create-dialog', () => ({ CreateGroupChatDialog: () => null }))
+vi.mock('@/plugins/max-bots/i18n', async original =>
   (await import('@/test/bots-screen-mocks')).botsI18nMock(original)
 )
 
@@ -156,7 +156,7 @@ describe('PortalSidebar session click', () => {
 
   it('paints Mark as unread before the remote write and rolls back a rejected write', async () => {
     const pending = Promise.withResolvers<never>()
-    const request = vi.spyOn(api, 'kunomaxApi').mockReturnValue(pending.promise)
+    const request = vi.spyOn(api, 'maxApi').mockReturnValue(pending.promise)
     const { container } = mount()
     const mark = () => rowOf(container, SESSIONS[0].id)?.querySelector('[data-slot="session-status"]')?.getAttribute('data-state')
 
@@ -208,7 +208,7 @@ describe('PortalSidebar session click', () => {
     const to = SESSIONS[SESSIONS.length - 1].id
 
     act(() => {
-      window.dispatchEvent(new Event('kunomax:focus-session-search'))
+      window.dispatchEvent(new Event('max:focus-session-search'))
     })
     act(() => {
       fireEvent.change(container.querySelector<HTMLInputElement>('input[type="search"], input[aria-label]')!, {

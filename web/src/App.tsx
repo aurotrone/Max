@@ -367,7 +367,7 @@ function buildRoutes(
   return routes;
 }
 
-const SIDEBAR_COLLAPSED_KEY = "kunomax-sidebar-collapsed";
+const SIDEBAR_COLLAPSED_KEY = "max-sidebar-collapsed";
 
 export default function App() {
   const { t } = useI18n();
@@ -613,7 +613,7 @@ export default function App() {
                 <PluginSlot name="header-left" />
 
                 <Typography className="font-bold text-[1.125rem] leading-[0.95] tracking-[0.0525rem] text-midground uppercase">
-                  Kunomax
+                  Max
                   <br />
                   Agent
                 </Typography>
@@ -916,7 +916,7 @@ function SidebarPluginNav({
 
   return (
     <div
-      aria-labelledby="kunomax-sidebar-plugin-nav-heading"
+      aria-labelledby="max-sidebar-plugin-nav-heading"
       className="flex flex-col border-t border-current/10 pb-2"
       role="group"
     >
@@ -926,7 +926,7 @@ function SidebarPluginNav({
           "font-sans text-display text-xs tracking-[0.12em] text-text-tertiary",
           linkProps.collapsed && "lg:hidden",
         )}
-        id="kunomax-sidebar-plugin-nav-heading"
+        id="max-sidebar-plugin-nav-heading"
       >
         {linkProps.t.app.pluginNavSection}
       </span>
@@ -950,7 +950,7 @@ function SidebarSystemActions({
   const navigate = useNavigate();
   const { activeAction, isBusy, isRunning, pendingAction, runAction } =
     useSystemActions();
-  const canUpdateKunomax = status?.can_update_kunomax === true;
+  const canUpdateMax = status?.can_update_max === true;
   // Served by the shared multiplexer: a restart blips every bot on this device — say which.
   const sharedGateway = sharedGatewayProfiles(status);
   const [restartConfirmOpen, setRestartConfirmOpen] = useState(false);
@@ -967,7 +967,7 @@ function SidebarSystemActions({
     let cancelled = false;
     setUpdateConfirmChecking(true);
     api
-      .checkKunomaxUpdate(false)
+      .checkMaxUpdate(false)
       .then((info) => {
         if (!cancelled) setUpdateConfirmInfo(info);
       })
@@ -986,14 +986,14 @@ function SidebarSystemActions({
     if (updateConfirmInfo?.behind && updateConfirmInfo.behind > 0) {
       const cmd = updateConfirmInfo.update_command;
       const n = updateConfirmInfo.behind;
-      return `This will run 'kunomax update' (${cmd}) and pull ${n} new commit${n === 1 ? "" : "s"}. The gateway restarts when the update finishes; the current session keeps its prompt cache until then.`;
+      return `This will run 'max update' (${cmd}) and pull ${n} new commit${n === 1 ? "" : "s"}. The gateway restarts when the update finishes; the current session keeps its prompt cache until then.`;
     }
-    const cmd = updateConfirmInfo?.update_command ?? "kunomax update";
+    const cmd = updateConfirmInfo?.update_command ?? "max update";
     return (
-      t.status.updateKunomaxConfirmMessage ??
-      `This will run 'kunomax update' (${cmd}) and restart the gateway when it finishes.`
+      t.status.updateMaxConfirmMessage ??
+      `This will run 'max update' (${cmd}) and restart the gateway when it finishes.`
     );
-  }, [t.status.updateKunomaxConfirmMessage, updateConfirmInfo]);
+  }, [t.status.updateMaxConfirmMessage, updateConfirmInfo]);
 
   const items: SystemActionItem[] = [
     {
@@ -1004,12 +1004,12 @@ function SidebarSystemActions({
       spin: true,
     },
   ];
-  if (canUpdateKunomax) {
+  if (canUpdateMax) {
     items.push({
       action: "update",
       icon: Download,
-      label: t.status.updateKunomax,
-      runningLabel: t.status.updatingKunomax,
+      label: t.status.updateMax,
+      runningLabel: t.status.updatingMax,
       spin: false,
     });
   }
@@ -1091,7 +1091,7 @@ function SidebarSystemActions({
         sharedGateway
           ? sharedGatewayRestartDescription(sharedGateway)
           : (t.status.restartGatewayConfirmMessage ??
-            "This restarts the Kunomax gateway process. Connected channels and active sessions will reconnect afterward.")
+            "This restarts the Max gateway process. Connected channels and active sessions will reconnect afterward.")
       }
       loading={pendingAction === "restart"}
       onCancel={() => setRestartConfirmOpen(false)}
@@ -1106,7 +1106,7 @@ function SidebarSystemActions({
 
     <ConfirmDialog
       cancelLabel={t.common.cancel}
-      confirmLabel={t.status.updateKunomaxConfirmNow ?? "Update now"}
+      confirmLabel={t.status.updateMaxConfirmNow ?? "Update now"}
       description={
         updateConfirmChecking ? t.common.loading : updateConfirmDescription
       }
@@ -1114,7 +1114,7 @@ function SidebarSystemActions({
       onCancel={() => setUpdateConfirmOpen(false)}
       onConfirm={confirmUpdate}
       open={updateConfirmOpen}
-      title={t.status.updateKunomaxConfirmTitle ?? `${t.status.updateKunomax}?`}
+      title={t.status.updateMaxConfirmTitle ?? `${t.status.updateMax}?`}
     />
     </>
   );

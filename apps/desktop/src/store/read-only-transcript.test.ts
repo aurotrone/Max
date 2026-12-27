@@ -33,7 +33,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('read-only stored-transcript resume (#94724 no-owner recovery)', () => {

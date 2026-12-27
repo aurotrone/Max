@@ -20,7 +20,7 @@
  *    Mode until previously-painted rows were carried forward.
  */
 
-import { queryClient } from '@kunomax/plugin-sdk'
+import { queryClient } from '@max/plugin-sdk'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
@@ -54,7 +54,7 @@ const { hostMock } = vi.hoisted(() => ({
   }
 }))
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { atom } = await import('nanostores')
   const { QueryClient: Client, useQuery } = await import('@tanstack/react-query')
 
@@ -849,7 +849,7 @@ describe('a profile this gateway does not serve', () => {
       { profiles: [{ name: 'default' }, { name: 'research' }, { name: 'solo' }] },
       {
         agents: [
-          { connectionId: 'local', connectionKind: 'local', handle: 'kunomax', profile: 'default' },
+          { connectionId: 'local', connectionKind: 'local', handle: 'max', profile: 'default' },
           { connectionId: 'local', connectionKind: 'local', handle: 'research', profile: 'research' },
           {
             connectionId: 'local',
@@ -1070,7 +1070,7 @@ describe('remote active gateway keeps explicit connection ownership when union f
       { profiles: [{ name: 'default' }, { name: 'agent-a' }] },
       {
         agents: [
-          { connectionId: 'local', connectionKind: 'local', handle: 'kunomax', profile: 'default' }
+          { connectionId: 'local', connectionKind: 'local', handle: 'max', profile: 'default' }
         ],
         primaryConnectionId: 'local'
       },

@@ -58,7 +58,7 @@ import { isAuxiliaryWindow } from './store/windows'
 import { ThemeProvider } from './themes/context'
 
 installClipboardShim()
-// Desktop and the Webapp: a Cloud machine's refused Kunomax login, met by a request the user made,
+// Desktop and the Webapp: a Cloud machine's refused Max login, met by a request the user made,
 // shows the one sign-in prompt.
 listenForCloudSignIn(refused => void redialAfterNousSignIn(refused))
 // Before any component mounts its own keydown listener: an IME's Escape cancels
@@ -71,7 +71,7 @@ installSelectionCopyColorGuard()
 // Browser host only: the tab carries session status while the user is away.
 installBrowserTabTitle()
 // One preferences store per machine, shared by native Desktop and its Webapp (#145213).
-startUiPreferencesSync(window.kunomaxDesktop?.uiPreferences)
+startUiPreferencesSync(window.maxDesktop?.uiPreferences)
 // <html data-shell> gates every redesign rule, including body-portalled surfaces;
 // set it before the first render and keep it in step with runtime toggles.
 installShellAttribute()
@@ -104,7 +104,7 @@ if (import.meta.env.MODE !== 'production' || import.meta.env.VITE_PERF_PROBE ===
 const winParam = new URLSearchParams(window.location.search).get('win')
 
 if (winParam === 'hud') {
-  document.title = 'Kunomax HUD'
+  document.title = 'Max HUD'
 }
 
 // Each transparent root used to force its host layers see-through when it
@@ -169,6 +169,6 @@ if (winParam === 'overlay') {
     </StrictMode>
   )
 
-  // Say once what Kunomax recovered from (window reload, abnormal last quit); never uploads anything.
+  // Say once what Max recovered from (window reload, abnormal last quit); never uploads anything.
   void showCrashRecoveryNotices()
 }

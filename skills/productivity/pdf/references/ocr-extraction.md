@@ -52,29 +52,29 @@ If the user needs marker capabilities but the system lacks ~5GB free disk:
 ## pymupdf (lightweight)
 
 Give it a separate side environment (~110 MB with its deps; never
-`pip install` into Kunomax's own interpreter): Kunomax builds it when `kunomax`
-is on PATH, otherwise (a Docker sandbox without Kunomax) a venv in the sandbox
+`pip install` into Max's own interpreter): Max builds it when `max`
+is on PATH, otherwise (a Docker sandbox without Max) a venv in the sandbox
 home takes the same requirements. Then run the helper and the inline snippet
 below with `"$PY"` instead of `python`:
 
 ```bash
-if command -v kunomax >/dev/null 2>&1; then
-  PY="$(kunomax pm environment pdf-pymupdf --requirement 'pymupdf>=1.26,<3' --requirement 'pymupdf4llm>=0.2,<3')"
+if command -v max >/dev/null 2>&1; then
+  PY="$(max pm environment pdf-pymupdf --requirement 'pymupdf>=1.26,<3' --requirement 'pymupdf4llm>=0.2,<3')"
 else
-  PY="$HOME/.cache/kunomax-pdf-pymupdf-venv/bin/python"
+  PY="$HOME/.cache/max-pdf-pymupdf-venv/bin/python"
   "$PY" -c "import pymupdf, pymupdf4llm" 2>/dev/null || (
     # concurrency-safe build: see the documents block in SKILL.md
-    mkdir -p "$HOME/.cache" && cd "$HOME/.cache" && stage="$(mktemp -d kunomax-pdf-pymupdf-venv.XXXXXX)" || exit 1
-    old="$(readlink kunomax-pdf-pymupdf-venv)"  # the published build, if any (another agent may have just published it)
+    mkdir -p "$HOME/.cache" && cd "$HOME/.cache" && stage="$(mktemp -d max-pdf-pymupdf-venv.XXXXXX)" || exit 1
+    old="$(readlink max-pdf-pymupdf-venv)"  # the published build, if any (another agent may have just published it)
     python3 -m venv "$stage" &&
       "$stage/bin/python" -m pip install -q --disable-pip-version-check 'pymupdf>=1.26,<3' 'pymupdf4llm>=0.2,<3' &&
       "$stage/bin/python" -c "import pymupdf, pymupdf4llm" &&
-      if [ -z "$old" ]; then python3 -c 'import os, sys; os.symlink(*sys.argv[1:])' "$stage" kunomax-pdf-pymupdf-venv
-      elif [ "$(readlink kunomax-pdf-pymupdf-venv)" = "$old" ] && ! "$old/bin/python" -c "import pymupdf, pymupdf4llm" 2>/dev/null; then
-        ln -s "$stage" "$stage.lnk" && python3 -c 'import os, sys; os.replace(*sys.argv[1:])' "$stage.lnk" kunomax-pdf-pymupdf-venv &&
-          case "$old" in kunomax-pdf-pymupdf-venv.??????) rm -rf "$old" ;; esac
+      if [ -z "$old" ]; then python3 -c 'import os, sys; os.symlink(*sys.argv[1:])' "$stage" max-pdf-pymupdf-venv
+      elif [ "$(readlink max-pdf-pymupdf-venv)" = "$old" ] && ! "$old/bin/python" -c "import pymupdf, pymupdf4llm" 2>/dev/null; then
+        ln -s "$stage" "$stage.lnk" && python3 -c 'import os, sys; os.replace(*sys.argv[1:])' "$stage.lnk" max-pdf-pymupdf-venv &&
+          case "$old" in max-pdf-pymupdf-venv.??????) rm -rf "$old" ;; esac
       fi 2>/dev/null
-    [ "$(readlink kunomax-pdf-pymupdf-venv)" = "$stage" ] || rm -rf "$stage" "$stage.lnk"
+    [ "$(readlink max-pdf-pymupdf-venv)" = "$stage" ] || rm -rf "$stage" "$stage.lnk"
   )
 fi
 export PY
@@ -109,23 +109,23 @@ for page in doc:
 python scripts/extract_marker.py --check
 
 # its own side environment (PyTorch + models); run the helper with "$PY"
-if command -v kunomax >/dev/null 2>&1; then
-  PY="$(kunomax pm environment pdf-marker --requirement 'marker-pdf>=1.8,<3')"
+if command -v max >/dev/null 2>&1; then
+  PY="$(max pm environment pdf-marker --requirement 'marker-pdf>=1.8,<3')"
 else
-  PY="$HOME/.cache/kunomax-pdf-marker-venv/bin/python"
+  PY="$HOME/.cache/max-pdf-marker-venv/bin/python"
   "$PY" -c "import marker" 2>/dev/null || (
     # concurrency-safe build: see the documents block in SKILL.md
-    mkdir -p "$HOME/.cache" && cd "$HOME/.cache" && stage="$(mktemp -d kunomax-pdf-marker-venv.XXXXXX)" || exit 1
-    old="$(readlink kunomax-pdf-marker-venv)"  # the published build, if any (another agent may have just published it)
+    mkdir -p "$HOME/.cache" && cd "$HOME/.cache" && stage="$(mktemp -d max-pdf-marker-venv.XXXXXX)" || exit 1
+    old="$(readlink max-pdf-marker-venv)"  # the published build, if any (another agent may have just published it)
     python3 -m venv "$stage" &&
       "$stage/bin/python" -m pip install -q --disable-pip-version-check 'marker-pdf>=1.8,<3' &&
       "$stage/bin/python" -c "import marker" &&
-      if [ -z "$old" ]; then python3 -c 'import os, sys; os.symlink(*sys.argv[1:])' "$stage" kunomax-pdf-marker-venv
-      elif [ "$(readlink kunomax-pdf-marker-venv)" = "$old" ] && ! "$old/bin/python" -c "import marker" 2>/dev/null; then
-        ln -s "$stage" "$stage.lnk" && python3 -c 'import os, sys; os.replace(*sys.argv[1:])' "$stage.lnk" kunomax-pdf-marker-venv &&
-          case "$old" in kunomax-pdf-marker-venv.??????) rm -rf "$old" ;; esac
+      if [ -z "$old" ]; then python3 -c 'import os, sys; os.symlink(*sys.argv[1:])' "$stage" max-pdf-marker-venv
+      elif [ "$(readlink max-pdf-marker-venv)" = "$old" ] && ! "$old/bin/python" -c "import marker" 2>/dev/null; then
+        ln -s "$stage" "$stage.lnk" && python3 -c 'import os, sys; os.replace(*sys.argv[1:])' "$stage.lnk" max-pdf-marker-venv &&
+          case "$old" in max-pdf-marker-venv.??????) rm -rf "$old" ;; esac
       fi 2>/dev/null
-    [ "$(readlink kunomax-pdf-marker-venv)" = "$stage" ] || rm -rf "$stage" "$stage.lnk"
+    [ "$(readlink max-pdf-marker-venv)" = "$stage" ] || rm -rf "$stage" "$stage.lnk"
   )
 fi
 export PY

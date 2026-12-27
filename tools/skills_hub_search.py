@@ -1,4 +1,4 @@
-"""Skills Hub discovery: the centralized Kunomax index fetch (cached, revalidated
+"""Skills Hub discovery: the centralized Max index fetch (cached, revalidated
 with ``If-None-Match``, stale-fallback), the source router, and parallel/unified
 search across source adapters.
 
@@ -20,7 +20,7 @@ import httpx
 from tools.skills_hub_clawhub import ClawHubSource
 from tools.skills_hub_github import GitHubAuth, GitHubSource, _filter_results_by_provider, _provider_filter_of
 from tools.skills_hub_models import SkillMeta, SkillSource, TRUST_RANK, _dedupe_by_trust, hub
-from tools.skills_hub_official import KunomaxIndexSource, OptionalSkillSource
+from tools.skills_hub_official import MaxIndexSource, OptionalSkillSource
 from tools.skills_hub_skillssh import SkillsShSource
 from tools.skills_hub_sources import BrowseShSource, LobeHubSource, UrlSource, WellKnownSkillSource
 from utils import atomic_json_write, atomic_write_bytes, read_json_or_empty
@@ -28,17 +28,17 @@ from utils import atomic_json_write, atomic_write_bytes, read_json_or_empty
 # Log-record parity with the origin module.
 logger = logging.getLogger("tools.skills_hub")
 
-# Tried in order. deploy-site.yml mirrors the docs feed to kunomax-assets after each push or
+# Tried in order. deploy-site.yml mirrors the docs feed to max-assets after each push or
 # dispatch deploy on main (the scheduled skills-index refresh is a dispatch).
-KUNOMAX_INDEX_URLS = (
-    "https://assets.kunomax.cc.cd/api/skills-index.json",
-    "https://kunomax.cc.cd/docs/api/skills-index.json",
+MAX_INDEX_URLS = (
+    "https://assets.max.cc.cd/api/skills-index.json",
+    "https://max.cc.cd/docs/api/skills-index.json",
 )
-KUNOMAX_INDEX_TTL = 6 * 3600  # 6 hours
+MAX_INDEX_TTL = 6 * 3600  # 6 hours
 
 
-def _kunomax_index_cache_file() -> Path:
-    return hub()._index_cache_dir() / "kunomax-index.json"
+def _max_index_cache_file() -> Path:
+    return hub()._index_cache_dir() / "max-index.json"
 
 
 @dataclass(frozen=True)
@@ -53,7 +53,7 @@ class _Validator:
 def _read_validator(path: Path, body: bytes) -> _Validator | None:
     raw = read_json_or_empty(path.with_suffix(".confirmed.json"))
     url, etag, at = raw.get("url"), raw.get("etag"), raw.get("at")
-    if url not in KUNOMAX_INDEX_URLS or not isinstance(at, (int, float)):
+    if url not in MAX_INDEX_URLS or not isinstance(at, (int, float)):
         return None
     if not isinstance(etag, str) or not etag or etag == "*" or not etag.isascii():
         return None
@@ -68,7 +68,7 @@ def _write_confirmed(path: Path, url: str, etag: str, digest: str) -> None:
             "url": url, "etag": etag, "at": time.time(), "sha256": digest,
         })
     except OSError as exc:
-        logger.debug("Kunomax index confirmation write failed: %s", exc)
+        logger.debug("Max index confirmation write failed: %s", exc)
 
 
 @dataclass(frozen=True)
@@ -88,7 +88,7 @@ def _read_index(path: Path) -> _DiskCopy | None:
     if not isinstance(data, dict) or "skills" not in data:
         return None
     # A recent download needs neither a sidecar read nor a hash of the whole index.
-    validator = _read_validator(path, body) if time.time() - mtime > KUNOMAX_INDEX_TTL else None
+    validator = _read_validator(path, body) if time.time() - mtime > MAX_INDEX_TTL else None
     return _DiskCopy(data, mtime, validator)
 
 
@@ -105,21 +105,21 @@ class _Unchanged:
     """A 304 to the ETag sent: the cached index is still that URL's current one."""
 
 
-def _load_kunomax_index() -> Optional[dict]:
+def _load_max_index() -> Optional[dict]:
     """Fetch the centralized skills index (rebuilt daily) from the first of
-    KUNOMAX_INDEX_URLS that answers, cached locally for KUNOMAX_INDEX_TTL. A stale
+    MAX_INDEX_URLS that answers, cached locally for MAX_INDEX_TTL. A stale
     copy is revalidated with the ETag of the URL that served it; when every URL
     fails, serve the stale cache.
     """
-    path = _kunomax_index_cache_file()
+    path = _max_index_cache_file()
     copy = _read_index(path)
     validator = copy.validator if copy else None
-    if copy and time.time() - (validator.at if validator else copy.mtime) <= KUNOMAX_INDEX_TTL:
+    if copy and time.time() - (validator.at if validator else copy.mtime) <= MAX_INDEX_TTL:
         return copy.body
     cached = copy.body if copy else None
     # Each host issues its own ETags, so a validator goes back only to the URL that issued it.
     etags = {validator.url: validator.etag} if validator else {}
-    outcome = next((o for url in KUNOMAX_INDEX_URLS if (o := _fetch_kunomax_index(url, etags.get(url, ""))) is not None), None)
+    outcome = next((o for url in MAX_INDEX_URLS if (o := _fetch_max_index(url, etags.get(url, ""))) is not None), None)
     if isinstance(outcome, _Unchanged) and validator:
         _write_confirmed(path, validator.url, validator.etag, validator.sha256)
         return cached
@@ -130,11 +130,11 @@ def _load_kunomax_index() -> Optional[dict]:
         atomic_write_bytes(path, body)
         _write_confirmed(path, outcome.url, outcome.etag, hashlib.sha256(body).hexdigest())
     except OSError as exc:
-        logger.debug("Kunomax index cache write failed: %s", exc)
+        logger.debug("Max index cache write failed: %s", exc)
     return outcome.body
 
 
-def _fetch_kunomax_index(url: str, etag: str = "") -> _Changed | _Unchanged | None:
+def _fetch_max_index(url: str, etag: str = "") -> _Changed | _Unchanged | None:
     """The index at ``url`` (conditional on ``etag`` when one is given), or None on any failure.
 
     Brotli is deliberately NOT negotiated: the index is tens of MB and httpx's
@@ -144,7 +144,7 @@ def _fetch_kunomax_index(url: str, etag: str = "") -> _Changed | _Unchanged | No
     ignore the header and return Brotli anyway.
     """
     # Split the old 15s fetch allowance so stale search still fits in the 30s fan-out.
-    deadline = time.monotonic() + 15.0 / len(KUNOMAX_INDEX_URLS)
+    deadline = time.monotonic() + 15.0 / len(MAX_INDEX_URLS)
     # A weak ETag (W/"...", which CDN77 sends with gzip) goes back byte for byte.
     conditional = {"If-None-Match": etag} if etag else {}
     for accept_encoding in ("gzip, deflate", "identity"):
@@ -157,7 +157,7 @@ def _fetch_kunomax_index(url: str, etag: str = "") -> _Changed | _Unchanged | No
             if resp.status_code == 304 and etag:
                 return _Unchanged()
             if resp.status_code != 200:
-                logger.debug("Kunomax index fetch from %s returned %d", url, resp.status_code)
+                logger.debug("Max index fetch from %s returned %d", url, resp.status_code)
                 return None
             data = resp.json()
             if not (isinstance(data, dict) and isinstance(data.get("skills"), list)):
@@ -165,9 +165,9 @@ def _fetch_kunomax_index(url: str, etag: str = "") -> _Changed | _Unchanged | No
             new_etag = resp.headers.get("ETag")
             return _Changed(data, new_etag if isinstance(new_etag, str) else "", url)
         except httpx.DecodingError as e:
-            logger.debug("Kunomax index decode failed (%s, Accept-Encoding=%s): %s", url, accept_encoding, e)
+            logger.debug("Max index decode failed (%s, Accept-Encoding=%s): %s", url, accept_encoding, e)
         except (httpx.HTTPError, ValueError) as e:  # ValueError: bad JSON or bad UTF-8
-            logger.debug("Kunomax index fetch from %s failed: %s", url, e)
+            logger.debug("Max index fetch from %s failed: %s", url, e)
             return None
     return None
 
@@ -194,7 +194,7 @@ def create_source_router(auth: Optional[GitHubAuth] = None) -> list[SkillSource]
         auth = GitHubAuth()
     return [
         OptionalSkillSource(auth=auth),   # official optional skills (highest priority)
-        KunomaxIndexSource(auth=auth),     # centralized index (search + resolved install paths)
+        MaxIndexSource(auth=auth),     # centralized index (search + resolved install paths)
         SkillsShSource(auth=auth),
         WellKnownSkillSource(),
         UrlSource(),                      # direct HTTP(S) URL to a SKILL.md
@@ -212,7 +212,7 @@ def _search_one_source(
     try:
         # These sources mix providers in one catalog. Narrow before their top-N
         # cut so another provider cannot crowd every requested match out.
-        if provider_filter and isinstance(src, (KunomaxIndexSource, GitHubSource)):
+        if provider_filter and isinstance(src, (MaxIndexSource, GitHubSource)):
             return src.source_id(), src.search(query, limit=limit, provider_filter=provider_filter)
         return src.source_id(), src.search(query, limit=limit)
     except Exception as e:
@@ -231,7 +231,7 @@ def _select_active_sources(sources: list[SkillSource], source_filter: str) -> li
     """
     effective = "all" if _provider_filter_of(source_filter) else source_filter
     index_available = effective == "all" and any(
-        src.source_id() == "kunomax-index" and getattr(src, "is_available", False) for src in sources
+        src.source_id() == "max-index" and getattr(src, "is_available", False) for src in sources
     )
     active: list[SkillSource] = []
     for src in sources:
@@ -257,9 +257,9 @@ def _index_miss_fallback_sources(
     (``--source nvidia``): the fallback registries carry no ``extra.provider``,
     so their results would all be cut and the calls would only burn budget.
     """
-    if not query.strip() or provider_filter or not any(src.source_id() == "kunomax-index" for src in active):
+    if not query.strip() or provider_filter or not any(src.source_id() == "max-index" for src in active):
         return []
-    if source_counts.get("kunomax-index") != 0:
+    if source_counts.get("max-index") != 0:
         return []
     return [src for src in sources if src.source_id() in _INDEX_MISS_FALLBACK_IDS and src not in active]
 

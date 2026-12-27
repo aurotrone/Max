@@ -78,13 +78,13 @@ function renderComposer() {
 
 beforeEach(() => {
   $shellChoice.set(true)
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
 })
 
 afterEach(() => {
   cleanup()
   $shellChoice.set(null)
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
 })
 
 describe('composer Send on a touch tap (#167389)', () => {

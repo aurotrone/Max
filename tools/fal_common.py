@@ -89,12 +89,12 @@ def direct_fal_client(fal_client: Any) -> Any:
     Entra clients and rebuilt when that profile's key (or the ``fal_client`` module, which tests
     replace) changes, so its ``httpx.Client`` is not leaked per call. A replaced client is not
     closed: a result wait that started before a key rotation still polls through it."""
-    from kunomax_constants import kunomax_home_key
+    from max_constants import max_home_key
     from tools.tool_backend_helpers import fal_key
     key = fal_key()
     if not key:
         raise ValueError("FAL_KEY is not set")
-    home = kunomax_home_key()
+    home = max_home_key()
     with _direct_clients_lock:
         cached = _direct_clients.get(home)
         if cached is None or cached[0] is not fal_client or cached[1] != key:

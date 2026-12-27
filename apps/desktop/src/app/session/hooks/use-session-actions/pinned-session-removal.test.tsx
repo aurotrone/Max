@@ -3,7 +3,7 @@ import { act, cleanup, render } from '@testing-library/react'
 import type { MutableRefObject } from 'react'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
-import { deleteSession, type SessionInfo, setSessionArchived, setSessionPinnedRemote } from '@/kunomax'
+import { deleteSession, type SessionInfo, setSessionArchived, setSessionPinnedRemote } from '@/max'
 import { $pinnedSessionIds } from '@/store/layout'
 import { $sessions, setConnection, setSessions } from '@/store/session'
 import { resetSessionPinMirror, watchSessionPins } from '@/store/session-pin-sync'
@@ -13,7 +13,7 @@ import type { ClientSessionState } from '../../../types'
 
 import { useSessionActions } from './index'
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   deleteSession: vi.fn(),
   setSessionArchived: vi.fn(),
@@ -51,7 +51,7 @@ function Harness({ onReady }: { onReady: (handle: Handle) => void }) {
 }
 
 beforeAll(() => {
-  window.kunomaxDesktop = {} as typeof window.kunomaxDesktop
+  window.maxDesktop = {} as typeof window.maxDesktop
   watchSessionPins()
 })
 

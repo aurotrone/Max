@@ -1,11 +1,11 @@
 /**
- * Transfer this agent into a Kunomax Cloud agent: `kunomax backup` on the source, stream the archive
- * chunk by chunk to the cloud agent, which restores it with `kunomax import --keep-host` (it keeps
- * its own Kunomax Portal sign-in, model and provider, Kunomax Cloud tools and scheduler).
+ * Transfer this agent into a Max Cloud agent: `max backup` on the source, stream the archive
+ * chunk by chunk to the cloud agent, which restores it with `max import --keep-host` (it keeps
+ * its own Max Portal sign-in, model and provider, Max Cloud tools and scheduler).
  * Pure async over an injected `request`, so it is tested without Electron. Never opens a dialog.
  */
 
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 
 /** Which gateway and profile a call acts on. Captured once per flow, so a profile switch
  *  mid-transfer cannot split it across two profiles. */
@@ -15,7 +15,7 @@ export interface TransferEndpoint {
   profile: string
 }
 
-export type TransferRequestFn = <T>(owner: TransferEndpoint, request: KunomaxApiRequest) => Promise<T>
+export type TransferRequestFn = <T>(owner: TransferEndpoint, request: MaxApiRequest) => Promise<T>
 
 export interface ActionStatus {
   exit_code: null | number
@@ -23,9 +23,9 @@ export interface ActionStatus {
   running: boolean
   /** A keep-host import's undo point once it has written it; still present if the import fails. */
   undo_archive?: null | string
-  /** The messaging platforms a transfer's restore switched off (`kunomax import --messaging-off`). */
+  /** The messaging platforms a transfer's restore switched off (`max import --messaging-off`). */
   messaging_off?: string[]
-  /** How many scheduled jobs a transfer's restore brought over paused (`kunomax import --routines-paused`). */
+  /** How many scheduled jobs a transfer's restore brought over paused (`max import --routines-paused`). */
   routines_paused?: number
   /** Set when the restore finished but the agent's gateway did not start again. */
   gateway_down?: string
@@ -76,7 +76,7 @@ function acceptedImport(error: unknown) {
   throw error
 }
 
-/** A Kunomax Cloud agent hosts one profile. */
+/** A Max Cloud agent hosts one profile. */
 export const cloudEndpoint = (connectionId: string): TransferEndpoint => ({ connectionId, profile: 'default' })
 
 export const CHUNK_BYTES = 8 * 1024 * 1024
@@ -278,7 +278,7 @@ interface BackupOptions {
   timing?: TransferTiming
 }
 
-/** The line `kunomax backup --routines-paused` ends with: how many jobs it paused. */
+/** The line `max backup --routines-paused` ends with: how many jobs it paused. */
 const ROUTINES_PAUSED_LINE = 'Routines paused: '
 
 const routinesPausedIn = (lines: string[]): number => {
@@ -308,7 +308,7 @@ async function backupAction(
   return { archive: started.archive, status }
 }
 
-/** `kunomax backup` on `owner`; resolves to the archive path on that backend. */
+/** `max backup` on `owner`; resolves to the archive path on that backend. */
 export async function runBackup(
   request: TransferRequestFn,
   owner: TransferEndpoint,
@@ -508,7 +508,7 @@ export async function transferAgent(
   })
 
   if (!status?.import_keep_host) {
-    throw new Error('This cloud agent needs a Kunomax update before it can receive a transfer.')
+    throw new Error('This cloud agent needs a Max update before it can receive a transfer.')
   }
 
   // Its restore writes config.yaml; a cloud agent on remote configuration has none and refuses it.

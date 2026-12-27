@@ -234,16 +234,16 @@ describe('buildToolView web-search query', () => {
   it('keeps the query separate from structured search results', () => {
     const view = buildToolView(
       part({
-        args: { query: 'Kunomax Agent Desktop tool calls' },
-        result: { web: [{ snippet: 'Desktop docs', title: 'Kunomax docs', url: 'https://example.com/docs' }] },
+        args: { query: 'Max Agent Desktop tool calls' },
+        result: { web: [{ snippet: 'Desktop docs', title: 'Max docs', url: 'https://example.com/docs' }] },
         toolName: 'web_search'
       }),
       ''
     )
 
-    expect(view.searchQuery).toBe('Kunomax Agent Desktop tool calls')
+    expect(view.searchQuery).toBe('Max Agent Desktop tool calls')
     expect(view.searchHits).toEqual([
-      { snippet: 'Desktop docs', title: 'Kunomax docs', url: 'https://example.com/docs' }
+      { snippet: 'Desktop docs', title: 'Max docs', url: 'https://example.com/docs' }
     ])
   })
 })
@@ -253,28 +253,28 @@ describe('buildToolView browser_navigate title', () => {
     const view = buildToolView(
       part({
         toolName: 'browser_navigate',
-        args: { url: 'https://kunomax.cc.cd/docs' },
+        args: { url: 'https://max.cc.cd/docs' },
         result: { success: false, error: 'Command timed out after 60 seconds' }
       }),
       ''
     )
 
     expect(view.status).toBe('error')
-    expect(view.title).toContain('kunomax.cc.cd/docs')
+    expect(view.title).toContain('max.cc.cd/docs')
   })
 
   it('shows opened title on success', () => {
     const view = buildToolView(
       part({
         toolName: 'browser_navigate',
-        args: { url: 'https://kunomax.cc.cd/docs' },
-        result: { success: true, url: 'https://kunomax.cc.cd/docs', title: 'Docs' }
+        args: { url: 'https://max.cc.cd/docs' },
+        result: { success: true, url: 'https://max.cc.cd/docs', title: 'Docs' }
       }),
       ''
     )
 
     expect(view.status).toBe('success')
-    expect(view.title).toContain('kunomax.cc.cd/docs')
+    expect(view.title).toContain('max.cc.cd/docs')
   })
 })
 
@@ -477,7 +477,7 @@ describe('buildToolView title actions', () => {
     // prepends ("Running grep …") otherwise renders as "Running Running grep …".
     const view = buildToolView(
       part({
-        args: { context: 'Running grep -rn -i "bedrock" ~/.kunomax/' },
+        args: { context: 'Running grep -rn -i "bedrock" ~/.max/' },
         result: undefined,
         toolName: 'terminal'
       }),
@@ -485,11 +485,11 @@ describe('buildToolView title actions', () => {
     )
 
     expect(view.title.startsWith('Running Running')).toBe(false)
-    expect(view.title).toBe('Running grep -rn -i "bedrock" ~/.kunomax/')
+    expect(view.title).toBe('Running grep -rn -i "bedrock" ~/.max/')
     expect(view.titleAction).toEqual({
       prefix: '',
       text: 'Running',
-      suffix: ' grep -rn -i "bedrock" ~/.kunomax/'
+      suffix: ' grep -rn -i "bedrock" ~/.max/'
     })
   })
 

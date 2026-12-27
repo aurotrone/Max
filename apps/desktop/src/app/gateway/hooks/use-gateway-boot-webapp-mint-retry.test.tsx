@@ -24,11 +24,11 @@ vi.mock(import('@/store/terminal-backend-warning'), () => ({
 }))
 
 type MutableWindow = Window & {
-  __KUNOMAX_AUTH_REQUIRED__?: boolean
-  __KUNOMAX_BASE_PATH__?: string
-  __KUNOMAX_DASHBOARD_PROFILE__?: string
-  __KUNOMAX_UI_SURFACE__?: string
-  kunomaxDesktop?: Window['kunomaxDesktop']
+  __MAX_AUTH_REQUIRED__?: boolean
+  __MAX_BASE_PATH__?: string
+  __MAX_DASHBOARD_PROFILE__?: string
+  __MAX_UI_SURFACE__?: string
+  maxDesktop?: Window['maxDesktop']
 }
 
 function Harness() {
@@ -38,7 +38,7 @@ function Harness() {
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshKunomaxConfig: async () => undefined,
+    refreshMaxConfig: async () => undefined,
     refreshSessions: async () => undefined
   })
 
@@ -81,8 +81,8 @@ function resetBootState() {
 
 function enableGatedWebapp() {
   const win = window as MutableWindow
-  win.__KUNOMAX_AUTH_REQUIRED__ = true
-  win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+  win.__MAX_AUTH_REQUIRED__ = true
+  win.__MAX_UI_SURFACE__ = 'webapp'
   expect(installBrowserDesktopBridge()).toBe(true)
 }
 
@@ -118,12 +118,12 @@ afterEach(() => {
   vi.restoreAllMocks()
   ;(globalThis as { WebSocket: unknown }).WebSocket = originalWebSocket
   const win = window as MutableWindow
-  Reflect.deleteProperty(win, 'kunomaxDesktop')
-  delete win.__KUNOMAX_AUTH_REQUIRED__
-  delete win.__KUNOMAX_BASE_PATH__
-  delete win.__KUNOMAX_DASHBOARD_PROFILE__
-  delete win.__KUNOMAX_UI_SURFACE__
-  globalThis.document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  Reflect.deleteProperty(win, 'maxDesktop')
+  delete win.__MAX_AUTH_REQUIRED__
+  delete win.__MAX_BASE_PATH__
+  delete win.__MAX_DASHBOARD_PROFILE__
+  delete win.__MAX_UI_SURFACE__
+  globalThis.document.documentElement.removeAttribute('data-max-desktop-host')
   clearWebappSession()
   window.localStorage.clear()
   window.history.replaceState(null, '', '/#/')
@@ -369,7 +369,7 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
   ])('does not retry %s during Webapp ticket mint', async (_label, status, body) => {
     let mintAttempts = 0
     const preventReauth = (event: Event) => event.preventDefault()
-    window.addEventListener('kunomax:browser-reauth-required', preventReauth)
+    window.addEventListener('max:browser-reauth-required', preventReauth)
 
     vi.stubGlobal(
       'fetch',
@@ -398,7 +398,7 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
       await flush(30_000)
       expect(mintAttempts).toBe(1)
     } finally {
-      window.removeEventListener('kunomax:browser-reauth-required', preventReauth)
+      window.removeEventListener('max:browser-reauth-required', preventReauth)
     }
   })
 
@@ -425,7 +425,7 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
     await flush()
 
     expect(mintAttempts).toBe(1)
-    expect($desktopBoot.get().error).toContain('kunomax webapp')
+    expect($desktopBoot.get().error).toContain('max webapp')
 
     await flush(30_000)
     expect(mintAttempts).toBe(1)
@@ -514,7 +514,7 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
       sanitizeWorkspaceCwd: vi.fn(async (cwd?: null | string) => ({ cwd: cwd || '', sanitized: false }))
     }
 
-    ;(window as MutableWindow).kunomaxDesktop = nativeDesktop as unknown as Window['kunomaxDesktop']
+    ;(window as MutableWindow).maxDesktop = nativeDesktop as unknown as Window['maxDesktop']
 
     render(<Harness />)
     await flush()

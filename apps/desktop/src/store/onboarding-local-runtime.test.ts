@@ -10,7 +10,7 @@ import { $desktopOnboarding, type DesktopOnboardingState, type OnboardingContext
 markOnboardingDecided()
 
 const SERVER_OFF =
-  'The local model server is turned off. Start it from the Kunomax desktop app or `kunomax model` → Local models, or switch to another model with /model.'
+  'The local model server is turned off. Start it from the Max desktop app or `max model` → Local models, or switch to another model with /model.'
 
 function coldState(): DesktopOnboardingState {
   return {
@@ -45,7 +45,7 @@ describe('refreshOnboarding with the local model server down', () => {
   beforeEach(() => {
     window.localStorage.clear()
     $desktopOnboarding.set(coldState())
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       value: { api: async () => ({ providers: [] }) }
     })
@@ -91,7 +91,7 @@ describe('refreshOnboarding with the local model server down', () => {
     expect($desktopOnboarding.get().configured).toBe(true)
     const shown = notify.mock.calls.at(-1)?.[0]
     expect(shown?.action?.label).toBe('Choose another model')
-    expect(shown?.message).toContain('Kunomax desktop app')
+    expect(shown?.message).toContain('Max desktop app')
     expect(shown?.message).not.toContain('Local models')
   })
 

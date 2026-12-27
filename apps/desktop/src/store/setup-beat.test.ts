@@ -1,4 +1,4 @@
-import type { ServerRequest } from '@kunomax/shared'
+import type { ServerRequest } from '@max/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setupBeatOutcome } from '@/components/assistant-ui/setup-beat/receipt'

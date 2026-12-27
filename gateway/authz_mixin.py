@@ -76,7 +76,7 @@ def _registry_entry(platform):
     if platform is None:
         return None
     with contextlib.suppress(Exception):
-        from kunomax_cli.plugins import discover_plugins
+        from max_cli.plugins import discover_plugins
         discover_plugins()
     with contextlib.suppress(Exception):
         from gateway.platform_registry import platform_registry
@@ -226,7 +226,7 @@ class GatewayAuthorizationMixin:
     def _adapters_for_profile(self, profile: Optional[str]) -> dict:
         """The live adapter map *profile* may deliver through: ``_profile_adapters[p]`` for a
         secondary, ``self.adapters`` only for the primary/default. ``_profile_adapters`` is consulted
-        BEFORE the active profile name: multiplex turns override ``KUNOMAX_HOME`` so
+        BEFORE the active profile name: multiplex turns override ``MAX_HOME`` so
         ``_active_profile_name()`` reports the secondary profile mid-turn, and treating it as primary
         would hand it the default bot. A named profile with no map gets ``{}`` — fail closed: a
         secondary whose adapter failed to connect must NOT fall back to the default profile's adapter
@@ -242,7 +242,7 @@ class GatewayAuthorizationMixin:
                 return adapters
             # Its own LOCAL adapter stays layered over the borrowed primary bots.
             return {**self._primary_adapters(), **adapters}
-        # Identity captured at construction, not the per-turn KUNOMAX_HOME-derived name.
+        # Identity captured at construction, not the per-turn MAX_HOME-derived name.
         primary_profile = getattr(self, "_primary_profile_name", None)
         if not primary_profile:
             with contextlib.suppress(Exception):
@@ -286,11 +286,11 @@ class GatewayAuthorizationMixin:
         binds no origin and the webhook leg runs as ``webhook``, so both keep the stricter rule."""
         from gateway.session_context import get_session_env
         from cron.scheduler_preflight import _CHAT_SCOPED_THREAD_PLATFORMS
-        origin_chat = get_session_env("KUNOMAX_SESSION_CHAT_ID")
-        if (not origin_chat or get_session_env("KUNOMAX_SESSION_PLATFORM") != platform.value
+        origin_chat = get_session_env("MAX_SESSION_CHAT_ID")
+        if (not origin_chat or get_session_env("MAX_SESSION_PLATFORM") != platform.value
                 or str(chat_id or "") != origin_chat):
             return False
-        origin_thread = get_session_env("KUNOMAX_SESSION_THREAD_ID") or None
+        origin_thread = get_session_env("MAX_SESSION_THREAD_ID") or None
         target_thread = str(thread_id) if thread_id else None
         # Match the thread the send actually reaches. Where thread ids are global (not chat-scoped),
         # a thread id carries none of the origin's guild or parent, so only the origin's own thread
@@ -305,10 +305,10 @@ class GatewayAuthorizationMixin:
             target_thread = origin_thread
         target = SessionSource(
             platform=platform, chat_id=origin_chat, thread_id=target_thread,
-            scope_id=get_session_env("KUNOMAX_SESSION_SCOPE_ID") or None,
-            parent_chat_id=get_session_env("KUNOMAX_SESSION_PARENT_CHAT_ID") or None,
+            scope_id=get_session_env("MAX_SESSION_SCOPE_ID") or None,
+            parent_chat_id=get_session_env("MAX_SESSION_PARENT_CHAT_ID") or None,
             # A shared chat binds no route user; the turn's sender is the one dispatch matched.
-            user_id=get_session_env("KUNOMAX_SESSION_USER_ID") or get_session_env("KUNOMAX_SESSION_ACTOR_ID") or None)
+            user_id=get_session_env("MAX_SESSION_USER_ID") or get_session_env("MAX_SESSION_ACTOR_ID") or None)
         return self._default_bot_routes_to(target, profile)
 
     def _routed_primary_adapter(self, source: Optional[SessionSource]):
@@ -527,7 +527,7 @@ class GatewayAuthorizationMixin:
         import asyncio
         from agent.prepared_scopes import remember_prepared
         from gateway.profile_scope_prefetch import _clear_last_prepared, prepare_profile_scope
-        from kunomax_cli.config_backend import ConfigBackendUnavailable
+        from max_cli.config_backend import ConfigBackendUnavailable
         tasks: list = []
         failed_homes: set = set()
         with contextlib.ExitStack() as stack:
@@ -549,7 +549,7 @@ class GatewayAuthorizationMixin:
         await asyncio.gather(*tasks, return_exceptions=True)
 
     def _authorization_home_for_source(self, source: SessionSource):
-        """KUNOMAX_HOME whose allowlist admits *source*: the identity's transport home (or the
+        """MAX_HOME whose allowlist admits *source*: the identity's transport home (or the
         ingress-stamped one), else the home of the profile owning the adapter that delivers it.
         ``None`` = authorize in the ambient scope (multiplex off, or no live adapter — the check then
         fails closed on its own).
@@ -573,9 +573,9 @@ class GatewayAuthorizationMixin:
             return None
         _registered, profile = self._owning_profile(adapter, getattr(source, "platform", None))
         if profile is None:
-            from kunomax_constants import get_process_kunomax_home
-            return get_process_kunomax_home()  # the primary bot's home, never the per-turn override
-        from kunomax_cli.profiles import get_profile_dir
+            from max_constants import get_process_max_home
+            return get_process_max_home()  # the primary bot's home, never the per-turn override
+        from max_cli.profiles import get_profile_dir
         return get_profile_dir(profile)
 
     def _adapter_profile_for_source(self, source: SessionSource) -> Optional[str]:
@@ -831,7 +831,7 @@ class GatewayAuthorizationMixin:
             # Idempotent: the env name lives on the plugin's entry, so a runner that never ran the
             # config passes (which discover) must still see it rather than silently deny.
             with contextlib.suppress(Exception):
-                from kunomax_cli.plugins import discover_plugins
+                from max_cli.plugins import discover_plugins
                 discover_plugins()
             allow_bots_var = authz_field(source.platform.value, "allow_bots_env", _registry_entry(source.platform)) or ""
             if allow_bots_var:

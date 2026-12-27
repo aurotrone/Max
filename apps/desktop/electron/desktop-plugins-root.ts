@@ -1,4 +1,4 @@
-// The standalone desktop-plugin root (`<KUNOMAX_HOME>/desktop-plugins`) and the
+// The standalone desktop-plugin root (`<MAX_HOME>/desktop-plugins`) and the
 // one-time migrations that make it the ONLY place desktop code loads from.
 //
 // A desktop plugin extends THIS APP — panes, palette commands, themes — not an
@@ -13,7 +13,7 @@
 //   2. `plugins/<name>/desktop/plugin.js` (default home AND every profile) —
 //      the desktop half of a unified agent+desktop package. The agent half
 //      stays where it is (it runs in that profile's gateway); the desktop half
-//      is COPIED out as `<root>/<name>/` with a `.kunomax-package.json` marker
+//      is COPIED out as `<root>/<name>/` with a `.max-package.json` marker
 //      so the UI can pair it back to the agent row and re-copy on update.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -53,7 +53,7 @@ export interface DesktopHalfMarker {
  *  git remote. Undefined for a folder that was copied in by hand. */
 async function packageOrigin(packageDir: string): Promise<Pick<DesktopHalfMarker, 'catalogName' | 'repo' | 'sha'>> {
   try {
-    const sidecar = JSON.parse(await fs.promises.readFile(path.join(packageDir, '.kunomax-catalog.json'), 'utf8')) as {
+    const sidecar = JSON.parse(await fs.promises.readFile(path.join(packageDir, '.max-catalog.json'), 'utf8')) as {
       catalog_name?: string
       repo?: string
       sha?: string
@@ -85,7 +85,7 @@ const MANIFEST_FILES = ['plugin.yaml', 'plugin.yml', 'plugin.json'] as const
 
 /** The version the package's first manifest declares, spelled as written: YAML's failsafe schema keeps
  *  every scalar as text, so `version: 1.10` is `1.10`, as the agent row reads it
- *  (`declared_version` in `kunomax_cli/plugins_manifest.py`). JSON is YAML, so `plugin.json` reads the same. */
+ *  (`declared_version` in `max_cli/plugins_manifest.py`). JSON is YAML, so `plugin.json` reads the same. */
 async function packageVersion(packageDir: string): Promise<Pick<DesktopHalfMarker, 'version'>> {
   for (const name of MANIFEST_FILES) {
     let text: string
@@ -150,7 +150,7 @@ async function listDirs(dir: string, followLinks = false): Promise<string[]> {
     const entries = await fs.promises.readdir(dir, { withFileTypes: true })
 
     // `Dirent.isDirectory()` is false for a symlink. A package root follows
-    // links to directories: `ln -s ~/src/my-plugin ~/.kunomax/plugins/` is how a
+    // links to directories: `ln -s ~/src/my-plugin ~/.max/plugins/` is how a
     // plugin is developed in place, and the Python loader already follows it.
     const linkedDir = async (name: string) => {
       try {
@@ -181,17 +181,17 @@ export type LaunchedProfilePredicate = (profile: string) => boolean
 
 const NOT_LAUNCHED: LaunchedProfilePredicate = () => false
 
-/** Every kunomax home the app knows about locally: the default plus each
+/** Every max home the app knows about locally: the default plus each
  *  profile, minus the homes of launched profiles. */
 export async function localHomes(
-  kunomaxHome: string,
+  maxHome: string,
   isLaunched: LaunchedProfilePredicate = NOT_LAUNCHED
 ): Promise<string[]> {
-  const profiles = (await listDirs(path.join(kunomaxHome, 'profiles'))).filter(name => !isLaunched(name.toLowerCase()))
+  const profiles = (await listDirs(path.join(maxHome, 'profiles'))).filter(name => !isLaunched(name.toLowerCase()))
 
   return [
-    ...(isLaunched('default') ? [] : [kunomaxHome]),
-    ...profiles.map(name => path.join(kunomaxHome, 'profiles', name))
+    ...(isLaunched('default') ? [] : [maxHome]),
+    ...profiles.map(name => path.join(maxHome, 'profiles', name))
   ]
 }
 
@@ -201,27 +201,27 @@ export async function localHomes(
  *  left in place for the user to delete rather than destroyed. Emptied profile
  *  roots are removed so the migration is a no-op on the next launch. */
 export function migrateProfileScopedDesktopPlugins(
-  kunomaxHome: string,
+  maxHome: string,
   appRoot: string,
   isLaunched: LaunchedProfilePredicate = NOT_LAUNCHED
 ): Promise<string[]> {
-  return withDesktopPluginsRoot(appRoot, () => migrateProfileScoped(kunomaxHome, appRoot, isLaunched))
+  return withDesktopPluginsRoot(appRoot, () => migrateProfileScoped(maxHome, appRoot, isLaunched))
 }
 
 async function migrateProfileScoped(
-  kunomaxHome: string,
+  maxHome: string,
   appRoot: string,
   isLaunched: LaunchedProfilePredicate
 ): Promise<string[]> {
   const moved: string[] = []
 
-  for (const profile of await listDirs(path.join(kunomaxHome, 'profiles'))) {
+  for (const profile of await listDirs(path.join(maxHome, 'profiles'))) {
     // A sandbox can write its own profile folder; never lift code out of it.
     if (isLaunched(profile.toLowerCase())) {
       continue
     }
 
-    const scopedRoot = path.join(kunomaxHome, 'profiles', profile, DESKTOP_PLUGINS_DIR)
+    const scopedRoot = path.join(maxHome, 'profiles', profile, DESKTOP_PLUGINS_DIR)
 
     for (const entry of await listDirs(scopedRoot)) {
       const from = path.join(scopedRoot, entry)
@@ -663,20 +663,20 @@ const PLAIN_NAME = /^[^\\/]+$/
  *  passes keep following it (`followedPackages`). Refuses a profile this app does not know locally,
  *  including a launched one, whose home a sandbox can write. */
 export function adoptDesktopHalf(
-  kunomaxHome: string,
+  maxHome: string,
   appRoot: string,
   profile: string,
   name: string,
   isLaunched: LaunchedProfilePredicate = NOT_LAUNCHED
 ): Promise<DesktopReconcileReport> {
   return withDesktopPluginsRoot(appRoot, async () => {
-    const home = profile === 'default' ? kunomaxHome : path.join(kunomaxHome, 'profiles', profile)
+    const home = profile === 'default' ? maxHome : path.join(maxHome, 'profiles', profile)
 
     if (![name, profile].every(part => PLAIN_NAME.test(part) && part !== '.' && part !== '..')) {
       throw new Error(`Not a plugin package: ${profile}/${name}`)
     }
 
-    if (!(await localHomes(kunomaxHome, isLaunched)).includes(home)) {
+    if (!(await localHomes(maxHome, isLaunched)).includes(home)) {
       throw new Error(`No local agent named ${profile}`)
     }
 
@@ -702,11 +702,11 @@ export function adoptDesktopHalf(
  *  Launched profiles' homes are skipped: a sandbox could otherwise write a
  *  `plugin.js` there and have it copied into this app's renderer. */
 export async function reconcileUnifiedDesktopHalves(
-  kunomaxHome: string,
+  maxHome: string,
   appRoot: string,
   isLaunched: LaunchedProfilePredicate = NOT_LAUNCHED
 ): Promise<string[]> {
-  return (await reconcileDesktopHalvesReport(kunomaxHome, appRoot, isLaunched)).published
+  return (await reconcileDesktopHalvesReport(maxHome, appRoot, isLaunched)).published
 }
 
 /** A package whose desktop half this pass did not publish, and why (the plain-tree check, an unreadable folder). */
@@ -719,10 +719,10 @@ export interface RefusedDesktopHalf {
 }
 
 /** The agent a package under `<home>/plugins/<name>` belongs to. */
-function packageProfile(kunomaxHome: string, packageDir: string): string {
+function packageProfile(maxHome: string, packageDir: string): string {
   const home = path.dirname(path.dirname(packageDir))
 
-  return path.resolve(home) === path.resolve(kunomaxHome) ? 'default' : path.basename(home)
+  return path.resolve(home) === path.resolve(maxHome) ? 'default' : path.basename(home)
 }
 
 /** `published`: the root copies written or pruned. `refused`: packages whose desktop half was not published. */
@@ -734,15 +734,15 @@ export interface DesktopReconcileReport {
 /** `reconcileUnifiedDesktopHalves`, also naming each package it refused, so an install that just put one
  *  down can report its desktop half as failed instead of done. */
 export function reconcileDesktopHalvesReport(
-  kunomaxHome: string,
+  maxHome: string,
   appRoot: string,
   isLaunched: LaunchedProfilePredicate = NOT_LAUNCHED
 ): Promise<DesktopReconcileReport> {
-  return withDesktopPluginsRoot(appRoot, () => reconcilePass(kunomaxHome, appRoot, isLaunched))
+  return withDesktopPluginsRoot(appRoot, () => reconcilePass(maxHome, appRoot, isLaunched))
 }
 
 async function reconcilePass(
-  kunomaxHome: string,
+  maxHome: string,
   appRoot: string,
   isLaunched: LaunchedProfilePredicate
 ): Promise<DesktopReconcileReport> {
@@ -752,7 +752,7 @@ async function reconcilePass(
   // A followed package whose new half was refused keeps its name: the app keeps that copy and reports
   // the refusal instead of switching to another home's package by itself.
   const held = new Set<string>()
-  const homes = await localHomes(kunomaxHome, isLaunched)
+  const homes = await localHomes(maxHome, isLaunched)
   const followed = await followedPackages(homes, appRoot)
   const candidates: [string, string][] = [...followed]
 
@@ -786,7 +786,7 @@ async function reconcilePass(
       console.warn(`[desktop-plugins] skipping package ${name}: ${String(error)}`)
       refused.push({
         name,
-        profile: packageProfile(kunomaxHome, packageDir),
+        profile: packageProfile(maxHome, packageDir),
         reason: error instanceof Error ? error.message : String(error)
       })
 

@@ -34,7 +34,7 @@ export function usePortalVoiceMetrics({ autoSpeak }: { autoSpeak: boolean }): vo
     }
   }, [autoSpeak])
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (waveform smoothing / rotation cursor / metric edge)
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (waveform smoothing / rotation cursor / metric edge)
   useEffect(() => {
     if (wakeDetected > seenWake.current) {
       recordFeatureUse('voice_wake_word_fired')
@@ -46,11 +46,11 @@ export function usePortalVoiceMetrics({ autoSpeak }: { autoSpeak: boolean }): vo
     lastSeenWakeDetection = wakeDetected
   }, [wakeDetected])
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (waveform smoothing / rotation cursor / metric edge)
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (waveform smoothing / rotation cursor / metric edge)
   useEffect(() => {
     // `sequence` increments per playback and is published on BOTH 'preparing' and 'speaking' with
     // the same value, so the edge must be the transition TO speaking of a NEW sequence — and only
-    // for Read Aloud, never the Talk-to-Kunomax voice conversation.
+    // for Read Aloud, never the Talk-to-Max voice conversation.
     const started =
       playback.source === 'read-aloud' &&
       playback.status === 'speaking' &&

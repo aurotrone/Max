@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const request = vi.hoisted(() => vi.fn())
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { pluginSdkMock, createGroupGateway } = await import('./group-test-utils')
   const gateway = createGroupGateway()
   const { en } = await import('@/i18n/en')
@@ -19,9 +19,9 @@ vi.mock('@kunomax/plugin-sdk', async () => {
     host: { ...gateway.host, requestProfile: captureGroupRequests(request).request } }
 })
 import { CanonicalGroupWorkspace } from './canonical-group-workspace'
-const originalDesktop = window.kunomaxDesktop
-beforeEach(() => { Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, writable: true, value: undefined }) })
-afterEach(() => { cleanup(); request.mockReset(); localStorage.clear(); window.kunomaxDesktop = originalDesktop })
+const originalDesktop = window.maxDesktop
+beforeEach(() => { Object.defineProperty(window, 'maxDesktop', { configurable: true, writable: true, value: undefined }) })
+afterEach(() => { cleanup(); request.mockReset(); localStorage.clear(); window.maxDesktop = originalDesktop })
 
 // C21: while a selected file's upload acknowledgement is outstanding, Send cannot dispatch the text
 // without it, and the late manifest never lands on the cleared next draft.

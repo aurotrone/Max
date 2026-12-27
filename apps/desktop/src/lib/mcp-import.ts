@@ -280,7 +280,7 @@ function fromClaudeAdd(tokens: string[]): McpImportEntry | null {
   return { config, name }
 }
 
-interface KunomaxAddFlags {
+interface MaxAddFlags {
   args: string[]
   auth: null | string
   command: null | string
@@ -291,7 +291,7 @@ interface KunomaxAddFlags {
 
 const ARGS_END = -1
 
-const emptyKunomaxFlags = (): KunomaxAddFlags => ({
+const emptyMaxFlags = (): MaxAddFlags => ({
   args: [],
   auth: null,
   command: null,
@@ -315,7 +315,7 @@ function readEnvPairs(env: Record<string, string>, tokens: string[], index: numb
   return i
 }
 
-function readKunomaxToken(flags: KunomaxAddFlags, tokens: string[], index: number): number {
+function readMaxToken(flags: MaxAddFlags, tokens: string[], index: number): number {
   const token = tokens[index]
 
   if (token === '--args') {
@@ -354,7 +354,7 @@ function readKunomaxToken(flags: KunomaxAddFlags, tokens: string[], index: numbe
   return index
 }
 
-function kunomaxEntry(flags: KunomaxAddFlags): McpImportEntry | null {
+function maxEntry(flags: MaxAddFlags): McpImportEntry | null {
   const { args, auth, command, env, name, url } = flags
 
   if (!name || (!url && !command)) {
@@ -378,18 +378,18 @@ function kunomaxEntry(flags: KunomaxAddFlags): McpImportEntry | null {
   return { config, name }
 }
 
-function fromKunomaxAdd(tokens: string[]): McpImportEntry | null {
-  const flags = emptyKunomaxFlags()
+function fromMaxAdd(tokens: string[]): McpImportEntry | null {
+  const flags = emptyMaxFlags()
 
   for (let i = 3; i < tokens.length; i++) {
-    i = readKunomaxToken(flags, tokens, i)
+    i = readMaxToken(flags, tokens, i)
 
     if (i === ARGS_END) {
       break
     }
   }
 
-  return kunomaxEntry(flags)
+  return maxEntry(flags)
 }
 
 function fromCursorDeeplink(text: string): McpImportEntry[] | null {
@@ -493,8 +493,8 @@ function parseLine(line: string): McpImportEntry[] | null {
     return entry ? [entry] : null
   }
 
-  if (tokens[0] === 'kunomax' && tokens[1] === 'mcp' && tokens[2] === 'add') {
-    const entry = fromKunomaxAdd(tokens)
+  if (tokens[0] === 'max' && tokens[1] === 'mcp' && tokens[2] === 'add') {
+    const entry = fromMaxAdd(tokens)
 
     return entry ? [entry] : null
   }

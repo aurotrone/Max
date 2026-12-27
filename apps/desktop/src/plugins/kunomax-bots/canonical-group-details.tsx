@@ -1,4 +1,4 @@
-import { atom, Button } from '@kunomax/plugin-sdk'
+import { atom, Button } from '@max/plugin-sdk'
 import { type ReactNode, useLayoutEffect, useRef } from 'react'
 
 import { canonicalApprovalPreview } from './canonical-group-approval'

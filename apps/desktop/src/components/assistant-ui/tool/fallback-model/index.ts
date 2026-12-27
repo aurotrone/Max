@@ -1,4 +1,4 @@
-import { stripAnsi } from '@kunomax/shared/ansi'
+import { stripAnsi } from '@max/shared/ansi'
 
 import { type ToolTitleKey, translateNow } from '@/i18n'
 import { connectorOutcomeUnknown } from '@/lib/connector-tools'

@@ -1,14 +1,14 @@
-name: kunomax-newswire
-repo: https://github.com/tony-simons-aiowa/kunomax-newswire
+name: max-newswire
+repo: https://github.com/tony-simons-aiowa/max-newswire
 sha: e6b438ee617f9b3c1ef9fe008cce2b7291abd949
-description: 'Breaking-news ticker for Kunomax Desktop: a scrolling RSS/Atom/JSON-Feed strip above the
+description: 'Breaking-news ticker for Max Desktop: a scrolling RSS/Atom/JSON-Feed strip above the
   statusbar with per-source favicons, feed search + discovery, grouping modes, offline cache, and
   in-app reading. Zero API keys, zero model tokens.'
 maintainer: tony-simons-aiowa
 tier: community
 category: desktop
-requires_kunomax: '>=0.19'
-docs_url: https://github.com/tony-simons-aiowa/kunomax-newswire
+requires_max: '>=0.19'
+docs_url: https://github.com/tony-simons-aiowa/max-newswire
 platforms: []
 capabilities:
   provides_tools: []

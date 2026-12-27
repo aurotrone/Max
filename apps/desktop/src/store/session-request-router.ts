@@ -1,4 +1,4 @@
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import type { GatewayRequestOptions } from '@/store/gateway'
 import { requestGatewayForAgent, requestGatewayForProfile, retainGatewayForSessionTurn } from '@/store/gateway'
 import { retainGatewayForSessionTurnNow } from '@/store/gateway-turn-leases'

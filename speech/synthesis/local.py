@@ -78,9 +78,9 @@ def _generate_neutts(text: str, output_path: str, tts_config: dict[str, Any]) ->
 
 # --- Piper (local neural VITS, 44 languages) ---
 def _get_piper_voices_dir() -> Path:
-    """``<KUNOMAX_HOME>/cache/piper-voices/`` so voice downloads follow profile boundaries."""
-    from kunomax_constants import get_kunomax_dir
-    root = Path(get_kunomax_dir("cache/piper-voices", "piper_voices_cache"))
+    """``<MAX_HOME>/cache/piper-voices/`` so voice downloads follow profile boundaries."""
+    from max_constants import get_max_dir
+    root = Path(get_max_dir("cache/piper-voices", "piper_voices_cache"))
     root.mkdir(parents=True, exist_ok=True)
     return root
 

@@ -6,66 +6,66 @@ description: "Add or override UI languages for the CLI, gateway, TUI and Desktop
 
 # Language Packs
 
-Kunomax ships 17 UI languages (`display.language`). The list is **pluggable**: a language pack is a
-plugin (or a folder in your Kunomax home) that adds a new language or overrides the wording of an
+Max ships 17 UI languages (`display.language`). The list is **pluggable**: a language pack is a
+plugin (or a folder in your Max home) that adds a new language or overrides the wording of an
 existing one — for the Python side (CLI approval prompts, gateway replies, tool verbs, tips), the
-`kunomax --tui` interface and the Desktop app, all from one pack.
+`max --tui` interface and the Desktop app, all from one pack.
 
 What a pack translates is the **static UI text**. Agent responses, tool output, logs and slash-command
 *names* stay as they are; to make the agent itself answer in another language, say so in your prompt.
 
 ## Where languages come from
 
-When Kunomax looks up a string it walks these layers, top first, and takes the first hit:
+When Max looks up a string it walks these layers, top first, and takes the first hit:
 
 1. **Plugin language packs** — every installed plugin that declares `provides_locales` (the last one
    loaded wins when two packs cover the same key).
-2. **Your overlay** — `<KUNOMAX_HOME>/locales/<lang>.yaml` (per agent: each agent home has its own
+2. **Your overlay** — `<MAX_HOME>/locales/<lang>.yaml` (per agent: each agent home has its own
    `locales/` folder).
-3. **Bundled** — the `locales/<lang>.yaml` files shipped with Kunomax.
+3. **Bundled** — the `locales/<lang>.yaml` files shipped with Max.
 4. The same three layers for English, then the raw key.
 
 Every layer may be **partial**: a pack or overlay only needs the keys it changes.
 
-`kunomax config set display.language <id>` accepts any id one of these layers supplies. Unknown ids
+`max config set display.language <id>` accepts any id one of these layers supplies. Unknown ids
 are refused with the list of available languages:
 
 ```
-$ kunomax config set display.language pl
+$ max config set display.language pl
 ✗ Unknown language 'pl' for display.language. Available: en, af, ar, de, es, ...
-  Install a language pack plugin (kunomax plugins install <pack>) or drop <KUNOMAX_HOME>/locales/<id>.yaml to add one.
+  Install a language pack plugin (max plugins install <pack>) or drop <MAX_HOME>/locales/<id>.yaml to add one.
 ```
 
 ## Using a pack
 
 ```bash
-kunomax plugins install https://github.com/teknium1/kunomax-lang-pl   # or a catalog name
-kunomax config set display.language pl
+max plugins install https://github.com/teknium1/max-lang-pl   # or a catalog name
+max config set display.language pl
 ```
 
 Restart running gateways/TUIs so they pick up the pack. The TUI and Desktop language switchers list
 bundled languages, your overlay languages and every installed pack by their native name (endonym).
-The `KUNOMAX_LANGUAGE` entry in `.env` still overrides `display.language`.
+The `MAX_LANGUAGE` entry in `.env` still overrides `display.language`.
 
 ## Writing a pack
 
 A pack needs **no Python code**. Minimal layout:
 
 ```
-kunomax-lang-pl/
+max-lang-pl/
   plugin.yaml
   locales/
     pl.yaml            # core: Python-side strings (approval.*, gateway.*, cli.*, display.*, slash.*, tips.*, ...)
-    pl.tui.yaml        # optional: kunomax --tui strings
-    pl.desktop.yaml    # optional: Kunomax Desktop strings
+    pl.tui.yaml        # optional: max --tui strings
+    pl.desktop.yaml    # optional: Max Desktop strings
 ```
 
 `plugin.yaml`:
 
 ```yaml
-name: kunomax-lang-pl
+name: max-lang-pl
 version: 1.0.0
-description: Polish language pack for Kunomax
+description: Polish language pack for Max
 provides_locales:
   - id: pl            # lowercase BCP-47-style tag: pl, pt-br, zh-hant
     endonym: Polski   # shown in language switchers
@@ -82,7 +82,7 @@ When the manifest declares `provides_locales`, the plugin loader registers every
   dotted keys (`approval.denied`, `gateway.goal_cleared`). Copy `en.yaml`, translate the values, delete
   what you do not want to override.
 - **`pl.tui.yaml` / `pl.desktop.yaml`** mirror the English catalogs of the TUI and Desktop apps. The key
-  sets are exported to `locales/_keys.tui.json` and `locales/_keys.desktop.json` in the Kunomax repo,
+  sets are exported to `locales/_keys.tui.json` and `locales/_keys.desktop.json` in the Max repo,
   which is what the validator checks against.
 - The redesigned Desktop interface keeps some of its wording outside the catalog, one area at a time.
   `pl.desktop.yaml` translates it under `redesign.<area>.*` (for example
@@ -95,7 +95,7 @@ When the manifest declares `provides_locales`, the plugin loader registers every
 ### Placeholders
 
 - Core (Python) strings use **named** placeholders exactly as English does: `"⏳ Draining {count} active agent(s)..."`.
-  Keep every `{name}` from the English value; a missing or misspelled placeholder makes Kunomax fall
+  Keep every `{name}` from the English value; a missing or misspelled placeholder makes Max fall
   back to the untranslated string for that key.
 - TUI and Desktop entries whose English value is a *function* (it takes arguments) are written in YAML
   as strings with **positional** placeholders: `"{0} of {1} sessions"`.
@@ -103,7 +103,7 @@ When the manifest declares `provides_locales`, the plugin loader registers every
 ### Validate
 
 ```bash
-kunomax plugins validate ./kunomax-lang-pl
+max plugins validate ./max-lang-pl
 ```
 
 The validator checks that every declared id has `locales/<id>.yaml`, that each file parses and is
@@ -132,26 +132,26 @@ never changes `display.language`.
 
 ## Personal overrides without a plugin
 
-Drop a partial file into your Kunomax home:
+Drop a partial file into your Max home:
 
 ```yaml
-# ~/.kunomax/locales/en.yaml — only the keys you want to change
+# ~/.max/locales/en.yaml — only the keys you want to change
 approval:
   denied: "      ✗ Nope."
 ```
 
-The overlay applies to that agent only (`~/.kunomax/profiles/<name>/locales/` for a named agent).
-Overlay files for a language Kunomax does not bundle make that language selectable too. Edits are read
+The overlay applies to that agent only (`~/.max/profiles/<name>/locales/` for a named agent).
+Overlay files for a language Max does not bundle make that language selectable too. Edits are read
 on the next start or the next `display.language` change.
 
 ## Troubleshooting
 
 - **`Unknown language ... for display.language`** — the pack is not installed or not enabled
-  (`kunomax plugins list`), or the id in `provides_locales` does not match the file name
+  (`max plugins list`), or the id in `provides_locales` does not match the file name
   (`pl` needs `locales/pl.yaml`).
 - **A translated string still shows in English** — the key is not in the English catalog (run
-  `kunomax plugins validate`; unknown keys are listed), or the placeholder set differs from English.
+  `max plugins validate`; unknown keys are listed), or the placeholder set differs from English.
 - **Language listed but the TUI/Desktop is still English** — the pack has no `.tui.yaml` /
   `.desktop.yaml`; those surfaces render English plus whatever the pack provides. For the 16 bundled
-  languages the TUI ships its own `locales/<lang>.tui.yaml` in the Kunomax tree (the Desktop bundles
+  languages the TUI ships its own `locales/<lang>.tui.yaml` in the Max tree (the Desktop bundles
   its translations in-app), so a pack for one of those only needs the keys it wants to override.

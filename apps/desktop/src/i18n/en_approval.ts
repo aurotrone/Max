@@ -2,11 +2,11 @@ import type { ApprovalCopy } from './types_approval'
 
 export const enApproval: ApprovalCopy = {
   gatewayDisconnected:
-    'Kunomax is offline right now. The command is still waiting for your answer (until the approval timeout). Reconnect, then send it again.',
+    'Max is offline right now. The command is still waiting for your answer (until the approval timeout). Reconnect, then send it again.',
   sendFailed: 'Could not send your answer',
   reconnect: 'Reconnect',
   timedOutSystemLine:
-    'Approval timed out — the command was not run. Ask Kunomax to try again, or raise the limit in Settings → Safety → Approval timeout.',
+    'Approval timed out — the command was not run. Ask Max to try again, or raise the limit in Settings → Safety → Approval timeout.',
   openSafetySettings: 'Open Safety settings',
   run: 'Run',
   command: 'Command',
@@ -18,27 +18,27 @@ export const enApproval: ApprovalCopy = {
   reject: 'Reject',
   alwaysTitle: 'Always allow this command?',
   alwaysDescription: pattern =>
-    `This adds the “${pattern}” pattern to your permanent allowlist (~/.kunomax/config.yaml). Kunomax won’t ask again for commands like this — in this session or any future one.`,
+    `This adds the “${pattern}” pattern to your permanent allowlist (~/.max/config.yaml). Max won’t ask again for commands like this — in this session or any future one.`,
   alwaysAllow: 'Always allow',
   deny: 'Deny',
   allow: 'Allow',
   allowHint: 'Until the sandbox is switched off',
   denyReason: 'Reason for denying',
-  denyReasonPlaceholder: 'Tell Kunomax why (optional)',
+  denyReasonPlaceholder: 'Tell Max why (optional)',
   access: {
     title: 'Folder access',
     readOnly: 'Read only',
     readWrite: 'Read and write',
     timedOut: folder =>
-      `The request timed out — access to the folder ${folder} was not granted. Ask Kunomax to try again.`,
+      `The request timed out — access to the folder ${folder} was not granted. Ask Max to try again.`,
     alwaysTitle: 'Always allow this folder?',
-    alwaysDescription: 'The folder is added to this profile’s sandbox. Kunomax won’t ask again for it in any chat.'
+    alwaysDescription: 'The folder is added to this profile’s sandbox. Max won’t ask again for it in any chat.'
   },
   network: {
     title: 'Website access',
-    timedOut: site => `The request timed out — access to ${site} was not granted. Ask Kunomax to try again.`,
+    timedOut: site => `The request timed out — access to ${site} was not granted. Ask Max to try again.`,
     alwaysTitle: 'Always allow this site?',
-    alwaysDescription: 'The site is added to this profile’s allowed sites. Kunomax won’t ask again for it in any chat.'
+    alwaysDescription: 'The site is added to this profile’s allowed sites. Max won’t ask again for it in any chat.'
   },
   effect: {
     sendsTo: 'Sends to',
@@ -49,9 +49,9 @@ export const enApproval: ApprovalCopy = {
     accountUnknown: 'the signed-in account (not known until a call on this app runs)',
     undoable: 'Can be undone.',
     notUndoable: 'Can’t be undone.',
-    recipientsUnread: 'recipients not read by Kunomax',
-    undoUnknown: 'Kunomax can’t tell whether this can be undone.',
-    unread: 'Not read by Kunomax'
+    recipientsUnread: 'recipients not read by Max',
+    undoUnknown: 'Max can’t tell whether this can be undone.',
+    unread: 'Not read by Max'
   },
   device: {
     badge: 'Your computer',
@@ -78,7 +78,7 @@ export const enApproval: ApprovalCopy = {
     device: 'Your computer',
     availabilityLabel: 'Available',
     availability: { verified: 'Verified now', configured: 'Configured, not checked yet', unavailable: 'Unavailable', unknown: 'Unknown' },
-    unavailableNotice: 'Unavailable right now. This command will not run, and Kunomax will not run it anywhere else instead.',
+    unavailableNotice: 'Unavailable right now. This command will not run, and Max will not run it anywhere else instead.',
     filesLabel: 'Files',
     files: { host: 'That entire host', device: 'Your whole computer', unknown: 'Not reported' },
     filesNone: 'No folders mounted',

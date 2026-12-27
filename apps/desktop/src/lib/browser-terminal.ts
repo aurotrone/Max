@@ -1,10 +1,10 @@
-import { isGatewayReauthRequired, isStableOpen, LOCAL_CONNECTION_ID, reconnectBackoffDelayMs } from '@kunomax/shared'
+import { isGatewayReauthRequired, isStableOpen, LOCAL_CONNECTION_ID, reconnectBackoffDelayMs } from '@max/shared'
 
-import type { KunomaxTerminalExit, KunomaxTerminalSession, KunomaxTerminalState } from '@/global'
+import type { MaxTerminalExit, MaxTerminalSession, MaxTerminalState } from '@/global'
 
 import { readJson, writeJson } from './storage'
 
-type TerminalApi = Window['kunomaxDesktop']['terminal']
+type TerminalApi = Window['maxDesktop']['terminal']
 type DataListener = Parameters<TerminalApi['onData']>[1]
 
 interface SavedTerminal {
@@ -42,20 +42,20 @@ interface TerminalState {
   socket: WebSocket | null
   generation: number
   stopped: boolean
-  status: KunomaxTerminalState
+  status: MaxTerminalState
   retry: number
   retryTimer: number
   openedAt: number | null
   cancelDial?: () => void
-  started?: Promise<KunomaxTerminalSession>
+  started?: Promise<MaxTerminalSession>
   pendingData: Array<{ data: string; replay: boolean }>
   dataListeners: Set<DataListener>
-  exit: KunomaxTerminalExit | null
-  exitListeners: Set<(exit: KunomaxTerminalExit) => void>
-  stateListeners: Set<(state: KunomaxTerminalState) => void>
+  exit: MaxTerminalExit | null
+  exitListeners: Set<(exit: MaxTerminalExit) => void>
+  stateListeners: Set<(state: MaxTerminalState) => void>
 }
 
-const META = '\u0000KUNOMAX_TERMINAL_META:'
+const META = '\u0000MAX_TERMINAL_META:'
 // 4410 also ends a shell the server closed (expiry, a deleted profile, shutdown); only a shell
 // that exited by itself (`exit`, Ctrl-D) carries this reason (pty_session.WS_CLOSE_PROCESS_EXITED_REASON).
 const PROCESS_EXITED_REASON = 'Process exited'
@@ -146,13 +146,13 @@ interface DialContext {
   isPaused: () => boolean
   stopSocket: (state: TerminalState) => void
   emitData: (state: TerminalState, data: string, replay?: boolean) => void
-  setStatus: (state: TerminalState, status: KunomaxTerminalState) => void
+  setStatus: (state: TerminalState, status: MaxTerminalState) => void
   forget: (state: TerminalState) => void
   finish: (state: TerminalState, signal: string | null) => void
   reconnect: (state: TerminalState) => void
 }
 
-async function dialTerminal(state: TerminalState, context: DialContext): Promise<KunomaxTerminalSession> {
+async function dialTerminal(state: TerminalState, context: DialContext): Promise<MaxTerminalSession> {
   const { stopSocket, emitData, setStatus, forget, finish, reconnect } = context
   stopSocket(state)
   const generation = ++state.generation
@@ -314,7 +314,7 @@ export function createBrowserTerminal(options: BrowserTerminalOptions): Terminal
   const terminals = new Map<string, TerminalState>()
   let sequence = 0
   let paused = false
-  const storageKey = (key: string) => `kunomax.webapp.terminal.v1:${JSON.stringify([window.location.origin, options.basePath, key])}`
+  const storageKey = (key: string) => `max.webapp.terminal.v1:${JSON.stringify([window.location.origin, options.basePath, key])}`
 
   const load = (key?: string): SavedTerminal | null => {
     const saved = key ? readJson<SavedTerminal>(storageKey(key)) : null
@@ -330,7 +330,7 @@ export function createBrowserTerminal(options: BrowserTerminalOptions): Terminal
     }
   }
 
-  const setStatus = (state: TerminalState, status: KunomaxTerminalState) => {
+  const setStatus = (state: TerminalState, status: MaxTerminalState) => {
     if (state.status === status) {return}
     state.status = status
     state.stateListeners.forEach(listener => listener(status))
@@ -464,7 +464,7 @@ export function createBrowserTerminal(options: BrowserTerminalOptions): Terminal
   }
 
   const resume = (event: PageTransitionEvent) => {
-    if (!event.persisted || !paused || window.kunomaxDesktop?.terminal !== api) {return}
+    if (!event.persisted || !paused || window.maxDesktop?.terminal !== api) {return}
     paused = false
     terminals.forEach(state => {
       if (state.stopped) {return}

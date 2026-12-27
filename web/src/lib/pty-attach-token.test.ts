@@ -11,7 +11,7 @@ type Tab = {
   storage: Storage;
 };
 
-const KEY = "kunomax.pty.token.chat";
+const KEY = "max.pty.token.chat";
 
 function fakeStorage(seed: Record<string, string> = {}): Storage {
   const store: Record<string, string> = { ...seed };

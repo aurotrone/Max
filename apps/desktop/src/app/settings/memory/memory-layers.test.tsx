@@ -1,12 +1,12 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
-import { getMemoryProviderConfig, getMemoryStatus, saveMemoryProviderConfig } from '@/kunomax'
-import type { MemoryProviderConfig, MemoryProviderStatus, MemoryStatusResponse } from '@/types/kunomax'
+import type * as MaxApi from '@/max'
+import { getMemoryProviderConfig, getMemoryStatus, saveMemoryProviderConfig } from '@/max'
+import type { MemoryProviderConfig, MemoryProviderStatus, MemoryStatusResponse } from '@/types/max'
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getCuratorStatus: vi.fn(() => new Promise(() => {})),
   getMemoryProviderConfig: vi.fn(),
   getMemoryStatus: vi.fn(),

@@ -15,7 +15,7 @@ import {
 import { EmptyState } from '@/components/ui/empty-state'
 import { Switch } from '@/components/ui/switch'
 import { Tip } from '@/components/ui/tooltip'
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import { useI18n } from '@/i18n'
 
 import { PageBreadcrumb } from '../../../redesign/page-breadcrumb'

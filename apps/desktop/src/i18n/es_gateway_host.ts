@@ -4,10 +4,10 @@ import type { GatewayHostTranslations } from './types_gateway_host'
 export const esGatewayHost: GatewayHostTranslations = {
   unavailableTitle: 'Ajustes del gateway no disponibles',
   unavailableDesc:
-    'Los ajustes de conexión solo se pueden cambiar desde la app Kunomax Desktop en el equipo que la ejecuta.',
-  webappHostTitle: 'Host de Kunomax',
+    'Los ajustes de conexión solo se pueden cambiar desde la app Max Desktop en el equipo que la ejecuta.',
+  webappHostTitle: 'Host de Max',
   webappHostDesc:
-    'La Webapp siempre se ejecuta en el host de Kunomax que la sirve. Las conexiones guardadas de abajo son la lista de esta máquina, compartida con la app Kunomax Desktop; los demás gateways se alcanzan a través de este host.',
+    'La Webapp siempre se ejecuta en el host de Max que la sirve. Las conexiones guardadas de abajo son la lista de esta máquina, compartida con la app Max Desktop; los demás gateways se alcanzan a través de este host.',
   webappOauthPaste: {
     title: 'Terminar de iniciar sesión',
     description:
@@ -19,7 +19,7 @@ export const esGatewayHost: GatewayHostTranslations = {
   webAccess: {
     title: 'Acceso web',
     intro:
-      'Abre Kunomax de este ordenador desde tu teléfono u otro ordenador, con tu cuenta de Kunomax. Quien inicie sesión puede ejecutar comandos en este ordenador.',
+      'Abre Max de este ordenador desde tu teléfono u otro ordenador, con tu cuenta de Max. Quien inicie sesión puede ejecutar comandos en este ordenador.',
     failed: 'No se pudo cambiar el acceso web',
     running: 'En ejecución',
     stopped: 'Detenido',
@@ -27,8 +27,8 @@ export const esGatewayHost: GatewayHostTranslations = {
     stopping: 'Deteniendo',
     restartNeeded: 'Reinicio necesario',
     unavailable: 'No disponible',
-    notRunningDetail: 'Inícialo para abrir Kunomax desde otro dispositivo.',
-    needsNous: 'Primero inicia sesión en tu cuenta de Kunomax en Proveedores.',
+    notRunningDetail: 'Inícialo para abrir Max desde otro dispositivo.',
+    needsNous: 'Primero inicia sesión en tu cuenta de Max en Proveedores.',
     runningLan: 'Abre esta dirección en un dispositivo de la misma red.',
     runningPublic: 'Servido a través de tu URL.',
     runningLocal:
@@ -45,7 +45,7 @@ export const esGatewayHost: GatewayHostTranslations = {
     startStages: {
       preparing: 'Preparando la aplicación web. Compilarla puede tardar unos minutos.',
       building: 'Compilando la aplicación web. Puede tardar unos minutos.',
-      registering: 'Configurando el inicio de sesión de Kunomax para esta dirección.',
+      registering: 'Configurando el inicio de sesión de Max para esta dirección.',
       restarting: 'Reiniciando el gateway para servir la aplicación web.'
     },
     startElapsed: time => `Tiempo transcurrido: ${time}`,
@@ -60,21 +60,21 @@ export const esGatewayHost: GatewayHostTranslations = {
     modePublicDetail: port =>
       `Una dirección HTTPS que ya tengas, como Tailscale Serve o un túnel, que reenvíe a http://127.0.0.1:${port}.`,
     multiAccount: providers =>
-      `El inicio de sesión con ${providers} puede admitir más de una cuenta. Quien inicia sesión actúa como tú, con los mismos chats, memoria, agente y terminal. Da a cada persona su propio perfil o instancia de Kunomax.`,
-    multiAccountDocs: 'Un solo dueño por Kunomax'
+      `El inicio de sesión con ${providers} puede admitir más de una cuenta. Quien inicia sesión actúa como tú, con los mismos chats, memoria, agente y terminal. Da a cada persona su propio perfil o instancia de Max.`,
+    multiAccountDocs: 'Un solo dueño por Max'
   },
   userDevice: {
     section: 'Tu ordenador',
     title: 'Ejecución en este ordenador',
     description:
-      'Permite que este agente, que se ejecuta en otra máquina, ejecute comandos, lea y edite archivos y use apps en este ordenador. Cada agente tiene su propio ajuste. Las aprobaciones de comandos de Kunomax siguen aplicándose.',
+      'Permite que este agente, que se ejecuta en otra máquina, ejecute comandos, lea y edite archivos y use apps en este ordenador. Cada agente tiene su propio ajuste. Las aprobaciones de comandos de Max siguen aplicándose.',
     overviewDescription: 'Ejecutar comandos, editar archivos y usar apps en este ordenador',
     status: (os, shell) => `${os} · ${shell}`,
     noGitBash:
-      'Se necesita Git for Windows para ejecutar comandos aquí. Instálalo desde git-scm.com y reinicia Kunomax.',
+      'Se necesita Git for Windows para ejecutar comandos aquí. Instálalo desde git-scm.com y reinicia Max.',
     computerUseOn: 'El uso del ordenador está disponible.',
     computerUseOff: 'El uso del ordenador no está instalado en este ordenador.',
     failed: 'No se pudo cambiar este ajuste',
-    notAsked: 'Aún sin preguntar: Kunomax te pregunta la primera vez que este agente intenta usar este ordenador.'
+    notAsked: 'Aún sin preguntar: Max te pregunta la primera vez que este agente intenta usar este ordenador.'
   }
 }

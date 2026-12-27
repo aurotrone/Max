@@ -1,4 +1,4 @@
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import { ambientRequestFor } from '@/store/session-gone-latch'
 import { sessionOwnerIsKnown } from '@/store/session-owner-resolution'
 import { isSessionOwnerRoute, requestForSessionProfile, type SessionOwnerScope } from '@/store/session-request-router'
@@ -34,11 +34,11 @@ export function completionOwnerKey(owner: SessionOwnerScope): string {
 }
 
 export function requestCompletion<T>(
-  gateway: KunomaxGateway,
+  gateway: MaxGateway,
   owner: SessionOwnerScope,
   method: string,
   params: Record<string, unknown>,
-  { onServed }: { onServed?: (gateway: KunomaxGateway) => void } = {}
+  { onServed }: { onServed?: (gateway: MaxGateway) => void } = {}
 ): Promise<T> {
   const ambient = ambientRequestFor(gateway)
   const reportAmbient = async <R>(...args: Parameters<typeof ambient>) => {

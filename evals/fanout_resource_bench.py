@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fan-out resource benchmark for kunomax-agent.
+"""Fan-out resource benchmark for max-agent.
 
 Spawns N in-process child AIAgents via the REAL delegate_task code path
 (agent.subagents.spawn.delegate_task) against a local fake OpenAI server, with
@@ -30,7 +30,7 @@ import time
 
 # --------------------------------------------------------------------------
 # Fake OpenAI chat-completions server: each child does
-#   turn 1: call write_file on <its worktree>/kunomax_cli/bench_<i>.py
+#   turn 1: call write_file on <its worktree>/max_cli/bench_<i>.py
 #   turn 2: call execute_code print(1)
 #   turn 3: final text
 # --------------------------------------------------------------------------
@@ -112,7 +112,7 @@ def _snap(pid: int, db_path: str) -> dict:
     kids = subprocess.run(["ps", "-o", "args=", "--ppid", str(pid)], capture_output=True, text=True, check=False).stdout
     return {
         "threads": g("Threads"), "rss_mb": g("VmRSS") // 1024, "fds": len(os.listdir(f"/proc/{pid}/fd")),
-        "tcp": tcp, "pyright": kids.count("pyright"), "kernels": kids.count("kunomax_kernel_runner"),
+        "tcp": tcp, "pyright": kids.count("pyright"), "kernels": kids.count("max_kernel_runner"),
         "db_mb": round(os.path.getsize(db_path) / 2**20, 1) if os.path.exists(db_path) else 0,
         "httpx_clients": _count_live("Client"), "transports": _count_live("HTTPTransport"), "session_dbs": _count_live("StoreHolder"), "live_agents": _count_live("AIAgent"),
     }
@@ -142,13 +142,13 @@ def main() -> None:
         return
 
     _REPLY_KB[0] = a.reply_kb
-    home = tempfile.mkdtemp(prefix="kunomax_bench_home_")
-    os.environ["KUNOMAX_HOME"] = home
+    home = tempfile.mkdtemp(prefix="max_bench_home_")
+    os.environ["MAX_HOME"] = home
     os.environ["TERMINAL_ENV"] = "local"
     os.environ.pop("OPENROUTER_API_KEY", None)
     sys.path.insert(0, a.repo)
     os.chdir(a.repo)
-    pyright = shutil.which("pyright-langserver", path=os.path.expanduser("~/.kunomax/lsp/bin") + os.pathsep + os.environ.get("PATH", ""))
+    pyright = shutil.which("pyright-langserver", path=os.path.expanduser("~/.max/lsp/bin") + os.pathsep + os.environ.get("PATH", ""))
     with open(os.path.join(home, "config.yaml"), "w", encoding="utf-8") as f:
         f.write("lsp:\n  enabled: true\n  wait_timeout: 5.0\n  install_strategy: manual\n")
         if pyright:
@@ -157,13 +157,13 @@ def main() -> None:
 
     # W git worktrees, each a real python project (pyproject + package) so pyright roots resolve.
     wts = []
-    base = tempfile.mkdtemp(prefix="kunomax_bench_wt_")
+    base = tempfile.mkdtemp(prefix="max_bench_wt_")
     for w in range(a.worktrees):
         d = os.path.join(base, f"wt{w}")
-        os.makedirs(os.path.join(d, "kunomax_cli"))
+        os.makedirs(os.path.join(d, "max_cli"))
         subprocess.run(["git", "init", "-q", d], check=True)
         open(os.path.join(d, "pyproject.toml"), "w", encoding="utf-8").write("[project]\nname='b'\n")
-        open(os.path.join(d, "kunomax_cli", "__init__.py"), "w", encoding="utf-8").write("")
+        open(os.path.join(d, "max_cli", "__init__.py"), "w", encoding="utf-8").write("")
         wts.append(d)
 
     srv = _serve()
@@ -194,7 +194,7 @@ def main() -> None:
                 peak[k] = max(peak[k], v)
     threading.Thread(target=sampler, daemon=True).start()
 
-    tasks = [{"goal": json.dumps({"file": os.path.join(wts[i % len(wts)], "kunomax_cli", f"bench_{i}.py")}),
+    tasks = [{"goal": json.dumps({"file": os.path.join(wts[i % len(wts)], "max_cli", f"bench_{i}.py")}),
               "context": "bench"} for i in range(a.children)]
     t0 = time.monotonic()
     res = delegate_tool.delegate_task(tasks=tasks, parent_agent=parent, background=False)

@@ -14,7 +14,7 @@ export const enPersonalities: PersonalitiesTranslations = {
   descriptionPlaceholder: 'A short note shown in personality lists',
   optional: 'optional',
   systemPrompt: 'System prompt',
-  systemPromptPlaceholder: 'Describe how Kunomax should talk and behave.',
+  systemPromptPlaceholder: 'Describe how Max should talk and behave.',
   errors: {
     nameRequired: 'Enter a name.',
     nameInvalid: 'Use one word: letters, numbers, - or _.',
@@ -27,5 +27,5 @@ export const enPersonalities: PersonalitiesTranslations = {
   deleteTitle: name => `Delete the ${name} personality?`,
   deleteDescription: 'If it is selected, new chats go back to no personality.',
   deleteUnsupported:
-    'This agent can’t delete personalities from here: its Kunomax is older, or a package manager manages its config. Remove the entry where its config is kept.'
+    'This agent can’t delete personalities from here: its Max is older, or a package manager manages its config. Remove the entry where its config is kept.'
 }

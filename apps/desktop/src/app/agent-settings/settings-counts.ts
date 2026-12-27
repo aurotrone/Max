@@ -1,5 +1,5 @@
-import type { CronJob, MessagingPlatformsResponse } from '@/kunomax'
-import type { SkillInfo, ToolsetInfo } from '@/types/kunomax'
+import type { CronJob, MessagingPlatformsResponse } from '@/max'
+import type { SkillInfo, ToolsetInfo } from '@/types/max'
 
 import { enabledToolsetSummary } from '../capabilities/toolsets/toolsets-data'
 

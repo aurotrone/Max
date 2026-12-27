@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { resolveOwnerNow } from '@/api/client'
 import { $terminalFontFamily, setTerminalFontFamilyFromConfig } from '@/app/right-sidebar/terminal/terminal-font'
-import { getKunomaxConfig } from '@/kunomax'
+import { getMaxConfig } from '@/max'
 import { persistString } from '@/lib/storage'
 import { $showReasoning, setShowReasoningFromConfig } from '@/store/reasoning-disclosure'
 import {
@@ -25,20 +25,20 @@ import { knownVoiceMaxRecordingSeconds } from '@/store/voice-prefs'
 
 import { deferred } from '../../../test/deferred'
 
-import { useKunomaxConfig } from './use-kunomax-config'
+import { useMaxConfig } from './use-max-config'
 
-vi.mock('@/kunomax', () => ({
-  getKunomaxConfig: vi.fn(),
+vi.mock('@/max', () => ({
+  getMaxConfig: vi.fn(),
   setApiRequestProfile: vi.fn(),
-  getKunomaxConfigDefaults: vi.fn().mockResolvedValue({})
+  getMaxConfigDefaults: vi.fn().mockResolvedValue({})
 }))
 
-const WORKSPACE_CWD_KEY = 'kunomax.desktop.workspace-cwd'
+const WORKSPACE_CWD_KEY = 'max.desktop.workspace-cwd'
 
 const mockConfig = (config: Record<string, unknown>) =>
-  vi.mocked(getKunomaxConfig).mockResolvedValue(config as Awaited<ReturnType<typeof getKunomaxConfig>>)
+  vi.mocked(getMaxConfig).mockResolvedValue(config as Awaited<ReturnType<typeof getMaxConfig>>)
 
-describe('useKunomaxConfig refreshKunomaxConfig', () => {
+describe('useMaxConfig refreshMaxConfig', () => {
   beforeEach(() => {
     // Reset atoms and localStorage between tests
     setShowReasoningFromConfig(undefined)
@@ -57,32 +57,32 @@ describe('useKunomaxConfig refreshKunomaxConfig', () => {
   // missing key falls back to the DEFAULT_CONFIG default (on).
   it('mirrors display.show_reasoning and resets a missing key to the default', async () => {
     mockConfig({ display: { show_reasoning: 'false' } })
-    const { result } = renderHook(() => useKunomaxConfig({ activeSessionIdRef: { current: null } }))
+    const { result } = renderHook(() => useMaxConfig({ activeSessionIdRef: { current: null } }))
 
     await act(async () => {
-      await result.current.refreshKunomaxConfig()
+      await result.current.refreshMaxConfig()
     })
     expect($showReasoning.get()).toBe(false)
 
     mockConfig({})
     await act(async () => {
-      await result.current.refreshKunomaxConfig()
+      await result.current.refreshMaxConfig()
     })
     expect($showReasoning.get()).toBe(true)
   })
 
   it('mirrors display.tool_progress independently of show_reasoning', async () => {
     mockConfig({ display: { show_reasoning: false, tool_progress: 'off' } })
-    const { result } = renderHook(() => useKunomaxConfig({ activeSessionIdRef: { current: null } }))
+    const { result } = renderHook(() => useMaxConfig({ activeSessionIdRef: { current: null } }))
 
     await act(async () => {
-      await result.current.refreshKunomaxConfig()
+      await result.current.refreshMaxConfig()
     })
     expect($showToolActivity.get()).toBe(false)
 
     mockConfig({ display: { show_reasoning: false } })
     await act(async () => {
-      await result.current.refreshKunomaxConfig()
+      await result.current.refreshMaxConfig()
     })
     expect($showToolActivity.get()).toBe(true)
   })
@@ -91,16 +91,16 @@ describe('useKunomaxConfig refreshKunomaxConfig', () => {
   // composer reseed. The profile default must still be published, because the
   // model picker resolves "the default effort" from it when applying a model's
   // preset — otherwise selecting a model silently downgrades a configured
-  // `agent.reasoning_effort: high` to Kunomax' built-in medium.
+  // `agent.reasoning_effort: high` to Max' built-in medium.
   it('publishes the profile default effort even when a manual pick blocks the composer reseed', async () => {
     setCurrentModelSource('manual')
     setCurrentReasoningEffort('low')
 
     mockConfig({ agent: { reasoning_effort: 'high' } })
-    const { result } = renderHook(() => useKunomaxConfig({ activeSessionIdRef: { current: null } }))
+    const { result } = renderHook(() => useMaxConfig({ activeSessionIdRef: { current: null } }))
 
     await act(async () => {
-      await result.current.refreshKunomaxConfig()
+      await result.current.refreshMaxConfig()
     })
 
     expect($defaultReasoningEffort.get()).toBe('high')
@@ -112,26 +112,26 @@ describe('useKunomaxConfig refreshKunomaxConfig', () => {
     setCurrentCwd('/Users/example/repo/.worktrees/feature')
 
     mockConfig({ terminal: { cwd: '/Users/example/new-workspace' } })
-    const { result } = renderHook(() => useKunomaxConfig({ activeSessionIdRef: { current: null } }))
+    const { result } = renderHook(() => useMaxConfig({ activeSessionIdRef: { current: null } }))
 
     await act(async () => {
-      await result.current.refreshKunomaxConfig()
+      await result.current.refreshMaxConfig()
     })
 
     expect($currentCwd.get()).toBe('/Users/example/repo/.worktrees/feature')
   })
 
   it('does not let a stale forced config refresh overwrite newer draft selector intent', async () => {
-    const profileConfig = deferred<Awaited<ReturnType<typeof getKunomaxConfig>>>()
-    vi.mocked(getKunomaxConfig).mockReturnValueOnce(profileConfig.promise)
+    const profileConfig = deferred<Awaited<ReturnType<typeof getMaxConfig>>>()
+    vi.mocked(getMaxConfig).mockReturnValueOnce(profileConfig.promise)
 
-    const { result } = renderHook(() => useKunomaxConfig({ activeSessionIdRef: { current: null } }))
+    const { result } = renderHook(() => useMaxConfig({ activeSessionIdRef: { current: null } }))
 
     let pendingRefresh!: Promise<void>
     act(() => {
-      pendingRefresh = result.current.refreshKunomaxConfig(true)
+      pendingRefresh = result.current.refreshMaxConfig(true)
     })
-    expect(getKunomaxConfig).toHaveBeenCalled()
+    expect(getMaxConfig).toHaveBeenCalled()
 
     // The user turns Fast off and chooses a different effort while the profile
     // defaults are still loading. That newer picker intent owns the composer.
@@ -140,7 +140,7 @@ describe('useKunomaxConfig refreshKunomaxConfig', () => {
     setCurrentFastMode(false)
     profileConfig.resolve({
       agent: { reasoning_effort: 'low', service_tier: 'priority' }
-    } as Awaited<ReturnType<typeof getKunomaxConfig>>)
+    } as Awaited<ReturnType<typeof getMaxConfig>>)
 
     await act(async () => {
       await pendingRefresh
@@ -151,14 +151,14 @@ describe('useKunomaxConfig refreshKunomaxConfig', () => {
   })
 
   it('does not publish config after its switch loses ownership', async () => {
-    const staleConfig = deferred<Awaited<ReturnType<typeof getKunomaxConfig>>>()
-    vi.mocked(getKunomaxConfig).mockReturnValueOnce(staleConfig.promise)
-    const { result } = renderHook(() => useKunomaxConfig({ activeSessionIdRef: { current: null } }))
+    const staleConfig = deferred<Awaited<ReturnType<typeof getMaxConfig>>>()
+    vi.mocked(getMaxConfig).mockReturnValueOnce(staleConfig.promise)
+    const { result } = renderHook(() => useMaxConfig({ activeSessionIdRef: { current: null } }))
     let ownsSwitch = true
 
     let refresh!: Promise<void>
     act(() => {
-      refresh = result.current.refreshKunomaxConfig(false, () => ownsSwitch)
+      refresh = result.current.refreshMaxConfig(false, () => ownsSwitch)
     })
 
     ownsSwitch = false
@@ -166,7 +166,7 @@ describe('useKunomaxConfig refreshKunomaxConfig', () => {
       display: { show_reasoning: false },
       agent: { reasoning_effort: 'high', service_tier: 'priority' },
       terminal: { font_family: 'MesloLGS NF' }
-    } as Awaited<ReturnType<typeof getKunomaxConfig>>)
+    } as Awaited<ReturnType<typeof getMaxConfig>>)
 
     await act(async () => {
       await refresh
@@ -180,27 +180,27 @@ describe('useKunomaxConfig refreshKunomaxConfig', () => {
   })
 
   it('does not let a superseded attempt overwrite the remembered dictation cap', async () => {
-    const attemptA = deferred<Awaited<ReturnType<typeof getKunomaxConfig>>>()
-    const attemptB = deferred<Awaited<ReturnType<typeof getKunomaxConfig>>>()
-    vi.mocked(getKunomaxConfig).mockReturnValueOnce(attemptA.promise).mockReturnValueOnce(attemptB.promise)
-    const { result } = renderHook(() => useKunomaxConfig({ activeSessionIdRef: { current: null } }))
+    const attemptA = deferred<Awaited<ReturnType<typeof getMaxConfig>>>()
+    const attemptB = deferred<Awaited<ReturnType<typeof getMaxConfig>>>()
+    vi.mocked(getMaxConfig).mockReturnValueOnce(attemptA.promise).mockReturnValueOnce(attemptB.promise)
+    const { result } = renderHook(() => useMaxConfig({ activeSessionIdRef: { current: null } }))
     let currentAttempt = 'A'
 
     let refreshA!: Promise<void>
     let refreshB!: Promise<void>
     act(() => {
-      refreshA = result.current.refreshKunomaxConfig(false, () => currentAttempt === 'A')
+      refreshA = result.current.refreshMaxConfig(false, () => currentAttempt === 'A')
     })
     currentAttempt = 'B'
     act(() => {
-      refreshB = result.current.refreshKunomaxConfig(false, () => currentAttempt === 'B')
+      refreshB = result.current.refreshMaxConfig(false, () => currentAttempt === 'B')
     })
 
-    attemptB.resolve({ voice: { max_recording_seconds: 600 } } as Awaited<ReturnType<typeof getKunomaxConfig>>)
+    attemptB.resolve({ voice: { max_recording_seconds: 600 } } as Awaited<ReturnType<typeof getMaxConfig>>)
     await act(async () => {
       await refreshB
     })
-    attemptA.resolve({ voice: { max_recording_seconds: 10 } } as Awaited<ReturnType<typeof getKunomaxConfig>>)
+    attemptA.resolve({ voice: { max_recording_seconds: 10 } } as Awaited<ReturnType<typeof getMaxConfig>>)
     await act(async () => {
       await refreshA
     })
@@ -209,17 +209,17 @@ describe('useKunomaxConfig refreshKunomaxConfig', () => {
   })
 
   it('does not let an older profile config overwrite a newer profile', async () => {
-    const profileB = deferred<Awaited<ReturnType<typeof getKunomaxConfig>>>()
-    const profileC = deferred<Awaited<ReturnType<typeof getKunomaxConfig>>>()
-    vi.mocked(getKunomaxConfig).mockReturnValueOnce(profileB.promise).mockReturnValueOnce(profileC.promise)
+    const profileB = deferred<Awaited<ReturnType<typeof getMaxConfig>>>()
+    const profileC = deferred<Awaited<ReturnType<typeof getMaxConfig>>>()
+    vi.mocked(getMaxConfig).mockReturnValueOnce(profileB.promise).mockReturnValueOnce(profileC.promise)
 
-    const { result } = renderHook(() => useKunomaxConfig({ activeSessionIdRef: { current: null } }))
+    const { result } = renderHook(() => useMaxConfig({ activeSessionIdRef: { current: null } }))
 
     let refreshB!: Promise<void>
     let refreshC!: Promise<void>
     act(() => {
-      refreshB = result.current.refreshKunomaxConfig(true)
-      refreshC = result.current.refreshKunomaxConfig(true)
+      refreshB = result.current.refreshMaxConfig(true)
+      refreshC = result.current.refreshMaxConfig(true)
     })
 
     // A raw OpenAI tier word the composer cannot send (create would 4002) seeds Standard.

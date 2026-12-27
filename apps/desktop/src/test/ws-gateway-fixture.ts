@@ -1,7 +1,7 @@
-// A real `ws` server for KunomaxGateway dial tests (node environment only).
-import { type ConnectionState, JsonRpcGatewayClient } from '@kunomax/shared'
+// A real `ws` server for MaxGateway dial tests (node environment only).
+import { type ConnectionState, JsonRpcGatewayClient } from '@max/shared'
 
-import type { KunomaxGateway } from '@/api/client'
+import type { MaxGateway } from '@/api/client'
 
 export interface FixtureSocket {
   on(event: 'message', handler: (bytes: Buffer) => void): void
@@ -39,20 +39,20 @@ export function publicUrl(server: FixtureServer): string {
   return `ws://127.0.0.1:${(server.address() as { port: number }).port}/api/ws?ticket=public-fixture`
 }
 
-export async function shut(client: KunomaxGateway, server: FixtureServer): Promise<void> {
+export async function shut(client: MaxGateway, server: FixtureServer): Promise<void> {
   client.close()
 
   for (const socket of server.clients) { socket.terminate() }
   await new Promise<void>(resolve => server.close(() => resolve()))
 }
 
-// The transport's own states. KunomaxGateway holds `open` from its subscribers until the dial's
+// The transport's own states. MaxGateway holds `open` from its subscribers until the dial's
 // wire is known, so a test that needs the moment the socket opened listens below that.
-export function onTransportState(client: KunomaxGateway, handler: (state: ConnectionState) => void): () => void {
+export function onTransportState(client: MaxGateway, handler: (state: ConnectionState) => void): () => void {
   return JsonRpcGatewayClient.prototype.onState.call(client, handler)
 }
 
-export function transportOpened(client: KunomaxGateway): Promise<void> {
+export function transportOpened(client: MaxGateway): Promise<void> {
   return new Promise(resolve => {
     const off = onTransportState(client, state => {
       if (state === 'open') {

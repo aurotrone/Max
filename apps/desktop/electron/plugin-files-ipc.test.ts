@@ -10,10 +10,10 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { registerPluginFilesIpc } from './plugin-files-ipc'
 
-const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-plugin-files-ipc-')))
-const kunomaxHome = path.join(scratch, '.kunomax')
+const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'max-plugin-files-ipc-')))
+const maxHome = path.join(scratch, '.max')
 const vault = path.join(scratch, 'Vault')
-fs.mkdirSync(kunomaxHome)
+fs.mkdirSync(maxHome)
 fs.mkdirSync(vault)
 fs.writeFileSync(path.join(vault, 'note.md'), 'hello')
 
@@ -28,7 +28,7 @@ registerPluginFilesIpc({
   windowFor: () => window as never,
   broadcastChange,
   userDataDir: () => path.join(scratch, 'userData'),
-  kunomaxHomes: () => [kunomaxHome],
+  maxHomes: () => [maxHome],
   trashItem: async () => undefined
 })
 
@@ -38,11 +38,11 @@ afterAll(() => fs.rmSync(scratch, { recursive: true, force: true }))
 
 beforeEach(() => broadcastChange.mockClear())
 
-describe('kunomax:pluginFiles:request', () => {
+describe('max:pluginFiles:request', () => {
   it('a cancelled picker grants nothing', async () => {
     showOpenDialog.mockResolvedValueOnce({ canceled: true, filePaths: [] })
 
-    expect(await call('kunomax:pluginFiles:request', 'plexus', { title: 'Choose a folder for Plexus' })).toEqual({
+    expect(await call('max:pluginFiles:request', 'plexus', { title: 'Choose a folder for Plexus' })).toEqual({
       ok: true,
       folder: null
     })
@@ -50,38 +50,38 @@ describe('kunomax:pluginFiles:request', () => {
       window,
       expect.objectContaining({ properties: ['openDirectory', 'createDirectory'], title: 'Choose a folder for Plexus' })
     )
-    expect(await call('kunomax:pluginFiles:grants', 'plexus')).toEqual([])
+    expect(await call('max:pluginFiles:grants', 'plexus')).toEqual([])
   })
 
-  it('the Kunomax home is refused even when the user picks it', async () => {
-    showOpenDialog.mockResolvedValueOnce({ canceled: false, filePaths: [kunomaxHome] })
+  it('the Max home is refused even when the user picks it', async () => {
+    showOpenDialog.mockResolvedValueOnce({ canceled: false, filePaths: [maxHome] })
 
-    expect(await call('kunomax:pluginFiles:request', 'plexus')).toMatchObject({ ok: false, error: 'protected' })
-    expect(await call('kunomax:pluginFiles:grants', 'plexus')).toEqual([])
+    expect(await call('max:pluginFiles:request', 'plexus')).toMatchObject({ ok: false, error: 'protected' })
+    expect(await call('max:pluginFiles:grants', 'plexus')).toEqual([])
   })
 
   it('the picked folder becomes a grant the plugin can read through, until revoked', async () => {
     showOpenDialog.mockResolvedValueOnce({ canceled: false, filePaths: [vault] })
 
-    const granted = (await call('kunomax:pluginFiles:request', 'plexus')) as { folder: { id: string; path: string } }
+    const granted = (await call('max:pluginFiles:request', 'plexus')) as { folder: { id: string; path: string } }
 
     expect(granted.folder.path).toBe(vault)
     expect(
-      await call('kunomax:pluginFiles:op', 'plexus', { op: 'readText', folder: granted.folder.id, path: 'note.md' })
+      await call('max:pluginFiles:op', 'plexus', { op: 'readText', folder: granted.folder.id, path: 'note.md' })
     ).toMatchObject({ ok: true, text: 'hello' })
 
-    await call('kunomax:pluginFiles:revoke', 'plexus', granted.folder.id)
+    await call('max:pluginFiles:revoke', 'plexus', granted.folder.id)
 
     expect(
-      await call('kunomax:pluginFiles:op', 'plexus', { op: 'readText', folder: granted.folder.id, path: 'note.md' })
+      await call('max:pluginFiles:op', 'plexus', { op: 'readText', folder: granted.folder.id, path: 'note.md' })
     ).toMatchObject({ ok: false, error: 'not-granted' })
   })
 
   it('a refused or cancelled pick tells no window anything', async () => {
     showOpenDialog.mockResolvedValueOnce({ canceled: true, filePaths: [] })
-    await call('kunomax:pluginFiles:request', 'plexus')
-    showOpenDialog.mockResolvedValueOnce({ canceled: false, filePaths: [kunomaxHome] })
-    await call('kunomax:pluginFiles:request', 'plexus')
+    await call('max:pluginFiles:request', 'plexus')
+    showOpenDialog.mockResolvedValueOnce({ canceled: false, filePaths: [maxHome] })
+    await call('max:pluginFiles:request', 'plexus')
 
     expect(broadcastChange).not.toHaveBeenCalled()
   })
@@ -90,16 +90,16 @@ describe('kunomax:pluginFiles:request', () => {
 describe('every window hears about grant changes', () => {
   it('a grant and a revoke each broadcast the plugin id; a revoke of nothing does not', async () => {
     showOpenDialog.mockResolvedValueOnce({ canceled: false, filePaths: [vault] })
-    const granted = (await call('kunomax:pluginFiles:request', 'plexus')) as { folder: { id: string } }
+    const granted = (await call('max:pluginFiles:request', 'plexus')) as { folder: { id: string } }
 
     expect(broadcastChange).toHaveBeenCalledTimes(1)
     expect(broadcastChange).toHaveBeenLastCalledWith({ pluginId: 'plexus' })
 
-    await call('kunomax:pluginFiles:revoke', 'plexus', granted.folder.id)
+    await call('max:pluginFiles:revoke', 'plexus', granted.folder.id)
 
     expect(broadcastChange).toHaveBeenCalledTimes(2)
 
-    await call('kunomax:pluginFiles:revoke', 'plexus', granted.folder.id)
+    await call('max:pluginFiles:revoke', 'plexus', granted.folder.id)
 
     expect(broadcastChange).toHaveBeenCalledTimes(2)
   })

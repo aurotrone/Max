@@ -23,13 +23,13 @@ import { useDesktopIntegrations } from './use-desktop-integrations'
 
 vi.mock('@/store/windows', async importOriginal => ({ ...(await importOriginal<object>()), isHudWindow: () => false }))
 
-const desktopWindow = window as unknown as { kunomaxDesktop: unknown }
-const originalBridge = desktopWindow.kunomaxDesktop
+const desktopWindow = window as unknown as { maxDesktop: unknown }
+const originalBridge = desktopWindow.maxDesktop
 
 beforeEach(() => {
   window.localStorage.clear()
   _resetLegacyDiscardForTests()
-  desktopWindow.kunomaxDesktop = {
+  desktopWindow.maxDesktop = {
     setPreviewShortcutActive: vi.fn(),
     onOpenUpdatesRequested: vi.fn(),
     onFocusSession: vi.fn(),
@@ -44,7 +44,7 @@ beforeEach(() => {
 
 afterEach(() => {
   $diskPluginsScanPending.set(false)
-  desktopWindow.kunomaxDesktop = originalBridge
+  desktopWindow.maxDesktop = originalBridge
 })
 
 function mountRestore() {

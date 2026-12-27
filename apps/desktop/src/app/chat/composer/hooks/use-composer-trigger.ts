@@ -1,7 +1,7 @@
 import type { Unstable_TriggerAdapter, Unstable_TriggerItem } from '@assistant-ui/core'
 import { type MutableRefObject, type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 
-import { kunomaxDirectiveFormatter } from '@/components/assistant-ui/directive-text'
+import { maxDirectiveFormatter } from '@/components/assistant-ui/directive-text'
 import { desktopSlashCommandArgumentMode } from '@/lib/desktop-slash-commands'
 
 import {
@@ -391,7 +391,7 @@ export function useComposerTrigger({
       return
     }
 
-    const serialized = kunomaxDirectiveFormatter.serialize(item)
+    const serialized = maxDirectiveFormatter.serialize(item)
     const starter = serialized.endsWith(':')
 
     // Tab on a folder walks INTO it instead of committing it: re-type the

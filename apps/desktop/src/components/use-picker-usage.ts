@@ -1,4 +1,4 @@
-import type { ModelOptionProvider, ProviderUsage } from '@kunomax/shared'
+import type { ModelOptionProvider, ProviderUsage } from '@max/shared'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 
 import { modelOptionsQueryKey, type ModelOptionsRequest, requestModelOptions } from '@/lib/model-options'

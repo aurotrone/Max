@@ -17,7 +17,7 @@ describe('build stamp → update ownership', () => {
     toolsDir: 'tools',
     storePython: 'tools/python/python',
     sitePackages: 'deps',
-    commands: { kunomax: 'bin/kunomax' }
+    commands: { max: 'bin/max' }
   }
 
   it.each([
@@ -35,7 +35,7 @@ describe('build stamp → update ownership', () => {
   ] as const)('%s %s dispatches its declared owner without a Store flag', (platform, variant, declared, strategy) => {
     const stamp: ReturnType<typeof buildStampPayload> = buildStampPayload(
       provenance,
-      { KUNOMAX_DESKTOP_VARIANT: variant, KUNOMAX_PAYLOAD_TAG: 'v1.2.3' },
+      { MAX_DESKTOP_VARIANT: variant, MAX_PAYLOAD_TAG: 'v1.2.3' },
       platform,
       { runtime }
     )
@@ -57,12 +57,12 @@ describe('build stamp → update ownership', () => {
 
 describe('buildManualUpdateCommand', () => {
   it('bare command on main and detached HEAD', () => {
-    expect(buildManualUpdateCommand('main')).toBe('kunomax update')
-    expect(buildManualUpdateCommand('HEAD')).toBe('kunomax update')
-    expect(buildManualUpdateCommand(null)).toBe('kunomax update')
+    expect(buildManualUpdateCommand('main')).toBe('max update')
+    expect(buildManualUpdateCommand('HEAD')).toBe('max update')
+    expect(buildManualUpdateCommand(null)).toBe('max update')
   })
 
   it('branch-pinned for non-main checkouts', () => {
-    expect(buildManualUpdateCommand('ethie/pm')).toBe('kunomax update --branch ethie/pm')
+    expect(buildManualUpdateCommand('ethie/pm')).toBe('max update --branch ethie/pm')
   })
 })

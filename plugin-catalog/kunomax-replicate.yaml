@@ -1,5 +1,5 @@
-name: kunomax-replicate
-title: Replicate for Kunomax
+name: max-replicate
+title: Replicate for Max
 description: >-
   Native Replicate backends for image generation, video, transcription and speech,
   with user-configured models and schema-validated mappings. Disclosure: paid
@@ -7,17 +7,17 @@ description: >-
   providers; outputs are downloaded into the active profile cache. Requires a
   Replicate API token. Video defaults to Pruna P-Video's 5-second 720p draft
   preview, without audio. No streaming voice or native image editing.
-repo: https://github.com/jacebenson/kunomax-replicate
+repo: https://github.com/jacebenson/max-replicate
 sha: 3b3548eecebaf9613e4ad4e214a7443adbccffdc
 version: "1.1.1"
 maintainer: jacebenson
 tier: community
 category: models
-requires_kunomax: ">=0.23.1"
-docs_url: https://github.com/jacebenson/kunomax-replicate#readme
-image: https://raw.githubusercontent.com/jacebenson/kunomax-replicate/3b3548eecebaf9613e4ad4e214a7443adbccffdc/docs/assets/banner-1200.png
+requires_max: ">=0.23.1"
+docs_url: https://github.com/jacebenson/max-replicate#readme
+image: https://raw.githubusercontent.com/jacebenson/max-replicate/3b3548eecebaf9613e4ad4e214a7443adbccffdc/docs/assets/banner-1200.png
 screenshots:
-  - https://raw.githubusercontent.com/jacebenson/kunomax-replicate/3b3548eecebaf9613e4ad4e214a7443adbccffdc/docs/assets/model-showcase.png
+  - https://raw.githubusercontent.com/jacebenson/max-replicate/3b3548eecebaf9613e4ad4e214a7443adbccffdc/docs/assets/model-showcase.png
 readme: true
 known_issues:
   - Nonstandard model schemas may require explicit input/output mappings and extra inputs.

@@ -9,8 +9,8 @@
 
 import { atom, computed } from 'nanostores'
 
-import { getLocalCatalog, getLocalModelsStatus } from '@/kunomax'
-import type { LocalCatalogModel, LocalModelsStatus } from '@/types/kunomax'
+import { getLocalCatalog, getLocalModelsStatus } from '@/max'
+import type { LocalCatalogModel, LocalModelsStatus } from '@/types/max'
 
 import { $localModelsEnabled } from './local-models-flag'
 import { $connection } from './session'
@@ -173,10 +173,10 @@ interface LocalSetupDebug {
 
 declare global {
   interface Window {
-    __kunomaxTips?: LocalSetupDebug
+    __maxTips?: LocalSetupDebug
   }
 }
 
-window.__kunomaxTips = {
+window.__maxTips = {
   state: () => ({ eligibility: $localSetupEligibility.get(), localModelsEnabled: $localModelsEnabled.get() })
 }

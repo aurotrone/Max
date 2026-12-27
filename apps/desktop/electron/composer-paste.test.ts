@@ -15,13 +15,13 @@ afterEach(() => {
 })
 
 describe('writeComposerPaste', () => {
-  it('lands the paste directly under <KUNOMAX_HOME>/composer-pastes so the backend admits it', async () => {
-    const kunomaxHome = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-home-'))
-    scratch.push(kunomaxHome)
+  it('lands the paste directly under <MAX_HOME>/composer-pastes so the backend admits it', async () => {
+    const maxHome = fs.mkdtempSync(path.join(os.tmpdir(), 'max-home-'))
+    scratch.push(maxHome)
 
-    const filePath = await writeComposerPaste(kunomaxHome, 'pasted body')
+    const filePath = await writeComposerPaste(maxHome, 'pasted body')
 
-    expect(path.dirname(filePath)).toBe(path.join(kunomaxHome, COMPOSER_PASTES_DIRNAME))
+    expect(path.dirname(filePath)).toBe(path.join(maxHome, COMPOSER_PASTES_DIRNAME))
     expect(fs.readFileSync(filePath, 'utf8')).toBe('pasted body')
   })
 })

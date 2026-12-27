@@ -27,9 +27,9 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 test('stagedUpdaterSupportsPrewrittenMarker rejects installers predating the self-adopt fix', () => {
   // The real-world trap: an installer staged at first install months ago, never
-  // refreshed because copy_self_to_kunomax_home no-ops during --update.
+  // refreshed because copy_self_to_max_home no-ops during --update.
   assert.equal(
-    stagedUpdaterSupportsPrewrittenMarker('C:\\Kunomax\\kunomax-setup.exe', {
+    stagedUpdaterSupportsPrewrittenMarker('C:\\Max\\max-setup.exe', {
       stagedMtimeMs: () => MARKER_SELF_ADOPT_EPOCH_MS - 60 * DAY_MS
     }),
     false
@@ -38,13 +38,13 @@ test('stagedUpdaterSupportsPrewrittenMarker rejects installers predating the sel
 
 test('stagedUpdaterSupportsPrewrittenMarker accepts installers from the fix onward', () => {
   assert.equal(
-    stagedUpdaterSupportsPrewrittenMarker('C:\\Kunomax\\kunomax-setup.exe', {
+    stagedUpdaterSupportsPrewrittenMarker('C:\\Max\\max-setup.exe', {
       stagedMtimeMs: () => MARKER_SELF_ADOPT_EPOCH_MS
     }),
     true
   )
   assert.equal(
-    stagedUpdaterSupportsPrewrittenMarker('C:\\Kunomax\\kunomax-setup.exe', {
+    stagedUpdaterSupportsPrewrittenMarker('C:\\Max\\max-setup.exe', {
       stagedMtimeMs: () => MARKER_SELF_ADOPT_EPOCH_MS + 30 * DAY_MS
     }),
     true
@@ -55,7 +55,7 @@ test('stagedUpdaterSupportsPrewrittenMarker treats an unreadable mtime as unsupp
   // Bias toward the path that can always make progress: a skipped pre-write
   // loses anti-respawn hardening, a wedged updater can never update again.
   assert.equal(
-    stagedUpdaterSupportsPrewrittenMarker('C:\\Kunomax\\kunomax-setup.exe', {
+    stagedUpdaterSupportsPrewrittenMarker('C:\\Max\\max-setup.exe', {
       stagedMtimeMs: () => null
     }),
     false
@@ -67,12 +67,12 @@ test('resolveStagedUpdaterBinary still returns a stale staged updater on Windows
   // the stale binary is the only updater these users have, and it works fine
   // once it is allowed to write its own claim.
   assert.equal(
-    resolveStagedUpdaterBinary('C:\\Kunomax', {
+    resolveStagedUpdaterBinary('C:\\Max', {
       fileExists: () => true,
       isWindows: true,
       stagedMtimeMs: () => MARKER_SELF_ADOPT_EPOCH_MS - 60 * DAY_MS
     }),
-    path.join('C:\\Kunomax', 'kunomax-setup.exe')
+    path.join('C:\\Max', 'max-setup.exe')
   )
 })
 
@@ -88,9 +88,9 @@ test('spawnUpdaterProcess hides the updater console and detaches the child on Wi
   }
 
   const result = spawnUpdaterProcess(
-    'kunomax-setup.exe',
+    'max-setup.exe',
     ['--update', '--branch', 'main'],
-    { cwd: 'C:\\Kunomax', detached: true, stdio: 'ignore' },
+    { cwd: 'C:\\Max', detached: true, stdio: 'ignore' },
     {
       isWindows: true,
       spawnProcess: (command, args, options) => {
@@ -106,15 +106,15 @@ test('spawnUpdaterProcess hides the updater console and detaches the child on Wi
   assert.deepEqual(calls, [
     {
       args: ['--update', '--branch', 'main'],
-      command: 'kunomax-setup.exe',
-      options: { cwd: 'C:\\Kunomax', detached: true, stdio: 'ignore', windowsHide: true }
+      command: 'max-setup.exe',
+      options: { cwd: 'C:\\Max', detached: true, stdio: 'ignore', windowsHide: true }
     }
   ])
 })
 
 test('resolveStagedUpdaterBinary hands Windows the staged installer it finds', () => {
-  const home = 'C:\\Users\\kunomax\\AppData\\Local\\kunomax'
-  const staged = path.join(home, 'kunomax-setup.exe')
+  const home = 'C:\\Users\\max\\AppData\\Local\\max'
+  const staged = path.join(home, 'max-setup.exe')
   const probed: string[] = []
 
   const resolved = resolveStagedUpdaterBinary(home, {
@@ -130,12 +130,12 @@ test('resolveStagedUpdaterBinary hands Windows the staged installer it finds', (
   assert.deepEqual(probed, [staged])
 })
 
-test('resolveStagedUpdaterBinary returns null off Windows even when kunomax-setup is staged (#74836)', () => {
-  const home = '/Users/kunomax/.kunomax'
+test('resolveStagedUpdaterBinary returns null off Windows even when max-setup is staged (#74836)', () => {
+  const home = '/Users/max/.max'
   let probes = 0
 
   const resolved = resolveStagedUpdaterBinary(home, {
-    // The installer stages kunomax-setup on macOS/Linux too, so "it exists" is
+    // The installer stages max-setup on macOS/Linux too, so "it exists" is
     // the normal case — and precisely the one that must not win.
     fileExists: () => {
       probes += 1
@@ -150,7 +150,7 @@ test('resolveStagedUpdaterBinary returns null off Windows even when kunomax-setu
 })
 
 test('resolveStagedUpdaterBinary returns null on Windows when nothing is staged', () => {
-  const resolved = resolveStagedUpdaterBinary('C:\\Users\\kunomax\\AppData\\Local\\kunomax', {
+  const resolved = resolveStagedUpdaterBinary('C:\\Users\\max\\AppData\\Local\\max', {
     fileExists: () => false,
     isWindows: true
   })
@@ -159,7 +159,7 @@ test('resolveStagedUpdaterBinary returns null on Windows when nothing is staged'
 })
 
 test('resolveUpdateScriptHandoff prefers the repo script on Windows when present', () => {
-  const root = String.raw`C:\Users\kunomax\AppData\Local\kunomax\kunomax-agent`
+  const root = String.raw`C:\Users\max\AppData\Local\max\max-agent`
   const expected = path.join(root, 'scripts', 'desktop-update', 'windows.ps1')
 
   const handoff = resolveUpdateScriptHandoff(root, {
@@ -174,7 +174,7 @@ test('resolveUpdateScriptHandoff prefers the repo script on Windows when present
 })
 
 test('resolveUpdateScriptHandoff falls back to the pre-reorg flat path', () => {
-  const root = String.raw`C:\Users\kunomax\AppData\Local\kunomax\kunomax-agent`
+  const root = String.raw`C:\Users\max\AppData\Local\max\max-agent`
   const legacy = path.join(root, 'scripts', 'desktop-update.ps1')
 
   const handoff = resolveUpdateScriptHandoff(root, {
@@ -187,7 +187,7 @@ test('resolveUpdateScriptHandoff falls back to the pre-reorg flat path', () => {
 })
 
 test('resolveUpdateScriptHandoff returns null when the checkout predates the script', () => {
-  const handoff = resolveUpdateScriptHandoff(String.raw`C:\Users\kunomax\AppData\Local\kunomax\kunomax-agent`, {
+  const handoff = resolveUpdateScriptHandoff(String.raw`C:\Users\max\AppData\Local\max\max-agent`, {
     isWindows: true,
     fileExists: () => false
   })
@@ -196,7 +196,7 @@ test('resolveUpdateScriptHandoff returns null when the checkout predates the scr
 })
 
 test('resolveUpdateScriptHandoff is Windows-only (POSIX updates in place)', () => {
-  const handoff = resolveUpdateScriptHandoff('/home/kunomax/.kunomax/kunomax-agent', {
+  const handoff = resolveUpdateScriptHandoff('/home/max/.max/max-agent', {
     isWindows: false,
     fileExists: () => true
   })
@@ -208,7 +208,7 @@ test('wrapHandoffForDetachedConsole runs the script inside a non-detached hidden
   // #116161: `start /min` allocated a NEW (minimized, visible) console for
   // powershell on every hand-off; `detached: true` (DETACHED_PROCESS) would
   // leave the wrapper console-less, forcing the same allocation under `/b`.
-  const root = String.raw`C:\Users\kunomax\AppData\Local\kunomax\kunomax-agent`
+  const root = String.raw`C:\Users\max\AppData\Local\max\max-agent`
   const expected = path.join(root, 'scripts', 'desktop-update', 'windows.ps1')
 
   const handoff = resolveUpdateScriptHandoff(root, {
@@ -219,18 +219,18 @@ test('wrapHandoffForDetachedConsole runs the script inside a non-detached hidden
   assert.ok(handoff)
   const value = String.raw`Tom & Jerry %TEMP% ^ | " < > Ł`
   const parameters = { InstallRoot: root, Branch: value, NoGateway: true }
-  const wrapped = wrapHandoffForDetachedConsole(expected, parameters, root, { Kunomax_Update_Handoff: 'old' })
+  const wrapped = wrapHandoffForDetachedConsole(expected, parameters, root, { Max_Update_Handoff: 'old' })
   const other = wrapHandoffForDetachedConsole(value, { Channel: 'main' }, value, {})
 
   assert.equal(path.win32.basename(wrapped.command), 'cmd.exe')
   assert.equal(wrapped.detached, false)
   assert.deepEqual(wrapped.args, other.args)
-  assert.equal(wrapped.env.Kunomax_Update_Handoff, undefined)
+  assert.equal(wrapped.env.Max_Update_Handoff, undefined)
   assert.deepEqual(wrapped.args.slice(0, 3), ['/d', '/s', '/c'])
   assert.match(wrapped.args[3]!, /\\powershell\.exe$/i)
   assert.equal(wrapped.args.at(-2), '-EncodedCommand')
   assert.doesNotMatch(wrapped.args.join(' '), /[%&|^<>]/)
-  assert.deepEqual(JSON.parse(wrapped.env.KUNOMAX_UPDATE_HANDOFF!), { script: expected, parameters, cwd: root })
+  assert.deepEqual(JSON.parse(wrapped.env.MAX_UPDATE_HANDOFF!), { script: expected, parameters, cwd: root })
 })
 
 const windows = process.platform === 'win32'
@@ -248,7 +248,7 @@ test.runIf(hasPowerShell)(
         script,
         `
 param([string]$Branch, [switch]$NoGateway, [int]$DesktopPid)
-if (!$NoGateway -or $DesktopPid -ne 42 -or $env:KUNOMAX_UPDATE_HANDOFF) { exit 3 }
+if (!$NoGateway -or $DesktopPid -ne 42 -or $env:MAX_UPDATE_HANDOFF) { exit 3 }
 [IO.File]::WriteAllText('result.txt', $Branch)
 `
       )
@@ -281,7 +281,7 @@ if (!$NoGateway -or $DesktopPid -ne 42 -or $env:KUNOMAX_UPDATE_HANDOFF) { exit 3
 )
 
 test('resolvePosixScriptHandoff returns the bash recipe when the script exists', () => {
-  const root = '/home/kunomax/.kunomax/kunomax-agent'
+  const root = '/home/max/.max/max-agent'
   const expected = path.join(root, 'scripts', 'desktop-update', 'posix.sh')
 
   const handoff = resolvePosixScriptHandoff(root, {
@@ -295,7 +295,7 @@ test('resolvePosixScriptHandoff returns the bash recipe when the script exists',
 })
 
 test('resolvePosixScriptHandoff is null when the checkout predates the script', () => {
-  const handoff = resolvePosixScriptHandoff('/home/kunomax/.kunomax/kunomax-agent', {
+  const handoff = resolvePosixScriptHandoff('/home/max/.max/max-agent', {
     isWindows: false,
     fileExists: () => false
   })
@@ -304,7 +304,7 @@ test('resolvePosixScriptHandoff is null when the checkout predates the script', 
 })
 
 test('resolvePosixScriptHandoff is null on Windows', () => {
-  const handoff = resolvePosixScriptHandoff(String.raw`C:\Users\kunomax\AppData\Local\kunomax\kunomax-agent`, {
+  const handoff = resolvePosixScriptHandoff(String.raw`C:\Users\max\AppData\Local\max\max-agent`, {
     isWindows: true,
     fileExists: () => true
   })
@@ -324,11 +324,11 @@ test('collectRelaunchArgs drops Electron internals, keeps user/launcher args', (
     '--inspect=9229',
     '--remote-debugging-port=9222',
     '--no-sandbox',
-    'kunomax://open/session/abc',
+    'max://open/session/abc',
     '--profile=work'
   ]
 
-  assert.deepEqual(collectRelaunchArgs(argv), ['--no-sandbox', 'kunomax://open/session/abc', '--profile=work'])
+  assert.deepEqual(collectRelaunchArgs(argv), ['--no-sandbox', 'max://open/session/abc', '--profile=work'])
   assert.deepEqual(collectRelaunchArgs(undefined), [])
 })
 
@@ -504,8 +504,8 @@ test('observeUpdaterHandoff settles ok for children without an event interface',
 
 test.skipIf(process.platform === 'win32')('launcherInstallDirectory returns the root the launcher reports', async () => {
   const dir = await realpathMkdtemp('launcher-install-')
-  const reported = await fs.realpath(await fs.mkdir(path.join(dir, 'kunomax-agent')).then(() => path.join(dir, 'kunomax-agent')))
-  const launcher = await writeLauncher(dir, `printf 'Kunomax Agent v0.22.1\\nInstall directory: ${reported}\\n'`)
+  const reported = await fs.realpath(await fs.mkdir(path.join(dir, 'max-agent')).then(() => path.join(dir, 'max-agent')))
+  const launcher = await writeLauncher(dir, `printf 'Max Agent v0.22.1\\nInstall directory: ${reported}\\n'`)
 
   assert.equal(launcherInstallDirectory(launcher), reported)
 })
@@ -513,7 +513,7 @@ test.skipIf(process.platform === 'win32')('launcherInstallDirectory returns the 
 test.skipIf(process.platform === 'win32')('launcherInstallDirectory stays null when the launcher reports nothing', async () => {
   const dir = await realpathMkdtemp('launcher-install-')
 
-  for (const body of ["printf 'Kunomax Agent v0.22.1\\n'", 'exit 3']) {
+  for (const body of ["printf 'Max Agent v0.22.1\\n'", 'exit 3']) {
     const launcher = await writeLauncher(dir, body)
 
     assert.equal(launcherInstallDirectory(launcher), null)
@@ -525,7 +525,7 @@ test.skipIf(process.platform === 'win32')('launcherInstallDirectory stays null w
 // names its root must not pay a fresh spawn on each resolve.
 test.skipIf(process.platform === 'win32')('launcherInstallRoot probes off the main thread, once for concurrent callers', async () => {
   const dir = await realpathMkdtemp('launcher-root-')
-  const reported = await fs.realpath(await fs.mkdir(path.join(dir, 'kunomax-agent')).then(() => path.join(dir, 'kunomax-agent')))
+  const reported = await fs.realpath(await fs.mkdir(path.join(dir, 'max-agent')).then(() => path.join(dir, 'max-agent')))
   const calls = path.join(dir, 'calls')
   const launcher = await writeLauncher(dir, `echo x >> ${calls}; sleep 0.4; printf 'Install directory: ${reported}\\n'`)
   let ticked = false
@@ -545,9 +545,9 @@ test.skipIf(process.platform === 'win32')('launcherInstallRoot probes off the ma
 // permanent miss would keep the override rootless until Desktop restarts.
 test.skipIf(process.platform === 'win32')('launcherInstallRoot caches a miss for a short window, then retries and keeps the root', async () => {
   const dir = await realpathMkdtemp('launcher-root-')
-  const reported = await fs.realpath(await fs.mkdir(path.join(dir, 'kunomax-agent')).then(() => path.join(dir, 'kunomax-agent')))
+  const reported = await fs.realpath(await fs.mkdir(path.join(dir, 'max-agent')).then(() => path.join(dir, 'max-agent')))
   const calls = path.join(dir, 'calls')
-  const launcher = await writeLauncher(dir, `echo x >> ${calls}; printf 'Kunomax Agent v0.22.1\\n'`)
+  const launcher = await writeLauncher(dir, `echo x >> ${calls}; printf 'Max Agent v0.22.1\\n'`)
   const count = async () => (await fs.readFile(calls, 'utf8')).trim().split('\n').length
   const now = vi.spyOn(Date, 'now')
 
@@ -572,21 +572,21 @@ async function realpathMkdtemp(prefix: string): Promise<string> {
 
 /** A POSIX script stands in for the installation launcher's --version boundary. */
 async function writeLauncher(dir: string, body: string): Promise<string> {
-  const file = path.join(dir, 'kunomax')
+  const file = path.join(dir, 'max')
   await fs.writeFile(file, `#!/bin/sh\n${body}\n`, { mode: 0o755 })
 
   return file
 }
 
 test.skipIf(process.platform === 'win32')(
-  'the ticket-minting launcher probe honours KUNOMAX_PROBE_TIMEOUT_MS',
+  'the ticket-minting launcher probe honours MAX_PROBE_TIMEOUT_MS',
   async (): Promise<void> => {
     // The ticket path and the usability path must share one budget knob: a
     // stalled machine must not time out ticket minting (which forgets the
     // canonical endpoint) while the runtime probe itself still succeeds.
     const dir: string = await realpathMkdtemp('launcher-budget-')
     const launcher: string = await writeLauncher(dir, 'sleep 30')
-    vi.stubEnv('KUNOMAX_PROBE_TIMEOUT_MS', '300')
+    vi.stubEnv('MAX_PROBE_TIMEOUT_MS', '300')
 
     try {
       const started: number = Date.now()

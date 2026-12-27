@@ -1,4 +1,4 @@
-import type { SessionSteerResponse } from '@kunomax/shared/gateway-types'
+import type { SessionSteerResponse } from '@max/shared/gateway-types'
 
 import { t } from '../i18n/runtime.js'
 

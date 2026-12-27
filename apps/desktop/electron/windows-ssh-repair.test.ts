@@ -6,12 +6,12 @@ import path from 'node:path'
 
 import { test } from 'vitest'
 
-import { listRemoteKunomaxProfiles, readRemoteInstallId } from './remote-lifecycle'
+import { listRemoteMaxProfiles, readRemoteInstallId } from './remote-lifecycle'
 import { assertWindowsRemoteInstallUpdateClear, connectWindowsRemote, decodePowerShellCommand, probeWindowsFiles, probeWindowsRemote, windowsHelperOwnsRuntime } from './windows-remote-lifecycle'
 
 const runtime = {
-  os: 'Windows', arch: 'AMD64', kunomaxHome: 'C:\\Users\\A\\AppData\\Local\\kunomax',
-  kunomaxPath: 'C:\\Users\\A\\AppData\\Local\\kunomax\\bin\\kunomax.exe',
+  os: 'Windows', arch: 'AMD64', maxHome: 'C:\\Users\\A\\AppData\\Local\\max',
+  maxPath: 'C:\\Users\\A\\AppData\\Local\\max\\bin\\max.exe',
   python: 'C:\\Python\\python.exe'
 }
 
@@ -30,8 +30,8 @@ test('platform and marker scripts survive outer-shell parsing as one compressed 
     return calls.length === 1 ? JSON.stringify(runtime) : 'CLEAR'
   } }
 
-  await probeWindowsRemote(ssh, 'C:\\用户\\Kunomax\\kunomax.exe')
-  await assertWindowsRemoteInstallUpdateClear(ssh, runtime.kunomaxHome, runtime.python)
+  await probeWindowsRemote(ssh, 'C:\\用户\\Max\\max.exe')
+  await assertWindowsRemoteInstallUpdateClear(ssh, runtime.maxHome, runtime.python)
 
   for (const { command, options } of calls) {
     const outer = Buffer.from(command.split(' ').at(-1)!, 'base64').toString('utf16le')
@@ -50,26 +50,26 @@ test('Windows roster and install id never dispatch POSIX syntax or hide a failed
     assert.doesNotMatch(command, /^echo|^if \[/)
     const script = decode(command)
 
-    if (script.includes('.kunomax-update-in-progress')) {return 'CLEAR'}
+    if (script.includes('.max-update-in-progress')) {return 'CLEAR'}
 
     return JSON.stringify({ profiles: ['default', 'bob', 'not legal', '.rollback', 'bob'], installId: 'a'.repeat(32) })
   } }
 
-  assert.deepEqual(await listRemoteKunomaxProfiles(ssh, runtime), ['default', 'bob'])
+  assert.deepEqual(await listRemoteMaxProfiles(ssh, runtime), ['default', 'bob'])
   assert.equal(await readRemoteInstallId(ssh, runtime), 'a'.repeat(32))
   assert.ok(calls.length > 0)
   const failed = { exec: async () => { throw new Error('fixture disconnected') } }
-  await assert.rejects(() => listRemoteKunomaxProfiles(failed, runtime))
+  await assert.rejects(() => listRemoteMaxProfiles(failed, runtime))
 })
 
 test('Windows inventory rejects malformed helper output instead of fabricating default', async () => {
   const ssh = { exec: async (command: string) => {
     const script = decodePowerShellCommand(command)
 
-    return script.includes('.kunomax-update-in-progress') ? 'CLEAR' : '{}'
+    return script.includes('.max-update-in-progress') ? 'CLEAR' : '{}'
   } }
 
-  await assert.rejects(() => listRemoteKunomaxProfiles(ssh, runtime))
+  await assert.rejects(() => listRemoteMaxProfiles(ssh, runtime))
 })
 
 test('the complete connect path keeps atomic spawn off argv and delivers the explicit caller JSON', async () => {
@@ -78,7 +78,7 @@ test('the complete connect path keeps atomic spawn off argv and delivers the exp
   const ssh = { exec: async (command: string, options: { stdinData?: string } = {}) => {
     const script = decodePowerShellCommand(command) || ''
 
-    if (script.includes('Get-Command kunomax -CommandType Application')) {return JSON.stringify(runtime)}
+    if (script.includes('Get-Command max -CommandType Application')) {return JSON.stringify(runtime)}
 
     if (script.includes("'spawn'")) {
       assert.ok(command.length < 8191, "Connect's atomic spawn command must fit cmd.exe's limit")
@@ -90,22 +90,22 @@ test('the complete connect path keeps atomic spawn off argv and delivers the exp
       return JSON.stringify({ pid: 42, creationTimeNs: '1234567890123456789' })
     }
 
-    if (script.includes('.kunomax-update-in-progress')) {return 'CLEAR'}
+    if (script.includes('.max-update-in-progress')) {return 'CLEAR'}
 
-    if (script.includes("'inspect'")) {return JSON.stringify({ supported: true, path: runtime.kunomaxPath, version: 'fixture' })}
+    if (script.includes("'inspect'")) {return JSON.stringify({ supported: true, path: runtime.maxPath, version: 'fixture' })}
 
     if (script.includes("'read-lock'")) {return 'null'}
 
     if (script.includes("'process-state'")) {return JSON.stringify({ alive: true, owned: true, indeterminate: false })}
 
-    if (script.includes("'read-log'")) {return JSON.stringify({ content: 'KUNOMAX_BACKEND_READY port=5555' })}
+    if (script.includes("'read-log'")) {return JSON.stringify({ content: 'MAX_BACKEND_READY port=5555' })}
 
     return '{"ok":true}'
   } }
 
   const result = await connectWindowsRemote({
     ssh, profile: 'bob', ownershipId: 'a'.repeat(32), pickLocalPort: async () => 4444,
-    forward: async () => {}, cancelForward: async () => {}, waitForKunomax: async () => {}, probeReuseProof: async () => 'authenticated-ok'
+    forward: async () => {}, cancelForward: async () => {}, waitForMax: async () => {}, probeReuseProof: async () => 'authenticated-ok'
   })
 
   assert.equal(spawned, true)
@@ -120,12 +120,12 @@ test('Test and Connect share one verdict on a helper too old for a boot-selected
   assert.equal(windowsHelperOwnsRuntime(runtime, { supported: true }), true)
 })
 
-test.runIf(process.platform === 'win32')('the real Windows probe finds a .cmd-only launcher in the Kunomax home off PATH', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-probe-home-'))
+test.runIf(process.platform === 'win32')('the real Windows probe finds a .cmd-only launcher in the Max home off PATH', async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'max-probe-home-'))
   fs.mkdirSync(path.join(home, 'bin'))
-  fs.writeFileSync(path.join(home, 'bin', 'kunomax.cmd'), '@echo off\r\n')
+  fs.writeFileSync(path.join(home, 'bin', 'max.cmd'), '@echo off\r\n')
   const system = process.env.SystemRoot || 'C:\\Windows'
-  const env = { ...process.env, KUNOMAX_HOME: home, PATH: [path.join(system, 'System32'), system, path.join(system, 'System32', 'WindowsPowerShell', 'v1.0')].join(';') }
+  const env = { ...process.env, MAX_HOME: home, PATH: [path.join(system, 'System32'), system, path.join(system, 'System32', 'WindowsPowerShell', 'v1.0')].join(';') }
 
   const ssh = {
     exec: async (command: string, options: { stdinData?: string } = {}) => {
@@ -140,7 +140,7 @@ test.runIf(process.platform === 'win32')('the real Windows probe finds a .cmd-on
 
   try {
     const parsed = await probeWindowsFiles(ssh, '')
-    assert.equal(parsed.kunomaxPath.toLowerCase(), path.join(home, 'bin', 'kunomax.cmd').toLowerCase())
+    assert.equal(parsed.maxPath.toLowerCase(), path.join(home, 'bin', 'max.cmd').toLowerCase())
   } finally {
     fs.rmSync(home, { recursive: true, force: true })
   }

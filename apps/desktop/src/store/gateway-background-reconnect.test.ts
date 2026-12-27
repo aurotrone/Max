@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { type GatewayEvent } from '@kunomax/shared'
+import { type GatewayEvent } from '@max/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { KunomaxGateway } from '@/api/client'
+import { MaxGateway } from '@/api/client'
 
 import { connectionWire } from './connection-wire'
 import {
@@ -36,7 +36,7 @@ const history: SequencedEvent[] = []
 const onEvent = vi.fn<(event: GatewayEvent) => void>()
 const onActiveRouteChanged = vi.fn()
 const ambient = vi.fn<() => Promise<never>>()
-let primary: KunomaxGateway
+let primary: MaxGateway
 
 class NetworkSocket extends EventTarget {
   static readonly CONNECTING = 0
@@ -143,7 +143,7 @@ beforeEach(async () => {
   sockets.length = 0
   history.length = 0
   vi.clearAllMocks()
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {
     getConnectionFor: vi.fn(async () => ({
       ...owner,
       authMode: 'token',
@@ -159,7 +159,7 @@ beforeEach(async () => {
     onEvent,
     onActiveRouteChanged
   })
-  primary = new KunomaxGateway()
+  primary = new MaxGateway()
   const connected = primary.connect('wss://h2-local.invalid/api/ws')
   await vi.advanceTimersByTimeAsync(1)
   await connected
@@ -173,7 +173,7 @@ afterEach(() => {
   primary.close()
   setPrimaryGateway(null)
   setPrimaryGatewayConnectionId(null)
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   vi.clearAllTimers()
   vi.useRealTimers()
   vi.restoreAllMocks()
@@ -184,7 +184,7 @@ describe('background remote turn reconnect', () => {
   it('keeps a retained secondary closed after sign-out without disturbing the primary', async () => {
     let end!: (id: string) => void
     const getGatewayWsUrlFor = vi.fn(async () => `${remoteUrl}&desktop_login=secondary`)
-    Object.assign(window.kunomaxDesktop, {
+    Object.assign(window.maxDesktop, {
       getGatewayWsUrlFor,
       onRemoteLogout: (callback: typeof end) => { end = callback }
     })
@@ -325,7 +325,7 @@ describe('background remote turn reconnect', () => {
       } else if (cleanup === 'prune') {
         pruneSecondaryGateways(new Set())
       } else {
-        vi.mocked(window.kunomaxDesktop!.getConnectionFor!).mockRejectedValueOnce(
+        vi.mocked(window.maxDesktop!.getConnectionFor!).mockRejectedValueOnce(
           new Error(`No connection with id "${owner.connectionId}"`)
         )
       }

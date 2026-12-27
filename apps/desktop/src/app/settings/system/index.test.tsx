@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type * as KunomaxModule from '@/kunomax'
+import type * as MaxModule from '@/max'
 import { $connection } from '@/store/session'
 import { $shellChoice } from '@/store/shell-variant'
 
@@ -25,15 +25,15 @@ const mocks = vi.hoisted(() => ({
     gateway_running: true,
     gateway_state: 'open',
     gateway_updated_at: null,
-    kunomax_home: '',
+    max_home: '',
     latest_config_version: 1,
     release_date: '',
     version: '1.2.3'
   }))
 }))
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxModule>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxModule>()),
   getActionStatus: vi.fn(async () => ({ exit_code: 0, lines: [], name: '', pid: null, running: false })),
   getCuratorStatus: mocks.getCuratorStatus,
   getLogs: mocks.getLogs,
@@ -104,8 +104,8 @@ it('opens the Logs section from a #logs link', () => {
 })
 
 it('renders Startup on local native installs', () => {
-  const originalDesktop = window.kunomaxDesktop
-  window.kunomaxDesktop = {
+  const originalDesktop = window.maxDesktop
+  window.maxDesktop = {
     ...originalDesktop,
     gatewayService: {
       get: vi.fn(async () => ({
@@ -128,7 +128,7 @@ it('renders Startup on local native installs', () => {
 
     expect(screen.getByRole('heading', { name: 'Startup' })).toBeTruthy()
   } finally {
-    window.kunomaxDesktop = originalDesktop
+    window.maxDesktop = originalDesktop
     $connection.set(null)
   }
 })

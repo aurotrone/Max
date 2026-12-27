@@ -12,8 +12,8 @@ import {
   resetLoginShellPathForTests
 } from './shell-path'
 
-const START = '__KUNOMAX_LOGIN_PATH_START__'
-const END = '__KUNOMAX_LOGIN_PATH_END__'
+const START = '__MAX_LOGIN_PATH_START__'
+const END = '__MAX_LOGIN_PATH_END__'
 
 function fakeExecFile(outputsByFlags, { error = null, calls = [] }: any = {}) {
   return (file, args, _options, callback) => {

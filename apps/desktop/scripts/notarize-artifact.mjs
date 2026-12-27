@@ -34,7 +34,7 @@ function resolveApiKeyPath(rawValue) {
     throw new Error('APPLE_API_KEY must be a file path or inline .p8 key content')
   }
 
-  const tempPath = join(tmpdir(), `kunomax-notary-${Date.now()}-${process.pid}.p8`)
+  const tempPath = join(tmpdir(), `max-notary-${Date.now()}-${process.pid}.p8`)
   writeFileSync(tempPath, value, 'utf8')
   return {
     keyPath: tempPath,

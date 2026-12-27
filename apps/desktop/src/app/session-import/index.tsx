@@ -43,7 +43,7 @@ export function SessionImportView({ owner, onClose, onOpenSession }: SessionImpo
     }
   }, [selected])
   const lifetime = useRef<AbortController | null>(null)
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- lifetime cancellation, not a mirrored reactive value
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- lifetime cancellation, not a mirrored reactive value
   useEffect(() => {
     const controller = new AbortController()
     lifetime.current = controller

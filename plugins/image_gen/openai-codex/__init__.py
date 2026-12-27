@@ -42,7 +42,7 @@ _ACCEPTED_INPUT_MIME = frozenset({"image/png", "image/jpeg", "image/gif", "image
 
 _NO_AUTH = (
     "No Codex/ChatGPT OAuth credentials available. Run "
-    "`kunomax auth add openai-codex` (or `kunomax setup` → Codex) to sign in.")
+    "`max auth add openai-codex` (or `max setup` → Codex) to sign in.")
 
 
 def _summarize_error_body(body: str) -> str:
@@ -251,10 +251,10 @@ class OpenAICodexImageGenProvider(StaticImageGenProvider):
             "tag": "gpt-image-2 via ChatGPT/Codex OAuth — no API key required; supports text and image inputs",
             "env_vars": [],
             # Empty env_vars means the picker writes the selection without a credential prompt; the shared
-            # Codex OAuth bootstrap hook (kunomax_cli/tools_config_post_setup.py) starts the sign-in (#102144).
+            # Codex OAuth bootstrap hook (max_cli/tools_config_post_setup.py) starts the sign-in (#102144).
             "post_setup": "openai_codex",
             "post_setup_hint": (
-                "Sign in with `kunomax auth add openai-codex` (or `kunomax setup` → Codex) "
+                "Sign in with `max auth add openai-codex` (or `max setup` → Codex) "
                 "if you haven't already. No API key needed."),
         }
 

@@ -79,7 +79,7 @@ export {
   type LivenessForceCloseReason,
   probeGatewayLiveness
 } from './gateway-liveness-policy'
-export { KUNOMAX_CLOUD_MANAGED, isKunomaxCloudUrl } from './kunomax-cloud'
+export { MAX_CLOUD_MANAGED, isMaxCloudUrl } from './max-cloud'
 export {
   applyDocumentLocale,
   type EndonymLocale,
@@ -174,7 +174,7 @@ export {
 export { isDefinitiveSessionMutationRejection, randomUuid } from './session-http-mutations'
 export { skillInvocationText } from './skill-scaffold'
 export {
-  type KunomaxSkin,
+  type MaxSkin,
   SKIN_BRANDING_TOKENS,
   SKIN_COLOR_TOKENS,
   type SkinBranding,
@@ -250,12 +250,12 @@ export {
 export * from './user-device'
 export {
   BROWSER_NATIVE_DIAL,
-  buildKunomaxWebSocketUrl,
+  buildMaxWebSocketUrl,
   type GatewayAuthMode,
   GatewayReauthRequiredError,
   type GatewayWsConnection,
   type GatewayWsUrlResult,
-  type KunomaxWebSocketUrlOptions,
+  type MaxWebSocketUrlOptions,
   isGatewayReauthRequired,
   normalizeBasePath,
   resolveGatewayWsUrl,

@@ -8,9 +8,9 @@ import { triggerHaptic } from '@/lib/haptics'
 import { Plus } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { QUICK_REACTIONS } from '@/store/reactions'
-import type { MessageReaction } from '@/types/kunomax'
+import type { MessageReaction } from '@/types/max'
 
-// Served from the app's own origin (vite.config.ts `kunomax:emojibase-assets`
+// Served from the app's own origin (vite.config.ts `max:emojibase-assets`
 // plugin bundles emojibase-data): Electron must work offline, and the app
 // should never phone a CDN to draw a picker.
 const EMOJIBASE_URL = './emojibase'
@@ -215,7 +215,7 @@ export const ReactionBadge: FC<{
           <span
             className="reaction-pop leading-none"
             key={`${reaction.author}-${reaction.emoji}`}
-            title="Reacted by Kunomax"
+            title="Reacted by Max"
           >
             {reaction.emoji}
           </span>

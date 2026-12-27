@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 /** Does this stored row vouch that opening it must paint history?
  *

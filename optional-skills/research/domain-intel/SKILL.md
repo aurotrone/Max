@@ -2,11 +2,11 @@
 name: domain-intel
 description: Passive recon of subdomains, SSL certs, WHOIS, and DNS.
 version: 1.0.0
-author: FurkanL0, Kunomax Agent
+author: FurkanL0, Max Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [Domains, OSINT, DNS, Research]
     related_skills: []
 ---

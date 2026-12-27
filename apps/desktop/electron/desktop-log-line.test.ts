@@ -7,8 +7,8 @@ it('keeps the API failure stack while bounding the path and log entry', () => {
   error.stack = 'trace'.repeat(1500)
   const line = formatApiRequestFailure({ method: 'post', path: 'x'.repeat(600) }, error)
   expect(line).toHaveLength(6000)
-  expect(line.startsWith(`[kunomax:api POST ${'x'.repeat(500)}] trace`)).toBe(true)
-  expect(formatApiRequestFailure(null, 'offline')).toBe('[kunomax:api GET (no path)] offline')
+  expect(line.startsWith(`[max:api POST ${'x'.repeat(500)}] trace`)).toBe(true)
+  expect(formatApiRequestFailure(null, 'offline')).toBe('[max:api GET (no path)] offline')
 })
 
 describe('formatDesktopLogLine', () => {
@@ -16,13 +16,13 @@ describe('formatDesktopLogLine', () => {
     // Built from local components, so the assertion holds in every time zone:
     // the stamp must name the same local moment agent.log would print for it.
     const moment = new Date(2026, 8, 3, 7, 5, 9, 42)
-    const line = formatDesktopLogLine('[boot] Resolving Kunomax backend', formatLogStamp(moment))
+    const line = formatDesktopLogLine('[boot] Resolving Max backend', formatLogStamp(moment))
 
-    const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2}),(\d{3}) \[kunomax\] (.*)$/.exec(line)
+    const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2}),(\d{3}) \[max\] (.*)$/.exec(line)
 
     expect(match).not.toBeNull()
     const [, y, mo, d, h, mi, s, ms, text] = match!
     expect(new Date(+y, +mo - 1, +d, +h, +mi, +s, +ms).getTime()).toBe(moment.getTime())
-    expect(text).toBe('[boot] Resolving Kunomax backend')
+    expect(text).toBe('[boot] Resolving Max backend')
   })
 })

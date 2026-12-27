@@ -1,4 +1,4 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kunomax/plugin-sdk'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@max/plugin-sdk'
 
 import type { CanonicalGroupEvent } from './canonical-group-history'
 import { useCanonicalGroupLabels } from './canonical-group-labels'

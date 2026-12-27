@@ -2,7 +2,7 @@ import { atom } from 'nanostores'
 
 import { persistBoolean, storedBoolean } from '@/lib/storage'
 
-const KEY = 'kunomax.desktop.model-pricing.v1'
+const KEY = 'max.desktop.model-pricing.v1'
 
 /** Whether the model picker shows per-model token prices. Off by default: most rows are noise until you're comparing cost. */
 export const $showModelPricing = atom(storedBoolean(KEY, false))

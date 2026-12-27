@@ -1,6 +1,6 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 
-import type { DesktopRegistryConnection, KunomaxApiRequest } from '@/global'
+import type { DesktopRegistryConnection, MaxApiRequest } from '@/global'
 import type { BrowserSavedConnections } from '@/lib/browser-saved-connections'
 import { browserApi, type BrowserBootstrap } from '@/lib/browser-transport'
 
@@ -240,7 +240,7 @@ function mergeSlice(
 
 async function fetchLegacySessionsPrefix(
   bootstrap: BrowserBootstrap,
-  request: KunomaxApiRequest,
+  request: MaxApiRequest,
   searchParams: URLSearchParams,
   options: { passive: boolean; singleGateway?: boolean; timeoutMs?: number }
 ): Promise<SessionSlicePayload> {
@@ -250,7 +250,7 @@ async function fetchLegacySessionsPrefix(
   const offset = Math.max(0, Number(legacy.get('offset')) || 0)
   const startOffset = options.singleGateway ? offset : 0
   const prefixLimit = offset + limit
-  const buildRequest = (pagePath: string): KunomaxApiRequest => ({
+  const buildRequest = (pagePath: string): MaxApiRequest => ({
     ...request,
     ...(options.passive ? { method: 'GET', passive: true, profile: undefined } : {}),
     path: pagePath,
@@ -269,7 +269,7 @@ async function fetchLegacySessionsPrefix(
 
 async function fetchSliceFallback(
   bootstrap: BrowserBootstrap,
-  request: KunomaxApiRequest,
+  request: MaxApiRequest,
   params: URLSearchParams,
   options: { passive: boolean; singleGateway?: boolean; timeoutMs?: number }
 ): Promise<SessionSlicePayload> {
@@ -432,7 +432,7 @@ async function fetchPagedSessionPrefix(
 
 async function fetchGatewayAggregatePage(
   bootstrap: BrowserBootstrap,
-  request: KunomaxApiRequest,
+  request: MaxApiRequest,
   pathname: string,
   searchParams: URLSearchParams,
   options: { passive: boolean; singleGateway?: boolean; timeoutMs?: number }
@@ -557,13 +557,13 @@ function combineStorageMaps(
 
 async function fetchGatewaySessions(
   bootstrap: BrowserBootstrap,
-  request: KunomaxApiRequest,
+  request: MaxApiRequest,
   pathname: string,
   searchParams: URLSearchParams,
   options: { passive: boolean; singleGateway?: boolean; timeoutMs?: number }
 ): Promise<unknown> {
   // Secondary reads strip the serving tab's ambient `profile` and always pass
-  // `passive: true` so sleeping Kunomax Cloud machines stay asleep (409 ->
+  // `passive: true` so sleeping Max Cloud machines stay asleep (409 ->
   // uncovered_connections). Primary and secondary gateways both fall back on
   // 404 to per-slice `/api/profiles/sessions` and legacy `/api/sessions` (capped
   // at 100 rows per page) so an older primary never discards healthy secondaries.
@@ -607,7 +607,7 @@ async function fetchGatewaySessions(
  * across the active gateway and every saved remote gateway so remote-only
  * profile cards populate at rest while "This device" is primary.
  *
- * Secondary reads always carry `passive: true` (`X-Kunomax-Background: 1`) so
+ * Secondary reads always carry `passive: true` (`X-Max-Background: 1`) so
  * sleeping Cloud machines return 409 without waking, and unreachable gateways
  * degrade into `uncovered_connections` rather than failing the sidebar load.
  */
@@ -753,7 +753,7 @@ function mergeFlatGatewayResponses(
 
 async function fetchPinnedGatewaySessions<T>(
   owner: string,
-  request: KunomaxApiRequest,
+  request: MaxApiRequest,
   parsed: URL,
   relays: BrowserSavedConnections,
   bootstrapFor: (connectionId: string) => BrowserBootstrap,
@@ -787,7 +787,7 @@ async function fetchPinnedGatewaySessions<T>(
 }
 
 export async function fetchMergedBrowserSessions<T>(
-  request: KunomaxApiRequest,
+  request: MaxApiRequest,
   relays: BrowserSavedConnections,
   bootstrapFor: (connectionId: string) => BrowserBootstrap,
   options?: { pinnedConnectionId?: null | string }

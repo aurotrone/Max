@@ -1,13 +1,13 @@
 import { hasCronRunVerdict, isCronRunReadOnly, recordCronRunVerdict } from '@/store/read-only-transcript'
 import { ownerLookupSessionRows, sessionMatchesStoredId } from '@/store/session'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 type CronRunLiveness = Pick<SessionInfo, 'ended_at' | 'last_active' | 'scheduler_owned'> &
   Partial<Pick<SessionInfo, 'is_active'>>
 
 type CronRunRow = CronRunLiveness & Pick<SessionInfo, 'id'>
 
-// Mirrors the backend's activity window (`kunomax_cli/web_routers/cron.py`,
+// Mirrors the backend's activity window (`max_cli/web_routers/cron.py`,
 // `sessions.py::_ACTIVE_WINDOW_S`). Used ONLY against an older backend that
 // predates `scheduler_owned`.
 const ACTIVITY_WINDOW_MS = 300_000

@@ -111,7 +111,7 @@ export function useTerminalFontController({ fitRef, termRef, webglRef }: Termina
       })
     }
 
-    const unsubscribe = window.kunomaxDesktop?.zoom?.onChanged?.(() => {
+    const unsubscribe = window.maxDesktop?.zoom?.onChanged?.(() => {
       cancelFrames()
       frame = requestAnimationFrame(syncFontSize)
     })

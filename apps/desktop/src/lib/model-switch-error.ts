@@ -1,4 +1,4 @@
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import { translateNow } from '@/i18n'
 import { providerDisplayName } from '@/lib/model-status-label'
 import { notify, notifyError } from '@/store/notifications'

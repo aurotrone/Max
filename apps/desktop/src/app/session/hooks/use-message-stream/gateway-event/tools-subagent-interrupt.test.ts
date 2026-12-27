@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { type GatewayEvent } from '@kunomax/shared'
+import { type GatewayEvent } from '@max/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $subagentsBySession, clearSessionSubagents } from '@/store/subagents'

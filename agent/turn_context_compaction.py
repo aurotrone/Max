@@ -272,8 +272,8 @@ def _idle_compaction(
 
 
 def _codex_native_auto_compaction(agent: Any) -> bool:
-    """Codex app-server threads are compacted by the codex agent itself; Kunomax only
-    initiates compaction in "kunomax" mode."""
+    """Codex app-server threads are compacted by the codex agent itself; Max only
+    initiates compaction in "max" mode."""
     return (
         # See #36801.
         getattr(agent, "api_mode", None) == "codex_app_server"
@@ -360,8 +360,8 @@ def _preflight_compression(
             _compress_block_reason = f"cooldown:{_cooldown_secs:.0f}"
     elif _codex_native_auto:
         logger.info(
-            "Skipping Kunomax preflight compression for codex app-server "
-            "(mode=%s); Kunomax will not start thread compaction here.",
+            "Skipping Max preflight compression for codex app-server "
+            "(mode=%s); Max will not start thread compaction here.",
             getattr(agent, "codex_app_server_auto_compaction", "native"),
         )
     else:

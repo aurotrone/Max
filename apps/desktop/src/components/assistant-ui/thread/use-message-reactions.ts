@@ -1,5 +1,5 @@
 import { useAuiState, useMessageRuntime } from '@assistant-ui/react'
-import { registryBackendScopeKey } from '@kunomax/shared'
+import { registryBackendScopeKey } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { type MouseEvent, useCallback } from 'react'
 
@@ -19,7 +19,7 @@ import {
   setLocalReaction
 } from '@/store/reactions-local'
 import { sessionEventScopeFor } from '@/store/session-states'
-import type { MessageReaction } from '@/types/kunomax'
+import type { MessageReaction } from '@/types/max'
 
 // Stable empty identity — a fresh [] per render would re-run every consumer.
 const EMPTY_REACTIONS: MessageReaction[] = []

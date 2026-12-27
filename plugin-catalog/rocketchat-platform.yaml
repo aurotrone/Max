@@ -1,14 +1,14 @@
 name: rocketchat-platform
-repo: https://github.com/HalfbitStudio/kunomax-plugin-rocketchat
+repo: https://github.com/HalfbitStudio/max-plugin-rocketchat
 sha: e533ecf11401066956a95afb1225d3fb4ec136c0
-description: "Rocket.Chat gateway adapter for Kunomax Agent. Connects to a self-hosted Rocket.Chat instance via the REST API v1 for outbound traffic and the Realtime (DDP) WebSocket for inbound messages. Uses aiohttp (already a Kunomax dependency) — no extra packages needed. Disclosure — connects to the Rocket.Chat server you configure, using the bot's personal access token stored in Kunomax' settings. Attachments can also be downloaded from a storage host that server redirects to (public HTTPS addresses only unless you allow others), and images the agent sends by link are downloaded from public addresses. Voice messages are converted with ffmpeg if it is installed. Tools that post, create rooms or open direct messages, file uploads, forwarding of Rocket.Chat slash commands and topic changes are all off by default. If you turn on write tools and file uploads, the agent can send any file from the folders you allow. The trusted-user and room lists do not limit files attached to its replies, scheduled messages or Kunomax' own message sending, so anyone allowed to chat with the bot could ask for those files. Allow only folders whose contents you are willing to share. Uses private Kunomax modules that can break on an update."
+description: "Rocket.Chat gateway adapter for Max Agent. Connects to a self-hosted Rocket.Chat instance via the REST API v1 for outbound traffic and the Realtime (DDP) WebSocket for inbound messages. Uses aiohttp (already a Max dependency) — no extra packages needed. Disclosure — connects to the Rocket.Chat server you configure, using the bot's personal access token stored in Max' settings. Attachments can also be downloaded from a storage host that server redirects to (public HTTPS addresses only unless you allow others), and images the agent sends by link are downloaded from public addresses. Voice messages are converted with ffmpeg if it is installed. Tools that post, create rooms or open direct messages, file uploads, forwarding of Rocket.Chat slash commands and topic changes are all off by default. If you turn on write tools and file uploads, the agent can send any file from the folders you allow. The trusted-user and room lists do not limit files attached to its replies, scheduled messages or Max' own message sending, so anyone allowed to chat with the bot could ask for those files. Allow only folders whose contents you are willing to share. Uses private Max modules that can break on an update."
 maintainer: HalfbitStudio
 tier: community
 category: platform
 title: Rocket.Chat
 version: "1.6.1"
-requires_kunomax: ">=0.21.5"
-docs_url: https://github.com/HalfbitStudio/kunomax-plugin-rocketchat#readme
+requires_max: ">=0.21.5"
+docs_url: https://github.com/HalfbitStudio/max-plugin-rocketchat#readme
 capabilities:
   provides_tools:
   - rocketchat_create_channel

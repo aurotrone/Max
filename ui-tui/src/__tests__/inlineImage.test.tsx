@@ -1,7 +1,7 @@
 import { PassThrough } from 'stream'
 
-import { renderSync } from '@kunomax/ink'
-import type { ImageRenderResult } from '@kunomax/shared/gateway-events'
+import { renderSync } from '@max/ink'
+import type { ImageRenderResult } from '@max/shared/gateway-events'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

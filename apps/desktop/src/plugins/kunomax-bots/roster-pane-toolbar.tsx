@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
   SearchField,
   Tip
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 
 import { connectionName, groupSelectionElsewhere, seatableGroupBots, useGroupCapability } from './canonical-group-capabilities'
 import { botSourceStatus } from './data'

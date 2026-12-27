@@ -1,4 +1,4 @@
-import type { SessionUsageResponse } from '@kunomax/shared/gateway-types'
+import type { SessionUsageResponse } from '@max/shared/gateway-types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { sessionCommands } from '../app/slash/commands/session.js'

@@ -5,8 +5,8 @@ import type { DesktopTheme } from './types'
 // Dark mode's primary is the lighter blue that reads as text on the navy canvas.
 export const portalTheme: DesktopTheme = {
   name: 'portal',
-  label: 'Kunomax Portal',
-  description: 'Portal typography and the new Kunomax desktop surfaces',
+  label: 'Max Portal',
+  description: 'Portal typography and the new Max desktop surfaces',
   colors: {
     background: '#f2f2f2',
     foreground: '#171719',

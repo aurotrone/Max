@@ -1,7 +1,7 @@
-import { Box, Text, useInput, useStdout } from '@kunomax/ink'
-import type { SessionListResult, SessionListRow } from '@kunomax/shared/gateway-events'
-import type { SessionActiveItem, SessionActiveListResponse, SessionCloseResponse } from '@kunomax/shared/gateway-types'
-import { sessionScopedModelArg } from '@kunomax/shared/slash-input'
+import { Box, Text, useInput, useStdout } from '@max/ink'
+import type { SessionListResult, SessionListRow } from '@max/shared/gateway-events'
+import type { SessionActiveItem, SessionActiveListResponse, SessionCloseResponse } from '@max/shared/gateway-types'
+import { sessionScopedModelArg } from '@max/shared/slash-input'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { GatewayClient } from '../gatewayClient.js'

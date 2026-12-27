@@ -1,7 +1,7 @@
 """Run one git command and return its result.
 
 The caller owns everything that makes the call safe for a given repository: the argv
-hardening and the environment (``kunomax_cli._subprocess_compat`` builds both), and which
+hardening and the environment (``max_cli._subprocess_compat`` builds both), and which
 ``git`` executable to run.
 """
 

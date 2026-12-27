@@ -1,24 +1,24 @@
-name: kunomax-town
-repo: https://github.com/sxuff/kunomax-town
+name: max-town
+repo: https://github.com/sxuff/max-town
 sha: f3b89401fafde0cd3ebaaccf01ea9e658bc66ff9
-subdir: integrations/kunomax-town-plugin
+subdir: integrations/max-town-plugin
 description: >-
-  Local pixel-art town where every Kunomax session is a resident and every tool call walks to a
+  Local pixel-art town where every Max session is a resident and every tool call walks to a
   building. Passive lifecycle bridge to a loopback-only server; prompts, arguments, and output never
   leave the process. Disclosure — version 0.3.0 bundles the Town Node server and a prebuilt browser
-  app inside the plugin directory and adds a kunomax town setup/start/status/stop/open command tree.
+  app inside the plugin directory and adds a max town setup/start/status/stop/open command tree.
   Nothing is downloaded and no npm install runs at any point; node (^20.19 or >=22.12) must already be
-  installed and is launched only by the explicit kunomax town start command, bound to 127.0.0.1 only.
+  installed and is launched only by the explicit max town start command, bound to 127.0.0.1 only.
   Runtime state, a 0600 bridge token, a bounded event journal and rotated server logs are written
-  under KUNOMAX_HOME/kunomax-town/runtime/. On start the server also reads KUNOMAX_HOME/cron/jobs.json
+  under MAX_HOME/max-town/runtime/. On start the server also reads MAX_HOME/cron/jobs.json
   (job id and enabled flag only) to place one resident per enabled scheduled job.
 maintainer: sxuff
 tier: community
 category: tools
-requires_kunomax: ">=0.21"
-docs_url: https://github.com/sxuff/kunomax-town#readme
+requires_max: ">=0.21"
+docs_url: https://github.com/sxuff/max-town#readme
 version: "0.3.0"
-image: https://raw.githubusercontent.com/sxuff/kunomax-town/f3b89401fafde0cd3ebaaccf01ea9e658bc66ff9/artifacts/catalog-banner.png
+image: https://raw.githubusercontent.com/sxuff/max-town/f3b89401fafde0cd3ebaaccf01ea9e658bc66ff9/artifacts/catalog-banner.png
 capabilities:
   provides_tools: []
   provides_hooks:

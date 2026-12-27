@@ -1,4 +1,4 @@
-import type { ModelOptionProvider, ModelPricing, PlanUsage, PlanUsageGauge } from '@kunomax/shared'
+import type { ModelOptionProvider, ModelPricing, PlanUsage, PlanUsageGauge } from '@max/shared'
 import {
   formatUsageMultiplier,
   gaugeTitle,
@@ -12,8 +12,8 @@ import {
   type UsageChip,
   usageChip,
   usageTone
-} from '@kunomax/shared'
-import { fuzzyRank, modelSearchText } from '@kunomax/shared'
+} from '@max/shared'
+import { fuzzyRank, modelSearchText } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
 import { type ReactElement, useMemo, useRef, useState } from 'react'
@@ -43,9 +43,9 @@ import {
   useLocalRuntimeJobs
 } from '@/store/local-runtime-jobs'
 import { $showModelPricing } from '@/store/model-pricing'
-import type { LocalModelLoadProgress, LocalRuntimeJob } from '@/types/kunomax'
+import type { LocalModelLoadProgress, LocalRuntimeJob } from '@/types/max'
 
-import type { KunomaxGateway } from '../kunomax'
+import type { MaxGateway } from '../max'
 import { startManualOnboarding, startManualProviderOAuth } from '../store/onboarding'
 
 import { InlineNotice } from './notifications'
@@ -63,7 +63,7 @@ interface ModelPickerDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onCloseAutoFocus?: (event: Event) => void
-  gw?: KunomaxGateway
+  gw?: MaxGateway
   sessionId?: string | null
   currentModel: string
   currentProvider: string
@@ -82,7 +82,7 @@ interface ModelPickerDialogProps {
   contentClassName?: string
 }
 
-/** Enter with no query keeps the current model. Rows sort Kunomax-first, then by name, so the top
+/** Enter with no query keeps the current model. Rows sort Max-first, then by name, so the top
  *  row is often not the current one: the highlight starts on the current row and follows the
  *  user (or a search) once they move it. Resets when the dialog closes. */
 function useCurrentRowHighlight(
@@ -121,7 +121,7 @@ export function ModelPickerDialog({
   // Own the search term so we can filter manually. cmdk's built-in
   // shouldFilter reorders items by its fuzzy-match score (≈alphabetical with
   // an empty query), which destroys the backend's curated order. We disable
-  // it: an empty query shows the curated list verbatim (like the `kunomax
+  // it: an empty query shows the curated list verbatim (like the `max
   // model` CLI picker) and a query ranks with the shared fuzzyRank.
   const [search, setSearch] = useState<string>('')
   // "Add custom model…" flips the search into slug entry: the typed id is
@@ -385,7 +385,7 @@ function ModelResults({
   const { available, expired } = splitExpiredProviders(providers, q)
   const configured = available
     .filter(p => (p.models ?? []).length > 0 && (localModelsShown || p.slug !== LOCAL_PROVIDER_SLUG))
-    // The current provider stays on top (its row is where Enter lands); then Kunomax, then by name.
+    // The current provider stays on top (its row is where Enter lands); then Max, then by name.
     .sort(
       (a, b) =>
         Number(catalogProviderMatches(b, currentProvider)) - Number(catalogProviderMatches(a, currentProvider)) ||
@@ -956,7 +956,7 @@ function ProviderHeading({ provider }: { provider: ModelOptionProvider }) {
   const { t } = useI18n()
   const copy = t.modelPicker
 
-  // Two different facts wear the same badge: `free_tier` is a signed-in Kunomax
+  // Two different facts wear the same badge: `free_tier` is a signed-in Max
   // account on the free plan; `free_tier_row` is the no-account route's own
   // row. Either way the user is on free inference, so say so. Never match the
   // route by name — the label is copy.

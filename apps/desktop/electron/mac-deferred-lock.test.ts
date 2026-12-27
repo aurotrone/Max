@@ -4,9 +4,9 @@ import { acquirePrimaryOrSecondaryLock } from './bundle-launch-handoff'
 import type { InstallStamp } from './install-stamp'
 import { readMacLiveLockOwnerBundle } from './mac-lock-owner'
 
-const DMG_EXEC = '/Volumes/Kunomax Agent/Kunomax Agent.app/Contents/MacOS/Kunomax Agent'
-const INSTALLED = '/Applications/Kunomax Agent.app'
-const USER_DATA = '/Users/u/Library/Application Support/Kunomax'
+const DMG_EXEC = '/Volumes/Max Agent/Max Agent.app/Contents/MacOS/Max Agent'
+const INSTALLED = '/Applications/Max Agent.app'
+const USER_DATA = '/Users/u/Library/Application Support/Max'
 
 const stamp = (tag = 'v1.0.3'): InstallStamp => ({
   schemaVersion: 1,
@@ -89,7 +89,7 @@ async function launch(opts: {
     platform: 'darwin',
     execPath: DMG_EXEC,
     env: {},
-    argv: opts.argv ?? ['Kunomax Agent'],
+    argv: opts.argv ?? ['Max Agent'],
     handoffCheck: {
       homeDir: '/Users/u',
       access: () => {
@@ -152,11 +152,11 @@ describe('macOS handoff-only launch facing a live older GUI', () => {
   })
 
   it('a launch carrying a deep link or summon flag delivers it to the running GUI and exits, never hanging', async () => {
-    for (const extra of ['kunomax://blueprint/x', '--close-preview']) {
+    for (const extra of ['max://blueprint/x', '--close-preview']) {
       const { lock, state, handoff } = await launch({
         otherHoldsLock: true,
         ownerBundle: INSTALLED,
-        argv: ['Kunomax Agent', extra]
+        argv: ['Max Agent', extra]
       })
 
       expect(lock).toEqual({ isPrimaryInstance: false, secondaryBundleHandoff: false })
@@ -185,7 +185,7 @@ describe('macOS handoff-only launch facing a live older GUI', () => {
     expect(canary.lock.secondaryBundleHandoff).toBe(false)
     expect(canary.state.exits).toBe(1)
 
-    const self = await launch({ otherHoldsLock: true, ownerBundle: '/Volumes/Kunomax Agent/Kunomax Agent.app' })
+    const self = await launch({ otherHoldsLock: true, ownerBundle: '/Volumes/Max Agent/Max Agent.app' })
     expect(self.state.lockCalls).toEqual([false])
 
     const { app, state } = fakeElectronApp(true)
@@ -193,9 +193,9 @@ describe('macOS handoff-only launch facing a live older GUI', () => {
       app: app as never,
       installStamp: stamp(),
       platform: 'linux',
-      execPath: '/opt/Kunomax/kunomax',
+      execPath: '/opt/Max/max',
       env: {},
-      argv: ['kunomax'],
+      argv: ['max'],
       readMacLockOwnerBundle: () => INSTALLED
     })
     expect(linux.isPrimaryInstance).toBe(false)
@@ -211,7 +211,7 @@ describe('readMacLiveLockOwnerBundle', () => {
     selfPid: 4242,
     readLink: () => `${host}-9578`,
     isAlive: () => true,
-    readExecutable: () => `${INSTALLED}/Contents/MacOS/Kunomax Agent`
+    readExecutable: () => `${INSTALLED}/Contents/MacOS/Max Agent`
   }
 
   it('resolves the live owner .app from the <hostname>-<pid> SingletonLock symlink', () => {

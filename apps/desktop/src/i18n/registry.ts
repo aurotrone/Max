@@ -25,7 +25,7 @@ import {
   mergeTranslations,
   type TranslationOverride,
   unflattenMessages
-} from '@kunomax/shared/i18n'
+} from '@max/shared/i18n'
 import { atom } from 'nanostores'
 
 import { portalPresentation } from '@/store/shell-presentation'

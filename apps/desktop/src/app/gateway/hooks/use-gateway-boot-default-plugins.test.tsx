@@ -86,7 +86,7 @@ function Harness() {
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshKunomaxConfig: async () => undefined,
+    refreshMaxConfig: async () => undefined,
     refreshSessions: async () => undefined
   })
 
@@ -138,7 +138,7 @@ afterEach(() => {
   closeSecondaryGateways()
   vi.useRealTimers()
   ;(globalThis as { WebSocket: unknown }).WebSocket = originalWebSocket
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
 })
 
 it('pauses the backend boot connect timer during backend.default-plugins and connects once preflight finishes', async () => {
@@ -146,7 +146,7 @@ it('pauses the backend boot connect timer during backend.default-plugins and con
 
   const desktop = fakeDesktop(() => pending.promise)
 
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+  ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
   render(<Harness />)
   await flushAsync()
@@ -180,7 +180,7 @@ it('pauses the backend boot connect timer during backend.default-plugins and con
     desktop.emitBootProgress({
       error: null,
       fakeMode: false,
-      message: 'Starting Kunomax gateway',
+      message: 'Starting Max gateway',
       phase: 'backend.starting',
       progress: 70,
       running: true,
@@ -200,7 +200,7 @@ it('pauses the backend boot connect timer during backend.default-plugins and con
 it('still times out if main wedges after leaving backend.default-plugins', async () => {
   const desktop = fakeDesktop(() => new Promise<typeof primaryConn>(() => undefined))
 
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+  ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
   render(<Harness />)
   await flushAsync()
@@ -226,7 +226,7 @@ it('still times out if main wedges after leaving backend.default-plugins', async
     desktop.emitBootProgress({
       error: null,
       fakeMode: false,
-      message: 'Starting Kunomax gateway',
+      message: 'Starting Max gateway',
       phase: 'backend.starting',
       progress: 70,
       running: true,
@@ -237,5 +237,5 @@ it('still times out if main wedges after leaving backend.default-plugins', async
   await act(async () => {
     await vi.advanceTimersByTimeAsync(BACKEND_BOOT_WAIT_TIMEOUT_MS)
   })
-  expect($desktopBoot.get().error).toContain('Timed out connecting to Kunomax backend')
+  expect($desktopBoot.get().error).toContain('Timed out connecting to Max backend')
 })

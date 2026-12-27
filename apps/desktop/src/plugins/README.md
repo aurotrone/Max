@@ -1,6 +1,6 @@
 # Bundled plugins
 
-Drop a `<name>/plugin.{ts,tsx}` here that default-exports a `KunomaxPlugin` and
+Drop a `<name>/plugin.{ts,tsx}` here that default-exports a `MaxPlugin` and
 it registers automatically at boot (vite glob in `../contrib/plugins.ts`), with
 the same inventory + live enable/disable contract as runtime plugins.
 
@@ -8,9 +8,9 @@ Keep this tree for real shipped plugins (and the small authoring fixtures that
 dogfood the SDK). One-off demos that rebuild a core chrome piece 1:1 do not
 belong here — they double the UI and confuse Capabilities ▸ Plugins. Publish those
 in the companion
-[`kunomax-example-plugins`](https://github.com/aurotrone/kunomax-example-plugins)
+[`max-example-plugins`](https://github.com/aurotrone/max-example-plugins)
 repo instead.
 
 User- and agent-authored plugins load at runtime from
-`$KUNOMAX_HOME/desktop-plugins/<name>/plugin.js` (the disk door) — see the
-`kunomax-desktop-plugins` skill.
+`$MAX_HOME/desktop-plugins/<name>/plugin.js` (the disk door) — see the
+`max-desktop-plugins` skill.

@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
  * user is using.
  */
 
-const RELEASE_EVENT = 'kunomax:release-typing-focus'
+const RELEASE_EVENT = 'max:release-typing-focus'
 
 /**
  * True while the pointer must be treated as absent.

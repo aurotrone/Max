@@ -7,8 +7,8 @@ import { $shellChoice } from '@/store/shell-variant'
 
 import { ArtifactsView } from './index'
 
-vi.mock('@/kunomax', async () => ({
-  ...(await vi.importActual('@/kunomax')),
+vi.mock('@/max', async () => ({
+  ...(await vi.importActual('@/max')),
   listAllProfileSessions: async () => ({ sessions: [{ id: 'library-test', title: 'Research', profile: 'default' }] }),
   getSessionMessages: async () => ({
     session_id: 'library-test',

@@ -18,7 +18,7 @@ const BIG5_TITLE = Buffer.from([
 ])
 
 const TRAILER = Buffer.from(
-  '\nkunomax-content-type:text/html; charset=big5\nkunomax-url-effective:https://example.test/final'
+  '\nmax-content-type:text/html; charset=big5\nmax-url-effective:https://example.test/final'
 )
 
 describe('parseCurlTitleResponse', () => {
@@ -44,8 +44,8 @@ describe('parseCurlTitleResponse', () => {
     const body = Buffer.concat([
       Buffer.from('<title>Moved</title>'),
       Buffer.from(
-        '\nkunomax-content-type:text/html\nkunomax-url-effective:http://origin.test/a\n' +
-          'kunomax-url-redirect:https://origin.test/b\nkunomax-http-code:302'
+        '\nmax-content-type:text/html\nmax-url-effective:http://origin.test/a\n' +
+          'max-url-redirect:https://origin.test/b\nmax-http-code:302'
       )
     ])
 
@@ -61,7 +61,7 @@ describe('parseCurlTitleResponse', () => {
     const body = Buffer.concat([
       Buffer.from('<title>ok</title>'),
       Buffer.from(
-        '\nkunomax-content-type:text/html\nkunomax-url-effective:https://a.test/\nkunomax-http-code:not-a-number'
+        '\nmax-content-type:text/html\nmax-url-effective:https://a.test/\nmax-http-code:not-a-number'
       )
     ])
 

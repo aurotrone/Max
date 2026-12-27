@@ -13,9 +13,9 @@ type ToolAction = NonNullable<VoiceLiveDelegationOptions['action']>
 
 /** The shared hand-off tools the gateway's `session.update` declares, by name. */
 export const TOOL_ACTIONS: Readonly<Record<string, { action: ToolAction; argument: null | string; status: string }>> = {
-  ask_kunomax: { action: 'ask', argument: 'request', status: 'working' },
-  cancel_kunomax: { action: 'cancel', argument: null, status: 'cancelled' },
-  steer_kunomax: { action: 'steer', argument: 'message', status: 'steered' }
+  ask_max: { action: 'ask', argument: 'request', status: 'working' },
+  cancel_max: { action: 'cancel', argument: null, status: 'cancelled' },
+  steer_max: { action: 'steer', argument: 'message', status: 'steered' }
 }
 
 export function parseArgs(raw: unknown): Record<string, unknown> {

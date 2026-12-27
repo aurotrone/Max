@@ -1,6 +1,6 @@
-import { Box, type ScrollBoxHandle, stringWidth, Text } from '@kunomax/ink'
-import { compactNumber } from '@kunomax/shared/format'
-import type { Usage } from '@kunomax/shared/gateway-events'
+import { Box, type ScrollBoxHandle, stringWidth, Text } from '@max/ink'
+import { compactNumber } from '@max/shared/format'
+import type { Usage } from '@max/shared/gateway-events'
 import { useStore } from '@nanostores/react'
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import unicodeSpinners from 'unicode-animations'
@@ -247,7 +247,7 @@ export function displayStatus(status: string): string {
     return s.running
   }
 
-  if (status === 'summoning kunomax…') {
+  if (status === 'summoning max…') {
     return s.summoning
   }
 
@@ -543,7 +543,7 @@ function pauseSegments({ busy, fits, lastTurnEndedAt, ok, segs, t, warmUntil }: 
 }
 
 // `wire` is the level the route actually sends (session.info.reasoning_effort_wire):
-// a clamped Kunomax step such as `ultra` reads `ultra→max`, like the CLI's
+// a clamped Max step such as `ultra` reads `ultra→max`, like the CLI's
 // "ultra (sends max on this route)", never as a distinct wire level (#61634).
 const effortLabel = (effort?: string, wire?: string) => {
   const value = String(effort ?? '')
@@ -714,7 +714,7 @@ export function StatusRule({
   const sessionCountText = liveSessionCount > 0 ? statusSessionCountLabel(liveSessionCount) : ''
   const compressions = typeof usage.compressions === 'number' ? usage.compressions : 0
 
-  // Dev-only readout (KUNOMAX_DEV_CREDITS). The server omits the key entirely unless the
+  // Dev-only readout (MAX_DEV_CREDITS). The server omits the key entirely unless the
   // flag is on, so this segment self-hides for normal users. micros→cents is allowed money
   // math (display formatting) — never parseFloat a *_usd. Signed: a mid-session top-up that
   // raises remaining nets a negative Δ (honest).
@@ -762,7 +762,7 @@ export function StatusRule({
     subagentCount === 1 ? T.status.resumesWhenSubagentFinishes : T.status.resumesWhenSubagentsFinish(subagentCount)
 
   const showResumeHint = !busy && subagentCount > 0 && fits(SEP + stringWidth(resumeHintText))
-  // Dev-gated readout (KUNOMAX_DEV_CREDITS), lowest priority,
+  // Dev-gated readout (MAX_DEV_CREDITS), lowest priority,
   // so it consumes tail budget LAST and drops first on a narrow terminal.
   const showDevCredits = !!devCreditsText && fits(SEP + stringWidth(devCreditsText))
 

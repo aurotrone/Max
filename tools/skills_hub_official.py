@@ -1,4 +1,4 @@
-"""Skills Hub official sources: repo-shipped optional skills and the centralized Kunomax index."""
+"""Skills Hub official sources: repo-shipped optional skills and the centralized Max index."""
 
 import logging
 from pathlib import Path, PurePosixPath
@@ -7,7 +7,7 @@ from typing import Dict, List, Optional, Tuple, Union
 from agent.skill_utils import is_excluded_skill_path
 from tools.skills_hub_github import GitHubAuth, GitHubSource, _skip_bundle_file, _tree_members
 from tools.skills_hub_models import (
-    SkillBundle, SkillMeta, SkillSource, _kunomax_tags, _matches_query, _memo_json, _parse_frontmatter, hub,
+    SkillBundle, SkillMeta, SkillSource, _max_tags, _matches_query, _memo_json, _parse_frontmatter, hub,
 )
 
 logger = logging.getLogger("tools.skills_hub")
@@ -33,18 +33,18 @@ def _entry_provider(entry: dict) -> str:
 
 class OptionalSkillSource(SkillSource):
     """Skills from the repo's ``optional-skills/`` directory: official (Nous-maintained) but not
-    activated by default — absent from the system prompt and not copied to ~/.kunomax/skills/ at
+    activated by default — absent from the system prompt and not copied to ~/.max/skills/ at
     setup. Discoverable via the Skills Hub as source "official" with "builtin" trust."""
 
     SOURCE_ID = "official"
     TRUST_LEVEL = "builtin"
-    OFFICIAL_REPO = "aurotrone/kunomax"
+    OFFICIAL_REPO = "aurotrone/max"
     OPTIONAL_SKILLS_PREFIX = "optional-skills"
 
     def __init__(self, auth: Optional[GitHubAuth] = None):
-        from kunomax_constants import get_optional_skills_dir
+        from max_constants import get_optional_skills_dir
 
-        from kunomax_cli._startup_fast import project_root_str
+        from max_cli._startup_fast import project_root_str
         self._optional_dir = get_optional_skills_dir(Path(project_root_str()) / "optional-skills")
         self._auth = auth
         # GitHubSource for the live-repo fallback, created only when a skill is missing locally.
@@ -116,7 +116,7 @@ class OptionalSkillSource(SkillSource):
         rel_id = skill_dir.resolve().relative_to(optional_root).as_posix()
 
         # Catalog stubs point at the real skill in an upstream-maintained repo
-        # (metadata.kunomax.upstream); install pulls the live content from there.
+        # (metadata.max.upstream); install pulls the live content from there.
         try:
             skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8-sig")
         except (OSError, UnicodeDecodeError):
@@ -156,7 +156,7 @@ class OptionalSkillSource(SkillSource):
 
     def _fetch_from_live_repo(self, rel: str) -> Optional[SkillBundle]:
         """Fetch an optional skill straight from the live default branch. Local installs lag
-        ``main``; rather than demanding ``kunomax update`` first, resolve against the live repo.
+        ``main``; rather than demanding ``max update`` first, resolve against the live repo.
         ``rel`` is ``category/skill`` (used verbatim) or a bare skill name (located via the repo tree)."""
         parts = _clean_rel_parts(rel.strip("/"))
         if parts is None:
@@ -218,7 +218,7 @@ class OptionalSkillSource(SkillSource):
         return self._remote_dirs
 
     def _upstream_pointer_from_content(self, content: str | bytes) -> Optional[dict[str, str]]:
-        """Parse ``metadata.kunomax.upstream: {repo: owner/name, path: ...}`` out of SKILL.md content
+        """Parse ``metadata.max.upstream: {repo: owner/name, path: ...}`` out of SKILL.md content
         (a catalog stub); None for vendored skills."""
         if isinstance(content, bytes):
             try:
@@ -230,8 +230,8 @@ class OptionalSkillSource(SkillSource):
     @staticmethod
     def _upstream_pointer_from_frontmatter(fm: dict) -> Optional[dict[str, str]]:
         meta_block = fm.get("metadata")
-        kunomax_meta = meta_block.get("kunomax") if isinstance(meta_block, dict) else None
-        upstream = kunomax_meta.get("upstream") if isinstance(kunomax_meta, dict) else None
+        max_meta = meta_block.get("max") if isinstance(meta_block, dict) else None
+        upstream = max_meta.get("upstream") if isinstance(max_meta, dict) else None
         if not isinstance(upstream, dict):
             return None
         repo = str(upstream.get("repo", "")).strip().strip("/")
@@ -278,20 +278,20 @@ class OptionalSkillSource(SkillSource):
             except (OSError, UnicodeDecodeError):
                 continue
             fm = _parse_frontmatter(content)
-            tags = _kunomax_tags(fm)
+            tags = _max_tags(fm)
             results.append(self._meta(parent.relative_to(self._optional_dir).as_posix(), fm.get("name", parent.name),
                                       fm.get("description", "")[:200], tags if isinstance(tags, list) else [],
                                       upstream=self._upstream_pointer_from_frontmatter(fm)))
         return results
 
 
-class KunomaxIndexSource(SkillSource):
-    """Skill source backed by the centralized Kunomax Skills Index: a JSON catalog on the docs site,
+class MaxIndexSource(SkillSource):
+    """Skill source backed by the centralized Max Skills Index: a JSON catalog on the docs site,
     rebuilt daily by CI, with metadata + resolved GitHub paths for every skill — search and path
     discovery cost zero GitHub API calls. When unavailable every method returns empty/None so
     downstream sources take over transparently."""
 
-    SOURCE_ID = "kunomax-index"
+    SOURCE_ID = "max-index"
 
     def __init__(self, auth: GitHubAuth):
         self._index: Optional[dict] = None
@@ -301,8 +301,8 @@ class KunomaxIndexSource(SkillSource):
 
     def _ensure_loaded(self) -> dict:
         if not self._loaded:
-            from tools.skills_hub_search import _load_kunomax_index
-            self._index, self._loaded = _load_kunomax_index(), True
+            from tools.skills_hub_search import _load_max_index
+            self._index, self._loaded = _load_max_index(), True
         return self._index or {}
 
     def _skills(self) -> list:
@@ -379,7 +379,7 @@ class KunomaxIndexSource(SkillSource):
                 return None
         if skills_sh and bundle.name == "skills":  # same name resolved or not, never a shared "skills/"
             bundle.name = slug
-        bundle.source = entry.get("source", "kunomax-index")
+        bundle.source = entry.get("source", "max-index")
         bundle.identifier = identifier
         if bundle.source == "official" and repo and repo != OptionalSkillSource.OFFICIAL_REPO:
             bundle.metadata = {**bundle.metadata, "upstream_repo": repo, "upstream_path": path}
@@ -402,7 +402,7 @@ class KunomaxIndexSource(SkillSource):
     def _to_meta(entry: dict) -> SkillMeta:
         return SkillMeta(
             name=entry.get("name", ""), description=entry.get("description", ""),
-            source=entry.get("source", "kunomax-index"), identifier=entry.get("identifier", ""),
+            source=entry.get("source", "max-index"), identifier=entry.get("identifier", ""),
             trust_level=entry.get("trust_level", "community"), repo=entry.get("repo"), path=entry.get("path"),
             tags=entry.get("tags", []), extra=entry.get("extra", {}),
         )

@@ -47,7 +47,7 @@ describe('resolveDeepLinkAction', () => {
       enable: '1'
     }
 
-    const url = new URL(`kunomax://plugin/install?${new URLSearchParams(params)}`)
+    const url = new URL(`max://plugin/install?${new URLSearchParams(params)}`)
 
     expect(
       resolveDeepLinkAction({
@@ -76,7 +76,7 @@ describe('resolveDeepLinkAction', () => {
 
   it('only routes skill installs with an explicit, unchanged identifier', () => {
     const identifier = 'skills-sh/owner/repo/a skill?mode=one&two#readme'
-    const url = new URL(`kunomax://skill/install?${new URLSearchParams({ identifier })}`)
+    const url = new URL(`max://skill/install?${new URLSearchParams({ identifier })}`)
 
     expect(
       resolveDeepLinkAction({

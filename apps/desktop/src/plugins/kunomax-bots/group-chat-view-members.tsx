@@ -21,7 +21,7 @@ import {
   RowButton,
   useI18n,
   useValue
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 import { useEffect, useMemo, useState } from 'react'
 
 import {

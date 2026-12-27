@@ -10,13 +10,13 @@
  * the private helper behind it.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const request = vi.fn()
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   return { ...sdk, host: { ...sdk.host, request } }
 })

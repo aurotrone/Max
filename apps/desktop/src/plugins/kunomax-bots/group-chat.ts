@@ -9,7 +9,7 @@
  * store, one writer.
  */
 
-import { atom, host, randomUuid } from '@kunomax/plugin-sdk'
+import { atom, host, randomUuid } from '@max/plugin-sdk'
 
 import { $botMeta, $lastRoster, botRosterKey } from './data'
 import { durableGroupChatRoom } from './group-chat-record'
@@ -52,7 +52,7 @@ export const $groupNeedsYou = atom<Record<string, boolean>>({})
 // the room renders answer cards from it.
 export const $groupClarify = atom<Record<string, GroupPrompt>>({})
 
-const GROUP_CHAT_SYNC_META_KEY = 'kunomax-bots-groups'
+const GROUP_CHAT_SYNC_META_KEY = 'max-bots-groups'
 // Gateway ui_meta is capped after Python JSON serialization. Keep a healthy
 // margin below that limit because Python escapes Unicode while JS does not.
 const GROUP_CHAT_SYNC_MAX_BYTES = 48000
@@ -78,7 +78,7 @@ interface GroupChatSyncRoom {
   roomId?: string
 }
 
-/** The v3 envelope stored under the default profile's `kunomax-bots-groups`
+/** The v3 envelope stored under the default profile's `max-bots-groups`
  *  ui_meta key. `deleted` maps a room key to its tombstone revision. */
 interface GroupChatSyncSnapshot {
   deleted?: Record<string, number>
@@ -411,9 +411,9 @@ export function groupChatSyncSnapshot(
               sourceScoped: true
             }
           : {}),
-        ...(member?.kunomaxHandleTaken
+        ...(member?.maxHandleTaken
           ? {
-              kunomaxHandleTaken: true
+              maxHandleTaken: true
             }
           : {})
       })),
@@ -1207,7 +1207,7 @@ function groupChatSyncPayloadEqual(
 
 /** Every default-profile gateway route this Desktop can currently reach.
  *  The publish visits ALL of them and writes each the rooms one of whose
- *  members it hosts, so gateway-only clients (Kunomax Go, headless backends)
+ *  members it hosts, so gateway-only clients (Max Go, headless backends)
  *  see a room on every machine it runs on, whichever gateway a Desktop was
  *  foregrounding, and nowhere else. */
 /** `complete`: throw unless the full route inventory was read (the leak
@@ -1570,11 +1570,11 @@ export const GROUP_CHAT_MAX_MEMBERS = 6
  *  a Bot Mode title or a core profile display_name (e.g. default renamed to
  *  "Lucy") labels the speaker everywhere this helper feeds — the "X is
  *  thinking…" working line, the activity feed, and transcript lines — so a
- *  renamed bot never shows up as its raw profile id or a stale "Kunomax"
- *  (community report, Aug 21 2026: renamed default still read "Kunomax is
+ *  renamed bot never shows up as its raw profile id or a stale "Max"
+ *  (community report, Aug 21 2026: renamed default still read "Max is
  *  thinking…" in group rooms). The untitled primary profile is literally
- *  named "default" — render it as Kunomax (matching displayName and the
- *  @kunomax handle) so the main agent never loses its name in rooms.
+ *  named "default" — render it as Max (matching displayName and the
+ *  @max handle) so the main agent never loses its name in rooms.
  *
  *  Accepts either a member key (`connectionId::profile`, what the activity
  *  feed records) or a raw profile name (legacy rooms, the round prompt).
@@ -1583,7 +1583,7 @@ export const GROUP_CHAT_MAX_MEMBERS = 6
  *  same pipeline the Bots tab renders — and a raw name resolves the same
  *  way when exactly one roster row carries it. Same-named members that
  *  resolve to the same label get their connection label appended, so two
- *  failing `default`s are never one anonymous "Kunomax" — judged against the
+ *  failing `default`s are never one anonymous "Max" — judged against the
  *  ROOM's seats when the caller names the room (#94869: a room whose only
  *  `reviewer` is local reads plain "Reviewer" however many other connections
  *  expose one), against the whole roster otherwise. A key with no roster row
@@ -1621,7 +1621,7 @@ export function groupSpeakerLabel(name?: null | string, group?: null | string) {
     // Exact key only: the bare `profile` key is a single-source record and
     // names whichever machine wrote it, never this connection's bot.
     const title = String(meta?.[trimmed]?.title || '').trim()
-    const label = title || (profile.toLowerCase() === 'default' ? 'Kunomax' : profile)
+    const label = title || (profile.toLowerCase() === 'default' ? 'Max' : profile)
 
     // Another connection still exposes this name: keep them tellable apart.
     return rows.some(bot => bot.name === profile) ? `${label} · ${connection}` : label
@@ -1639,7 +1639,7 @@ export function groupSpeakerLabel(name?: null | string, group?: null | string) {
   // Legacy rungs for names the roster cannot place: a bare-keyed Bot Mode
   // title (single-source rosters only — once rows are connection-scoped the
   // bare key cannot say which machine it named), then the local row's
-  // display_name, then default → Kunomax.
+  // display_name, then default → Max.
   const scoped = rows.some(bot => bot.sourceScoped || bot.remoteSource)
   const title = scoped ? '' : String(meta?.[trimmed]?.title || '').trim()
 
@@ -1654,7 +1654,7 @@ export function groupSpeakerLabel(name?: null | string, group?: null | string) {
     return renamed
   }
 
-  return isDefault ? 'Kunomax' : trimmed
+  return isDefault ? 'Max' : trimmed
 }
 
 /** Trim a room log + its watermarks to the retained window, keeping

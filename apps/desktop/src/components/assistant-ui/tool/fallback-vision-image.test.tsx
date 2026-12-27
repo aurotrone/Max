@@ -40,13 +40,13 @@ const api = vi.fn(async ({ path }: { path: string }) => {
 
 const readFileDataUrl = vi.fn(async () => DATA_URL)
 
-let originalDesktop: typeof window.kunomaxDesktop
+let originalDesktop: typeof window.maxDesktop
 
 beforeEach(() => {
   api.mockClear()
   readFileDataUrl.mockClear()
-  originalDesktop = window.kunomaxDesktop
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  originalDesktop = window.maxDesktop
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: { api, readFileDataUrl }
   })
@@ -56,7 +56,7 @@ afterEach(() => {
   cleanup()
   $connection.set(null)
   $toolDisclosureStates.set({})
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: originalDesktop
   })

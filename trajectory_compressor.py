@@ -17,7 +17,7 @@ import random
 import shutil
 import tempfile
 import time
-import kunomax_yaml as yaml
+import max_yaml as yaml
 import logging
 import asyncio
 from pathlib import Path
@@ -29,14 +29,14 @@ from utils import base_url_host_matches, base_url_hostname
 import fire
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn, TimeElapsedColumn, TimeRemainingColumn
 from rich.console import Console
-from kunomax_constants import OPENROUTER_BASE_URL, get_kunomax_home
+from max_constants import OPENROUTER_BASE_URL, get_max_home
 from agent.compression_marker import elide_middle
 from agent.retry_utils import jittered_backoff
-from kunomax_cli.env_loader import load_kunomax_dotenv
-from kunomax_cli._startup_fast import project_root_str
+from max_cli.env_loader import load_max_dotenv
+from max_cli._startup_fast import project_root_str
 
-# Load .env from KUNOMAX_HOME first, then project root as a dev fallback.
-load_kunomax_dotenv(kunomax_home=get_kunomax_home(), project_env=Path(project_root_str()) / ".env")
+# Load .env from MAX_HOME first, then project root as a dev fallback.
+load_max_dotenv(max_home=get_max_home(), project_env=Path(project_root_str()) / ".env")
 
 
 def _response_finish_reason(response: Any) -> str:
@@ -311,7 +311,7 @@ class TrajectoryCompressor:
             from agent.auxiliary_client import resolve_provider_client
             client, _ = resolve_provider_client(provider, model=self.config.summarization_model)
             if client is None:
-                raise RuntimeError(f"Provider '{provider}' is not configured. Check your API key or run: kunomax setup")
+                raise RuntimeError(f"Provider '{provider}' is not configured. Check your API key or run: max setup")
             self.client = self.async_client = None  # Not used directly
         else:
             # Custom endpoint — use config's raw base_url + api_key_env

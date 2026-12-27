@@ -73,7 +73,7 @@ describe('host.completeMcpOAuth', () => {
   })
 
   it('routes browser-hosted calls through the gateway REST flow with connectionId and profile intact', async () => {
-    const originalDesktop = (window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }).kunomaxDesktop
+    const originalDesktop = (window as unknown as { maxDesktop?: Window['maxDesktop'] }).maxDesktop
     const callbackUrl = 'https://studio.example/api/mcp/oauth/callback/linear'
     const authUrl = `https://idp.example/authorize?state=s1&redirect_uri=${encodeURIComponent(callbackUrl)}`
     const popup = { closed: false, close: vi.fn(), location: { href: '' }, opener: {} as unknown }
@@ -100,8 +100,8 @@ describe('host.completeMcpOAuth', () => {
     })
 
     warmMocks.completeMcpDesktopOAuth.mockClear()
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-    ;(window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop = {
+    document.documentElement.dataset.maxDesktopHost = 'browser'
+    ;(window as unknown as { maxDesktop?: unknown }).maxDesktop = {
       api,
       connections: {
         list: vi.fn(async () => ({
@@ -135,8 +135,8 @@ describe('host.completeMcpOAuth', () => {
       )
       expect(popup.location.href).toBe(authUrl)
     } finally {
-      delete document.documentElement.dataset.kunomaxDesktopHost
-      ;(window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }).kunomaxDesktop = originalDesktop
+      delete document.documentElement.dataset.maxDesktopHost
+      ;(window as unknown as { maxDesktop?: Window['maxDesktop'] }).maxDesktop = originalDesktop
       open.mockRestore()
     }
   })
@@ -266,8 +266,8 @@ describe('host.state turn flags', () => {
 })
 
 describe('host.connections', () => {
-  const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-  const originalDesktop = desktopWindow.kunomaxDesktop
+  const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+  const originalDesktop = desktopWindow.maxDesktop
 
   const connection = (id: string, label: string) => ({
     id,
@@ -279,14 +279,14 @@ describe('host.connections', () => {
   })
 
   const stubBridge = (list: () => Promise<unknown>) => {
-    desktopWindow.kunomaxDesktop = {
+    desktopWindow.maxDesktop = {
       ...originalDesktop,
       connections: { list }
-    } as unknown as Window['kunomaxDesktop']
+    } as unknown as Window['maxDesktop']
   }
 
   afterEach(() => {
-    desktopWindow.kunomaxDesktop = originalDesktop
+    desktopWindow.maxDesktop = originalDesktop
   })
 
   it('returns the registry rows, not the envelope that carries them (#89823)', async () => {
@@ -325,7 +325,7 @@ describe('host.connections', () => {
   })
 
   it('still rejects on a Desktop build without the connection registry', async () => {
-    desktopWindow.kunomaxDesktop = undefined
+    desktopWindow.maxDesktop = undefined
 
     await expect(host.connections()).rejects.toThrow('This Desktop build has no connection registry')
   })
@@ -379,8 +379,8 @@ describe('host.composer draft facade', () => {
 
     const onFocus = (event: Event) => seen.push(`focus:${(event as CustomEvent<{ target: string }>).detail.target}`)
 
-    window.addEventListener('kunomax:composer-insert', onInsert)
-    window.addEventListener('kunomax:composer-focus', onFocus)
+    window.addEventListener('max:composer-insert', onInsert)
+    window.addEventListener('max:composer-focus', onFocus)
 
     const [tileOk, activeOk] = await Promise.all([
       host.composer.insertText('sess-1', ' snippet ', { mode: 'inline' }),
@@ -392,8 +392,8 @@ describe('host.composer draft facade', () => {
     // requestComposerFocus defers a plain focus request one macrotask.
     await new Promise(resolve => window.setTimeout(resolve, 0))
 
-    window.removeEventListener('kunomax:composer-insert', onInsert)
-    window.removeEventListener('kunomax:composer-focus', onFocus)
+    window.removeEventListener('max:composer-insert', onInsert)
+    window.removeEventListener('max:composer-focus', onFocus)
 
     expect([tileOk, activeOk]).toEqual([true, true])
     // A session id never resolves to the primary unless the primary shows it —

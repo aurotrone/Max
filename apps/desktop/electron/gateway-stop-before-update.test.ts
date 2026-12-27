@@ -4,8 +4,8 @@ import { test } from 'vitest'
 
 import { GATEWAY_STOP_TIMEOUT_MS, stopGatewayBeforeUpdate } from './gateway-stop-before-update'
 
-const CLI = 'C:\\Users\\x\\kunomax\\kunomax-agent\\venv\\Scripts\\kunomax.exe'
-const HOME = 'C:\\Users\\x\\kunomax'
+const CLI = 'C:\\Users\\x\\max\\max-agent\\venv\\Scripts\\max.exe'
+const HOME = 'C:\\Users\\x\\max'
 
 function fakeExec(ok: boolean) {
   return (_command: string, _args: string[], _options: unknown) => {

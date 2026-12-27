@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
 
-import schema from '../../../../kunomax_cli/observability/schemas/kunomax.shared_metrics.v4.schema.json'
+import schema from '../../../../max_cli/observability/schemas/max.shared_metrics.v4.schema.json'
 
 import {
   bindDesktopMetrics,
@@ -177,7 +177,7 @@ it('keeps every frontend IA counter in the published backend allowlist', () => {
     properties?: { name?: { const: string }; dimensions?: { properties: { action: { enum: string[] } } } }
   }[]
 
-  const actions = definitions.find(definition => definition.properties?.name?.const === 'kunomax.desktop.action_use')!
+  const actions = definitions.find(definition => definition.properties?.name?.const === 'max.desktop.action_use')!
     .properties!.dimensions!.properties.action.enum
 
   expect(IA_ACTION_IDS.every(action => actions.includes(action))).toBe(true)

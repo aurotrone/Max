@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 export interface SidebarSessionEntry {
   branchStem?: string

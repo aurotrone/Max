@@ -23,7 +23,7 @@ export const esDelegationRouting: DelegationRoutingTranslations = {
   pluginMissing: 'Rutas de modelo y Rutas de perfil provienen del plugin Advanced Delegation.',
   pluginDisabled: 'Advanced Delegation está instalado, pero desactivado para este perfil.',
   pluginNotLoaded:
-    'Advanced Delegation está activado, pero Kunomax aún no lo ha cargado. Reinicia Kunomax para terminar.',
+    'Advanced Delegation está activado, pero Max aún no lo ha cargado. Reinicia Max para terminar.',
   installPlugin: 'Instalar plugin',
   installUnavailable:
     'Advanced Delegation aún no está en el catálogo de plugins. Instálalo desde Capacidades › Plugins.',
@@ -33,11 +33,11 @@ export const esDelegationRouting: DelegationRoutingTranslations = {
   loadFailed: 'No se pudo cargar el enrutamiento de subagentes',
   blockedPill: 'No funciona',
   blockedDetail:
-    'Este modo está guardado, así que Kunomax rechaza cada subagente en lugar de usar Predeterminado sin avisar.',
+    'Este modo está guardado, así que Max rechaza cada subagente en lugar de usar Predeterminado sin avisar.',
   blockedMissing: 'Los subagentes no se iniciarán hasta que Advanced Delegation esté instalado.',
   blockedDisabled: 'Los subagentes no se iniciarán hasta que Advanced Delegation esté activado para este perfil.',
   blockedNotLoaded:
-    'Los subagentes no se iniciarán hasta que Kunomax cargue Advanced Delegation. Reinicia Kunomax para terminar.',
+    'Los subagentes no se iniciarán hasta que Max cargue Advanced Delegation. Reinicia Max para terminar.',
   blockedUnavailable: label =>
     `Los subagentes no se iniciarán hasta que ${label} pueda funcionar aquí. Su plugin indica que no puede.`,
   blockedUnregistered: name =>

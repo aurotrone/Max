@@ -48,9 +48,9 @@ def _authority_profile_name(runner, authority) -> str | None:
     if home:
         with suppress(Exception):
             from pathlib import Path
-            from kunomax_constants import get_default_kunomax_root
+            from max_constants import get_default_max_root
             resolved = Path(str(home)).resolve()
-            root = get_default_kunomax_root(home=resolved).resolve()
+            root = get_default_max_root(home=resolved).resolve()
             if resolved == root:
                 return 'default'
             if resolved.parent == root / 'profiles' and resolved.name:

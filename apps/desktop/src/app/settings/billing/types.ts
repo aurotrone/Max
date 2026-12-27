@@ -1,4 +1,4 @@
-import type { PlanUsage } from '@kunomax/shared'
+import type { PlanUsage } from '@max/shared'
 import type {
   BillingAutoReload,
   BillingCardInfo,
@@ -15,7 +15,7 @@ import type {
   SubscriptionTierOption,
   UsageBarData,
   UsageModelData
-} from '@kunomax/shared/billing'
+} from '@max/shared/billing'
 
 /**
  * The gateway's `billing.state` payload as THIS app reads it: the shared shape

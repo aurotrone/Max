@@ -1,5 +1,5 @@
-import * as sdk from '@kunomax/plugin-sdk'
-import { atom, host, useQuery, useValue } from '@kunomax/plugin-sdk'
+import * as sdk from '@max/plugin-sdk'
+import { atom, host, useQuery, useValue } from '@max/plugin-sdk'
 import { useEffect, useMemo } from 'react'
 
 import type { CanonicalGroupMessages } from './canonical-group-locales'

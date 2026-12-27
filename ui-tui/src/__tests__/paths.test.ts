@@ -99,7 +99,7 @@ describe('fmtProjectCwdBranch', () => {
   })
 
   it('keeps the project visible when space is tight', () => {
-    expect(fmtProjectCwdBranch('/Users/bb/proj', 'main', 'kunomax-agent', 12)).toBe('kunomax-agent')
+    expect(fmtProjectCwdBranch('/Users/bb/proj', 'main', 'max-agent', 12)).toBe('max-agent')
   })
 })
 

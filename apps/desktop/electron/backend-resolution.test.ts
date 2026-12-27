@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createInstalledRuntimeGate } from './backend-resolution'
 
-const ROOT = '/home/u/.kunomax/kunomax-agent'
+const ROOT = '/home/u/.max/max-agent'
 const active = { label: 'active runtime' }
 
 function gate(env: NodeJS.ProcessEnv) {
@@ -20,8 +20,8 @@ describe('installed runtime gate', () => {
     expect(probe).toHaveBeenCalledOnce()
   })
 
-  it('skips the installed runtime without probing it when KUNOMAX_DESKTOP_IGNORE_EXISTING=1', async () => {
-    const { log, runtime } = gate({ KUNOMAX_DESKTOP_IGNORE_EXISTING: '1' })
+  it('skips the installed runtime without probing it when MAX_DESKTOP_IGNORE_EXISTING=1', async () => {
+    const { log, runtime } = gate({ MAX_DESKTOP_IGNORE_EXISTING: '1' })
     const probe = vi.fn(async () => active)
 
     await expect(runtime.resolve(ROOT, probe)).resolves.toBeNull()
@@ -31,24 +31,24 @@ describe('installed runtime gate', () => {
 
   it('honours only the value the CLI exports', async () => {
     for (const value of ['0', 'true', '']) {
-      const { runtime } = gate({ KUNOMAX_DESKTOP_IGNORE_EXISTING: value })
+      const { runtime } = gate({ MAX_DESKTOP_IGNORE_EXISTING: value })
 
       await expect(runtime.resolve(ROOT, async () => active)).resolves.toBe(active)
     }
   })
 
   it('uses the runtime this launch installed so the post-install re-resolve does not reinstall', async () => {
-    const { runtime } = gate({ KUNOMAX_DESKTOP_IGNORE_EXISTING: '1' })
+    const { runtime } = gate({ MAX_DESKTOP_IGNORE_EXISTING: '1' })
     const probe = vi.fn(async () => active)
-    // main.ts: resolveKunomaxBackend's ACTIVE_KUNOMAX_ROOT rung, else bootstrap-needed.
-    const resolveKunomaxBackend = async () => (await runtime.resolve(ROOT, probe)) ?? 'bootstrap-needed'
+    // main.ts: resolveMaxBackend's ACTIVE_MAX_ROOT rung, else bootstrap-needed.
+    const resolveMaxBackend = async () => (await runtime.resolve(ROOT, probe)) ?? 'bootstrap-needed'
 
-    await expect(resolveKunomaxBackend()).resolves.toBe('bootstrap-needed')
+    await expect(resolveMaxBackend()).resolves.toBe('bootstrap-needed')
     expect(probe).not.toHaveBeenCalled()
     // main.ts ensureRuntime: the re-resolve after a successful bootstrap.
-    await expect(runtime.afterInstall(resolveKunomaxBackend)).resolves.toBe(active)
+    await expect(runtime.afterInstall(resolveMaxBackend)).resolves.toBe(active)
     // Later resolves (pool backends, TUI resume) keep the new runtime too.
-    await expect(resolveKunomaxBackend()).resolves.toBe(active)
+    await expect(resolveMaxBackend()).resolves.toBe(active)
     expect(probe).toHaveBeenCalledTimes(2)
   })
 
@@ -56,7 +56,7 @@ describe('installed runtime gate', () => {
     const env: NodeJS.ProcessEnv = {}
     const { runtime } = gate(env)
 
-    env.KUNOMAX_DESKTOP_IGNORE_EXISTING = '1'
+    env.MAX_DESKTOP_IGNORE_EXISTING = '1'
     await expect(runtime.resolve(ROOT, async () => active)).resolves.toBeNull()
   })
 })

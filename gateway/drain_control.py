@@ -1,10 +1,10 @@
 """External drain-control marker contract (dashboard → gateway).
 
 No control channel exists into a running gateway, so begin/cancel-drain writes
-(or removes) ``{KUNOMAX_HOME}/.drain_request.json`` and a gateway watcher reacts;
+(or removes) ``{MAX_HOME}/.drain_request.json`` and a gateway watcher reacts;
 an ACTIVE marker means ``gateway_state -> "draining"``.  Two lenient staleness
-signals (either suffices): epoch mismatch (KUNOMAX_HOME is a durable volume on
-Kunomax Cloud, so a marker survives the restart a drain-gated action ends in and
+signals (either suffices): epoch mismatch (MAX_HOME is a durable volume on
+Max Cloud, so a marker survives the restart a drain-gated action ends in and
 would park the fresh gateway in ``draining`` forever) and expiry (same-epoch
 orphan past :data:`DRAIN_REQUEST_MAX_AGE_SECONDS`; re-writing refreshes it).
 Reading never raises: a malformed file reads as ``{}`` — still drain-active
@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from gateway.memory_status import _parse_iso
-from kunomax_constants import get_kunomax_home
+from max_constants import get_max_home
 from utils import atomic_json_write
 
 _log = logging.getLogger(__name__)
@@ -54,7 +54,7 @@ def restart_wait_open(runner) -> bool:
 # listener's auth gate still runs on them. Every other write and route keeps that refusal. The
 # prompt itself (approval.pending / *.respond) rides the WebSocket.
 _RESTART_WAIT_READS = re.compile(
-    r"/api/(?:health|status|actions/kunomax-update/status|kunomax/update/active-work"
+    r"/api/(?:health|status|actions/max-update/status|max/update/active-work"
     r"|profiles/sessions(?:/sidebar)?"
     r"|sessions/[^/]+(?:/messages(?:/around|/\d+)?|/timeline)?)")
 
@@ -71,7 +71,7 @@ def restart_wait_socket_ticket(runner, method, path, query, body: bytes | None =
 
     Exempts the request from the drain's refusal only: it does not authenticate it."""
     from urllib.parse import parse_qs
-    from kunomax_cli.web_session_sockets import (
+    from max_cli.web_session_sockets import (
         GATEWAY_SOCKET,
         BatchTicketParseError,
         parse_socket_ticket_batch,
@@ -145,8 +145,8 @@ def current_instantiation_epoch() -> str:
 
 
 def drain_request_path(home: Optional[Path] = None) -> Path:
-    """Absolute path to the drain-request marker, respecting KUNOMAX_HOME."""
-    return Path(home if home is not None else get_kunomax_home()) / _DRAIN_REQUEST_FILENAME
+    """Absolute path to the drain-request marker, respecting MAX_HOME."""
+    return Path(home if home is not None else get_max_home()) / _DRAIN_REQUEST_FILENAME
 
 
 def write_drain_request(
@@ -299,7 +299,7 @@ def drain_requested(*, home: Optional[Path] = None) -> bool:
     """True iff an active (present, same-epoch, unexpired) begin-drain marker exists.
 
     A marker whose ``epoch`` does not match the current instantiation epoch is treated as absent: it
-    survived a container/VM restart (KUNOMAX_HOME is a durable Fly volume on Kunomax Cloud) and the lifecycle
+    survived a container/VM restart (MAX_HOME is a durable Fly volume on Max Cloud) and the lifecycle
     action that triggered the drain has already completed — honouring it would wedge the freshly-restarted
     gateway in ``draining`` (NS-570). A marker whose ``requested_at`` is older than
     :data:`DRAIN_REQUEST_MAX_AGE_SECONDS` is likewise treated as absent: it is a same-epoch orphan whose
@@ -318,7 +318,7 @@ def drain_notification_suppressed(*, home: Optional[Path] = None) -> bool:
 
     "Active" means exactly what :func:`drain_requested` means — a marker present AND stamped with the
     current instantiation epoch AND not past its max-age. A stale (other-epoch) marker that survived a
-    machine restart on the durable KUNOMAX_HOME volume, or an expired same-epoch orphan (#85433), is ignored
+    machine restart on the durable MAX_HOME volume, or an expired same-epoch orphan (#85433), is ignored
     here just as it is for drain state (NS-570): we must never let an orphaned marker's flag silence a
     *fresh* gateway's legitimate shutdown broadcast.
     """

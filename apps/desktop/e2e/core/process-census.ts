@@ -2,13 +2,13 @@
  * Process census for the core lane, per platform.
  *
  * Linux reads /proc: a process belongs to a sandbox when its environment names the sandbox
- * KUNOMAX_HOME (orphans reparented to init included). Other platforms have no readable foreign
+ * MAX_HOME (orphans reparented to init included). Other platforms have no readable foreign
  * environment, so membership is the process tree rooted at every gateway pid a sandbox
  * `gateway.lock` has ever recorded (remembered per sandbox, so the census still sees a stopped
  * gateway's orphans after its lock is gone). Windows keeps a dead parent's id in
  * ParentProcessId, so the tree walk still reaches orphans there.
  *
- * `KUNOMAX_E2E_PROC_CENSUS=ps` forces the tree census on Linux (how the non-/proc path is tested).
+ * `MAX_E2E_PROC_CENSUS=ps` forces the tree census on Linux (how the non-/proc path is tested).
  */
 
 import { spawnSync } from 'node:child_process'
@@ -21,7 +21,7 @@ export interface ProcInfo {
   cmdline: string
 }
 
-export const procfsCensus = process.env.KUNOMAX_E2E_PROC_CENSUS !== 'ps' && fs.existsSync('/proc/self/environ')
+export const procfsCensus = process.env.MAX_E2E_PROC_CENSUS !== 'ps' && fs.existsSync('/proc/self/environ')
 
 export function readProc(pid: number): null | { environ: string; cmdline: string; ppid: number } {
   try {
@@ -74,9 +74,9 @@ export function listProcesses(): ProcInfo[] {
 const recordedRoots = new Map<string, Set<number>>()
 
 /** Gateway pids recorded in the sandbox's `gateway.lock` files (launch home + each profile home). */
-function lockedGatewayPids(kunomaxHome: string): number[] {
-  const profilesDir = path.join(kunomaxHome, 'profiles')
-  const homes = [kunomaxHome, ...(fs.existsSync(profilesDir) ? fs.readdirSync(profilesDir).map(name => path.join(profilesDir, name)) : [])]
+function lockedGatewayPids(maxHome: string): number[] {
+  const profilesDir = path.join(maxHome, 'profiles')
+  const homes = [maxHome, ...(fs.existsSync(profilesDir) ? fs.readdirSync(profilesDir).map(name => path.join(profilesDir, name)) : [])]
 
   return homes.flatMap(home => {
     try {
@@ -89,10 +89,10 @@ function lockedGatewayPids(kunomaxHome: string): number[] {
   })
 }
 
-/** Every live process belonging to the sandbox whose KUNOMAX_HOME is `kunomaxHome` (orphans included). */
-export function sandboxProcessesOf(kunomaxHome: string, exclude = process.pid): ProcInfo[] {
+/** Every live process belonging to the sandbox whose MAX_HOME is `maxHome` (orphans included). */
+export function sandboxProcessesOf(maxHome: string, exclude = process.pid): ProcInfo[] {
   if (procfsCensus) {
-    const needle = `KUNOMAX_HOME=${kunomaxHome}\0`
+    const needle = `MAX_HOME=${maxHome}\0`
 
     return fs.readdirSync('/proc').flatMap(entry => {
       const pid = Number(entry)
@@ -103,12 +103,12 @@ export function sandboxProcessesOf(kunomaxHome: string, exclude = process.pid): 
     })
   }
 
-  const roots = recordedRoots.get(kunomaxHome) ?? new Set<number>()
-  recordedRoots.set(kunomaxHome, roots)
+  const roots = recordedRoots.get(maxHome) ?? new Set<number>()
+  recordedRoots.set(maxHome, roots)
   const all = listProcesses()
   const live = new Set(all.map(proc => proc.pid))
 
-  for (const pid of lockedGatewayPids(kunomaxHome)) {
+  for (const pid of lockedGatewayPids(maxHome)) {
     if (live.has(pid)) {
       roots.add(pid)
     }
@@ -135,7 +135,7 @@ export function sandboxProcessesOf(kunomaxHome: string, exclude = process.pid): 
 /**
  * Every live process whose executable lives under `dir` (Linux /proc only).
  *
- * The KUNOMAX_HOME census cannot see Electron 44+ processes: Chromium's process-title
+ * The MAX_HOME census cannot see Electron 44+ processes: Chromium's process-title
  * rewrite zeroes the browser's and every child's /proc/<pid>/environ right after start
  * (Electron 40 kept it readable). A packaged app's install directory names its processes
  * just as precisely, whatever their environment shows.
@@ -159,8 +159,8 @@ export function processesRunningFrom(dir: string): ProcInfo[] {
 }
 
 /** True while `pid` is still a live member of the sandbox (a recycled pid never matches). */
-export function isSandboxProcess(pid: number, kunomaxHome: string): boolean {
-  return sandboxProcessesOf(kunomaxHome).some(proc => proc.pid === pid)
+export function isSandboxProcess(pid: number, maxHome: string): boolean {
+  return sandboxProcessesOf(maxHome).some(proc => proc.pid === pid)
 }
 
 /** Every live process whose command line carries `tag`. */

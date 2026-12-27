@@ -12,7 +12,7 @@ describe('coerceRemoteUrlScheme', () => {
 
   it('leaves explicitly schemed URLs alone', () => {
     expect(coerceRemoteUrlScheme('http://host:9119')).toBe('http://host:9119')
-    expect(coerceRemoteUrlScheme('https://gw.example.com/kunomax')).toBe('https://gw.example.com/kunomax')
+    expect(coerceRemoteUrlScheme('https://gw.example.com/max')).toBe('https://gw.example.com/max')
     expect(coerceRemoteUrlScheme('ws://host:9119')).toBe('ws://host:9119')
     expect(coerceRemoteUrlScheme('ftp://host:21')).toBe('ftp://host:21')
   })

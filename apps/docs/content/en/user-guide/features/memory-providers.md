@@ -6,29 +6,29 @@ description: "External memory provider plugins — Honcho, OpenViking, Mem0, Hin
 
 # Memory Providers
 
-External memory provider plugins give the agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. They install from the [plugin catalog](./plugins.md) (Honcho, Hindsight, Supermemory, Mem0, OpenViking, Holographic, and the Kunomax Labs ByteRover and RetainDB plugins). Only **one** external provider can be active at a time — the built-in memory is always active alongside it.
+External memory provider plugins give the agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. They install from the [plugin catalog](./plugins.md) (Honcho, Hindsight, Supermemory, Mem0, OpenViking, Holographic, and the Max Labs ByteRover and RetainDB plugins). Only **one** external provider can be active at a time — the built-in memory is always active alongside it.
 
 ## Quick Start
 
 ```bash
-kunomax memory setup      # interactive picker + configuration
-kunomax memory status     # check what's active
-kunomax memory off        # disable external provider
+max memory setup      # interactive picker + configuration
+max memory status     # check what's active
+max memory off        # disable external provider
 ```
 
-You can also select the active memory provider via `kunomax plugins` → Provider Plugins → Memory Provider.
+You can also select the active memory provider via `max plugins` → Provider Plugins → Memory Provider.
 
-Or set manually in `~/.kunomax/config.yaml`:
+Or set manually in `~/.max/config.yaml`:
 
 ```yaml
 memory:
   provider: honcho  # or hindsight / supermemory / mem0 / openviking / holographic / byterover / retaindb
-                    # (plugin catalog — run `kunomax plugins install <name>` first)
+                    # (plugin catalog — run `max plugins install <name>` first)
 ```
 
 ## How It Works
 
-When a memory provider is active, Kunomax automatically:
+When a memory provider is active, Max automatically:
 
 1. **Injects provider context** into the system prompt (what the provider knows)
 2. **Prefetches relevant memories** before each turn (background, non-blocking)
@@ -39,14 +39,14 @@ When a memory provider is active, Kunomax automatically:
 
 The built-in memory (MEMORY.md / USER.md) continues to work exactly as before. The external provider is additive.
 
-Everything Kunomax hands a provider (turns, the transcript including tool output, recall queries, session-end and pre-compression transcripts, mirrored memory writes, delegation results and the arguments of the provider's own tools) passes through the same secret scrub as chat-platform and cron delivery first, so a key echoed into tool output is masked before the provider can store it. Like that delivery scrub it applies even with `security.redact_secrets: false`. Unlike chat delivery, credential-named URL query parameters (`?api_key=…`, `?accessToken=…`) and URL userinfo are masked too in what a provider stores; the arguments of the provider's own tools keep their URLs intact, because a tool may fetch the URL it is given (a pre-signed or share link). A remote image in a synced turn is stored too, so a signed image URL (`?X-Amz-Signature=…`) reaches the provider masked; inline (`data:`) images pass through unchanged. Credentials with no recognisable shape (an arbitrary password, an opaque token outside a `key=value` or `Bearer` context) are not detected; your local transcript keeps the original text.
+Everything Max hands a provider (turns, the transcript including tool output, recall queries, session-end and pre-compression transcripts, mirrored memory writes, delegation results and the arguments of the provider's own tools) passes through the same secret scrub as chat-platform and cron delivery first, so a key echoed into tool output is masked before the provider can store it. Like that delivery scrub it applies even with `security.redact_secrets: false`. Unlike chat delivery, credential-named URL query parameters (`?api_key=…`, `?accessToken=…`) and URL userinfo are masked too in what a provider stores; the arguments of the provider's own tools keep their URLs intact, because a tool may fetch the URL it is given (a pre-signed or share link). A remote image in a synced turn is stored too, so a signed image URL (`?X-Amz-Signature=…`) reaches the provider masked; inline (`data:`) images pass through unchanged. Credentials with no recognisable shape (an arbitrary password, an opaque token outside a `key=value` or `Bearer` context) are not detected; your local transcript keeps the original text.
 
 ## Available Providers
 
 ### Honcho
 
 :::info[Plugin catalog]
-Honcho is maintained by [Plastic Labs](https://github.com/plastic-labs/honcho/tree/main/kunomax-plugin-honcho) and installed from the [plugin catalog](./plugins.md) rather than bundled with Kunomax. It is the same provider that used to ship in-tree: tools, config files and the `kunomax honcho` commands are unchanged.
+Honcho is maintained by [Plastic Labs](https://github.com/plastic-labs/honcho/tree/main/max-plugin-honcho) and installed from the [plugin catalog](./plugins.md) rather than bundled with Max. It is the same provider that used to ship in-tree: tools, config files and the `max honcho` commands are unchanged.
 :::
 
 AI-native cross-session user modeling with dialectic reasoning, session-scoped context injection, semantic search, and persistent conclusions. Base context now includes the session summary alongside user representation and peer cards, giving the agent awareness of what has already been discussed.
@@ -54,7 +54,7 @@ AI-native cross-session user modeling with dialectic reasoning, session-scoped c
 | | |
 |---|---|
 | **Best for** | Multi-agent systems with cross-session context, user-agent alignment |
-| **Requires** | `kunomax plugins install honcho` (installs the `honcho-ai` SDK with it); [API key](https://app.honcho.dev) or self-hosted instance |
+| **Requires** | `max plugins install honcho` (installs the `honcho-ai` SDK with it); [API key](https://app.honcho.dev) or self-hosted instance |
 | **Data storage** | Honcho Cloud or self-hosted |
 | **Cost** | Honcho pricing (cloud) / free (self-hosted) |
 
@@ -72,15 +72,15 @@ The auto-injected dialectic also scales its reasoning level by query length (lon
 
 **Setup Wizard:**
 ```bash
-kunomax plugins install honcho   # from the plugin catalog
-kunomax memory setup             # select "honcho" — runs the Honcho-specific post-setup
+max plugins install honcho   # from the plugin catalog
+max memory setup             # select "honcho" — runs the Honcho-specific post-setup
 ```
 
-The legacy `kunomax honcho setup` command still works (it now redirects to `kunomax memory setup`), but is only registered after Honcho is selected as the active memory provider.
+The legacy `max honcho setup` command still works (it now redirects to `max memory setup`), but is only registered after Honcho is selected as the active memory provider.
 
 **Headless / remote machines:** for cloud auth on a box without a browser (SSH, remote VM), pick **device** at the wizard's auth-method prompt. The CLI prints a short code and a verification link; open the link in a browser on any other machine, approve, and setup completes — no API key copy-paste. The wizard defaults to this option automatically when it detects no usable local browser.
 
-**Config:** `$KUNOMAX_HOME/honcho.json` (agent-local) or `~/.honcho/config.json` (global). Resolution order: `$KUNOMAX_HOME/honcho.json` > `~/.kunomax/honcho.json` > `~/.honcho/config.json`. See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/kunomax-plugin-honcho) and the [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/kunomax).
+**Config:** `$MAX_HOME/honcho.json` (agent-local) or `~/.honcho/config.json` (global). Resolution order: `$MAX_HOME/honcho.json` > `~/.max/honcho.json` > `~/.honcho/config.json`. See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/max-plugin-honcho) and the [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/max).
 
 <details>
 <summary>Full config reference</summary>
@@ -120,11 +120,11 @@ The legacy `kunomax honcho setup` command still works (it now redirects to `kuno
 {
   "apiKey": "your-key-from-app.honcho.dev",
   "hosts": {
-    "kunomax": {
+    "max": {
       "enabled": true,
-      "aiPeer": "kunomax",
+      "aiPeer": "max",
       "peerName": "your-name",
-      "workspace": "kunomax"
+      "workspace": "max"
     }
   }
 }
@@ -139,11 +139,11 @@ The legacy `kunomax honcho setup` command still works (it now redirects to `kuno
 {
   "baseUrl": "http://localhost:8000",
   "hosts": {
-    "kunomax": {
+    "max": {
       "enabled": true,
-      "aiPeer": "kunomax",
+      "aiPeer": "max",
       "peerName": "your-name",
-      "workspace": "kunomax"
+      "workspace": "max"
     }
   }
 }
@@ -151,45 +151,45 @@ The legacy `kunomax honcho setup` command still works (it now redirects to `kuno
 
 </details>
 
-:::tip[Migrating from `kunomax honcho`]
-If you previously used `kunomax honcho setup`, your config and all server-side data are intact. Just re-enable through the setup wizard again or manually set `memory.provider: honcho` to reactivate via the new system.
+:::tip[Migrating from `max honcho`]
+If you previously used `max honcho setup`, your config and all server-side data are intact. Just re-enable through the setup wizard again or manually set `memory.provider: honcho` to reactivate via the new system.
 :::
 
 **Multi-peer setup:**
 
-Honcho models conversations as peers exchanging messages — one user peer plus one AI peer per Kunomax agent, all sharing a workspace. The workspace is the shared environment: the user peer is global across agents, each AI peer is its own identity. Every AI peer builds an independent representation / card from its own observations, so a `coder` agent stays code-oriented while a `writer` agent stays editorial against the same user.
+Honcho models conversations as peers exchanging messages — one user peer plus one AI peer per Max agent, all sharing a workspace. The workspace is the shared environment: the user peer is global across agents, each AI peer is its own identity. Every AI peer builds an independent representation / card from its own observations, so a `coder` agent stays code-oriented while a `writer` agent stays editorial against the same user.
 
 The mapping:
 
 | Concept | What it is |
 |---------|-----------|
-| **Workspace** | Shared environment. All Kunomax agents under one workspace see the same user identity. |
+| **Workspace** | Shared environment. All Max agents under one workspace see the same user identity. |
 | **User peer** (`peerName`) | The human. Shared across agents in the workspace. |
-| **AI peer** (`aiPeer`) | One per Kunomax agent. Host key `kunomax` → default; `kunomax.<profile>` for others. |
+| **AI peer** (`aiPeer`) | One per Max agent. Host key `max` → default; `max.<profile>` for others. |
 | **Observation** | Per-peer toggles controlling what Honcho models from whose messages. `directional` (default, all four on) or `unified` (single-observer pool). |
 
 ### New agent, fresh Honcho peer [#new-profile-fresh-honcho-peer]
 
 ```bash
-kunomax profile create coder --clone
+max profile create coder --clone
 ```
 
-`--clone` (which carries `memory.provider: honcho`) lets the Honcho plugin create a `kunomax_coder` host block in `honcho.json` with `aiPeer: "coder"`, shared `workspace`, inherited `peerName`, `recallMode`, `writeFrequency`, `observation`, etc. The AI peer is eagerly created in Honcho so it exists before the first message. `kunomax profile rename` lets the plugin re-key that host block, keeping its peers. Both need a Honcho plugin version with the profile hooks.
+`--clone` (which carries `memory.provider: honcho`) lets the Honcho plugin create a `max_coder` host block in `honcho.json` with `aiPeer: "coder"`, shared `workspace`, inherited `peerName`, `recallMode`, `writeFrequency`, `observation`, etc. The AI peer is eagerly created in Honcho so it exists before the first message. `max profile rename` lets the plugin re-key that host block, keeping its peers. Both need a Honcho plugin version with the profile hooks.
 
 ### Existing agents, backfill Honcho peers [#existing-profiles-backfill-honcho-peers]
 
 ```bash
-kunomax honcho sync
+max honcho sync
 ```
 
-Scans every Kunomax agent, creates host blocks for any agent without one, inherits settings from the default `kunomax` block, and creates the new AI peers eagerly. Idempotent — skips agents that already have a host block. `kunomax update` no longer does this for you: run it once for agents created before Honcho was set up.
+Scans every Max agent, creates host blocks for any agent without one, inherits settings from the default `max` block, and creates the new AI peers eagerly. Idempotent — skips agents that already have a host block. `max update` no longer does this for you: run it once for agents created before Honcho was set up.
 
 ### Per-agent observation [#per-profile-observation]
 
 Each host block can override the observation config independently. Example: a code-focused agent where the AI peer observes the user but doesn't self-model:
 
 ```json
-"kunomax.coder": {
+"max.coder": {
   "aiPeer": "coder",
   "observation": {
     "user": { "observeMe": true, "observeOthers": true },
@@ -224,7 +224,7 @@ The peer model above covers CLI, TUI, and desktop sessions, where every conversa
 | `userPeerAliases` | Maps specific runtime IDs to peers (`{"7654321": "alice"}`). The home for routing distinct identities — including agents that each carry their own peer |
 | `runtimePeerPrefix` | Namespaces any unmapped runtime ID (`telegram_7654321`) so platforms with same-shaped IDs don't collide |
 
-Off-gateway these keys do nothing. `kunomax memory setup` only prompts for them when it detects a connected gateway platform. See the [Honcho page](./honcho.md#gateway-identity-mapping) for the resolver ladder and the setup flow.
+Off-gateway these keys do nothing. `max memory setup` only prompts for them when it detects a connected gateway platform. See the [Honcho page](./honcho.md#gateway-identity-mapping) for the resolver ladder and the setup flow.
 
 <details>
 <summary>Full honcho.json example (multi-agent)</summary>
@@ -232,13 +232,13 @@ Off-gateway these keys do nothing. `kunomax memory setup` only prompts for them 
 ```json
 {
   "apiKey": "your-key",
-  "workspace": "kunomax",
+  "workspace": "max",
   "peerName": "eri",
   "hosts": {
-    "kunomax": {
+    "max": {
       "enabled": true,
-      "aiPeer": "kunomax",
-      "workspace": "kunomax",
+      "aiPeer": "max",
+      "workspace": "max",
       "peerName": "eri",
       "recallMode": "hybrid",
       "writeFrequency": "async",
@@ -256,10 +256,10 @@ Off-gateway these keys do nothing. `kunomax memory setup` only prompts for them 
       "messageMaxChars": 25000,
       "saveMessages": true
     },
-    "kunomax.coder": {
+    "max.coder": {
       "enabled": true,
       "aiPeer": "coder",
-      "workspace": "kunomax",
+      "workspace": "max",
       "peerName": "eri",
       "recallMode": "tools",
       "observation": {
@@ -267,10 +267,10 @@ Off-gateway these keys do nothing. `kunomax memory setup` only prompts for them 
         "ai": { "observeMe": true, "observeOthers": true }
       }
     },
-    "kunomax.writer": {
+    "max.writer": {
       "enabled": true,
       "aiPeer": "writer",
-      "workspace": "kunomax",
+      "workspace": "max",
       "peerName": "eri"
     }
   },
@@ -282,11 +282,11 @@ Off-gateway these keys do nothing. `kunomax memory setup` only prompts for them 
 
 </details>
 
-See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/kunomax-plugin-honcho) and [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/kunomax).
+See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/max-plugin-honcho) and [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/max).
 
 #### Upgrading from the bundled Honcho
 
-Earlier Kunomax releases shipped Honcho in-tree. If an agent still has `memory.provider: honcho`, Kunomax installs the catalog plugin automatically the next time it starts or runs `kunomax update` — your `~/.honcho/config.json` (or `$KUNOMAX_HOME/honcho.json`), host blocks, peers and session mappings are read exactly as before, so no memory is lost. To do it by hand, or on a machine without network access at startup, run `kunomax plugins install honcho`.
+Earlier Max releases shipped Honcho in-tree. If an agent still has `memory.provider: honcho`, Max installs the catalog plugin automatically the next time it starts or runs `max update` — your `~/.honcho/config.json` (or `$MAX_HOME/honcho.json`), host blocks, peers and session mappings are read exactly as before, so no memory is lost. To do it by hand, or on a machine without network access at startup, run `max plugins install honcho`.
 
 
 ---
@@ -294,7 +294,7 @@ Earlier Kunomax releases shipped Honcho in-tree. If an agent still has `memory.p
 ### OpenViking
 
 :::info[Plugin catalog]
-OpenViking is maintained by Volcengine and installed from the [plugin catalog](./plugins.md) rather than bundled with Kunomax. Source: [volcengine/OpenViking — examples/kunomax-plugin](https://github.com/volcengine/OpenViking/tree/main/examples/kunomax-plugin). Existing setups are migrated automatically — see [Migrating from bundled OpenViking](#migrating-from-bundled-openviking).
+OpenViking is maintained by Volcengine and installed from the [plugin catalog](./plugins.md) rather than bundled with Max. Source: [volcengine/OpenViking — examples/max-plugin](https://github.com/volcengine/OpenViking/tree/main/examples/max-plugin). Existing setups are migrated automatically — see [Migrating from bundled OpenViking](#migrating-from-bundled-openviking).
 :::
 
 Context database by Volcengine (ByteDance) with filesystem-style knowledge hierarchy, tiered retrieval, and automatic memory extraction into 6 categories.
@@ -302,7 +302,7 @@ Context database by Volcengine (ByteDance) with filesystem-style knowledge hiera
 | | |
 |---|---|
 | **Best for** | Self-hosted knowledge management with structured browsing |
-| **Requires** | `kunomax plugins install openviking`; OpenViking initialized, validated, and running |
+| **Requires** | `max plugins install openviking`; OpenViking initialized, validated, and running |
 | **Data storage** | Self-hosted (local or cloud) |
 | **Cost** | Free (open-source, AGPL-3.0) |
 
@@ -315,17 +315,17 @@ openviking-server init
 openviking-server doctor
 openviking-server
 
-# Then install and configure the Kunomax plugin
-kunomax plugins install openviking
-kunomax memory setup    # select "openviking"
+# Then install and configure the Max plugin
+max plugins install openviking
+max memory setup    # select "openviking"
 # Or manually:
-kunomax config set memory.provider openviking
+max config set memory.provider openviking
 ```
 
-`kunomax memory setup` can reuse or copy connection values from
+`max memory setup` can reuse or copy connection values from
 `~/.openviking/ovcli.conf`. Manual setup uses the active agent's `.env` file;
-for the default agent that is `~/.kunomax/.env`, and for named agents use
-`~/.kunomax/profiles/<profile>/.env`.
+for the default agent that is `~/.max/.env`, and for named agents use
+`~/.max/profiles/<profile>/.env`.
 
 ```text
 OPENVIKING_ENDPOINT=http://127.0.0.1:1933
@@ -341,9 +341,9 @@ live in `ovcli.conf` (`OPENVIKING_CLI_CONFIG_FILE` or
 
 When the endpoint is local and nothing is listening, the plugin starts
 `openviking-server` in the background. At the cataloged version that server
-inherits the full Kunomax process environment (minus `PYTHONPATH`), including
+inherits the full Max process environment (minus `PYTHONPATH`), including
 any bot, gateway or relay tokens set there. If that matters to you, start
-`openviking-server` yourself before Kunomax so the plugin never spawns it.
+`openviking-server` yourself before Max so the plugin never spawns it.
 The fix is tracked upstream in
 [volcengine/OpenViking#5553](https://github.com/volcengine/OpenViking/pull/5553).
 
@@ -353,7 +353,7 @@ The fix is tracked upstream in
 - `viking://` URI scheme for hierarchical knowledge browsing
 
 `OPENVIKING_ACCOUNT` and `OPENVIKING_USER` are used for local/trusted mode.
-Peer identity is optional. By default, Kunomax sends no peer ID and writes
+Peer identity is optional. By default, Max sends no peer ID and writes
 explicit memories to `viking://user/<user>/memories/...`. Setup does not ask
 for a peer ID. For separate assistant context, set
 `memory.openviking.agent: work-assistant` in `config.yaml`.
@@ -364,30 +364,30 @@ linked OpenViking config. Existing memories are not moved or deleted.
 With no peer ID, default search covers user memory and existing peer memories
 under the same OpenViking user. Old peer memories remain searchable at their
 existing paths. Ranking and result limits determine which memories are returned.
-Set `memory.openviking.agent: kunomax` to restore the old peer-scoped writes.
+Set `memory.openviking.agent: max` to restore the old peer-scoped writes.
 Memories written at user scope before this change stay there and remain
 searchable. The setting changes future writes, not existing memory locations.
 
-Kunomax sends `User-Agent: openviking-memory-kunomax/<version>` on OpenViking
+Max sends `User-Agent: openviking-memory-max/<version>` on OpenViking
 requests. This standard harness identifier contains no per-user identifier and
 does not add a separate request.
 
 ### Migrating from bundled OpenViking
 
-OpenViking used to ship inside the Kunomax tree. If your `config.yaml` already has `memory.provider: openviking`, there is nothing to do for most users:
+OpenViking used to ship inside the Max tree. If your `config.yaml` already has `memory.provider: openviking`, there is nothing to do for most users:
 
-- `kunomax update` installs the catalog plugin into every agent home that names the provider.
-- If the plugin is still missing on the first agent start (`kunomax chat`, the gateway, Desktop), Kunomax installs it and tells you it did.
-- With `security.allow_lazy_installs: false` the agent-start path does not install anything; it prints the exact `kunomax plugins install openviking` command instead.
+- `max update` installs the catalog plugin into every agent home that names the provider.
+- If the plugin is still missing on the first agent start (`max chat`, the gateway, Desktop), Max installs it and tells you it did.
+- With `security.allow_lazy_installs: false` the agent-start path does not install anything; it prints the exact `max plugins install openviking` command instead.
 
-`memory.provider`, `memory.openviking.*`, the `OPENVIKING_*` keys in `.env`, `~/.openviking/` and the memories on your OpenViking server are untouched. Verify with `kunomax memory status` and `kunomax plugins list`.
+`memory.provider`, `memory.openviking.*`, the `OPENVIKING_*` keys in `.env`, `~/.openviking/` and the memories on your OpenViking server are untouched. Verify with `max memory status` and `max plugins list`.
 
 ---
 
 ### Mem0
 
 :::info[Plugin catalog]
-Mem0 is maintained by Mem0 and installed from the [plugin catalog](./plugins.md) rather than bundled with Kunomax. Source: [mem0ai/mem0 — integrations/kunomax-plugin-mem0](https://github.com/mem0ai/mem0/tree/main/integrations/kunomax-plugin-mem0). Existing setups are migrated automatically — see [Migrating from bundled Mem0](#migrating-from-bundled-mem0).
+Mem0 is maintained by Mem0 and installed from the [plugin catalog](./plugins.md) rather than bundled with Max. Source: [mem0ai/mem0 — integrations/max-plugin-mem0](https://github.com/mem0ai/mem0/tree/main/integrations/max-plugin-mem0). Existing setups are migrated automatically — see [Migrating from bundled Mem0](#migrating-from-bundled-mem0).
 :::
 
 Server-side LLM fact extraction with semantic search, reranking, and automatic deduplication. Three connection modes: **Platform** (Mem0 Cloud), **self-hosted dashboard** (a Mem0 server you run via Docker), and **OSS** (Mem0 in-process with your own LLM + vector store).
@@ -395,49 +395,49 @@ Server-side LLM fact extraction with semantic search, reranking, and automatic d
 | | |
 |---|---|
 | **Best for** | Hands-off memory management — Mem0 handles extraction automatically |
-| **Requires** | `kunomax plugins install mem0` (installs the Mem0 SDK with the plugin); API key (platform), a running Mem0 server (self-hosted dashboard), or an LLM + vector store (OSS) |
+| **Requires** | `max plugins install mem0` (installs the Mem0 SDK with the plugin); API key (platform), a running Mem0 server (self-hosted dashboard), or an LLM + vector store (OSS) |
 | **Data storage** | Mem0 Cloud (platform), your own Mem0 server (self-hosted dashboard), or in-process (OSS) |
 | **Cost** | Mem0 pricing (platform) / free (self-hosted or OSS) |
 
 The mem0ai SDK sends anonymous PostHog usage telemetry unless `MEM0_TELEMETRY=false` is set in
-your shell or `~/.kunomax/.env`.
+your shell or `~/.max/.env`.
 
 **Tools (4):** `mem0_search` (semantic search; optional reranking in platform mode, off by default), `mem0_add` (store verbatim facts), `mem0_update` (update by ID), `mem0_delete` (delete by ID)
 
 **Setup (Platform):**
 ```bash
-kunomax plugins install mem0   # from the plugin catalog
-kunomax memory setup    # select "mem0" → "Platform"
+max plugins install mem0   # from the plugin catalog
+max memory setup    # select "mem0" → "Platform"
 # Or manually:
-kunomax config set memory.provider mem0
-echo "MEM0_API_KEY=your-key" >> ~/.kunomax/.env
+max config set memory.provider mem0
+echo "MEM0_API_KEY=your-key" >> ~/.max/.env
 ```
 
 **Setup (OSS):**
 ```bash
-kunomax memory setup    # select "mem0" → "Open Source (self-hosted)"
+max memory setup    # select "mem0" → "Open Source (self-hosted)"
 # Or via flags:
-kunomax memory setup mem0 --mode oss --oss-llm openai --oss-llm-key sk-... --oss-vector qdrant
+max memory setup mem0 --mode oss --oss-llm openai --oss-llm-key sk-... --oss-vector qdrant
 ```
 
 Preview without writing files:
 ```bash
-kunomax memory setup mem0 --mode oss --oss-llm-key sk-... --dry-run
+max memory setup mem0 --mode oss --oss-llm-key sk-... --dry-run
 ```
 
 **Setup (Self-Hosted Dashboard):** connect to a Mem0 server you run via Docker (the dashboard's REST API):
 
 ```bash
-kunomax memory setup    # select "mem0" → "Self-hosted server"
+max memory setup    # select "mem0" → "Self-hosted server"
 # Or via flags:
-kunomax memory setup mem0 --mode selfhosted --host http://localhost:8888 --api-key your-admin-api-key
+max memory setup mem0 --mode selfhosted --host http://localhost:8888 --api-key your-admin-api-key
 ```
 
 Or configure manually — either as env vars:
 
 ```bash
-echo "MEM0_HOST=http://localhost:8888" >> ~/.kunomax/.env
-echo "MEM0_API_KEY=your-admin-api-key" >> ~/.kunomax/.env
+echo "MEM0_HOST=http://localhost:8888" >> ~/.max/.env
+echo "MEM0_API_KEY=your-admin-api-key" >> ~/.max/.env
 ```
 
 or in `mem0.json`:
@@ -448,14 +448,14 @@ or in `mem0.json`:
 
 The plugin authenticates with `X-API-Key` and uses the server's `/search` / `/memories` routes. `api_key` is optional (omit only for `AUTH_DISABLED` servers). Don't set `mode: oss` — it takes precedence over `host`.
 
-**Config:** `$KUNOMAX_HOME/mem0.json` (behavioral settings). Only the secret `MEM0_API_KEY` belongs in `~/.kunomax/.env`.
+**Config:** `$MAX_HOME/mem0.json` (behavioral settings). Only the secret `MEM0_API_KEY` belongs in `~/.max/.env`.
 
 | Key | Default | Description |
 |-----|---------|-------------|
 | `mode` | `platform` | `platform` (Mem0 Cloud) or `oss` (self-managed, in-process) |
 | `host` | — | Self-hosted Mem0 server URL (Docker dashboard). Routes over HTTP with `X-API-Key`; don't combine with `mode: oss` |
-| `user_id` | `kunomax-user` | User identifier |
-| `agent_id` | `kunomax` | Agent identifier |
+| `user_id` | `max-user` | User identifier |
+| `agent_id` | `max` | Agent identifier |
 | `rerank` | `false` | Rerank search results for relevance (platform mode only) |
 | `sync_max_chars` | `450` | Per-message character cap applied before each turn is sent for fact extraction, cut at the last sentence boundary. The default fits 512-token embedders (Ollama `bge-small-zh-v1.5`, `all-minilm`); raise it (e.g. `6000`) for 8k-token embedders such as `text-embedding-3-small`, `jina-embeddings-v3` or `bge-m3` |
 
@@ -467,24 +467,24 @@ The plugin authenticates with `X-API-Key` and uses the server's `/search` / `/me
 | Embedder | openai, ollama |
 | Vector Store | qdrant (local/server), pgvector |
 
-**Switching modes:** Re-run `kunomax memory setup mem0 --mode <platform|selfhosted|oss>` or edit `mem0.json` directly.
+**Switching modes:** Re-run `max memory setup mem0 --mode <platform|selfhosted|oss>` or edit `mem0.json` directly.
 
 ### Migrating from bundled Mem0
 
-Mem0 used to ship inside the Kunomax tree (and as the `kunomax-agent[mem0]` pip extra). If your `config.yaml` already has `memory.provider: mem0`, there is nothing to do for most users:
+Mem0 used to ship inside the Max tree (and as the `max-agent[mem0]` pip extra). If your `config.yaml` already has `memory.provider: mem0`, there is nothing to do for most users:
 
-- `kunomax update` installs the catalog plugin into every agent home that names the provider.
-- If the plugin is still missing on the first agent start (`kunomax chat`, the gateway, Desktop), Kunomax installs it and tells you it did.
-- With `security.allow_lazy_installs: false` the agent-start path does not install anything; it prints the exact `kunomax plugins install mem0` command instead.
+- `max update` installs the catalog plugin into every agent home that names the provider.
+- If the plugin is still missing on the first agent start (`max chat`, the gateway, Desktop), Max installs it and tells you it did.
+- With `security.allow_lazy_installs: false` the agent-start path does not install anything; it prints the exact `max plugins install mem0` command instead.
 
-`memory.provider`, `$KUNOMAX_HOME/mem0.json`, the `MEM0_*` keys in `.env` and the memories stored in Mem0 Cloud, your Mem0 server or the local OSS store are untouched. Verify with `kunomax memory status` and `kunomax plugins list`.
+`memory.provider`, `$MAX_HOME/mem0.json`, the `MEM0_*` keys in `.env` and the memories stored in Mem0 Cloud, your Mem0 server or the local OSS store are untouched. Verify with `max memory status` and `max plugins list`.
 
 ---
 
 ### Hindsight
 
 :::info[Plugin catalog]
-Hindsight is maintained by [vectorize-io](https://github.com/vectorize-io/hindsight) and installed from the [plugin catalog](./plugins.md) rather than bundled with Kunomax. Setup details live in the upstream docs: [hindsight.vectorize.io/sdks/integrations/kunomax](https://hindsight.vectorize.io/sdks/integrations/kunomax).
+Hindsight is maintained by [vectorize-io](https://github.com/vectorize-io/hindsight) and installed from the [plugin catalog](./plugins.md) rather than bundled with Max. Setup details live in the upstream docs: [hindsight.vectorize.io/sdks/integrations/max](https://hindsight.vectorize.io/sdks/integrations/max).
 :::
 
 Long-term memory with knowledge graph, entity resolution, and multi-strategy retrieval. The `hindsight_reflect` tool provides cross-memory synthesis that no other provider offers. Automatically retains full conversation turns (including tool calls) with session-level document tracking.
@@ -492,7 +492,7 @@ Long-term memory with knowledge graph, entity resolution, and multi-strategy ret
 | | |
 |---|---|
 | **Best for** | Knowledge graph-based recall with entity relationships |
-| **Requires** | `kunomax plugins install hindsight`. Cloud: API key from [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io). Local: LLM API key (OpenAI, Groq, OpenRouter, etc.) |
+| **Requires** | `max plugins install hindsight`. Cloud: API key from [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io). Local: LLM API key (OpenAI, Groq, OpenRouter, etc.) |
 | **Data storage** | Hindsight Cloud, local embedded PostgreSQL, or an external local Hindsight server |
 | **Cost** | Hindsight pricing (cloud) or free (local) |
 
@@ -500,50 +500,50 @@ Long-term memory with knowledge graph, entity resolution, and multi-strategy ret
 
 **Setup:**
 ```bash
-kunomax plugins install hindsight   # from the plugin catalog; answer "Use 'hindsight' as the memory provider now?"
-kunomax memory setup                # select "hindsight"
+max plugins install hindsight   # from the plugin catalog; answer "Use 'hindsight' as the memory provider now?"
+max memory setup                # select "hindsight"
 # Or manually:
-kunomax config set memory.provider hindsight
-echo "HINDSIGHT_API_KEY=your-key" >> ~/.kunomax/.env
+max config set memory.provider hindsight
+echo "HINDSIGHT_API_KEY=your-key" >> ~/.max/.env
 ```
 
-The plugin lands in `~/.kunomax/plugins/hindsight/` (per agent home). A memory provider is activated by `memory.provider` in `config.yaml`, not `plugins.enabled`: accepting the install prompt (or passing `--enable`) sets it, and declining leaves it unchanged so `kunomax memory setup` can pick it later. `kunomax plugins enable hindsight` does not activate a memory provider. `kunomax memory setup`, `kunomax memory status`, `kunomax plugins list` and the dashboard Memory settings all work with the catalog-installed plugin. In local embedded mode the plugin installs `hindsight-all` on first use through Kunomax' lazy-install path, which honours `security.allow_lazy_installs`.
+The plugin lands in `~/.max/plugins/hindsight/` (per agent home). A memory provider is activated by `memory.provider` in `config.yaml`, not `plugins.enabled`: accepting the install prompt (or passing `--enable`) sets it, and declining leaves it unchanged so `max memory setup` can pick it later. `max plugins enable hindsight` does not activate a memory provider. `max memory setup`, `max memory status`, `max plugins list` and the dashboard Memory settings all work with the catalog-installed plugin. In local embedded mode the plugin installs `hindsight-all` on first use through Max' lazy-install path, which honours `security.allow_lazy_installs`.
 
-**Local mode UI:** `hindsight-embed -p kunomax ui start`
+**Local mode UI:** `hindsight-embed -p max ui start`
 
-**Config:** `$KUNOMAX_HOME/hindsight/config.json`
+**Config:** `$MAX_HOME/hindsight/config.json`
 
 | Key | Default | Description |
 |-----|---------|-------------|
 | `mode` | `cloud` | `cloud`, `local_embedded`, or `local_external` |
-| `bank_id` | `kunomax` | Memory bank identifier |
+| `bank_id` | `max` | Memory bank identifier |
 | `recall_budget` | `mid` | Recall thoroughness: `low` / `mid` / `high` |
 | `memory_mode` | `hybrid` | `hybrid` (context + tools), `context` (auto-inject only), `tools` (tools only) |
 | `auto_retain` | `true` | Automatically retain conversation turns |
 | `auto_recall` | `true` | Automatically recall memories before each turn |
 | `retain_async` | `true` | Process retain asynchronously on the server |
-| `retain_context` | `conversation between Kunomax Agent and the User` | Context label for retained memories |
+| `retain_context` | `conversation between Max Agent and the User` | Context label for retained memories |
 | `retain_tags` | — | Default tags applied to retained memories; merged with per-call tool tags |
 | `retain_source` | — | Optional `metadata.source` attached to retained memories |
 | `retain_user_prefix` | `User` | Label used before user turns in auto-retained transcripts |
 | `retain_assistant_prefix` | `Assistant` | Label used before assistant turns in auto-retained transcripts |
 | `recall_tags` | — | Tags to filter on recall |
 
-See the [upstream Kunomax integration docs](https://hindsight.vectorize.io/sdks/integrations/kunomax) for the full configuration reference.
+See the [upstream Max integration docs](https://hindsight.vectorize.io/sdks/integrations/max) for the full configuration reference.
 
 #### Migrating from bundled Hindsight
 
-Hindsight used to ship inside the Kunomax tree (and as the `kunomax-agent[hindsight]` pip extra). If your `config.yaml` already has `memory.provider: hindsight`, there is nothing to do for most users:
+Hindsight used to ship inside the Max tree (and as the `max-agent[hindsight]` pip extra). If your `config.yaml` already has `memory.provider: hindsight`, there is nothing to do for most users:
 
-- `kunomax update` installs the catalog plugin into every agent home that names the provider. Each line names the agent it is about. In a terminal it asks before preparing the plugin's Python dependencies; when several agents use the provider, the questions are asked once and the answers apply to all of them. Without a terminal (the Desktop app, a script, a service) nobody can answer, so each agent prepares them unattended when its `security.allow_lazy_installs` is on (the default); an agent with it off gets the exact `kunomax -p <profile> plugins install hindsight` command instead, and the other agents still migrate.
-- If the plugin is still missing on the first agent start (`kunomax chat`, Desktop, the gateway, …), Kunomax installs it, dependencies included, and shows ``✓ Memory provider 'hindsight' moved out of core — installed its plugin from the catalog (memory.provider and your stored memories are unchanged; check its settings with `kunomax memory status`).`` Messaging platforms get the line with the first reply.
-- When the agent-start install cannot happen, you see why instead of silently running without external memory: with `security.allow_lazy_installs: false` the warning names the install command for that agent; offline or declined installs show the error and the same command. After a failed attempt, agent starts in the next hour skip the install and only repeat the command; `kunomax update` always retries.
-- Agent start never asks a question (the chat prompt owns the terminal). A catalog provider that never shipped with Kunomax (for example `mnemosyne`) is therefore not installed on agent start: the warning names `kunomax plugins install <name>` for that agent, or install it from the dashboard/Desktop Plugins page.
+- `max update` installs the catalog plugin into every agent home that names the provider. Each line names the agent it is about. In a terminal it asks before preparing the plugin's Python dependencies; when several agents use the provider, the questions are asked once and the answers apply to all of them. Without a terminal (the Desktop app, a script, a service) nobody can answer, so each agent prepares them unattended when its `security.allow_lazy_installs` is on (the default); an agent with it off gets the exact `max -p <profile> plugins install hindsight` command instead, and the other agents still migrate.
+- If the plugin is still missing on the first agent start (`max chat`, Desktop, the gateway, …), Max installs it, dependencies included, and shows ``✓ Memory provider 'hindsight' moved out of core — installed its plugin from the catalog (memory.provider and your stored memories are unchanged; check its settings with `max memory status`).`` Messaging platforms get the line with the first reply.
+- When the agent-start install cannot happen, you see why instead of silently running without external memory: with `security.allow_lazy_installs: false` the warning names the install command for that agent; offline or declined installs show the error and the same command. After a failed attempt, agent starts in the next hour skip the install and only repeat the command; `max update` always retries.
+- Agent start never asks a question (the chat prompt owns the terminal). A catalog provider that never shipped with Max (for example `mnemosyne`) is therefore not installed on agent start: the warning names `max plugins install <name>` for that agent, or install it from the dashboard/Desktop Plugins page.
 
-What changes on disk: the plugin appears in `~/.kunomax/plugins/hindsight/` and `config.yaml` gains `plugins.enabled: [hindsight]`. `memory.provider`, `$KUNOMAX_HOME/hindsight/config.json`, `HINDSIGHT_API_KEY` in `.env` and your memory bank data are untouched. Verify with `kunomax memory status` (provider active) and `kunomax plugins list` (plugin installed and enabled).
+What changes on disk: the plugin appears in `~/.max/plugins/hindsight/` and `config.yaml` gains `plugins.enabled: [hindsight]`. `memory.provider`, `$MAX_HOME/hindsight/config.json`, `HINDSIGHT_API_KEY` in `.env` and your memory bank data are untouched. Verify with `max memory status` (provider active) and `max plugins list` (plugin installed and enabled).
 
 :::warning[Where the plugin reads its config]
-Hindsight reads `$KUNOMAX_HOME/hindsight/config.json` (per agent home), `~/.hindsight/config.json` (legacy shared), and the `HINDSIGHT_*` variables in `.env`. It does not read a `memory.hindsight` section of `config.yaml`: a `memory.hindsight.*` key there is ignored. Edit the plugin's own `config.json` (key table above) or use `kunomax memory setup`.
+Hindsight reads `$MAX_HOME/hindsight/config.json` (per agent home), `~/.hindsight/config.json` (legacy shared), and the `HINDSIGHT_*` variables in `.env`. It does not read a `memory.hindsight` section of `config.yaml`: a `memory.hindsight.*` key there is ignored. Edit the plugin's own `config.json` (key table above) or use `max memory setup`.
 :::
 
 ---
@@ -551,7 +551,7 @@ Hindsight reads `$KUNOMAX_HOME/hindsight/config.json` (per agent home), `~/.hind
 ### Holographic
 
 :::info[Plugin catalog]
-Holographic is maintained by [itpartypattaya](https://github.com/itpartypattaya/kunomax-plugin-holographic) and installed from the [plugin catalog](./plugins.md) rather than bundled with Kunomax. It is the provider that used to ship in-tree, with the same provider name, settings and database. Existing setups are migrated automatically — see [Migrating from bundled Holographic](#migrating-from-bundled-holographic).
+Holographic is maintained by [itpartypattaya](https://github.com/itpartypattaya/max-plugin-holographic) and installed from the [plugin catalog](./plugins.md) rather than bundled with Max. It is the provider that used to ship in-tree, with the same provider name, settings and database. Existing setups are migrated automatically — see [Migrating from bundled Holographic](#migrating-from-bundled-holographic).
 :::
 
 Local SQLite fact store with FTS5 full-text search, trust scoring, and HRR (Holographic Reduced Representations) for compositional algebraic queries.
@@ -567,17 +567,17 @@ Local SQLite fact store with FTS5 full-text search, trust scoring, and HRR (Holo
 
 **Setup:**
 ```bash
-kunomax plugins install holographic   # from the plugin catalog
-kunomax memory setup                  # select "holographic"
+max plugins install holographic   # from the plugin catalog
+max memory setup                  # select "holographic"
 # Or manually:
-kunomax config set memory.provider holographic
+max config set memory.provider holographic
 ```
 
-**Config:** `config.yaml` under `plugins.kunomax-memory-store`
+**Config:** `config.yaml` under `plugins.max-memory-store`
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `db_path` | `$KUNOMAX_HOME/memory_store.db` | SQLite database path |
+| `db_path` | `$MAX_HOME/memory_store.db` | SQLite database path |
 | `auto_extract` | `false` | Auto-extract facts at session end |
 | `default_trust` | `0.5` | Default trust score (0.0–1.0) |
 
@@ -587,26 +587,26 @@ kunomax config set memory.provider holographic
 - `contradict` — automated detection of conflicting facts
 - Trust scoring with asymmetric feedback (+0.05 helpful / -0.10 unhelpful)
 
-The catalog plugin has its own release notes and options beyond this list; see its [README](https://github.com/itpartypattaya/kunomax-plugin-holographic) for the current tool actions and settings.
+The catalog plugin has its own release notes and options beyond this list; see its [README](https://github.com/itpartypattaya/max-plugin-holographic) for the current tool actions and settings.
 
 #### Migrating from bundled Holographic
 
-Holographic used to ship inside the Kunomax tree. If your `config.yaml` already has `memory.provider: holographic`, there is nothing to do:
+Holographic used to ship inside the Max tree. If your `config.yaml` already has `memory.provider: holographic`, there is nothing to do:
 
-- `kunomax update` installs the catalog plugin into every agent home that names the provider.
-- If the plugin is still missing on the first agent start (`kunomax chat`, the gateway, Desktop), Kunomax installs it and tells you it did.
-- With `security.allow_lazy_installs: false` the agent-start path does not install anything; it prints the exact `kunomax plugins install holographic` command instead.
+- `max update` installs the catalog plugin into every agent home that names the provider.
+- If the plugin is still missing on the first agent start (`max chat`, the gateway, Desktop), Max installs it and tells you it did.
+- With `security.allow_lazy_installs: false` the agent-start path does not install anything; it prints the exact `max plugins install holographic` command instead.
 
-Your facts (`$KUNOMAX_HOME/memory_store.db`, or the `db_path` you set) and your `plugins.kunomax-memory-store` settings are read exactly as before, so no memory is lost. Verify with `kunomax memory status` and `kunomax plugins list`.
+Your facts (`$MAX_HOME/memory_store.db`, or the `db_path` you set) and your `plugins.max-memory-store` settings are read exactly as before, so no memory is lost. Verify with `max memory status` and `max plugins list`.
 
-If you installed Kunomax's interim copy by URL (`NousResearch/kunomax-plugin-holographic`, now archived), `kunomax plugins update holographic` moves it onto the catalog entry; your data stays where it is.
+If you installed Max's interim copy by URL (`NousResearch/max-plugin-holographic`, now archived), `max plugins update holographic` moves it onto the catalog entry; your data stays where it is.
 
 ---
 
 ### Supermemory
 
 :::info[Plugin catalog]
-Supermemory is maintained by Supermemory and installed from the [plugin catalog](./plugins.md) rather than bundled with Kunomax. Source and full configuration reference: [supermemoryai/kunomax-supermemory](https://github.com/supermemoryai/kunomax-supermemory). Existing setups are migrated automatically — see [Migrating from bundled Supermemory](#migrating-from-bundled-supermemory).
+Supermemory is maintained by Supermemory and installed from the [plugin catalog](./plugins.md) rather than bundled with Max. Source and full configuration reference: [supermemoryai/max-supermemory](https://github.com/supermemoryai/max-supermemory). Existing setups are migrated automatically — see [Migrating from bundled Supermemory](#migrating-from-bundled-supermemory).
 :::
 
 Semantic long-term memory with profile recall, semantic search, explicit memory tools, and per-turn conversation capture (one document per session per 4-hour window).
@@ -614,7 +614,7 @@ Semantic long-term memory with profile recall, semantic search, explicit memory 
 | | |
 |---|---|
 | **Best for** | Semantic recall with user profiling and session-level graph building |
-| **Requires** | `kunomax plugins install supermemory` (installs the Supermemory SDK with the plugin); [cloud API key](http://app.supermemory.ai/integrations?connect=kunomax), or a [self-hosted server](https://supermemory.ai/docs/self-hosting/overview) |
+| **Requires** | `max plugins install supermemory` (installs the Supermemory SDK with the plugin); [cloud API key](http://app.supermemory.ai/integrations?connect=max), or a [self-hosted server](https://supermemory.ai/docs/self-hosting/overview) |
 | **Data storage** | Supermemory Cloud or self-hosted |
 | **Cost** | Supermemory pricing (cloud) / free (self-hosted) |
 
@@ -622,11 +622,11 @@ Semantic long-term memory with profile recall, semantic search, explicit memory 
 
 **Setup:**
 ```bash
-kunomax plugins install supermemory   # from the plugin catalog
-kunomax memory setup                  # select "supermemory"
+max plugins install supermemory   # from the plugin catalog
+max memory setup                  # select "supermemory"
 # Or manually:
-kunomax config set memory.provider supermemory
-echo 'SUPERMEMORY_API_KEY=***' >> ~/.kunomax/.env
+max config set memory.provider supermemory
+echo 'SUPERMEMORY_API_KEY=***' >> ~/.max/.env
 ```
 
 Self-hosted setup:
@@ -635,8 +635,8 @@ Self-hosted setup:
 npx supermemory local
 ```
 
-After `kunomax plugins install supermemory` and before running `kunomax memory setup`, set `base_url` in
-`$KUNOMAX_HOME/supermemory.json`:
+After `max plugins install supermemory` and before running `max memory setup`, set `base_url` in
+`$MAX_HOME/supermemory.json`:
 
 ```json
 {
@@ -644,16 +644,16 @@ After `kunomax plugins install supermemory` and before running `kunomax memory s
 }
 ```
 
-Then run `kunomax memory setup` and enter the API key printed by the local
+Then run `max memory setup` and enter the API key printed by the local
 server. Configuring the endpoint first ensures the setup connection probe also
 stays local.
 
-**Config:** `$KUNOMAX_HOME/supermemory.json`
+**Config:** `$MAX_HOME/supermemory.json`
 
 | Key | Default | Description |
 |-----|---------|-------------|
 | `base_url` | `https://api.supermemory.ai` | API endpoint for hosted or self-hosted Supermemory. Takes priority over `SUPERMEMORY_BASE_URL`. |
-| `container_tag` | `kunomax` | Container tag used for search and writes. Supports `{identity}` template for agent-scoped tags. |
+| `container_tag` | `max` | Container tag used for search and writes. Supports `{identity}` template for agent-scoped tags. |
 | `auto_recall` | `true` | Inject relevant memory context before turns |
 | `auto_capture` | `true` | Store cleaned user-assistant turns after each response |
 | `max_recall_results` | `10` | Max recalled items to format into context |
@@ -672,7 +672,7 @@ Base URL precedence is `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:
 - Failed turn writes are retried (at-least-once) on the next turn, session end, `/reset`, or shutdown
 - End-to-end self-hosted routing — SDK and probe requests use the same configured endpoint
 - Profile facts injected on first turn and at configurable intervals
-- **Agent-scoped containers** — use `{identity}` in `container_tag` (e.g. `kunomax-{identity}` → `kunomax-coder`) to isolate memories per Kunomax agent
+- **Agent-scoped containers** — use `{identity}` in `container_tag` (e.g. `max-{identity}` → `max-coder`) to isolate memories per Max agent
 - **Multi-container mode** — enable `enable_custom_container_tags` with a `custom_containers` list to let the agent read/write across named containers. Automatic operations stay on the primary container.
 
 <details>
@@ -680,7 +680,7 @@ Base URL precedence is `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:
 
 ```json
 {
-  "container_tag": "kunomax",
+  "container_tag": "max",
   "enable_custom_container_tags": true,
   "custom_containers": ["project-alpha", "shared-knowledge"],
   "custom_container_instructions": "Use project-alpha for coding context."
@@ -693,36 +693,36 @@ Base URL precedence is `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:
 
 ### Migrating from bundled Supermemory
 
-Supermemory used to ship inside the Kunomax tree (and as the `kunomax-agent[supermemory]` pip extra). If your `config.yaml` already has `memory.provider: supermemory`, there is nothing to do for most users:
+Supermemory used to ship inside the Max tree (and as the `max-agent[supermemory]` pip extra). If your `config.yaml` already has `memory.provider: supermemory`, there is nothing to do for most users:
 
-- `kunomax update` installs the catalog plugin into every agent home that names the provider. Without a terminal (the Desktop app, a script, a service) an agent with `security.allow_lazy_installs: false` gets the `kunomax -p <profile> plugins install supermemory` command instead.
-- If the plugin is still missing on the first agent start (`kunomax chat`, the gateway, …), Kunomax installs it and prints `✓ Memory provider 'supermemory' moved out of core — installed its plugin from the catalog (your memory.supermemory settings and data are unchanged).`
-- With `security.allow_lazy_installs: false`, the agent-start path instead logs one line — ``Memory provider 'supermemory' is not installed; security.allow_lazy_installs is off — run `kunomax plugins install supermemory`.`` — and you run `kunomax plugins install supermemory` yourself.
+- `max update` installs the catalog plugin into every agent home that names the provider. Without a terminal (the Desktop app, a script, a service) an agent with `security.allow_lazy_installs: false` gets the `max -p <profile> plugins install supermemory` command instead.
+- If the plugin is still missing on the first agent start (`max chat`, the gateway, …), Max installs it and prints `✓ Memory provider 'supermemory' moved out of core — installed its plugin from the catalog (your memory.supermemory settings and data are unchanged).`
+- With `security.allow_lazy_installs: false`, the agent-start path instead logs one line — ``Memory provider 'supermemory' is not installed; security.allow_lazy_installs is off — run `max plugins install supermemory`.`` — and you run `max plugins install supermemory` yourself.
 
-What changes on disk: the plugin appears in `~/.kunomax/plugins/supermemory/` and `config.yaml` gains `plugins.enabled: [supermemory]`. The Supermemory SDK is installed from the plugin's own package metadata, so the `kunomax-agent[supermemory]` extra is no longer needed. `memory.provider`, `$KUNOMAX_HOME/supermemory.json`, the `SUPERMEMORY_*` keys in `.env` and the memories stored in your Supermemory account are untouched. Verify with `kunomax memory status` (provider active) and `kunomax plugins list` (plugin installed and enabled).
+What changes on disk: the plugin appears in `~/.max/plugins/supermemory/` and `config.yaml` gains `plugins.enabled: [supermemory]`. The Supermemory SDK is installed from the plugin's own package metadata, so the `max-agent[supermemory]` extra is no longer needed. `memory.provider`, `$MAX_HOME/supermemory.json`, the `SUPERMEMORY_*` keys in `.env` and the memories stored in your Supermemory account are untouched. Verify with `max memory status` (provider active) and `max plugins list` (plugin installed and enabled).
 
-### ByteRover and RetainDB (Kunomax Labs)
+### ByteRover and RetainDB (Max Labs)
 
-:::caution[Kunomax Labs plugins: not supported]
-ByteRover and RetainDB used to ship inside Kunomax. They now install from the plugin catalog as
-[Kunomax Labs](https://github.com/aurotrone/kunomax-labs-plugins) plugins: built by Kunomax,
+:::caution[Max Labs plugins: not supported]
+ByteRover and RetainDB used to ship inside Max. They now install from the plugin catalog as
+[Max Labs](https://github.com/aurotrone/max-labs-plugins) plugins: built by Max,
 **not supported**, and likely not maintained going forward. Fixes from the community are welcome.
 An agent that already had `memory.provider: byterover` or `retaindb` gets the plugin installed
 automatically (same migration as the other providers below) with a one-time notice saying so.
 When a cron job migrates first, the notice waits for your next CLI, TUI, Desktop or chat session.
-An agent whose `plugins.disabled` lists the provider is left alone. The plugins need Kunomax 0.22.0
+An agent whose `plugins.disabled` lists the provider is left alone. The plugins need Max 0.22.0
 or newer.
 :::
 
 **ByteRover** — persistent memory via the external `brv` CLI: a hierarchical knowledge tree with
 tiered retrieval (fuzzy text, then LLM-driven search), local-first with optional cloud sync
 (`BRV_API_KEY`). Tools: `brv_query`, `brv_curate`, `brv_status`. Knowledge tree at
-`$KUNOMAX_HOME/byterover/`.
+`$MAX_HOME/byterover/`.
 
 ```bash
 npm install -g byterover-cli          # the brv CLI (installed separately)
-kunomax plugins install byterover
-kunomax config set memory.provider byterover
+max plugins install byterover
+max config set memory.provider byterover
 ```
 
 **RetainDB** — cloud memory API (paid RetainDB account, `RETAINDB_API_KEY`; `RETAINDB_BASE_URL`
@@ -730,9 +730,9 @@ for a self-hosted instance) with hybrid search over seven memory types, a user p
 remember/forget tools and a file store. Project names are derived per agent.
 
 ```bash
-kunomax plugins install retaindb
-kunomax config set memory.provider retaindb
-echo "RETAINDB_API_KEY=your-key" >> ~/.kunomax/.env
+max plugins install retaindb
+max config set memory.provider retaindb
+echo "RETAINDB_API_KEY=your-key" >> ~/.max/.env
 ```
 
 ---
@@ -744,7 +744,7 @@ Structured long-term memory using Memori Cloud, with background completed-turn c
 | | |
 |---|---|
 | **Best for** | Agent-controlled recall with structured project and session attribution |
-| **Requires** | Externally supplied `kunomax-memori` CLI and provider integration + [Memori API key](https://app.memorilabs.ai/signup) |
+| **Requires** | Externally supplied `max-memori` CLI and provider integration + [Memori API key](https://app.memorilabs.ai/signup) |
 | **Data storage** | Memori Cloud |
 | **Cost** | Memori pricing |
 
@@ -752,24 +752,24 @@ Structured long-term memory using Memori Cloud, with background completed-turn c
 
 **Setup:**
 
-`kunomax-memori` is an external integration, not a managed PM tool name. Follow
+`max-memori` is an external integration, not a managed PM tool name. Follow
 its publisher's instructions to install the CLI in an independent environment.
-Before running its installer, confirm that it targets the intended Kunomax home
+Before running its installer, confirm that it targets the intended Max home
 and supplies a provider with declared Python dependencies. Do not let an external
-installer pip-install into Kunomax's selected environment. CLI availability alone
-does not make the Python provider available inside Kunomax; an entry-point-only
+installer pip-install into Max's selected environment. CLI availability alone
+does not make the Python provider available inside Max; an entry-point-only
 distribution needs an owner-managed build that includes it.
 
 ```bash
 # Run only after confirming the external installer's integration contract above.
-kunomax-memori install
-kunomax config set memory.provider memori
-kunomax memory setup
+max-memori install
+max config set memory.provider memori
+max memory setup
 ```
 
 If the installer does not support PM-managed directory-provider admission, ask
-the publisher for that integration rather than inventing a `kunomax pm install`
-package command. Restart Kunomax after successful dependency preparation.
+the publisher for that integration rather than inventing a `max pm install`
+package command. Restart Max after successful dependency preparation.
 
 ---
 
@@ -777,28 +777,28 @@ package command. Restart Kunomax after successful dependency preparation.
 
 | Provider | Storage | Cost | Tools | Dependencies | Unique Feature |
 |----------|---------|------|-------|-------------|----------------|
-| **Honcho** (plugin catalog) | Cloud/Self-hosted | Paid/Free | 5 | `kunomax plugins install honcho` | Dialectic user modeling + session-scoped context |
-| **OpenViking** (plugin catalog) | Self-hosted | Free | 6 | `kunomax plugins install openviking` + server | Filesystem hierarchy + tiered loading |
-| **Mem0** (plugin catalog) | Cloud/Self-hosted | Free/Paid | 4 | `kunomax plugins install mem0` | Server-side LLM extraction + self-hosted/OSS modes |
-| **Hindsight** (plugin catalog) | Cloud/Local | Free/Paid | 3 | `kunomax plugins install hindsight` | Knowledge graph + reflect synthesis |
-| **Holographic** (plugin catalog) | Local | Free | 2 | `kunomax plugins install holographic` | HRR algebra + trust scoring |
-| **Supermemory** (plugin catalog) | Cloud/Self-hosted | Free/Paid | 4 | `kunomax plugins install supermemory` | Context fencing + session graph ingest + multi-container |
-| **ByteRover** (Kunomax Labs, unsupported) | Local/Cloud | Free/Paid | 3 | `kunomax plugins install byterover` + `brv` CLI | Pre-compression extraction |
-| **RetainDB** (Kunomax Labs, unsupported) | Cloud | Paid | 10 | `kunomax plugins install retaindb` | Delta compression |
-| **Memori** | Cloud | Free/Paid | 5 | `kunomax-memori` | Tool-aware memory + structured recall |
+| **Honcho** (plugin catalog) | Cloud/Self-hosted | Paid/Free | 5 | `max plugins install honcho` | Dialectic user modeling + session-scoped context |
+| **OpenViking** (plugin catalog) | Self-hosted | Free | 6 | `max plugins install openviking` + server | Filesystem hierarchy + tiered loading |
+| **Mem0** (plugin catalog) | Cloud/Self-hosted | Free/Paid | 4 | `max plugins install mem0` | Server-side LLM extraction + self-hosted/OSS modes |
+| **Hindsight** (plugin catalog) | Cloud/Local | Free/Paid | 3 | `max plugins install hindsight` | Knowledge graph + reflect synthesis |
+| **Holographic** (plugin catalog) | Local | Free | 2 | `max plugins install holographic` | HRR algebra + trust scoring |
+| **Supermemory** (plugin catalog) | Cloud/Self-hosted | Free/Paid | 4 | `max plugins install supermemory` | Context fencing + session graph ingest + multi-container |
+| **ByteRover** (Max Labs, unsupported) | Local/Cloud | Free/Paid | 3 | `max plugins install byterover` + `brv` CLI | Pre-compression extraction |
+| **RetainDB** (Max Labs, unsupported) | Cloud | Paid | 10 | `max plugins install retaindb` | Delta compression |
+| **Memori** | Cloud | Free/Paid | 5 | `max-memori` | Tool-aware memory + structured recall |
 
 ## Agent Isolation [#profile-isolation]
 
 Each provider's data is isolated per [agent](../profiles.md):
 
-- **Local storage providers** (Holographic, ByteRover) use `$KUNOMAX_HOME/` paths which differ per agent
-- **Config file providers** (Honcho, Mem0, Hindsight, Supermemory) store config in `$KUNOMAX_HOME/` so each agent has its own credentials
+- **Local storage providers** (Holographic, ByteRover) use `$MAX_HOME/` paths which differ per agent
+- **Config file providers** (Honcho, Mem0, Hindsight, Supermemory) store config in `$MAX_HOME/` so each agent has its own credentials
 - **Cloud providers** (RetainDB) auto-derive agent-scoped project names
 - **Env var providers** (OpenViking) are configured via each agent's `.env` file
 
 ## Providers Moving to the Plugin Catalog
 
-Memory providers are moving out of the Kunomax tree into their maintainers' own repositories,
+Memory providers are moving out of the Max tree into their maintainers' own repositories,
 published through the [plugin catalog](./plugins.md). Hindsight moved first (see
 [Migrating from bundled Hindsight](#migrating-from-bundled-hindsight)), then Honcho (see
 [Upgrading from the bundled Honcho](#upgrading-from-the-bundled-honcho)), Supermemory (see
@@ -808,19 +808,19 @@ published through the [plugin catalog](./plugins.md). Hindsight moved first (see
 maintained by itpartypattaya, see
 [Migrating from bundled Holographic](#migrating-from-bundled-holographic)). Nothing changes for you: the
 provider name, the settings it reads, its data directory and its tools stay the same.
-When a provider you have configured stops shipping with Kunomax, `kunomax update` installs its
-catalog plugin for every agent that names it (only providers that shipped with Kunomax: a
+When a provider you have configured stops shipping with Max, `max update` installs its
+catalog plugin for every agent that names it (only providers that shipped with Max: a
 `memory.provider` naming any other catalog plugin is never installed for you); if you update through the Desktop app, the
 agent does the same the first time it starts. Every outcome is shown to you — in the terminal,
 in Desktop, or with the first reply on a messaging platform. If the install cannot happen
 (`security.allow_lazy_installs: false`, offline, declined), the warning includes the exact
-`kunomax plugins install <name>` command.
+`max plugins install <name>` command.
 
 ByteRover and RetainDB found no maintainer, so they moved to the
-[Kunomax Labs](https://github.com/aurotrone/kunomax-labs-plugins) repository instead (built by
-Kunomax, not supported). They migrate the same way: `kunomax update` or the next agent start
+[Max Labs](https://github.com/aurotrone/max-labs-plugins) repository instead (built by
+Max, not supported). They migrate the same way: `max update` or the next agent start
 installs the catalog plugin for an agent that names one, and that install line adds once that it
-is now an unsupported Kunomax Labs plugin. Your config, data directory and keys stay as they are.
+is now an unsupported Max Labs plugin. Your config, data directory and keys stay as they are.
 
 ## Building a Memory Provider
 

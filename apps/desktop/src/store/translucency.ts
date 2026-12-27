@@ -2,7 +2,7 @@
  * Window translucency (see-through window).
  *
  * One lever, 0–100. Two modes decide HOW the desktop shows through — see
- * `@kunomax/shared/translucency`, which owns the mapping both this store and the
+ * `@max/shared/translucency`, which owns the mapping both this store and the
  * main process read.
  *
  * Settings are kept per light/dark appearance: a tint that reads as a whisper
@@ -15,7 +15,7 @@
  * The renderer owns the value and mirrors the resolved state to the main
  * process over IPC. Glass additionally needs page-level work, which lives
  * here: the field surfaces have to get out of the way for the platform
- * material underneath the web contents to read (see the `[data-kunomax-glass]`
+ * material underneath the web contents to read (see the `[data-max-glass]`
  * block in styles.css).
  */
 
@@ -42,7 +42,7 @@ import {
   type TranslucencyMode,
   type TranslucencyState,
   type TranslucencyValues
-} from '@kunomax/shared/translucency'
+} from '@max/shared/translucency'
 import { atom, computed } from 'nanostores'
 
 import { hostHas } from '@/lib/host-capabilities'
@@ -64,7 +64,7 @@ export type { Appearance }
 
 /**
  * Glass needs a native window material. Electron is authoritative (preload
- * sets `kunomaxDesktop.glassSupported` from `os.release()` so Win10 cannot
+ * sets `maxDesktop.glassSupported` from `os.release()` so Win10 cannot
  * sneak through). Tests and non-Electron shells fall back to a UA sniff —
  * Mac or Windows — which is why this file pins `navigator.platform` before
  * import.
@@ -72,8 +72,8 @@ export type { Appearance }
 /** Browser-hosted Desktop has no native window material or opacity surface. */
 export const GLASS_SUPPORTED =
   hostHas('windowMaterial') &&
-  (typeof window !== 'undefined' && typeof window.kunomaxDesktop?.glassSupported === 'boolean'
-    ? window.kunomaxDesktop.glassSupported
+  (typeof window !== 'undefined' && typeof window.maxDesktop?.glassSupported === 'boolean'
+    ? window.maxDesktop.glassSupported
     : isMacPlatform() || isWindowsPlatform())
 
 /**
@@ -83,8 +83,8 @@ export const GLASS_SUPPORTED =
  */
 export const TRANSLUCENCY_SUPPORTED =
   hostHas('windowMaterial') &&
-  (typeof window !== 'undefined' && typeof window.kunomaxDesktop?.translucencySupported === 'boolean'
-    ? window.kunomaxDesktop.translucencySupported
+  (typeof window !== 'undefined' && typeof window.maxDesktop?.translucencySupported === 'boolean'
+    ? window.maxDesktop.translucencySupported
     : isMacPlatform() || isWindowsPlatform())
 
 /** Windows collapses the frost ladder — see `glassMaterialsFor`. */
@@ -94,8 +94,8 @@ export const GLASS_IS_WINDOWS = GLASS_SUPPORTED && !isMacPlatform()
 // Reading v1 as the seed is what carries an already-tuned window across the
 // upgrade — normalizeBook lands those values in `base`, which both appearances
 // inherit until one of them is edited.
-const KEY = 'kunomax.desktop.translucency.v2'
-const LEGACY_KEY = 'kunomax.desktop.translucency.v1'
+const KEY = 'max.desktop.translucency.v2'
+const LEGACY_KEY = 'max.desktop.translucency.v1'
 
 // An older build persisted the book at every load, so a stored default is no
 // choice: keep it provisional, or a browser upgraded from that build would
@@ -280,10 +280,10 @@ const stopRailTracking = (): void => {
    overlay they stand in covers the very effect they're tuning — the scrim
    plus a deliberately near-opaque card ([data-glass-raised]). A peek ghosts
    the whole overlay layer so the live window IS the preview (see the
-   [data-kunomax-translucency-peek] rules in styles.css). A counter rather
+   [data-max-translucency-peek] rules in styles.css). A counter rather
    than a boolean: a held slider drag and a timed pulse from a picker click
    can overlap. */
-const PEEK_ATTR = 'data-kunomax-translucency-peek'
+const PEEK_ATTR = 'data-max-translucency-peek'
 
 export const $translucencyPeek = atom<number>(0)
 
@@ -347,9 +347,9 @@ const applyGlassSurfaces = ({ intensity, mode, scope }: TranslucencyState): void
   // no chat-window gate.
   const clearOn = mode === 'clear' && intensity > 0
 
-  root.toggleAttribute('data-kunomax-glass-on', glassLive)
-  root.toggleAttribute('data-kunomax-glass', glassOn)
-  root.toggleAttribute('data-kunomax-clear', clearOn)
+  root.toggleAttribute('data-max-glass-on', glassLive)
+  root.toggleAttribute('data-max-glass', glassOn)
+  root.toggleAttribute('data-max-clear', clearOn)
 
   if (glassLive) {
     root.style.setProperty('--translucency-glass-keep', `${glassSurfaceKeep(intensity)}%`)
@@ -358,9 +358,9 @@ const applyGlassSurfaces = ({ intensity, mode, scope }: TranslucencyState): void
   }
 
   if (glassOn) {
-    root.setAttribute('data-kunomax-glass-scope', scope)
+    root.setAttribute('data-max-glass-scope', scope)
   } else {
-    root.removeAttribute('data-kunomax-glass-scope')
+    root.removeAttribute('data-max-glass-scope')
   }
 
   if (glassOn && scope === 'sidebar') {
@@ -400,7 +400,7 @@ if (typeof window !== 'undefined') {
   // exactly right: the window's tint and native opacity change with it.
   $translucency.subscribe(state => {
     applyGlassSurfaces(state)
-    window.kunomaxDesktop?.setTranslucency?.(state)
+    window.maxDesktop?.setTranslucency?.(state)
   })
 
   // Persistence follows the BOOK, so an appearance switch (which changes the

@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID, type ModelOptionProvider } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID, type ModelOptionProvider } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { invalidateAllConnectors } from '@/app/capabilities/connectors/data/keys'
@@ -14,7 +14,7 @@ import {
   startOAuthLogin,
   submitOAuthCode,
   validateProviderCredential
-} from '@/kunomax'
+} from '@/max'
 import { translateNow } from '@/i18n'
 import { writeClipboardText } from '@/lib/clipboard'
 import { isLoopbackPreviewUrl } from '@/lib/local-preview'
@@ -50,12 +50,12 @@ import { captureOnboardingScope, type OnboardingScope } from '@/store/onboarding
 import { requestRoute } from '@/store/recovery-requests'
 import { setModelPickerOpen } from '@/store/session'
 import { $setupGuideOnboarding } from '@/store/shell-policy'
-import type { AppHandoffStatus, OAuthPollResponse, OAuthProvider, OAuthStartResponse } from '@/types/kunomax'
+import type { AppHandoffStatus, OAuthPollResponse, OAuthProvider, OAuthStartResponse } from '@/types/max'
 
 type PkceStart = Extract<OAuthStartResponse, { flow: 'pkce' }>
 type DeviceStart = Extract<OAuthStartResponse, { flow: 'device_code' }>
 
-/** Kunomax runs the provider CLI's own sign-in: the page it opened, a code the user pastes back, and what the
+/** Max runs the provider CLI's own sign-in: the page it opened, a code the user pastes back, and what the
  *  CLI said to the last code. `opened` is the page the app opened (null until the CLI printed one). Which account
  *  and which backend session it is live only in `$cliSignInAttempt`. */
 export interface CliLoginFlow {
@@ -105,11 +105,11 @@ export type OnboardingFlow =
       currentModel: string
       label: string
       providerSlug: string
-      // The pair came from the config a `saved_model` command (`kunomax model`) just wrote: Begin
+      // The pair came from the config a `saved_model` command (`max model`) just wrote: Begin
       // must not write it back (#161244).
       savedModel?: boolean
       saving: boolean
-      // A Kunomax sign-in's account and what the free tier's apps did, shown on the screen it happened on.
+      // A Max sign-in's account and what the free tier's apps did, shown on the screen it happened on.
       signedIn?: OnboardingSignedIn
       status: 'confirming_model'
     }
@@ -145,7 +145,7 @@ export interface DesktopOnboardingState {
   localEndpoint: boolean
   /** True when the backend still owes this user the one-time free-tier
    *  introduction AND the free tier is what carries inference. It makes the
-   *  overlay show its "Kunomax is ready" screen once even though the app is
+   *  overlay show its "Max is ready" screen once even though the app is
    *  configured. The backend's `notice_pending` flag is the only source of
    *  truth — there is no renderer latch — so an ack clears it everywhere. */
   freeTierReady: boolean
@@ -158,8 +158,8 @@ export interface OnboardingContext {
   requestGateway: <T = unknown>(method: string, params?: Record<string, unknown>) => Promise<T>
 }
 
-const CONFIGURED_CACHE_KEY = 'kunomax-desktop-onboarded-v1'
-const SKIP_CACHE_KEY = 'kunomax-onboarding-skipped-v1'
+const CONFIGURED_CACHE_KEY = 'max-desktop-onboarded-v1'
+const SKIP_CACHE_KEY = 'max-onboarding-skipped-v1'
 const COPY_FLASH_MS = 1500
 export const DEFAULT_ONBOARDING_REASON = 'No inference provider is configured.'
 export const DEFAULT_MANUAL_ONBOARDING_REASON = 'Add or switch inference provider.'
@@ -369,7 +369,7 @@ export function settleLocalRuntimeNotice(runtime: RuntimeReadinessResult) {
 // The Webapp has no Local models pane (the flag is Electron-only), so there the way forward it can
 // offer is another model, and the sentence must not send the user to a pane they cannot open.
 const WEBAPP_LOCAL_RUNTIME_DOWN =
-  "The local model server isn't running. Install or start the runtime in the Kunomax desktop app or run `kunomax model` in a terminal, or choose another model."
+  "The local model server isn't running. Install or start the runtime in the Max desktop app or run `max model` in a terminal, or choose another model."
 
 // Desktop has the pane, so its notice names it next to the button that opens it.
 const DESKTOP_LOCAL_RUNTIME_DOWN =
@@ -392,11 +392,11 @@ function keepConfiguredWithLocalRuntimeDown(reason: string) {
 }
 
 function notifyReady(provider: string) {
-  notify({ kind: 'success', title: 'Kunomax is ready', message: `${provider} connected.` })
+  notify({ kind: 'success', title: 'Max is ready', message: `${provider} connected.` })
 }
 
-// Human-friendly labels for tools auto-routed through the Kunomax Tool Gateway,
-// mirroring kunomax_cli/nous_subscription._GATEWAY_TOOL_LABELS so the GUI and
+// Human-friendly labels for tools auto-routed through the Max Tool Gateway,
+// mirroring max_cli/nous_subscription._GATEWAY_TOOL_LABELS so the GUI and
 // CLI describe the same thing.
 const GATEWAY_TOOL_LABELS: Record<string, string> = {
   browser: 'browser automation',
@@ -406,7 +406,7 @@ const GATEWAY_TOOL_LABELS: Record<string, string> = {
   web: 'web search & extract'
 }
 
-// When switching to Kunomax auto-routes unconfigured tools through the Tool
+// When switching to Max auto-routes unconfigured tools through the Tool
 // Gateway, tell the user which ones — same information the CLI prints. Silent
 // when nothing changed (subscriber already configured, has own keys, etc.).
 function notifyGatewayTools(tools: string[] | undefined) {
@@ -420,7 +420,7 @@ function notifyGatewayTools(tools: string[] | undefined) {
   notify({
     durationMs: 8000,
     kind: 'info',
-    message: `${list} now run through your Kunomax subscription — no separate API keys needed.`,
+    message: `${list} now run through your Max subscription — no separate API keys needed.`,
     title: 'Tool Gateway enabled'
   })
 }
@@ -438,7 +438,7 @@ interface ModelDefaults {
   label?: string
 }
 
-/** The provider/model the config names now, verbatim (a `kunomax model` run just saved it), plus the
+/** The provider/model the config names now, verbatim (a `max model` run just saved it), plus the
  *  saved provider's display name from its `is_current` catalog row, or null. */
 async function fetchSavedModel(profile?: ProfileScope): Promise<ModelDefaults | null> {
   try {
@@ -508,7 +508,7 @@ async function fetchProviderDefaultModel(
   }
 
   // Prefer the backend's recommended default — it mirrors the curation
-  // `kunomax model` does (for Kunomax it honors the user's free/paid tier, so a
+  // `max model` does (for Max it honors the user's free/paid tier, so a
   // free user gets a free model rather than a paid default like opus). Fall
   // back to the first curated model if the endpoint can't resolve one.
   let defaultModel = String(models[0])
@@ -614,7 +614,7 @@ async function completeWithModelConfirm(
         return
       }
 
-      onFail(error instanceof Error ? error.message : 'Kunomax could not save the selected model.')
+      onFail(error instanceof Error ? error.message : 'Max could not save the selected model.')
 
       return
     }
@@ -684,8 +684,8 @@ function providerResolutionFailure(reason: null | string) {
   const detail = reason?.trim()
 
   return detail
-    ? `Connected, but Kunomax still cannot resolve a usable provider. ${detail}`
-    : 'Connected, but Kunomax still cannot resolve a usable provider.'
+    ? `Connected, but Max still cannot resolve a usable provider. ${detail}`
+    : 'Connected, but Max still cannot resolve a usable provider.'
 }
 
 /** Re-read the OAuth provider list into the onboarding cache. Exported so a
@@ -844,7 +844,7 @@ export function startManualProviderOAuth(providerId: string, profile?: ProfileSc
   }
 }
 
-/** Where a Kunomax Cloud sign-in lands: the Kunomax login is the install's (one grant every profile
+/** Where a Max Cloud sign-in lands: the Max login is the install's (one grant every profile
  *  shares), held by the gateway that owns Cloud machines -- this computer's on Desktop, the serving
  *  one in the Webapp -- under its default profile, whichever connection the window shows. `authHost`:
  *  that default is this machine's own even under a remote override for it, the one the pass mint reads. */
@@ -854,8 +854,8 @@ export const CLOUD_NOUS_SIGN_IN_SCOPE = {
   profile: 'default'
 } as const
 
-/** Sign in to Kunomax again for Kunomax Cloud (a login the portal refuses machines to). Its success is
- *  heard like every Kunomax sign-in's (lib/cloud-signin.ts). */
+/** Sign in to Max again for Max Cloud (a login the portal refuses machines to). Its success is
+ *  heard like every Max sign-in's (lib/cloud-signin.ts). */
 export function startCloudNousSignIn() {
   startManualProviderOAuth('nous', CLOUD_NOUS_SIGN_IN_SCOPE)
 }
@@ -993,7 +993,7 @@ export async function refreshOnboarding(ctx: OnboardingContext, stillWanted?: ()
         kind: 'info',
         title: 'Runtime not ready',
         message:
-          'Kunomax Desktop could not verify the running backend on startup. Some features may be unavailable until the gateway is reachable.'
+          'Max Desktop could not verify the running backend on startup. Some features may be unavailable until the gateway is reachable.'
       })
     }
 
@@ -1073,9 +1073,9 @@ export function clearFreeTierIntro() {
 // the flow never silently stalls in a waiting state. Mirrors the pattern in
 // apps/desktop/src/app/artifacts/index.tsx.
 async function openSignInUrl(url: string) {
-  if (window.kunomaxDesktop?.openExternal) {
+  if (window.maxDesktop?.openExternal) {
     try {
-      await window.kunomaxDesktop.openExternal(url)
+      await window.maxDesktop.openExternal(url)
 
       return
     } catch {
@@ -1100,7 +1100,7 @@ export async function startProviderOAuth(provider: OAuthProvider, ctx: Onboardin
   endCliAttempt()
 
   if (provider.flow === 'external') {
-    // Its CLI is not installed where Kunomax runs: stop at the pick with the install sentence, nothing saved.
+    // Its CLI is not installed where Max runs: stop at the pick with the install sentence, nothing saved.
     if (provider.cli_missing) {
       setFlow({ status: 'error', provider, message: provider.cli_missing })
 
@@ -1621,7 +1621,7 @@ export async function recheckExternalSignin(ctx: OnboardingContext) {
       provider,
       message:
         reason?.trim() ||
-        `Kunomax still cannot reach ${provider.name}. Run \`${provider.cli_command}\` in a terminal first.`
+        `Max still cannot reach ${provider.name}. Run \`${provider.cli_command}\` in a terminal first.`
     })
   )
 }
@@ -1806,7 +1806,7 @@ export async function saveOnboardingLocalEndpoint(
     if (!runtime.ready) {
       const detail = (runtime.reason ?? '').trim()
 
-      return { ok: false, message: detail || `Saved, but Kunomax still cannot reach ${resolvedUrl}.` }
+      return { ok: false, message: detail || `Saved, but Max still cannot reach ${resolvedUrl}.` }
     }
 
     notifyReady('Local / custom endpoint')

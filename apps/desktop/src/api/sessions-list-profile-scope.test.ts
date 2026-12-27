@@ -14,7 +14,7 @@ import {
   listSidebarSessions,
   resetSidebarBatchCapability,
   setApiRequestProfile
-} from '@/kunomax'
+} from '@/max'
 
 describe('single-profile list reads carry that profile as the request scope', () => {
   let api: ReturnType<typeof vi.fn>
@@ -30,13 +30,13 @@ describe('single-profile list reads carry that profile as the request scope', ()
       sessions: [],
       total: 0
     })
-    Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: { api } })
+    Object.defineProperty(window, 'maxDesktop', { configurable: true, value: { api } })
     setApiRequestProfile('default')
   })
 
   afterEach(() => {
     setApiRequestProfile(null)
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
   })
 
   it('sidebar batch for a bot profile is requested as that profile', async () => {

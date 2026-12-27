@@ -12,7 +12,7 @@ import {
 
 afterEach(() => {
   cleanup()
-  window.document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  window.document.documentElement.removeAttribute('data-max-desktop-host')
   vi.unstubAllGlobals()
 })
 
@@ -64,8 +64,8 @@ describe('frameSandboxFor (siteOrigin)', () => {
     }
 
     // The Webapp is served over https: a page on its own origin stays opaque.
-    vi.stubGlobal('location', { origin: 'https://kunomax.example.com' })
-    expect(frameSandboxFor('https://kunomax.example.com/assets/x.html', undefined, true)).toBe('allow-scripts')
+    vi.stubGlobal('location', { origin: 'https://max.example.com' })
+    expect(frameSandboxFor('https://max.example.com/assets/x.html', undefined, true)).toBe('allow-scripts')
     expect(frameSandboxFor('https://app.pen.dev/', undefined, true)).toBe('allow-scripts allow-same-origin')
     vi.unstubAllGlobals()
 
@@ -142,15 +142,15 @@ describe('SandboxedFrame in the Webapp', () => {
   const guest = `data:text/html;charset=utf-8,${encodeURIComponent('<script>parent.postMessage("ready", "*")</script>')}`
 
   function browserHost() {
-    window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-    vi.stubGlobal('__KUNOMAX_BASE_PATH__', '/kunomax')
-    vi.stubGlobal('__KUNOMAX_UI_SURFACE__', 'webapp')
+    window.document.documentElement.dataset.maxDesktopHost = 'browser'
+    vi.stubGlobal('__MAX_BASE_PATH__', '/max')
+    vi.stubGlobal('__MAX_UI_SURFACE__', 'webapp')
   }
 
   function guestLoaded(frame: HTMLIFrameElement) {
     act(() => {
       window.dispatchEvent(
-        new MessageEvent('message', { data: { type: 'kunomax-guest-loaded' }, source: frame.contentWindow })
+        new MessageEvent('message', { data: { type: 'max-guest-loaded' }, source: frame.contentWindow })
       )
     })
   }
@@ -234,7 +234,7 @@ describe('SandboxedFrame in the Webapp', () => {
     rerender(view('visible', changed))
     expect(send).toHaveBeenCalledTimes(2)
     expect(send).toHaveBeenLastCalledWith(
-      { type: 'kunomax-preview-document', html: '<p>changed</p>', sandbox: 'allow-scripts' },
+      { type: 'max-preview-document', html: '<p>changed</p>', sandbox: 'allow-scripts' },
       '*'
     )
     rerender(view('hidden', guest))
@@ -262,7 +262,7 @@ describe('SandboxedFrame in the Webapp', () => {
     fireEvent.load(frame)
     expect(send).toHaveBeenCalledExactlyOnceWith(
       {
-        type: 'kunomax-preview-document',
+        type: 'max-preview-document',
         html: '<script>parent.postMessage("ready", "*")</script>',
         sandbox: 'allow-scripts'
       },
@@ -298,7 +298,7 @@ describe('SandboxedFrame in the Webapp', () => {
       expect(onLoad).not.toHaveBeenCalled()
       act(() => {
         window.dispatchEvent(
-          new MessageEvent('message', { data: { type: 'kunomax-guest-loaded' }, source: shell as unknown as Window })
+          new MessageEvent('message', { data: { type: 'max-guest-loaded' }, source: shell as unknown as Window })
         )
       })
       expect(onLoad).toHaveBeenCalledOnce()
@@ -384,7 +384,7 @@ describe('SandboxedFrame in the Webapp', () => {
 
     expect(ref.current).toBe(frame)
     expect(frame.getAttribute('srcdoc')).toBeNull()
-    expect(frame.src).toBe(`${window.location.origin}/kunomax/assets/webapp-guest.html`)
+    expect(frame.src).toBe(`${window.location.origin}/max/assets/webapp-guest.html`)
     expect(frame.getAttribute('sandbox')).toBe('allow-forms allow-scripts')
     expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer')
 
@@ -392,7 +392,7 @@ describe('SandboxedFrame in the Webapp', () => {
     fireEvent.load(frame)
     expect(send).toHaveBeenLastCalledWith(
       {
-        type: 'kunomax-preview-document',
+        type: 'max-preview-document',
         html: '<script>parent.postMessage("ready", "*")</script>',
         sandbox: 'allow-forms'
       },
@@ -402,13 +402,13 @@ describe('SandboxedFrame in the Webapp', () => {
     expect(onLoad).not.toHaveBeenCalled()
 
     act(() => {
-      window.dispatchEvent(new MessageEvent('message', { data: { type: 'kunomax-guest-loaded' }, source: window }))
+      window.dispatchEvent(new MessageEvent('message', { data: { type: 'max-guest-loaded' }, source: window }))
     })
     expect(onLoad).not.toHaveBeenCalled()
 
     act(() => {
       window.dispatchEvent(
-        new MessageEvent('message', { data: { type: 'kunomax-guest-loaded' }, source: frame.contentWindow })
+        new MessageEvent('message', { data: { type: 'max-guest-loaded' }, source: frame.contentWindow })
       )
     })
     expect(onLoad).toHaveBeenCalledTimes(1)

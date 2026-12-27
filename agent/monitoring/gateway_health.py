@@ -16,7 +16,7 @@ from typing import Any, Callable, Dict, List, Optional
 from agent.monitoring import emitter
 from agent.monitoring.events import GatewayDiagnosticEvent, GatewayHealthEvent
 from agent.monitoring.redaction import redact_bounded
-from kunomax_logging import canonical_logger_name
+from max_logging import canonical_logger_name
 
 logger = logging.getLogger(__name__)
 
@@ -177,7 +177,7 @@ def build_gateway_health_snapshot(
     base = {
         "service.instance.id": _safe_instance_id(install_id),
         "service.version": _safe_metric_value(version, limit=64),
-        "kunomax.supervision_mode": mode if mode in _SUPERVISION_MODES else "unknown",
+        "max.supervision_mode": mode if mode in _SUPERVISION_MODES else "unknown",
     }
 
     def metric(name: str, value: float, **extra: str) -> GatewayMetric:
@@ -188,12 +188,12 @@ def build_gateway_health_snapshot(
         return GatewayMetric(name=name, value=value, attributes=attrs)
 
     metrics: list[GatewayMetric] = [
-        metric("kunomax.gateway.up", int(bool(gateway_running))),
-        metric("kunomax.gateway.active_agents", active_agents),
-        metric("kunomax.gateway.busy", int(bool(busy))),
-        metric("kunomax.gateway.drainable", int(bool(drainable))),
-        metric("kunomax.gateway.restart_requested", int(bool(runtime.get("restart_requested")))),
-        metric("kunomax.gateway.state", 1, **{"kunomax.gateway.state": gateway_state}),
+        metric("max.gateway.up", int(bool(gateway_running))),
+        metric("max.gateway.active_agents", active_agents),
+        metric("max.gateway.busy", int(bool(busy))),
+        metric("max.gateway.drainable", int(bool(drainable))),
+        metric("max.gateway.restart_requested", int(bool(runtime.get("restart_requested")))),
+        metric("max.gateway.state", 1, **{"max.gateway.state": gateway_state}),
     ]
     fatal_count = 0
     events: list[GatewayHealthEvent | GatewayDiagnosticEvent] = []
@@ -204,9 +204,9 @@ def build_gateway_health_snapshot(
         error_code = classify_gateway_error(pdata.get("error_code") or pdata.get("error_message"))
         is_degraded = state in _FATAL_PLATFORM_STATES
         fatal_count += is_degraded
-        pattrs = {"kunomax.platform": str(platform), "kunomax.platform.state": state}
-        metrics.append(metric("kunomax.platform.up", int(state in _RUNNING_PLATFORM_STATES), **pattrs))
-        metrics.append(metric("kunomax.platform.degraded", int(is_degraded), **pattrs, **{"kunomax.error_code": error_code}))
+        pattrs = {"max.platform": str(platform), "max.platform.state": state}
+        metrics.append(metric("max.platform.up", int(state in _RUNNING_PLATFORM_STATES), **pattrs))
+        metrics.append(metric("max.platform.degraded", int(is_degraded), **pattrs, **{"max.error_code": error_code}))
         if is_degraded:
             events.append(GatewayDiagnosticEvent(
                 name="platform.fatal", subsystem=f"platform.{platform}", platform=str(platform),
@@ -223,7 +223,7 @@ def build_gateway_health_snapshot(
 
 def _safe_profile() -> str:
     try:
-        from kunomax_cli.profiles import get_active_profile_name
+        from max_cli.profiles import get_active_profile_name
         return str(get_active_profile_name() or "default")
     except Exception:
         return "default"
@@ -231,7 +231,7 @@ def _safe_profile() -> str:
 
 def _safe_version() -> str:
     try:
-        from kunomax_cli.version_info import get_version_info
+        from max_cli.version_info import get_version_info
         return get_version_info().base_version
     except Exception:
         return "unknown"

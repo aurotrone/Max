@@ -18,7 +18,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 import { useState } from 'react'
 
 import {

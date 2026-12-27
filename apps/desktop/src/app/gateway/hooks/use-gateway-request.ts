@@ -1,8 +1,8 @@
-import { isGatewayReauthRequired } from '@kunomax/shared'
+import { isGatewayReauthRequired } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useRef } from 'react'
 
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import { resolveDesktopGatewayWsUrl } from '@/lib/gateway-ws-url'
 import { RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
 import {
@@ -23,12 +23,12 @@ import { type PrimaryGatewayRecoveryResult, recoverRegisteredPrimaryGateway } fr
 import { probeLauncherTransition } from '@/store/launcher-transition'
 import { $gatewayState, setConnection } from '@/store/session'
 
-type DesktopConnection = Awaited<ReturnType<NonNullable<typeof window.kunomaxDesktop>['getConnection']>>
+type DesktopConnection = Awaited<ReturnType<NonNullable<typeof window.maxDesktop>['getConnection']>>
 
-const fallbackRecoveries = new WeakMap<KunomaxGateway, Promise<PrimaryGatewayRecoveryResult>>()
+const fallbackRecoveries = new WeakMap<MaxGateway, Promise<PrimaryGatewayRecoveryResult>>()
 
-async function recoverUnregisteredPrimaryGateway(existing: KunomaxGateway): Promise<PrimaryGatewayRecoveryResult> {
-  const desktop = window.kunomaxDesktop
+async function recoverUnregisteredPrimaryGateway(existing: MaxGateway): Promise<PrimaryGatewayRecoveryResult> {
+  const desktop = window.maxDesktop
 
   if (!desktop) {
     return { gateway: null, reauthError: null }
@@ -53,7 +53,7 @@ async function recoverUnregisteredPrimaryGateway(existing: KunomaxGateway): Prom
     const conn = await withTimeout(
       desktop.getConnection(),
       RECONNECT_ATTEMPT_TIMEOUT_MS,
-      'Timed out reconnecting to Kunomax backend'
+      'Timed out reconnecting to Max backend'
     )
 
     if (!ownsForeground()) {
@@ -95,12 +95,12 @@ export function useGatewayRequest() {
   // null on mount, and if the connection state doesn't happen to flip
   // afterwards it never re-renders to pick the instance up. Anything that needs
   // the gateway as a render-time VALUE (props, memo deps) must use this.
-  const gateway = useStore($gateway) as KunomaxGateway | null
-  const gatewayRef = useRef<KunomaxGateway | null>(null)
+  const gateway = useStore($gateway) as MaxGateway | null
+  const gatewayRef = useRef<MaxGateway | null>(null)
   const connectionRef = useRef<DesktopConnection | null>(null)
   const gatewayStateRef = useRef(gatewayState)
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     gatewayStateRef.current = gatewayState
   }, [gatewayState])
@@ -110,7 +110,7 @@ export function useGatewayRequest() {
   useEffect(
     () =>
       $gateway.subscribe(gateway => {
-        gatewayRef.current = gateway as KunomaxGateway | null
+        gatewayRef.current = gateway as MaxGateway | null
       }),
     []
   )
@@ -127,7 +127,7 @@ export function useGatewayRequest() {
     // gatewayStateRef mirrors $gatewayState through a render + effect, so it
     // still reads 'open' for a beat after a socket drop rejected the caller's
     // in-flight request. Trusting it alone skipped the reconnect and re-sent
-    // on the dead socket ("Kunomax gateway is not connected", #121680). Ask the
+    // on the dead socket ("Max gateway is not connected", #121680). Ask the
     // socket itself.
     if (gatewayStateRef.current === 'open' && existing.connectionState === 'open') {
       return { gateway: existing, reauthError: null }
@@ -158,7 +158,7 @@ export function useGatewayRequest() {
       const gateway = gatewayRef.current ?? activeGateway()
 
       if (!gateway) {
-        throw new Error('Kunomax gateway unavailable')
+        throw new Error('Max gateway unavailable')
       }
 
       // Bind retries to the dispatch owner, not whichever source is focused

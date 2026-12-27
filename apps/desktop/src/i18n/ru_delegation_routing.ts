@@ -19,7 +19,7 @@ export const ruDelegationRouting: DelegationRoutingTranslations = {
   plugin: 'Плагин',
   pluginMissing: 'Маршруты моделей и маршруты профилей предоставляет плагин Advanced Delegation.',
   pluginDisabled: 'Advanced Delegation установлен, но отключён для этого профиля.',
-  pluginNotLoaded: 'Advanced Delegation включён, но Kunomax ещё не загрузил его. Перезапустите Kunomax, чтобы завершить.',
+  pluginNotLoaded: 'Advanced Delegation включён, но Max ещё не загрузил его. Перезапустите Max, чтобы завершить.',
   installPlugin: 'Установить плагин',
   installUnavailable:
     'Advanced Delegation пока нет в каталоге плагинов. Установите его в разделе Возможности › Плагины.',
@@ -29,11 +29,11 @@ export const ruDelegationRouting: DelegationRoutingTranslations = {
   loadFailed: 'Не удалось загрузить маршрутизацию субагентов',
   blockedPill: 'Не работает',
   blockedDetail:
-    'Этот режим сохранён, поэтому Kunomax отклоняет каждого субагента, а не переходит молча на «По умолчанию».',
+    'Этот режим сохранён, поэтому Max отклоняет каждого субагента, а не переходит молча на «По умолчанию».',
   blockedMissing: 'Субагенты не запустятся, пока не установлен Advanced Delegation.',
   blockedDisabled: 'Субагенты не запустятся, пока Advanced Delegation не включён для этого профиля.',
   blockedNotLoaded:
-    'Субагенты не запустятся, пока Kunomax не загрузит Advanced Delegation. Перезапустите Kunomax, чтобы завершить.',
+    'Субагенты не запустятся, пока Max не загрузит Advanced Delegation. Перезапустите Max, чтобы завершить.',
   blockedUnavailable: label =>
     `Субагенты не запустятся, пока ${label} не сможет работать здесь. Его плагин сообщает, что не может.`,
   blockedUnregistered: name =>

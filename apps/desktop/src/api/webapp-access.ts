@@ -1,6 +1,6 @@
-import { kunomaxApi, profileScoped } from './client'
+import { maxApi, profileScoped } from './client'
 
-// Web access: turn on the Webapp the gateway on THIS machine serves, for other devices, behind Kunomax
+// Web access: turn on the Webapp the gateway on THIS machine serves, for other devices, behind Max
 // sign-in. The backend owns every fact here; the pane renders /status and asks for changes.
 
 export type WebAccessMode = 'lan' | 'public'
@@ -48,16 +48,16 @@ export interface WebAccessChange extends WebAccessStatus {
   restart_started: boolean
 }
 
-/** Start builds the Webapp bundle first, as `kunomax webapp` does; that build waits up to 30 minutes
+/** Start builds the Webapp bundle first, as `max webapp` does; that build waits up to 30 minutes
  *  for another build of it. */
 const START_REQUEST_TIMEOUT_MS = 35 * 60_000
 
 export function getWebAccessStatus(): Promise<WebAccessStatus> {
-  return kunomaxApi<WebAccessStatus>({ ...profileScoped(), path: '/api/webapp-access/status' })
+  return maxApi<WebAccessStatus>({ ...profileScoped(), path: '/api/webapp-access/status' })
 }
 
 export function startWebAccess(mode: WebAccessMode, publicUrl?: string): Promise<WebAccessChange> {
-  return kunomaxApi<WebAccessChange>({
+  return maxApi<WebAccessChange>({
     ...profileScoped(),
     body: { mode, public_url: publicUrl },
     method: 'POST',
@@ -67,10 +67,10 @@ export function startWebAccess(mode: WebAccessMode, publicUrl?: string): Promise
 }
 
 export function stopWebAccess(): Promise<WebAccessChange> {
-  return kunomaxApi<WebAccessChange>({ ...profileScoped(), method: 'POST', path: '/api/webapp-access/stop' })
+  return maxApi<WebAccessChange>({ ...profileScoped(), method: 'POST', path: '/api/webapp-access/stop' })
 }
 
 /** Restart the gateway onto the saved config, and nothing else. */
 export function restartWebAccess(): Promise<WebAccessChange> {
-  return kunomaxApi<WebAccessChange>({ ...profileScoped(), method: 'POST', path: '/api/webapp-access/restart' })
+  return maxApi<WebAccessChange>({ ...profileScoped(), method: 'POST', path: '/api/webapp-access/restart' })
 }

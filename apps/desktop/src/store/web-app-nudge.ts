@@ -1,5 +1,5 @@
 /**
- * The Welcome screen's "Kunomax works in your browser too" nudge (HADESK-525): a cloud machine
+ * The Welcome screen's "Max works in your browser too" nudge (HADESK-525): a cloud machine
  * connected in Desktop already serves the web app at its own address, so the nudge opens that
  * address in the person's own browser, where the machine's sign-in takes over.
  *
@@ -8,15 +8,15 @@
  * is not one. Dismissing is this device's answer, so the key stays out of the shared preferences.
  */
 
-import { isKunomaxCloudUrl } from '@kunomax/shared'
+import { isMaxCloudUrl } from '@max/shared'
 import { computed } from 'nanostores'
 
-import type { DesktopConnectionsRegistry, DesktopRegistryConnection, KunomaxConnection } from '@/global'
+import type { DesktopConnectionsRegistry, DesktopRegistryConnection, MaxConnection } from '@/global'
 import { Codecs, persistentAtom } from '@/lib/persisted'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $connection } from '@/store/session'
 
-export const WEB_APP_NUDGE_DISMISSED_KEY = 'kunomax.desktop.webAppNudge.dismissed.v1'
+export const WEB_APP_NUDGE_DISMISSED_KEY = 'max.desktop.webAppNudge.dismissed.v1'
 
 /** Set once the nudge's × is pressed; kept on this device only. */
 export const $webAppNudgeDismissed = persistentAtom(WEB_APP_NUDGE_DISMISSED_KEY, false, Codecs.bool)
@@ -53,12 +53,12 @@ export function webAppUrl(raw: null | string | undefined): null | string {
   return parsed.toString().replace(/\/+$/, '')
 }
 
-function activeCloudUrl(connection: KunomaxConnection | null): null | string {
+function activeCloudUrl(connection: MaxConnection | null): null | string {
   if (connection?.mode !== 'remote') {
     return null
   }
 
-  if (connection.remoteKind !== 'cloud' && !isKunomaxCloudUrl(connection.baseUrl)) {
+  if (connection.remoteKind !== 'cloud' && !isMaxCloudUrl(connection.baseUrl)) {
     return null
   }
 
@@ -66,12 +66,12 @@ function activeCloudUrl(connection: KunomaxConnection | null): null | string {
 }
 
 /** A saved cloud machine: a cloud entry, a remote one cloud sync adopted (it keeps `kind: 'remote'`),
- *  or a remote one saved by hand at a Kunomax Cloud address. */
+ *  or a remote one saved by hand at a Max Cloud address. */
 function isSavedCloudMachine(entry: DesktopRegistryConnection): boolean {
   return (
     entry.kind === 'cloud' ||
     Boolean(entry.cloudAccountId?.trim() && entry.cloudMachineId?.trim()) ||
-    (entry.kind === 'remote' && isKunomaxCloudUrl(entry.url))
+    (entry.kind === 'remote' && isMaxCloudUrl(entry.url))
   )
 }
 
@@ -88,7 +88,7 @@ function savedCloudUrl(registry: DesktopConnectionsRegistry | null): null | stri
 
 /** The connected cloud machine's web app address, or null when Desktop has none connected. */
 export function cloudWebAppUrl(
-  connection: KunomaxConnection | null,
+  connection: MaxConnection | null,
   registry: DesktopConnectionsRegistry | null
 ): null | string {
   return activeCloudUrl(connection) ?? savedCloudUrl(registry)

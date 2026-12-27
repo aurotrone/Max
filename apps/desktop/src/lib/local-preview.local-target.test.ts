@@ -20,10 +20,10 @@ vi.mock('@/lib/desktop-fs', () => ({
 
 import { normalizeOrLocalPreviewTarget } from './local-preview'
 
-const previousDesktop = window.kunomaxDesktop
+const previousDesktop = window.maxDesktop
 
 function stubNormalization(result: unknown) {
-  window.kunomaxDesktop = {
+  window.maxDesktop = {
     normalizePreviewTarget: vi.fn(async () => result)
   } as never
 }
@@ -35,7 +35,7 @@ describe('normalizeOrLocalPreviewTarget non-previewable results', () => {
   })
 
   afterEach(() => {
-    window.kunomaxDesktop = previousDesktop
+    window.maxDesktop = previousDesktop
   })
 
   it('returns null for a directory in local mode instead of fabricating a text tab', async () => {

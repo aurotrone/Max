@@ -4,16 +4,16 @@ import { BrowserWindow, ipcMain } from 'electron'
 
 import { registerUiPreferencesIpc, type UiPreferencesSnapshot } from './ui-preferences'
 
-/** `kunomaxHome` is main's resolved ROOT home (never a profile's), the one the
+/** `maxHome` is main's resolved ROOT home (never a profile's), the one the
  *  Webapp's Python server resolves too. `onChange` lets main follow the
  *  preferences it acts on itself (the shell's titlebar band). */
 export function registerMachineUiPreferences(
-  kunomaxHome: string,
+  maxHome: string,
   onChange: (snapshot: UiPreferencesSnapshot) => void
 ): () => void {
   return registerUiPreferencesIpc({
     ipcMain,
-    kunomaxHome,
+    maxHome,
     broadcast: snapshot => {
       onChange(snapshot)
 
@@ -22,7 +22,7 @@ export function registerMachineUiPreferences(
           continue
         }
 
-        window.webContents.send('kunomax:ui-preferences:changed', snapshot)
+        window.webContents.send('max:ui-preferences:changed', snapshot)
       }
     }
   })

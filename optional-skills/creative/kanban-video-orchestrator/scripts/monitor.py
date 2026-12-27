@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Monitor a running video-production kanban. Polls `kunomax kanban list` and
+Monitor a running video-production kanban. Polls `max kanban list` and
 `events` for a tenant and surfaces issues (stuck tasks, missing heartbeats,
 repeated retries, dependency deadlocks).
 
@@ -26,25 +26,25 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 
-def kunomax_available() -> bool:
-    return shutil.which("kunomax") is not None
+def max_available() -> bool:
+    return shutil.which("max") is not None
 
 
 def kanban_list(tenant: str) -> list[dict]:
     """Returns parsed task rows. Falls back to plain stdout parsing if JSON
-    output isn't supported by the installed kunomax CLI."""
+    output isn't supported by the installed max CLI."""
     try:
         out = subprocess.run(
-            ["kunomax", "kanban", "list", "--tenant", tenant, "--json"],
+            ["max", "kanban", "list", "--tenant", tenant, "--json"],
             stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding='utf-8', errors='replace', check=False,
         )
         if out.returncode == 0 and out.stdout.strip().startswith("["):
             return json.loads(out.stdout)
     except (FileNotFoundError, json.JSONDecodeError):
         pass
-    # Fallback: textual parse of `kunomax kanban list`
+    # Fallback: textual parse of `max kanban list`
     out = subprocess.run(
-        ["kunomax", "kanban", "list", "--tenant", tenant],
+        ["max", "kanban", "list", "--tenant", tenant],
         stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding='utf-8', errors='replace', check=False,
     )
     rows = []
@@ -68,7 +68,7 @@ def kanban_list(tenant: str) -> list[dict]:
 
 def kanban_show(task_id: str) -> dict | None:
     out = subprocess.run(
-        ["kunomax", "kanban", "show", task_id, "--json"],
+        ["max", "kanban", "show", task_id, "--json"],
         stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding='utf-8', errors='replace', check=False,
     )
     if out.returncode != 0:
@@ -171,8 +171,8 @@ def main():
                     help="Print one snapshot and exit (no polling loop)")
     args = ap.parse_args()
 
-    if not kunomax_available():
-        print("ERROR: 'kunomax' CLI not found in PATH", file=sys.stderr)
+    if not max_available():
+        print("ERROR: 'max' CLI not found in PATH", file=sys.stderr)
         sys.exit(1)
 
     if args.once:

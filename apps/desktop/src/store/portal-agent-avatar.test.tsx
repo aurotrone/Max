@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AgentOrb } from '@/components/ui/agent-orb'
 import { AgentOrbPicker } from '@/components/ui/agent-orb-picker'
-import { mirrorOrbAppearanceToPortal } from '@/plugins/kunomax-bots/data'
+import { mirrorOrbAppearanceToPortal } from '@/plugins/max-bots/data'
 import {
   $portalAgentAvatars,
   $portalAgentPhotos,

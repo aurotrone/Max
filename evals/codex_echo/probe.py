@@ -11,8 +11,8 @@ import threading
 
 
 def main():
-    with tempfile.TemporaryDirectory(prefix="kunomax-echo-") as tmp:
-        os.environ.update(HOME=tmp, KUNOMAX_HOME=tmp, CODEX_HOME=tmp, KUNOMAX_DISABLE_PLUGINS="1")
+    with tempfile.TemporaryDirectory(prefix="max-echo-") as tmp:
+        os.environ.update(HOME=tmp, MAX_HOME=tmp, CODEX_HOME=tmp, MAX_DISABLE_PLUGINS="1")
         from agent import codex_runtime
         from agent.message_metadata import append_message
         from agent.session_persistence import SessionPersistenceMixin

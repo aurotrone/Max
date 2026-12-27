@@ -1,4 +1,4 @@
-import { gaugeScope, gaugeTitle, PAYMENT_PAUSE_REASON } from '@kunomax/shared'
+import { gaugeScope, gaugeTitle, PAYMENT_PAUSE_REASON } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
 

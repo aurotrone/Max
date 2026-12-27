@@ -16,7 +16,7 @@ import {
 } from '@/store/session'
 import { canOpenSessionOwner } from '@/store/session-owner-open'
 import { type SessionOwnerRoute, sessionOwnerRouteFromRow } from '@/store/session-request-router'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import type { MessageGroup } from './list'
 

@@ -139,11 +139,11 @@ describe('performScopedFind', () => {
     // fast-path check fails on the first differently-cased match and every
     // Enter re-wraps, losing `data-find-active` and pinning the ordinal to
     // 1 forever. Case-insensitive comparison keeps stepping.
-    const surface = plantSurface('surface', '<p>Kunomax Kunomax</p>')
-    performScopedFind(surface, 'kunomax', { forward: true, findNext: false })
+    const surface = plantSurface('surface', '<p>Max Max</p>')
+    performScopedFind(surface, 'max', { forward: true, findNext: false })
 
     const before = [...surface.querySelectorAll('mark.find-hit')]
-    const result = performScopedFind(surface, 'kunomax', { forward: true, findNext: true })
+    const result = performScopedFind(surface, 'max', { forward: true, findNext: true })
 
     const after = [...surface.querySelectorAll('mark.find-hit')]
     expect(after.length).toBe(before.length)
@@ -159,23 +159,23 @@ describe('performScopedFind', () => {
     // re-render, the stale one survived, and the current query's live
     // matches arrived unwrapped. The fast path must not step on the stale
     // set — it must drop it and re-wrap, or the live match stays dark.
-    const surface = plantSurface('surface', '<p>kunomax</p>')
-    performScopedFind(surface, 'kunomax', { forward: true, findNext: false })
+    const surface = plantSurface('surface', '<p>max</p>')
+    performScopedFind(surface, 'max', { forward: true, findNext: false })
     // Re-render replaces the paragraph (destroying the genuine mark)…
     surface.querySelector('p')!.innerHTML = 'beta'
     // …but a stale mark survives the edit (external write / raced cleanup),
     // and the live content that matches the current query arrives unwrapped.
-    surface.insertAdjacentHTML('beforeend', '<mark class="find-hit">Kunomax</mark>')
-    surface.insertAdjacentHTML('beforeend', '<p>kunomax</p>')
+    surface.insertAdjacentHTML('beforeend', '<mark class="find-hit">Max</mark>')
+    surface.insertAdjacentHTML('beforeend', '<p>max</p>')
 
-    const result = performScopedFind(surface, 'kunomax', { forward: true, findNext: true })
+    const result = performScopedFind(surface, 'max', { forward: true, findNext: true })
 
     // Re-wrapped: the stale mark's text is re-wrapped as a live occurrence
     // and the previously unwrapped match is wrapped too.
     expect(result.count).toBe(2)
     const marks = [...surface.querySelectorAll('mark.find-hit')]
     expect(marks.length).toBe(2)
-    expect(marks.every(mark => mark.textContent.toLowerCase() === 'kunomax')).toBe(true)
+    expect(marks.every(mark => mark.textContent.toLowerCase() === 'max')).toBe(true)
   })
 
   it('re-wraps when new unmarked content contains the query (fast path, #81778 review)', () => {

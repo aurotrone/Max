@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxRepoStatus } from '@/global'
+import type { MaxRepoStatus } from '@/global'
 
 import {
   $repoStatus,
@@ -17,7 +17,7 @@ import {
 } from './coding-status'
 import { $currentCwd, $selectedStoredSessionId } from './session'
 
-const sampleStatus: KunomaxRepoStatus = {
+const sampleStatus: MaxRepoStatus = {
   branch: 'feature/login',
   defaultBranch: 'main',
   detached: false,
@@ -33,7 +33,7 @@ const sampleStatus: KunomaxRepoStatus = {
   files: []
 }
 
-const otherStatus: KunomaxRepoStatus = {
+const otherStatus: MaxRepoStatus = {
   ...sampleStatus,
   branch: 'bb/other-worktree',
   added: 3,
@@ -43,8 +43,8 @@ const otherStatus: KunomaxRepoStatus = {
   unstaged: 1
 }
 
-function stubProbe(impl: (cwd: string) => Promise<KunomaxRepoStatus | null>) {
-  ;(window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop = { git: { repoStatus: impl } }
+function stubProbe(impl: (cwd: string) => Promise<MaxRepoStatus | null>) {
+  ;(window as unknown as { maxDesktop?: unknown }).maxDesktop = { git: { repoStatus: impl } }
 }
 
 describe('refreshRepoStatus', () => {
@@ -55,7 +55,7 @@ describe('refreshRepoStatus', () => {
     $selectedStoredSessionId.set(null)
     // Drain the cwd/session subscribe side-effects the sets above kick off.
     vi.advanceTimersByTime(200)
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
     _resetCodingStatusForTests()
   })
 
@@ -63,7 +63,7 @@ describe('refreshRepoStatus', () => {
     _resetCodingStatusForTests()
     vi.clearAllTimers()
     vi.useRealTimers()
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   })
 
   it('falls back to the active session cwd when none is passed', async () => {
@@ -113,7 +113,7 @@ describe('refreshRepoStatus', () => {
   })
 
   it('never publishes an old worktree status onto the primary after the active cwd moves', async () => {
-    let resolveOld!: (status: KunomaxRepoStatus | null) => void
+    let resolveOld!: (status: MaxRepoStatus | null) => void
     stubProbe(
       () =>
         new Promise(resolve => {
@@ -155,7 +155,7 @@ describe('refreshRepoStatus', () => {
   })
 
   it('runs one probe at a time and coalesces overlap into one trailing refresh per drain', async () => {
-    const resolvers: Array<(status: KunomaxRepoStatus | null) => void> = []
+    const resolvers: Array<(status: MaxRepoStatus | null) => void> = []
     const calls: string[] = []
     let active = 0
     let maxActive = 0
@@ -262,7 +262,7 @@ describe('repoChangeKindForPath', () => {
     $repoStatusByCwd.set({
       '/repo': {
         ...sampleStatus,
-        files: [{ path: 'b.ts', untracked: true } as KunomaxRepoStatus['files'][number]]
+        files: [{ path: 'b.ts', untracked: true } as MaxRepoStatus['files'][number]]
       }
     })
     expect(listener).toHaveBeenCalledTimes(1)
@@ -270,7 +270,7 @@ describe('repoChangeKindForPath', () => {
     $repoStatusByCwd.set({
       '/repo': {
         ...sampleStatus,
-        files: [{ path: 'a.ts', untracked: true } as KunomaxRepoStatus['files'][number]]
+        files: [{ path: 'a.ts', untracked: true } as MaxRepoStatus['files'][number]]
       }
     })
     expect(listener).toHaveBeenCalledTimes(2)
@@ -283,11 +283,11 @@ describe('repoChangeKindForPath', () => {
     $repoStatusByCwd.set({
       '/repo-a': {
         ...sampleStatus,
-        files: [{ path: 'src/file1.ts', untracked: false, conflicted: false } as KunomaxRepoStatus['files'][number]]
+        files: [{ path: 'src/file1.ts', untracked: false, conflicted: false } as MaxRepoStatus['files'][number]]
       },
       '/repo-b': {
         ...otherStatus,
-        files: [{ path: 'src/file2.ts', untracked: true, conflicted: false } as KunomaxRepoStatus['files'][number]]
+        files: [{ path: 'src/file2.ts', untracked: true, conflicted: false } as MaxRepoStatus['files'][number]]
       }
     })
 
@@ -300,7 +300,7 @@ describe('repoChangeKindForPath', () => {
     $repoStatusByCwd.set({
       '/repo': {
         ...sampleStatus,
-        files: [{ path: 'brand_new_dir', untracked: true, conflicted: false } as KunomaxRepoStatus['files'][number]]
+        files: [{ path: 'brand_new_dir', untracked: true, conflicted: false } as MaxRepoStatus['files'][number]]
       }
     })
 

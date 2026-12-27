@@ -1,4 +1,4 @@
-import { contrastRatio } from '@kunomax/shared/color'
+import { contrastRatio } from '@max/shared/color'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -7,7 +7,7 @@ import { $shellChoice } from '@/store/shell-variant'
 import type { useTheme } from './context'
 import { skinToDesktopTheme } from './skin'
 
-// These cases pin the CLASSIC shell's default skin (Kunomax); the redesign's own
+// These cases pin the CLASSIC shell's default skin (Max); the redesign's own
 // default (Portal) is covered in shell-default-skin.test.tsx.
 beforeEach(() => $shellChoice.set(false))
 afterEach(() => $shellChoice.set(null))
@@ -16,21 +16,21 @@ afterEach(() => $shellChoice.set(null))
 // (`display.skin: default`): the CLI's classic gold skin, by name `default`.
 const stockDefaultSkin = {
   name: 'default',
-  description: 'Classic Kunomax — gold and kawaii',
+  description: 'Classic Max — gold and kawaii',
   colors: { banner_text: '#FFF8DC', status_bar_bg: '#1a1a2e', ui_accent: '#FFBF00', banner_border: '#CD7F32' }
 }
 
-const BACKEND_THEMES_KEY = 'kunomax-desktop-backend-themes-v1'
+const BACKEND_THEMES_KEY = 'max-desktop-backend-themes-v1'
 
 const cssVar = (name: string) => window.document.documentElement.style.getPropertyValue(name)
-const paintedSkin = () => window.document.documentElement.dataset.kunomaxTheme
+const paintedSkin = () => window.document.documentElement.dataset.maxTheme
 
 type ThemeApi = ReturnType<typeof useTheme>
 
 /** A fresh renderer launch: module state reloads, localStorage survives. */
 async function launch(localSkin: typeof stockDefaultSkin | null) {
   cleanup()
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: localSkin ? { localSkin: { profile: 'default', skin: localSkin } } : {}
   })
@@ -65,24 +65,24 @@ async function launch(localSkin: typeof stockDefaultSkin | null) {
   return { api, bootPaint, connect }
 }
 
-describe('Classic Kunomax is an explicit Desktop pick, never inferred from stock config (#76579)', () => {
+describe('Classic Max is an explicit Desktop pick, never inferred from stock config (#76579)', () => {
   // Each launch reloads the modules, so the classic shell is pinned in storage.
   beforeEach(() => {
     window.localStorage.clear()
-    window.localStorage.setItem('kunomax.desktop.agentShell.v1', 'false')
+    window.localStorage.setItem('max.desktop.agentShell.v1', 'false')
   })
 
   afterEach(() => {
     cleanup()
     window.localStorage.clear()
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
     vi.resetModules()
   })
 
   it.each([
     ['display.skin: default', stockDefaultSkin],
     ['display.skin unset', null]
-  ])('a stock user (%s) with no Desktop pick paints Kunomax on boot, connect and relaunch', async (_label, local) => {
+  ])('a stock user (%s) with no Desktop pick paints Max on boot, connect and relaunch', async (_label, local) => {
     let run = await launch(local)
     expect(run.bootPaint).toBe('nous')
     run.connect()
@@ -96,9 +96,9 @@ describe('Classic Kunomax is an explicit Desktop pick, never inferred from stock
     expect(paintedSkin()).toBe('nous')
   })
 
-  it('a Classic pick paints gold/navy (dark mode) and survives connect, reconnect and relaunch; a later Kunomax pick sticks', async () => {
+  it('a Classic pick paints gold/navy (dark mode) and survives connect, reconnect and relaunch; a later Max pick sticks', async () => {
     let run = await launch(stockDefaultSkin)
-    expect(run.api.theme?.availableThemes.find(t => t.name === 'classic')?.label).toBe('Classic Kunomax')
+    expect(run.api.theme?.availableThemes.find(t => t.name === 'classic')?.label).toBe('Classic Max')
 
     act(() => run.api.theme?.setMode('dark'))
     act(() => run.api.theme?.setTheme('classic'))
@@ -123,21 +123,21 @@ describe('Classic Kunomax is an explicit Desktop pick, never inferred from stock
     expect(paintedSkin()).toBe('nous')
   })
 
-  it('/skin gold and /skin kunomax select Classic; /skin default stays the Desktop default (Kunomax)', async () => {
+  it('/skin gold and /skin max select Classic; /skin default stays the Desktop default (Max)', async () => {
     const run = await launch(stockDefaultSkin)
 
     act(() => void run.api.skin?.('gold'))
     expect(run.api.theme?.themeName).toBe('classic')
 
     act(() => void run.api.skin?.('nous'))
-    act(() => void run.api.skin?.('kunomax'))
+    act(() => void run.api.skin?.('max'))
     expect(run.api.theme?.themeName).toBe('classic')
 
     act(() => void run.api.skin?.('default'))
     expect(run.api.theme?.themeName).toBe('nous')
   })
 
-  it('a cache left by the reverted #130015 build (CLI `default` as "Classic Kunomax") shows ONE Classic and is purged', async () => {
+  it('a cache left by the reverted #130015 build (CLI `default` as "Classic Max") shows ONE Classic and is purged', async () => {
     // Exactly what that build wrote: the converted CLI `default` skin, relabelled.
     window.localStorage.setItem(
       BACKEND_THEMES_KEY,
@@ -145,7 +145,7 @@ describe('Classic Kunomax is an explicit Desktop pick, never inferred from stock
         default: {
           ...skinToDesktopTheme(stockDefaultSkin),
           description: stockDefaultSkin.description,
-          label: 'Classic Kunomax'
+          label: 'Classic Max'
         }
       })
     )
@@ -154,9 +154,9 @@ describe('Classic Kunomax is an explicit Desktop pick, never inferred from stock
     run.connect()
 
     const themes = run.api.theme?.availableThemes ?? []
-    expect(themes.filter(t => t.label === 'Classic Kunomax').map(t => t.name)).toEqual(['classic'])
+    expect(themes.filter(t => t.label === 'Classic Max').map(t => t.name)).toEqual(['classic'])
     expect(themes.some(t => t.name === 'default')).toBe(false)
-    expect(run.api.skin?.('list').match(/Classic Kunomax/g)).toHaveLength(1)
+    expect(run.api.skin?.('list').match(/Classic Max/g)).toHaveLength(1)
     expect(JSON.parse(window.localStorage.getItem(BACKEND_THEMES_KEY) ?? '{}')).not.toHaveProperty('default')
   })
 
@@ -165,13 +165,13 @@ describe('Classic Kunomax is an explicit Desktop pick, never inferred from stock
     act(() => run.api.theme?.setTheme('classic'))
 
     act(() => run.api.theme?.setMode('light'))
-    expect(window.document.documentElement.dataset.kunomaxMode).toBe('light')
+    expect(window.document.documentElement.dataset.maxMode).toBe('light')
     expect(cssVar('--theme-background-seed').toLowerCase()).toBe('#f5f5f5')
     expect(contrastRatio(cssVar('--theme-foreground'), cssVar('--theme-background-seed'))).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(cssVar('--theme-primary'), cssVar('--theme-sidebar-seed'))).toBeGreaterThanOrEqual(4.5)
 
     act(() => run.api.theme?.setMode('dark'))
-    expect(window.document.documentElement.dataset.kunomaxMode).toBe('dark')
+    expect(window.document.documentElement.dataset.maxMode).toBe('dark')
     expect(cssVar('--theme-background-seed')).toBe('#1a1a2e')
     expect(contrastRatio(cssVar('--theme-foreground'), cssVar('--theme-background-seed'))).toBeGreaterThanOrEqual(4.5)
   })

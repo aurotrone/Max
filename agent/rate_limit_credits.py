@@ -55,13 +55,13 @@ class RateLimitCreditsMixin:
     def _capture_nous_model_switch(self, http_response: Any) -> None:
         """Record the Nous gateway's ``x-nous-model-switch`` header (a named account asked for the
         free tier's model; the gateway served its backing model and named it). Applied between
-        calls by ``kunomax_cli.anon_auth.apply_model_switch``. Also the free tier's message
+        calls by ``max_cli.anon_auth.apply_model_switch``. Also the free tier's message
         countdown, on the Nous provider only (a fallback's replies must not clear it). Fail-open."""
         headers = _response_headers(http_response)
         if not headers:
             return
         try:
-            from kunomax_cli.anon_auth import note_free_messages, note_model_switch
+            from max_cli.anon_auth import note_free_messages, note_model_switch
             note_model_switch(self, headers)
             if getattr(self, "provider", "") == "nous":
                 note_free_messages(self, headers)
@@ -78,7 +78,7 @@ class RateLimitCreditsMixin:
         """Parse x-nous-credits-* headers, cache CreditsState, fire threshold notices.
 
         The PARSE is swallowed (miss → keep last-known); notice EVALUATION WARNS on failure so a
-        depletion-notice bug cannot vanish silently. KUNOMAX_DEV_CREDITS_FIXTURE injects a chosen state instead.
+        depletion-notice bug cannot vanish silently. MAX_DEV_CREDITS_FIXTURE injects a chosen state instead.
         """
         try:
             from agent.credits_tracker import dev_fixture_credits_state
@@ -93,7 +93,7 @@ class RateLimitCreditsMixin:
                 latch["seen_below_90"] = True  # let warn90 fire without a real crossing
             logger.info(
                 "credits ▸ [FIXTURE] remaining=%d (%s) · paid=%s · denom=%s · used=%s "
-                "(real headers bypassed — `echo clear` / unset KUNOMAX_DEV_CREDITS_FIXTURE to restore)",
+                "(real headers bypassed — `echo clear` / unset MAX_DEV_CREDITS_FIXTURE to restore)",
                 fixture.remaining_micros, fixture.remaining_usd or "?", fixture.paid_access, fixture.denominator_kind,
                 _pct(fixture.used_fraction))
             self._emit_credits_notices()
@@ -101,7 +101,7 @@ class RateLimitCreditsMixin:
         headers = _response_headers(http_response)
         if not headers:
             return
-        dev = is_truthy_value(os.environ.get("KUNOMAX_DEV_CREDITS"))
+        dev = is_truthy_value(os.environ.get("MAX_DEV_CREDITS"))
 
         # Parse: fail-open → miss; never overwrite good state with None.
         try:
@@ -136,7 +136,7 @@ class RateLimitCreditsMixin:
         except Exception:
             logger.debug("Plan snapshot sync failed", exc_info=True)
         if dev:
-            # KUNOMAX_DEV_CREDITS streams each capture to agent.log (`kunomax logs -f`, grep 'credits ▸').
+            # MAX_DEV_CREDITS streams each capture to agent.log (`max logs -f`, grep 'credits ▸').
             spent = self.get_credits_spent_micros()
             logger.info(
                 "credits ▸ remaining=%d (%s) · paid=%s · denom=%s · used=%s · Δspent=%s · age=%s%s",
@@ -212,7 +212,7 @@ class RateLimitCreditsMixin:
                 self._emit_credits_notices()
                 return
             from agent.credits_tracker import clear_off_route_notices, new_credits_latch
-            from kunomax_cli.anon_auth import note_free_messages
+            from max_cli.anon_auth import note_free_messages
             note_free_messages(self, {})  # the free-message countdown leaves with the route too
             latch = getattr(self, "_credits_latch", None)
             shown = set(latch.get("active", ())) if isinstance(latch, dict) else set()
@@ -230,7 +230,7 @@ class RateLimitCreditsMixin:
             return cached
         enabled = True
         try:
-            from kunomax_cli.config import load_config
+            from max_cli.config import load_config
             display = (load_config() or {}).get("display")
             if isinstance(display, dict) and "credits_notices" in display:
                 enabled = bool(display["credits_notices"])

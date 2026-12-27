@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { cancelCronJobRun, type CronJob } from '@/kunomax'
+import { cancelCronJobRun, type CronJob } from '@/max'
 import type { Translations } from '@/i18n'
 import { getCronJobsSnapshotScope } from '@/store/cron'
 import { $cronChangeTick } from '@/store/live-sync'

@@ -1,7 +1,7 @@
-import { JsonRpcGatewayClient, JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayClient, JsonRpcGatewayError } from '@max/shared'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { KunomaxGateway } from './client'
+import { MaxGateway } from './client'
 
 afterEach(() => { vi.restoreAllMocks() })
 
@@ -15,7 +15,7 @@ async function attached(mutate: (params: Record<string, unknown>) => unknown) {
 
     return { session_id: 's', revision: 4, execution_generation: 2, messages: [], info: {} } as never
   })
-  const client = new KunomaxGateway()
+  const client = new MaxGateway()
   await client.connect('ws://localhost/api/ws?native_dial=fixture&ticket=fixture')
   await client.request('session.resume', { session_id: 's' })
   calls.length = 0

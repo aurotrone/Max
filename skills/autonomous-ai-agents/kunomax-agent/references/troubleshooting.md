@@ -6,15 +6,15 @@
 3. In gateway: `/restart`. In CLI: exit and relaunch.
 
 ### Tool not available
-1. `kunomax tools` — check if toolset is enabled for your platform
+1. `max tools` — check if toolset is enabled for your platform
 2. Some tools need env vars (check `.env`)
 3. `/reset` after enabling tools
 
 ### Model/provider issues
-1. `kunomax doctor` — check config and dependencies
-2. `kunomax auth` — re-authenticate OAuth providers (or `kunomax auth add <provider>`)
+1. `max doctor` — check config and dependencies
+2. `max auth` — re-authenticate OAuth providers (or `max auth add <provider>`)
 3. Check `.env` has the right API key
-4. **GitHub Copilot** (`copilot` / `copilot-acp`) lives in the `github-copilot` labs plugin (`kunomax plugins install github-copilot`); sign in with `kunomax auth add copilot` — `gh` CLI logins are not read.
+4. **GitHub Copilot** (`copilot` / `copilot-acp`) lives in the `github-copilot` labs plugin (`max plugins install github-copilot`); sign in with `max auth add copilot` — `gh` CLI logins are not read.
 
 ### Changes not taking effect
 - **Tools/skills:** `/reset` starts a new session with updated toolset
@@ -49,17 +49,17 @@ Blunt instruments: `web.cache_ttl_minutes: 1` (min) or
 `web.cache_enabled: false` disables both caches entirely.
 
 ### Skills not showing
-1. `kunomax skills list` — verify installed
-2. `kunomax skills config` — check platform enablement
-3. Load explicitly: `kunomax -s name` (or the skill's own `/<name>` slash command)
+1. `max skills list` — verify installed
+2. `max skills config` — check platform enablement
+3. Load explicitly: `max -s name` (or the skill's own `/<name>` slash command)
 
 ### Gateway issues
-Check logs first: `read_file` the last page of `~/.kunomax/logs/gateway.log` (offset from `total_lines`), or `search_files` it for `[Ff]ailed to send|[Ee]rror` (matches come back oldest first, 50 at a time: for the newest, repeat with `offset` 50, 100, … until a call returns fewer than 50).
+Check logs first: `read_file` the last page of `~/.max/logs/gateway.log` (offset from `total_lines`), or `search_files` it for `[Ff]ailed to send|[Ee]rror` (matches come back oldest first, 50 at a time: for the newest, repeat with `offset` 50, 100, … until a call returns fewer than 50).
 
 Common gateway problems:
 - **Gateway dies on SSH logout**: Enable linger: `sudo loginctl enable-linger $USER`
 - **Gateway dies on WSL2 close**: WSL2 requires `systemd=true` in `/etc/wsl.conf` for systemd services to work. Without it, gateway falls back to `nohup` (dies when session closes).
-- **Gateway crash loop**: Reset the failed state: `systemctl --user reset-failed kunomax-gateway`
+- **Gateway crash loop**: Reset the failed state: `systemctl --user reset-failed max-gateway`
 
 ### Platform-specific issues
 - **Discord bot silent**: Must enable **Message Content Intent** in Bot → Privileged Gateway Intents.
@@ -69,8 +69,8 @@ Common gateway problems:
 ### Auxiliary models not working
 If `auxiliary` tasks (vision, compression, session_search) fail silently, the `auto` provider can't find a backend. Either set `OPENROUTER_API_KEY` or `GOOGLE_API_KEY`, or explicitly configure each auxiliary task's provider:
 ```bash
-kunomax config set auxiliary.vision.provider <your_provider>
-kunomax config set auxiliary.vision.model <model_name>
+max config set auxiliary.vision.provider <your_provider>
+max config set auxiliary.vision.model <model_name>
 ```
 
 ### "Reset permissions" / auto-approving everything

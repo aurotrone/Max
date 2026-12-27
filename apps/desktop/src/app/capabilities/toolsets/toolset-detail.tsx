@@ -1,11 +1,11 @@
-import { compactNumber } from '@kunomax/shared'
+import { compactNumber } from '@max/shared'
 import { useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
-import { type ProfileScope, profileScopeKey } from '@/kunomax'
+import { type ProfileScope, profileScopeKey } from '@/max'
 import { useI18n } from '@/i18n'
 import { usePortalShell } from '@/store/shell-variant'
-import type { ToolsetInfo } from '@/types/kunomax'
+import type { ToolsetInfo } from '@/types/max'
 
 import { ToolChip } from '../../master-detail'
 import { PanelPill } from '../../overlays/panel'

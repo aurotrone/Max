@@ -1,4 +1,4 @@
-import { DEFAULT_REASONING_EFFORT, isReasoningEffort } from '@kunomax/shared'
+import { DEFAULT_REASONING_EFFORT, isReasoningEffort } from '@max/shared'
 
 import { translateNow } from '@/i18n/runtime'
 import { normalize } from '@/lib/text'

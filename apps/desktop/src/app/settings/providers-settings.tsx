@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button'
 import { RowButton } from '@/components/ui/row-button'
 import { SearchField } from '@/components/ui/search-field'
 import { Tip } from '@/components/ui/tooltip'
-import { disconnectOAuthProvider, listOAuthProviders, type ProfileScope } from '@/kunomax'
+import { disconnectOAuthProvider, listOAuthProviders, type ProfileScope } from '@/max'
 import { useI18n } from '@/i18n'
 import {
   handleExternalAnchorAuxClick,
@@ -39,7 +39,7 @@ import { notify, notifyError } from '@/store/notifications'
 import { $desktopOnboarding, startManualLocalEndpoint, startManualProviderOAuth } from '@/store/onboarding'
 import { $settingsRequestProfile } from '@/store/settings-scope'
 import { usePortalShell } from '@/store/shell-variant'
-import type { EnvVarInfo, OAuthProvider } from '@/types/kunomax'
+import type { EnvVarInfo, OAuthProvider } from '@/types/max'
 
 import { CliLoginAccounts } from './cli-login-accounts'
 import { isKeyVar, type KeyRowProps, ProviderKeyRows } from './credential-key-ui'
@@ -108,8 +108,8 @@ const OWN_PANE_VIEW: Partial<Record<ProviderView, true>> = { 'custom-endpoints':
 //
 // Grouping key precedence:
 //   1. Backend `provider_label` / `provider` (from the unified provider catalog
-//      in kunomax_cli/provider_catalog.py) — the SAME provider identity
-//      `kunomax model` uses. This is authoritative: a provider tagged by the
+//      in max_cli/provider_catalog.py) — the SAME provider identity
+//      `max model` uses. This is authoritative: a provider tagged by the
 //      backend always renders a card, even with no PROVIDER_GROUPS row.
 //   2. Desktop prefix match (`providerGroup`) — legacy fallback for provider
 //      env vars that predate the backend tagging.
@@ -360,8 +360,8 @@ function OAuthPicker({
 
   const select = (p: OAuthProvider) => startManualProviderOAuth(p.id, profile)
 
-  // The free tier holds a token but no account: it is never "connected"; the featured Kunomax row
-  // names it (Kunomax · free tier) and offers the sign-in that keeps its connectors.
+  // The free tier holds a token but no account: it is never "connected"; the featured Max row
+  // names it (Max · free tier) and offers the sign-in that keeps its connectors.
   const isConnected = providerSignedIn
   // A known expired account needs a visible recovery, never a Connected badge or a hidden first sign-in.
   const expiredRows = ordered.filter(p => p.status?.expired === true).map(provider => (
@@ -597,9 +597,9 @@ function connectedRowModel(
 ) {
   // A CLI the app signs in itself opens the sign-in card, not a terminal.
   const Trail = provider.flow === 'external' && !provider.cli_login ? Terminal : ChevronRight
-  // Kunomax can clear this provider's creds via the API.
+  // Max can clear this provider's creds via the API.
   const canDisconnect = provider.disconnectable ?? provider.flow !== 'external'
-  // External (CLI-managed) provider Kunomax can't clear via the API, but ships a
+  // External (CLI-managed) provider Max can't clear via the API, but ships a
   // command we can run in the embedded terminal (Electron shell only).
   const terminalDisconnect = !canDisconnect && Boolean(provider.disconnect_command) && canRunInTerminal
   // An API-key-configured account is managed on the Keys page; an inherited
@@ -917,7 +917,7 @@ export function ProvidersSettings({
   const refreshOAuthProviders = oauth.refresh
 
   // External (CLI-managed) providers can't be cleared via the API by design —
-  // Kunomax never deletes creds another tool owns behind a silent API call.
+  // Max never deletes creds another tool owns behind a silent API call.
   // Instead we run the documented removal command in the embedded terminal so
   // the user sees exactly what executes, then return them to chat to watch it.
   async function handleTerminalDisconnect(provider: OAuthProvider) {

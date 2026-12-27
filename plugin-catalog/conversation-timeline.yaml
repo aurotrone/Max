@@ -1,9 +1,9 @@
 name: conversation-timeline
 title: Conversation Timeline
-repo: https://github.com/Azawa2000/kunomax-conversation-timeline
+repo: https://github.com/Azawa2000/max-conversation-timeline
 sha: 43f1a1ae2ba6724023c22e634fd86fb7ce798184
 description: >-
-  Question chips just above the composer in each Kunomax Desktop chat: numbered chips
+  Question chips just above the composer in each Max Desktop chat: numbered chips
   for the user's prompts in that conversation, read from the chat's session history
   through the Desktop SDK (host.request('session.history');
   host.profileRoutes/host.requestProfile for chats owned by another profile). Click a
@@ -16,13 +16,13 @@ description: >-
 maintainer: Azawa2000
 tier: community
 category: desktop
-requires_kunomax: ">=1.0.4"
+requires_max: ">=1.0.4"
 version: "1.2.0"
-docs_url: https://github.com/Azawa2000/kunomax-conversation-timeline#readme
+docs_url: https://github.com/Azawa2000/max-conversation-timeline#readme
 readme: true
 platforms: []
 screenshots:
-  - https://raw.githubusercontent.com/Azawa2000/kunomax-conversation-timeline/43f1a1ae2ba6724023c22e634fd86fb7ce798184/docs/preview.png
+  - https://raw.githubusercontent.com/Azawa2000/max-conversation-timeline/43f1a1ae2ba6724023c22e634fd86fb7ce798184/docs/preview.png
 known_issues:
   - Lists prompts only; it does not scroll or jump to a message because the SDK exposes no message-level navigation API.
   - A just-sent prompt appears when the history refresh from the gateway events lands.

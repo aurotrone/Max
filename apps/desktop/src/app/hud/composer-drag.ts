@@ -50,11 +50,11 @@ function releasePointer(state: PressState): void {
 }
 
 function setWorkspaceTransfer(transferring: boolean): void {
-  window.kunomaxDesktop?.hud?.setWorkspaceTransfer?.(transferring)
+  window.maxDesktop?.hud?.setWorkspaceTransfer?.(transferring)
 }
 
 function moveHud(state: PressState): void {
-  window.kunomaxDesktop?.hud?.moveBy?.({
+  window.maxDesktop?.hud?.moveBy?.({
     width: state.originW,
     height: state.originH
   })
@@ -68,7 +68,7 @@ function armGrab(state: PressState, workspaceTransfer: boolean): void {
     setWorkspaceTransfer(true)
   }
 
-  window.kunomaxDesktop?.hud?.beginMove?.()
+  window.maxDesktop?.hud?.beginMove?.()
 }
 
 /**
@@ -90,7 +90,7 @@ function armGrab(state: PressState, workspaceTransfer: boolean): void {
  * are moving, so a window that keeps up reports the same clientX every frame.
  *
  * The size is snapshotted at press and sent with every move, so main can pin it
- * (see kunomax:hud:move-by — a transparent frameless window drifts wider on
+ * (see max:hud:move-by — a transparent frameless window drifts wider on
  * Windows otherwise). Crossing a display can fire pointercancel; that must
  * not end the grab, or the bar sticks on the first monitor.
  */
@@ -112,7 +112,7 @@ export function useHudComposerDrag(
 
     if (state) {
       if (state.armed) {
-        window.kunomaxDesktop?.hud?.endMove?.()
+        window.maxDesktop?.hud?.endMove?.()
       }
 
       if (state.workspaceTransfer) {

@@ -7,7 +7,7 @@ const doors = vi.hoisted(() => ({
   setConnection: vi.fn<(id: string | null) => void>()
 }))
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { atom } = await import('nanostores')
   const { QueryClient } = await import('@tanstack/react-query')
   const connectionId = atom<string | null>(null)
@@ -23,7 +23,7 @@ vi.mock('@kunomax/plugin-sdk', async () => {
   }
 })
 
-const { queryClient } = await import('@kunomax/plugin-sdk')
+const { queryClient } = await import('@max/plugin-sdk')
 const { bindApi, $boardSlug } = await import('./api')
 let dispose: (() => void) | undefined
 

@@ -57,7 +57,7 @@ const session = (connectionId: string) => ({ connectionId, cwd: '/repo', id: `pt
 
 beforeEach(() => {
   window.localStorage.clear()
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
 })
 
 describe('a terminal tab owns the gateway it was opened on', () => {

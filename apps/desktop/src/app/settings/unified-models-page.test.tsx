@@ -5,9 +5,9 @@ import { createRef } from 'react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as Kunomax from '@/kunomax'
+import type * as Max from '@/max'
 import { $shellChoice } from '@/store/shell-variant'
-import type { ConfigFieldSchema, KunomaxConfigRecord } from '@/types/kunomax'
+import type { ConfigFieldSchema, MaxConfigRecord } from '@/types/max'
 
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn()
@@ -15,7 +15,7 @@ beforeAll(() => {
   Element.prototype.releasePointerCapture = vi.fn()
 })
 
-const configRecord: KunomaxConfigRecord = {
+const configRecord: MaxConfigRecord = {
   agent: { reasoning_effort: 'medium' },
   delegation: { model: 'claude-haiku-4-5', provider: 'anthropic' },
   fallback_providers: [
@@ -34,8 +34,8 @@ const schemaFields: Record<string, ConfigFieldSchema> = {
   }
 }
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof Kunomax>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof Max>()),
   getAuxiliaryModels: vi.fn(async () => ({
     main: { model: 'google/gemini-4-neon', provider: 'nous' },
     tasks: [
@@ -47,15 +47,15 @@ vi.mock('@/kunomax', async importOriginal => ({
   getGlobalModelInfo: vi.fn(async () => ({ model: 'google/gemini-4-neon', provider: 'nous' })),
   getGlobalModelOptions: vi.fn(async () => ({
     providers: [
-      { authenticated: true, models: ['google/gemini-4-neon'], name: 'Kunomax Portal', slug: 'nous' },
+      { authenticated: true, models: ['google/gemini-4-neon'], name: 'Max Portal', slug: 'nous' },
       { authenticated: true, models: ['claude-sonnet-4-6'], name: 'Anthropic', slug: 'anthropic' },
       { authenticated: true, models: ['gpt-5.4'], name: 'OpenAI', slug: 'openai' }
     ]
   })),
-  getKunomaxConfigRecord: vi.fn(async () => structuredClone(configRecord)),
-  getKunomaxConfigSchema: vi.fn(async () => ({ fields: schemaFields })),
+  getMaxConfigRecord: vi.fn(async () => structuredClone(configRecord)),
+  getMaxConfigSchema: vi.fn(async () => ({ fields: schemaFields })),
   getMoaModels: vi.fn(async () => ({ active_preset: '', default_preset: 'default', presets: {} })),
-  saveKunomaxConfig: vi.fn(async () => ({ ok: true }))
+  saveMaxConfig: vi.fn(async () => ({ ok: true }))
 }))
 
 vi.mock('../hooks/use-on-profile-switch', () => ({ useOnProfileSwitch: () => {} }))

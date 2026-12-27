@@ -26,11 +26,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 for key in list(os.environ):
-    if key.startswith('KUNOMAX_') or key.endswith(('_API_KEY', '_TOKEN')):
+    if key.startswith('MAX_') or key.endswith(('_API_KEY', '_TOKEN')):
         os.environ.pop(key, None)
 TMP = Path(tempfile.mkdtemp(prefix='hosted-attachment-bench-'))
 os.environ['HOME'] = str(TMP)
-os.environ['KUNOMAX_HOME'] = str(TMP / '.kunomax')
+os.environ['MAX_HOME'] = str(TMP / '.max')
 
 from pytest import MonkeyPatch
 

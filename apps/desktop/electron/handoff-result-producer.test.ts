@@ -60,10 +60,10 @@ test.skipIf(process.platform === 'win32').each(['legacy', 'protocol-2'])(
         env: {
           ...process.env,
           HOME: fixture,
-          KUNOMAX_HOME: home,
+          MAX_HOME: home,
           TMPDIR: temp,
-          KUNOMAX_UPDATE_STARTED_AT: String(startedAt),
-          KUNOMAX_UPDATE_SHIM_GRACE_SECONDS: '0'
+          MAX_UPDATE_STARTED_AT: String(startedAt),
+          MAX_UPDATE_SHIM_GRACE_SECONDS: '0'
         },
         stdio: ['ignore', 'pipe', 'pipe']
       }
@@ -87,7 +87,7 @@ test.skipIf(process.platform === 'win32').each(['legacy', 'protocol-2'])(
     }
 
     const observed: { startedAt: number | null; runId?: string | null }[] = []
-    const probe = liveMarkerProbe({ kunomaxHome: home, reclaim: null, onLiveMarker: marker => observed.push(marker) })
+    const probe = liveMarkerProbe({ maxHome: home, reclaim: null, onLiveMarker: marker => observed.push(marker) })
 
     try {
       const deadline = Date.now() + 15_000
@@ -112,7 +112,7 @@ test.skipIf(process.platform === 'win32').each(['legacy', 'protocol-2'])(
       let reopened: { startedAt: number | null; runId?: string | null } = { startedAt: null }
 
       const reopenedGate = liveMarkerProbe({
-        kunomaxHome: home,
+        maxHome: home,
         reclaim: null,
         onLiveMarker: marker => {
           reopened = marker

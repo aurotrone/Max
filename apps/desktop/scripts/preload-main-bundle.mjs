@@ -119,7 +119,7 @@ export function preloadMainBundle(options = {}) {
   let base = './'
 
   return {
-    name: 'kunomax:preload-main-bundle',
+    name: 'max:preload-main-bundle',
     apply: 'build',
     configResolved(config) {
       base = config.base || './'

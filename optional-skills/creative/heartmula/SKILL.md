@@ -2,11 +2,11 @@
 name: heartmula
 description: "HeartMuLa: Suno-like song generation from lyrics + tags."
 version: 1.0.0
-author: Teknium (teknium1), Kunomax Agent
+author: Teknium (teknium1), Max Agent
 license: MIT
 platforms: [linux, macos]
 metadata:
-  kunomax:
+  max:
     tags: [music, audio, generation, ai, heartmula, heartcodec, lyrics, songs]
     related_skills: [songwriting-and-ai-music]
 ---

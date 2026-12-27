@@ -2,9 +2,9 @@ import type { TranslationOverrides } from './define-locale'
 
 export const arDiagnostics = {
   sendDiagnostics: {
-    title: 'إرسال التشخيصات إلى Kunomax',
+    title: 'إرسال التشخيصات إلى Max',
     privacyNotice:
-      'سيؤدي هذا إلى رفع حزمة تصحيح إلى التخزين الداخلي لدى Kunomax (ليست لصيقة عامة). تتضمن معلومات النظام (نظام التشغيل، الإصدارات، المزوّد، وأنواع مفاتيح API المُهيأة — وليس المفاتيح نفسها أبداً) والسجلات الكاملة للوكيل والبوابة وسطح المكتب (حتى 512 كيلوبايت لكل منها، ومن المرجح أن تحتوي على محتوى المحادثات ومخرجات الأدوات ومسارات الملفات). تُحجب الأسرار قبل الرفع. لا يمكن الاطلاع عليها إلا لموظفي Kunomax ومشرفي Discord المعتمدين، وتُحذف تلقائياً بعد 14 يوماً.',
+      'سيؤدي هذا إلى رفع حزمة تصحيح إلى التخزين الداخلي لدى Max (ليست لصيقة عامة). تتضمن معلومات النظام (نظام التشغيل، الإصدارات، المزوّد، وأنواع مفاتيح API المُهيأة — وليس المفاتيح نفسها أبداً) والسجلات الكاملة للوكيل والبوابة وسطح المكتب (حتى 512 كيلوبايت لكل منها، ومن المرجح أن تحتوي على محتوى المحادثات ومخرجات الأدوات ومسارات الملفات). تُحجب الأسرار قبل الرفع. لا يمكن الاطلاع عليها إلا لموظفي Max ومشرفي Discord المعتمدين، وتُحذف تلقائياً بعد 14 يوماً.',
     upload: 'رفع',
     uploading: 'جارٍ الرفع…',
     cancel: 'إلغاء',
@@ -15,11 +15,11 @@ export const arDiagnostics = {
     doneDescription: 'تم رفع الحزمة بشكل خاص. شارك الرابط أدناه في محادثة الدعم لكي يتمكن الفريق من رؤية سجلاتك.',
     failedTitle: 'فشل الرفع',
     failedHint:
-      'يمكنك أيضاً تشغيل `kunomax debug share --nous` من الطرفية، أو `kunomax debug share --local` لعرض التقرير دون رفعه.',
+      'يمكنك أيضاً تشغيل `max debug share --nous` من الطرفية، أو `max debug share --local` لعرض التقرير دون رفعه.',
     handoffLead: 'تابع النقاش في:',
     links: {
       github: 'GitHub Issues',
-      portal: 'دعم بوابة Kunomax',
+      portal: 'دعم بوابة Max',
       discord: 'Discord'
     }
   },
@@ -34,11 +34,11 @@ export const arDiagnostics = {
     copyDetail: 'نسخ التفاصيل',
     copyDetailFailed: 'تعذر نسخ تفاصيل الإشعار',
     backendOutOfDateTitle: 'الخلفية قديمة',
-    backendOutOfDateMessage: 'خلفية Kunomax أقدم من إصدار سطح المكتب الحالي وقد لا تعمل كما يجب. حدثهما ليتوافقا.',
+    backendOutOfDateMessage: 'خلفية Max أقدم من إصدار سطح المكتب الحالي وقد لا تعمل كما يجب. حدثهما ليتوافقا.',
     desktopOutOfDateTitle: 'التطبيق قديم',
-    desktopOutOfDateMessage: 'تطبيق Kunomax أقدم من الخلفية المتصل بها وقد لا يعمل كما يجب. حدّث التطبيق ليتوافقا.',
+    desktopOutOfDateMessage: 'تطبيق Max أقدم من الخلفية المتصل بها وقد لا يعمل كما يجب. حدّث التطبيق ليتوافقا.',
     updateDesktopApp: 'تحديث التطبيق',
-    updateKunomax: 'تحديث Kunomax',
+    updateMax: 'تحديث Max',
     updateReadyTitle: 'التحديث جاهز',
     updateReadyMessage: count => `${count} تغيير جديد متاح.`,
     updateReadyMessageUnknown: 'يتوفر تحديث جديد.',
@@ -56,14 +56,14 @@ export const arDiagnostics = {
     },
     configIssues: {
       title: 'مشكلات في config.yaml',
-      message: (count: number) => `عثر Kunomax على ${count} من المشكلات في config.yaml. قد يتم تجاهل هذه الإعدادات حتى يتم إصلاحها.`
+      message: (count: number) => `عثر Max على ${count} من المشكلات في config.yaml. قد يتم تجاهل هذه الإعدادات حتى يتم إصلاحها.`
     },
     errors: {
       elevenLabsNeedsKey: 'يتطلب ElevenLabs STT المفتاح ELEVENLABS_API_KEY.',
       noSttProvider: 'لا يوجد مزود جاهز لتحويل الكلام إلى نص لهذا الوكيل. اختر واحدًا من الإعدادات ← الصوت.',
       elevenLabsRejectedKey: 'رفض ElevenLabs مفتاح API (401).',
       diskFull: 'القرص ممتلئ — حرّر مساحة ثم أعد المحاولة.',
-      methodNotAllowed: 'رفضت خلفية سطح المكتب هذا الطلب (405 Method Not Allowed). جرب إعادة تشغيل Kunomax Desktop.',
+      methodNotAllowed: 'رفضت خلفية سطح المكتب هذا الطلب (405 Method Not Allowed). جرب إعادة تشغيل Max Desktop.',
       microphonePermission: 'تم رفض إذن الميكروفون.',
       tooLarge: 'رسالة الخطأ أكبر من أن تُعرض.',
       errorPage: (status: null | number) =>
@@ -71,12 +71,12 @@ export const arDiagnostics = {
       openaiRejectedApiKey: 'رفض OpenAI مفتاح API.',
       openaiTtsNeedsKey: 'يتطلب OpenAI TTS المفتاح VOICE_TOOLS_OPENAI_KEY أو OPENAI_API_KEY.',
       codeSkewRestartRequired: 'بعد التحديث ما زال هذا الخلفية يشغّل كودا قديما. أعد تشغيله لتحميل الكود الجديد.',
-      gatewayNoReply: 'يستغرق Kunomax وقتًا طويلًا للرد. ربما يكون مشغولًا؛ حاول مرة أخرى بعد قليل.',
-      gatewayDisconnected: 'انقطع الاتصال بـ Kunomax. سيعيد الاتصال تلقائيًا؛ حاول مرة أخرى بعد قليل.',
-      gatewayConnectionChanged: 'أعاد Kunomax الاتصال أثناء تنفيذ هذا. حاول مرة أخرى.',
-      gatewayNotConnected: 'Kunomax غير متصل بعد. حاول مرة أخرى بعد قليل.',
-      gatewayUnreachable: 'تعذّر الوصول إلى Kunomax. تأكد من أنه يعمل، ثم حاول مرة أخرى.',
-      gatewayRestarting: 'يُعاد تشغيل Kunomax. حاول مرة أخرى بعد قليل.'
+      gatewayNoReply: 'يستغرق Max وقتًا طويلًا للرد. ربما يكون مشغولًا؛ حاول مرة أخرى بعد قليل.',
+      gatewayDisconnected: 'انقطع الاتصال بـ Max. سيعيد الاتصال تلقائيًا؛ حاول مرة أخرى بعد قليل.',
+      gatewayConnectionChanged: 'أعاد Max الاتصال أثناء تنفيذ هذا. حاول مرة أخرى.',
+      gatewayNotConnected: 'Max غير متصل بعد. حاول مرة أخرى بعد قليل.',
+      gatewayUnreachable: 'تعذّر الوصول إلى Max. تأكد من أنه يعمل، ثم حاول مرة أخرى.',
+      gatewayRestarting: 'يُعاد تشغيل Max. حاول مرة أخرى بعد قليل.'
     },
     voice: {
       configureSpeechToText: 'اضبط تحويل الكلام إلى نص لاستخدام وضع الصوت.',
@@ -84,7 +84,7 @@ export const arDiagnostics = {
       autoFallback: (engine, vendor, next) => `لم يبدأ ${engine} بحسابك في ${vendor}، لذا يستخدم الوضع التلقائي ${next} لهذه المكالمة.`,
       authFallbackQuota: (engine, account, vendor) => `نفدت حصة الصوت في ${account}، لذا تعمل مكالمة ${engine} هذه عبر مفتاح ${vendor} API (يُحتسب بالدقيقة).`,
       authFallbackRefused: (engine, account, vendor) => `رفضت خطة ${account} تشغيل ${engine}، لذا تعمل هذه المكالمة عبر مفتاح ${vendor} API (يُحتسب بالدقيقة).`,
-      authFallbackToNous: (engine, account, vendor, fromKey) => (fromKey ? `تعذّر على مفتاح API من ${vendor} استقبال مكالمة ${engine} هذه، لذا تعمل عبر أرصدة Kunomax (تُحتسب بالثانية).` : `تعذّر على خطة ${account} استقبال مكالمة ${engine} هذه، لذا تعمل عبر أرصدة Kunomax (تُحتسب بالثانية).`),
+      authFallbackToNous: (engine, account, vendor, fromKey) => (fromKey ? `تعذّر على مفتاح API من ${vendor} استقبال مكالمة ${engine} هذه، لذا تعمل عبر أرصدة Max (تُحتسب بالثانية).` : `تعذّر على خطة ${account} استقبال مكالمة ${engine} هذه، لذا تعمل عبر أرصدة Max (تُحتسب بالثانية).`),
       subscriptionRefused: (engine, account, vendor, hasKey) => hasKey ? `تعذّر بدء ${engine} بخطة ${account}: نفدت حصة الصوت أو لا تشمل الخطة الصوت. حوّل ${engine} إلى مفتاح ${vendor} API لمتابعة الحديث.` : `تعذّر بدء ${engine} بخطة ${account}: نفدت حصة الصوت أو لا تشمل الخطة الصوت. أضف مفتاح ${vendor} API لمتابعة الحديث.`,
       useApiKey: vendor => `استخدام مفتاح ${vendor} API`,
       microphoneAccessDenied: 'تم رفض الوصول إلى الميكروفون.',
@@ -102,7 +102,7 @@ export const arDiagnostics = {
       ackDefault: 'لحظة واحدة.',
       ackSteer: 'حسنًا، سأضيف ذلك.',
       ackWeb: 'سأتحقق من ذلك الآن.',
-      promptApproval: what => `يريد Kunomax ${what}. هل يتابع؟ قل نعم أو لا.`,
+      promptApproval: what => `يريد Max ${what}. هل يتابع؟ قل نعم أو لا.`,
       promptChoices: list => `خياراتك: ${list}.`,
       fullAnswerInChat: 'الإجابة الكاملة في المحادثة.',
       progressCode: 'ما زلت أعمل، أراجع التفاصيل الآن.',
@@ -129,7 +129,7 @@ export const arDiagnostics = {
       liveEndedSessionLimit: 'بلغت المكالمة الصوتية المباشرة حد الخدمة البالغ 10 دقائق.',
       liveCallAgain: 'اتصل مجددًا',
       liveError: 'الصوت المباشر',
-      liveDelegationFailed: 'تعذّر تسليم الطلب إلى Kunomax',
+      liveDelegationFailed: 'تعذّر تسليم الطلب إلى Max',
       liveUnavailable: reason => `المحادثة الصوتية المباشرة غير متاحة: ${reason}. يُستخدم تحويل الكلام إلى نص بدلًا منها.`
     },
     native: {
@@ -147,8 +147,8 @@ export const arDiagnostics = {
       denyAction: 'رفض',
       inputTitle: 'مطلوب إدخال',
       inputTitleNamed: session => `مطلوب إدخال — ${session}`,
-      inputBody: 'ينتظر Kunomax ردّك.',
-      turnDoneTitle: 'أنهى Kunomax',
+      inputBody: 'ينتظر Max ردّك.',
+      turnDoneTitle: 'أنهى Max',
       turnDoneBody: 'اكتملت الرسالة.',
       turnErrorTitle: 'فشلت الجولة',
       backgroundDoneTitle: 'انتهت المهمة في الخلفية',

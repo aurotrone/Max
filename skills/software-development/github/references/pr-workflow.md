@@ -17,10 +17,10 @@ else
   AUTH="git"
   # Ensure we have a token for API calls
   if [ -z "$GITHUB_TOKEN" ]; then
-    if _kunomax_env="${KUNOMAX_HOME:-$HOME/.kunomax}/.env"; [ -f "$_kunomax_env" ] && grep -q "^GITHUB_TOKEN=" "$_kunomax_env"; then
-      GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" "$_kunomax_env" | head -1 | cut -d= -f2 | tr -d '\n\r')
+    if _max_env="${MAX_HOME:-$HOME/.max}/.env"; [ -f "$_max_env" ] && grep -q "^GITHUB_TOKEN=" "$_max_env"; then
+      GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" "$_max_env" | head -1 | cut -d= -f2 | tr -d '\n\r')
     elif grep -q "github.com" ~/.git-credentials 2>/dev/null; then
-      GITHUB_TOKEN=$(uv run python "${KUNOMAX_HOME:-$HOME/.kunomax}/skills/github/github-auth/scripts/git-credential-token.py")
+      GITHUB_TOKEN=$(uv run python "${MAX_HOME:-$HOME/.max}/skills/github/github-auth/scripts/git-credential-token.py")
     fi
   fi
 fi
@@ -232,8 +232,8 @@ RUN_ID=<run_id>
 curl -s -L \
   -H "Authorization: token $GITHUB_TOKEN" \
   https://api.github.com/repos/$OWNER/$REPO/actions/runs/$RUN_ID/logs \
-  -o ~/.kunomax/cache/scratch/ci-logs.zip
-cd ~/.kunomax/cache/scratch && unzip -o ci-logs.zip -d ci-logs
+  -o ~/.max/cache/scratch/ci-logs.zip
+cd ~/.max/cache/scratch && unzip -o ci-logs.zip -d ci-logs
 ```
 
 Then `read_file` the job logs under `ci-logs/` (`search_files` for `error|FAILED` there finds the failing step).

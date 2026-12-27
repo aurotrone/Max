@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
-  checkKunomaxUpdate,
+  checkMaxUpdate,
   getActionStatus,
   getElevenLabsVoices,
   getMemoryProviderConfig,
@@ -12,8 +12,8 @@ import {
   setApiRequestProfile,
   speakText,
   transcribeAudio,
-  updateKunomax
-} from './kunomax'
+  updateMax
+} from './max'
 
 // Contract: every backend-targeted action helper must carry the active gateway
 // profile, so a multi-profile / global-remote user's restart, status poll, and
@@ -23,13 +23,13 @@ describe('backend action helpers are profile-scoped', () => {
   const api = vi.fn(async (_req: { path: string; profile?: string }) => ({}) as never)
 
   beforeEach(() => {
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { api }
+    ;(window as { maxDesktop?: unknown }).maxDesktop = { api }
     api.mockClear()
   })
 
   afterEach(() => {
     setApiRequestProfile(null)
-    delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as { maxDesktop?: unknown }).maxDesktop
   })
 
   const lastProfile = () => api.mock.calls.at(-1)?.[0].profile
@@ -55,8 +55,8 @@ describe('backend action helpers are profile-scoped', () => {
 
     void getStatus()
     void restartGateway()
-    void updateKunomax()
-    void checkKunomaxUpdate()
+    void updateMax()
+    void checkMaxUpdate()
     void getActionStatus('gateway-restart')
 
     for (const call of api.mock.calls) {

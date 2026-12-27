@@ -27,7 +27,7 @@ export const SOURCE_CONFIG: Record<string, { icon: typeof Terminal; color: strin
     oneshot: { icon: Terminal, color: "text-warning" },
     api_server: { icon: Globe, color: "text-muted-foreground" },
     acp: { icon: Database, color: "text-muted-foreground" },
-    kunomax_flow: { icon: Play, color: "text-warning" },
+    max_flow: { icon: Play, color: "text-warning" },
     vulcan_delegate: { icon: Play, color: "text-warning" },
     webhook: { icon: Globe, color: "text-warning" },
   };
@@ -38,12 +38,12 @@ export const AUTOMATION_SESSION_SOURCES = [
   "oneshot",
   "api_server",
   "acp",
-  "kunomax_flow",
+  "max_flow",
   "vulcan_delegate",
   "webhook",
 ];
 const AUTOMATION_SESSION_SOURCE_SET = new Set(AUTOMATION_SESSION_SOURCES);
-export const NO_MATCHING_SESSION_SOURCE = "__kunomax_dashboard_no_matching_source__";
+export const NO_MATCHING_SESSION_SOURCE = "__max_dashboard_no_matching_source__";
 
 export type SessionFilterCategory = "chats" | "automation" | "all";
 export type SourceSelectionsByCategory = Record<SessionFilterCategory, string[] | null>;
@@ -87,8 +87,8 @@ export function sourceLabel(source: string): string {
       return "Cron";
     case "tool":
       return "Tool";
-    case "kunomax_flow":
-      return "Kunomax Flow";
+    case "max_flow":
+      return "Max Flow";
     case "vulcan_delegate":
       return "Vulcan delegate";
     case "webhook":

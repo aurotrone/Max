@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared/gateway-events'
+import type { ModelOptionProvider } from '@max/shared/gateway-events'
 import { describe, expect, it } from 'vitest'
 
 import { draftModelNameFromArg } from '../components/activeSessionSwitcher.js'

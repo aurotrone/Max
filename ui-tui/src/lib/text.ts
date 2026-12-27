@@ -1,6 +1,6 @@
-import { stripAnsi } from '@kunomax/shared/ansi'
-import { compactNumber } from '@kunomax/shared/format'
-import type { ToolLabel } from '@kunomax/shared/gateway-events'
+import { stripAnsi } from '@max/shared/ansi'
+import { compactNumber } from '@max/shared/format'
+import type { ToolLabel } from '@max/shared/gateway-events'
 
 import {
   LIVE_RENDER_MAX_CHARS,

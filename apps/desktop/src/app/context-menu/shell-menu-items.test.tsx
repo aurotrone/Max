@@ -26,12 +26,12 @@ afterEach(() => {
 })
 
 describe('ShellMenuItems update row (#165407)', () => {
-  it('does not add an Update Kunomax row when an update is actually waiting', () => {
+  it('does not add an Update Max row when an update is actually waiting', () => {
     $updateStatus.set({ supported: true, updateAvailable: true, behind: 3 })
 
     mountShellMenu()
 
     expect(screen.getByText('Settings')).toBeTruthy()
-    expect(screen.queryByText('Update Kunomax')).toBeNull()
+    expect(screen.queryByText('Update Max')).toBeNull()
   })
 })

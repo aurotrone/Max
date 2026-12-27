@@ -10,7 +10,7 @@ there is not fetched — set ``_remote_home`` on the environment to opt in.
 
 The remote path is screened against the same denylist as local deliveries BEFORE any bytes move,
 and again after ``readlink -f`` (fail closed when it cannot resolve) — a remote fetch must never
-become a bypass of the host denylist. Strict mode (``KUNOMAX_MEDIA_DELIVERY_STRICT``) keeps its
+become a bypass of the host denylist. Strict mode (``MAX_MEDIA_DELIVERY_STRICT``) keeps its
 pre-existing behaviour: nothing is fetched, since a fetched copy would land in an allowlisted root
 and skip the recency gate strict mode exists for.
 """
@@ -36,18 +36,18 @@ logger = logging.getLogger(__name__)
 _FETCH_MAX_BYTES = 50 * 1024 * 1024
 
 _DENIED_PREFIXES = tuple(PurePosixPath(p) for p in _MEDIA_DELIVERY_DENIED_PREFIXES)
-# Credential dirs under the sandbox home plus the Kunomax stores, which live at ``~/.kunomax`` there.
+# Credential dirs under the sandbox home plus the Max stores, which live at ``~/.max`` there.
 _DENIED_HOME_RELATIVE = tuple(PurePosixPath(s) for s in _MEDIA_DELIVERY_DENIED_HOME_SUBPATHS) + tuple(
-    PurePosixPath(".kunomax", *PurePosixPath(rel.replace(os.sep, "/")).parts) for rel in _ROOT_CREDENTIAL_PATHS)
+    PurePosixPath(".max", *PurePosixPath(rel.replace(os.sep, "/")).parts) for rel in _ROOT_CREDENTIAL_PATHS)
 
 
 def _without_profile_dirs(target: PurePosixPath) -> list[PurePosixPath]:
-    """Each ``…/.kunomax/profiles/<name>/rest`` reading of ``target`` as ``…/.kunomax/rest``: a named
+    """Each ``…/.max/profiles/<name>/rest`` reading of ``target`` as ``…/.max/rest``: a named
     profile keeps the same credential files as the root home, as the host side's
     ``_credential_home_roots`` covers. Every match counts, since an outer one may be the home's own path."""
     parts = target.parts
     return [PurePosixPath(*parts[:i + 1], *parts[i + 3:]) for i in range(len(parts) - 3)
-            if parts[i] == ".kunomax" and parts[i + 1] == "profiles"]
+            if parts[i] == ".max" and parts[i + 1] == "profiles"]
 
 
 def remote_path_is_denied(path: str, remote_home: Optional[str]) -> bool:
@@ -86,7 +86,7 @@ def _active_remote_env():
     backend = _tenv("TERMINAL_ENV", "local").strip().lower()
     if backend not in _REMOTE_TERMINAL_BACKENDS and not _plugin_backend_is_remote(backend):
         return None
-    return get_active_env(get_session_env("KUNOMAX_SESSION_ID") or get_session_env("KUNOMAX_SESSION_KEY") or "default")
+    return get_active_env(get_session_env("MAX_SESSION_ID") or get_session_env("MAX_SESSION_KEY") or "default")
 
 
 def fetch_remote_media(path: str) -> Optional[str]:

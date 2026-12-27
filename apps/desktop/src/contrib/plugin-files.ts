@@ -40,7 +40,7 @@ export interface PluginFiles {
   /** Handle of this plugin's private data folder (always available). */
   readonly dataFolder: 'data'
   /** Ask the user for a folder with the app's own picker. `folder` is null on
-   *  cancel. A folder holding Kunomax data is refused (`error: 'protected'`)
+   *  cancel. A folder holding Max data is refused (`error: 'protected'`)
    *  and the app tells the user why. */
   requestFolder: () => Promise<PluginFilesResult<{ folder: PluginFolder | null }>>
   /** Folders the user has granted this plugin and not revoked. */
@@ -70,9 +70,9 @@ export interface PluginFiles {
   trash: (folder: string, path: string) => Promise<PluginFilesResult>
 }
 
-const unavailable = { ok: false as const, error: 'unavailable', message: 'This Kunomax Desktop build has no plugin file access.' }
+const unavailable = { ok: false as const, error: 'unavailable', message: 'This Max Desktop build has no plugin file access.' }
 
-const bridge = () => (typeof window === 'undefined' ? undefined : window.kunomaxDesktop?.pluginFiles)
+const bridge = () => (typeof window === 'undefined' ? undefined : window.maxDesktop?.pluginFiles)
 
 const folderOf = (row: PluginFolder): PluginFolder => ({ id: row.id, name: row.name, path: row.path })
 

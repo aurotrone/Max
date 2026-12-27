@@ -27,7 +27,7 @@ const { hostMock, mergeServerMeta, trackInboundActivity } = vi.hoisted(() => ({
   trackInboundActivity: vi.fn()
 }))
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { atom } = await import('nanostores')
   const { useQuery } = await import('@tanstack/react-query')
 
@@ -39,7 +39,7 @@ vi.mock('@kunomax/plugin-sdk', async () => {
     useValue: (store: { get: () => unknown }) => store.get()
   }
 })
-vi.mock('./shared', () => ({ getPluginCtx: () => null, ID: 'kunomax-bots' }))
+vi.mock('./shared', () => ({ getPluginCtx: () => null, ID: 'max-bots' }))
 vi.mock('./profile-ops', () => ({ mergeServerMeta, pullServerAvatars: vi.fn() }))
 vi.mock('./roster-actions', () => ({ trackInboundActivity }))
 vi.mock('./soul', () => ({ backfillMessagingProtocol: vi.fn() }))

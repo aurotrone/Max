@@ -6,7 +6,7 @@ import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
-import type { ConfigFieldSchema, KunomaxConfigRecord } from '@/types/kunomax'
+import type { ConfigFieldSchema, MaxConfigRecord } from '@/types/max'
 
 import { useAgentSettingsLayoutCopy } from '../agent-settings/settings-layout-copy'
 import { PageCard } from '../redesign/page-section'
@@ -35,9 +35,9 @@ const PRIMARY_SAFETY_FIELDS: Record<string, true> = {
 }
 
 interface PortalSafetyFieldsProps {
-  config: KunomaxConfigRecord
+  config: MaxConfigRecord
   fields: [string, ConfigFieldSchema][]
-  onChange: (config: KunomaxConfigRecord) => void
+  onChange: (config: MaxConfigRecord) => void
   onManagePasswords: () => void
   advancedOpen: boolean
 }
@@ -156,9 +156,9 @@ export function PortalSafetySettings({
   onChange,
   usageStats = false
 }: {
-  config: KunomaxConfigRecord
+  config: MaxConfigRecord
   fields?: [string, ConfigFieldSchema][]
-  onChange: (config: KunomaxConfigRecord) => void
+  onChange: (config: MaxConfigRecord) => void
   /** Global Settings' usage-stats switch: this one page carries it for every subpage. */
   usageStats?: boolean
 }) {

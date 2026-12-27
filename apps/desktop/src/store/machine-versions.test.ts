@@ -2,11 +2,11 @@ import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { DesktopRegistryConnection, DesktopUpdateStatus } from '@/global'
-import type { BackendUpdateCheckResponse } from '@/types/kunomax'
+import type { BackendUpdateCheckResponse } from '@/types/max'
 
-const checkKunomaxUpdate = vi.fn<(force: boolean, owner?: { connectionId: null | string }) => Promise<unknown>>()
+const checkMaxUpdate = vi.fn<(force: boolean, owner?: { connectionId: null | string }) => Promise<unknown>>()
 
-vi.mock('@/api/system', () => ({ checkKunomaxUpdate: (...args: [boolean, never]) => checkKunomaxUpdate(...args) }))
+vi.mock('@/api/system', () => ({ checkMaxUpdate: (...args: [boolean, never]) => checkMaxUpdate(...args) }))
 
 const { $connectionsRegistry } = await import('@/store/connection-registry-state')
 
@@ -32,7 +32,7 @@ const check = (over: Partial<BackendUpdateCheckResponse> = {}): BackendUpdateChe
   message: null,
   source_version: '1.0.3',
   update_available: false,
-  update_command: 'kunomax update',
+  update_command: 'max update',
   ...over
 })
 
@@ -51,7 +51,7 @@ const row = (id: string, over: Partial<DesktopRegistryConnection> = {}): Desktop
 const noSleep = () => Promise.resolve()
 
 beforeEach(() => {
-  checkKunomaxUpdate.mockReset()
+  checkMaxUpdate.mockReset()
   $machineVersions.set({})
   $connectionsRegistry.set(null)
 })
@@ -83,7 +83,7 @@ describe('each machine reports its own version', () => {
     })
   })
 
-  it('a Kunomax Cloud machine shows its version but is never updatable from the app', () => {
+  it('a Max Cloud machine shows its version but is never updatable from the app', () => {
     expect(machineVersionFrom(mapBackendCheck(BEHIND), true)).toMatchObject({
       cloud: true,
       current: '1.0.2',
@@ -92,16 +92,16 @@ describe('each machine reports its own version', () => {
   })
 
   it('asks the machine itself, through its own connection, and degrades to unknown after bounded retries', async () => {
-    checkKunomaxUpdate.mockRejectedValue(new Error('offline'))
+    checkMaxUpdate.mockRejectedValue(new Error('offline'))
 
     await expect(probeMachineVersion('studio', false, { sleep: noSleep })).resolves.toEqual({ state: 'unknown' })
-    expect(checkKunomaxUpdate).toHaveBeenCalledTimes(PROBE_ATTEMPTS)
-    expect(checkKunomaxUpdate.mock.calls.every(([, owner]) => owner?.connectionId === 'studio')).toBe(true)
+    expect(checkMaxUpdate).toHaveBeenCalledTimes(PROBE_ATTEMPTS)
+    expect(checkMaxUpdate.mock.calls.every(([, owner]) => owner?.connectionId === 'studio')).toBe(true)
   })
 
   it('a slower, older probe never overwrites a newer answer', async () => {
     let finishOld: (value: unknown) => void = () => undefined
-    checkKunomaxUpdate
+    checkMaxUpdate
       .mockImplementationOnce(() => new Promise(resolve => (finishOld = resolve)))
       .mockResolvedValueOnce(check())
 
@@ -134,7 +134,7 @@ describe('each machine reports its own version', () => {
     const clientStatus = atom<DesktopUpdateStatus | null>({ behind: 2, supported: true, updateAvailable: true })
 
     $connectionsRegistry.set({ connections: [local], launchMode: 'primary', primary: 'local', version: 2 } as never)
-    checkKunomaxUpdate.mockResolvedValue(check({ behind: null, can_apply: false, current_version: '1.0.2' }))
+    checkMaxUpdate.mockResolvedValue(check({ behind: null, can_apply: false, current_version: '1.0.2' }))
     startMachineVersionWatch({ backendStatus: atom<DesktopUpdateStatus | null>(null), clientStatus })
     await refreshMachineVersion(local, { sleep: noSleep })
 
@@ -149,8 +149,8 @@ describe('each machine reports its own version', () => {
     const registry = (connections: DesktopRegistryConnection[]) =>
       ({ connections, launchMode: 'primary', primary: 'local', version: 2 }) as never
 
-    checkKunomaxUpdate.mockImplementationOnce(() => new Promise(resolve => (finishOld = resolve)))
-    checkKunomaxUpdate.mockResolvedValue(check())
+    checkMaxUpdate.mockImplementationOnce(() => new Promise(resolve => (finishOld = resolve)))
+    checkMaxUpdate.mockResolvedValue(check())
     $connectionsRegistry.set(registry([before]))
     const old = refreshMachineVersion(before, { sleep: noSleep })
 

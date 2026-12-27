@@ -1,5 +1,5 @@
 /**
- * The rename splash ("Kunomax got a new look"): shown once to someone who used Kunomax before the
+ * The rename splash ("Max got a new look"): shown once to someone who used Max before the
  * redesign, reopened from the notifications tray at will.
  *
  * - Shown: the first time the existing-user verdict is `existing` and the guidance ledger has no

@@ -1,25 +1,25 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import { $connection } from '@/store/session'
 
 import { $cloudOwnsUpdates, cloudOwnsUpdates, updateTargetFor } from './cloud-updates'
 
-const remote = (baseUrl: string, remoteKind?: KunomaxConnection['remoteKind']): KunomaxConnection =>
-  ({ baseUrl, mode: 'remote', remoteKind }) as KunomaxConnection
+const remote = (baseUrl: string, remoteKind?: MaxConnection['remoteKind']): MaxConnection =>
+  ({ baseUrl, mode: 'remote', remoteKind }) as MaxConnection
 
 afterEach(() => {
   $connection.set(null)
   vi.unstubAllGlobals()
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  document.documentElement.removeAttribute('data-max-desktop-host')
 })
 
-describe('Kunomax Cloud owns updates', () => {
+describe('Max Cloud owns updates', () => {
   it('native Desktop connected to a Cloud agent: only the backend is Cloud-owned', () => {
-    $connection.set(remote('https://lab.agents.kunomax.cc.cd', 'cloud'))
+    $connection.set(remote('https://lab.agents.max.cc.cd', 'cloud'))
     expect($cloudOwnsUpdates.get()).toEqual({ backend: true, client: false })
-    // The generic "Update Kunomax" command then updates this machine's app.
+    // The generic "Update Max" command then updates this machine's app.
     expect(updateTargetFor($connection.get())).toBe('client')
 
     // A Cloud agent saved as a plain URL remote is still Cloud's.
@@ -32,8 +32,8 @@ describe('Kunomax Cloud owns updates', () => {
   })
 
   it('a Webapp tab served by a Cloud agent hides every update target', () => {
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-    vi.stubGlobal('location', new URL('https://lab--app.agents.kunomax.cc.cd/'))
+    document.documentElement.dataset.maxDesktopHost = 'browser'
+    vi.stubGlobal('location', new URL('https://lab--app.agents.max.cc.cd/'))
     expect(cloudOwnsUpdates('client', null)).toBe(true)
     expect(cloudOwnsUpdates('backend', null)).toBe(true)
 

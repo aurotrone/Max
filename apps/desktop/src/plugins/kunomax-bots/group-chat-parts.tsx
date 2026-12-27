@@ -8,7 +8,7 @@
  * controls without either surface importing the other.
  */
 
-import { Button, cn, Codicon, host, Input, RowButton, Textarea, useI18n, useValue } from '@kunomax/plugin-sdk'
+import { Button, cn, Codicon, host, Input, RowButton, Textarea, useI18n, useValue } from '@max/plugin-sdk'
 import type { ClipboardEvent, Ref, RefObject } from 'react'
 import { useImperativeHandle, useRef, useState } from 'react'
 

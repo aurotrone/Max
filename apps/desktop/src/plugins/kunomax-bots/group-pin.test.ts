@@ -1,5 +1,5 @@
 /**
- * "Pin to top" for group chats (kunomax-agent#89813): the flag the roster sort
+ * "Pin to top" for group chats (max-agent#89813): the flag the roster sort
  * already honours gets a write site on the room record, and the pin survives
  * a reload through the same durable group-chats persistence the room uses —
  * never through any bot's profile meta.
@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { storage } = vi.hoisted(() => ({ storage: new Map<string, unknown>() }))
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { atom } = await import('nanostores')
 
   return { atom, host: {} }

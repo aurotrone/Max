@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 import type { QueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
@@ -7,16 +7,16 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import type { AuxiliaryModelsResponse, MoaConfigResponse } from '@/kunomax'
+import type { AuxiliaryModelsResponse, MoaConfigResponse } from '@/max'
 import { useI18n } from '@/i18n'
 import { ChevronDown, Loader2 } from '@/lib/icons'
 import { isSubmitEnter } from '@/lib/ime'
 import { asText } from '@/lib/text'
 import { cn } from '@/lib/utils'
 import { normalizeProfileKey } from '@/store/profile'
-import type { KunomaxConfigRecord } from '@/types/kunomax'
+import type { MaxConfigRecord } from '@/types/max'
 
-import { kunomaxConfigKey } from '../hooks/use-config-record'
+import { maxConfigKey } from '../hooks/use-config-record'
 import { PageSectionHeader } from '../redesign/page-section'
 import { SETTINGS_ROUTE } from '../routes'
 
@@ -56,7 +56,7 @@ export function fallbackBadgeForProfile(
   queryClient: QueryClient,
   profileName: string,
   currentScope: string | undefined,
-  currentConfig: KunomaxConfigRecord | undefined
+  currentConfig: MaxConfigRecord | undefined
 ): string | undefined {
   const normalized = normalizeProfileKey(profileName)
   const activeKey = currentScope ? normalizeProfileKey(currentScope) : undefined
@@ -64,7 +64,7 @@ export function fallbackBadgeForProfile(
   const record =
     activeKey && normalized === activeKey && currentConfig
       ? currentConfig
-      : queryClient.getQueryData<KunomaxConfigRecord>(kunomaxConfigKey(profileName))
+      : queryClient.getQueryData<MaxConfigRecord>(maxConfigKey(profileName))
 
   if (!record) {
     return undefined
@@ -114,7 +114,7 @@ function auxiliarySummary(auxiliary: AuxiliaryModelsResponse | null): string {
   return custom > 0 ? `${custom} custom` : 'Auto'
 }
 
-function delegationSummary(config: KunomaxConfigRecord | undefined): string {
+function delegationSummary(config: MaxConfigRecord | undefined): string {
   if (!config) {
     return 'Inherits main'
   }
@@ -152,7 +152,7 @@ export function MoreModelSettingsSection({
   onOpenSubpage
 }: {
   auxiliary: AuxiliaryModelsResponse | null
-  config: KunomaxConfigRecord | undefined
+  config: MaxConfigRecord | undefined
   moa: MoaConfigResponse | null
   onOpenSubpage: (page: ModelSettingsSubpage) => void
 }) {
@@ -196,7 +196,7 @@ export function AdvancedGlobalLinks() {
     <SettingsGroup description="Additional workspace-wide tools and plugin configuration." title="More settings">
       <SettingsCard data-slot="advanced-global-links">
         <SettingsLinkRow
-          description="Back up or transfer your Kunomax setup and agents"
+          description="Back up or transfer your Max setup and agents"
           onClick={() => void navigate(`${SETTINGS_ROUTE}?tab=backup`)}
           title={t.settings.nav.backup}
         />
@@ -347,7 +347,7 @@ function MainModelSetupNote({
     <p className="mt-2 text-xs text-muted-foreground">
       {selectedProviderRow.auth_type === 'api_key'
         ? `${selectedProviderRow.name} needs an API key — set it up to choose a model.`
-        : `${selectedProviderRow.name} signs in through your browser — Kunomax runs the flow for you.`}
+        : `${selectedProviderRow.name} signs in through your browser — Max runs the flow for you.`}
     </p>
   )
 }

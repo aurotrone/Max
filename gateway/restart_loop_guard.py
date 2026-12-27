@@ -1,10 +1,10 @@
 """Auto-resume restart-loop breaker (defense-3).
 
-Defenses 1-2 (``_KUNOMAX_GATEWAY`` guard on ``kunomax gateway stop|restart`` /
+Defenses 1-2 (``_MAX_GATEWAY`` guard on ``max gateway stop|restart`` /
 ``terminal_tool``, cron lifecycle filter) stop the agent scheduling its own restart
 but not every SIGTERM source: the supervisor respawns, the gateway auto-resumes the
 restart-interrupted session, whose next turn re-runs the offending logic.  Boots are
-persisted to ``<KUNOMAX_HOME>/gateway/restart_loop.json`` and CHAIN while gaps stay
+persisted to ``<MAX_HOME>/gateway/restart_loop.json`` and CHAIN while gaps stay
 within ``max_gap_seconds`` (a ~150s watchdog-kill cycle trips like a ~10s loop).
 Tripped → caller SKIPS auto-resume.  Any I/O failure fails OPEN, never wedging.
 
@@ -21,7 +21,7 @@ import logging
 import time
 from typing import List, Optional
 
-from kunomax_constants import get_kunomax_home, get_process_kunomax_home
+from max_constants import get_max_home, get_process_max_home
 
 logger = logging.getLogger("gateway.run")
 
@@ -39,12 +39,12 @@ _MAX_STORED_BOOTS = 50
 
 
 def _state_path():
-    return get_kunomax_home() / "gateway" / "restart_loop.json"
+    return get_max_home() / "gateway" / "restart_loop.json"
 
 
 def _notice_state_path():
     # The host process's home, like the planned-restart marker it pairs with: one process, one loop.
-    return get_process_kunomax_home() / "gateway" / "lifecycle_notice_loop.json"
+    return get_process_max_home() / "gateway" / "lifecycle_notice_loop.json"
 
 
 def _load_boots(path=None) -> list[float]:

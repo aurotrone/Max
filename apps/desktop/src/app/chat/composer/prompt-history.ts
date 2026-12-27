@@ -1,4 +1,4 @@
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import { hasCredentialShape } from '@/lib/browser-client-log-redaction'
 import { gatewayActivationEpoch, gatewayRouteState } from '@/store/gateway'
 import { primaryIdentity } from '@/store/gateway-shared-route'
@@ -9,7 +9,7 @@ import { completionOwnerKey, requestCompletion } from './hooks/completion-route'
 
 /**
  * The owner's prompt history: every prompt typed in the classic CLI, the TUI
- * or Desktop (`<profile home>/.kunomax_history`, read and appended through the
+ * or Desktop (`<profile home>/.max_history`, read and appended through the
  * gateway's `prompt.history.*`). The composer ghost-completes from it the way
  * the CLI's history auto-suggest does.
  *
@@ -41,7 +41,7 @@ function ownerRoute(owner: NonNullable<SessionOwnerScope>) {
 
 // A tile's owner can ride a different socket from the foreground composer.
 // Never fall back to ambient history while a known owner is disconnected.
-function cacheFor(gateway: KunomaxGateway | null | undefined, owner: SessionOwnerScope) {
+function cacheFor(gateway: MaxGateway | null | undefined, owner: SessionOwnerScope) {
   const client = owner ? ownerRoute(owner).gateway : gateway
   const socket = client?.socketIdentity
 
@@ -68,7 +68,7 @@ function params(profile: null | string | undefined): Record<string, unknown> {
 }
 
 export function loadPromptHistory(
-  gateway: KunomaxGateway,
+  gateway: MaxGateway,
   owner: SessionOwnerScope,
   profile: null | string | undefined
 ): void {
@@ -155,7 +155,7 @@ export function loadPromptHistory(
 export function promptHistoryEntries(
   owner: SessionOwnerScope,
   profile: null | string | undefined,
-  gateway: KunomaxGateway | null | undefined
+  gateway: MaxGateway | null | undefined
 ): readonly string[] {
   return cacheFor(gateway, owner)?.get(cacheKey(owner, profile))?.entries ?? []
 }
@@ -166,7 +166,7 @@ export function promptHistoryEntries(
  * owner did not keep (refused, timed out, failed) leaves the cache again through {@link settle}.
  */
 export function rememberPrompt(
-  gateway: KunomaxGateway | null,
+  gateway: MaxGateway | null,
   owner: SessionOwnerScope,
   profile: null | string | undefined,
   text: string
@@ -206,7 +206,7 @@ export function rememberPrompt(
 
 /** Every way a save ends (kept, refused, timed out, failed) lands here once. */
 function settle(
-  gateway: KunomaxGateway,
+  gateway: MaxGateway,
   owner: SessionOwnerScope,
   key: string,
   entry: CacheEntry,

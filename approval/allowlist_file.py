@@ -5,9 +5,9 @@ the pure value parsing and the rollback it falls back to when a saved list could
 """
 import logging
 
-import kunomax_yaml as yaml
-from kunomax_cli import config as _kunomax_config
-from kunomax_cli.config_worker_save import ABSENT as _ABSENT
+import max_yaml as yaml
+from max_cli import config as _max_config
+from max_cli.config_worker_save import ABSENT as _ABSENT
 
 logger = logging.getLogger(__name__)
 
@@ -41,8 +41,8 @@ def roll_back_allowlist(config: dict, live: dict | None, prior, written: list[st
         config["command_allowlist"] = prior
     try:
         if live is None:
-            _kunomax_config.save_config(config)
+            _max_config.save_config(config)
         else:
-            _kunomax_config.save_config(config, edit_base={"command_allowlist": written})
+            _max_config.save_config(config, edit_base={"command_allowlist": written})
     except Exception as e:  # health: allow BLE001 -- best-effort undo: the save already reports not_saved
         logger.warning("Could not roll back an unverified allowlist write: %s", e, exc_info=True)

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { $favoriteModels, favoriteModelKey, isModelFavorite, toggleFavoriteModel } from './favorite-models'
 
-const STORAGE_KEY = 'kunomax.desktop.favorite-models'
+const STORAGE_KEY = 'max.desktop.favorite-models'
 
 beforeEach(() => {
   window.localStorage.clear()

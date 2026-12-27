@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 /**
  * THE canonical write path for tagging backend-returned session rows with the

@@ -96,8 +96,8 @@ for (const { floating, name, poppedOut } of MODES) {
       ])
 
       seedUiPreferences(
-        sandbox.kunomaxHome,
-        { ...DISCOVERY_SPLASHES_SEEN, 'kunomax.desktop.composerPopout.gesturesEnabled': String(floating) },
+        sandbox.maxHome,
+        { ...DISCOVERY_SPLASHES_SEEN, 'max.desktop.composerPopout.gesturesEnabled': String(floating) },
         { overwrite: true }
       )
       const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 840 } })
@@ -105,7 +105,7 @@ for (const { floating, name, poppedOut } of MODES) {
         // The window's float placement is per-origin storage, not a synced preference.
         await context.addInitScript(() =>
           window.localStorage.setItem(
-            'kunomax.desktop.composerPopout.window.v1',
+            'max.desktop.composerPopout.window.v1',
             JSON.stringify({ poppedOut: true, position: { bottom: 24, right: 24 } })
           )
         )

@@ -184,11 +184,11 @@ describe('serializeSelectionStructure', () => {
 
 describe('installSelectionCopyColorGuard', () => {
   beforeEach(() => {
-    document.documentElement.dataset.kunomaxMode = 'dark'
+    document.documentElement.dataset.maxMode = 'dark'
   })
 
   afterEach(() => {
-    delete document.documentElement.dataset.kunomaxMode
+    delete document.documentElement.dataset.maxMode
     window.getSelection()?.removeAllRanges()
   })
 
@@ -233,7 +233,7 @@ describe('installSelectionCopyColorGuard', () => {
   })
 
   it('leaves light-ink selections alone when the theme is light', () => {
-    document.documentElement.dataset.kunomaxMode = 'light'
+    document.documentElement.dataset.maxMode = 'light'
 
     const dispose = installSelectionCopyColorGuard(document)
     const host = armSelection('<p style="color: rgb(230, 237, 243)">bright transcript ink</p>')

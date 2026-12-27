@@ -1,8 +1,8 @@
-import { LIVENESS_PROBE_TIMEOUT_MS, LIVENESS_REPROBE_DELAY_MS } from '@kunomax/shared'
+import { LIVENESS_PROBE_TIMEOUT_MS, LIVENESS_REPROBE_DELAY_MS } from '@max/shared'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { KunomaxGateway } from '@/kunomax'
+import { MaxGateway } from '@/max'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { $desktopBoot } from '@/store/boot'
 import { closeSecondaryGateways, ensureGatewayForAgent } from '@/store/gateway'
@@ -101,10 +101,10 @@ function fakeDesktop() {
 }
 
 function Harness({
-  refreshKunomaxConfig = async () => undefined,
+  refreshMaxConfig = async () => undefined,
   refreshSessions = async () => undefined
 }: {
-  refreshKunomaxConfig?: (force?: boolean, shouldPublish?: () => boolean) => Promise<void>
+  refreshMaxConfig?: (force?: boolean, shouldPublish?: () => boolean) => Promise<void>
   refreshSessions?: (shouldPublish?: () => boolean) => Promise<void>
 } = {}) {
   useGatewayBoot({
@@ -113,7 +113,7 @@ function Harness({
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshKunomaxConfig,
+    refreshMaxConfig,
     refreshSessions
   })
 
@@ -168,7 +168,7 @@ beforeEach(() => {
   clearNotifications()
   setDocumentVisibility('visible')
   ;(globalThis as { WebSocket: unknown }).WebSocket = RecordingWebSocket
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = fakeDesktop()
+  ;(window as { maxDesktop?: unknown }).maxDesktop = fakeDesktop()
   $gatewayState.set('idle')
   $desktopBoot.set({
     error: null,
@@ -206,7 +206,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.useRealTimers()
   ;(globalThis as { WebSocket: unknown }).WebSocket = originalWebSocket
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
 
   if (originalVisibilityDescriptor) {
     Object.defineProperty(globalThis.document, 'visibilityState', originalVisibilityDescriptor)
@@ -268,11 +268,11 @@ describe('useGatewayBoot tab-wake recovery', () => {
     expect($gatewayState.get()).toBe('open')
 
     const stalePing = deferred<unknown>()
-    const originalRequest = KunomaxGateway.prototype.request
+    const originalRequest = MaxGateway.prototype.request
     let pingCalls = 0
 
-    vi.spyOn(KunomaxGateway.prototype, 'request').mockImplementation(function (
-      this: KunomaxGateway,
+    vi.spyOn(MaxGateway.prototype, 'request').mockImplementation(function (
+      this: MaxGateway,
       method: string,
       params?: Record<string, unknown>,
       timeoutMs?: number
@@ -334,7 +334,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return Promise.resolve(oauthConn.wsUrl)
     })
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -382,7 +382,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return Promise.resolve(primaryConn.wsUrl)
     })
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -441,7 +441,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
     const survivor = takeGatewaySurvivor()
     survivor?.gateway.close()
     FakeWebSocket.instances = []
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop2
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop2
 
     render(<Harness />)
     await flushAsync()
@@ -492,7 +492,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return mintCalls === 1 ? Promise.resolve(primaryConn.wsUrl) : attempt1Mint.promise
     })
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -520,12 +520,12 @@ describe('useGatewayBoot tab-wake recovery', () => {
     expect(mintCalls).toBe(2)
   })
 
-  // A Cloud machine as the primary whose pass this Kunomax login is refused (Desktop main's structured
+  // A Cloud machine as the primary whose pass this Max login is refused (Desktop main's structured
   // IPC rejection): one prompt, and no automatic redial at all (backoff, focus, tab wake) until the
   // user's own open, which tries exactly once.
-  it("parks a Cloud primary's refused Kunomax login until the user's own open", async () => {
+  it("parks a Cloud primary's refused Max login until the user's own open", async () => {
     vi.spyOn(Math, 'random').mockReturnValue(1)
-    const { cloudSignInIpcSentinel, unwrapCloudSignInIpc } = await import('@kunomax/shared')
+    const { cloudSignInIpcSentinel, unwrapCloudSignInIpc } = await import('@max/shared')
     const { $notifications } = await import('@/store/notifications')
     const { listenForCloudSignIn } = await import('@/lib/cloud-signin')
     const stopListening = listenForCloudSignIn(() => undefined)
@@ -549,7 +549,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return mintCalls === 1 ? Promise.resolve(primaryConn.wsUrl) : Promise.reject(refusal())
     })
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -582,7 +582,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
   })
 
   // A Cloud machine as the primary, asleep or still cold-starting at app start: it is available, so
-  // the start never fails or blocks on it ("Kunomax couldn't start", the connecting overlay) and
+  // the start never fails or blocks on it ("Max couldn't start", the connecting overlay) and
   // never redials it by itself; the user's own reconnect is the wake.
   it('renders the shell for a Cloud primary that cannot be reached at app start', async () => {
     const { $connectionsRegistry } = await import('@/store/connection-registry-state')
@@ -594,9 +594,9 @@ describe('useGatewayBoot tab-wake recovery', () => {
     } as never)
     const desktop = fakeDesktop()
     desktop.getConnection.mockRejectedValue(
-      new Error('Could not reach the remote Kunomax gateway while refreshing its WebSocket ticket. Try reconnecting.')
+      new Error('Could not reach the remote Max gateway while refreshing its WebSocket ticket. Try reconnecting.')
     )
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
     render(<Harness />)
     await act(async () => {
@@ -616,12 +616,12 @@ describe('useGatewayBoot tab-wake recovery', () => {
     $connectionsRegistry.set(null)
   })
 
-  it('runs post-reconnect refreshKunomaxConfig and refreshSessions in parallel with independent error isolation', async () => {
+  it('runs post-reconnect refreshMaxConfig and refreshSessions in parallel with independent error isolation', async () => {
     const heldConfigRefresh = deferred<void>()
     let configCalls = 0
     let sessionCalls = 0
 
-    const refreshKunomaxConfig = vi.fn(async () => {
+    const refreshMaxConfig = vi.fn(async () => {
       configCalls += 1
 
       if (configCalls === 2) {
@@ -637,7 +637,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
       }
     })
 
-    render(<Harness refreshKunomaxConfig={refreshKunomaxConfig} refreshSessions={refreshSessions} />)
+    render(<Harness refreshMaxConfig={refreshMaxConfig} refreshSessions={refreshSessions} />)
     await flushAsync()
     expect(configCalls).toBe(1)
     expect(sessionCalls).toBe(1)
@@ -665,11 +665,11 @@ describe('useGatewayBoot tab-wake recovery', () => {
     await flushAsync()
 
     const stalePing = deferred<unknown>()
-    const originalRequest = KunomaxGateway.prototype.request
+    const originalRequest = MaxGateway.prototype.request
     let pingCalls = 0
 
-    vi.spyOn(KunomaxGateway.prototype, 'request').mockImplementation(function (
-      this: KunomaxGateway,
+    vi.spyOn(MaxGateway.prototype, 'request').mockImplementation(function (
+      this: MaxGateway,
       method: string,
       params?: Record<string, unknown>,
       timeoutMs?: number
@@ -725,18 +725,18 @@ describe('useGatewayBoot tab-wake recovery', () => {
     const desktop = fakeDesktop()
     desktop.getConnection.mockImplementation(async () => (switched ? newRouteConn : primaryConn))
     desktop.getGatewayWsUrl.mockImplementation(async () => (switched ? newRouteConn.wsUrl : primaryConn.wsUrl))
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
     expect(FakeWebSocket.instances[0].url).toBe(primaryConn.wsUrl)
 
     const stalePing = deferred<unknown>()
-    const originalRequest = KunomaxGateway.prototype.request
+    const originalRequest = MaxGateway.prototype.request
     let pingCalls = 0
 
-    vi.spyOn(KunomaxGateway.prototype, 'request').mockImplementation(function (
-      this: KunomaxGateway,
+    vi.spyOn(MaxGateway.prototype, 'request').mockImplementation(function (
+      this: MaxGateway,
       method: string,
       params?: Record<string, unknown>,
       timeoutMs?: number
@@ -805,7 +805,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return Promise.resolve(oauthConn.wsUrl)
     })
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -864,7 +864,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return Promise.resolve(oauthConn.wsUrl)
     })
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -890,7 +890,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
     let configCalls = 0
     let sessionCalls = 0
 
-    const refreshKunomaxConfig = vi.fn(async () => {
+    const refreshMaxConfig = vi.fn(async () => {
       configCalls += 1
     })
 
@@ -898,8 +898,8 @@ describe('useGatewayBoot tab-wake recovery', () => {
       sessionCalls += 1
     })
 
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
-    render(<Harness refreshKunomaxConfig={refreshKunomaxConfig} refreshSessions={refreshSessions} />)
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
+    render(<Harness refreshMaxConfig={refreshMaxConfig} refreshSessions={refreshSessions} />)
     await flushAsync()
     expect(configCalls).toBe(1)
     expect(sessionCalls).toBe(1)
@@ -925,7 +925,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
   it.each(['queued', 'revalidating'] as const)('keeps a %s auth retry off the newly selected socket', async stage => {
     const desktop = fakeDesktop()
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
     render(<Harness />)
     await flushAsync()
 
@@ -960,7 +960,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
   it('joins an in-flight reconnect instead of resolving while revalidation is still pending', async () => {
     const desktop = fakeDesktop()
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
     render(<Harness />)
     await flushAsync()
     expect($gatewayState.get()).toBe('open')
@@ -1034,7 +1034,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
       return { ok: true, rebuilt: false }
     })
 
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+    ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
     render(<Harness />)
     await flushAsync()
 

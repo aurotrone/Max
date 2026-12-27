@@ -1,4 +1,4 @@
-import type { CanonicalClientIdentity } from '@kunomax/shared'
+import type { CanonicalClientIdentity } from '@max/shared'
 
 import { isBrowserHostedDesktop } from '@/lib/platform'
 
@@ -21,15 +21,15 @@ function usable(candidate: unknown): candidate is string {
 
 function baseClientIdentity(): CanonicalClientIdentity {
   return isBrowserHostedDesktop()
-    ? { kind: 'webapp', name: 'kunomax-webapp' }
-    : { kind: 'desktop', name: 'kunomax-desktop' }
+    ? { kind: 'webapp', name: 'max-webapp' }
+    : { kind: 'desktop', name: 'max-desktop' }
 }
 
 function readVersion(): Promise<string> {
   // Read once per window. This machine's own build comes first: `appVersion` is a display string that can
   // hold spaces a label may not, and on a source install it names the backend. Behind the browser bridge it
   // is the only one, and it is the serving checkout's version.
-  reading ??= Promise.resolve(window.kunomaxDesktop?.getVersion?.())
+  reading ??= Promise.resolve(window.maxDesktop?.getVersion?.())
     .then(info => {
       const version = [info?.clientVersion, info?.baseVersion, info?.appVersion].find(usable) ?? ''
       cachedVersion = version

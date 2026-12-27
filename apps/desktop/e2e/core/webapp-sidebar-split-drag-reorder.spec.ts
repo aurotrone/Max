@@ -24,7 +24,7 @@ from persistence.conversation.sessions import NewSession
 from persistence.core.identity import SessionId
 from persistence_assembly import open_persistence, profile_scope
 
-home = Path(os.environ["KUNOMAX_HOME"])
+home = Path(os.environ["MAX_HOME"])
 count = int(os.environ["SEED_COUNT"])
 pinned = set(json.loads(os.environ["SEED_PINNED"]))
 owner = host_owner_subject()
@@ -66,7 +66,7 @@ try:
 finally:
     conn.close()
 `
-  execFileSync(process.env.KUNOMAX_E2E_PYTHON || 'python3', ['-c', script], {
+  execFileSync(process.env.MAX_E2E_PYTHON || 'python3', ['-c', script], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env: { ...coreAppEnv(sandbox), SEED_COUNT: String(count), SEED_PINNED: JSON.stringify(pinnedIndices) },
@@ -198,10 +198,10 @@ test('HADESK-403: split drag keeps sidebar order while padding drift, edge overs
   await withWebapp('webapp-sidebar-split-drag-reorder', async (sandbox, _provider, browser) => {
     seedSessions(sandbox, 25, [1])
     seedUiPreferences(
-      sandbox.kunomaxHome,
+      sandbox.maxHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'kunomax.desktop.guidance.v1': JSON.stringify({
+        'max.desktop.guidance.v1': JSON.stringify({
           firstTimeSplash: 'seen',
           renameSplash: 'not_applicable',
           usageStatsOffer: 'cleared'
@@ -218,10 +218,10 @@ test('HADESK-403: split drag keeps sidebar order while padding drift, edge overs
 
     await context.addInitScript(() => {
       localStorage.setItem(
-        'kunomax.desktop.guidance.v1',
+        'max.desktop.guidance.v1',
         JSON.stringify({ firstTimeSplash: 'seen', renameSplash: 'not_applicable', usageStatsOffer: 'cleared' })
       )
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     try {

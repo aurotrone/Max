@@ -1,4 +1,4 @@
-import { host, queryClient } from '@kunomax/plugin-sdk'
+import { host, queryClient } from '@max/plugin-sdk'
 import { QueryObserver } from '@tanstack/react-query'
 
 import { $botMeta, rosterQueryOptions } from './data'

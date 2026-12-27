@@ -91,7 +91,7 @@ def adopt(previous: Path, selected: Path, running: Path) -> bool:
 
 
 def _adopt(previous: Path, selected: Path, running: Path) -> bool:
-    from kunomax_cli.runtime_state import lease_generation
+    from max_cli.runtime_state import lease_generation
 
     if running.resolve() != previous.resolve():
         return False  # An update landed under this process; its code no longer matches the selection.

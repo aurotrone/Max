@@ -27,25 +27,25 @@ if not os.environ.get("OPENROUTER_API_KEY"):
     print("ABORT: OPENROUTER_API_KEY missing", file=sys.stderr)
     sys.exit(3)
 
-# --- hermetic env BEFORE any kunomax import -------------------------------
+# --- hermetic env BEFORE any max import -------------------------------
 for var in list(os.environ):
     if var.endswith(("_API_KEY", "_TOKEN")) and var != "OPENROUTER_API_KEY":
         os.environ.pop(var, None)
 os.environ.pop("FAL_KEY", None)
-os.environ.pop("KUNOMAX_PROFILE", None)
+os.environ.pop("MAX_PROFILE", None)
 
 from sandbox import isolate_host
 
 tmp_root = tempfile.mkdtemp(prefix=f"ab-{ARM}-{TASK_ID}-")
-kunomax_home = os.path.join(tmp_root, ".kunomax")
+max_home = os.path.join(tmp_root, ".max")
 workspace = os.path.join(tmp_root, "ws")
-os.makedirs(kunomax_home)
+os.makedirs(max_home)
 os.makedirs(workspace)
-isolate_host(tmp_root, kunomax_home)
-with open(os.path.join(kunomax_home, "config.yaml"), "w", encoding="utf-8") as f:
+isolate_host(tmp_root, max_home)
+with open(os.path.join(max_home, "config.yaml"), "w", encoding="utf-8") as f:
     f.write(f"model:\n  provider: openrouter\n  model: {MODEL}\n")
 
-os.environ["KUNOMAX_HOME"] = kunomax_home
+os.environ["MAX_HOME"] = max_home
 os.environ["TERMINAL_CWD"] = workspace
 os.chdir(workspace)
 sys.path.insert(0, HARNESS)
@@ -239,7 +239,7 @@ agent = AIAgent(
     connection_callback=connection_cb,
 )
 
-PREAMBLE = ("You are running inside the Kunomax desktop app on the user's machine. "
+PREAMBLE = ("You are running inside the Max desktop app on the user's machine. "
             f"Your working directory (the workspace) is: {workspace}\n\nTask: ")
 
 t0 = time.time()
@@ -332,7 +332,7 @@ except Exception:
     pass
 
 ctx = {
-    "workspace": workspace, "kunomax_home": kunomax_home,
+    "workspace": workspace, "max_home": max_home,
     "events": EVENTS, "callback_log": CALLBACK_LOG,
     "tool_counts": tool_counts, "messages_tool_args": tool_args,
     "messages": messages, "final_answer": final_answer,

@@ -1,5 +1,5 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
-import { DEFAULT_REASONING_EFFORT, REASONING_EFFORT_VALUES } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
+import { DEFAULT_REASONING_EFFORT, REASONING_EFFORT_VALUES } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -18,11 +18,11 @@ import {
   getMoaModels,
   getRecommendedDefaultModel,
   profileScopeKey,
-  saveKunomaxConfig,
+  saveMaxConfig,
   saveMoaModels,
   setEnvVar,
   setModelAssignment
-} from '@/kunomax'
+} from '@/max'
 import type {
   AuxiliaryModelsResponse,
   AuxiliaryTaskAssignment,
@@ -31,7 +31,7 @@ import type {
   ModelAssignmentRequest,
   ProfileScope,
   StaleAuxAssignment
-} from '@/kunomax'
+} from '@/max'
 import { useI18n } from '@/i18n'
 import { isCodeSkewRestartRequired } from '@/lib/code-skew-error'
 import { AlertTriangle, Cpu, Loader2 } from '@/lib/icons'
@@ -49,11 +49,11 @@ import { setMainModelAssignment } from '@/store/model-assignment'
 import { notify, notifyError, readableError } from '@/store/notifications'
 import { startManualLocalEndpoint, startManualOnboarding, startManualProviderOAuth } from '@/store/onboarding'
 import { usePortalShell } from '@/store/shell-variant'
-import type { KunomaxConfigRecord } from '@/types/kunomax'
+import type { MaxConfigRecord } from '@/types/max'
 
 import { useAgentSettingsLayoutCopy } from '../agent-settings/settings-layout-copy'
 import { agentSettingsSearch } from '../agent-settings/settings-routes'
-import { kunomaxConfigCacheWriter, invalidateKunomaxConfig, useKunomaxConfigRecord } from '../hooks/use-config-record'
+import { maxConfigCacheWriter, invalidateMaxConfig, useMaxConfigRecord } from '../hooks/use-config-record'
 import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 import { SETTINGS_ROUTE } from '../routes'
@@ -117,7 +117,7 @@ export function ModelSettingsSkeleton({ subpage }: Pick<ModelSettingsProps, 'sub
 type SpeedTier = 'fast' | 'normal' | 'ultrafast'
 
 // A provider row is "ready" to pick a model from when it reports models. The
-// backend now surfaces the full `kunomax model` universe (every canonical
+// backend now surfaces the full `max model` universe (every canonical
 // provider), so unconfigured providers come back with `authenticated:false`
 // and an empty `models` list — those need a setup step before a model exists.
 function isProviderReady(p?: ModelOptionProvider): boolean {
@@ -440,7 +440,7 @@ interface ModelSettingsProps {
 
 interface MainModelDefaultsProps {
   agentLayout?: boolean
-  config: KunomaxConfigRecord
+  config: MaxConfigRecord
   extraRows?: ReactNode
   mainModel: { model: string; provider: string }
   onChange: (key: string, value: boolean | string) => Promise<void>
@@ -843,8 +843,8 @@ export function ModelSettings({
   const [newMoaPresetName, setNewMoaPresetName] = useState('')
   // agent.* defaults round-trip through the shared config cache (read → write
   // back the whole record), so a save here shows in the MCP/model surfaces.
-  const { data: config, writeScope } = useKunomaxConfigRecord(scopeProfile)
-  const setConfig = useMemo(() => kunomaxConfigCacheWriter(scopeProfile), [scopeProfile])
+  const { data: config, writeScope } = useMaxConfigRecord(scopeProfile)
+  const setConfig = useMemo(() => maxConfigCacheWriter(scopeProfile), [scopeProfile])
   const [applying, setApplying] = useState(false)
   const [editingAuxTask, setEditingAuxTask] = useState<null | string>(null)
 
@@ -955,7 +955,7 @@ export function ModelSettings({
 
         // The config record loads via its own shared query; a model switch can
         // change it server-side (aux slots), so nudge that cache to refetch.
-        void invalidateKunomaxConfig(scopeProfile)
+        void invalidateMaxConfig(scopeProfile)
       } catch (err) {
         if (profileEpoch.current === epoch) {
           setCaughtError(err, m.loadFailed)
@@ -1049,7 +1049,7 @@ export function ModelSettings({
   // setState updater) and hand it straight to the debounced autosave.
   const moaRef = useRef<MoaConfigResponse | null>(null)
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     moaRef.current = moa
   }, [moa])
@@ -1233,7 +1233,7 @@ export function ModelSettings({
       setConfig(next)
 
       try {
-        await saveKunomaxConfig(setNested({}, key, value), writeScope ?? scopeProfile)
+        await saveMaxConfig(setNested({}, key, value), writeScope ?? scopeProfile)
       } catch (err) {
         setConfig(prev)
         notifyError(err, m.defaultsFailed)
@@ -1262,7 +1262,7 @@ export function ModelSettings({
       setApiKeyDraft('')
 
       // Pick a sensible default for the freshly-activated provider (mirrors
-      // `kunomax model` curation). Best-effort — fall through to the refreshed
+      // `max model` curation). Best-effort — fall through to the refreshed
       // model list if it fails.
       let nextModel = ''
 
@@ -1481,7 +1481,7 @@ export function ModelSettings({
     setSkewRestart(false)
 
     try {
-      await window.kunomaxDesktop?.recycleBackend?.(
+      await window.maxDesktop?.recycleBackend?.(
         typeof scopeProfile === 'object' ? (scopeProfile?.profile ?? undefined) : scopeProfile
       )
       await refresh({ replaceSelection: true })
@@ -1908,7 +1908,7 @@ function renderMainModelDefaults({
   unifiedLayout
 }: {
   agentLayout?: boolean
-  config: KunomaxConfigRecord | undefined
+  config: MaxConfigRecord | undefined
   defaultsExtra: ReactNode
   defaultsLabel: string
   mainModel: { model: string; provider: string } | null

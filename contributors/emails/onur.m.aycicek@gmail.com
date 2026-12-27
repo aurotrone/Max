@@ -1,2 +1,2 @@
 onuraycicek
-# Group room ordering, Kunomax-Bot-Mode#105
+# Group room ordering, Max-Bot-Mode#105

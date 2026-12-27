@@ -27,7 +27,7 @@ def _empty() -> Mapping[str, object]:
 
 @dataclass(frozen=True, slots=True)
 class HomeChat:
-    """The chat where Kunomax sends proactive messages for a platform."""
+    """The chat where Max sends proactive messages for a platform."""
 
     chat_id: str
     name: str = "Home"
@@ -38,7 +38,7 @@ class HomeChat:
 class PlatformSettings:
     """One platform's own `platforms.<name>` section with its environment values applied. Read-only.
 
-    `extra` holds every key Kunomax does not name itself, with lists as tuples. The printed form
+    `extra` holds every key Max does not name itself, with lists as tuples. The printed form
     leaves out the credentials and `extra`.
     """
 
@@ -97,7 +97,7 @@ class Inbound:
     allow_gateway_control: bool | None = None
     """`False` keeps the text conversational: it never runs a command or answers a prompt."""
     reply_expected: bool | None = None
-    """`False` when the message was meant for someone else, so Kunomax may stay silent."""
+    """`False` when the message was meant for someone else, so Max may stay silent."""
     channel_prompt: str | None = None
     """Instructions for this chat. Sent with the turn, never stored in the transcript."""
     reply_to_text: str | None = None
@@ -157,12 +157,12 @@ class Outbound:
 class Receipt:
     """Success means the entire message was delivered, including attachments or buttons.
 
-    Kunomax retries a failed send, or repeats it as plain text. It does neither when the receipt says
+    Max retries a failed send, or repeats it as plain text. It does neither when the receipt says
     that part of the message is or may be visible (`delivered_ids`, `uncertain`). Delivery recovery
     can still repeat a lost reply later, marked as a possible duplicate.
 
     A failed send or edit that put only the start of the text on screen should name that part in
-    `delivered_text`. A streamed reply then continues right after it. Without `delivered_text`, Kunomax
+    `delivered_text`. A streamed reply then continues right after it. Without `delivered_text`, Max
     cannot tell where to continue: it treats a new message as shown in full and leaves the rest to
     delivery recovery, and after an edit it sends everything the last successful update did not show.
     """
@@ -174,7 +174,7 @@ class Receipt:
     delivered_ids: tuple[str, ...] = ()
     """Every message the platform accepted, in order, when one send became several."""
     final: bool = True
-    """`False` when the transport took over the message and finishes it itself. Kunomax counts it as sent."""
+    """`False` when the transport took over the message and finishes it itself. Max counts it as sent."""
     uncertain: bool = False
     """Whether the platform may have accepted the message without confirming it."""
     never_sent: bool = False
@@ -182,7 +182,7 @@ class Receipt:
     link_fallback: bool = False
     """Whether a file went out as a link instead of an upload."""
     delivered_text: str | None = None
-    """The start of the text that is certainly visible after a failure, exactly as Kunomax passed it."""
+    """The start of the text that is certainly visible after a failure, exactly as Max passed it."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -206,7 +206,7 @@ class ReportFailure(Protocol):
 
 
 class ReportStatus(Protocol):
-    """Shows the connection's state in `kunomax gateway status` without ending the connection."""
+    """Shows the connection's state in `max gateway status` without ending the connection."""
 
     async def __call__(self, status: Literal["connected", "retrying"], reason: str | None = None) -> None:
         """Report `retrying` while the transport reconnects by itself, then `connected`."""
@@ -217,7 +217,7 @@ class Authorized(Protocol):
     """Asks whether the gateway's allowlists and pairings admit a sender of this platform."""
 
     async def __call__(self, user_id: str, chat_type: str = "dm", chat_id: str | None = None) -> bool:
-        """`False` also when Kunomax cannot tell or the connection has closed."""
+        """`False` also when Max cannot tell or the connection has closed."""
         ...
 
 
@@ -226,7 +226,7 @@ class PlatformAdapter(Protocol):
     """The transport a messaging platform plugin implements.
 
     `connect` can also declare the keyword arguments `report_status` (`ReportStatus`) and
-    `authorized` (`Authorized`). Kunomax passes each one only to a transport that names it.
+    `authorized` (`Authorized`). Max passes each one only to a transport that names it.
     """
 
     async def connect(self, dispatch: Dispatch, *, report_failure: ReportFailure, is_reconnect: bool) -> bool:
@@ -250,8 +250,8 @@ class PlatformAdapter(Protocol):
 class VoiceTransport(PlatformAdapter, Protocol):
     """Plays a reply while it is generated. Chunks are signed 16-bit little-endian PCM.
 
-    `begin_voice` returns a stream id, or None to let Kunomax send a whole audio file instead.
-    Kunomax calls `end_voice` once per stream and never writes to a stream after that.
+    `begin_voice` returns a stream id, or None to let Max send a whole audio file instead.
+    Max calls `end_voice` once per stream and never writes to a stream after that.
     """
 
     async def begin_voice(self, chat_id: str, sample_rate: int, channels: int) -> str | None:
@@ -269,7 +269,7 @@ class VoiceTransport(PlatformAdapter, Protocol):
 
 @runtime_checkable
 class EditTransport(PlatformAdapter, Protocol):
-    """Changes and removes messages it sent. Kunomax finds these methods on the transport."""
+    """Changes and removes messages it sent. Max finds these methods on the transport."""
 
     async def edit(self, chat_id: str, message_id: str, text: str, *, final: bool) -> Receipt:
         """Replace a message's text. `final` marks the last edit of a streamed reply."""
@@ -282,16 +282,16 @@ class EditTransport(PlatformAdapter, Protocol):
 
 @runtime_checkable
 class TypingTransport(PlatformAdapter, Protocol):
-    """Shows that Kunomax is working. Kunomax finds this method on the transport."""
+    """Shows that Max is working. Max finds this method on the transport."""
 
     async def typing(self, chat_id: str, active: bool, *, thread_id: str | None) -> None:
-        """Show or clear the indicator. Kunomax repeats `active=True` every few seconds."""
+        """Show or clear the indicator. Max repeats `active=True` every few seconds."""
         ...
 
 
 @runtime_checkable
 class ProcessingTransport(PlatformAdapter, Protocol):
-    """Marks the message Kunomax is working on, for example with a reaction."""
+    """Marks the message Max is working on, for example with a reaction."""
 
     async def processing_started(self, chat_id: str, message_id: str | None) -> None:
         """A turn began for this message."""

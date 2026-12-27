@@ -52,7 +52,7 @@ describe('PreviewPane console state', () => {
 
   afterEach(() => {
     cleanup()
-    globalThis.document.documentElement.removeAttribute('data-kunomax-desktop-host')
+    globalThis.document.documentElement.removeAttribute('data-max-desktop-host')
     $previewTabs.set([])
     $rightRailActiveTabId.set(null)
     $connection.set(null)
@@ -67,7 +67,7 @@ describe('PreviewPane console state', () => {
     $connection.set({ mode: 'remote' } as never)
     vi.stubGlobal('window', {
       ...window,
-      kunomaxDesktop: {
+      maxDesktop: {
         onPreviewFileChanged,
         watchPreviewFile
       }
@@ -175,7 +175,7 @@ describe('PreviewPane console state', () => {
   })
 
   it.each([false, true])('keeps the browser iframe sandbox with V2=%s and gates its address bar', async simplified => {
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
     $shellChoice.set(simplified)
 
     const target = {
@@ -232,7 +232,7 @@ describe('PreviewPane console state', () => {
   })
 
   it('reuses the browser iframe when a tab navigates to another target URL', () => {
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
 
     const target = {
       kind: 'url' as const,
@@ -299,9 +299,9 @@ describe('PreviewPane console state', () => {
   })
 
   it('keeps the original URL available outside an embedded browser preview after loading', () => {
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
     const openPreviewInBrowser = vi.fn(async () => undefined)
-    vi.stubGlobal('kunomaxDesktop', { openPreviewInBrowser })
+    vi.stubGlobal('maxDesktop', { openPreviewInBrowser })
 
     const target = {
       kind: 'url' as const,
@@ -365,8 +365,8 @@ describe('PreviewPane console state', () => {
   it('does not offer the URL-only pop-out action for a local HTML file', async () => {
     vi.stubGlobal('window', {
       ...window,
-      kunomaxDesktop: {
-        ...window.kunomaxDesktop,
+      maxDesktop: {
+        ...window.maxDesktop,
         openBrowserWindow: vi.fn(async () => ({ ok: true }))
       }
     })
@@ -604,7 +604,7 @@ describe('PreviewPane console state', () => {
       const lookup = Promise.withResolvers<string>()
       const reachPreviewUrl = vi.fn(() => lookup.promise)
       $connection.set({ mode: 'remote' } as never)
-      vi.stubGlobal('kunomaxDesktop', { reachPreviewUrl })
+      vi.stubGlobal('maxDesktop', { reachPreviewUrl })
       const rendered = render(<PreviewPane tabId="probe" target={at('https://example.com/one')} />)
       const loadURL = vi.fn(async () => undefined)
       Object.assign(rendered.container.querySelector('webview')!, { loadURL })
@@ -682,10 +682,10 @@ describe('PreviewPane console state', () => {
       })
     })
 
-    const previousDesktop = window.kunomaxDesktop
+    const previousDesktop = window.maxDesktop
     let captureCount = 0
 
-    window.kunomaxDesktop = {
+    window.maxDesktop = {
       ...previousDesktop,
       beginPreviewGuestActivity: vi.fn(async () => 17),
       endPreviewGuestActivity: vi.fn(async () => {}),
@@ -745,7 +745,7 @@ describe('PreviewPane console state', () => {
     })
     await waitFor(() => expect(rendered.queryByRole('form', { name: 'Comment 2' })).toBeNull())
     expect(rendered.queryByRole('button', { name: 'Add 1 comment' })).toBeNull()
-    window.kunomaxDesktop = previousDesktop
+    window.maxDesktop = previousDesktop
   })
 
   // The webview always runs on THIS machine, so a remote agent's localhost is
@@ -1012,7 +1012,7 @@ describe('PreviewPane console state', () => {
 
   // A browser tab's back button belongs to the tab: the pane leaves it alone.
   it('leaves the mouse back button to the browser tab in browser-hosted Desktop', async () => {
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
     const target = {
       kind: 'url' as const,
       label: 'Example',
@@ -1035,7 +1035,7 @@ describe('PreviewPane console state', () => {
     $connection.set({ mode: 'local' } as never)
     vi.stubGlobal('window', {
       ...window,
-      kunomaxDesktop: {
+      maxDesktop: {
         readFileDataUrl
       }
     })
@@ -1098,7 +1098,7 @@ describe('PreviewPane console state', () => {
     $connection.set({ mode: 'local' } as never)
     vi.stubGlobal('window', {
       ...window,
-      kunomaxDesktop: {
+      maxDesktop: {
         readFileDataUrl
       }
     })
@@ -1135,7 +1135,7 @@ describe('PreviewPane console state', () => {
     $connection.set({ mode: 'local' } as never)
     vi.stubGlobal('window', {
       ...window,
-      kunomaxDesktop: {
+      maxDesktop: {
         readFileDataUrl
       }
     })
@@ -1176,7 +1176,7 @@ describe('PreviewPane console state', () => {
     $connection.set({ mode: 'local' } as never)
     vi.stubGlobal('window', {
       ...window,
-      kunomaxDesktop: {
+      maxDesktop: {
         api,
         readFileDataUrl
       }
@@ -1241,21 +1241,21 @@ describe('PreviewPane console state', () => {
 
 describe('PreviewPane guest external handoff', () => {
   // #112941: a guest page's `_blank` anchor (Streamlit's "Ask Google" button)
-  // reaches the OS browser only through the audited `kunomax:openExternal` IPC.
-  const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-  const initialKunomaxDesktop = desktopWindow.kunomaxDesktop
+  // reaches the OS browser only through the audited `max:openExternal` IPC.
+  const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+  const initialMaxDesktop = desktopWindow.maxDesktop
 
   afterEach(() => {
-    if (initialKunomaxDesktop) {
-      desktopWindow.kunomaxDesktop = initialKunomaxDesktop
+    if (initialMaxDesktop) {
+      desktopWindow.maxDesktop = initialMaxDesktop
     } else {
-      delete desktopWindow.kunomaxDesktop
+      delete desktopWindow.maxDesktop
     }
   })
 
   async function renderWebview() {
     const openExternal = vi.fn(async () => undefined)
-    desktopWindow.kunomaxDesktop = { openExternal } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { openExternal } as unknown as Window['maxDesktop']
 
     let rendered!: ReturnType<typeof render>
 
@@ -1302,8 +1302,8 @@ describe('PreviewPane guest external handoff', () => {
 })
 
 describe('PreviewPane off-screen guest', () => {
-  const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-  const initialKunomaxDesktop = desktopWindow.kunomaxDesktop
+  const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+  const initialMaxDesktop = desktopWindow.maxDesktop
 
   const target = {
     kind: 'url',
@@ -1315,10 +1315,10 @@ describe('PreviewPane off-screen guest', () => {
   afterEach(() => {
     cleanup()
 
-    if (initialKunomaxDesktop) {
-      desktopWindow.kunomaxDesktop = initialKunomaxDesktop
+    if (initialMaxDesktop) {
+      desktopWindow.maxDesktop = initialMaxDesktop
     } else {
-      delete desktopWindow.kunomaxDesktop
+      delete desktopWindow.maxDesktop
     }
   })
 
@@ -1327,7 +1327,7 @@ describe('PreviewPane off-screen guest', () => {
   // tells main the guest left the screen — and that it came back.
   it('tells main when its guest leaves the screen and when it returns', async () => {
     const setPreviewGuestHidden = vi.fn()
-    desktopWindow.kunomaxDesktop = { setPreviewGuestHidden } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { setPreviewGuestHidden } as unknown as Window['maxDesktop']
 
     const pane = (visible: boolean) => (
       <PaneVisibleContext value={visible}>
@@ -1360,7 +1360,7 @@ describe('PreviewPane off-screen guest', () => {
   // was already parked must still be reported to main and muted.
   it('reports and mutes a guest that attaches while its session is already hidden', async () => {
     const setPreviewGuestHidden = vi.fn()
-    desktopWindow.kunomaxDesktop = { setPreviewGuestHidden } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { setPreviewGuestHidden } as unknown as Window['maxDesktop']
     act(() => setTreePaneParked('preview-tile:url:late', true))
 
     let rendered!: ReturnType<typeof render>
@@ -1393,7 +1393,7 @@ describe('PreviewPane off-screen guest', () => {
   // A hidden session's kept page keeps running, but is not heard from the chat
   // the user switched to; it comes back with the sound it had.
   async function renderAudibleGuest(tabId: string, mutedBefore: boolean) {
-    desktopWindow.kunomaxDesktop = {} as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = {} as unknown as Window['maxDesktop']
     let rendered!: ReturnType<typeof render>
 
     await act(async () => {
@@ -1440,13 +1440,13 @@ describe('PreviewPane local HTML Render|Source toggle', () => {
     url: 'file:///work/page.html'
   }
 
-  const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
+  const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
 
   beforeEach(() => {
     $connection.set({ mode: 'local' } as never)
-    desktopWindow.kunomaxDesktop = {
+    desktopWindow.maxDesktop = {
       readFileText: vi.fn(async () => ({ byteSize: 22, path: target.path, text: '<!doctype html><p>x</p>' }))
-    } as unknown as Window['kunomaxDesktop']
+    } as unknown as Window['maxDesktop']
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
       window.setTimeout(() => callback(Date.now()), 0)
     )
@@ -1457,7 +1457,7 @@ describe('PreviewPane local HTML Render|Source toggle', () => {
     cleanup()
     closeRightRail()
     $connection.set(null)
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
     vi.unstubAllGlobals()
   })
 
@@ -1507,11 +1507,11 @@ describe('PreviewPane local HTML Render|Source toggle', () => {
   })
 
   it('lands on Source, not Diff, when Source is picked for a file with uncommitted changes', async () => {
-    desktopWindow.kunomaxDesktop = {
-      ...desktopWindow.kunomaxDesktop,
+    desktopWindow.maxDesktop = {
+      ...desktopWindow.maxDesktop,
       git: { fileDiff: vi.fn(async () => '--- a/page.html\n+++ b/page.html\n-<p>x</p>\n+<p>y</p>\n') },
       gitRoot: vi.fn(async () => '/work')
-    } as unknown as Window['kunomaxDesktop']
+    } as unknown as Window['maxDesktop']
 
     openPreview(target)
 
@@ -1554,10 +1554,10 @@ describe('PreviewPane local HTML Render|Source toggle', () => {
 })
 
 describe('PreviewPane browser-hosted auto-refresh', () => {
-  const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
+  const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
 
   beforeEach(() => {
-    globalThis.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.maxDesktopHost = 'browser'
     $connection.set({ connectionId: 'local', mode: 'remote', profile: 'default' } as never)
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
       window.setTimeout(() => callback(Date.now()), 0)
@@ -1567,9 +1567,9 @@ describe('PreviewPane browser-hosted auto-refresh', () => {
 
   afterEach(() => {
     cleanup()
-    globalThis.document.documentElement.removeAttribute('data-kunomax-desktop-host')
+    globalThis.document.documentElement.removeAttribute('data-max-desktop-host')
     $connection.set(null)
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
     vi.unstubAllGlobals()
   })
 
@@ -1592,12 +1592,12 @@ describe('PreviewPane browser-hosted auto-refresh', () => {
     let serverDataUrl = initialDataUrl
     const api = vi.fn(async () => ({ dataUrl: serverDataUrl }))
 
-    desktopWindow.kunomaxDesktop = {
+    desktopWindow.maxDesktop = {
       api,
       onPreviewFileChanged,
       stopPreviewFileWatch,
       watchPreviewFile
-    } as unknown as Window['kunomaxDesktop']
+    } as unknown as Window['maxDesktop']
 
     const posted: unknown[] = []
     let rendered!: ReturnType<typeof render>
@@ -1643,7 +1643,7 @@ describe('PreviewPane browser-hosted auto-refresh', () => {
       expect(posted).toContainEqual(
         expect.objectContaining({
           html: expect.stringContaining('<h1>Version 2</h1>'),
-          type: 'kunomax-preview-document'
+          type: 'max-preview-document'
         })
       )
     )
@@ -1680,12 +1680,12 @@ describe('PreviewPane browser-hosted auto-refresh', () => {
       return { root: null }
     })
 
-    desktopWindow.kunomaxDesktop = {
+    desktopWindow.maxDesktop = {
       api,
       onPreviewFileChanged,
       stopPreviewFileWatch,
       watchPreviewFile
-    } as unknown as Window['kunomaxDesktop']
+    } as unknown as Window['maxDesktop']
 
     let rendered!: ReturnType<typeof render>
     await act(async () => {
@@ -1748,12 +1748,12 @@ describe('PreviewPane browser-hosted auto-refresh', () => {
       return {}
     })
 
-    desktopWindow.kunomaxDesktop = {
+    desktopWindow.maxDesktop = {
       api,
       onPreviewFileChanged,
       stopPreviewFileWatch,
       watchPreviewFile
-    } as unknown as Window['kunomaxDesktop']
+    } as unknown as Window['maxDesktop']
 
     const posted: unknown[] = []
     let rendered!: ReturnType<typeof render>
@@ -1823,7 +1823,7 @@ describe('PreviewPane browser-hosted auto-refresh', () => {
       expect(posted).toContainEqual(
         expect.objectContaining({
           html: expect.stringContaining('<h1>After Switch</h1>'),
-          type: 'kunomax-preview-document'
+          type: 'max-preview-document'
         })
       )
     )
@@ -1854,12 +1854,12 @@ describe('PreviewPane browser-hosted auto-refresh', () => {
       return { root: null }
     })
 
-    desktopWindow.kunomaxDesktop = {
+    desktopWindow.maxDesktop = {
       api,
       onPreviewFileChanged,
       stopPreviewFileWatch,
       watchPreviewFile
-    } as unknown as Window['kunomaxDesktop']
+    } as unknown as Window['maxDesktop']
 
     const rangeDescriptors = {
       getBoundingClientRect: Object.getOwnPropertyDescriptor(Range.prototype, 'getBoundingClientRect'),
@@ -1938,12 +1938,12 @@ describe('PreviewPane browser-hosted auto-refresh', () => {
       return {}
     })
 
-    desktopWindow.kunomaxDesktop = {
+    desktopWindow.maxDesktop = {
       api,
       onPreviewFileChanged,
       stopPreviewFileWatch,
       watchPreviewFile
-    } as unknown as Window['kunomaxDesktop']
+    } as unknown as Window['maxDesktop']
 
     const posted: unknown[] = []
     let rendered!: ReturnType<typeof render>
@@ -1980,7 +1980,7 @@ describe('PreviewPane browser-hosted auto-refresh', () => {
       expect(posted).toContainEqual(
         expect.objectContaining({
           html: expect.stringContaining('<h1>Edited Before Watch v2</h1>'),
-          type: 'kunomax-preview-document'
+          type: 'max-preview-document'
         })
       )
     )

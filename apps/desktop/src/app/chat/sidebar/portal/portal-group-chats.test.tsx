@@ -2,12 +2,12 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type * as GroupRegistry from '@/plugins/kunomax-bots/canonical-group-registry'
-import { useGatewayGroupRooms } from '@/plugins/kunomax-bots/canonical-group-registry'
-import { $botMeta, $lastRoster } from '@/plugins/kunomax-bots/data'
-import { $groupChats } from '@/plugins/kunomax-bots/group-chat'
-import { openGroupChat } from '@/plugins/kunomax-bots/group-chat-view'
-import * as BotsI18n from '@/plugins/kunomax-bots/i18n'
+import type * as GroupRegistry from '@/plugins/max-bots/canonical-group-registry'
+import { useGatewayGroupRooms } from '@/plugins/max-bots/canonical-group-registry'
+import { $botMeta, $lastRoster } from '@/plugins/max-bots/data'
+import { $groupChats } from '@/plugins/max-bots/group-chat'
+import { openGroupChat } from '@/plugins/max-bots/group-chat-view'
+import * as BotsI18n from '@/plugins/max-bots/i18n'
 import { wipeSessionListsForGatewaySwitch } from '@/store/gateway-switch'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $seenGroupRooms } from '@/store/seen-group-rooms'
@@ -22,7 +22,7 @@ function GroupChats() {
 // What the room read could not reach: null for a one-profile read, else the unread profiles.
 const coverage = vi.hoisted(() => ({ unread: null as null | string[] }))
 
-vi.mock('@/plugins/kunomax-bots/canonical-group-registry', async original => {
+vi.mock('@/plugins/max-bots/canonical-group-registry', async original => {
   const rooms = vi.fn((): GroupRegistry.GatewayGroupRoom[] => [])
 
   return {
@@ -31,18 +31,18 @@ vi.mock('@/plugins/kunomax-bots/canonical-group-registry', async original => {
     useGatewayGroupRooms: rooms
   }
 })
-vi.mock('@/plugins/kunomax-bots/group-chat-view', () => ({ openGroupChat: vi.fn() }))
+vi.mock('@/plugins/max-bots/group-chat-view', () => ({ openGroupChat: vi.fn() }))
 
 const dialog = vi.hoisted(() => ({ props: null as null | { onClose: () => void; onCreated: (key: string, origin: 'key') => void } }))
 
-vi.mock('@/plugins/kunomax-bots/create-dialog', () => ({
+vi.mock('@/plugins/max-bots/create-dialog', () => ({
   CreateGroupChatDialog: (props: NonNullable<typeof dialog.props>) => {
     dialog.props = props
 
     return <div role="dialog" />
   }
 }))
-vi.mock('@/plugins/kunomax-bots/i18n', async original => {
+vi.mock('@/plugins/max-bots/i18n', async original => {
   const module = await original<typeof BotsI18n>()
 
   return { ...module, useBots: () => module.BOTS_LOCALES.en }
@@ -264,11 +264,11 @@ it('marks canonical group timestamps in the hover-swapped meta slot beside the a
   const updatedAt = Date.now() - 29 * 86400 * 1000
   vi.mocked(useGatewayGroupRooms).mockReturnValue([
     {
-      binding: { connectionId: 'local', profile: 'default', roomId: 'r-age', roomName: 'Kunomax, developer' },
+      binding: { connectionId: 'local', profile: 'default', roomId: 'r-age', roomName: 'Max, developer' },
       key: 'canonical:local:default:r-age',
       members: [],
-      name: 'Kunomax, developer',
-      room: { room_id: 'r-age', name: 'Kunomax, developer', members: [] },
+      name: 'Max, developer',
+      room: { room_id: 'r-age', name: 'Max, developer', members: [] },
       updatedAt
     }
   ])
@@ -292,7 +292,7 @@ it('swaps a Desktop group chat’s member count for the row ellipsis in the same
   vi.mocked(useGatewayGroupRooms).mockReturnValue([])
   $lastRoster.set(['one', 'two'].map(name => ({ connectionId: 'local', name })))
   $groupChats.set({
-    'Kunomax, Testing': {
+    'Max, Testing': {
       engine: 'desktop',
       log: [],
       members: [

@@ -5,9 +5,9 @@
 // the measurement that the single-instance lock used to prevent:
 //   · its own --user-data-dir  → its own Electron single-instance lock, so it
 //     never collides with (or steals focus from) the user's running `hgui`.
-//   · its own KUNOMAX_HOME      → its own backend + sessions, no shared state.
+//   · its own MAX_HOME      → its own backend + sessions, no shared state.
 //   · its own --remote-debugging-port → a private CDP endpoint.
-//   · KUNOMAX_DESKTOP_BOOT_FAKE=1 → deterministic boot overlay.
+//   · MAX_DESKTOP_BOOT_FAKE=1 → deterministic boot overlay.
 // The synthetic scenarios drive `$messages` directly, so no LLM credits are
 // spent regardless of the isolated backend.
 
@@ -142,7 +142,7 @@ function selectLaunchArgs(args, env) {
 
   let electronFlags = []
   try {
-    electronFlags = readDesktopLaunchConfig(readFileSync(join(env.KUNOMAX_HOME, 'config.yaml'), 'utf8')).electronFlags
+    electronFlags = readDesktopLaunchConfig(readFileSync(join(env.MAX_HOME, 'config.yaml'), 'utf8')).electronFlags
   } catch {
     // An unseeded home may not yet have a config.
   }
@@ -154,7 +154,7 @@ function selectLaunchArgs(args, env) {
 const REMOVE_HOME = { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }
 
 // A run of the unpackaged electron.exe leaves a Start Menu Electron.lnk (target
-// electron.exe, no arguments) that opens a stock Electron window, not Kunomax.
+// electron.exe, no arguments) that opens a stock Electron window, not Max.
 // Teardown removes it when the run made it.
 const ELECTRON_SHORTCUT =
   process.platform === 'win32' && process.env.APPDATA
@@ -162,7 +162,7 @@ const ELECTRON_SHORTCUT =
     : null
 
 // The app starts its gateway detached so it outlives its launcher
-// (kunomax_cli/gateway_runtime_start.py). Killing Electron leaves it running on
+// (max_cli/gateway_runtime_start.py). Killing Electron leaves it running on
 // the temp home: one leaked gateway, and a home rmSync cannot fully remove, per
 // run. The home's gateway.pid record names it.
 function stopIsolatedGateway(home, mayHaveStarted) {
@@ -187,7 +187,7 @@ function stopIsolatedGateway(home, mayHaveStarted) {
 
   const pid = record?.pid
 
-  if (record?.kind !== 'kunomax-gateway' || !Number.isInteger(pid) || pid <= 0 || !sameDir(record.kunomax_home, home)) {
+  if (record?.kind !== 'max-gateway' || !Number.isInteger(pid) || pid <= 0 || !sameDir(record.max_home, home)) {
     return
   }
 
@@ -291,7 +291,7 @@ export async function startIsolatedInstance({
   devPort = 5174,
   prod = false,
   coldStart = false,
-  kunomaxHome,
+  maxHome,
   userDataDir,
   seedConfig = true,
   settleMs = 2500,
@@ -310,12 +310,12 @@ export async function startIsolatedInstance({
     return dir
   }
 
-  const home = kunomaxHome ?? mkTemp('kunomax-perf-home-')
-  const userData = userDataDir ?? mkTemp('kunomax-perf-ud-')
+  const home = maxHome ?? mkTemp('max-perf-home-')
+  const userData = userDataDir ?? mkTemp('max-perf-ud-')
   const devUrl = prod ? null : `http://127.0.0.1:${devPort}`
 
-  if (seedConfig && !kunomaxHome) {
-    seedConfigFrom(join(homedir(), '.kunomax'), home, resolve(DESKTOP_DIR, '..', '..'))
+  if (seedConfig && !maxHome) {
+    seedConfigFrom(join(homedir(), '.max'), home, resolve(DESKTOP_DIR, '..', '..'))
   }
 
   const teardown = () => {
@@ -336,7 +336,7 @@ export async function startIsolatedInstance({
       }
     }
 
-    // A caller's home (serve.mjs PERF_KUNOMAX_HOME, coldStartSamples) may be
+    // A caller's home (serve.mjs PERF_MAX_HOME, coldStartSamples) may be
     // shared or real: only the home this instance made has its gateway stopped.
     const preserveHome = tempDirs.includes(home) && stopIsolatedGateway(home, electronStarted) === false
 
@@ -370,25 +370,25 @@ export async function startIsolatedInstance({
     }
 
     // Isolated Electron: own --user-data-dir (single-instance lock scope) + own
-    // KUNOMAX_HOME (backend + sessions). No DEV_SERVER env in prod → dist load.
+    // MAX_HOME (backend + sessions). No DEV_SERVER env in prod → dist load.
     const electronBin = require('electron')
-    // NB: do NOT set KUNOMAX_DESKTOP_BOOT_FAKE here — it injects artificial
+    // NB: do NOT set MAX_DESKTOP_BOOT_FAKE here — it injects artificial
     // per-phase sleeps into the boot overlay, which inflates cold-start timing
     // (and adds pointless startup latency to the steady-state runs). We want the
     // real boot sequence.
     const env = {
       ...process.env,
-      KUNOMAX_HOME: home,
+      MAX_HOME: home,
       // The app's dev-CDP resolver (electron/dev-cdp.ts) appends its own
       // remote-debugging-port switch AFTER argv, so on a non-default --port the
       // Chromium flag below loses and the instance binds 9222 anyway. The env
       // override is the supported knob — set it so --port actually wins.
-      KUNOMAX_DESKTOP_CDP_PORT: String(port),
+      MAX_DESKTOP_CDP_PORT: String(port),
       XCURSOR_SIZE: '24'
     }
 
     if (devUrl) {
-      env.KUNOMAX_DESKTOP_DEV_SERVER = devUrl
+      env.MAX_DESKTOP_DEV_SERVER = devUrl
     }
 
     electronShortcutPreexisted = ELECTRON_SHORTCUT === null || existsSync(ELECTRON_SHORTCUT)
@@ -495,9 +495,9 @@ export async function coldStartSamples({ runs = 3, port = 9222, devPort = 5174, 
   if (warm) {
     // Shared profile across runs: run 0 warms the V8 code cache (discarded),
     // runs 1..N are the representative warm samples.
-    const home = mkdtempSync(join(tmpdir(), 'kunomax-perf-cold-home-'))
-    const userDataDir = mkdtempSync(join(tmpdir(), 'kunomax-perf-cold-ud-'))
-    seedConfigFrom(join(homedir(), '.kunomax'), home, resolve(DESKTOP_DIR, '..', '..'))
+    const home = mkdtempSync(join(tmpdir(), 'max-perf-cold-home-'))
+    const userDataDir = mkdtempSync(join(tmpdir(), 'max-perf-cold-ud-'))
+    seedConfigFrom(join(homedir(), '.max'), home, resolve(DESKTOP_DIR, '..', '..'))
 
     // Only a launch that spawned Electron can have left a gateway in this home.
     let electronStarted = false
@@ -512,7 +512,7 @@ export async function coldStartSamples({ runs = 3, port = 9222, devPort = 5174, 
           devPort: devPort + i,
           prod,
           coldStart: true,
-          kunomaxHome: home,
+          maxHome: home,
           userDataDir,
           seedConfig: false
         })

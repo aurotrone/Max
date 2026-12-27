@@ -1,4 +1,4 @@
-import { Box, Text } from '@kunomax/ink'
+import { Box, Text } from '@max/ink'
 
 import { useT } from '../i18n/useT.js'
 import { compactPreview } from '../lib/text.js'

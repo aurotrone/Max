@@ -1,4 +1,4 @@
-import type { TranslationOverride } from '@kunomax/shared/i18n'
+import type { TranslationOverride } from '@max/shared/i18n'
 
 import { frAuxTasks } from './fr_aux_tasks'
 import { frDelegationRouting } from './fr_delegation_routing'

@@ -18,13 +18,13 @@
     "noEmit": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@kunomax/plugin-sdk": ["./src/sdk/index.ts"],
-      "@kunomax/shared/ansi": ["../shared/src/ansi.ts"],
-      "@kunomax/shared/billing": ["../shared/src/billing-types.ts"],
-      "@kunomax/shared/color": ["../shared/src/color.ts"],
-      "@kunomax/shared/i18n": ["../shared/src/i18n.ts"],
-      "@kunomax/shared/translucency": ["../shared/src/translucency.ts"],
-      "@kunomax/shared": ["../shared/src/index.ts"]
+      "@max/plugin-sdk": ["./src/sdk/index.ts"],
+      "@max/shared/ansi": ["../shared/src/ansi.ts"],
+      "@max/shared/billing": ["../shared/src/billing-types.ts"],
+      "@max/shared/color": ["../shared/src/color.ts"],
+      "@max/shared/i18n": ["../shared/src/i18n.ts"],
+      "@max/shared/translucency": ["../shared/src/translucency.ts"],
+      "@max/shared": ["../shared/src/index.ts"]
     }
   },
   "include": ["src", "../shared/src"],

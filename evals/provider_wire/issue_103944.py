@@ -14,7 +14,7 @@ arm = sys.argv[2]
 home = tempfile.mkdtemp(prefix="named-wire-")
 os.environ.clear()
 os.environ.update(
-    HOME=home, KUNOMAX_HOME=home + "/.kunomax", PATH="/usr/bin:/bin", NO_PROXY="*"
+    HOME=home, MAX_HOME=home + "/.max", PATH="/usr/bin:/bin", NO_PROXY="*"
 )
 os.chdir(home)
 sys.dont_write_bytecode = True
@@ -67,7 +67,7 @@ def audit(event, args):
 
 sys.addaudithook(audit)
 assert Path(os.environ["HOME"]) != Path("/home/teknium")
-assert Path(os.environ["KUNOMAX_HOME"]).is_relative_to(Path(os.environ["HOME"]))
+assert Path(os.environ["MAX_HOME"]).is_relative_to(Path(os.environ["HOME"]))
 assert not any(k for k in os.environ if "API_KEY" in k or "TOKEN" in k or "SECRET" in k)
 
 base_url = f"http://127.0.0.1:{server.server_port}/v1"
@@ -90,13 +90,13 @@ config = {
     "skills": {"creation_nudge_interval": 0},
     "agent": {"reasoning_effort": "high"},
 }
-Path(os.environ["KUNOMAX_HOME"]).mkdir(parents=True, exist_ok=True)
+Path(os.environ["MAX_HOME"]).mkdir(parents=True, exist_ok=True)
 # JSON is valid YAML, allowing the real config loader to read the seeded file.
-(Path(os.environ["KUNOMAX_HOME"]) / "config.yaml").write_text(json.dumps(config))
+(Path(os.environ["MAX_HOME"]) / "config.yaml").write_text(json.dumps(config))
 from run_agent import AIAgent
 from providers import get_provider_profile
-from kunomax_cli.config import get_compatible_custom_providers, load_config
-from kunomax_cli.config_providers import get_custom_provider_context_length
+from max_cli.config import get_compatible_custom_providers, load_config
+from max_cli.config_providers import get_custom_provider_context_length
 from agent.transports.chat_completions import ChatCompletionsTransport
 
 loaded = get_compatible_custom_providers(load_config())
@@ -170,7 +170,7 @@ print(
             "status": "PASS: named-route parity restored" if arm == "fixed" else "PASS: named-route reasoning loss reproduced",
             "repo": str(REPO),
             "home": os.environ["HOME"],
-            "kunomax_home": os.environ["KUNOMAX_HOME"],
+            "max_home": os.environ["MAX_HOME"],
             "captures": captures,
             "rows": rows,
             "profile_controls": profile_controls,

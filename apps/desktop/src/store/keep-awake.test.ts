@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { storedString, writeKey } from '@/lib/storage'
 
-const KEY = 'kunomax.desktop.keepAwakeMode.v1'
-const LEGACY_KEY = 'kunomax.desktop.keepAwake.v1'
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-const initialKunomaxDesktop = desktopWindow.kunomaxDesktop
+const KEY = 'max.desktop.keepAwakeMode.v1'
+const LEGACY_KEY = 'max.desktop.keepAwake.v1'
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+const initialMaxDesktop = desktopWindow.maxDesktop
 const setKeepAwakeBridge = vi.fn()
 
 /** The atom reads storage at import time, so migration tests need a fresh module. */
@@ -17,14 +17,14 @@ async function loadStore() {
 }
 
 beforeEach(() => {
-  desktopWindow.kunomaxDesktop = { setKeepAwake: setKeepAwakeBridge } as unknown as Window['kunomaxDesktop']
+  desktopWindow.maxDesktop = { setKeepAwake: setKeepAwakeBridge } as unknown as Window['maxDesktop']
   writeKey(KEY, null)
   writeKey(LEGACY_KEY, null)
   setKeepAwakeBridge.mockClear()
 })
 
 afterEach(() => {
-  desktopWindow.kunomaxDesktop = initialKunomaxDesktop
+  desktopWindow.maxDesktop = initialMaxDesktop
 })
 
 describe('keep-awake store', () => {
@@ -68,14 +68,14 @@ describe('keep-awake store', () => {
   it("shows main's offer, and its button turns on while-working", async () => {
     let deliverOffer: (() => void) | undefined
 
-    desktopWindow.kunomaxDesktop = {
+    desktopWindow.maxDesktop = {
       onKeepAwakeOffer: (callback: () => void) => {
         deliverOffer = callback
 
         return () => {}
       },
       setKeepAwake: setKeepAwakeBridge
-    } as unknown as Window['kunomaxDesktop']
+    } as unknown as Window['maxDesktop']
     writeKey(KEY, 'off')
 
     const { $keepAwakeMode } = await loadStore()

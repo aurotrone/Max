@@ -2,8 +2,8 @@ import { activeGatewayScopeSuffix, connectionScopedAtom, isLoadingScopedValue } 
 import { Codecs } from '@/lib/persisted'
 import { readKey, writeKey } from '@/lib/storage'
 
-const SIDEBAR_PINNED_STORAGE_KEY = 'kunomax.desktop.pinnedSessions'
-const PIN_INTENTS_STORAGE_KEY = 'kunomax.desktop.pinIntents'
+const SIDEBAR_PINNED_STORAGE_KEY = 'max.desktop.pinnedSessions'
+const PIN_INTENTS_STORAGE_KEY = 'max.desktop.pinIntents'
 
 /** A pin or unpin the user made here whose write the gateway has not acknowledged. */
 export interface PinIntent {

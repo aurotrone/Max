@@ -258,9 +258,9 @@ def render_sources(
                 # Keep the boundary independent of both the count and quoted
                 # punctuation. The markers are invisible in rendered Markdown.
                 excerpt = str(q.get("text", "")).splitlines() or [""]
-                framed = "\n    <!--kunomax-evidence-line-->".join(excerpt)
-                lines.append(f'    <!--kunomax-evidence:{len(excerpt)}--> > "{framed}"')
-                lines.append("    <!--/kunomax-evidence-->")
+                framed = "\n    <!--max-evidence-line-->".join(excerpt)
+                lines.append(f'    <!--max-evidence:{len(excerpt)}--> > "{framed}"')
+                lines.append("    <!--/max-evidence-->")
     return "\n".join(lines)
 
 

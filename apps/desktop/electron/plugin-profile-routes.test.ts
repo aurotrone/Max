@@ -59,7 +59,7 @@ function config(overrides: Partial<ProfileRouteConfig> = {}): ProfileRouteConfig
     remoteUrl: '',
     sshHost: '',
     sshPort: null,
-    sshRemoteKunomaxPath: '',
+    sshRemoteMaxPath: '',
     sshRemoteProfile: '',
     sshUser: '',
     ...overrides
@@ -74,7 +74,7 @@ describe('buildOpaqueProfileRoutes', () => {
         config({
           mode: 'ssh',
           sshHost: 'lab-a',
-          sshRemoteKunomaxPath: '~/.kunomax',
+          sshRemoteMaxPath: '~/.max',
           sshRemoteProfile: 'remote-research'
         })
       ],
@@ -83,13 +83,13 @@ describe('buildOpaqueProfileRoutes', () => {
         config({
           mode: 'ssh',
           sshHost: 'lab-b',
-          sshRemoteKunomaxPath: '~/.kunomax',
+          sshRemoteMaxPath: '~/.max',
           sshRemoteProfile: 'remote-writing'
         })
       ]
     ])
 
-    const resolveSsh = vi.fn(async () => ({ hostname: 'gateway.example', port: 22, user: 'kunomax' }))
+    const resolveSsh = vi.fn(async () => ({ hostname: 'gateway.example', port: 22, user: 'max' }))
 
     const routes = await buildOpaqueProfileRoutes({
       getProfileConfig: profile => configs.get(profile) ?? config(),
@@ -111,12 +111,12 @@ describe('buildOpaqueProfileRoutes', () => {
     expect(routes[0].connectionId).not.toBe(routes[1].connectionId)
     expect(JSON.stringify(routes)).not.toContain('gateway.example')
     expect(JSON.stringify(routes)).not.toContain('lab-a')
-    expect(JSON.stringify(routes)).not.toContain('.kunomax')
+    expect(JSON.stringify(routes)).not.toContain('.max')
   })
 
   it('changes opaque IDs when the effective SSH destination changes', async () => {
     const options = {
-      getProfileConfig: () => config({ mode: 'ssh', sshHost: 'lab', sshRemoteKunomaxPath: '~/.kunomax' }),
+      getProfileConfig: () => config({ mode: 'ssh', sshHost: 'lab', sshRemoteMaxPath: '~/.max' }),
       globalConfig: config(),
       installationId: 'install-a-secret',
       primaryProfile: 'default',
@@ -125,12 +125,12 @@ describe('buildOpaqueProfileRoutes', () => {
 
     const before = await buildOpaqueProfileRoutes({
       ...options,
-      resolveSsh: async () => ({ hostname: 'old.example', port: 22, user: 'kunomax' })
+      resolveSsh: async () => ({ hostname: 'old.example', port: 22, user: 'max' })
     })
 
     const after = await buildOpaqueProfileRoutes({
       ...options,
-      resolveSsh: async () => ({ hostname: 'new.example', port: 22, user: 'kunomax' })
+      resolveSsh: async () => ({ hostname: 'new.example', port: 22, user: 'max' })
     })
 
     expect(before[1].connectionId).not.toBe(after[1].connectionId)
@@ -155,7 +155,7 @@ describe('buildOpaqueProfileRoutes', () => {
     const options = {
       getProfileConfig: (profile: string) =>
         profile === 'broken'
-          ? config({ mode: 'ssh', sshHost: 'unreachable', sshPort: 2222, sshUser: 'kunomax' })
+          ? config({ mode: 'ssh', sshHost: 'unreachable', sshPort: 2222, sshUser: 'max' })
           : config(),
       globalConfig: config(),
       installationId: 'install-a-secret',
@@ -219,7 +219,7 @@ describe('buildOpaqueProfileRoutes', () => {
       installationId: 'install-a-secret',
       primaryProfile: 'default',
       profileNames: ['default', 'desktop-alias'],
-      resolveSsh: vi.fn(async () => ({ hostname: 'gateway.example', port: 22, user: 'kunomax' }))
+      resolveSsh: vi.fn(async () => ({ hostname: 'gateway.example', port: 22, user: 'max' }))
     })
 
     expect(routes.map(route => route.targetProfile)).toEqual(['remote-primary', 'remote-primary'])

@@ -1,4 +1,4 @@
-import { isGatewayReauthRequired } from '@kunomax/shared'
+import { isGatewayReauthRequired } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -68,7 +68,7 @@ export interface GatewaySettingsState {
   sshUser: string
   sshPort: number | null
   sshKeyPath: string
-  sshRemoteKunomaxPath: string
+  sshRemoteMaxPath: string
   sshRemoteProfile: string
 }
 
@@ -89,7 +89,7 @@ const EMPTY_STATE: GatewaySettingsState = {
   sshUser: '',
   sshPort: null,
   sshKeyPath: '',
-  sshRemoteKunomaxPath: '',
+  sshRemoteMaxPath: '',
   sshRemoteProfile: ''
 }
 
@@ -286,7 +286,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
     host: 'settings',
     enabled: !loading && state.mode === 'remote',
     beforeOAuthLogin: async (payload: DesktopConnectionConfigInput): Promise<void> => {
-      await window.kunomaxDesktop.saveConnectionConfig(payload)
+      await window.maxDesktop.saveConnectionConfig(payload)
     },
     onNotice: notify
   })
@@ -329,7 +329,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
   // so confirm resumes the right one.
   const [plainTextConfirm, setPlainTextConfirm] = useState<null | { apply: boolean }>(null)
 
-  // --- Kunomax Cloud (cloud mode) state ---
+  // --- Max Cloud (cloud mode) state ---
   // Accounts and machines live on the gateway (CloudModePanel); this page keeps only the saved-row
   // switch and its re-auth: a pending browser sign-in and which row is mid-connect.
   const [cloudBrowserPending, setCloudBrowserPending] = useState(false)
@@ -337,7 +337,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
 
   useEffect(() => {
     let cancelled = false
-    const desktop = window.kunomaxDesktop
+    const desktop = window.maxDesktop
 
     if (!desktop?.getConnectionConfig) {
       setLoading(false)
@@ -389,7 +389,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
         throw error
       }
 
-      const desktop = window.kunomaxDesktop
+      const desktop = window.maxDesktop
 
       // Cloud registry URLs are the persisted agent dashboardUrl. Keep saved
       // rows usable without discovery, but never run the cascade against ''.
@@ -443,12 +443,12 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
   }, [state.sshHost, sshHostSuggestions])
 
   useEffect(() => {
-    if (state.mode !== 'ssh' || !window.kunomaxDesktop?.sshConfigHosts) {
+    if (state.mode !== 'ssh' || !window.maxDesktop?.sshConfigHosts) {
       return
     }
 
     let cancelled = false
-    void window.kunomaxDesktop
+    void window.maxDesktop
       .sshConfigHosts()
       .then(result => {
         if (!cancelled) {
@@ -464,7 +464,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
     return () => void (cancelled = true)
   }, [state.mode])
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- monotonic request-sequence counters, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- monotonic request-sequence counters, not an atom mirror
   useEffect(() => {
     contextSeq.current += 1
     sshTestSeq.current += 1
@@ -480,7 +480,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
     state.sshUser,
     state.sshPort,
     state.sshKeyPath,
-    state.sshRemoteKunomaxPath,
+    state.sshRemoteMaxPath,
     state.sshRemoteProfile
   ])
 
@@ -501,7 +501,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           sshUser: state.sshUser.trim(),
           sshPort: state.sshPort,
           sshKeyPath: state.sshKeyPath.trim(),
-          sshRemoteKunomaxPath: state.sshRemoteKunomaxPath.trim(),
+          sshRemoteMaxPath: state.sshRemoteMaxPath.trim(),
           // A blank clears an existing remote-profile mapping.
           sshRemoteProfile: state.sshRemoteProfile.trim()
         }),
@@ -525,8 +525,8 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
 
     try {
       const next = apply
-        ? await window.kunomaxDesktop.applyConnectionConfig(payload(allowPlainTextToken))
-        : await window.kunomaxDesktop.saveConnectionConfig(payload(allowPlainTextToken))
+        ? await window.maxDesktop.applyConnectionConfig(payload(allowPlainTextToken))
+        : await window.maxDesktop.saveConnectionConfig(payload(allowPlainTextToken))
 
       if (seq !== saveSeq.current) {
         return
@@ -554,7 +554,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
 
       const errors = {
         'auth-failed': g.sshErrAuth,
-        'kunomax-not-found': g.sshErrNotInstalled,
+        'max-not-found': g.sshErrNotInstalled,
         'host-key-changed': g.sshErrHostKey,
         'interactive-auth': g.sshErrInteractiveAuth,
         timeout: g.sshErrTimeout,
@@ -603,14 +603,14 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
   }
 
   const resolveSshHost = async (host: string) => {
-    if (!host || !window.kunomaxDesktop?.sshResolveHost) {
+    if (!host || !window.maxDesktop?.sshResolveHost) {
       return
     }
 
     const seq = ++sshResolveSeq.current
 
     try {
-      const resolved = await window.kunomaxDesktop.sshResolveHost(host)
+      const resolved = await window.maxDesktop.sshResolveHost(host)
 
       if (seq !== sshResolveSeq.current) {
         return
@@ -648,7 +648,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
     setLastTest(null)
 
     try {
-      const result = await window.kunomaxDesktop.testConnectionConfig(payload())
+      const result = await window.maxDesktop.testConnectionConfig(payload())
 
       if (seq !== sshTestSeq.current) {
         return
@@ -657,7 +657,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
       if (!result.reachable) {
         const errors = {
           'auth-failed': g.sshErrAuth,
-          'kunomax-not-found': g.sshErrNotInstalled,
+          'max-not-found': g.sshErrNotInstalled,
           'host-key-changed': g.sshErrHostKey,
           'interactive-auth': g.sshErrInteractiveAuth,
           timeout: g.sshErrTimeout,
@@ -700,7 +700,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
     )
   }
 
-  if (!window.kunomaxDesktop?.getConnectionConfig) {
+  if (!window.maxDesktop?.getConnectionConfig) {
     return <EmptyState description={g.unavailableDesc} title={g.unavailableTitle} />
   }
 
@@ -744,7 +744,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           onSelect={mode => setState(current => ({ ...current, mode }))}
         />
 
-        {/* Kunomax Cloud: the Kunomax account the gateway holds, its machines and the saved Cloud rows.
+        {/* Max Cloud: the Max account the gateway holds, its machines and the saved Cloud rows.
           Replaces the URL/token form while in cloud mode. */}
         {state.mode === 'cloud' && !state.envOverride ? (
           <CloudModePanel
@@ -756,7 +756,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           />
         ) : null}
 
-        {/* An env-pinned remote (KUNOMAX_DESKTOP_REMOTE_URL) still renders this
+        {/* An env-pinned remote (MAX_DESKTOP_REMOTE_URL) still renders this
           block: the override pins the URL/mode, but the browser SESSION is not
           env-owned — docs promise "you still sign in from the Gateway settings
           panel" (user-guide/desktop.md). Hiding it left a lapsed session with
@@ -877,13 +877,13 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
               action={
                 <Input
                   className={cn('h-8 font-mono', CONTROL_TEXT)}
-                  onChange={event => setState(current => ({ ...current, sshRemoteKunomaxPath: event.target.value }))}
-                  placeholder={g.sshKunomaxPathPlaceholder}
-                  value={state.sshRemoteKunomaxPath}
+                  onChange={event => setState(current => ({ ...current, sshRemoteMaxPath: event.target.value }))}
+                  placeholder={g.sshMaxPathPlaceholder}
+                  value={state.sshRemoteMaxPath}
                 />
               }
-              description={g.sshKunomaxPathDesc}
-              title={g.sshKunomaxPathTitle}
+              description={g.sshMaxPathDesc}
+              title={g.sshMaxPathTitle}
             />
           </SettingsCard>
         ) : null}
@@ -944,7 +944,7 @@ function GatewayDiagnosticsRows({ keychain }: { keychain: ReturnType<typeof useK
       <KeychainEncryptionSetting keychain={keychain} />
       <ListRow
         action={
-          <Button onClick={() => void window.kunomaxDesktop?.revealLogs()} size="sm" variant="textStrong">
+          <Button onClick={() => void window.maxDesktop?.revealLogs()} size="sm" variant="textStrong">
             <FileText />
             {g.openLogs}
           </Button>

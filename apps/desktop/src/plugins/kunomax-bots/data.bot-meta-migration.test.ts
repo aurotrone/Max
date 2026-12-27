@@ -26,13 +26,13 @@ const { hostMock } = vi.hoisted(() => ({
   hostMock: { agents: vi.fn(), profileRoutes: vi.fn() }
 }))
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { atom } = await import('nanostores')
 
   return { atom, host: hostMock, queryClient: undefined, useQuery: vi.fn(), useValue: vi.fn() }
 })
 
-vi.mock('./shared', () => ({ getPluginCtx: () => null, ID: 'kunomax-bots' }))
+vi.mock('./shared', () => ({ getPluginCtx: () => null, ID: 'max-bots' }))
 
 type Operation = ['remove', string] | ['set', string, unknown]
 

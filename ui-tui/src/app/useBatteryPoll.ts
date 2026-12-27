@@ -1,4 +1,4 @@
-import type { SystemBatteryResponse } from '@kunomax/shared/gateway-types'
+import type { SystemBatteryResponse } from '@max/shared/gateway-types'
 import { useStore } from '@nanostores/react'
 import { useEffect } from 'react'
 

@@ -18,15 +18,15 @@ import { openTalkOverTap, TalkOverHold, type TalkOverTap } from './voice-talk-ov
 
 /**
  * Gemini Live voice chat: full-duplex native-audio voice frontend over the
- * Gemini Live WebSocket API that DELEGATES real work to Kunomax.
+ * Gemini Live WebSocket API that DELEGATES real work to Max.
  *
- * The Kunomax gateway mints a short-lived single-use ephemeral token via
+ * The Max gateway mints a short-lived single-use ephemeral token via
  * `POST /api/audio/voice-live/session` (engine `gemini-live`; prewarmed by
  * `voice-live-grant.ts`) (the user's Gemini API key never
  * reaches the renderer). This module owns the transport only: 16 kHz PCM16
  * microphone capture (AudioWorklet with ScriptProcessorNode fallback + linear
  * resampling), 24 kHz PCM16 playback with immediate barge-in flush, tool-call
- * delegation (`ask_kunomax`, `steer_kunomax`, `cancel_kunomax`), quiet-moment
+ * delegation (`ask_max`, `steer_max`, `cancel_max`), quiet-moment
  * update scheduling, deferred `goAway` rotation, session resumption, and
  * pre-first-audio quota fallback.
  */
@@ -44,10 +44,10 @@ const NOTICE_USER_WAIT_MAX_MS = 8_000
 const NOTICE_REPLY_START_MAX_MS = 3_000
 const APPEND_CHAR_LIMIT = 1_400
 const FALLBACK_MODEL = 'gemini-2.5-flash-native-audio-latest'
-const MIC_WORKLET_NAME = 'kunomax-gemini-mic-capture'
+const MIC_WORKLET_NAME = 'max-gemini-mic-capture'
 
 const MIC_WORKLET_SOURCE = `
-class KunomaxGeminiMicCapture extends AudioWorkletProcessor {
+class MaxGeminiMicCapture extends AudioWorkletProcessor {
   constructor() {
     super();
     this._buffer = new Float32Array(${MIC_CHUNK_SAMPLES});
@@ -72,7 +72,7 @@ class KunomaxGeminiMicCapture extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('${MIC_WORKLET_NAME}', KunomaxGeminiMicCapture);
+registerProcessor('${MIC_WORKLET_NAME}', MaxGeminiMicCapture);
 `
 
 type GeminiPhase = 'idle' | 'connecting' | 'live' | 'reconnecting' | 'closed'
@@ -127,7 +127,7 @@ interface GeminiServerFrame {
 interface PendingNotice {
   text: string
   ignoreUserBusy: boolean
-  /** What Gemini says for it reads out text Kunomax handed over (its answer). */
+  /** What Gemini says for it reads out text Max handed over (its answer). */
   relayed?: boolean
   /** Background context (`clientContent`, `turnComplete: false`): read later, never spoken on arrival. */
   silent: boolean
@@ -141,7 +141,7 @@ interface CloseClassification {
 
 const STALE_RESULT_NOTE =
   "Stop reading that result: it was produced before the user's latest change and does not include it. " +
-  'Never say it was updated. The updated result follows when Kunomax finishes.'
+  'Never say it was updated. The updated result follows when Max finishes.'
 
 function classifyClose(code?: number, rawReason?: string): CloseClassification {
   const reason = (rawReason ?? '').trim()
@@ -248,7 +248,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
 
   // Transcript & tool cancellations
   private transcript: LiveTranscriptFragment[] = []
-  /** The model turn in progress answers a relayed notice: it reads out Kunomax' text. */
+  /** The model turn in progress answers a relayed notice: it reads out Max' text. */
   private relaying = false
   /** The relayed reply's turn is complete but its scheduled audio is still playing. */
   private relayPlaying = false
@@ -980,7 +980,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
   // Hand-off receipts are SILENT: the model already said its short acknowledgement, and the
   // default WHEN_IDLE scheduling makes it take an extra turn on the receipt itself, which it fills
   // with a spoken "<no speech>" token, a repeated waiting line, or an invented answer before
-  // Kunomax' result arrives. `scheduling` is a top-level FunctionResponse field, not a `response`
+  // Max' result arrives. `scheduling` is a top-level FunctionResponse field, not a `response`
   // payload key (nesting it inside `response` is ignored and falls back to WHEN_IDLE).
   private handleToolCalls(calls: GeminiFunctionCall[]): void {
     for (const call of calls) {
@@ -993,7 +993,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
 
       const args = call.args ?? {}
 
-      if (call.name === 'ask_kunomax') {
+      if (call.name === 'ask_max') {
         const request = typeof args.request === 'string' ? args.request.trim() : undefined
         this.activeDelegationId = callId
         this.send({
@@ -1008,7 +1008,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
         continue
       }
 
-      if (call.name === 'steer_kunomax') {
+      if (call.name === 'steer_max') {
         const message =
           typeof args.message === 'string'
             ? args.message.trim()
@@ -1028,7 +1028,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
         continue
       }
 
-      if (call.name === 'cancel_kunomax') {
+      if (call.name === 'cancel_max') {
         const delegationId = this.activeDelegationId ?? callId
         this.activeDelegationId = null
         this.send({
@@ -1424,7 +1424,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
     }
   }
 
-  /** The close of a long answer, in Gemini's words but restating Kunomax' answer. */
+  /** The close of a long answer, in Gemini's words but restating Max' answer. */
   wrapUp(_delegationId: null | string, fullAnswer: string, remainingItems: number): void {
     const text = wrapUpInstruction(fullAnswer, remainingItems).replace(/\s+/g, ' ').trim().slice(0, APPEND_CHAR_LIMIT)
 

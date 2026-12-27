@@ -1,13 +1,13 @@
 import ignore from 'ignore'
 
-import type { KunomaxReadDirEntry, KunomaxReadDirResult } from '@/global'
+import type { MaxReadDirEntry, MaxReadDirResult } from '@/global'
 import { desktopFsCacheKey, desktopGitRoot, readDesktopDir, readDesktopFileDataUrl } from '@/lib/desktop-fs'
 import { ALWAYS_EXCLUDED, SHOW_IGNORED_EXCLUDED } from '@/lib/excluded-paths'
 import { cleanPath, comparisonPath, isUnderPath } from '@/lib/path-compare'
 
 import { showsIgnoredFiles } from './prefs'
 
-export type ProjectTreeEntry = KunomaxReadDirEntry
+export type ProjectTreeEntry = MaxReadDirEntry
 
 interface GitignoreRule {
   base: string
@@ -119,7 +119,7 @@ async function gitignoreFor(dir: string) {
  * any directory, ignored or not: a nested repo resolves to itself, an ordinary ignored
  * directory resolves to the parent's root.
  */
-async function isNestedRepoRoot(entry: KunomaxReadDirEntry): Promise<boolean> {
+async function isNestedRepoRoot(entry: MaxReadDirEntry): Promise<boolean> {
   if (!entry.isDirectory) {
     return false
   }
@@ -143,7 +143,7 @@ async function isNestedRepoRoot(entry: KunomaxReadDirEntry): Promise<boolean> {
   return cached
 }
 
-function ignoredBy(rules: GitignoreRule[], entry: KunomaxReadDirEntry) {
+function ignoredBy(rules: GitignoreRule[], entry: MaxReadDirEntry) {
   return rules.some(rule => {
     const rel = relativeTo(rule.base, entry.path)
 
@@ -155,7 +155,7 @@ function ignoredBy(rules: GitignoreRule[], entry: KunomaxReadDirEntry) {
   })
 }
 
-async function filterIgnored(entries: KunomaxReadDirEntry[], rootPath: string, dirPath: string) {
+async function filterIgnored(entries: MaxReadDirEntry[], rootPath: string, dirPath: string) {
   // Opting a project into its ignored files skips the gitignore pass entirely —
   // no git-root probe, no .gitignore reads. ALWAYS_EXCLUDED still applies: `.git`
   // internals and dependency/build dirs are never worth browsing, in any repo.
@@ -195,11 +195,11 @@ async function filterIgnored(entries: KunomaxReadDirEntry[], rootPath: string, d
     })
   )
 
-  return visible.filter((entry): entry is KunomaxReadDirEntry => entry !== null)
+  return visible.filter((entry): entry is MaxReadDirEntry => entry !== null)
 }
 
-export async function readProjectDir(dirPath: string, rootPath = dirPath): Promise<KunomaxReadDirResult> {
-  if (!window.kunomaxDesktop) {
+export async function readProjectDir(dirPath: string, rootPath = dirPath): Promise<MaxReadDirResult> {
+  if (!window.maxDesktop) {
     return { entries: [], error: 'no-bridge' }
   }
 

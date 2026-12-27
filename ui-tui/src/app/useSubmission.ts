@@ -1,7 +1,7 @@
-import type { ShellExecResponse } from '@kunomax/shared/gateway-types'
-import { hasInterpolation, INTERPOLATION_RE } from '@kunomax/shared/interpolation'
-import { looksLikeSlashCommand, parseSlashCommand } from '@kunomax/shared/slash'
-import { completionToApplyOnSubmit } from '@kunomax/shared/slash-input'
+import type { ShellExecResponse } from '@max/shared/gateway-types'
+import { hasInterpolation, INTERPOLATION_RE } from '@max/shared/interpolation'
+import { looksLikeSlashCommand, parseSlashCommand } from '@max/shared/slash'
+import { completionToApplyOnSubmit } from '@max/shared/slash-input'
 import { type MutableRefObject, useCallback, useEffect, useRef } from 'react'
 
 import { TYPING_IDLE_MS } from '../config/timing.js'

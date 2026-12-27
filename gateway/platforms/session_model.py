@@ -91,11 +91,11 @@ class _SessionModelSettingsMixin:
         or rehydrates a session, or changes its settings. Custom endpoint live probes are
         disabled because they can persist discovered models into config; cached/curated
         catalogs remain available. Catalog infrastructure may maintain its own caches.
-        Only slug, name, models, total_models and is_current leave core. On older Kunomax,
+        Only slug, name, models, total_models and is_current leave core. On older Max,
         feature-detect this method with getattr (see the platform adapter guide).
         """
-        from kunomax_cli.config import get_compatible_custom_providers
-        from kunomax_cli.model_switch_providers import list_picker_providers
+        from max_cli.config import get_compatible_custom_providers
+        from max_cli.model_switch_providers import list_picker_providers
 
         with self._session_model_settings_context(source) as resolved:
             if resolved is None:
@@ -123,7 +123,7 @@ class _SessionModelSettingsMixin:
         if runner is None:
             yield None
             return
-        from gateway.run import _kunomax_home, _load_gateway_config, _profile_runtime_scope
+        from gateway.run import _max_home, _load_gateway_config, _profile_runtime_scope
         from gateway.session_identity import identity_of
 
         source = copy(source)
@@ -131,7 +131,7 @@ class _SessionModelSettingsMixin:
         if getattr(source, "profile_route_rejected", False):
             yield None
             return
-        home = _kunomax_home
+        home = _max_home
         scoped = identity_of(source) is not None or getattr(runner.config, "multiplex_profiles", False)
         if scoped:
             home = runner._resolve_profile_home_for_source(source)

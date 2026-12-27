@@ -30,15 +30,15 @@ afterEach(() => {
 
 describe('notification tray QR code', () => {
   it('accepts only https URLs without credentials', () => {
-    expect(safeQrUrl('https://kunomax.cc.cd/mobile/download')).toBe('https://kunomax.cc.cd/mobile/download')
-    expect(safeQrUrl('http://kunomax.cc.cd/mobile/download')).toBeNull()
+    expect(safeQrUrl('https://max.cc.cd/mobile/download')).toBe('https://max.cc.cd/mobile/download')
+    expect(safeQrUrl('http://max.cc.cd/mobile/download')).toBeNull()
     expect(safeQrUrl('javascript:alert(1)')).toBeNull()
-    expect(safeQrUrl('https://user:pass@kunomax.cc.cd/mobile/download')).toBeNull()
+    expect(safeQrUrl('https://user:pass@max.cc.cd/mobile/download')).toBeNull()
   })
 
-  it('attaches the mobile download QR code to the Kunomax Mobile tray card without duplicating it', async () => {
+  it('attaches the mobile download QR code to the Max Mobile tray card without duplicating it', async () => {
     const openExternal = vi.fn()
-    vi.stubGlobal('kunomaxDesktop', { openExternal })
+    vi.stubGlobal('maxDesktop', { openExternal })
     $gatewayState.set('open')
 
     render(
@@ -51,7 +51,7 @@ describe('notification tray QR code', () => {
     fireEvent.click(bell)
     const tray = screen.getByRole('dialog', { name: copy.tray.title })
 
-    // Only one Kunomax Mobile surface exists in the tray (no duplicate footer promo).
+    // Only one Max Mobile surface exists in the tray (no duplicate footer promo).
     expect(within(tray).getAllByText(copy.mobileApp.title)).toHaveLength(1)
 
     const img = await within(tray).findByRole('img', { name: copy.mobileApp.qrLabel })
@@ -91,7 +91,7 @@ describe('notification tray QR code', () => {
             label: 'Mobile QR code',
             url: MOBILE_APP_DOWNLOAD_URL
           },
-          summary: 'Use Kunomax anywhere'
+          summary: 'Use Max anywhere'
         }}
         unseen={false}
       />

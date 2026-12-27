@@ -42,7 +42,7 @@ export function WingBreeze({ src, settings, playing = true, speed = 1, className
   const ready = useRef(onReady)
   ready.current = onReady
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- holds the mounted canvas imperative handle for teardown, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- holds the mounted canvas imperative handle for teardown, not an atom mirror
   useEffect(() => {
     let dead = false
     const canvas = canvasRef.current

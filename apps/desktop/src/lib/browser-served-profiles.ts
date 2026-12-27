@@ -1,4 +1,4 @@
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 import { browserLaunchProfileOrDefault } from '@/lib/platform'
 import { shellCopy } from '@/lib/shell-copy'
 import { isSignedOutStatus } from '@/lib/signed-out-status'
@@ -44,7 +44,7 @@ export class UnservedProfileError extends Error {
  * gateway, the active one a relayed gateway reports (browser-saved-connections.ts).
  */
 export function createServedProfiles(
-  api: <T>(request: KunomaxApiRequest) => Promise<T>,
+  api: <T>(request: MaxApiRequest) => Promise<T>,
   ownProfile: () => null | Promise<null | string | undefined> | string = browserLaunchProfileOrDefault
 ) {
   let served: null | Set<string> = null

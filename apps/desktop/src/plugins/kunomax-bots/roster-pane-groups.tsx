@@ -1,4 +1,4 @@
-import { Button, Codicon, Tip } from '@kunomax/plugin-sdk'
+import { Button, Codicon, Tip } from '@max/plugin-sdk'
 import type { ComponentProps } from 'react'
 
 import { GroupRow } from './bot-row'

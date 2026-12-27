@@ -1,14 +1,14 @@
-name: litkunomax
-repo: https://github.com/wjgoarxiv/litkunomax
+name: litmax
+repo: https://github.com/wjgoarxiv/litmax
 sha: 3a0d3ee1cd521f5c37e5be2da97fde21f2667d1e
-subdir: packages/litkunomax-installer/assets/litkunomax-plugin
-description: "Adds lit to Kunomax Agent so a request is planned, built with tests and recorded checks, reviewed, and closed with a handoff note. 40 skills. MIT. Disclosure — adds per-turn workflow context and output marks through Kunomax hooks (including a ⛔ LIT: not done line when a reply claims completion while a goal's gate is closed or a lit session never opened one, and a pre_verify hook that asks the agent to keep going while the gate is closed) and writes its plans, goals, test baseline, handoff cards and run state under the workspace's .kunomax/litkunomax/ (default-on knowledge capture, opt-out: LITKUNOMAX_WIKIFY_CAPTURE=0); after every terminal command it appends a signed note there with a redacted 100-character preview of the command and its exit code, and when a goal is open it reads the workspace's git state (rev-parse, ls-tree, ls-files) and scans its test files; keeps a per-install signing key at ~/.kunomax/litkunomax/litgoal.key; a new session reads other sessions' goal files in the same workspace to offer a resume (LITKUNOMAX_GOAL_RESUME=0 turns it off); a read-only dashboard route, limited to folders inside the home directory and sending no CORS headers, feeds a Kunomax Desktop goal pane; /lit-adhd reads recent Kunomax session titles, asks and tool names from ~/.kunomax/state.db read-only with the sqlite3 CLI; /lit-hijack downloads the URLs and files you name (web pages, PDFs, X posts via api.fxtwitter.com, git clones of github.com repos and gists) into the workspace; bundled skill runtimes install from their own lockfiles when a skill asks; the processes the plugin starts (git, node, a prose detector, pdftotext) get an allowlist environment without provider keys; reads Kunomax internals read-only (context compressor, config defaults, model metadata, command registry, working-folder helpers), which can break on a Kunomax release."
+subdir: packages/litmax-installer/assets/litmax-plugin
+description: "Adds lit to Max Agent so a request is planned, built with tests and recorded checks, reviewed, and closed with a handoff note. 40 skills. MIT. Disclosure — adds per-turn workflow context and output marks through Max hooks (including a ⛔ LIT: not done line when a reply claims completion while a goal's gate is closed or a lit session never opened one, and a pre_verify hook that asks the agent to keep going while the gate is closed) and writes its plans, goals, test baseline, handoff cards and run state under the workspace's .max/litmax/ (default-on knowledge capture, opt-out: LITMAX_WIKIFY_CAPTURE=0); after every terminal command it appends a signed note there with a redacted 100-character preview of the command and its exit code, and when a goal is open it reads the workspace's git state (rev-parse, ls-tree, ls-files) and scans its test files; keeps a per-install signing key at ~/.max/litmax/litgoal.key; a new session reads other sessions' goal files in the same workspace to offer a resume (LITMAX_GOAL_RESUME=0 turns it off); a read-only dashboard route, limited to folders inside the home directory and sending no CORS headers, feeds a Max Desktop goal pane; /lit-adhd reads recent Max session titles, asks and tool names from ~/.max/state.db read-only with the sqlite3 CLI; /lit-hijack downloads the URLs and files you name (web pages, PDFs, X posts via api.fxtwitter.com, git clones of github.com repos and gists) into the workspace; bundled skill runtimes install from their own lockfiles when a skill asks; the processes the plugin starts (git, node, a prose detector, pdftotext) get an allowlist environment without provider keys; reads Max internals read-only (context compressor, config defaults, model metadata, command registry, working-folder helpers), which can break on a Max release."
 maintainer: wjgoarxiv
 tier: community
 category: automation
 version: "1.0.38"
-requires_kunomax: ">=0.21.3"
-docs_url: https://github.com/wjgoarxiv/litkunomax
+requires_max: ">=0.21.3"
+docs_url: https://github.com/wjgoarxiv/litmax
 capabilities:
   provides_tools:
     - goal_status
@@ -20,8 +20,8 @@ capabilities:
     - goal_status_set
     - goal_checkpoint
     - goal_complete
-    - litkunomax_work_progress
-    - litkunomax_knowledge_capture
+    - litmax_work_progress
+    - litmax_knowledge_capture
   provides_hooks:
     - on_session_start
     - pre_llm_call

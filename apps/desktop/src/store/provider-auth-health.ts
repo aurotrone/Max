@@ -1,7 +1,7 @@
 /**
  * Desktop projection of the gateway's `provider.auth.changed` event stream.
  *
- * Uses `@kunomax/shared` for connection/profile-scoped state and dismissal keys and
+ * Uses `@max/shared` for connection/profile-scoped state and dismissal keys and
  * projects active stale OAuth providers onto Desktop's NotificationStack (Sign in + Refresh)
  * and native OS notifications when backgrounded.
  */
@@ -16,7 +16,7 @@ import {
   providerAuthEntryKey,
   type ProviderAuthHealthEntry,
   type ProviderAuthHealthState
-} from '@kunomax/shared'
+} from '@max/shared'
 import { atom } from 'nanostores'
 
 import { dismissNotification, notify } from '@/store/notifications'

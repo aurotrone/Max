@@ -5,19 +5,19 @@ type Version = Record<string, string | undefined>
 
 async function identityFrom(getVersion?: () => Promise<Version>) {
   vi.resetModules()
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = getVersion ? { getVersion } : undefined
+  ;(window as { maxDesktop?: unknown }).maxDesktop = getVersion ? { getVersion } : undefined
 
   return (await import('./client-identity')).desktopClientIdentity
 }
 
 const identity = async (getVersion?: () => Promise<Version>) => (await identityFrom(getVersion))()
 
-const DESKTOP = { kind: 'desktop', name: 'kunomax-desktop' }
+const DESKTOP = { kind: 'desktop', name: 'max-desktop' }
 
 describe('desktopClientIdentity', () => {
   afterEach(() => {
-    delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
-    delete document.documentElement.dataset.kunomaxDesktopHost
+    delete (window as { maxDesktop?: unknown }).maxDesktop
+    delete document.documentElement.dataset.maxDesktopHost
     vi.useRealTimers()
   })
 
@@ -46,11 +46,11 @@ describe('desktopClientIdentity', () => {
   })
 
   it('names the Webapp behind the browser bridge', async () => {
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    document.documentElement.dataset.maxDesktopHost = 'browser'
 
     await expect(identity(async () => ({ appVersion: '0.21.5' }))).resolves.toEqual({
       kind: 'webapp',
-      name: 'kunomax-webapp',
+      name: 'max-webapp',
       version: '0.21.5'
     })
   })
@@ -93,7 +93,7 @@ describe('desktopClientIdentity', () => {
     vi.resetModules()
     let resolveVersion: (version: Version) => void = () => undefined
     const getVersion = vi.fn(() => new Promise<Version>(resolve => (resolveVersion = resolve)))
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { getVersion }
+    ;(window as { maxDesktop?: unknown }).maxDesktop = { getVersion }
     const mod = await import('./client-identity')
 
     // Synchronous read never triggers or waits on the async getVersion IPC.
@@ -107,7 +107,7 @@ describe('desktopClientIdentity', () => {
     await pending
     expect(mod.desktopClientIdentitySync()).toEqual({ ...DESKTOP, version: '0.25.0' })
 
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-    expect(mod.desktopClientIdentitySync()).toEqual({ kind: 'webapp', name: 'kunomax-webapp', version: '0.25.0' })
+    document.documentElement.dataset.maxDesktopHost = 'browser'
+    expect(mod.desktopClientIdentitySync()).toEqual({ kind: 'webapp', name: 'max-webapp', version: '0.25.0' })
   })
 })

@@ -8,8 +8,8 @@ import { DISCOVERY_SPLASHES_SEEN, seedUiPreferences } from '../ui-preferences-se
 
 import { composer, coreAppEnv, REPO_ROOT, webappLaunchLink, withWebapp } from './harness'
 
-const AGENT_PROJECTS_KEY = 'kunomax.desktop.portalSidebar.agentProjects.v1'
-const DETACHED_SESSIONS_KEY = 'kunomax.desktop.portalSidebar.detachedSessions.v1'
+const AGENT_PROJECTS_KEY = 'max.desktop.portalSidebar.agentProjects.v1'
+const DETACHED_SESSIONS_KEY = 'max.desktop.portalSidebar.detachedSessions.v1'
 const LOCAL_PROJECT_ID = 'proj_local_scratchpad'
 
 function runPythonSeed(
@@ -17,7 +17,7 @@ function runPythonSeed(
   script: string,
   extraEnv: Record<string, string> = {}
 ): string {
-  return execFileSync(process.env.KUNOMAX_E2E_PYTHON || 'python3', ['-c', script], {
+  return execFileSync(process.env.MAX_E2E_PYTHON || 'python3', ['-c', script], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env: { ...coreAppEnv(sandbox), ...extraEnv },
@@ -30,15 +30,15 @@ function seedFixture(sandbox: Parameters<typeof coreAppEnv>[0], repoDir: string)
 import os, sqlite3, time
 from pathlib import Path
 from gateway.owner_identity import host_owner_subject
-from kunomax_constants import reset_kunomax_home_override, set_kunomax_home_override
-from kunomax_cli import projects_db as pdb
+from max_constants import reset_max_home_override, set_max_home_override
+from max_cli import projects_db as pdb
 from persistence_assembly import open_persistence, profile_scope
 
-home = Path(os.environ["KUNOMAX_HOME"])
+home = Path(os.environ["MAX_HOME"])
 repo = os.environ["SEED_REPO"]
 owner_subject = host_owner_subject()
 now = time.time()
-token = set_kunomax_home_override(home)
+token = set_max_home_override(home)
 try:
     with pdb.connect_closing() as conn:
         proj = pdb.create_project(conn, name="Archive", folders=[repo])
@@ -78,7 +78,7 @@ try:
         finally:
             conn.close()
 finally:
-    reset_kunomax_home_override(token)
+    reset_max_home_override(token)
 `
   runPythonSeed(sandbox, script, { SEED_REPO: repoDir })
 }
@@ -89,12 +89,12 @@ test('collapsed local-only project counts older chats without fetching, reconcil
     fs.mkdirSync(path.join(repoDir, '.git'), { recursive: true })
     seedFixture(sandbox, repoDir)
     seedUiPreferences(
-      sandbox.kunomaxHome,
+      sandbox.maxHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'kunomax-desktop-mode-v1': 'dark',
-        'kunomax-desktop-tips-enabled-v1': 'false',
-        'kunomax.desktop.guidance.v1': JSON.stringify({
+        'max-desktop-mode-v1': 'dark',
+        'max-desktop-tips-enabled-v1': 'false',
+        'max.desktop.guidance.v1': JSON.stringify({
           firstTimeSplash: 'seen',
           renameSplash: 'not_applicable',
           usageStatsOffer: 'cleared'

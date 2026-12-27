@@ -11,17 +11,17 @@ let factor = 1
 let changed: () => void = () => undefined
 
 // The installer reads the host and the zoom bridge once, at install: both stand for this file.
-const bridge = window.kunomaxDesktop
+const bridge = window.maxDesktop
 
-root.dataset.kunomaxDesktopHost = 'browser'
-window.kunomaxDesktop = {
+root.dataset.maxDesktopHost = 'browser'
+window.maxDesktop = {
   zoom: { factor: () => factor, onChanged: (listener: () => void) => void (changed = listener) }
 } as never
 installLayoutScale()
 
 afterAll(() => {
-  window.kunomaxDesktop = bridge
-  delete root.dataset.kunomaxDesktopHost
+  window.maxDesktop = bridge
+  delete root.dataset.maxDesktopHost
 })
 
 function setScale(next: number) {

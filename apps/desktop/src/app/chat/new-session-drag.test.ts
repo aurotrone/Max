@@ -168,14 +168,14 @@ describe('startNewSessionDrag', () => {
   it('pins the created session to the project cwd on a center drop', () => {
     const onCreate = vi.fn()
     subZonePosition.mockReturnValue('center')
-    const spec = engage(onCreate, { cwd: '/repo/kunomax-browser' })
+    const spec = engage(onCreate, { cwd: '/repo/max-browser' })
 
     const hint = spec.resolveMove(400, 300, false)
     spec.onCommit(hint)
 
     expect(onCreate).toHaveBeenCalledWith({
       anchor: 'workspace',
-      cwd: '/repo/kunomax-browser',
+      cwd: '/repo/max-browser',
       dir: 'center'
     } satisfies NewSessionPlacement)
   })
@@ -183,14 +183,14 @@ describe('startNewSessionDrag', () => {
   it('pins the created session to the project cwd on an edge split', () => {
     const onCreate = vi.fn()
     subZonePosition.mockReturnValue('left')
-    const spec = engage(onCreate, { cwd: '/repo/kunomax-browser' })
+    const spec = engage(onCreate, { cwd: '/repo/max-browser' })
 
     const hint = spec.resolveMove(20, 300, false)
     spec.onCommit(hint)
 
     expect(onCreate).toHaveBeenCalledWith({
       anchor: 'workspace',
-      cwd: '/repo/kunomax-browser',
+      cwd: '/repo/max-browser',
       dir: 'left'
     } satisfies NewSessionPlacement)
   })

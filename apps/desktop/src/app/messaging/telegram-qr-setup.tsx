@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ErrorBanner } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import {
   applyTelegramOnboarding,
   cancelTelegramOnboarding,
@@ -14,7 +14,7 @@ import {
   startTelegramOnboarding,
   type TelegramOnboardingApplyResponse,
   type TelegramOnboardingStartResponse
-} from '@/kunomax'
+} from '@/max'
 import { useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
 import { Check, ExternalLink, QrCode, Save, X } from '@/lib/icons'
@@ -70,7 +70,7 @@ export interface TelegramQrSetupProps {
 }
 
 /**
- * Telegram "Quick setup": the Kunomax pairing service mints a bot on the user's
+ * Telegram "Quick setup": the Max pairing service mints a bot on the user's
  * behalf; we show its QR/deep link, poll until Telegram confirms, let the user
  * review the allowlist, and apply. Mirrors the dashboard's Channels flow so
  * the Desktop no longer sends users to @BotFather by hand.

@@ -1,23 +1,23 @@
-name: kunomax-arena
-title: Kunomax Arena
-repo: https://github.com/JustinPerea/Kunomax-arena
+name: max-arena
+title: Max Arena
+repo: https://github.com/JustinPerea/Max-arena
 sha: "8c7ba632f82fb9ea945eede6b548981ad552d147"
-subdir: kunomax-plugin
+subdir: max-plugin
 version: "1.0.0"
-description: "A pixel-art platform fighter that runs inside Kunomax Desktop. Four fighters, two stages, and three ways to play: against a CPU, with a second player on the same keyboard, or online through Find a match or a room code. Online play connects the two computers directly. Disclosure — online play connects to the public PeerJS signaling server (wss://0.peerjs.com) and Google's STUN server (stun.l.google.com), then opens a direct WebRTC connection that shows your IP address to the other player; the game page loads Google Fonts (fonts.googleapis.com) into the Desktop window each time it opens. No chats, Kunomax data or credentials are sent."
+description: "A pixel-art platform fighter that runs inside Max Desktop. Four fighters, two stages, and three ways to play: against a CPU, with a second player on the same keyboard, or online through Find a match or a room code. Online play connects the two computers directly. Disclosure — online play connects to the public PeerJS signaling server (wss://0.peerjs.com) and Google's STUN server (stun.l.google.com), then opens a direct WebRTC connection that shows your IP address to the other player; the game page loads Google Fonts (fonts.googleapis.com) into the Desktop window each time it opens. No chats, Max data or credentials are sent."
 maintainer: JustinPerea
 tier: community
 category: desktop
-requires_kunomax: ">=0.23.0"
-docs_url: https://github.com/JustinPerea/Kunomax-arena/tree/main/kunomax-plugin#readme
-image: https://raw.githubusercontent.com/JustinPerea/Kunomax-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/banner.png
+requires_max: ">=0.23.0"
+docs_url: https://github.com/JustinPerea/Max-arena/tree/main/max-plugin#readme
+image: https://raw.githubusercontent.com/JustinPerea/Max-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/banner.png
 screenshots:
-  - https://raw.githubusercontent.com/JustinPerea/Kunomax-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/desktop.png
-  - https://raw.githubusercontent.com/JustinPerea/Kunomax-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/select.png
-  - https://raw.githubusercontent.com/JustinPerea/Kunomax-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/kairos.png
-  - https://raw.githubusercontent.com/JustinPerea/Kunomax-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/iris.png
-  - https://raw.githubusercontent.com/JustinPerea/Kunomax-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/kyllene.png
-  - https://raw.githubusercontent.com/JustinPerea/Kunomax-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/online.png
+  - https://raw.githubusercontent.com/JustinPerea/Max-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/desktop.png
+  - https://raw.githubusercontent.com/JustinPerea/Max-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/select.png
+  - https://raw.githubusercontent.com/JustinPerea/Max-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/kairos.png
+  - https://raw.githubusercontent.com/JustinPerea/Max-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/iris.png
+  - https://raw.githubusercontent.com/JustinPerea/Max-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/kyllene.png
+  - https://raw.githubusercontent.com/JustinPerea/Max-arena/8c7ba632f82fb9ea945eede6b548981ad552d147/docs/media/online.png
 readme: true
 platforms: []
 known_issues:

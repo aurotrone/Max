@@ -1,4 +1,4 @@
-import type { GatewayEventName } from '@kunomax/shared'
+import type { GatewayEventName } from '@max/shared'
 import { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { useRef } from 'react'
@@ -57,7 +57,7 @@ function mount(rpc = requestGateway) {
       updateSessionState: cache.updateSessionState,
       queryClient,
       hydrateFromStoredSession: hydrate,
-      refreshKunomaxConfig: noop,
+      refreshMaxConfig: noop,
       refreshSessions: noop
     })
 

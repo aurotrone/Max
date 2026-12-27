@@ -1,7 +1,7 @@
-import { forceRedraw, type Key, useInput } from '@kunomax/ink'
-import { sharedControlParams } from '@kunomax/shared/gateway-canonical'
-import type { ConfigSetResponse, SharedControlRespondResponse, VoiceRecordResponse } from '@kunomax/shared/gateway-types'
-import { applyCompletion } from '@kunomax/shared/slash-input'
+import { forceRedraw, type Key, useInput } from '@max/ink'
+import { sharedControlParams } from '@max/shared/gateway-canonical'
+import type { ConfigSetResponse, SharedControlRespondResponse, VoiceRecordResponse } from '@max/shared/gateway-types'
+import { applyCompletion } from '@max/shared/slash-input'
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef } from 'react'
 

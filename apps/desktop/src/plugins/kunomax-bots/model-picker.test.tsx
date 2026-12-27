@@ -18,7 +18,7 @@
  * dispatch at all for a row whose connection is gone.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
@@ -36,9 +36,9 @@ const { hostMock } = vi.hoisted(() => ({
   }
 }))
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { useQuery } = await import('@tanstack/react-query')
-  const { catalogProviderMatches, useI18n } = await vi.importActual<typeof KunomaxSdk>('@kunomax/plugin-sdk')
+  const { catalogProviderMatches, useI18n } = await vi.importActual<typeof MaxSdk>('@max/plugin-sdk')
 
   return {
     Button: (props: React.ComponentProps<'button'>) => <button {...props} />,
@@ -57,7 +57,7 @@ vi.mock('@kunomax/plugin-sdk', async () => {
   }
 })
 
-vi.mock('./shared', () => ({ ID: 'kunomax-bots' }))
+vi.mock('./shared', () => ({ ID: 'max-bots' }))
 
 const remoteBot = {
   connectionId: 'remote-a',

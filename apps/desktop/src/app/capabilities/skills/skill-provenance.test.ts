@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { SkillInfo } from '@/types/kunomax'
+import type { SkillInfo } from '@/types/max'
 
 import { catalogSourceFor, isEditableProvenance } from './skill-provenance'
 

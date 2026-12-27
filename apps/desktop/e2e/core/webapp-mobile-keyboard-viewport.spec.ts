@@ -98,10 +98,10 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
   test.setTimeout(180_000)
 
   await withWebapp('webapp-mobile-keyboard-viewport', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.kunomaxHome, {
-      'kunomax.desktop.agentShell.v1': 'true',
-      'kunomax.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'kunomax.desktop.interfaceMode.v1': 'advanced'
+    seedUiPreferences(sandbox.maxHome, {
+      'max.desktop.agentShell.v1': 'true',
+      'max.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'max.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({
@@ -112,7 +112,7 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()
@@ -207,7 +207,7 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     })
 
     await desktopCtx.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const desktopPage = await desktopCtx.newPage()
@@ -244,7 +244,7 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     })
 
     await tabletCtx.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const tabletPage = await tabletCtx.newPage()
@@ -289,7 +289,7 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     })
 
     await notchCtx.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const notchPage = await notchCtx.newPage()

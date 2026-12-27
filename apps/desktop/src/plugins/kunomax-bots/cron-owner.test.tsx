@@ -8,15 +8,15 @@
  * job cannot invalidate every other bot's list.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
-import { queryClient } from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
+import { queryClient } from '@max/plugin-sdk'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { request } = vi.hoisted(() => ({ request: vi.fn(async () => ({})) }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   return { ...sdk, host: { ...sdk.host, request } }
 })
@@ -57,6 +57,6 @@ describe('a row mutation addresses the owner that rendered it', () => {
     await waitFor(() => expect(invalidateQueries).toHaveBeenCalled())
 
     expect(request).toHaveBeenCalledWith('cron.manage', { action: 'pause', name: 'digest', profile: 'ops' })
-    expect(invalidateQueries).toHaveBeenCalledWith({ exact: true, queryKey: ['kunomax-bots', 'routines', 'ops'] })
+    expect(invalidateQueries).toHaveBeenCalledWith({ exact: true, queryKey: ['max-bots', 'routines', 'ops'] })
   })
 })

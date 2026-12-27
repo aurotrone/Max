@@ -1,9 +1,9 @@
-import { backendScopeKey } from '@kunomax/shared'
+import { backendScopeKey } from '@max/shared'
 import { atom, computed } from 'nanostores'
 
 import { $apiRequestScope } from '@/api/client'
 import { listAllProfileSessions } from '@/api/sessions'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { nextDeltaFenceTick, recordDeltaRefreshCommit } from './delta-refresh-watermarks'
 import { $sidebarShowArchived } from './layout'

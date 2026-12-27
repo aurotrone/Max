@@ -1,4 +1,4 @@
-import { haptic, isEditableTarget, isImeComposing, OVERLAY_SURFACE_SELECTOR } from '@kunomax/plugin-sdk'
+import { haptic, isEditableTarget, isImeComposing, OVERLAY_SURFACE_SELECTOR } from '@max/plugin-sdk'
 import { type RefObject, useEffect, useRef } from 'react'
 
 interface RoomEscapeStop {

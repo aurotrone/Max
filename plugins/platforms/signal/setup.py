@@ -1,12 +1,12 @@
-"""Interactive ``kunomax gateway setup`` wizard for Signal. Helpers resolve late through the
-``kunomax_cli.gateway`` facade so the plugin stays importable outside the CLI and the seams tests
+"""Interactive ``max gateway setup`` wizard for Signal. Helpers resolve late through the
+``max_cli.gateway`` facade so the plugin stays importable outside the CLI and the seams tests
 patch there keep intercepting."""
 
 import shutil
 
 
 def _gw():
-    from kunomax_cli import gateway  # late: CLI-only dependency
+    from max_cli import gateway  # late: CLI-only dependency
     return gateway
 
 
@@ -20,7 +20,7 @@ def _signal_line_input(prompt_text: str) -> str | None:
 
 
 def interactive_setup() -> None:
-    """``kunomax gateway setup`` flow for Signal (registered as the plugin's ``setup_fn``)."""
+    """``max gateway setup`` flow for Signal (registered as the plugin's ``setup_fn``)."""
     _gw().print_setup_header("📡 Signal")
 
     existing_url = _gw().get_env_value("SIGNAL_HTTP_URL")
@@ -41,7 +41,7 @@ def interactive_setup() -> None:
         print()
         _gw()._print_info_lines(
             "  After installing, link your account and start the daemon:",
-            '    signal-cli link -n "KunomaxAgent"',
+            '    signal-cli link -n "MaxAgent"',
             "    signal-cli --account +YOURNUMBER daemon --http 127.0.0.1:8080",
         )
         print()

@@ -5,7 +5,7 @@ import {
   requestUserDeviceAgent,
   type UserDeviceAgent,
   type UserDeviceAnswer
-} from '@kunomax/shared'
+} from '@max/shared'
 
 import type { ScopedServerRequest } from '@/store/gateway'
 import { forgetServerRequest, hasOpenServerRequest, rememberServerRequest } from '@/store/server-requests'
@@ -36,7 +36,7 @@ async function bridgeFor(request: ScopedServerRequest): Promise<Bridge | null> {
   const bridge = userDeviceBridge()
 
   if (!bridge) {
-    request.fail(DEVICE_REFUSED, 'Execution on this computer is only available in the Kunomax Desktop app.')
+    request.fail(DEVICE_REFUSED, 'Execution on this computer is only available in the Max Desktop app.')
 
     return null
   }

@@ -1,22 +1,22 @@
 /**
  * remote-lifecycle.ts
  *
- * Pure, electron-free remote Kunomax dashboard lifecycle over SSH for Desktop
+ * Pure, electron-free remote Max dashboard lifecycle over SSH for Desktop
  * SSH remote mode. Composes an SshConnection (injected) with HTTP probes
  * through the established tunnel (injected fetch) and the served-token adoption
  * step (injected). Knows how to:
  *
- *   - locate the Kunomax install on the remote (login-shell probe),
+ *   - locate the Max install on the remote (login-shell probe),
  *   - gate the remote platform to Linux/macOS via `uname`,
  *   - reuse an existing desktop-dedicated dashboard via a lockfile + an
  *     AUTHENTICATED /api/status probe (pid liveness alone is insufficient),
  *   - spawn a fresh detached `--isolated --port 0` dashboard and scrape its
- *     `KUNOMAX_DASHBOARD_READY port=<n>` readiness line,
+ *     `MAX_DASHBOARD_READY port=<n>` readiness line,
  *   - adopt the token the dashboard actually serves (served-token adoption),
  *   - clean up a stale dashboard only when it is provably ours.
  *
  * No `import 'electron'` so it's unit-testable with `node --test`. main.ts wires
- * the real SshConnection, fetch, and waitForKunomax in.
+ * the real SshConnection, fetch, and waitForMax in.
  *
  * The minted session token (handed over in a 0600 token file) is the SPAWN
  * credential, and it is the one the backend uses: no backend page publishes its
@@ -38,10 +38,10 @@ const LOCKFILE_SCHEMA_VERSION = 2
 // args, served-token reconciliation). A mismatch forces a clean respawn.
 const PROTOCOL_VERSION = 1
 const READY_RE = READY_IN_MERGED_OUTPUT_RE // the remote log is `>> log 2>&1`: merged, not line-accurate
-const REMOTE_LOCK_DIR = '~/.kunomax/desktop-ssh'
+const REMOTE_LOCK_DIR = '~/.max/desktop-ssh'
 const SUPPORTED_REMOTE_OS = new Set(['Linux', 'Darwin'])
 // On a busy remote host a healthy cold boot can take 60-150s before the
-// freshly spawned `kunomax serve --isolated` prints its READY line (event-loop
+// freshly spawned `max serve --isolated` prints its READY line (event-loop
 // stalls of 5-27s each during spawn storms are routine). The historical 45s
 // budget gave up milliseconds before a healthy backend announced ready and
 // surfaced a timeout toast (issue #94642). A roomier default absorbs the
@@ -74,12 +74,12 @@ function classifySshReuseProof(proof, spawnNonce) {
 
 /**
  * Resolve the remote ready-port deadline. Honors the
- * KUNOMAX_DESKTOP_REMOTE_READY_TIMEOUT_MS env override (for users on busy
+ * MAX_DESKTOP_REMOTE_READY_TIMEOUT_MS env override (for users on busy
  * hosts whose cold boots routinely exceed the default), clamped to a sane
  * floor so a bad value can't make boot flakier than the default.
  */
 function resolveReadyTimeoutMs(env = process.env) {
-  const parsed = Number(env.KUNOMAX_DESKTOP_REMOTE_READY_TIMEOUT_MS)
+  const parsed = Number(env.MAX_DESKTOP_REMOTE_READY_TIMEOUT_MS)
 
   if (Number.isFinite(parsed) && parsed > 0) {
     return Math.max(MIN_READY_TIMEOUT_MS, Math.round(parsed))
@@ -196,20 +196,20 @@ function expandRemotePath(p) {
   return shq(p)
 }
 
-// Resolve the remote kunomax executable. An EXPLICIT path is honored strictly
+// Resolve the remote max executable. An EXPLICIT path is honored strictly
 // (throws a path-naming error if not executable — never silently falls back to a
 // different install). A BLANK path auto-detects: login-shell `command -v` (a
 // non-login `ssh host cmd` PATH misses user installs), then known install paths.
-async function locateKunomax(ssh, remoteKunomaxPath) {
+async function locateMax(ssh, remoteMaxPath) {
   const resolveLauncher = async (candidate: string) => {
-    // Return the candidate path directly. The kunomax binary or wrapper script
+    // Return the candidate path directly. The max binary or wrapper script
     // is executable and handles argument forwarding (e.g. `exec <python> <script> "$@"`)
     // correctly on its own. Previously, this function followed `exec` wrappers and
     // returned only the python interpreter, which broke:
     //   - version checking: `<python> --version` printed "Python x.y.z" instead of
-    //     the Kunomax version, and
+    //     the Max version, and
     //   - capability probing: `<python> serve --help` failed entirely.
-    // See https://github.com/aurotrone/kunomax/issues/74411
+    // See https://github.com/aurotrone/max/issues/74411
     return candidate
   }
 
@@ -224,25 +224,25 @@ async function locateKunomax(ssh, remoteKunomaxPath) {
     }
   }
 
-  if (remoteKunomaxPath) {
-    if (await isExecutable(remoteKunomaxPath)) {
-      return resolveLauncher(remoteKunomaxPath)
+  if (remoteMaxPath) {
+    if (await isExecutable(remoteMaxPath)) {
+      return resolveLauncher(remoteMaxPath)
     }
 
     const err: any = new Error(
-      `The Kunomax path you set is not an executable on the remote host: "${remoteKunomaxPath}". ` +
-        'Check the path (it must be the full path to the `kunomax` binary on the remote, e.g. ' +
-        '~/kunomax-agent/.venv/bin/kunomax), or clear it to auto-detect.'
+      `The Max path you set is not an executable on the remote host: "${remoteMaxPath}". ` +
+        'Check the path (it must be the full path to the `max` binary on the remote, e.g. ' +
+        '~/max-agent/.venv/bin/max), or clear it to auto-detect.'
     )
 
-    err.kind = 'kunomax-not-found'
+    err.kind = 'max-not-found'
     throw err
   }
 
   const candidates: string[] = []
 
   try {
-    const found = (await ssh.exec(`bash -lc ${shq('command -v kunomax')}`)).trim()
+    const found = (await ssh.exec(`bash -lc ${shq('command -v max')}`)).trim()
 
     if (found) {
       candidates.push(found.split('\n').pop().trim())
@@ -253,9 +253,9 @@ async function locateKunomax(ssh, remoteKunomaxPath) {
 
   // Fallback candidates when the login-shell probe misses: the installer's
   // command locations (scripts/install.sh) — per-user, root/FHS, legacy venv.
-  candidates.push('~/.local/bin/kunomax')
-  candidates.push('/usr/local/bin/kunomax')
-  candidates.push('~/.kunomax/kunomax-agent/venv/bin/kunomax')
+  candidates.push('~/.local/bin/max')
+  candidates.push('/usr/local/bin/max')
+  candidates.push('~/.max/max-agent/venv/bin/max')
 
   for (const candidate of candidates) {
     if (!candidate) {
@@ -268,23 +268,23 @@ async function locateKunomax(ssh, remoteKunomaxPath) {
   }
 
   const err: any = new Error(
-    'Kunomax is not installed on the remote host (could not find a `kunomax` executable). ' +
-      'Install it on the remote with:  curl -fsSL https://kunomax.cc.cd/install.sh | sh  ' +
-      '— or set the Kunomax path explicitly in the SSH connection settings.'
+    'Max is not installed on the remote host (could not find a `max` executable). ' +
+      'Install it on the remote with:  curl -fsSL https://max.cc.cd/install.sh | sh  ' +
+      '— or set the Max path explicitly in the SSH connection settings.'
   )
 
-  err.kind = 'kunomax-not-found'
+  err.kind = 'max-not-found'
   throw err
 }
 
-// Probe the resolved binary's version string (first line of `<kunomax> --version`,
-// e.g. "Kunomax Agent v0.18.2 ..."), or '' on failure. Surfaces WHICH kunomax a
+// Probe the resolved binary's version string (first line of `<max> --version`,
+// e.g. "Max Agent v0.18.2 ..."), or '' on failure. Surfaces WHICH max a
 // connection uses, so a stale/unexpected install is visible.
-async function probeKunomaxVersion(ssh, kunomaxPath) {
+async function probeMaxVersion(ssh, maxPath) {
   try {
     // Watchdogged: a hung remote CLI must die remotely instead of orphaning
     // when the local ssh child is SIGKILLed (#110478).
-    const out = (await ssh.exec(withRemoteTimeout(`${expandRemotePath(kunomaxPath)} --version 2>&1`))).trim()
+    const out = (await ssh.exec(withRemoteTimeout(`${expandRemotePath(maxPath)} --version 2>&1`))).trim()
 
     return (out.split('\n')[0] || '').trim()
   } catch {
@@ -299,7 +299,7 @@ async function probeRemotePlatform(ssh) {
 
   if (!SUPPORTED_REMOTE_OS.has(osName)) {
     const err: any = new Error(
-      `Unsupported remote platform "${osName || 'unknown'}". Kunomax Desktop SSH mode supports Linux, macOS, and Windows remote hosts.`
+      `Unsupported remote platform "${osName || 'unknown'}". Max Desktop SSH mode supports Linux, macOS, and Windows remote hosts.`
     )
 
     err.kind = 'unsupported-platform'
@@ -309,16 +309,16 @@ async function probeRemotePlatform(ssh) {
   return { os: osName, arch }
 }
 
-// The KUNOMAX_HOME the remote dashboard will use (explicit env wins, else
-// ~/.kunomax). Recorded in the lockfile so a future reuse can tell it's the same
+// The MAX_HOME the remote dashboard will use (explicit env wins, else
+// ~/.max). Recorded in the lockfile so a future reuse can tell it's the same
 // state store; best-effort.
-async function probeRemoteKunomaxHome(ssh) {
+async function probeRemoteMaxHome(ssh) {
   try {
-    const out = (await ssh.exec('echo "${KUNOMAX_HOME:-$HOME/.kunomax}"')).trim().split('\n').pop()
+    const out = (await ssh.exec('echo "${MAX_HOME:-$HOME/.max}"')).trim().split('\n').pop()
 
-    return out || '~/.kunomax'
+    return out || '~/.max'
   } catch (cause) {
-    const error: any = new Error('Could not resolve the remote Kunomax home.')
+    const error: any = new Error('Could not resolve the remote Max home.')
     error.kind = 'transient-transport-error'
     error.cause = cause
     throw error
@@ -332,7 +332,7 @@ async function probeRemoteKunomaxHome(ssh) {
  * (remote-update-marker-programs.ts); it never imports the changing checkout.
  * Absence or a confirmed-dead claim (owner and delegate) is clear, and a dead
  * claim is unlinked under `<marker>.lock` unless the checkout lock is still
- * held (HELD: a killed updater's child is still running). `kunomaxPath`, once
+ * held (HELD: a killed updater's child is still running). `maxPath`, once
  * located, adds its checkout to the probed ones. Every parse, read, lock, or
  * transport uncertainty fails closed so a Desktop relaunch cannot start
  * `serve` beside an updater that survived the old app process.
@@ -348,19 +348,19 @@ async function probeRemoteKunomaxHome(ssh) {
  * Python compiles the whole program before running it and the gate never reads
  * stdin, so argv stays a few dozen bytes however the judge grows.
  */
-async function assertRemoteInstallUpdateClear(ssh, kunomaxHome, kunomaxPath = '') {
-  const marker = expandRemotePath(`${remoteInstallRoot(kunomaxHome)}/.kunomax-update-in-progress`)
-  const kunomax = kunomaxPath ? ` '' ${expandRemotePath(kunomaxPath)}` : ''
+async function assertRemoteInstallUpdateClear(ssh, maxHome, maxPath = '') {
+  const marker = expandRemotePath(`${remoteInstallRoot(maxHome)}/.max-update-in-progress`)
+  const max = maxPath ? ` '' ${expandRemotePath(maxPath)}` : ''
   let observation = ''
 
   try {
     observation =
-      String(await ssh.exec(`python3 - ${marker}${kunomax}`, { stdinData: REMOTE_MARKER_GATE_PY }))
+      String(await ssh.exec(`python3 - ${marker}${max}`, { stdinData: REMOTE_MARKER_GATE_PY }))
         .trim()
         .split(/\r?\n/)
         .pop() || ''
   } catch (cause) {
-    const error: any = new Error('Could not prove that the remote Kunomax install is clear for SSH startup.')
+    const error: any = new Error('Could not prove that the remote Max install is clear for SSH startup.')
     error.kind = 'update-in-progress'
     error.cause = cause
     throw error
@@ -374,31 +374,31 @@ async function assertRemoteInstallUpdateClear(ssh, kunomaxHome, kunomaxPath = ''
 
   const error: any = new Error(
     live
-      ? `Remote Kunomax update process ${live[1]} is still running; SSH startup is paused.`
+      ? `Remote Max update process ${live[1]} is still running; SSH startup is paused.`
       : observation === 'HELD'
-        ? 'A process the remote Kunomax update started still holds the install; SSH startup is paused.'
-        : 'The remote Kunomax update marker is unreadable, malformed, or locked; refusing SSH startup.'
+        ? 'A process the remote Max update started still holds the install; SSH startup is paused.'
+        : 'The remote Max update marker is unreadable, malformed, or locked; refusing SSH startup.'
   )
 
   error.kind = 'update-in-progress'
   throw error
 }
 
-async function listRemoteKunomaxProfiles(ssh, platform: any = null) {
+async function listRemoteMaxProfiles(ssh, platform: any = null) {
   if (platform?.os === 'Windows') {
     const { listWindowsRemoteProfiles } = await import('./windows-remote-inventory')
 
     return listWindowsRemoteProfiles(ssh, platform)
   }
 
-  const home = assertSafeRemoteHome(await probeRemoteKunomaxHome(ssh))
+  const home = assertSafeRemoteHome(await probeRemoteMaxHome(ssh))
   const dir = expandRemotePath(`${home}/profiles`)
   let listing = ''
 
   try {
     listing = await ssh.exec(`if [ -d ${dir} ]; then ls -1 ${dir}; fi`)
   } catch (cause) {
-    const error: any = new Error('Could not list remote Kunomax profiles.')
+    const error: any = new Error('Could not list remote Max profiles.')
     error.kind = 'transient-transport-error'
     error.cause = cause
     throw error
@@ -414,19 +414,19 @@ async function readRemoteInstallId(ssh, platform: any = null) {
     return readWindowsRemoteInstallId(ssh, platform)
   }
 
-  // The stable backend identity the roster collapses on (`kunomax_cli/install_identity.py`:
+  // The stable backend identity the roster collapses on (`max_cli/install_identity.py`:
   // `<install root>/install_id`, opaque hex). Read from the INSTALL root, so an ssh connection
   // pinned to `<root>/profiles/<name>` reports the same id as one pointed at the root — they are
   // one backend. Read-only: a missing file is left missing (minting identity is the install's job,
   // never a visiting client's) and simply means "no id", exactly as an older backend reports.
-  const root = remoteInstallRoot(assertSafeRemoteHome(await probeRemoteKunomaxHome(ssh)))
+  const root = remoteInstallRoot(assertSafeRemoteHome(await probeRemoteMaxHome(ssh)))
   const file = expandRemotePath(`${root}/install_id`)
   let out = ''
 
   try {
     out = await ssh.exec(`if [ -f ${file} ]; then cat ${file}; fi`)
   } catch (cause) {
-    const error: any = new Error('Could not read the remote Kunomax install id.')
+    const error: any = new Error('Could not read the remote Max install id.')
     error.kind = 'transient-transport-error'
     error.cause = cause
     throw error
@@ -448,7 +448,7 @@ function assertSafeRemoteHome(home) {
   const value = String(home || '').trim()
 
   if (!/^(\/|~\/)[A-Za-z0-9._/+-]+$/.test(value) || value.includes('..')) {
-    const error: any = new Error('Unsafe remote Kunomax home.')
+    const error: any = new Error('Unsafe remote Max home.')
     error.kind = 'unsafe-path'
     throw error
   }
@@ -533,7 +533,7 @@ async function readLockfile(ssh, ownershipId) {
     return lockfileSkew('log-path-mismatch')
   }
 
-  for (const field of ['profile', 'kunomaxPath', 'kunomaxHome', 'logPath', 'startedAt']) {
+  for (const field of ['profile', 'maxPath', 'maxHome', 'logPath', 'startedAt']) {
     if (typeof parsed[field] !== 'string' || parsed[field].length > 1024) {
       return lockfileSkew(`malformed-field ${field}`)
     }
@@ -670,27 +670,27 @@ async function pidIsOurDashboard(
   ssh,
   pid,
   spawnNonce,
-  kunomaxPath = '',
-  kunomaxHome = '',
+  maxPath = '',
+  maxHome = '',
   ownershipId = '',
   profile = ''
 ) {
-  if (!pid || !/^[0-9a-f]{16}$/.test(String(spawnNonce || '')) || !kunomaxPath) {
+  if (!pid || !/^[0-9a-f]{16}$/.test(String(spawnNonce || '')) || !maxPath) {
     return false
   }
 
   const script =
     'import os,shlex,subprocess,sys\n' +
     `pid=${Number(pid)}\n` +
-    `expected=os.path.expanduser(${shq(kunomaxPath)})\n` +
+    `expected=os.path.expanduser(${shq(maxPath)})\n` +
     // The installer-facing launcher is intentionally preserved for invocation
-    // (#74411), but it may `exec python <install-dir>/kunomax`, leaving neither
-    // launcher nor KUNOMAX_HOME-derived entrypoint in argv. The ownership-scoped
+    // (#74411), but it may `exec python <install-dir>/max`, leaving neither
+    // launcher nor MAX_HOME-derived entrypoint in argv. The ownership-scoped
     // token path + random nonce + exact profile below are the alternative proof.
-    `kunomax_home=os.path.expanduser(${shq(kunomaxHome)}) if ${shq(kunomaxHome)} else ""\n` +
+    `max_home=os.path.expanduser(${shq(maxHome)}) if ${shq(maxHome)} else ""\n` +
     'expected_entries={expected}\n' +
-    'if kunomax_home:\n' +
-    ' expected_entries.add(os.path.join(kunomax_home,"kunomax-agent","venv","bin","kunomax"))\n' +
+    'if max_home:\n' +
+    ' expected_entries.add(os.path.join(max_home,"max-agent","venv","bin","max"))\n' +
     `expected_token=os.path.expanduser(${shq(ownershipId ? spawnTokenPath(ownershipId, spawnNonce) : '')})\n` +
     `expected_profile=${shq(profile)}\n` +
     `nonce=${shq(spawnNonce)}\n` +
@@ -755,8 +755,8 @@ async function cleanupStale(ssh, ownershipId, lock, pidAlive = true) {
       ssh,
       lock.pid,
       lock.spawnNonce,
-      lock.kunomaxPath,
-      lock.kunomaxHome,
+      lock.maxPath,
+      lock.maxHome,
       ownershipId,
       lock.profile
     ))
@@ -835,14 +835,14 @@ function buildOwnedStaleTerminationCommand(lock, ownershipId) {
   // expandRemotePath() output is already a shell-quoted fragment; embed it
   // raw so $HOME expands at assignment. Double-quoting stores the quote
   // characters in the variable and every identity match below REFUSEs.
-  const expectedPath = expandRemotePath(lock.kunomaxPath)
-  const expectedHome = lock.kunomaxHome ? expandRemotePath(lock.kunomaxHome) : "''"
+  const expectedPath = expandRemotePath(lock.maxPath)
+  const expectedHome = lock.maxHome ? expandRemotePath(lock.maxHome) : "''"
   const expectedToken = expandRemotePath(spawnTokenPath(ownershipId, lock.spawnNonce))
   const nonce = shq(lock.spawnNonce)
   const profile = shq(lock.profile || '')
   const command = `$(ps -ww -o command= -p ${pid} 2>/dev/null || true)`
 
-  const executableMatch = lock.kunomaxHome
+  const executableMatch = lock.maxHome
     ? `case "$cmd" in *"$path"*|*"$home"*) ;; *) printf REFUSED; exit 0;; esac; `
     : `case "$cmd" in *"$path"*) ;; *) printf REFUSED; exit 0;; esac; `
 
@@ -875,8 +875,8 @@ function lockMatchesManagedUpdateScope(lock, expected) {
     lock.startedAt === expected.startedAt &&
     lock.creationTime === expected.creationTime &&
     lock.profile === expected.profile &&
-    lock.kunomaxPath === expected.kunomaxPath &&
-    lock.kunomaxHome === expected.kunomaxHome
+    lock.maxPath === expected.maxPath &&
+    lock.maxHome === expected.maxHome
   )
 }
 
@@ -889,9 +889,9 @@ function buildOwnedTerminationCommand(lock, ownershipId) {
 import os,select,shlex,signal,subprocess,sys,time
 pid=${pid}
 expected_creation=${py(lock.creationTime)}
-expected_path=os.path.expanduser(${py(lock.kunomaxPath)})
-kunomax_home=os.path.expanduser(${py(lock.kunomaxHome)})
-expected_entries={expected_path,os.path.join(kunomax_home,"kunomax-agent","venv","bin","kunomax")}
+expected_path=os.path.expanduser(${py(lock.maxPath)})
+max_home=os.path.expanduser(${py(lock.maxHome)})
+expected_entries={expected_path,os.path.join(max_home,"max-agent","venv","bin","max")}
 expected_token=os.path.expanduser(${py(expectedToken)})
 expected_profile=${py(lock.profile)}
 nonce=${py(lock.spawnNonce)}
@@ -993,16 +993,16 @@ finally:
 
 // Run `command` under the updaters' marker lock: REMOTE_MARKER_GATE_PY holds
 // `<marker>.lock` (the sidecar Python update_lock and marker.sh flock), clears a
-// dead claim while `kunomax`'s checkout lock is free, and refuses (exit 75) a
+// dead claim while `max`'s checkout lock is free, and refuses (exit 75) a
 // live, unreadable, or checkout-held one, then keeps the
 // lock across the spawn and the initial lockfile publication. The descriptor
 // is close-on-exec and passed only to the outer shell; each detached child
-// closes it before execing Kunomax. markerPath is expandRemotePath() output — a
+// closes it before execing Max. markerPath is expandRemotePath() output — a
 // complete shell word ("$HOME"'/…' or '/abs/…') embedded raw so $HOME expands
-// remotely; a second shq() would hand python the quote characters. `kunomax`
+// remotely; a second shq() would hand python the quote characters. `max`
 // is the same kind of word (expandRemotePath of the located executable).
-function withRemoteUpdateMutex(command, markerPath, kunomax) {
-  return `python3 -c ${shq(REMOTE_MARKER_GATE_PY)} ${markerPath} ${shq(command)} ${kunomax}`
+function withRemoteUpdateMutex(command, markerPath, max) {
+  return `python3 -c ${shq(REMOTE_MARKER_GATE_PY)} ${markerPath} ${shq(command)} ${max}`
 }
 
 /**
@@ -1049,8 +1049,8 @@ async function terminateOwnedDashboardForUpdate(ssh, expected) {
       ssh,
       lock.pid,
       lock.spawnNonce,
-      lock.kunomaxPath,
-      lock.kunomaxHome,
+      lock.maxPath,
+      lock.maxHome,
       ownershipId,
       lock.profile
     ))
@@ -1076,8 +1076,8 @@ async function terminateOwnedDashboardForUpdate(ssh, expected) {
       ssh,
       lock.pid,
       lock.spawnNonce,
-      lock.kunomaxPath,
-      lock.kunomaxHome,
+      lock.maxPath,
+      lock.maxHome,
       ownershipId,
       lock.profile
     ))
@@ -1124,8 +1124,8 @@ async function terminateOwnedDashboardForUpdate(ssh, expected) {
 // Detach so the backend survives the SSH channel closing: setsid (Linux)
 // starts a new session; macOS has no setsid, so fall back to nohup (HUP-immune;
 // fd-detachment is already handled by </dev/null + redirect + &).
-function buildSpawnCommand(kunomaxPath, profile, opts: any = {}) {
-  const kunomax = expandRemotePath(kunomaxPath)
+function buildSpawnCommand(maxPath, profile, opts: any = {}) {
+  const max = expandRemotePath(maxPath)
   // The roster/SSH bridge hands us the profile verbatim: a non-slug value must never
   // cross into the remote spawn argv, where the CLI used to str()-coerce it into a
   // phantom profiles/0/ directory (#88842).
@@ -1145,7 +1145,7 @@ function buildSpawnCommand(kunomaxPath, profile, opts: any = {}) {
   const tokenArg = tokenFilePath ? ` --ssh-session-token-file ${expandRemotePath(tokenFilePath)}` : ''
   const ownerArg = opts.spawnNonce ? ` --ssh-owner-nonce ${validateSpawnNonce(opts.spawnNonce)}` : ''
   const subCmd = `serve --isolated --host 127.0.0.1 --port 0${tokenArg}${ownerArg}`
-  const marker = expandRemotePath(`${remoteInstallRoot(opts.kunomaxHome || '~/.kunomax')}/.kunomax-update-in-progress`)
+  const marker = expandRemotePath(`${remoteInstallRoot(opts.maxHome || '~/.max')}/.max-update-in-progress`)
 
   // The marker judge, ownership reservation, process creation, and initial
   // lockfile publication are one remote command under the marker lock, so a
@@ -1156,19 +1156,19 @@ function buildSpawnCommand(kunomaxPath, profile, opts: any = {}) {
   // when its owning remote shell is dead.
   const markerAbsent = `[ ! -e ${marker} ]`
 
-  // A dev build's renderer is served from KUNOMAX_DESKTOP_DEV_SERVER, an http origin the backend
+  // A dev build's renderer is served from MAX_DESKTOP_DEV_SERVER, an http origin the backend
   // trusts only when it inherits the variable, exactly as a locally spawned backend does. A value the
   // remote login shell exports is cleared first, so a packaged build never hands one on.
-  const devServerEnv = opts.devServer ? ` KUNOMAX_DESKTOP_DEV_SERVER=${shq(opts.devServer)}` : ''
+  const devServerEnv = opts.devServer ? ` MAX_DESKTOP_DEV_SERVER=${shq(opts.devServer)}` : ''
 
   const dashCmd =
-    `ulimit -n ${REMOTE_NOFILE_SOFT_LIMIT} 2>/dev/null || true; unset KUNOMAX_DESKTOP_DEV_SERVER; ` +
-    `exec env KUNOMAX_DESKTOP=1${devServerEnv} ${kunomax} ${profileArgs}${subCmd}`
+    `ulimit -n ${REMOTE_NOFILE_SOFT_LIMIT} 2>/dev/null || true; unset MAX_DESKTOP_DEV_SERVER; ` +
+    `exec env MAX_DESKTOP=1${devServerEnv} ${max} ${profileArgs}${subCmd}`
 
   const detachedShell: string = `eval "exec $1>&-"; ${dashCmd} </dev/null >> ${logPath} 2>&1 & echo $!`
-  // The inner shell backgrounds Kunomax and reports its PID; backgrounding the
+  // The inner shell backgrounds Max and reports its PID; backgrounding the
   // launcher too adds its unrelated PID to the value published in the lock.
-  const detachedSpawn: string = `child=$("$(command -v setsid || echo nohup)" sh -c ${shq(detachedShell)} kunomax-update-child "$1")`
+  const detachedSpawn: string = `child=$("$(command -v setsid || echo nohup)" sh -c ${shq(detachedShell)} max-update-child "$1")`
 
   if (!opts.ownershipId || !opts.lockMetadata) {
     return withRemoteUpdateMutex(
@@ -1176,7 +1176,7 @@ function buildSpawnCommand(kunomaxPath, profile, opts: any = {}) {
         `${detachedSpawn}; ` +
         `${markerAbsent} || { kill "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true; exit 75; }; echo "$child"`,
       marker,
-      kunomax
+      max
     )
   }
 
@@ -1218,18 +1218,18 @@ function buildSpawnCommand(kunomaxPath, profile, opts: any = {}) {
       `printf '%s' "$lock_json" > "$temporary_lock" && mv -f "$temporary_lock" "$lock" || { kill "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true; exit 76; }; ` +
       `echo "$child"`,
     marker,
-    kunomax
+    max
   )
 }
 
-async function remoteSupportsSshOwnership(ssh, kunomaxPath) {
-  const kunomax = expandRemotePath(kunomaxPath)
+async function remoteSupportsSshOwnership(ssh, maxPath) {
+  const max = expandRemotePath(maxPath)
 
   // The watchdog wraps the inner `serve --help` so the hung CLI is its direct
   // child and dies remotely instead of orphaning (#110478). The `$( (` space
   // is load-bearing: without it the shell parses `$((` as arithmetic expansion.
   const out = await ssh.exec(
-    `help="$( ${withRemoteTimeout(`${kunomax} serve --help 2>&1`)} )"; ` +
+    `help="$( ${withRemoteTimeout(`${max} serve --help 2>&1`)} )"; ` +
       `printf '%s' "$help" | grep -q ssh-session-token-file && ` +
       `printf '%s' "$help" | grep -q ssh-owner-nonce && echo YES || echo NO`
   )
@@ -1252,7 +1252,7 @@ function remoteProfileMissingError(output) {
   const createCommand = match[2]?.trim()
 
   const err: any = new Error(
-    `The remote Kunomax profile '${profile}' does not exist. ` +
+    `The remote Max profile '${profile}' does not exist. ` +
       `Select an existing remote profile${createCommand ? ` or create it with: ${createCommand}` : '.'}`
   )
 
@@ -1306,19 +1306,19 @@ async function scrapeReadyPort(ssh, logPath, { timeoutMs = resolveReadyTimeoutMs
 async function spawnRemoteDashboard(
   ssh,
   {
-    kunomaxPath,
+    maxPath,
     profile,
     token,
     ownershipId,
-    kunomaxHome = '~/.kunomax',
+    maxHome = '~/.max',
     devServer = '',
     assertInstallClear = async () => {}
   }
 ) {
-  if (!(await remoteSupportsSshOwnership(ssh, kunomaxPath))) {
+  if (!(await remoteSupportsSshOwnership(ssh, maxPath))) {
     const err: any = new Error(
-      'The remote Kunomax install does not support --ssh-session-token-file and --ssh-owner-nonce. ' +
-        'Update Kunomax on the remote host to continue using Desktop SSH mode.'
+      'The remote Max install does not support --ssh-session-token-file and --ssh-owner-nonce. ' +
+        'Update Max on the remote host to continue using Desktop SSH mode.'
     )
 
     err.kind = 'update-required'
@@ -1378,11 +1378,11 @@ async function spawnRemoteDashboard(
     // process creation. The caller's probe imports no changing checkout code.
     await assertInstallClear()
     out = await ssh.exec(
-      buildSpawnCommand(kunomaxPath, profile, {
+      buildSpawnCommand(maxPath, profile, {
         spawnNonce,
         tokenFilePath,
         logPath,
-        kunomaxHome,
+        maxHome,
         devServer,
         ownershipId,
         reservationNonce: spawnNonce,
@@ -1391,8 +1391,8 @@ async function spawnRemoteDashboard(
           spawnNonce,
           port: 0,
           profile,
-          kunomaxPath,
-          kunomaxHome,
+          maxPath,
+          maxHome,
           logPath,
           tokenFingerprint: fingerprintToken(token),
           protocolVersion: PROTOCOL_VERSION,
@@ -1480,7 +1480,7 @@ async function openForward(deps, remotePort, attempts = 3) {
 
 /**
  * Establish (or reuse) a remote dashboard and a tunnel to it. `deps` injects the
- * opened SshConnection, forward/pickLocalPort/waitForKunomax, and a token-gated
+ * opened SshConnection, forward/pickLocalPort/waitForMax, and a token-gated
  * probeReuseProof. Returns the connection descriptor
  * { baseUrl, token, tokenFingerprint, remotePort, localPort, pid, reused, platform }.
  */
@@ -1515,17 +1515,17 @@ async function waitForRemoteSpawnCompletion(ssh, ownershipId, timeoutMs) {
 }
 
 // Whether a published backend record serves this connect as-is. The backend trusts a dev
-// renderer's origin only from the KUNOMAX_DESKTOP_DEV_SERVER it was spawned with; one spawned for
+// renderer's origin only from the MAX_DESKTOP_DEV_SERVER it was spawned with; one spawned for
 // another renderer (or none, as older records and packaged builds are) would refuse every renderer
 // socket, so it is replaced rather than reused.
-function lockServesConnect(lock, { profile, reuseToken, kunomaxPath, kunomaxHome, devServer }) {
+function lockServesConnect(lock, { profile, reuseToken, maxPath, maxHome, devServer }) {
   return (
     lock.port > 0 &&
     lock.profile === profile &&
     Boolean(reuseToken) &&
     lock.tokenFingerprint === fingerprintToken(reuseToken) &&
-    lock.kunomaxPath === kunomaxPath &&
-    lock.kunomaxHome === kunomaxHome &&
+    lock.maxPath === maxPath &&
+    lock.maxHome === maxHome &&
     (lock.devServer ?? '') === devServer
   )
 }
@@ -1534,11 +1534,11 @@ async function connect(deps) {
   const {
     ssh,
     profile: requestedProfile = '',
-    remoteKunomaxPath = '',
+    remoteMaxPath = '',
     ownershipId,
     forward,
     pickLocalPort,
-    waitForKunomax,
+    waitForMax,
     probeReuseProof,
     rememberLog = () => {},
     readyTimeoutMs = resolveReadyTimeoutMs(),
@@ -1558,14 +1558,14 @@ async function connect(deps) {
   assertBootstrapNotSuperseded(signal)
   const platform = deps.platform ?? (await probeRemotePlatform(ssh))
   log(`remote platform ${platform.os}/${platform.arch}`)
-  const kunomaxHome = await probeRemoteKunomaxHome(ssh)
-  await assertRemoteInstallUpdateClear(ssh, kunomaxHome)
-  const kunomaxPath = await locateKunomax(ssh, remoteKunomaxPath)
-  log(`located kunomax at ${kunomaxPath}`)
-  const kunomaxVersion = await probeKunomaxVersion(ssh, kunomaxPath)
+  const maxHome = await probeRemoteMaxHome(ssh)
+  await assertRemoteInstallUpdateClear(ssh, maxHome)
+  const maxPath = await locateMax(ssh, remoteMaxPath)
+  log(`located max at ${maxPath}`)
+  const maxVersion = await probeMaxVersion(ssh, maxPath)
 
-  if (kunomaxVersion) {
-    log(`remote kunomax version: ${kunomaxVersion}`)
+  if (maxVersion) {
+    log(`remote max version: ${maxVersion}`)
   }
 
   const reuseToken = deps.reuseToken || ''
@@ -1581,7 +1581,7 @@ async function connect(deps) {
     )
 
     const error: any = new Error(
-      `The remote ownership record ${lpath} does not match this Kunomax Desktop build (${lock.reason}). ` +
+      `The remote ownership record ${lpath} does not match this Max Desktop build (${lock.reason}). ` +
         'It was probably written by a different or modified desktop build sharing this remote, or the file is corrupt. ' +
         'Refusing to reap or overwrite it — that could kill a live SSH backend owned by another build. ' +
         'If nothing else uses this remote, delete that file on the remote host and reconnect.'
@@ -1600,14 +1600,14 @@ async function connect(deps) {
         ssh,
         lock.pid,
         lock.spawnNonce,
-        lock.kunomaxPath,
-        lock.kunomaxHome,
+        lock.maxPath,
+        lock.maxHome,
         ownershipId,
         lock.profile
       ))
 
     const reusable =
-      pidAlive && owned && lockServesConnect(lock, { profile, reuseToken, kunomaxPath, kunomaxHome, devServer })
+      pidAlive && owned && lockServesConnect(lock, { profile, reuseToken, maxPath, maxHome, devServer })
 
     if (reusable) {
       const creationTime = lock.creationTime || (await remoteProcessCreationTime(ssh, lock.pid))
@@ -1618,7 +1618,7 @@ async function connect(deps) {
       }
 
       assertBootstrapNotSuperseded(signal)
-      await assertRemoteInstallUpdateClear(ssh, kunomaxHome, kunomaxPath)
+      await assertRemoteInstallUpdateClear(ssh, maxHome, maxPath)
       const localPort = await openForward(deps, lock.port)
 
       try {
@@ -1637,7 +1637,7 @@ async function connect(deps) {
         if (reuseClassification === 'authenticated-stale') {
           assertBootstrapNotSuperseded(signal)
           await cancelForwardSafe(deps, localPort, lock.port)
-          await assertRemoteInstallUpdateClear(ssh, kunomaxHome, kunomaxPath)
+          await assertRemoteInstallUpdateClear(ssh, maxHome, maxPath)
           await cleanupStale(ssh, ownershipId, lock)
         } else if (reuseClassification === 'authenticated-ok') {
           await assertDashboardAlive(ssh, lock.pid, 'reused remote dashboard')
@@ -1655,12 +1655,12 @@ async function connect(deps) {
             pid: lock.pid,
             reused: true,
             platform,
-            kunomaxPath,
-            kunomaxVersion,
+            maxPath,
+            maxVersion,
             ownershipId,
             spawnNonce: lock.spawnNonce,
             logPath: lock.logPath,
-            kunomaxHome,
+            maxHome,
             startedAt: lock.startedAt,
             creationTime: lock.creationTime || ''
           }
@@ -1675,23 +1675,23 @@ async function connect(deps) {
       }
     } else {
       assertBootstrapNotSuperseded(signal)
-      await assertRemoteInstallUpdateClear(ssh, kunomaxHome, kunomaxPath)
+      await assertRemoteInstallUpdateClear(ssh, maxHome, maxPath)
       await cleanupStale(ssh, ownershipId, lock, pidAlive)
     }
   }
 
   assertBootstrapNotSuperseded(signal)
-  await assertRemoteInstallUpdateClear(ssh, kunomaxHome, kunomaxPath)
+  await assertRemoteInstallUpdateClear(ssh, maxHome, maxPath)
   const spawnToken = mintToken()
 
   const spawned = await spawnRemoteDashboard(ssh, {
-    kunomaxPath,
+    maxPath,
     profile,
     token: spawnToken,
     ownershipId,
-    kunomaxHome,
+    maxHome,
     devServer,
-    assertInstallClear: () => assertRemoteInstallUpdateClear(ssh, kunomaxHome, kunomaxPath)
+    assertInstallClear: () => assertRemoteInstallUpdateClear(ssh, maxHome, maxPath)
   })
 
   if (spawned.existing) {
@@ -1723,8 +1723,8 @@ async function connect(deps) {
     pid,
     port: 0,
     profile,
-    kunomaxPath,
-    kunomaxHome,
+    maxPath,
+    maxHome,
     logPath,
     tokenFingerprint: fingerprintToken(spawnToken),
     protocolVersion: PROTOCOL_VERSION,
@@ -1758,7 +1758,7 @@ async function connect(deps) {
     localPort = await openForward(deps, remotePort)
     assertBootstrapNotSuperseded(signal)
     const baseUrl = `http://127.0.0.1:${localPort}`
-    await waitForKunomax(baseUrl, spawnToken)
+    await waitForMax(baseUrl, spawnToken)
     assertBootstrapNotSuperseded(signal)
 
     await assertDashboardAlive(ssh, pid, 'remote dashboard')
@@ -1778,12 +1778,12 @@ async function connect(deps) {
       pid,
       reused: false,
       platform,
-      kunomaxPath,
-      kunomaxVersion,
+      maxPath,
+      maxVersion,
       ownershipId,
       spawnNonce,
       logPath,
-      kunomaxHome,
+      maxHome,
       startedAt: ownedSpawn.startedAt,
       creationTime: ownedSpawn.creationTime || ''
     }
@@ -1829,8 +1829,8 @@ export {
   fingerprintToken,
   isForwardBindCollision,
   isLockfileSkew,
-  listRemoteKunomaxProfiles,
-  locateKunomax,
+  listRemoteMaxProfiles,
+  locateMax,
   LOCKFILE_SCHEMA_VERSION,
   lockfilePath,
   lockServesConnect,
@@ -1839,8 +1839,8 @@ export {
   openForward,
   ownershipDirectory,
   pidIsOurDashboard,
-  probeKunomaxVersion,
-  probeRemoteKunomaxHome,
+  probeMaxVersion,
+  probeRemoteMaxHome,
   probeRemotePlatform,
   PROTOCOL_VERSION,
   readLockfile,

@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError, randomUuid } from '@kunomax/shared'
+import { JsonRpcGatewayError, randomUuid } from '@max/shared'
 
 import { rendererOsFamily } from '@/lib/platform'
 import { readJson, readKey, writeJson, writeKey } from '@/lib/storage'
@@ -100,12 +100,12 @@ async function metricsPhase<T>(run: () => T): Promise<T> {
   const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
 
   if (locks) {
-    return locks.request('kunomax-desktop-metrics-coordination', run)
+    return locks.request('max-desktop-metrics-coordination', run)
   }
 
   if (!lockDatabase) {
     const opened = Promise.withResolvers<IDBDatabase>()
-    const request = indexedDB.open('kunomax-desktop-metrics-coordination', 1)
+    const request = indexedDB.open('max-desktop-metrics-coordination', 1)
 
     lockDatabase = opened.promise
     request.onupgradeneeded = () => request.result.createObjectStore('phases')

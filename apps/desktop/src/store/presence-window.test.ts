@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // The window's reporter through its real seams: the HashRouter route and session stores decide what
 // is in view, the composer's owner ladder and the gateway registry decide which connection owns it,
-// and real KunomaxGateway clients over in-memory sockets carry the frames.
-import { registryBackendScopeKey } from '@kunomax/shared'
+// and real MaxGateway clients over in-memory sockets carry the frames.
+import { registryBackendScopeKey } from '@max/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { KunomaxGateway } from '@/api/client'
+import { MaxGateway } from '@/api/client'
 import { createSessionRpcDispatcher } from '@/app/contrib/session-rpc-dispatcher'
 import { captureSubmissionDestination } from '@/app/session/hooks/use-prompt-actions/submission-destination'
 import { group, split } from '@/components/pane-shell/tree/model'
@@ -89,7 +89,7 @@ const URL_ = 'ws://example.invalid/api/ws'
 
 async function openGateway(answer: Record<string, unknown> = { client_activity: true, client_activity_connection: true }) {
   Sock.answers[Sock.sockets.length] = answer
-  const gateway = new KunomaxGateway()
+  const gateway = new MaxGateway()
   const connected = gateway.connect(URL_)
   const socket = Sock.sockets.at(-1)!
   socket.open()
@@ -112,7 +112,7 @@ function showChat(stored = 'stored-1', runtime = 'rt-1') {
 /** A host that can show notifications; resolves once main's answer is known. */
 function notifyingHost() {
   const supported = Promise.resolve(true)
-  window.kunomaxDesktop = { notify: vi.fn(async () => true), notifySupported: () => supported } as never
+  window.maxDesktop = { notify: vi.fn(async () => true), notifySupported: () => supported } as never
 
   return supported
 }
@@ -149,8 +149,8 @@ afterEach(() => {
   $layoutTree.set(null)
   forgetSessionOwnerHintsForConnection('conn-a')
   window.location.hash = ''
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
-  delete document.documentElement.dataset.kunomaxDesktopHost
+  delete (window as { maxDesktop?: unknown }).maxDesktop
+  delete document.documentElement.dataset.maxDesktopHost
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
@@ -183,7 +183,7 @@ describe('the report goes where a submit for the session in view goes', () => {
 
   describe('a session whose row names only a profile', () => {
     /** The composer's submit for `stored-1` on the window's real session dispatcher. */
-    async function submit(ambient: KunomaxGateway) {
+    async function submit(ambient: MaxGateway) {
       const dispatch = createSessionRpcDispatcher({
         ambientRequest: (method, params) => ambient.request(method, params),
         runtimeIdByStoredSessionIdRef: { current: new Map([['stored-1', 'rt-1']]) },
@@ -344,7 +344,7 @@ describe('the report goes where a submit for the session in view goes', () => {
     vi.spyOn(document, 'hasFocus').mockImplementation(() => focused)
     const notify = vi.fn(async () => true)
     const supported = Promise.resolve(true)
-    window.kunomaxDesktop = { notify, notifySupported: () => supported } as never
+    window.maxDesktop = { notify, notifySupported: () => supported } as never
     $sessions.set([{ id: 'stored-1', title: 'Fix presence' } as never])
     showChat('stored-1', 'rt-1')
 
@@ -361,8 +361,8 @@ describe('the report goes where a submit for the session in view goes', () => {
     window.dispatchEvent(new Event('blur'))
     await settle()
 
-    expect(dispatchNativeNotification({ kind: 'turnDone', sessionId: 'rt-1', title: 'Kunomax finished' })).toBe(true)
-    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ title: 'Kunomax finished — Fix presence' }))
+    expect(dispatchNativeNotification({ kind: 'turnDone', sessionId: 'rt-1', title: 'Max finished' })).toBe(true)
+    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ title: 'Max finished — Fix presence' }))
   })
 
   it('secondary profile riding the shared primary socket reports connection-level activity with sessions: []', async () => {
@@ -394,7 +394,7 @@ describe('the report goes where a submit for the session in view goes', () => {
     vi.spyOn(document, 'hasFocus').mockImplementation(() => focused)
     const notify = vi.fn(async () => true)
     const supported = Promise.resolve(true)
-    window.kunomaxDesktop = { notify, notifySupported: () => supported } as never
+    window.maxDesktop = { notify, notifySupported: () => supported } as never
     const riderScope = registryBackendScopeKey(null, 'work')
     notePrimaryRider({ connectionId: null, gateway }, riderScope, true)
     $sessions.set([{ id: 'stored-1', profile: 'work', title: 'Work chat' } as never])
@@ -416,8 +416,8 @@ describe('the report goes where a submit for the session in view goes', () => {
 
       expect(reports(socket).at(-1)).toEqual(expect.objectContaining({ can_alert: true, sessions: [] }))
       expect(reports(socket).every(report => Array.isArray(report.sessions) && report.sessions.length === 0)).toBe(true)
-      expect(dispatchNativeNotification({ kind: 'turnDone', sessionId: 'rt-work-1', title: 'Kunomax finished' })).toBe(true)
-      expect(notify).toHaveBeenCalledWith(expect.objectContaining({ title: 'Kunomax finished — Work chat' }))
+      expect(dispatchNativeNotification({ kind: 'turnDone', sessionId: 'rt-work-1', title: 'Max finished' })).toBe(true)
+      expect(notify).toHaveBeenCalledWith(expect.objectContaining({ title: 'Max finished — Work chat' }))
     } finally {
       notePrimaryRider({ connectionId: null, gateway }, riderScope, false)
     }
@@ -599,7 +599,7 @@ describe('handshake, baseline timer, subscriptions, routing, and submit flush', 
     }
 
     vi.stubGlobal('WebSocket', DeferredCapSock)
-    const gateway = new KunomaxGateway()
+    const gateway = new MaxGateway()
     const connected = gateway.connect(URL_)
     const socket = Sock.sockets.at(-1)!
     socket.open()
@@ -829,7 +829,7 @@ describe('client.activity only on a connection that advertised it, now', () => {
 
 describe('can_alert by notification uses the check that sends the notification', () => {
   it('a browser permission revoked after start gives can_alert false', async () => {
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    document.documentElement.dataset.maxDesktopHost = 'browser'
     vi.stubGlobal('isSecureContext', true)
     const permission = { value: 'granted' }
     vi.stubGlobal('Notification', { get permission() { return permission.value } })

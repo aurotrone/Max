@@ -26,14 +26,14 @@ vi.mock('@/app/gateway/hooks/use-gateway-request', () => ({
   useGatewayRequest: () => ({ requestGateway })
 }))
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<object>()),
   getEnvVars: async () => ({}),
-  getKunomaxConfigSchema: async () => ({ fields: {} })
+  getMaxConfigSchema: async () => ({ fields: {} })
 }))
 
 vi.mock('../hooks/use-config-record', () => ({
-  useKunomaxConfigRecord: () => ({ data: {} })
+  useMaxConfigRecord: () => ({ data: {} })
 }))
 
 const row = (key: string, status: AgentPluginRow['status'] = 'enabled'): AgentPluginRow => ({

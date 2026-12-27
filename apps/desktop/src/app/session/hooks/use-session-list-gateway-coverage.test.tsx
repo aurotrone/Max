@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection } from '@/api/client'
-import type { KunomaxApiRequest, KunomaxConnection } from '@/global'
+import type { MaxApiRequest, MaxConnection } from '@/global'
 import { _resetCoveredSessionRowsForTests } from '@/store/covered-session-rows'
 import {
   $cronSessions,
@@ -25,7 +25,7 @@ import { useSessionListActions } from './use-session-list-actions'
 // sidebar until an answer covers it. Answers are supplied at the request boundary, the way the
 // native main process returns them; the hook, the request builders and the stores are real.
 
-type Win = Window & { kunomaxDesktop?: Window['kunomaxDesktop'] }
+type Win = Window & { maxDesktop?: Window['maxDesktop'] }
 
 const row = (id: string, connection_id: string | undefined, source = 'desktop') =>
   makeSessionInfo({ connection_id, id, last_active: 1000, message_count: 2, profile: 'default', source, title: id })
@@ -43,8 +43,8 @@ beforeEach(() => {
   setSessions([])
   setCronSessions([])
   setMessagingSessions([])
-  ;(window as Win).kunomaxDesktop = {
-    api: vi.fn(async (request: KunomaxApiRequest) => {
+  ;(window as Win).maxDesktop = {
+    api: vi.fn(async (request: MaxApiRequest) => {
       requests.push(request.path)
       const pick = (messaging: boolean) => answer.rows.filter(r => (r.source === 'telegram') === messaging)
       const uncovered = answer.uncovered ? { uncovered_connections: answer.uncovered } : {}
@@ -64,11 +64,11 @@ beforeEach(() => {
 
       return {}
     })
-  } as unknown as Window['kunomaxDesktop']
+  } as unknown as Window['maxDesktop']
 })
 
 afterEach(() => {
-  Reflect.deleteProperty(window as Win, 'kunomaxDesktop')
+  Reflect.deleteProperty(window as Win, 'maxDesktop')
   untombstoneSessions(['office-cron'])
   setApiRequestConnection(null)
   setConnection(null)
@@ -78,7 +78,7 @@ afterEach(() => {
 })
 
 const windowOn = (connectionId: string) =>
-  setConnection({ baseUrl: `http://${connectionId}.test`, connectionId, mode: 'remote' } as unknown as KunomaxConnection)
+  setConnection({ baseUrl: `http://${connectionId}.test`, connectionId, mode: 'remote' } as unknown as MaxConnection)
 
 const ids = (rows: { id: string }[]) => rows.map(r => r.id).sort()
 

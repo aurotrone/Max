@@ -12,7 +12,7 @@ const BOT_CHAT_ID = 'e2e-ops-bot-chat-1'
 const VISIBLE_CHAT_ID = 'e2e-ops-visible-1'
 
 function seedSecondaryProfileSessions(profileHome: string, env: Record<string, string>) {
-  const python = process.env.KUNOMAX_E2E_PYTHON || 'python3'
+  const python = process.env.MAX_E2E_PYTHON || 'python3'
   const script = `
 import sys
 from pathlib import Path
@@ -51,13 +51,13 @@ with open_persistence(profile_scope(home=home)) as db:
 
 test('HADESK-460: Hidden agents unread clears after opening canonical Bot Chat or clicking Mark all as read', async () => {
   await withWebapp('hidden-agent-unread-clear', async (sandbox, provider, browser) => {
-    const profileDir = path.join(sandbox.kunomaxHome, 'profiles', AGENT_PROFILE)
+    const profileDir = path.join(sandbox.maxHome, 'profiles', AGENT_PROFILE)
     writeProviderHome(profileDir, provider.url)
     seedSecondaryProfileSessions(profileDir, coreAppEnv(sandbox))
     seedUiPreferences(
-      sandbox.kunomaxHome,
+      sandbox.maxHome,
       {
-        'kunomax.desktop.guidance.v1': JSON.stringify({
+        'max.desktop.guidance.v1': JSON.stringify({
           firstTimeSplash: 'seen',
           renameSplash: 'not_applicable',
           usageStatsOffer: 'cleared'
@@ -79,10 +79,10 @@ test('HADESK-460: Hidden agents unread clears after opening canonical Bot Chat o
         }
 
         sessionStorage.setItem('e2e-hadesk-460-seeded', '1')
-        localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
-        localStorage.setItem('kunomax.desktop.hiddenSidebarAgents.v1', JSON.stringify([`[null,"${profile}"]`]))
-        localStorage.setItem('kunomax.desktop.hiddenSidebarAgentsExpanded.v1', 'true')
-        localStorage.setItem('kunomax.desktop.unreadFinishedSessions', JSON.stringify({ [profile]: [botChatId] }))
+        localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
+        localStorage.setItem('max.desktop.hiddenSidebarAgents.v1', JSON.stringify([`[null,"${profile}"]`]))
+        localStorage.setItem('max.desktop.hiddenSidebarAgentsExpanded.v1', 'true')
+        localStorage.setItem('max.desktop.unreadFinishedSessions', JSON.stringify({ [profile]: [botChatId] }))
       },
       { botChatId: BOT_CHAT_ID, profile: AGENT_PROFILE }
     )
@@ -118,7 +118,7 @@ test('HADESK-460: Hidden agents unread clears after opening canonical Bot Chat o
           () =>
             page.evaluate(
               ({ botId, profile }) => {
-                const raw = localStorage.getItem('kunomax.desktop.unreadFinishedSessions')
+                const raw = localStorage.getItem('max.desktop.unreadFinishedSessions')
                 const parsed = raw ? (JSON.parse(raw) as Record<string, string[]>) : {}
 
                 return (parsed[profile] ?? []).includes(botId)
@@ -145,11 +145,11 @@ test('HADESK-460: Hidden agents unread clears after opening canonical Bot Chat o
       // Flow B: with another chat focused, a persisted hidden-agent marker surviving reload surfaces
       // Mark all as read and clears cleanly across reload.
       await page.getByRole('button', { name: 'New chat', exact: true }).click()
-      await expect(page.getByText('Welcome to Kunomax')).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByText('Welcome to Max')).toBeVisible({ timeout: 15_000 })
 
       await page.evaluate(
         ({ botId, profile }) => {
-          localStorage.setItem('kunomax.desktop.unreadFinishedSessions', JSON.stringify({ [profile]: [botId] }))
+          localStorage.setItem('max.desktop.unreadFinishedSessions', JSON.stringify({ [profile]: [botId] }))
         },
         { botId: BOT_CHAT_ID, profile: AGENT_PROFILE }
       )

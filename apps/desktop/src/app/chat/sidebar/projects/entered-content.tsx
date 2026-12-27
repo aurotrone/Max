@@ -4,8 +4,8 @@ import { useMemo } from 'react'
 
 import { type NewSessionSplitHandler, startNewSessionDrag } from '@/app/chat/new-session-drag'
 import { Codicon } from '@/components/ui/codicon'
-import type { KunomaxGitWorktree } from '@/global'
-import type { SessionInfo } from '@/kunomax'
+import type { MaxGitWorktree } from '@/global'
+import type { SessionInfo } from '@/max'
 import { useI18n } from '@/i18n'
 import { displayPath } from '@/lib/display-path'
 import { confirm } from '@/store/confirm'
@@ -55,7 +55,7 @@ export function EnteredProjectContent({
   /** `owner` is set for a project another gateway owns: the session starts there. */
   onNewSession?: (path: null | string, owner?: AgentProfileRoute) => void
   onNewSessionSplit?: NewSessionSplitHandler
-  repoWorktrees?: Record<string, KunomaxGitWorktree[]>
+  repoWorktrees?: Record<string, MaxGitWorktree[]>
   liveSessions?: SessionInfo[]
   removedSessionIds?: ReadonlySet<string>
   paging?: { hasMore: boolean; loadingMore: boolean; loadOlder: () => void }
@@ -179,7 +179,7 @@ function RepoFlatSection({
   renderRows: (sessions: SessionInfo[]) => React.ReactNode
   onNewSession?: (path: null | string) => void
   onNewSessionSplit?: NewSessionSplitHandler
-  discoveredWorktrees?: KunomaxGitWorktree[]
+  discoveredWorktrees?: MaxGitWorktree[]
   hasMore?: boolean
   knownSnapshotIds?: ReadonlySet<string>
   liveSessions?: SessionInfo[]

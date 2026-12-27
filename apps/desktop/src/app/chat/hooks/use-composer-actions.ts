@@ -32,7 +32,7 @@ import { type DropFailure, dropWarning } from './drop-warning'
 
 const IMAGE_EXTENSION_PATTERN = /\.(png|jpe?g|gif|webp|bmp|tiff?|svg|ico)$/i
 // Formats accepted by POST /api/chat/image-upload (_CHAT_IMAGE_ALLOWED_EXTENSIONS in
-// kunomax_cli/web_routers/files.py). Promoting SVG/ICO/TIFF from a mixed file picker would
+// max_cli/web_routers/files.py). Promoting SVG/ICO/TIFF from a mixed file picker would
 // fail on Send instead of attaching them as @file: references.
 const SENDABLE_IMAGE_EXTENSION_PATTERN = /\.(png|jpe?g|gif|webp|bmp)$/i
 
@@ -143,11 +143,11 @@ export async function stageDroppedFilePath(candidate: DroppedFile): Promise<stri
     throw new Error("Folders can't be attached by dropping them. Use Attach → Folder… instead.")
   }
 
-  if (!candidate.file || !window.kunomaxDesktop?.stageFileForAttach) {
+  if (!candidate.file || !window.maxDesktop?.stageFileForAttach) {
     return ''
   }
 
-  return window.kunomaxDesktop.stageFileForAttach(candidate.file)
+  return window.maxDesktop.stageFileForAttach(candidate.file)
 }
 
 /** Stage a drop for the main composer's chips. A rejected stage keeps its
@@ -163,7 +163,7 @@ async function stageDropForChip(candidate: DroppedFile & { file: File }, clip: M
   try {
     // Electron's composer buffer writer saves raw bytes. Use it only for clips with no
     // native path; Webapp must stage on its profile's authenticated media endpoint.
-    const desktop = window.kunomaxDesktop
+    const desktop = window.maxDesktop
 
     if (clip && !candidate.path && desktop && !desktop.stageFileForAttach) {
       const { extension, filename } = bufferedClip(file)
@@ -182,11 +182,11 @@ async function stageDropForChip(candidate: DroppedFile & { file: File }, clip: M
 
 /** MIME emitted by in-app drag sources (project tree, gutter line numbers).
  * Payload is JSON `{ path; isDirectory?; line?; lineEnd? }[]`. */
-export const KUNOMAX_PATHS_MIME = 'application/x-kunomax-paths'
+export const MAX_PATHS_MIME = 'application/x-max-paths'
 
 /**
  * Eagerly resolve files from a drop event into [File?, path, isDirectory?]
- * triples. Internal Kunomax sources (e.g. the project tree) ride on a custom
+ * triples. Internal Max sources (e.g. the project tree) ride on a custom
  * MIME and produce path-only entries; OS drops produce File-bearing entries.
  *
  * Must be called synchronously from inside the drop handler — `DataTransfer`
@@ -201,7 +201,7 @@ export function extractDroppedFiles(transfer: DataTransfer): DroppedFile[] {
   // In-app drags first — they carry richer metadata (isDirectory) than the
   // File-based fallback can provide, and produce no overlapping native files.
   try {
-    const internalRaw = transfer.getData(KUNOMAX_PATHS_MIME)
+    const internalRaw = transfer.getData(MAX_PATHS_MIME)
 
     if (internalRaw) {
       const parsed = JSON.parse(internalRaw) as {
@@ -246,7 +246,7 @@ export function extractDroppedFiles(transfer: DataTransfer): DroppedFile[] {
 
 function appendNativeFiles(transfer: DataTransfer, result: DroppedFile[], seenPaths: Set<string>, urls: string[]) {
   const seenFiles = new Set<File>()
-  const getPath = window.kunomaxDesktop?.getPathForFile
+  const getPath = window.maxDesktop?.getPathForFile
 
   // Add a native OS-drop entry. A dropped directory has no byte content to
   // upload, so it's emitted as a path-only entry with `isDirectory: true` —
@@ -525,14 +525,14 @@ export function useComposerActions({
     (attachment: ComposerAttachment) => {
       const stagedUpload =
         attachment.kind === 'file' && attachment.path
-          ? window.kunomaxDesktop?.getStagedFileForAttach?.(attachment.path)
+          ? window.maxDesktop?.getStagedFileForAttach?.(attachment.path)
           : undefined
 
       const displayName =
         isGatewayStagedKind(attachment.kind) &&
         attachment.path &&
         attachment.label === pathLabel(attachment.path)
-          ? window.kunomaxDesktop?.getStagedFileDisplayName?.(attachment.path)
+          ? window.maxDesktop?.getStagedFileDisplayName?.(attachment.path)
           : undefined
 
       scope.add({
@@ -716,7 +716,7 @@ export function useComposerActions({
 
         const data = new Uint8Array(buffer)
         const name = blob instanceof File ? blob.name : undefined
-        const savedPath = await window.kunomaxDesktop?.saveImageBuffer(data, blobExtension(blob), name)
+        const savedPath = await window.maxDesktop?.saveImageBuffer(data, blobExtension(blob), name)
 
         if (!savedPath) {
           notify({ kind: 'error', title: copy.imageAttach, message: copy.imageWriteFailed })
@@ -776,7 +776,7 @@ export function useComposerActions({
     async ({ silent = false }: { silent?: boolean } = {}) => {
       try {
         const generation = mainDraftGeneration
-        const path = await window.kunomaxDesktop?.saveClipboardImage()
+        const path = await window.maxDesktop?.saveClipboardImage()
 
         if (scope === MAIN_ACTIONS_SCOPE && generation !== mainDraftGeneration) {
           return false
@@ -811,7 +811,7 @@ export function useComposerActions({
   /**
    * Convert a very large plain-text paste into a `.txt` attachment chip.
    * The trimmed, sanitized paste text is written to a
-   * Kunomax-managed composer-pastes file via the main process, then attached
+   * Max-managed composer-pastes file via the main process, then attached
    * through the same `@file:` pipeline as a manually attached text file.
    * Returns false (paste stays inline) when the desktop bridge is missing
    * or the write fails. A paste rejected for its size returns true after the
@@ -822,7 +822,7 @@ export function useComposerActions({
    */
   const attachPastedText = useCallback(
     async (text: string) => {
-      const save = window.kunomaxDesktop?.savePastedText
+      const save = window.maxDesktop?.savePastedText
 
       if (!text || !save) {
         return false
@@ -976,7 +976,7 @@ export function useComposerActions({
       const { file, isDirectory, path: knownPath } = candidate
 
       const fallbackPath =
-        !knownPath && window.kunomaxDesktop?.getPathForFile ? window.kunomaxDesktop.getPathForFile(file) : ''
+        !knownPath && window.maxDesktop?.getPathForFile ? window.maxDesktop.getPathForFile(file) : ''
 
       const filePath = knownPath || fallbackPath || ''
 

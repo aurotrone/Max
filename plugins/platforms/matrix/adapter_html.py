@@ -19,9 +19,9 @@ from html.parser import HTMLParser
 # (a link URL) reverts to its $source$, since markup there would break out of
 # the quoted value. Tokens are plain printable text with no special
 # HTML/Markdown meaning, so the Markdown converter passes them through verbatim.
-_TEX_TOKEN_RE = re.compile(r"KUNOMAXTEX(?:DISPLAY|INLINE)(\d+)KUNOMAXTEXEND")
-_TEX_DISPLAY_TOKEN = "KUNOMAXTEXDISPLAY%dKUNOMAXTEXEND"
-_TEX_INLINE_TOKEN = "KUNOMAXTEXINLINE%dKUNOMAXTEXEND"
+_TEX_TOKEN_RE = re.compile(r"MAXTEX(?:DISPLAY|INLINE)(\d+)MAXTEXEND")
+_TEX_DISPLAY_TOKEN = "MAXTEXDISPLAY%dMAXTEXEND"
+_TEX_INLINE_TOKEN = "MAXTEXINLINE%dMAXTEXEND"
 
 
 def _latex_to_tokens(text: str) -> tuple[str, list[tuple[str, str]]]:

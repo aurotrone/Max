@@ -1,14 +1,14 @@
 /** Zero-dependency external-URL opener helpers so lightweight UI components can route
- *  `<a target="_blank">` clicks through Electron's audited `kunomax:openExternal` IPC without
+ *  `<a target="_blank">` clicks through Electron's audited `max:openExternal` IPC without
  *  pulling in `@/lib/external-link`'s icon/keybind/platform graph. */
 
 export function hasExternalOpener(): boolean {
-  return typeof window !== 'undefined' && typeof window.kunomaxDesktop?.openExternal === 'function'
+  return typeof window !== 'undefined' && typeof window.maxDesktop?.openExternal === 'function'
 }
 
 export function openExternalLink(href: string): void {
   if (href && hasExternalOpener()) {
-    void window.kunomaxDesktop?.openExternal(href)
+    void window.maxDesktop?.openExternal(href)
   }
 }
 

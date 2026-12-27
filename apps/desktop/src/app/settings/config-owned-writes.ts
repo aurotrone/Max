@@ -1,12 +1,12 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { ChangeEvent, RefObject } from 'react'
 
-import { saveKunomaxConfig } from '@/kunomax'
+import { saveMaxConfig } from '@/max'
 import { confirm } from '@/store/confirm'
 import { notify, notifyError } from '@/store/notifications'
-import type { KunomaxConfigRecord } from '@/types/kunomax'
+import type { MaxConfigRecord } from '@/types/max'
 
-import { kunomaxConfigCacheWriter, kunomaxConfigKey } from '../hooks/use-config-record'
+import { maxConfigCacheWriter, maxConfigKey } from '../hooks/use-config-record'
 
 import { type ConfigSettingsDraft, importedOwnedWrites, withOwnedFrom, withWritten } from './config-draft'
 import { clearsEnabledToolsets, setNested } from './helpers'
@@ -14,11 +14,11 @@ import { STT_TOOLSET_QUERY_PREFIX } from './stt-provider-field'
 
 interface OwnedConfigWritesDeps {
   draft: RefObject<ConfigSettingsDraft | null>
-  config: KunomaxConfigRecord | null
+  config: MaxConfigRecord | null
   queryClient: QueryClient
-  setConfig: (config: KunomaxConfigRecord) => void
+  setConfig: (config: MaxConfigRecord) => void
   /** The page's ordinary edit (owned keys in *proposed* are ignored there). */
-  applyConfig: (proposed: KunomaxConfigRecord) => void
+  applyConfig: (proposed: MaxConfigRecord) => void
   failedMessage: string
   wipeConfirmTitle: string
 }
@@ -82,8 +82,8 @@ export function ownedConfigWrites({
         const written = result.written ?? expected
         pending.baseline = withWritten(pending.baseline, written)
         pending.config = withWritten(pending.config, written)
-        await queryClient.cancelQueries({ queryKey: kunomaxConfigKey(pending.writeScope), exact: true })
-        kunomaxConfigCacheWriter(pending.writeScope)(pending.baseline)
+        await queryClient.cancelQueries({ queryKey: maxConfigKey(pending.writeScope), exact: true })
+        maxConfigCacheWriter(pending.writeScope)(pending.baseline)
         setConfig(pending.config)
 
         if (Object.keys(written).some(key => key.startsWith('stt.'))) {
@@ -107,13 +107,13 @@ export function ownedConfigWrites({
 
     const patch = entries.reduce(
       (next, [key, value]) => (value === null ? next : setNested(next, key, value)),
-      {} as KunomaxConfigRecord
+      {} as MaxConfigRecord
     )
 
     const unset = entries.filter(([, value]) => value === null).map(([key]) => key.split('.'))
 
     return runBackendWrite(async () => {
-      const result = await saveKunomaxConfig(patch, draft.current?.writeScope, { unset })
+      const result = await saveMaxConfig(patch, draft.current?.writeScope, { unset })
 
       if (!result.ok) {
         throw new Error(failedMessage)
@@ -126,7 +126,7 @@ export function ownedConfigWrites({
   // The only place an owned key is read from a whole config: each owned key the imported file
   // contains is its own write, queued after any in flight (absent keys stay untouched); the rest
   // is an ordinary edit. An import the user cancels (it would clear Enabled Toolsets) writes neither.
-  const importConfig = (imported: KunomaxConfigRecord) => {
+  const importConfig = (imported: MaxConfigRecord) => {
     const apply = () => {
       const pending = draft.current
 
@@ -179,7 +179,7 @@ export function ownedConfigWrites({
   }
 
   /** After a plain save: what autodetect runs (and whether speech-to-text is off) follows stt.*. */
-  const afterPlainSave = (patch: KunomaxConfigRecord) => {
+  const afterPlainSave = (patch: MaxConfigRecord) => {
     if ('stt' in patch) {
       void queryClient.invalidateQueries({ queryKey: STT_TOOLSET_QUERY_PREFIX })
     }

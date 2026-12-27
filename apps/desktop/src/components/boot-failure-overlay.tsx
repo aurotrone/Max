@@ -122,7 +122,7 @@ function resolveRecoveryActions(input: RecoveryActionsInput): { actions: Recover
     const discordAction: RecoveryAction = {
       key: 'discord',
       label: copy.cloudDownDiscord,
-      onClick: () => openExternalLink('https://github.com/aurotrone/kunomax'),
+      onClick: () => openExternalLink('https://github.com/aurotrone/max'),
       variant: 'ghost'
     }
 
@@ -194,7 +194,7 @@ export function StartupOverlay() {
 }
 
 /** A Webapp tab without a valid sign-in. The service is running, so there is nothing to recover or
- * dismiss: only kunomax webapp signs the tab in. */
+ * dismiss: only max webapp signs the tab in. */
 function WebappSignInOverlay() {
   const copy = useI18n().t.boot.failure
 
@@ -235,7 +235,7 @@ export function BootFailureOverlay() {
   // to the full Settings page (keeps the user on the recovery surface, no z-index
   // juggling, no second connection form to maintain).
   const [view, setView] = useState<RecoveryView>('recovery')
-  // A Kunomax Cloud browser sign-in started from this card is pending.
+  // A Max Cloud browser sign-in started from this card is pending.
   const [cloudBrowserPending, setCloudBrowserPending] = useState(false)
   // Dismissal hides the modal only. The latched boot error stays so recovery
   // can return, and a later clear or a different error shows the overlay again.
@@ -256,7 +256,7 @@ export function BootFailureOverlay() {
       return
     }
 
-    void window.kunomaxDesktop
+    void window.maxDesktop
       ?.getRecentLogs()
       .then(res => setLogs(res.lines ?? []))
       .catch(() => undefined)
@@ -272,7 +272,7 @@ export function BootFailureOverlay() {
 
     let cancelled = false
 
-    void window.kunomaxDesktop
+    void window.maxDesktop
       ?.getBootstrapState()
       .then(snapshot => {
         if (!cancelled && snapshot) {
@@ -302,7 +302,7 @@ export function BootFailureOverlay() {
     let cancelled = false
 
     void (async () => {
-      const desktop = window.kunomaxDesktop
+      const desktop = window.maxDesktop
 
       if (!desktop?.getConnectionConfig) {
         return
@@ -370,7 +370,7 @@ export function BootFailureOverlay() {
       return
     }
 
-    await window.kunomaxDesktop?.resetBootstrap().catch(() => undefined)
+    await window.maxDesktop?.resetBootstrap().catch(() => undefined)
     window.location.reload()
   }
 
@@ -378,11 +378,11 @@ export function BootFailureOverlay() {
     setBusy('repair')
 
     try {
-      if (!window.kunomaxDesktop?.repairBootstrap) {
+      if (!window.maxDesktop?.repairBootstrap) {
         throw new Error(t.boot.errors.ipcBridgeUnavailable)
       }
 
-      const result = await window.kunomaxDesktop.repairBootstrap()
+      const result = await window.maxDesktop.repairBootstrap()
 
       // Main refuses repair on a bundled install (its stamp is authoritative;
       // our snapshot may be stale) — say what to do instead of the raw code.
@@ -405,12 +405,12 @@ export function BootFailureOverlay() {
   const switchToLocalGateway = async () => {
     setBusy('local')
     // Soft apply: tears down the primary and re-dials in place (shell stays).
-    await window.kunomaxDesktop?.applyConnectionConfig({ mode: 'local' }).catch(() => undefined)
+    await window.maxDesktop?.applyConnectionConfig({ mode: 'local' }).catch(() => undefined)
     setBusy(null)
   }
 
   // Clear this gateway's stale auth first, then re-establish it through the
-  // connection's owning login flow. Kunomax Cloud reuses its desktop session
+  // connection's owning login flow. Max Cloud reuses its desktop session
   // (browser sign-in only when absent) and the per-agent token exchange;
   // generic remote gateways use native/embedded OAuth.
   // Reload after success so boot mints a fresh ticket against the new session.
@@ -424,7 +424,7 @@ export function BootFailureOverlay() {
     setBusy('signin')
 
     try {
-      const desktop = window.kunomaxDesktop
+      const desktop = window.maxDesktop
 
       let connected: boolean
       // Only the oauth arm reports a reason (DesktopOauthLoginResult.error);
@@ -495,7 +495,7 @@ export function BootFailureOverlay() {
     }
   }
 
-  const openLogs = () => void window.kunomaxDesktop?.revealLogs().catch(() => undefined)
+  const openLogs = () => void window.maxDesktop?.revealLogs().catch(() => undefined)
 
   const dismiss = () => setDismissedError(boot.error)
 
@@ -514,7 +514,7 @@ export function BootFailureOverlay() {
     withProvider: copy.signInWithProvider
   })
 
-  // The electron boot path flags a Kunomax Cloud backend-down (502/503/504) with
+  // The electron boot path flags a Max Cloud backend-down (502/503/504) with
   // the structured isCloudBackendDown/statusCode it carries through boot
   // progress. When set, the recovery screen leads with the cloud-specific
   // guidance instead of the generic remote-failure copy (#85335).

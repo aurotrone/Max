@@ -12,16 +12,16 @@ export interface SessionExportPayload {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** `kunomax_conversation_YYYYMMDD_HHMMSS.<fmt>`: the classic CLI's /save default name. */
+/** `max_conversation_YYYYMMDD_HHMMSS.<fmt>`: the classic CLI's /save default name. */
 export const defaultSaveName = (format: string, now = new Date()) =>
-  `kunomax_conversation_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_` +
+  `max_conversation_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_` +
   `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.${format}`
 
 /** Write a `session.export` payload on THIS machine (the client), never the gateway host: a named
  *  file resolves against `cwd` (the user's launch folder: the launcher starts Node inside the
- *  install), else `<KUNOMAX_HOME>/sessions/saved/<the owner's filename>`. Returns the path written. */
+ *  install), else `<MAX_HOME>/sessions/saved/<the owner's filename>`. Returns the path written. */
 export function writeSessionExport(payload: SessionExportPayload, filename?: string, cwd = process.cwd()): string {
-  const home = process.env.KUNOMAX_HOME ?? join(homedir(), '.kunomax')
+  const home = process.env.MAX_HOME ?? join(homedir(), '.max')
 
   const path = filename
     ? isAbsolute(filename.replace(/^~(?=$|\/)/, homedir()))

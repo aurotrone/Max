@@ -18,7 +18,7 @@ import {
   SelectValue,
   useI18n,
   useQuery
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 import { useState } from 'react'
 
 import { labeled } from './dialog-parts'

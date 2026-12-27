@@ -3,7 +3,7 @@
 // Owned namespace: `canonical`. Function leaves take positional args; packs use `{0}`, `{1}`.
 // Status-bar phrases here are free text (nothing compares against them).
 
-import { gatewayTextEn } from '@kunomax/shared/gateway-text'
+import { gatewayTextEn } from '@max/shared/gateway-text'
 
 export const canonicalEn = {
   canonical: {
@@ -68,10 +68,10 @@ export const canonicalEn = {
       notFound: (path: string) => `Image not found: ${path}`,
       noOwnerPath: 'Image upload did not return an owner path'
     },
-    // @kunomax/shared/gateway-canonical (given Ink's `t`) and launchOptions.ts — launch-contract refusals.
+    // @max/shared/gateway-canonical (given Ink's `t`) and launchOptions.ts — launch-contract refusals.
     launch: {
       ...gatewayTextEn.canonical.launch,
-      invalidToolProgress: (value: string) => `invalid KUNOMAX_TUI_TOOL_PROGRESS: ${value}`
+      invalidToolProgress: (value: string) => `invalid MAX_TUI_TOOL_PROGRESS: ${value}`
     }
   }
 }

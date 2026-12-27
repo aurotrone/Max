@@ -70,8 +70,8 @@ async function readDeckGeometry(page: Page): Promise<DeckGeometry> {
 
 async function readPortalLayoutSnapshot(page: Page): Promise<{ activePreset: null | string; sessionsPanes: string[] }> {
   return page.evaluate(() => {
-    const activePreset = window.localStorage.getItem('kunomax.desktop.layoutPreset.active.portal')
-    const rawTree = window.localStorage.getItem('kunomax.desktop.layoutTree.v2.portal')
+    const activePreset = window.localStorage.getItem('max.desktop.layoutPreset.active.portal')
+    const rawTree = window.localStorage.getItem('max.desktop.layoutTree.v2.portal')
     const sessionsPanes: string[] = []
 
     const walk = (node: unknown) => {
@@ -211,12 +211,12 @@ async function verifyClassicTerminalDeck(page: Page): Promise<void> {
 
 test('Terminal deck opens and preserves the bottom terminal in Redesigned UI and Classic (HADESK-461)', async () => {
   await withWebapp('terminal-deck-preset', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.kunomaxHome, {
+    seedUiPreferences(sandbox.maxHome, {
       ...DISCOVERY_SPLASHES_SEEN,
-      'kunomax-desktop-mode-v1': 'dark',
-      'kunomax-desktop-tips-enabled-v1': 'false',
-      'kunomax.desktop.agentShell.v1': 'true',
-      'kunomax.desktop.interfaceMode.v1': 'advanced'
+      'max-desktop-mode-v1': 'dark',
+      'max-desktop-tips-enabled-v1': 'false',
+      'max.desktop.agentShell.v1': 'true',
+      'max.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({

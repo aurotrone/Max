@@ -4,7 +4,7 @@ Two-layer fetch cache (in-process + on-disk); the disk half writes atomically
 with ``0600`` permissions and honours a TTL, so that logic is audited in exactly
 one place. Each backend supplies only its cache-key shape and a serializer.
 The disk layer is strictly best-effort: a miss just triggers a refetch, because
-a cache problem must never block Kunomax startup.
+a cache problem must never block Max startup.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, Generic, Optional, TypeVar
 
-from kunomax_constants import secure_parent_dir
+from max_constants import secure_parent_dir
 from utils import atomic_json_write
 
 __all__ = [
@@ -50,11 +50,11 @@ class CachedFetch:
 
 
 def resolve_cache_home(home_path: Optional[Path] = None) -> Path:
-    """``home_path`` as resolved by ``load_kunomax_dotenv()``, else ``$KUNOMAX_HOME``/``~/.kunomax``."""
+    """``home_path`` as resolved by ``load_max_dotenv()``, else ``$MAX_HOME``/``~/.max``."""
     if home_path is None:
-        from kunomax_constants import get_kunomax_home
+        from max_constants import get_max_home
 
-        home_path = get_kunomax_home()
+        home_path = get_max_home()
     return home_path
 
 
@@ -93,9 +93,9 @@ def atomic_write_json(path: Path, payload: dict) -> None:
     """Secret cache entry at 0600 from creation; the containing dir is tightened to 0700
     (``secure_parent_dir`` refuses ``/``, top-level dirs and the install tree). Raises ``OSError``
     on failure; callers decide whether that is best-effort."""
-    from kunomax_constants import mkdir_under_kunomax_home
+    from max_constants import mkdir_under_max_home
 
-    mkdir_under_kunomax_home(path.parent)
+    mkdir_under_max_home(path.parent)
     secure_parent_dir(path)
     atomic_json_write(path, payload, indent=None, mode=0o600)
 
@@ -106,7 +106,7 @@ K = TypeVar("K")
 class DiskCache(Generic[K]):
     """Best-effort, profile-aware on-disk cache for fetched secret values.
 
-    One JSON object per backend at ``<kunomax_home>/<basename>``::
+    One JSON object per backend at ``<max_home>/<basename>``::
 
         {"key": "<serialized cache key>", "secrets": {...}, "fetched_at": 1.0}
 

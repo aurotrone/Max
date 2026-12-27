@@ -15,7 +15,7 @@
  * plugin.js bundle under `vm`.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { GroupMember, ProfileRoute, RosterRow } from './types'
@@ -26,8 +26,8 @@ const { overrides, request, requestProfile } = vi.hoisted(() => ({
   requestProfile: vi.fn()
 }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   overrides.request = request
   overrides.requestProfile = requestProfile

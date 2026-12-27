@@ -137,7 +137,7 @@ describe('composer context-menu contribution area', () => {
     )
 
     plugin('alpha', items)
-    window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    window.document.documentElement.dataset.maxDesktopHost = 'browser'
 
     try {
       const editor = composer('teh quick fox')
@@ -160,7 +160,7 @@ describe('composer context-menu contribution area', () => {
       expect(withoutRows.defaultPrevented).toBe(false)
       expect($contextMenu.get()).toBeNull()
     } finally {
-      delete window.document.documentElement.dataset.kunomaxDesktopHost
+      delete window.document.documentElement.dataset.maxDesktopHost
     }
   })
 
@@ -214,8 +214,8 @@ describe('composer context-menu contribution area', () => {
     await waitFor(() => expect(action).not.toBeNull())
 
     expect(action!.word).toBe('Hermse')
-    expect(action!.replaceWord('Kunomax')).toBe(true)
-    expect(editor.textContent).toBe('Kunomax rocks')
+    expect(action!.replaceWord('Max')).toBe(true)
+    expect(editor.textContent).toBe('Max rocks')
   })
 
   it('keeps astral-plane letters inside the word', async () => {

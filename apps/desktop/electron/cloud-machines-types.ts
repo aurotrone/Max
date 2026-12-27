@@ -1,9 +1,9 @@
 /**
- * The Kunomax Cloud machines contract between the gateway's `/api/cloud/*` routes and the renderer.
+ * The Max Cloud machines contract between the gateway's `/api/cloud/*` routes and the renderer.
  *
- * A Kunomax sign-in is pinned to ONE team, so the unit is an *account*: one person in one team.
+ * A Max sign-in is pinned to ONE team, so the unit is an *account*: one person in one team.
  * The gateway the app is attached to (the local gateway for Desktop, the serving gateway for the
- * Webapp) holds the install's own Kunomax login, lists its machines and is the only writer of the
+ * Webapp) holds the install's own Max login, lists its machines and is the only writer of the
  * auto-saved `cloud` connections. The renderer implements this bridge once over those routes
  * (src/lib/cloud-machines-client.ts) for both shells.
  */
@@ -57,7 +57,7 @@ export function disconnectedCloudMachinesField(raw: unknown): { disconnectedClou
 }
 
 /**
- * THE identity for "is this saved row a Kunomax Cloud machine": its `cloudAccountId` +
+ * THE identity for "is this saved row a Max Cloud machine": its `cloudAccountId` +
  * `cloudMachineId`, whatever its `kind`. A hand-saved `remote` row the sync adopted keeps its kind,
  * label and sign-in, and is still dialled with the machine pass and never woken by background polls.
  */
@@ -94,7 +94,7 @@ export interface CloudOrg {
   role: string
 }
 
-/** One signed-in Kunomax Portal account: a person (`userId`, the token's `sub`) in one team. */
+/** One signed-in Max Portal account: a person (`userId`, the token's `sub`) in one team. */
 export interface CloudAccount {
   /** Stable key `${userId}:${org.id}`; the IPC handle for every per-account call. */
   id: string
@@ -104,8 +104,8 @@ export interface CloudAccount {
   org: CloudOrg
   /** True when the sign-in granted `agents:write` (create and start machines). */
   canCreate: boolean
-  /** Which sign-in this account is: `install` = the Kunomax install's own Kunomax login (the
-   *  model-provider sign-in the gateway holds; removed only with `kunomax auth logout nous`). */
+  /** Which sign-in this account is: `install` = the Max install's own Max login (the
+   *  model-provider sign-in the gateway holds; removed only with `max auth logout nous`). */
   source: 'install'
   /** False while the portal cannot mint machine tokens for this account's sign-in (no Cloud
    *  scope, or an older portal answering `unauthorized_client` to the exchange). */
@@ -144,7 +144,7 @@ export interface CloudAccountSnapshot {
   state: 'error' | 'idle' | 'loading' | 'ready'
   error: null | string
   /** Why the last listing failed, when the gateway names it: `cloud_scope_required` = this sign-in
-   *  lacks the Kunomax Cloud scope and must sign in again. */
+   *  lacks the Max Cloud scope and must sign in again. */
   errorCode: null | string
   /** ms since epoch of the last successful listing. */
   listedAt: null | number
@@ -155,7 +155,7 @@ export interface CloudMachinesSnapshot {
   accounts: CloudAccountSnapshot[]
   /** True when the answering gateway persists `disconnectedCloudMachines` and serves `/connect`. */
   canDisconnect?: boolean
-  /** The gateway's own Kunomax Cloud machine id when running on one, else null. */
+  /** The gateway's own Max Cloud machine id when running on one, else null. */
   self: { machineId: null | string }
 }
 

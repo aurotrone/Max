@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConfirmHost } from '@/components/confirm-host'
 import { $confirmRequest } from '@/store/confirm'
 import { $shellChoice } from '@/store/shell-variant'
-import type { EnvVarInfo, OAuthProvider, ProfileInfo } from '@/types/kunomax'
+import type { EnvVarInfo, OAuthProvider, ProfileInfo } from '@/types/max'
 
 const listOAuthProviders = vi.fn()
 const listCliLoginAccounts = vi.fn()
@@ -27,7 +27,7 @@ vi.mock(import('@/store/profile'), async importOriginal => ({
   refreshProfiles: async () => []
 }))
 
-vi.mock(import('@/kunomax'), async importOriginal => ({
+vi.mock(import('@/max'), async importOriginal => ({
   ...(await importOriginal()),
   setApiRequestProfile: vi.fn(),
   getProfiles: async () => ({ profiles: (await import('@/store/profile')).$profiles.get() }),
@@ -62,12 +62,12 @@ const { $activeGatewayProfile, $profiles } = await import('@/store/profile')
 
 function provider(id: string, loggedIn: boolean, patch: Partial<OAuthProvider> = {}): OAuthProvider {
   return {
-    cli_command: `kunomax auth add ${id}`,
+    cli_command: `max auth add ${id}`,
     disconnectable: true,
     docs_url: '',
     flow: 'device_code',
     id,
-    name: id === 'nous' ? 'Kunomax Portal' : 'MiniMax',
+    name: id === 'nous' ? 'Max Portal' : 'MiniMax',
     status: {
       logged_in: loggedIn
     },
@@ -207,9 +207,9 @@ describe('ProvidersSettings', () => {
       await renderProvidersSettings()
       expect(getEnvVars).toHaveBeenCalledWith('beta')
       expect(listOAuthProviders).toHaveBeenCalledWith('beta')
-      fireEvent.click(await screen.findByText('Kunomax Portal'))
+      fireEvent.click(await screen.findByText('Max Portal'))
       expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', 'beta')
-      fireEvent.click(await screen.findByRole('button', { name: 'Remove Kunomax Portal' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Remove Max Portal' }))
       fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }))
       await waitFor(() => expect(disconnectOAuthProvider).toHaveBeenCalledWith('nous', 'beta'))
     } finally {
@@ -293,7 +293,7 @@ describe('ProvidersSettings', () => {
     )
 
     rerender(<ProvidersSettings onClose={vi.fn()} onViewChange={vi.fn()} view="accounts" />)
-    expect(await screen.findByText('Kunomax Portal')).toBeTruthy()
+    expect(await screen.findByText('Max Portal')).toBeTruthy()
     expect(screen.queryByText('nous@example.com')).toBeNull()
   })
 
@@ -313,10 +313,10 @@ describe('ProvidersSettings', () => {
     expect(getEnvVars).toHaveBeenCalledWith(owner)
     expect(listOAuthProviders).toHaveBeenCalledWith(owner)
 
-    fireEvent.click(await screen.findByText('Kunomax Portal'))
+    fireEvent.click(await screen.findByText('Max Portal'))
     expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', owner)
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove Kunomax Portal' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove Max Portal' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }))
     await waitFor(() => expect(disconnectOAuthProvider).toHaveBeenCalledWith('nous', owner))
   })
@@ -371,9 +371,9 @@ describe('ProvidersSettings', () => {
 
       expect((await screen.findAllByText(hint)).length).toBeGreaterThan(0)
       // The default profile owns that login: no destructive action may be offered here.
-      expect(screen.queryByRole('button', { name: 'Remove Kunomax Portal' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Remove Max Portal' })).toBeNull()
 
-      fireEvent.click(screen.getByText('Kunomax Portal'))
+      fireEvent.click(screen.getByText('Max Portal'))
       expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', 'beta')
     } finally {
       $settingsScopeOverride.set(null)
@@ -390,7 +390,7 @@ describe('ProvidersSettings', () => {
         render(<ProvidersSettings onClose={vi.fn()} onViewChange={onViewChange} showViewSwitcher view="accounts" />)
       )
 
-      expect(await screen.findByText('Kunomax Portal')).toBeTruthy()
+      expect(await screen.findByText('Max Portal')).toBeTruthy()
 
       const tabs = screen.getAllByRole('tab').map(tab => tab.textContent)
       expect(tabs).toEqual(['Accounts', 'API keys', 'Custom Endpoints', 'Local Models'])
@@ -449,7 +449,7 @@ describe('ProvidersSettings', () => {
   it('disconnects a connected provider account and refreshes the accounts list', async () => {
     await renderProvidersSettings()
 
-    const remove = await screen.findByRole('button', { name: 'Remove Kunomax Portal' })
+    const remove = await screen.findByRole('button', { name: 'Remove Max Portal' })
     await act(async () => {
       fireEvent.click(remove)
     })
@@ -470,7 +470,7 @@ describe('ProvidersSettings', () => {
     await renderProvidersSettings()
 
     await act(async () => {
-      fireEvent.click(await screen.findByRole('button', { name: 'Remove Kunomax Portal' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Remove Max Portal' }))
     })
 
     await act(async () => {
@@ -484,7 +484,7 @@ describe('ProvidersSettings', () => {
     listOAuthProviders.mockResolvedValue({
       providers: [
         provider('qwen-oauth', true, {
-          cli_command: 'kunomax model',
+          cli_command: 'max model',
           disconnect_hint: "Managed by that provider's CLI; remove it there.",
           disconnectable: false,
           flow: 'external',

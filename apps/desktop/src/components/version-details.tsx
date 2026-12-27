@@ -85,8 +85,8 @@ export function hasVersionDetailRows(
         version.distribution === 'nix' ||
         version.distribution === 'docker' ||
         distributionLabelKey(version) ||
-        version.kunomaxRuntime?.type === 'embedded' ||
-        version.kunomaxRuntime?.type === 'external' ||
+        version.maxRuntime?.type === 'embedded' ||
+        version.maxRuntime?.type === 'external' ||
         version.installId
     )
   )
@@ -127,7 +127,7 @@ interface VersionDetailsProps {
 
 /**
  * Shared build-provenance display. Reads from `$desktopVersion`
- * (populated from the build stamp / `kunomax:version` IPC), so every
+ * (populated from the build stamp / `max:version` IPC), so every
  * surface — the About settings page, the updates overlay — shows the
  * same version, branch, commit, distribution, runtime, and install id
  * from one source of truth. Renders nothing when it has no rows.
@@ -166,12 +166,12 @@ function formatRuntimeLabel(
   version: DesktopVersionInfo,
   u: ReturnType<typeof useI18n>['t']['updates']
 ): string | null {
-  if (version.kunomaxRuntime?.type === 'embedded') {
+  if (version.maxRuntime?.type === 'embedded') {
     return u.versionDetailsRuntimeEmbedded
   }
-  if (version.kunomaxRuntime?.type === 'external') {
-    return version.kunomaxRuntime.source
-      ? runtimeSourceLabel(version.kunomaxRuntime.source)
+  if (version.maxRuntime?.type === 'external') {
+    return version.maxRuntime.source
+      ? runtimeSourceLabel(version.maxRuntime.source)
       : u.versionDetailsRuntimeExternal
   }
 
@@ -210,7 +210,7 @@ function VersionDetailsList({
           <dd className="break-all text-right">
             <ExternalLink
               className="break-all font-mono text-xs"
-              href={`https://github.com/aurotrone/kunomax/commit/${version.commit}`}
+              href={`https://github.com/aurotrone/max/commit/${version.commit}`}
               native
             >
               {version.commit.slice(0, 14)}
@@ -245,7 +245,7 @@ function VersionDetailsList({
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">{u.versionDetailsInstallId}</dt>
           <dd className="break-all text-right font-mono text-xs">
-            {version.installId} ({version.kunomaxRoot})
+            {version.installId} ({version.maxRoot})
           </dd>
         </div>
       )}

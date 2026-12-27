@@ -6,7 +6,7 @@ import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
-type ServedWindow = Window & { __KUNOMAX_DASHBOARD_PROFILE__?: string; kunomaxDesktop?: Window['kunomaxDesktop'] }
+type ServedWindow = Window & { __MAX_DASHBOARD_PROFILE__?: string; maxDesktop?: Window['maxDesktop'] }
 
 const win = window as unknown as ServedWindow
 
@@ -31,10 +31,10 @@ function stubGateway() {
 }
 
 afterEach(() => {
-  delete win.__KUNOMAX_DASHBOARD_PROFILE__
+  delete win.__MAX_DASHBOARD_PROFILE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'kunomaxDesktop')
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  Reflect.deleteProperty(win, 'maxDesktop')
+  document.documentElement.removeAttribute('data-max-desktop-host')
   $connection.set(null)
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -43,10 +43,10 @@ afterEach(() => {
 describe('session rows a Webapp tab lists', () => {
   it('name the serving gateway as their owner, as the tab sockets and new chats do', async () => {
     stubGateway()
-    win.__KUNOMAX_DASHBOARD_PROFILE__ = 'default'
+    win.__MAX_DASHBOARD_PROFILE__ = 'default'
     seedWebappSession('served-token')
     expect(installBrowserDesktopBridge()).toBe(true)
-    const api = win.kunomaxDesktop!.api
+    const api = win.maxDesktop!.api
 
     const all = await api<{ sessions: { connection_id?: string }[] }>({ path: '/api/profiles/sessions?limit=40' })
     expect(all.sessions.map(session => session.connection_id)).toEqual(['local', 'local'])
@@ -101,11 +101,11 @@ describe('session rows a Webapp tab lists', () => {
     })
 
     vi.stubGlobal('fetch', fetchMock)
-    win.__KUNOMAX_DASHBOARD_PROFILE__ = 'default'
+    win.__MAX_DASHBOARD_PROFILE__ = 'default'
     seedWebappSession('served-token')
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const result = await win.kunomaxDesktop!.getGatewayWsUrlFor!({ connectionId: 'mini', profile: 'Reviewer' })
+    const result = await win.maxDesktop!.getGatewayWsUrlFor!({ connectionId: 'mini', profile: 'Reviewer' })
     expect(result).toMatchObject({ ok: true })
     const wsUrl = typeof result === 'string' ? result : result.ok ? result.wsUrl : ''
     expect(wsUrl).toContain('/api/relay/mini/api/ws?')
@@ -113,7 +113,7 @@ describe('session rows a Webapp tab lists', () => {
     expect(wsUrl).toContain('relay_ticket=relay-ticket')
 
     await expect(
-      win.kunomaxDesktop!.getGatewayWsUrlFor!({ connectionId: 'missing-host', profile: 'Reviewer' })
+      win.maxDesktop!.getGatewayWsUrlFor!({ connectionId: 'missing-host', profile: 'Reviewer' })
     ).resolves.toMatchObject({
       error: 'No connection with id "missing-host"',
       ok: false

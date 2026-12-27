@@ -3,9 +3,9 @@ import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
+import type * as MaxApi from '@/max'
 import { queryClient } from '@/lib/query-client'
-import type { SkillInfo } from '@/types/kunomax'
+import type { SkillInfo } from '@/types/max'
 
 import { SkillDetail } from './skill-detail'
 import { skillsQueryKey } from './skills-data'
@@ -13,8 +13,8 @@ import { skillsQueryKey } from './skills-data'
 const setSkillLocked = vi.fn()
 const notifyError = vi.fn()
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getSkillContent: async (name: string) => ({ content: `---\nname: ${name}\n---\n\n# body\n`, name, path: '' }),
   setSkillLocked: (name: string, locked: boolean, profile?: unknown) => setSkillLocked(name, locked, profile)
 }))

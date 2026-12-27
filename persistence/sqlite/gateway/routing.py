@@ -35,8 +35,8 @@ from ._routes import (
 
 __all__ = ["SQLiteRoutingRepository"]
 
-# caplog tests pin the "kunomax_state" logger name.
-logger = logging.getLogger("kunomax_state")
+# caplog tests pin the "max_state" logger name.
+logger = logging.getLogger("max_state")
 
 # How many routes one save statement carries. Binding the whole index as a single ``:wanted`` parameter
 # makes ``json_each`` materialise all of it at once; 5,000 routes a statement keeps the statement count

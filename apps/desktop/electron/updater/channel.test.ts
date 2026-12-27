@@ -55,7 +55,7 @@ async function fixture(): Promise<{
     buildId: 'a'.repeat(32),
     channel: 'fresh-preview-29',
     sequence: 1,
-    repository: 'example/kunomax-agent',
+    repository: 'example/max-agent',
     commit: 'b'.repeat(40),
     sourceVersion: '1.2.3',
     version: '0.0.1',
@@ -64,13 +64,13 @@ async function fixture(): Promise<{
     bundleEnv: {},
     identity: {
       token: '1234567890abcdef',
-      displayName: 'Kunomax fresh-preview-29',
-      appId: 'chat.nous.kunomax.h1234567890abcdef',
-      appNamePascal: 'KunomaxH1234567890abcdef',
-      artifactNamePascal: 'KunomaxH1234567890abcdef',
-      cliName: 'kunomax-fresh-preview-29',
-      windowsExecutableName: 'KunomaxH1234567890abcdef.exe',
-      msixAppIdWithOrg: 'NousResearch.KunomaxH1234567890abcdef'
+      displayName: 'Max fresh-preview-29',
+      appId: 'chat.nous.max.h1234567890abcdef',
+      appNamePascal: 'MaxH1234567890abcdef',
+      artifactNamePascal: 'MaxH1234567890abcdef',
+      cliName: 'max-fresh-preview-29',
+      windowsExecutableName: 'MaxH1234567890abcdef.exe',
+      msixAppIdWithOrg: 'NousResearch.MaxH1234567890abcdef'
     }
   }
 
@@ -88,7 +88,7 @@ async function fixture(): Promise<{
         version: next.version,
         identity: build.identity.appId,
         teamId: 'ABCDE12345',
-        artifact: { key: `${prefix}darwin/Kunomax.zip`, sha256: 'd'.repeat(64), size: 100 },
+        artifact: { key: `${prefix}darwin/Max.zip`, sha256: 'd'.repeat(64), size: 100 },
         feed: { key: `${prefix}darwin/stable-mac.yml`, channel: 'stable' }
       }
     ]
@@ -138,7 +138,7 @@ async function retiredFixture(
     f.build = { ...f.build, identity: structuredClone(sourceRecord.identity) }
     f.record.identity = structuredClone(sourceRecord.identity)
   } else {
-    f.record.identity = { ...f.build.identity, appId: 'chat.nous.kunomax', token: 'fedcba0987654321' }
+    f.record.identity = { ...f.build.identity, appId: 'chat.nous.max', token: 'fedcba0987654321' }
   }
 
   f.manifest.request = {
@@ -174,7 +174,7 @@ async function retiredFixture(
   return { ...f, retired }
 }
 
-test.each(['NODE_OPTIONS', 'PATH', 'KUNOMAX_PYTHON'])(
+test.each(['NODE_OPTIONS', 'PATH', 'MAX_PYTHON'])(
   'channel manifest rejects process-control bundle key %s',
   async (key: string): Promise<void> => {
     const f = await fixture()
@@ -187,11 +187,11 @@ test.each(['NODE_OPTIONS', 'PATH', 'KUNOMAX_PYTHON'])(
 
 test('channel manifest drops retired bundle keys but rejects unknown names', async (): Promise<void> => {
   const f = await fixture()
-  f.manifest.request.bundleEnv.KUNOMAX_SKIP_INTRO = '1'
-  f.manifest.request.bundleEnv.KUNOMAX_GUEST_ONBOARDING = '1'
+  f.manifest.request.bundleEnv.MAX_SKIP_INTRO = '1'
+  f.manifest.request.bundleEnv.MAX_GUEST_ONBOARDING = '1'
   expect(decodeChannelManifest(JSON.stringify(f.manifest)).request.bundleEnv).toEqual({})
 
-  f.manifest.request.bundleEnv.KUNOMAX_UNKNOWN = '1'
+  f.manifest.request.bundleEnv.MAX_UNKNOWN = '1'
   expect((): void => {
     decodeChannelManifest(JSON.stringify(f.manifest))
   }).toThrow('Invalid bundle environment name')
@@ -231,9 +231,9 @@ test('protected canary accepts bounded Windows revisions without relaxing stable
       variant: 'bundled',
       version: '1.2.4.10',
       identity: f.build.identity.msixAppIdWithOrg,
-      publisher: 'CN=Kunomax',
+      publisher: 'CN=Max',
       artifact: {
-        key: `releases/channel-builds/${f.manifest.request.buildId}/win32/Kunomax.msixbundle`,
+        key: `releases/channel-builds/${f.manifest.request.buildId}/win32/Max.msixbundle`,
         sha256: 'd'.repeat(64),
         size: 100
       },
@@ -247,7 +247,7 @@ test('protected canary accepts bounded Windows revisions without relaxing stable
   f.manifest.request.version = '1.2.4+canary.20260913T001000Z'
   f.manifest.request.windowsVersion = '1.2.4.10'
   f.publish()
-  const resolver = new ChannelResolver({ build: f.build, platform: 'win32', arch: 'x64', signer: 'CN=Kunomax' })
+  const resolver = new ChannelResolver({ build: f.build, platform: 'win32', arch: 'x64', signer: 'CN=Max' })
   expect((await resolver.resolve()).kind).toBe('active')
 
   for (const version of ['1.2.4.65536', '65536.2.4.0', '1.2.4.-1', '1.2.4.1.0', '1.2.4.x']) {
@@ -274,7 +274,7 @@ test('the protected archive prefix falls back closed to the bare release tag', a
   Object.assign(f.manifest.request, { releaseTag: 'v1.2.3', version: '1.2.3', windowsVersion: '1.2.3.0' })
   f.manifest.packages[0].version = '1.2.3'
   const attempt = 'rc.2-v1.2.3'
-  f.manifest.packages[0].artifact.key = `releases/tag/${attempt}/darwin/Kunomax.zip`
+  f.manifest.packages[0].artifact.key = `releases/tag/${attempt}/darwin/Max.zip`
   f.manifest.packages[0].feed.key = `releases/tag/${attempt}/darwin/stable-mac.yml`
   const resolver = new ChannelResolver({ build: f.build, platform: 'darwin', arch: 'arm64', signer: 'ABCDE12345' })
   // A stable request without archiveRef can never admit attempt-scoped bytes.
@@ -458,7 +458,7 @@ test('discontinued retirement surfaces the notice and never downloads or applies
     expect(request).toMatch(/^\/releases\/(channels\/|channel-builds\/[a-f0-9]+\/build\.json$)/)
   }
 
-  expect(f.requests).not.toContain('/releases/channel-builds/cccccccccccccccccccccccccccccccc/darwin/Kunomax.zip')
+  expect(f.requests).not.toContain('/releases/channel-builds/cccccccccccccccccccccccccccccccc/darwin/Max.zip')
   // The ordinary apply path refuses rather than downloading.
   expect(await strategy.apply()).toMatchObject({ ok: false })
 })
@@ -473,7 +473,7 @@ test.each(['hash', 'identity', 'repository', 'signer', 'escape', 'schema', 'vers
     }
 
     if (fault === 'repository') {
-      f.manifest.request.repository = 'other/kunomax-agent'
+      f.manifest.request.repository = 'other/max-agent'
     }
 
     if (fault === 'signer') {
@@ -594,9 +594,9 @@ test('Windows resolves its numeric native version, publisher and immutable descr
       variant: 'bundled',
       version: '0.0.2.0',
       identity: f.build.identity.msixAppIdWithOrg,
-      publisher: 'CN=Kunomax',
+      publisher: 'CN=Max',
       artifact: {
-        key: `releases/channel-builds/${f.manifest.request.buildId}/win32/Kunomax.msixbundle`,
+        key: `releases/channel-builds/${f.manifest.request.buildId}/win32/Max.msixbundle`,
         sha256: 'd'.repeat(64),
         size: 100
       },
@@ -612,7 +612,7 @@ test('Windows resolves its numeric native version, publisher and immutable descr
     build: f.build,
     platform: 'win32',
     arch: 'x64',
-    signer: 'CN=Kunomax'
+    signer: 'CN=Max'
   }).resolve()
 
   expect(result.kind).toBe('active')
@@ -675,7 +675,7 @@ test('long-offline previews retain the qualified migration target after stable a
     version: '1.3.0',
     artifact: {
       ...f.manifest.packages[0].artifact,
-      key: `releases/channel-builds/${f.manifest.request.buildId}/darwin/Kunomax.zip`
+      key: `releases/channel-builds/${f.manifest.request.buildId}/darwin/Max.zip`
     },
     feed: { key: `releases/channel-builds/${f.manifest.request.buildId}/darwin/stable-mac.yml`, channel: 'stable' }
   }

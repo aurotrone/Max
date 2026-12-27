@@ -1,12 +1,12 @@
 ---
 sidebar_position: 15
 title: "MiniMax OAuth"
-description: "Log into MiniMax via browser OAuth and use MiniMax-M2.7 models in Kunomax Agent — no API key required"
+description: "Log into MiniMax via browser OAuth and use MiniMax-M2.7 models in Max Agent — no API key required"
 ---
 
 # MiniMax OAuth
 
-Kunomax Agent supports **MiniMax** through a browser-based OAuth login flow, using the same credentials as the [MiniMax portal](https://www.minimax.io). No API key or credit card is required — log in once and Kunomax automatically refreshes your session.
+Max Agent supports **MiniMax** through a browser-based OAuth login flow, using the same credentials as the [MiniMax portal](https://www.minimax.io). No API key or credit card is required — log in once and Max automatically refreshes your session.
 
 The transport reuses the `anthropic_messages` adapter (MiniMax exposes an Anthropic Messages-compatible endpoint at `/anthropic`), so all existing tool-calling, streaming, and context features work without any adapter changes.
 
@@ -26,7 +26,7 @@ The transport reuses the `anthropic_messages` adapter (MiniMax exposes an Anthro
 ## Prerequisites
 
 - Python 3.9+
-- Kunomax Agent installed
+- Max Agent installed
 - A MiniMax account at [minimax.io](https://www.minimax.io) (global) or [minimaxi.com](https://www.minimaxi.com) (China)
 - A browser available on the local machine (or use `--no-browser` for remote sessions)
 
@@ -34,24 +34,24 @@ The transport reuses the `anthropic_messages` adapter (MiniMax exposes an Anthro
 
 ```bash
 # Launch the provider and model picker
-kunomax model
+max model
 # → Select "MiniMax (OAuth)" from the provider list
-# → Kunomax opens your browser to the MiniMax authorization page
+# → Max opens your browser to the MiniMax authorization page
 # → Approve access in the browser
 # → Select a model (MiniMax-M2.7 or MiniMax-M2.7-highspeed)
 # → Start chatting
 
-kunomax
+max
 ```
 
-After the first login, credentials are stored under `~/.kunomax/auth.json` and are refreshed automatically before each session.
+After the first login, credentials are stored under `~/.max/auth.json` and are refreshed automatically before each session.
 
 ## Logging In Manually
 
 You can trigger a login without going through the model picker:
 
 ```bash
-kunomax auth add minimax-oauth
+max auth add minimax-oauth
 ```
 
 ### China region
@@ -59,7 +59,7 @@ kunomax auth add minimax-oauth
 If your account is on the China platform (`minimaxi.com`), use the API-key-based `minimax-cn` provider instead — `minimax-cn` is registered with `auth_type="api_key"` only (no OAuth flow). Configure `MINIMAX_CN_API_KEY` (and optionally `MINIMAX_CN_BASE_URL`) directly:
 
 ```bash
-echo 'MINIMAX_CN_API_KEY=your-key' >> ~/.kunomax/.env
+echo 'MINIMAX_CN_API_KEY=your-key' >> ~/.max/.env
 ```
 
 ### Remote / headless sessions
@@ -67,27 +67,27 @@ echo 'MINIMAX_CN_API_KEY=your-key' >> ~/.kunomax/.env
 On servers or containers where no browser is available:
 
 ```bash
-kunomax auth add minimax-oauth --no-browser
+max auth add minimax-oauth --no-browser
 ```
 
-Kunomax will print the verification URL and user code — open the URL on any device and enter the code when prompted.
+Max will print the verification URL and user code — open the URL on any device and enter the code when prompted.
 
 ## The OAuth Flow
 
-Kunomax implements a PKCE browser OAuth flow against the MiniMax OAuth endpoints:
+Max implements a PKCE browser OAuth flow against the MiniMax OAuth endpoints:
 
-1. Kunomax generates a PKCE verifier / challenge pair and a random state value.
+1. Max generates a PKCE verifier / challenge pair and a random state value.
 2. It POSTs to `{base_url}/oauth/code` with the challenge and receives a `user_code` and `verification_uri`.
 3. Your browser opens `verification_uri`. If prompted, enter the `user_code`.
-4. Kunomax polls `{base_url}/oauth/token` until the token arrives (or the deadline passes).
-5. Tokens (`access_token`, `refresh_token`, expiry) are saved to `~/.kunomax/auth.json` under the `minimax-oauth` key.
+4. Max polls `{base_url}/oauth/token` until the token arrives (or the deadline passes).
+5. Tokens (`access_token`, `refresh_token`, expiry) are saved to `~/.max/auth.json` under the `minimax-oauth` key.
 
 Token refresh (standard OAuth `refresh_token` grant) runs automatically at each session start when the access token is within 60 seconds of expiry.
 
 ## Checking Login Status
 
 ```bash
-kunomax doctor
+max doctor
 ```
 
 The `◆ Auth Providers` section will show:
@@ -105,7 +105,7 @@ or, if not logged in:
 ## Switching Models
 
 ```bash
-kunomax model
+max model
 # → Select "MiniMax (OAuth)"
 # → Pick from the model list
 ```
@@ -113,13 +113,13 @@ kunomax model
 Or set the model directly:
 
 ```bash
-kunomax config set model.default MiniMax-M2.7
-kunomax config set model.provider minimax-oauth
+max config set model.default MiniMax-M2.7
+max config set model.provider minimax-oauth
 ```
 
 ## Configuration Reference
 
-After login, `~/.kunomax/config.yaml` will contain entries similar to:
+After login, `~/.max/config.yaml` will contain entries similar to:
 
 ```yaml
 model:
@@ -140,10 +140,10 @@ model:
 All of the following resolve to `minimax-oauth`:
 
 ```bash
-kunomax chat --provider minimax-oauth    # canonical
-kunomax chat --provider minimax-portal   # alias
-kunomax chat --provider minimax-global   # alias
-kunomax chat --provider minimax_oauth    # alias (underscore form)
+max chat --provider minimax-oauth    # canonical
+max chat --provider minimax-portal   # alias
+max chat --provider minimax-global   # alias
+max chat --provider minimax_oauth    # alias (underscore form)
 ```
 
 ## Environment Variables
@@ -155,10 +155,10 @@ The `minimax-oauth` provider does **not** use `MINIMAX_API_KEY` or `MINIMAX_BASE
 | `MINIMAX_API_KEY` | Used by `minimax` provider only — ignored for `minimax-oauth` |
 | `MINIMAX_CN_API_KEY` | Used by `minimax-cn` provider only — ignored for `minimax-oauth` |
 
-To use `minimax-oauth` as the active provider, set `model.provider: minimax-oauth` in `config.yaml` (use `kunomax setup` for the guided flow), or pass `--provider minimax-oauth` for a single invocation:
+To use `minimax-oauth` as the active provider, set `model.provider: minimax-oauth` in `config.yaml` (use `max setup` for the guided flow), or pass `--provider minimax-oauth` for a single invocation:
 
 ```bash
-kunomax chat --provider minimax-oauth
+max chat --provider minimax-oauth
 ```
 
 ## Models
@@ -176,52 +176,52 @@ Both models support up to 200,000 tokens of context.
 
 ### Token expired — not re-logging in automatically
 
-Kunomax refreshes the token on every session start if it is within 60 seconds of expiry. If the access token is already expired (for example, after a long offline period), the refresh happens automatically on the next request. If refresh fails with `refresh_token_reused` or `invalid_grant`, Kunomax marks the session as requiring re-login.
+Max refreshes the token on every session start if it is within 60 seconds of expiry. If the access token is already expired (for example, after a long offline period), the refresh happens automatically on the next request. If refresh fails with `refresh_token_reused` or `invalid_grant`, Max marks the session as requiring re-login.
 
-When the refresh failure is terminal (HTTP 4xx, `invalid_grant`, revoked grant, etc.), Kunomax marks the refresh token as dead and quarantines it locally so it doesn't keep replaying the doomed exchange. The agent surfaces a single "re-authentication required" message and stays out of the way until you log in again.
+When the refresh failure is terminal (HTTP 4xx, `invalid_grant`, revoked grant, etc.), Max marks the refresh token as dead and quarantines it locally so it doesn't keep replaying the doomed exchange. The agent surfaces a single "re-authentication required" message and stays out of the way until you log in again.
 
-**Fix:** run `kunomax auth add minimax-oauth` again to start a fresh login. The quarantine clears on the next successful exchange.
+**Fix:** run `max auth add minimax-oauth` again to start a fresh login. The quarantine clears on the next successful exchange.
 
 ### Authorization timed out
 
-The device-code flow has a finite expiry window. If you don't approve the login in time, Kunomax raises a timeout error.
+The device-code flow has a finite expiry window. If you don't approve the login in time, Max raises a timeout error.
 
-**Fix:** re-run `kunomax auth add minimax-oauth` (or `kunomax model`). The flow starts fresh.
+**Fix:** re-run `max auth add minimax-oauth` (or `max model`). The flow starts fresh.
 
 ### State mismatch (possible CSRF)
 
-Kunomax detected that the `state` value returned by the authorization server does not match what it sent.
+Max detected that the `state` value returned by the authorization server does not match what it sent.
 
 **Fix:** re-run the login. If it persists, check for a proxy or redirect that is modifying the OAuth response.
 
 ### Logging in from a remote server
 
-If `kunomax` cannot open a browser window, use `--no-browser`:
+If `max` cannot open a browser window, use `--no-browser`:
 
 ```bash
-kunomax auth add minimax-oauth --no-browser
+max auth add minimax-oauth --no-browser
 ```
 
-Kunomax prints the URL and code. Open the URL on any device and complete the flow there.
+Max prints the URL and code. Open the URL on any device and complete the flow there.
 
 ### "Not logged into MiniMax OAuth" error at runtime
 
 The auth store has no credentials for `minimax-oauth`. You have not logged in yet, or the credential file was deleted.
 
-**Fix:** run `kunomax model` and select MiniMax (OAuth), or run `kunomax auth add minimax-oauth`.
+**Fix:** run `max model` and select MiniMax (OAuth), or run `max auth add minimax-oauth`.
 
 ### "Provider 'minimax-oauth' is set in config.yaml but no credentials were found"
 
 The main agent or an auxiliary task (compression, vision, …) is pinned to `minimax-oauth` and the auth store has no login. There is no `MINIMAX_API_KEY`-style environment variable for the OAuth provider — `MINIMAX_API_KEY` belongs to the plain API-key `minimax` provider.
 
-**Fix:** run `kunomax auth add minimax-oauth` to sign in, or switch that provider to `minimax` with an API key.
+**Fix:** run `max auth add minimax-oauth` to sign in, or switch that provider to `minimax` with an API key.
 
 ## Logging Out
 
 To remove stored MiniMax OAuth credentials:
 
 ```bash
-kunomax auth logout minimax-oauth
+max auth logout minimax-oauth
 ```
 
 ## See Also
@@ -229,4 +229,4 @@ kunomax auth logout minimax-oauth
 - [AI Providers reference](../integrations/providers.md)
 - [Environment Variables](../reference/environment-variables.md)
 - [Configuration](../user-guide/configuration.mdx)
-- [kunomax doctor](../reference/cli-commands.md)
+- [max doctor](../reference/cli-commands.md)

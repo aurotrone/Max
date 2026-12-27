@@ -17,7 +17,7 @@ import {
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-source-mig-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-source-mig-'))
   tempDirs.push(dir)
 
   return dir
@@ -53,15 +53,15 @@ function makeStableStamp(overrides: Partial<InstallStamp> = {}): InstallStamp {
 function makeInspection(overrides: Partial<SourceInspectionReport> = {}): SourceInspectionReport {
   return {
     found: true,
-    source_root: '/home/u/.kunomax/kunomax-agent',
+    source_root: '/home/u/.max/max-agent',
     detected_via: ['default_root', 'cli_shim'],
-    kunomax_home: '/home/u/.kunomax',
+    max_home: '/home/u/.max',
     git: {
       is_git_repo: true,
       is_worktree: false,
       is_clean: true,
       has_unpushed_commits: false,
-      origin_url: 'https://github.com/aurotrone/kunomax.git',
+      origin_url: 'https://github.com/aurotrone/max.git',
       is_official_origin: true,
       branch: 'main',
       commit: '1111111111111',
@@ -87,12 +87,12 @@ function makeInspection(overrides: Partial<SourceInspectionReport> = {}): Source
       {
         kind: 'systemd_user',
         profile: 'default',
-        identifier: 'kunomax-gateway.service',
-        path: '/home/u/.config/systemd/user/kunomax-gateway.service',
+        identifier: 'max-gateway.service',
+        path: '/home/u/.config/systemd/user/max-gateway.service',
         enabled: true
       }
     ],
-    cli_shims: ['/home/u/.local/bin/kunomax'],
+    cli_shims: ['/home/u/.local/bin/max'],
     dangling_shims: [],
     gui_leftovers: [],
     stale_install_keys: [],
@@ -106,12 +106,12 @@ function makeMigrationResult(overrides: Partial<SourceMigrationExecutionResult> 
   return {
     ok: true,
     status: 'switched_only',
-    source_root: '/home/u/.kunomax/kunomax-agent',
+    source_root: '/home/u/.max/max-agent',
     deleted_checkout: false,
     stopped_pids: [12345],
-    removed_services: ['kunomax-gateway.service'],
-    reregistered_services: ['kunomax-gateway.service'],
-    removed_shims: ['/home/u/.local/bin/kunomax'],
+    removed_services: ['max-gateway.service'],
+    reregistered_services: ['max-gateway.service'],
+    removed_shims: ['/home/u/.local/bin/max'],
     removed_gui_leftovers: [],
     removed_runtime_trees: [],
     pruned_config_keys: [],
@@ -135,14 +135,14 @@ function makeDeps(overrides: Partial<SourceMigrationGuardDeps> = {}) {
 
   const deps: SourceMigrationGuardDeps = {
     dialog,
-    appName: 'Kunomax Agent',
+    appName: 'Max Agent',
     isPackaged: true,
     installStamp: makeStableStamp(),
     userDataDir,
-    kunomaxHome: '/home/u/.kunomax',
-    payloadRoot: '/Applications/Kunomax Agent.app/Contents/Resources/agent-payload',
+    maxHome: '/home/u/.max',
+    payloadRoot: '/Applications/Max Agent.app/Contents/Resources/agent-payload',
     env: {},
-    argv: ['Kunomax Agent'],
+    argv: ['Max Agent'],
     inspectSource,
     migrateSource,
     afterMigrate,
@@ -187,7 +187,7 @@ describe('guardSourceToBundleMigration', () => {
     expect(ephemeral.inspectSource).not.toHaveBeenCalled()
   })
 
-  it('explains and changes nothing while the old source install is running kunomax update (#125437 V)', async () => {
+  it('explains and changes nothing while the old source install is running max update (#125437 V)', async () => {
     const { deps, dialog, migrateSource, userDataDir } = makeDeps({
       // The update's autostash makes the checkout read as modified, which alone would defer silently.
       inspectSource: vi.fn(async () => {
@@ -209,7 +209,7 @@ describe('guardSourceToBundleMigration', () => {
     expect(migrateSource).not.toHaveBeenCalled()
     expect(dialog.showMessageBox).toHaveBeenCalledTimes(1)
     expect(dialog.showMessageBox).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Your previous Kunomax Agent install is still updating' })
+      expect.objectContaining({ message: 'Your previous Max Agent install is still updating' })
     )
     expect(String(dialog.showMessageBox.mock.calls[0]?.[0]?.detail)).toContain('process 4242')
     expect(readSourceMigrationPreference(userDataDir)).toBeNull() // the next launch checks again
@@ -221,13 +221,13 @@ describe('guardSourceToBundleMigration', () => {
     await expect(guardSourceToBundleMigration(deps)).resolves.toEqual({
       action: 'continue',
       reason: 'migrated-switched-over',
-      sourceRoot: '/home/u/.kunomax/kunomax-agent'
+      sourceRoot: '/home/u/.max/max-agent'
     })
 
     expect(dialog.showMessageBox).not.toHaveBeenCalled()
     expect(migrateSource).toHaveBeenCalledWith(
       expect.objectContaining({
-        sourceRoot: '/home/u/.kunomax/kunomax-agent',
+        sourceRoot: '/home/u/.max/max-agent',
         allowDowngrade: false,
         forceStop: false
       })
@@ -236,7 +236,7 @@ describe('guardSourceToBundleMigration', () => {
     expect(readSourceMigrationPreference(userDataDir)).toEqual({
       dismissed: true,
       outcome: 'switched-over',
-      sourceRoot: '/home/u/.kunomax/kunomax-agent'
+      sourceRoot: '/home/u/.max/max-agent'
     })
   })
 
@@ -385,7 +385,7 @@ describe('guardSourceToBundleMigration', () => {
     await expect(guardSourceToBundleMigration(deps)).resolves.toEqual({
       action: 'continue',
       reason: 'migrated-switched-over',
-      sourceRoot: '/home/u/.kunomax/kunomax-agent'
+      sourceRoot: '/home/u/.max/max-agent'
     })
 
     expect(dialog.showMessageBox).toHaveBeenCalledTimes(1)
@@ -424,7 +424,7 @@ describe('guardSourceToBundleMigration', () => {
 
   it('keeps a remembered decline for A after switching B', async () => {
     const { deps, dialog, inspectSource, migrateSource } = makeDeps()
-    const otherRoot = '/other/home/.kunomax/kunomax-agent'
+    const otherRoot = '/other/home/.max/max-agent'
     inspectSource
       .mockResolvedValueOnce(makeInspection({ downgrade_risk: { ...makeInspection().downgrade_risk, schema_newer: true } }))
       .mockResolvedValueOnce(makeInspection({ source_root: otherRoot }))
@@ -449,7 +449,7 @@ describe('guardSourceToBundleMigration', () => {
           running_gateway_pids: [],
           services: [],
           cli_shims: [],
-          dangling_shims: ['/home/u/.local/bin/kunomax']
+          dangling_shims: ['/home/u/.local/bin/max']
         })
       ),
       migrateSource: vi.fn(async () =>
@@ -466,9 +466,9 @@ describe('guardSourceToBundleMigration', () => {
   })
 
   describe('accepted migration that left source launchers behind', () => {
-    const keptRoot = '/home/u/.kunomax/kunomax-agent'
-    const staleLauncher = 'C:\\Users\\u\\.kunomax\\bin\\kunomax.cmd'
-    const liveLauncher = '/home/u/.local/bin/kunomax'
+    const keptRoot = '/home/u/.max/max-agent'
+    const staleLauncher = 'C:\\Users\\u\\.max\\bin\\max.cmd'
+    const liveLauncher = '/home/u/.local/bin/max'
 
     function danglingReport(overrides: Partial<SourceInspectionReport> = {}): SourceInspectionReport {
       return makeInspection({
@@ -773,7 +773,7 @@ describe('guardSourceToBundleMigration', () => {
       }
 
       // A different checkout needs a fresh migration, not a repair of the previous launchers.
-      const otherRoot = '/home/u/src/other-kunomax'
+      const otherRoot = '/home/u/src/other-max'
       const other = makeDeps({
         inspectSource: vi.fn(async () => makeInspection({ source_root: otherRoot, repairable_shims: [staleLauncher] }))
       })
@@ -790,7 +790,7 @@ describe('guardSourceToBundleMigration', () => {
       const report = makeInspection({
         running_gateway_pids: [],
         services: [
-          { kind: 'pending_reregister', profile: 'default', identifier: 'kunomax-gateway', path: null, enabled: true }
+          { kind: 'pending_reregister', profile: 'default', identifier: 'max-gateway', path: null, enabled: true }
         ],
         cli_shims: []
       })
@@ -819,7 +819,7 @@ describe('accepted migration source root', () => {
     await expect(guardSourceToBundleMigration(partial.deps)).resolves.toEqual({
       action: 'continue',
       reason: 'migrated-partial',
-      sourceRoot: '/home/u/.kunomax/kunomax-agent'
+      sourceRoot: '/home/u/.max/max-agent'
     })
 
     const [notice] = partial.dialog.showMessageBox.mock.calls[0]!

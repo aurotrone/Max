@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
-import { getActionStatus, runDebugShare, setApiRequestConnection, setApiRequestProfile } from '@/kunomax'
+import type * as MaxApi from '@/max'
+import { getActionStatus, runDebugShare, setApiRequestConnection, setApiRequestProfile } from '@/max'
 import { $desktopActionTasks } from '@/store/activity'
 import { $confirmRequest, settleConfirm } from '@/store/confirm'
 
@@ -22,8 +22,8 @@ function spawn(name: string) {
   return Promise.resolve({ name, ok: true, pid: 1000 + runs[name] })
 }
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getActionStatus: vi.fn(async (name: string) => ({
     exit_code: running[name] ? null : 0,
     lines: [`${name} run ${runs[name]} output`],
@@ -111,9 +111,9 @@ describe('MaintenancePanel debug share', () => {
   // Profile shortcuts stay live behind the modal: the upload must publish the
   // logs of the profile the user confirmed for, not whichever is active later.
   it('uploads the profile that was active when the confirmation opened', async () => {
-    const actual = await vi.importActual<typeof KunomaxApi>('@/kunomax')
+    const actual = await vi.importActual<typeof MaxApi>('@/max')
     const api = vi.fn(async (_request: { connectionId?: string; path: string; profile?: string }) => NOUS_SHARE)
-    vi.stubGlobal('kunomaxDesktop', { api })
+    vi.stubGlobal('maxDesktop', { api })
     vi.mocked(runDebugShare).mockImplementationOnce(actual.runDebugShare)
     setApiRequestConnection('gw-a')
     setApiRequestProfile('alpha')
@@ -135,19 +135,19 @@ describe('MaintenancePanel debug share', () => {
     }
   })
 
-  // `kunomax debug share --nous`, never the public paste: the consent the request carries is the
-  // Kunomax one, so an older backend (whose route only knows `consent`) refuses instead of pasting.
-  it('asks for Kunomax-private consent and sends only that consent', async () => {
-    const actual = await vi.importActual<typeof KunomaxApi>('@/kunomax')
+  // `max debug share --nous`, never the public paste: the consent the request carries is the
+  // Max one, so an older backend (whose route only knows `consent`) refuses instead of pasting.
+  it('asks for Max-private consent and sends only that consent', async () => {
+    const actual = await vi.importActual<typeof MaxApi>('@/max')
     const api = vi.fn(async (_request: { body?: unknown; path: string }) => NOUS_SHARE)
-    vi.stubGlobal('kunomaxDesktop', { api })
+    vi.stubGlobal('maxDesktop', { api })
     vi.mocked(runDebugShare).mockImplementationOnce(actual.runDebugShare)
 
     try {
       render(<MaintenancePanel />)
 
       await act(async () => void fireEvent.click(button('Debug share')))
-      expect($confirmRequest.get()?.title).toBe('Send debug report privately to the Kunomax team?')
+      expect($confirmRequest.get()?.title).toBe('Send debug report privately to the Max team?')
       expect($confirmRequest.get()?.description).toMatch(/not a public paste/)
       await act(async () => settleConfirm(true))
 
@@ -158,21 +158,21 @@ describe('MaintenancePanel debug share', () => {
     }
   })
 
-  it('shows the private Kunomax reference, not public paste links', async () => {
+  it('shows the private Max reference, not public paste links', async () => {
     render(<MaintenancePanel />)
 
     await act(async () => void fireEvent.click(button('Debug share')))
     await act(async () => settleConfirm(true))
 
-    expect(await screen.findByText('Sent privately to the Kunomax team')).toBeTruthy()
+    expect(await screen.findByText('Sent privately to the Max team')).toBeTruthy()
     expect(screen.getByText('Staff link: https://portal.example/diag/diag-123')).toBeTruthy()
     expect(screen.getByText('Reference ID: diag-123')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Copy ID' })).toBeTruthy()
   })
 
   // An older backend only knows the public-paste `consent` field and refuses `nous_consent`
-  // with this exact 400: nothing was sent, and the user must update Kunomax, not retry.
-  it('says the connected Kunomax is too old when it refuses the private share', async () => {
+  // with this exact 400: nothing was sent, and the user must update Max, not retry.
+  it('says the connected Max is too old when it refuses the private share', async () => {
     vi.mocked(runDebugShare).mockRejectedValueOnce(
       new Error('400: {"detail":"Debug share requires explicit consent (consent: true)"}')
     )
@@ -181,7 +181,7 @@ describe('MaintenancePanel debug share', () => {
     await act(async () => void fireEvent.click(button('Debug share')))
     await act(async () => settleConfirm(true))
 
-    expect(await screen.findByText(/too old for private debug sharing\. Update Kunomax/)).toBeTruthy()
+    expect(await screen.findByText(/too old for private debug sharing\. Update Max/)).toBeTruthy()
     expect(screen.queryByText(/requires explicit consent/)).toBeNull()
   })
 

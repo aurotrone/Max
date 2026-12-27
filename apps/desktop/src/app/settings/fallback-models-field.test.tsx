@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as Kunomax from '@/kunomax'
+import type * as Max from '@/max'
 
 // Radix Select calls scrollIntoView / pointer-capture APIs jsdom lacks.
 beforeAll(() => {
@@ -13,8 +13,8 @@ beforeAll(() => {
 
 const getGlobalModelOptions = vi.fn()
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof Kunomax>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof Max>()),
   getGlobalModelOptions: () => getGlobalModelOptions()
 }))
 
@@ -27,7 +27,7 @@ beforeEach(() => {
     providers: [
       { name: 'GitHub Copilot', slug: 'copilot', models: ['gpt-5-mini', 'gpt-5.4-mini'] },
       { name: 'OpenAI Codex', slug: 'openai-codex', models: ['gpt-5.4-mini'] },
-      { name: 'Kunomax', slug: 'nous', models: ['hermes-4'] }
+      { name: 'Max', slug: 'nous', models: ['hermes-4'] }
     ]
   })
 })

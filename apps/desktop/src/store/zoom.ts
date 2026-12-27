@@ -13,11 +13,11 @@ import { atom } from 'nanostores'
 export const $zoomPercent = atom<number>(100)
 
 export function setZoomPercent(percent: number): void {
-  window.kunomaxDesktop?.zoom?.setPercent(percent)
+  window.maxDesktop?.zoom?.setPercent(percent)
 }
 
-if (typeof window !== 'undefined' && window.kunomaxDesktop?.zoom) {
-  const zoom = window.kunomaxDesktop.zoom
+if (typeof window !== 'undefined' && window.maxDesktop?.zoom) {
+  const zoom = window.maxDesktop.zoom
   let receivedZoomChange = false
 
   zoom.onChanged(({ percent }) => {

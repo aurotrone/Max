@@ -6,7 +6,7 @@ description: "How the ACP adapter works: lifecycle, sessions, event bridge, appr
 
 # ACP Internals
 
-`kunomax acp` is an async JSON-RPC stdio server that shows an editor the sessions of the profile's gateway daemon. The daemon runs the agent, its tools and its MCP servers; the ACP process never builds an `AIAgent`.
+`max acp` is an async JSON-RPC stdio server that shows an editor the sessions of the profile's gateway daemon. The daemon runs the agent, its tools and its MCP servers; the ACP process never builds an `AIAgent`.
 
 Key implementation files:
 
@@ -24,10 +24,10 @@ Key implementation files:
 ## Boot flow
 
 ```text
-kunomax acp / kunomax-acp / python -m acp_adapter
+max acp / max-acp / python -m acp_adapter
   -> acp_adapter.entry.main()
   -> parse --version / --check / --setup before server startup
-  -> load ~/.kunomax/.env
+  -> load ~/.max/.env
   -> configure stderr logging
   -> construct GatewayACPAgent
   -> acp.run_agent(agent, use_unstable_protocol=True)
@@ -82,17 +82,17 @@ calls to the same tool can finish in any order.
 
 Mapping:
 
-- `allow_once` -> Kunomax `once`
-- `allow_session` -> Kunomax `session`
-- `allow_always` -> Kunomax `always`
-- reject options -> Kunomax `deny`
+- `allow_once` -> Max `once`
+- `allow_session` -> Max `session`
+- `allow_always` -> Max `always`
+- reject options -> Max `deny`
 
 A dismissed card or a lost editor connection is not an answer: the prompt stays open in the gateway,
 where another client can still answer it.
 
 ### Tool rendering helpers
 
-`acp_adapter/tools.py` maps Kunomax tools to ACP tool kinds and builds editor-facing content.
+`acp_adapter/tools.py` maps Max tools to ACP tool kinds and builds editor-facing content.
 
 Examples:
 
@@ -116,7 +116,7 @@ prompt(..., session_id)
 ```
 
 A turn that ends in a terminal failure (provider refusal, non-retryable error, exhausted
-retries, interrupt before any reply) is closed by the core loop with a Kunomax-authored
+retries, interrupt before any reply) is closed by the core loop with a Max-authored
 assistant row ("Your request was not processed…" / "This turn did not complete…") so the
 durable transcript never ends on an open `user` row. Without it the next prompt would be
 merged into the failed request and replayed. Context-overflow failures are exempt: their
@@ -145,12 +145,12 @@ keeps running:
 
 ACP does not implement its own auth store.
 
-Instead it reuses Kunomax' runtime resolver:
+Instead it reuses Max' runtime resolver:
 
 - `acp_adapter/auth.py`
-- `kunomax_cli/runtime_provider.py`
+- `max_cli/runtime_provider.py`
 
-So ACP advertises and uses the currently configured Kunomax provider/credentials. It also always advertises a terminal setup auth method (`kunomax-setup`, args `--setup`) so first-run ACP clients can open Kunomax' interactive model/provider configuration before starting a normal ACP session.
+So ACP advertises and uses the currently configured Max provider/credentials. It also always advertises a terminal setup auth method (`max-setup`, args `--setup`) so first-run ACP clients can open Max' interactive model/provider configuration before starting a normal ACP session.
 
 ## Working directory binding
 
@@ -166,6 +166,6 @@ The gateway keeps that cwd on the session, so file and terminal tools operate re
 ## Related files
 
 - `tests/acp_adapter/` — ACP test suite
-- `tools/toolsets.py` — `kunomax-acp` toolset definition
-- `kunomax_cli/main.py` — `kunomax acp` CLI subcommand
-- `pyproject.toml` — `[acp]` optional dependency + `kunomax-acp` script
+- `tools/toolsets.py` — `max-acp` toolset definition
+- `max_cli/main.py` — `max acp` CLI subcommand
+- `pyproject.toml` — `[acp]` optional dependency + `max-acp` script

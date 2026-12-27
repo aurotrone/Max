@@ -1,15 +1,15 @@
-import { fileUrlToNativePath } from '@kunomax/shared'
+import { fileUrlToNativePath } from '@max/shared'
 
-import type { KunomaxApiRequest, KunomaxReadFileTextResult } from '@/global'
+import type { MaxApiRequest, MaxReadFileTextResult } from '@/global'
 import { createBrowserPluginWsUrl } from '@/lib/browser-plugin-ws'
 
 type DesktopPreviewWatchBridge = Pick<
-  Window['kunomaxDesktop'],
+  Window['maxDesktop'],
   'onPreviewFileChanged' | 'stopPreviewFileWatch' | 'watchPreviewFile'
 >
 
 type DesktopPluginsBridge = Pick<
-  Window['kunomaxDesktop'],
+  Window['maxDesktop'],
   | 'adoptDesktopHalf'
   | 'desktopPluginsRoot'
   | 'getPluginWsUrl'
@@ -22,15 +22,15 @@ type DesktopPluginsBridge = Pick<
   Partial<DesktopPreviewWatchBridge>
 
 interface BrowserDesktopPluginsOptions {
-  api: <T>(request: KunomaxApiRequest) => Promise<T>
+  api: <T>(request: MaxApiRequest) => Promise<T>
   /** The page's /api/fs readers, kept for every path outside the plugins folder. */
-  files: Pick<Window['kunomaxDesktop'], 'readDir' | 'readFileText'>
+  files: Pick<Window['maxDesktop'], 'readDir' | 'readFileText'>
   /** The page's /api/fs/stat preview watcher, kept for every path outside the plugins folder. */
   previews?: DesktopPreviewWatchBridge
 }
 
 /** The runtime loader's disk door, answered by the server that serves this page: its app-level
- *  desktop-plugins folder (kunomax_cli/web_routers/desktop_plugins.py). /api/fs is the wrong
+ *  desktop-plugins folder (max_cli/web_routers/desktop_plugins.py). /api/fs is the wrong
  *  reader there: it follows the profile's SSH workspace and truncates at the preview cap. */
 export function createBrowserDesktopPluginsBridge({
   api,
@@ -61,7 +61,7 @@ export function createBrowserDesktopPluginsBridge({
     return false
   }
 
-  const readFile = (path: string) => get<KunomaxReadFileTextResult>('read', path)
+  const readFile = (path: string) => get<MaxReadFileTextResult>('read', path)
 
   const reconcile = () =>
     api<{ refused?: { name: string; reason: string }[]; touched: string[] }>({

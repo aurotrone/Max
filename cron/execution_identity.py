@@ -35,15 +35,15 @@ class _BoundCronExecution:
 
 
 _CURRENT: ContextVar[Optional[_BoundCronExecution]] = ContextVar(
-    "kunomax_cron_execution", default=None,
+    "max_cron_execution", default=None,
 )
 
 
 def enter_cron_execution(job: Mapping[str, Any], execution_id: str, record: Mapping[str, Any]) -> Token:
     """Bind this fire's identity from *record*, the ledger row of the running transition."""
     from cron.scheduler_delivery import _snapshot_delivery_job
-    from kunomax_cli.profiles import current_profile_name
-    from kunomax_constants import kunomax_home_key
+    from max_cli.profiles import current_profile_name
+    from max_constants import max_home_key
 
     execution = CronExecution(
         job_id=str(job["id"]),
@@ -54,7 +54,7 @@ def enter_cron_execution(job: Mapping[str, Any], execution_id: str, record: Mapp
         started_at=record.get("started_at"),
         profile=current_profile_name("default") or "default",
     )
-    return _CURRENT.set(_BoundCronExecution(execution, _snapshot_delivery_job(job), kunomax_home_key()))
+    return _CURRENT.set(_BoundCronExecution(execution, _snapshot_delivery_job(job), max_home_key()))
 
 
 def exit_cron_execution(token: Optional[Token]) -> None:
@@ -65,10 +65,10 @@ def exit_cron_execution(token: Optional[Token]) -> None:
 def _current_bound() -> Optional[_BoundCronExecution]:
     from agent.delegation_context import is_delegated_child_context
 
-    from kunomax_constants import kunomax_home_key
+    from max_constants import max_home_key
 
     bound = _CURRENT.get()
-    if bound is None or is_delegated_child_context() or bound.home_key != kunomax_home_key():
+    if bound is None or is_delegated_child_context() or bound.home_key != max_home_key():
         return None
     return bound
 

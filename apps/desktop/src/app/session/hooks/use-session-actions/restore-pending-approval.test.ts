@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $gateway } from '@/store/gateway'
 import { clearAllPrompts, sessionApprovalRequests } from '@/store/prompts'
-import type { SessionResumeResult } from '@/types/kunomax'
+import type { SessionResumeResult } from '@/types/max'
 
 import { restorePendingApproval } from './restore-pending-approval'
 

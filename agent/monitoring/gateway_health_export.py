@@ -46,12 +46,12 @@ _METRICS_SDK = (
 )
 # Every gauge the runtime snapshot can emit MUST be listed here or it is silently dropped.
 _OBSERVABLE_METRIC_NAMES = (
-    "kunomax.gateway.up", "kunomax.gateway.state", "kunomax.gateway.active_agents", "kunomax.gateway.busy",
-    "kunomax.gateway.drainable", "kunomax.gateway.restart_requested", "kunomax.gateway.background_work",
-    "kunomax.gateway.background_delegations", "kunomax.platform.up", "kunomax.platform.degraded",
-    "kunomax.cron.scheduler.heartbeat_age_seconds", "kunomax.cron.scheduler.last_success_age_seconds",
-    "kunomax.cron.scheduler.catch_up_occurrences", "kunomax.cron.jobs.enabled", "kunomax.cron.jobs.running",
-    "kunomax.cron.jobs.overdue", "kunomax.cron.store.writable", "kunomax.cron.store.skipped_runs",
+    "max.gateway.up", "max.gateway.state", "max.gateway.active_agents", "max.gateway.busy",
+    "max.gateway.drainable", "max.gateway.restart_requested", "max.gateway.background_work",
+    "max.gateway.background_delegations", "max.platform.up", "max.platform.degraded",
+    "max.cron.scheduler.heartbeat_age_seconds", "max.cron.scheduler.last_success_age_seconds",
+    "max.cron.scheduler.catch_up_occurrences", "max.cron.jobs.enabled", "max.cron.jobs.running",
+    "max.cron.jobs.overdue", "max.cron.store.writable", "max.cron.store.skipped_runs",
     PREVIOUS_EXIT_METRIC, MEMORY_PRESSURE_METRIC,
 )
 
@@ -98,7 +98,7 @@ class GatewayHealthExportRuntime:
                     item.shutdown()
 
         if closeables:
-            worker = threading.Thread(target=_close, name="kunomax-gateway-health-export-shutdown", daemon=True)
+            worker = threading.Thread(target=_close, name="max-gateway-health-export-shutdown", daemon=True)
             worker.start()
             worker.join(timeout=2.0)
         self.streamer = self.log_streamer = self.metric_provider = self.thread = self.stop_event = None
@@ -179,8 +179,8 @@ def _read_runtime_snapshot(config: dict[str, Any], *, events_only: bool = False)
     base = dict(gateway_snapshot.metrics[0].attributes) if gateway_snapshot.metrics else {}
     try:
         for name, read in (
-            ("kunomax.gateway.background_work", _read_background_work_count),
-            ("kunomax.gateway.background_delegations", _read_background_delegations_count),
+            ("max.gateway.background_work", _read_background_work_count),
+            ("max.gateway.background_delegations", _read_background_delegations_count),
         ):
             gateway_snapshot.metrics.append(GatewayMetric(name=name, value=read(), attributes=base))
     except Exception as exc:
@@ -219,7 +219,7 @@ def _start_metric_provider(config: dict[str, Any], sdk: dict[str, Any]) -> Any:
     reader = sdk["PeriodicExportingMetricReader"](exporter, export_interval_millis=interval_ms)
     resource = sdk["Resource"].create(_runtime_resource_attributes(config, telemetry_scope="gateway_health"))
     provider = sdk["MeterProvider"](metric_readers=[reader], resource=resource)
-    meter = provider.get_meter("kunomax.gateway.health")
+    meter = provider.get_meter("max.gateway.health")
     Observation = sdk["Observation"]
 
     def callback(name: str):
@@ -252,7 +252,7 @@ class GatewayDiagnosticLogStreamer(EmitterStreamer):
         self._provider = sdk["LoggerProvider"](resource=resource)
         self._processor = sdk["BatchLogRecordProcessor"](sdk["OTLPLogExporter"](**_exporter_kwargs(config, "logs")))
         self._provider.add_log_record_processor(self._processor)
-        self._logger = self._provider.get_logger("kunomax.gateway.diagnostics")
+        self._logger = self._provider.get_logger("max.gateway.diagnostics")
         self._sdk = sdk
         self.exported = 0
 
@@ -298,7 +298,7 @@ def start_gateway_health_export(config: dict[str, Any]) -> GatewayHealthExportRu
         try:
             sdk = otlp_exporter._require_sdk(_METRICS_SDK, auto_install=True)
         except Exception:
-            logger.warning("monitoring.gateway_health_export.enabled but OTLP SDK is unavailable; install 'kunomax-agent[otlp]'", exc_info=True)
+            logger.warning("monitoring.gateway_health_export.enabled but OTLP SDK is unavailable; install 'max-agent[otlp]'", exc_info=True)
             return GatewayHealthExportRuntime(enabled=False, reason="otlp_unavailable")
     if metrics_on and sdk is not None:
         try:
@@ -334,7 +334,7 @@ def start_gateway_health_export(config: dict[str, Any]) -> GatewayHealthExportRu
                 while not stop_event.wait(interval):
                     _emit_snapshot_events(config)
 
-            thread = threading.Thread(target=_run, name="kunomax-gateway-health-export", daemon=True)
+            thread = threading.Thread(target=_run, name="max-gateway-health-export", daemon=True)
             thread.start()
             runtime.thread = thread
         except Exception:

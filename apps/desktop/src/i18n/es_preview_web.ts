@@ -1,4 +1,4 @@
-import type { TranslationOverride } from '@kunomax/shared/i18n'
+import type { TranslationOverride } from '@max/shared/i18n'
 
 import type { Translations } from './types'
 
@@ -12,11 +12,11 @@ export const esPreviewWeb: TranslationOverride<Translations['preview']['web']> =
     'Esta dirección apunta al equipo que ejecuta tu agente, no a este. El panel del navegador carga las páginas localmente, así que un servidor de desarrollo remoto necesita un reenvío de puertos o un nombre de host accesible.',
   failedToLoad: 'No se pudo cargar la vista previa',
   tryAgain: 'Intentar de nuevo',
-  restarting: 'Kunomax se está reiniciando...',
-  askRestart: 'Pedir a Kunomax que reinicie el servidor',
-  lookingRestart: taskId => `Kunomax está buscando un servidor de vista previa para reiniciar (${taskId})`,
+  restarting: 'Max se está reiniciando...',
+  askRestart: 'Pedir a Max que reinicie el servidor',
+  lookingRestart: taskId => `Max está buscando un servidor de vista previa para reiniciar (${taskId})`,
   restartingTitle: 'Reiniciando servidor de vista previa',
-  restartingMessage: 'Kunomax está trabajando en segundo plano. Mira la consola de vista previa para ver el progreso.',
+  restartingMessage: 'Max está trabajando en segundo plano. Mira la consola de vista previa para ver el progreso.',
   startRestartFailed: message => `No se pudo iniciar el reinicio del servidor: ${message}`,
   restartFailed: 'Falló el reinicio del servidor',
   hideConsole: 'Ocultar consola de vista previa',
@@ -28,17 +28,17 @@ export const esPreviewWeb: TranslationOverride<Translations['preview']['web']> =
   reload: 'Recargar página',
   address: 'Dirección',
   addressPlaceholder: 'Introduce una dirección',
-  blankPageBody: 'Escribe una dirección arriba para navegar o pide a Kunomax que abra una página.',
+  blankPageBody: 'Escribe una dirección arriba para navegar o pide a Max que abra una página.',
   finishedRestarting: message =>
-    `Kunomax terminó de reiniciar el servidor de vista previa${message ? `: ${message}` : ''}`,
+    `Max terminó de reiniciar el servidor de vista previa${message ? `: ${message}` : ''}`,
   failedRestarting: message => `Falló el reinicio del servidor: ${message}`,
   unknownError: 'error desconocido',
   restartedTitle: 'Servidor de vista previa reiniciado',
   reloadingNow: 'Recargando la vista previa ahora.',
   restartFailedTitle: 'Falló el reinicio de la vista previa',
-  restartFailedMessage: 'Kunomax no pudo reiniciar el servidor.',
+  restartFailedMessage: 'Max no pudo reiniciar el servidor.',
   stillWorking:
-    'Kunomax sigue trabajando, pero aún no llegó ningún resultado de reinicio. Puede que el comando del servidor siga en primer plano.',
+    'Max sigue trabajando, pero aún no llegó ningún resultado de reinicio. Puede que el comando del servidor siga en primer plano.',
   workspaceReloading: 'El espacio de trabajo cambió, recargando vista previa',
   fileChanged: url => `Archivo cambiado, recargando vista previa: ${url}`,
   filesChanged: (count, url) => `${count} cambios de archivo, recargando vista previa: ${url}`,

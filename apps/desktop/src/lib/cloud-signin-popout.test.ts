@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 
-// Only the main window mounts onboarding: a pop-out's "Sign in to Kunomax" asks the main window to run
-// the Kunomax sign-in (electron/cloud-signin-window.ts) instead of starting a flow nothing renders.
+// Only the main window mounts onboarding: a pop-out's "Sign in to Max" asks the main window to run
+// the Max sign-in (electron/cloud-signin-window.ts) instead of starting a flow nothing renders.
 
 const aux = vi.hoisted(() => ({ value: true }))
 const startCloudNousSignIn = vi.hoisted(() => vi.fn(() => undefined))
@@ -31,22 +31,22 @@ const { $desktopOnboarding } = await import('@/store/onboarding')
 
 const nousSignInSucceeds = () => {
   const before = $desktopOnboarding.get()
-  $desktopOnboarding.set({ ...before, flow: { provider: { id: 'nous', name: 'Kunomax' }, status: 'success' } as never })
+  $desktopOnboarding.set({ ...before, flow: { provider: { id: 'nous', name: 'Max' }, status: 'success' } as never })
   $desktopOnboarding.set(before)
 }
 
 afterEach(() => {
   clearNotifications()
   vi.clearAllMocks()
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
 })
 
-it("a pop-out's Sign in to Kunomax runs in the main window, which starts the Kunomax sign-in", async () => {
+it("a pop-out's Sign in to Max runs in the main window, which starts the Max sign-in", async () => {
   const requestCloudSignIn = vi.fn()
   const queue = { pending: false }
   let poke: (() => void) | null = null
   const take = async () => ((queue.pending = false), true)
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = {
+  ;(window as { maxDesktop?: unknown }).maxDesktop = {
     onCloudSignInRequested: (callback: () => void) => ((poke = callback), () => undefined),
     requestCloudSignIn: () => ((queue.pending = true), requestCloudSignIn()),
     takeCloudSignInRequest: async () => (queue.pending ? take() : false)
@@ -70,12 +70,12 @@ it("a pop-out's Sign in to Kunomax runs in the main window, which starts the Kun
 })
 
 // A pop-out opened on a Cloud machine whose login was refused is parked at its open: no row to
-// click. The user's Sign in to Kunomax (run by the main window) is their request to reach it, so its
+// click. The user's Sign in to Max (run by the main window) is their request to reach it, so its
 // success reaches every window, and the parked one redials; a window that is up stays as it is.
 it("the main window's successful sign-in redials the pop-out parked on the refusal", async () => {
   let signedIn: (() => void) | null = null
   const cloudSignInDone = vi.fn(() => signedIn!())
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = {
+  ;(window as { maxDesktop?: unknown }).maxDesktop = {
     cloudSignInDone,
     onCloudSignedIn: (callback: () => void) => ((signedIn = callback), () => undefined),
     onCloudSignInRequested: () => () => undefined,
@@ -92,7 +92,7 @@ it("the main window's successful sign-in redials the pop-out parked on the refus
   aux.value = false
   const stop = listenForCloudSignIn(() => void redialParkedCloudWindowMachine())
   await vi.waitFor(() => expect(startCloudNousSignIn).toHaveBeenCalledOnce())
-  // The sign-in succeeded (the onboarding flow every Kunomax sign-in settles through).
+  // The sign-in succeeded (the onboarding flow every Max sign-in settles through).
   nousSignInSucceeds()
 
   expect(cloudSignInDone).toHaveBeenCalledOnce()
@@ -107,13 +107,13 @@ it("the main window's successful sign-in redials the pop-out parked on the refus
 })
 
 // The prompt is not the only way to sign in: Settings → Machines or Providers, onboarding, or another
-// window's prompt. Whichever ran it, a successful Kunomax sign-in is the one signal: every window
+// window's prompt. Whichever ran it, a successful Max sign-in is the one signal: every window
 // retires its stale Sign in again prompt (which would otherwise stop the redial before it starts)
 // and the window parked on the refusal redials.
-it('a Kunomax sign-in from any entry point retires the stale prompt and redials the parked window', async () => {
+it('a Max sign-in from any entry point retires the stale prompt and redials the parked window', async () => {
   let signedIn: (() => void) | null = null
   const cloudSignInDone = vi.fn(() => signedIn!())
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = {
+  ;(window as { maxDesktop?: unknown }).maxDesktop = {
     cloudSignInDone,
     onCloudSignedIn: (callback: () => void) => ((signedIn = callback), () => undefined),
     onCloudSignInRequested: () => () => undefined,

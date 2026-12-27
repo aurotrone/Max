@@ -1,8 +1,8 @@
-import { userDeviceAgentKey } from '@kunomax/shared'
+import { userDeviceAgentKey } from '@max/shared'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxGateway } from '@/api/client'
+import type { MaxGateway } from '@/api/client'
 import { closeSecondaryGateways, ensureGatewayForAgent, type ScopedServerRequest, setPrimaryGatewayConnection } from '@/store/gateway'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $connection, $gatewayState } from '@/store/session'
@@ -108,7 +108,7 @@ async function flushAsync() {
 describe('the primary socket speaks for the connection it was dialed for', () => {
   const realWs = globalThis.WebSocket
   const requests: ScopedServerRequest[] = []
-  let primary: KunomaxGateway | null = null
+  let primary: MaxGateway | null = null
 
   function Harness() {
     useGatewayBoot({
@@ -121,7 +121,7 @@ describe('the primary socket speaks for the connection it was dialed for', () =>
       },
       onConnectionReady: () => undefined,
       onGatewayReady: gateway => void (primary = gateway),
-      refreshKunomaxConfig: async () => undefined,
+      refreshMaxConfig: async () => undefined,
       refreshSessions: async () => undefined
     })
 
@@ -138,7 +138,7 @@ describe('the primary socket speaks for the connection it was dialed for', () =>
     $activeGatewayProfile.set('default')
     $connection.set(null)
     $gatewayState.set('idle')
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = {
+    ;(window as { maxDesktop?: unknown }).maxDesktop = {
       getBootProgress: vi.fn(async () => ({ error: null, message: '', phase: 'init', progress: 0, running: true })),
       getConnection: vi.fn(async () => tower),
       getConnectionFor: vi.fn(async () => ({ ...spark, profile: 'work', sharedPrimary: true })),
@@ -159,7 +159,7 @@ describe('the primary socket speaks for the connection it was dialed for', () =>
     cleanup()
     takeGatewaySurvivor()?.gateway.close()
     closeSecondaryGateways()
-    delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as { maxDesktop?: unknown }).maxDesktop
     globalThis.WebSocket = realWs
     vi.useRealTimers()
   })

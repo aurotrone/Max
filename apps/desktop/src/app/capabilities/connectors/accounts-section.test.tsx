@@ -1,5 +1,5 @@
-import type { ConnectorAccountRow, ConnectorAccountsRenameParams, ConnectorAccountsResult } from '@kunomax/shared'
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import type { ConnectorAccountRow, ConnectorAccountsRenameParams, ConnectorAccountsResult } from '@max/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'

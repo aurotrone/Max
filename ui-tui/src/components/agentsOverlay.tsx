@@ -1,5 +1,5 @@
-import { Box, NoSelect, ScrollBox, type ScrollBoxHandle, Text, useInput, useStdout, wrapAnsi } from '@kunomax/ink'
-import type { DelegationPauseResponse, DelegationStatusResponse, SubagentInterruptResponse } from '@kunomax/shared/gateway-types'
+import { Box, NoSelect, ScrollBox, type ScrollBoxHandle, Text, useInput, useStdout, wrapAnsi } from '@max/ink'
+import type { DelegationPauseResponse, DelegationStatusResponse, SubagentInterruptResponse } from '@max/shared/gateway-types'
 import { useStore } from '@nanostores/react'
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 

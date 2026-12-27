@@ -12,13 +12,13 @@ import {
 import { activeGatewayProfileKey, ensureGatewayForProfile } from '@/store/gateway'
 import { $localModelOfferPending } from '@/store/local-model-offer'
 import { $onboardingDecided, markOnboardingDecided, setOnboardingSurfaceActive } from '@/store/onboarding-presence'
-import type { FreeTierStatus } from '@/types/kunomax'
+import type { FreeTierStatus } from '@/types/max'
 
 const status = (nudge_due_in: null | number, available = true): FreeTierStatus => ({
   available,
   enabled: true,
   has_guest: available,
-  label: 'Kunomax · free tier',
+  label: 'Max · free tier',
   model: 'nous/welcome',
   notice_pending: false,
   nudge_due_in

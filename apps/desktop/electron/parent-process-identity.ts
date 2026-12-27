@@ -1,11 +1,11 @@
 export type ParentWatchdogEnv = {
-  KUNOMAX_PARENT_PID: string
-  KUNOMAX_PARENT_START_MARKER?: string
-  KUNOMAX_PARENT_NONCE?: string
-  /** Spawn tag consumed by kunomax_cli.process_identity (`v1:<install>:<purpose>:<spawner_pid>:<spawner_create_s>`).
+  MAX_PARENT_PID: string
+  MAX_PARENT_START_MARKER?: string
+  MAX_PARENT_NONCE?: string
+  /** Spawn tag consumed by max_cli.process_identity (`v1:<install>:<purpose>:<spawner_pid>:<spawner_create_s>`).
    *  Install is `-` (unknown) from the Desktop — the Python side scopes by
    *  venv membership, so the tag only needs lineage, not install identity. */
-  KUNOMAX_SPAWN?: string
+  MAX_SPAWN?: string
 }
 
 /**
@@ -36,8 +36,8 @@ export function parentWatchdogEnv(pid: number, startMarker: string | null, nonce
     throw new Error('Parent watchdog requires a positive process ID.')
   }
 
-  const env: ParentWatchdogEnv = { KUNOMAX_PARENT_PID: String(pid) }
-  env.KUNOMAX_SPAWN = spawnTag(pid, startMarker)
+  const env: ParentWatchdogEnv = { MAX_PARENT_PID: String(pid) }
+  env.MAX_SPAWN = spawnTag(pid, startMarker)
 
   if (startMarker === null) {
     return env
@@ -47,13 +47,13 @@ export function parentWatchdogEnv(pid: number, startMarker: string | null, nonce
     throw new Error('Parent watchdog marker and nonce must be non-empty.')
   }
 
-  env.KUNOMAX_PARENT_START_MARKER = startMarker
-  env.KUNOMAX_PARENT_NONCE = nonce
+  env.MAX_PARENT_START_MARKER = startMarker
+  env.MAX_PARENT_NONCE = nonce
 
   return env
 }
 
-/** Build the `KUNOMAX_SPAWN` tag mirrored by kunomax_cli/process_identity.py.
+/** Build the `MAX_SPAWN` tag mirrored by max_cli/process_identity.py.
  *  The Desktop only ever spawns backend servers, so purpose is `serve`; the
  *  spawner create-time is derived from the same `winms:` marker the parent
  *  watchdog uses (seconds, 3 decimals), `-` when the marker probe failed. */

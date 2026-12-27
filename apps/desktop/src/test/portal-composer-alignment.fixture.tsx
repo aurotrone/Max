@@ -25,7 +25,7 @@ import { I18nProvider } from '@/i18n'
 import { $shellChoice } from '@/store/shell-variant'
 
 document.documentElement.dataset.shell = 'portal'
-document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+document.documentElement.dataset.maxDesktopHost = 'browser'
 
 $shellChoice.set(true)
 

@@ -1,5 +1,5 @@
-import type { InputEvent, Key } from '@kunomax/ink'
-import * as Ink from '@kunomax/ink'
+import type { InputEvent, Key } from '@max/ink'
+import * as Ink from '@max/ink'
 import { type MutableRefObject, useEffect, useMemo, useRef, useState } from 'react'
 
 import { setInputSelection, takeInputCursor } from '../app/inputSelectionStore.js'
@@ -488,7 +488,7 @@ export function killToLineEnd(value: string, cursor: number): { value: string; c
  * boundary rather than delete a single word.
  *
  * Only the *super* bit qualifies. It is tempting to reuse `isActionMod`,
- * but that accepts `key.meta` on macOS — and kunomax-ink reports Option as
+ * but that accepts `key.meta` on macOS — and max-ink reports Option as
  * `meta`, so Option+Backspace (delete-word, the macOS standard) would be
  * swallowed. On Linux/Windows `isActionMod` is `key.ctrl`, and
  * Ctrl+Backspace is delete-word there too. `super` is set only by kitty
@@ -669,7 +669,7 @@ export function supportsFastEchoTerminal(env: NodeJS.ProcessEnv = process.env): 
   // stale paints at soft-wrap boundaries on tall/narrow viewports. Keep this
   // off by default in Termux mode; allow explicit opt-in for local debugging.
   if (isTermuxTuiMode(env)) {
-    const override = String(env.KUNOMAX_TUI_TERMUX_FAST_ECHO ?? '')
+    const override = String(env.MAX_TUI_TERMUX_FAST_ECHO ?? '')
       .trim()
       .toLowerCase()
 
@@ -1607,7 +1607,7 @@ export function TextInput({
         c = wordRight(v, c)
       } else if (wordMod && inp === 'd') {
         // meta+d (readline kill-word). The web dashboard maps Ctrl+Delete to
-        // ESC d, which kunomax-ink decodes as meta+'d'; without this branch it
+        // ESC d, which max-ink decodes as meta+'d'; without this branch it
         // fell through to the printable path and typed a literal "d".
         if (range) {
           v = v.slice(0, range.start) + v.slice(range.end)

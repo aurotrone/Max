@@ -5,8 +5,8 @@ const path = '/api/webapp/experiments/evaluate'
 
 async function requestVariants(experiments: readonly string[]) {
   const host = window as Window & BrowserHostGlobals
-  if (host.__KUNOMAX_UI_SURFACE__ === 'webapp') {
-    if (!host.__KUNOMAX_AUTH_REQUIRED__) {
+  if (host.__MAX_UI_SURFACE__ === 'webapp') {
+    if (!host.__MAX_AUTH_REQUIRED__) {
       return
     }
     // Keep this on the page host. browserApi can navigate to login on failure.
@@ -25,9 +25,9 @@ async function requestVariants(experiments: readonly string[]) {
     if (response.ok) {
       return (await response.json()).variants as Record<string, unknown>
     }
-  } else if (!isBrowserHostedDesktop() && window.kunomaxDesktop) {
+  } else if (!isBrowserHostedDesktop() && window.maxDesktop) {
     // Never ask a selected remote machine for its owner's assignment.
-    const result = await window.kunomaxDesktop.api<{ variants: Record<string, unknown> }>({
+    const result = await window.maxDesktop.api<{ variants: Record<string, unknown> }>({
       path,
       method: 'POST',
       body: { experiments },

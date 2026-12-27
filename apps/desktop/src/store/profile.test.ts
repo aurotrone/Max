@@ -1,8 +1,8 @@
 import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
-import type { ProfileInfo } from '@/types/kunomax'
+import type { MaxConnection } from '@/global'
+import type { ProfileInfo } from '@/types/max'
 
 // Keep profile.ts's side-effecting imports inert: the gateway socket layer and
 // the REST query client must not run for real in a unit test.
@@ -25,7 +25,7 @@ vi.mock('@/store/gateway', () => ({
   openGatewayForAgent,
   openGatewayForProfile
 }))
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   setApiRequestProfile: vi.fn()
 }))
@@ -55,25 +55,25 @@ const { $connectionsRegistry } = await import('@/store/connection-registry-state
 
 const { $connection } = await import('./session')
 const { invalidateProfileScopedQueries } = await import('@/lib/query-client')
-const { getProfiles } = await import('@/kunomax')
+const { getProfiles } = await import('@/max')
 
 const profile = (name: string, isDefault = false): ProfileInfo => ({
   has_env: false,
   is_default: isDefault,
   model: null,
   name,
-  path: `/tmp/kunomax/${name}`,
+  path: `/tmp/max/${name}`,
   provider: null,
   skill_count: 0
 })
 
-const remoteConn = (over: Partial<KunomaxConnection> = {}): KunomaxConnection =>
-  ({ baseUrl: 'https://kunomax-roy.tail.ts.net', mode: 'remote', profile: 'vps-remote', ...over }) as KunomaxConnection
+const remoteConn = (over: Partial<MaxConnection> = {}): MaxConnection =>
+  ({ baseUrl: 'https://max-roy.tail.ts.net', mode: 'remote', profile: 'vps-remote', ...over }) as MaxConnection
 
-const localConn = (over: Partial<KunomaxConnection> = {}): KunomaxConnection =>
-  ({ baseUrl: '', mode: 'local', profile: 'default', ...over }) as KunomaxConnection
+const localConn = (over: Partial<MaxConnection> = {}): MaxConnection =>
+  ({ baseUrl: '', mode: 'local', profile: 'default', ...over }) as MaxConnection
 
-const getConnection = vi.fn<(profile?: string | null) => Promise<KunomaxConnection>>()
+const getConnection = vi.fn<(profile?: string | null) => Promise<MaxConnection>>()
 
 beforeEach(() => {
   getConnection.mockReset()
@@ -83,7 +83,7 @@ beforeEach(() => {
   $activeGatewayProfile.set('default')
   $connection.set(localConn())
   $profiles.set([])
-  vi.stubGlobal('window', { kunomaxDesktop: { getConnection } })
+  vi.stubGlobal('window', { maxDesktop: { getConnection } })
   vi.mocked(invalidateProfileScopedQueries).mockClear()
   resetStarmapGraph.mockClear()
 })
@@ -93,10 +93,10 @@ afterEach(() => {
   $connection.set(null)
 })
 
-it('names an untouched default after its machine, or Kunomax on a generic one', () => {
+it('names an untouched default after its machine, or Max on a generic one', () => {
   expect(profileLabel({ name: 'default' }, 'Spark')).toBe('Spark')
-  expect(profileLabel({ name: 'default' }, 'This device')).toBe('Kunomax')
-  expect(profileLabel({ name: 'default' }, '10.0.0.5:9119')).toBe('Kunomax')
+  expect(profileLabel({ name: 'default' }, 'This device')).toBe('Max')
+  expect(profileLabel({ name: 'default' }, '10.0.0.5:9119')).toBe('Max')
   // An explicit display name still wins over the machine name.
   expect(profileLabel({ display_name: 'Home', name: 'default' }, 'Spark')).toBe('Home')
 })

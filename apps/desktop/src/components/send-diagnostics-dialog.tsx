@@ -7,7 +7,7 @@
 //               with an explicit Upload button; nothing is sent before it.
 //   uploading — spinner while the backend collects, redacts and uploads.
 //   done      — the private view link (copyable) + where to pick up the
-//               discussion: GitHub Issues · Kunomax Portal Support · Discord.
+//               discussion: GitHub Issues · Max Portal Support · Discord.
 import { useStore } from '@nanostores/react'
 
 import { Button } from '@/components/ui/button'
@@ -31,9 +31,9 @@ import {
 } from '@/store/send-diagnostics'
 
 const SUPPORT_LINKS = [
-  { key: 'github', url: 'https://github.com/aurotrone/kunomax/issues' },
+  { key: 'github', url: 'https://github.com/aurotrone/max/issues' },
   { key: 'portal', url: 'https://portal.nousresearch.com/help' },
-  { key: 'discord', url: 'https://github.com/aurotrone/kunomax' }
+  { key: 'discord', url: 'https://github.com/aurotrone/max' }
 ] as const
 
 export function SendDiagnosticsHost() {

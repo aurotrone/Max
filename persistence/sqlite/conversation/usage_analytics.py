@@ -1,5 +1,5 @@
-"""``UsageAnalytics`` on SQLite: the dashboard's usage and model reads (kunomax_cli/web_routers/analytics.py,
-kunomax_cli/web_server_profiles.py) and the insights reads (agent/insights.py), one statement each, rows as fresh
+"""``UsageAnalytics`` on SQLite: the dashboard's usage and model reads (max_cli/web_routers/analytics.py,
+max_cli/web_server_profiles.py) and the insights reads (agent/insights.py), one statement each, rows as fresh
 dicts."""
 
 from __future__ import annotations

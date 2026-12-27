@@ -1,5 +1,5 @@
-import type { ProfileScope, SessionInfo } from '@/kunomax'
-import { getAllSessionMessages } from '@/kunomax'
+import type { ProfileScope, SessionInfo } from '@/max'
+import { getAllSessionMessages } from '@/max'
 import { translateNow } from '@/i18n'
 import { notify, notifyError } from '@/store/notifications'
 

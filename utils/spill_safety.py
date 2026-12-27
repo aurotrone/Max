@@ -1,4 +1,4 @@
-"""Symlink-safe creation helpers for spill/cache files under ``~/.kunomax`` (and for our own
+"""Symlink-safe creation helpers for spill/cache files under ``~/.max`` (and for our own
 dirs in a shared temp root, ``ensure_owned_private_dir``), where a plain
 ``open(path, "w")`` would follow a pre-planted symlink onto ``~/.bashrc`` etc. New files use
 ``O_CREAT | O_EXCL`` (fails on ANY existing path, even a dangling link); overwrites ``lstat`` +
@@ -13,8 +13,8 @@ import os
 import stat
 from pathlib import Path
 from typing import IO
-# health: allow HX018 -- kunomax_dir_acl is where Kunomax creates user directories; beyond the stdlib and pywin32 it imports only kunomax_constants, which utils may import
-from kunomax_dir_acl import make_user_dir
+# health: allow HX018 -- max_dir_acl is where Max creates user directories; beyond the stdlib and pywin32 it imports only max_constants, which utils may import
+from max_dir_acl import make_user_dir
 
 __all__ = ["ensure_owned_private_dir", "ensure_spill_dir", "open_exclusive", "write_text_exclusive"]
 

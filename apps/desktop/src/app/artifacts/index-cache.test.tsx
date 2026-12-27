@@ -21,8 +21,8 @@ const getSessionMessages = vi.fn(defaultSessionMessages)
 
 const INDEXING = { name: 'Indexing recent session artifacts' }
 
-vi.mock('@/kunomax', async () => ({
-  ...(await vi.importActual('@/kunomax')),
+vi.mock('@/max', async () => ({
+  ...(await vi.importActual('@/max')),
   listAllProfileSessions: () => listAllProfileSessions(),
   getSessionMessages: () => getSessionMessages()
 }))

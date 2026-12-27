@@ -31,7 +31,7 @@ import {
 } from '@/store/model-visibility'
 import { $defaultReasoningEffort } from '@/store/session'
 import { $shellChoice } from '@/store/shell-variant'
-import type { LocalRuntimeJob } from '@/types/kunomax'
+import type { LocalRuntimeJob } from '@/types/max'
 
 import { ModelCatalogMenu, ModelMenuCloseContext, type ModelMenuController } from './model-catalog-menu'
 import { MODEL_MENU_ROW_AREA, type ModelMenuRowContribution } from './model-menu-row-decorations'
@@ -49,7 +49,7 @@ vi.mock('@/store/onboarding', () => ({ startManualProviderOAuth }))
 const getGlobalModelOptions = vi.fn()
 const closeMenu = vi.fn()
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getGlobalModelOptions: (...args: unknown[]) => getGlobalModelOptions(...args),
   // The menu kicks the app-level job poller on mount; echo the store so a
   // poll can't wipe the jobs a test staged (the real backend is authority,
@@ -161,7 +161,7 @@ describe('usage-window plan rows', () => {
         {
           authenticated: true,
           models: ['example/model-b', 'example/model-free:free'],
-          name: 'Kunomax',
+          name: 'Max',
           plan_usage: {
             gauges: [{ label: 'day', left_fraction: 0, scope: 'all', style: 'red' }],
             kind: 'usage_window'
@@ -189,7 +189,7 @@ describe('usage-window plan rows', () => {
         {
           authenticated: true,
           models: ['example/model-b', 'example/model-a', 'example/model-free:free'],
-          name: 'Kunomax',
+          name: 'Max',
           plan_usage: {
             credits_pay: true,
             gauges: [
@@ -226,7 +226,7 @@ describe('usage-window plan sections', () => {
         {
           authenticated: true,
           models: ['example/model-a', 'example/model-b'],
-          name: 'Kunomax',
+          name: 'Max',
           plan_usage: {
             featured_model_ids: ['example/model-a'],
             gauges: [{ label: 'day', left_fraction: 0.5, scope: 'all', style: 'green' }],
@@ -963,7 +963,7 @@ describe('the catalog renders per-model pricing', () => {
       providers: [
         {
           models: ['anthropic/claude-sonnet-5', 'nous/hermes-4'],
-          name: 'Kunomax Portal',
+          name: 'Max Portal',
           slug: 'nous',
           pricing: {
             'anthropic/claude-sonnet-5': { input: '$1.60', output: '$8.00', cache: '$0.16', free: false },
@@ -991,7 +991,7 @@ describe('the catalog renders per-model pricing', () => {
         {
           authenticated: true,
           models: ['example/model-b', 'example/model-free:free'],
-          name: 'Kunomax',
+          name: 'Max',
           plan_usage: {
             gauges: [{ label: 'day', left_fraction: 0.5, scope: 'all', style: 'green' }],
             kind: 'usage_window'
@@ -1027,7 +1027,7 @@ describe('the catalog renders per-model pricing', () => {
       providers: [
         {
           models: ['anthropic/claude-sonnet-5'],
-          name: 'Kunomax Portal',
+          name: 'Max Portal',
           slug: 'nous',
           pricing: {
             'anthropic/claude-sonnet-5': {
@@ -1053,7 +1053,7 @@ describe('the catalog renders per-model pricing', () => {
       providers: [
         {
           models: ['anthropic/claude-sonnet-5'],
-          name: 'Kunomax Portal',
+          name: 'Max Portal',
           slug: 'nous',
           pricing: {
             'anthropic/claude-sonnet-5': {
@@ -1080,7 +1080,7 @@ describe('the catalog renders per-model pricing', () => {
       providers: [
         {
           models: ['anthropic/claude-sonnet-5', 'anthropic/claude-sonnet-5-fast'],
-          name: 'Kunomax Portal',
+          name: 'Max Portal',
           slug: 'nous',
           pricing: {
             'anthropic/claude-sonnet-5-fast': {
@@ -1104,7 +1104,7 @@ describe('the catalog renders per-model pricing', () => {
       providers: [
         {
           models: ['anthropic/claude-sonnet-5'],
-          name: 'Kunomax Portal',
+          name: 'Max Portal',
           slug: 'nous'
         }
       ]

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -16,8 +16,8 @@ import { translateBotsIn } from './i18n-test-helper'
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
   const { en } = await import('@/i18n/en')
 
   return {

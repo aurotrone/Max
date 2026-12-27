@@ -45,8 +45,8 @@ export const ruProjects: NonNullable<TranslationOverrides['sidebar']>['projects'
   undoHide: 'Отменить',
   createFailed: 'Не удалось создать проект',
   staleBackend:
-    'Обновите бэкенд Kunomax, чтобы создавать проекты — ваш бэкенд старше этого desktop-приложения (Настройки → Обновления → Бэкенд).',
-  deleteConfirm: 'Это удалит сохранённый проект из Kunomax. Файлы, git-репозитории и worktrees не пострадают.',
+    'Обновите бэкенд Max, чтобы создавать проекты — ваш бэкенд старше этого desktop-приложения (Настройки → Обновления → Бэкенд).',
+  deleteConfirm: 'Это удалит сохранённый проект из Max. Файлы, git-репозитории и worktrees не пострадают.',
   startWork: 'Новый worktree',
   newWorktreeTitle: 'Новый worktree',
   newWorktreeDesc: 'Назовите ветку для этого worktree.',
@@ -56,10 +56,10 @@ export const ruProjects: NonNullable<TranslationOverrides['sidebar']>['projects'
   baseBranchNone: 'Ветки не найдены',
   startWorkFailed: 'Не удалось создать worktree',
   worktreeStaleBackend:
-    'Обновите бэкенд Kunomax, чтобы создавать worktrees по этому удалённому соединению — он старше git worktree API.',
+    'Обновите бэкенд Max, чтобы создавать worktrees по этому удалённому соединению — он старше git worktree API.',
   lowDiskTitle: 'Недостаточно места на диске для нового worktree',
   lowDiskBody: (free, need) =>
-    `Новому worktree нужно ${need} свободного места на этом диске, а осталось только ${free}. Освободите место командой \`kunomax worktree prune --emergency\` или задайте \`worktree_min_free_gb: 0\` в config.yaml, чтобы отключить эту проверку.`,
+    `Новому worktree нужно ${need} свободного места на этом диске, а осталось только ${free}. Освободите место командой \`max worktree prune --emergency\` или задайте \`worktree_min_free_gb: 0\` в config.yaml, чтобы отключить эту проверку.`,
   lowDiskFree: 'Свободно',
   lowDiskNeeded: 'Нужно',
   lowDiskRepo: 'Репозиторий',

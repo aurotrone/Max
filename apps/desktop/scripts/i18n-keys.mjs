@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Emit the Desktop catalog's key set for language-pack validation.
 //
-// `kunomax plugins validate` checks a pack's `<lang>.desktop.yaml` keys against
+// `max plugins validate` checks a pack's `<lang>.desktop.yaml` keys against
 // `locales/_keys.desktop.json` (repo root, committed). This script derives that
 // file from `src/i18n/en.ts` plus the redesigned shell's copy modules (under
 // `redesign.<namespace>.*`, from `src/i18n/redesign-copy-keys.ts`) — every
 // leaf's dotted path, sorted; function-valued entries are keys too (a pack
 // overrides them with a positional `{0}`/`{1}` string). Run via `pnpm run i18n:keys` and commit the result (`--check` verifies);
-// the build never writes it — a dirty checkout would break `kunomax update`.
+// the build never writes it — a dirty checkout would break `max update`.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -44,15 +44,15 @@ async function loadI18nModule(source, entry) {
   const shared = join(source, 'apps/shared')
   const { exports: sharedExports } = JSON.parse(readFileSync(join(shared, 'package.json'), 'utf8'))
   const alias = {
-    // Every `@kunomax/shared/<x>` subpath the package exports: the redesign's copy modules reach
+    // Every `@max/shared/<x>` subpath the package exports: the redesign's copy modules reach
     // deeper into the app than en.ts does.
     ...Object.fromEntries(
       Object.entries(sharedExports)
         .filter(([subpath]) => subpath !== '.')
-        .map(([subpath, file]) => [`@kunomax/shared/${subpath.slice(2)}`, join(shared, file)])
+        .map(([subpath, file]) => [`@max/shared/${subpath.slice(2)}`, join(shared, file)])
     ),
-    '@kunomax/shared/translucency': join(shared, 'src/translucency.ts'),
-    '@kunomax/shared': join(shared, 'src/index.ts'),
+    '@max/shared/translucency': join(shared, 'src/translucency.ts'),
+    '@max/shared': join(shared, 'src/index.ts'),
     '@': join(app, 'src')
   }
 

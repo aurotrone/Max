@@ -1,8 +1,8 @@
 name: anonrouter
 title: AnonRouter
-repo: https://github.com/anonrouter/kunomax-anonrouter-plugin
+repo: https://github.com/anonrouter/max-anonrouter-plugin
 sha: a97d78ab4d0224b79204664a73c5060797048ab4
-subdir: src/kunomax_provider_anonrouter
+subdir: src/max_provider_anonrouter
 description: >-
   AnonRouter compatibility-mode inference with catalog-backed model capabilities.
   Disclosure: sends prompts, tool definitions, tool results, image inputs and
@@ -15,9 +15,9 @@ description: >-
 maintainer: anonrouter
 tier: community
 category: models
-requires_kunomax: ">=0.23.5"
+requires_max: ">=0.23.5"
 version: "0.1.0"
-docs_url: https://github.com/anonrouter/kunomax-anonrouter-plugin#readme
+docs_url: https://github.com/anonrouter/max-anonrouter-plugin#readme
 capabilities:
   provides_tools: []
   provides_hooks: []

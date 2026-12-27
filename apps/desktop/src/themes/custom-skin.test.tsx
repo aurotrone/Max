@@ -41,7 +41,7 @@ it('marks every non-Portal skin, both modes, and clears it when Portal returns',
   mount()
 
   act(() => seen?.setTheme('everforest'))
-  expect(window.document.documentElement.dataset.kunomaxTheme).toBe('everforest')
+  expect(window.document.documentElement.dataset.maxTheme).toBe('everforest')
   expect(window.document.documentElement.dataset.customSkin).toBe('')
 
   act(() => seen?.setMode('light'))
@@ -115,7 +115,7 @@ it('keeps the Portal artwork gallery visible but disabled on a non-Portal skin',
 describe('multiplexed secondary-profile backend skins (HADESK-628)', () => {
   const synthwave = {
     name: 'synthwave-84',
-    profile: 'kunomax-contributor',
+    profile: 'max-contributor',
     colors: { background: '#262335', ui_accent: '#ff7edb', banner_text: '#f4eee4' },
     customCSS: ':root { --portal-skin-window: #1c1528; }'
   }
@@ -129,22 +129,22 @@ describe('multiplexed secondary-profile backend skins (HADESK-628)', () => {
 
   it('paints a secondary profile seeded backend skin when that profile has no Desktop pick, and restores Portal on default', () => {
     __resetBackendSkinSync()
-    $activeGatewayProfile.set('kunomax-contributor')
+    $activeGatewayProfile.set('max-contributor')
     $connection.set({
       url: 'ws://127.0.0.1:8765/api/ws',
       token: '',
-      profile: 'kunomax-contributor',
+      profile: 'max-contributor',
       sharedPrimary: true
     } as never)
 
     mount()
     expect(seen?.themeName).toBe('portal')
 
-    // gateway.ready arrives with kunomax-contributor's active skin from profile_skins.
-    act(() => ingestBackendSkin(synthwave, { apply: false, profile: 'kunomax-contributor' }))
+    // gateway.ready arrives with max-contributor's active skin from profile_skins.
+    act(() => ingestBackendSkin(synthwave, { apply: false, profile: 'max-contributor' }))
 
     expect(seen?.themeName).toBe('synthwave-84')
-    expect(window.document.documentElement.dataset.kunomaxTheme).toBe('synthwave-84')
+    expect(window.document.documentElement.dataset.maxTheme).toBe('synthwave-84')
     expect(window.document.documentElement.dataset.customSkin).toBe('')
     expect(window.document.documentElement.style.getPropertyValue('--theme-background-seed')).toBe('#262335')
 
@@ -162,28 +162,28 @@ describe('multiplexed secondary-profile backend skins (HADESK-628)', () => {
     expect(seen?.themeName).toBe('portal')
     expect(window.document.documentElement.hasAttribute('data-custom-skin')).toBe(false)
 
-    // Explicit Desktop pick on kunomax-contributor wins over a reconnect gateway.ready seed.
+    // Explicit Desktop pick on max-contributor wins over a reconnect gateway.ready seed.
     act(() => {
-      $activeGatewayProfile.set('kunomax-contributor')
+      $activeGatewayProfile.set('max-contributor')
       $connection.set({
         url: 'ws://127.0.0.1:8765/api/ws',
         token: '',
-        profile: 'kunomax-contributor',
+        profile: 'max-contributor',
         sharedPrimary: true
       } as never)
     })
     act(() => seen?.setTheme('everforest'))
     expect(seen?.themeName).toBe('everforest')
 
-    act(() => ingestBackendSkin(synthwave, { apply: false, profile: 'kunomax-contributor' }))
+    act(() => ingestBackendSkin(synthwave, { apply: false, profile: 'max-contributor' }))
     expect(seen?.themeName).toBe('everforest')
-    expect($connection.get()?.profile).toBe('kunomax-contributor')
+    expect($connection.get()?.profile).toBe('max-contributor')
   })
 
   it("follows an unpicked profile's backend skin after a switch, not the skin it had at the switch", () => {
     const skin = (name: string, background: string) => ({
       name,
-      profile: 'kunomax-contributor',
+      profile: 'max-contributor',
       colors: { background, ui_accent: '#ff7edb', banner_text: '#f4eee4' }
     })
 
@@ -197,13 +197,13 @@ describe('multiplexed secondary-profile backend skins (HADESK-628)', () => {
     mount()
 
     act(() =>
-      ingestBackendSkin(skin('neon', '#101010'), { apply: false, profile: 'kunomax-contributor', background: true })
+      ingestBackendSkin(skin('neon', '#101010'), { apply: false, profile: 'max-contributor', background: true })
     )
-    act(() => viewProfile('kunomax-contributor'))
+    act(() => viewProfile('max-contributor'))
     expect(seen?.themeName).toBe('neon')
 
     // A reconnect's gateway.ready reports the profile's new backend skin.
-    act(() => ingestBackendSkin(skin('forest', '#203020'), { apply: false, profile: 'kunomax-contributor' }))
+    act(() => ingestBackendSkin(skin('forest', '#203020'), { apply: false, profile: 'max-contributor' }))
     expect(seen?.themeName).toBe('forest')
   })
 })

@@ -6,9 +6,9 @@ import { AssistantRuntimeProvider, type ThreadMessage, useExternalStoreRuntime }
 import { createRoot } from 'react-dom/client'
 
 import { Thread } from '@/components/assistant-ui/thread'
-import type { CanonicalGroupEvent } from '@/plugins/kunomax-bots/canonical-group-history'
-import { CanonicalGroupContinuedRow, CanonicalGroupPausedRow } from '@/plugins/kunomax-bots/canonical-group-routed'
-import { RoomMessage, RoomNoticeRow, type RoomStatusLabels, RoomTypingRow } from '@/plugins/kunomax-bots/group-room-ui'
+import type { CanonicalGroupEvent } from '@/plugins/max-bots/canonical-group-history'
+import { CanonicalGroupContinuedRow, CanonicalGroupPausedRow } from '@/plugins/max-bots/canonical-group-routed'
+import { RoomMessage, RoomNoticeRow, type RoomStatusLabels, RoomTypingRow } from '@/plugins/max-bots/group-room-ui'
 import { setChatTextScale } from '@/store/chat-text-scale'
 
 // The redesigned (portal) transcript with the lines drawn at a fixed size that the chat text scale

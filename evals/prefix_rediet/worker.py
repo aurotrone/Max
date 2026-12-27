@@ -33,21 +33,21 @@ if not (INFER_URL and INFER_KEY):
 for var in list(os.environ):
     if var.endswith(("_API_KEY", "_TOKEN")):
         os.environ.pop(var, None)
-os.environ.pop("KUNOMAX_PROFILE", None)
+os.environ.pop("MAX_PROFILE", None)
 
 HARNESS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HARNESS, "..", "core_tool_deferral"))
 from sandbox import isolate_host
 
 tmp_root = tempfile.mkdtemp(prefix=f"prd-{ARM}-{TASK_ID}-")
-kunomax_home = os.path.join(tmp_root, ".kunomax")
+max_home = os.path.join(tmp_root, ".max")
 workspace = os.path.join(tmp_root, "ws")
-os.makedirs(kunomax_home)
+os.makedirs(max_home)
 os.makedirs(workspace)
-isolate_host(tmp_root, kunomax_home)
-with open(os.path.join(kunomax_home, "config.yaml"), "w", encoding="utf-8") as f:
+isolate_host(tmp_root, max_home)
+with open(os.path.join(max_home, "config.yaml"), "w", encoding="utf-8") as f:
     f.write(f"model:\n  provider: custom\n  base_url: {INFER_URL}\n  model: {MODEL}\nbrowser:\n  backend: browser-use\n")
-os.environ["KUNOMAX_HOME"] = kunomax_home
+os.environ["MAX_HOME"] = max_home
 os.environ["TERMINAL_CWD"] = workspace
 os.chdir(workspace)
 sys.path.insert(0, TREE)
@@ -313,7 +313,7 @@ def grade():
         return (1.0 if done and not bg_sleep else 0.5 if done else 0.0), notes
     if TASK_ID == "search_cron_backup":
         jobs = ""
-        for root, _, files in os.walk(os.path.join(kunomax_home, "cron")):
+        for root, _, files in os.walk(os.path.join(max_home, "cron")):
             for fn in files:
                 if fn.endswith(".json"):
                     jobs += open(os.path.join(root, fn), encoding="utf-8").read()

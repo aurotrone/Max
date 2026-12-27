@@ -3,7 +3,7 @@
  * clean Style (icon + color swatches), Upload, and Generate tabs with >=14px typography.
  */
 
-import * as sdk from '@kunomax/plugin-sdk'
+import * as sdk from '@max/plugin-sdk'
 import {
   Button,
   cn,
@@ -17,7 +17,7 @@ import {
   Textarea,
   Tip,
   useValue
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 import { useState } from 'react'
 
 import { AVATAR_PICKER_SHAPES, avatarColor, BotFace } from './avatar'

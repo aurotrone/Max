@@ -1,5 +1,5 @@
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
-import { host } from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
+import { host } from '@max/plugin-sdk'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { WritableAtom } from 'nanostores'
 import { useSyncExternalStore } from 'react'
@@ -28,8 +28,8 @@ const { request, notify, openWorkspace, activation } = vi.hoisted(() => ({
   activation: { epoch: 1, listeners: new Set<() => void>() }
 }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
   const { captureGroupRequests } = await import('./canonical-group-contract-test-utils')
   const { en } = await import('@/i18n/en')
 
@@ -741,7 +741,7 @@ it("explains a refused gateway group creation in the reader's language with the 
   expect((await screen.findByRole('alert')).textContent).toBe(words)
 })
 
-// Desktop's own backend and SSH, URL and Cloud connections reach `kunomax serve`
+// Desktop's own backend and SSH, URL and Cloud connections reach `max serve`
 // (tui_gateway/methods_groups.py): it refuses a create with 4110, or 4123/5111 for a missing worker
 // or a failure, and puts the reason in the message. The session gateway answers 4001 with data.detail.
 it("keeps the gateway's own reason for a refused create from either server", () => {

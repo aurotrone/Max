@@ -12,7 +12,7 @@ import {
   type ProfileScope,
   profileScopeKey,
   type TelegramOnboardingApplyResponse
-} from '@/kunomax'
+} from '@/max'
 
 import { type CatalogInstallHandlers, catalogRowId } from './catalog-platforms'
 import { hasChanges, platformChanges } from './live-apply'

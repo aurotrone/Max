@@ -1,4 +1,4 @@
-import { mergeTranslations, type TranslationOverride } from '@kunomax/shared/i18n'
+import { mergeTranslations, type TranslationOverride } from '@max/shared/i18n'
 
 import { en } from './en'
 import type { Translations } from './types'

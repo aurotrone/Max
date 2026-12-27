@@ -6,7 +6,7 @@
 //   check()  ask the OS whether an update is available (via the bundled
 //            payload python's winrt), surfacing UNKNOWN honestly;
 //   apply()  stage the descriptor, tear down, open it, and quit with
-//            a pending-relaunch marker so Kunomax comes back by itself.
+//            a pending-relaunch marker so Max comes back by itself.
 //
 // Pure-injectable: the impure pieces (python runner, shell, quit, relaunch
 // marker) are injected, so vitest covers the arm without a payload.
@@ -49,7 +49,7 @@ export interface AppInstallerStrategyDeps {
   readDescriptorVersion?: (descriptorFile: string) => Promise<string | null>
   /**
    * Optional pre-stop MSIX stager (`StagePackageByUriAsync`; the relaunch waiter registers the expected full name).
-   * Runs while Kunomax and its bundled backend stay live; returning `null` falls back to App Installer UI.
+   * Runs while Max and its bundled backend stay live; returning `null` falls back to App Installer UI.
    */
   stagePackage?: (
     descriptorFile: string,
@@ -337,7 +337,7 @@ export class AppInstallerStrategy {
             this.deps.emitUpdateProgress({
               stage: 'restart',
               percent: 100,
-              message: 'Automatic relaunch could not be registered. Reopen Kunomax after App Installer finishes.'
+              message: 'Automatic relaunch could not be registered. Reopen Max after App Installer finishes.'
             })
           }
         }
@@ -368,7 +368,7 @@ export class AppInstallerStrategy {
           if (this.deps.stagePackage && !this.deps.feed) {
             this.deps.emitUpdateProgress({
               stage: 'fetch',
-              message: 'Downloading and staging the Kunomax update.',
+              message: 'Downloading and staging the Max update.',
               percent: null
             })
 
@@ -389,8 +389,8 @@ export class AppInstallerStrategy {
         this.deps.emitUpdateProgress({
           stage: 'restart',
           message: stagedHandoff
-            ? 'Restarting Kunomax to finish installing the update.'
-            : 'Applying the Kunomax update — the window will close and the App Installer will finish.',
+            ? 'Restarting Max to finish installing the update.'
+            : 'Applying the Max update — the window will close and the App Installer will finish.',
           percent: 100
         })
         await stop()

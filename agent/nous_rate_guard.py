@@ -3,7 +3,7 @@
 Writes rate limit state to a shared file so all sessions (CLI, gateway, cron,
 auxiliary) can check whether Nous Portal is currently rate-limited before making
 requests. Without it each 429 fans out into up to 9 calls per turn (3 SDK
-retries x 3 Kunomax retries), all counted against RPH.
+retries x 3 Max retries), all counted against RPH.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from agent.retry_utils import parse_retry_after_seconds
 from agent.rate_limit_tracker import (
     _BUCKET_TAGS, _fmt_seconds, _safe_float, _safe_int, has_rate_limit_headers, lower_headers,
 )
-from kunomax_cli.auth_constants import _decode_jwt_claims
+from max_cli.auth_constants import _decode_jwt_claims
 
 logger = logging.getLogger(__name__)
 
@@ -40,10 +40,10 @@ format_remaining = _fmt_seconds
 def _state_path(*, anonymous: bool = False) -> str:
     """Path to the Nous rate limit state file."""
     try:
-        from kunomax_constants import get_kunomax_home
-        base = get_kunomax_home()
+        from max_constants import get_max_home
+        base = get_max_home()
     except ImportError:
-        base = os.path.join(os.path.expanduser("~"), ".kunomax")
+        base = os.path.join(os.path.expanduser("~"), ".max")
     # Signing in must not inherit the anonymous allowance's cooldown (or clear it for
     # another anonymous session). Keep the existing named-account file unchanged.
     return os.path.join(base, "rate_limits", "nous-anonymous.json" if anonymous else "nous.json")
@@ -72,7 +72,7 @@ def _request_org(agent: Any) -> Optional[str]:
     org = claims.get("org_id")
     if not org:
         # Older invoke tokens omit the org. Only the *same* stored login may supply it.
-        from kunomax_cli.anon_auth import current_nous_state
+        from max_cli.anon_auth import current_nous_state
         state = current_nous_state() or {}
         org = state.get("org_id") if state.get("access_token") == key else None
     return org if isinstance(org, str) and org else None
@@ -231,7 +231,7 @@ def is_genuine_nous_rate_limit(
 def is_long_welcome_rate_limit(error_context: Any) -> bool:
     """True for a Nous welcome-tier ``rate_limited`` refusal whose reset is long enough to be an
     exhausted allowance (``WELCOME_LONG_WAIT_SECONDS``), as parsed into ``error_context``
-    (``welcome_refusal`` from ``kunomax_cli.anon_auth.parse_welcome_refusal``). Capacity refusals
+    (``welcome_refusal`` from ``max_cli.anon_auth.parse_welcome_refusal``). Capacity refusals
     (``at_capacity`` / ``admission_closed``) are never this: they are retried in place."""
     if not isinstance(error_context, dict):
         return False

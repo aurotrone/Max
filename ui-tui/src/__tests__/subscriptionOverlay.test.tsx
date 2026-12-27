@@ -1,8 +1,8 @@
 import { PassThrough } from 'stream'
 
-import type * as KunomaxInk from '@kunomax/ink'
-import { renderSync } from '@kunomax/ink'
-import { stripAnsi } from '@kunomax/shared/ansi'
+import type * as MaxInk from '@max/ink'
+import { renderSync } from '@max/ink'
+import { stripAnsi } from '@max/shared/ansi'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -12,8 +12,8 @@ const inputHarness = vi.hoisted(() => ({
 
 // Stub useInput so the overlay doesn't try to enter raw mode under renderSync
 // (PassThrough stdin doesn't support it). Box/Text pass through to real Ink.
-vi.mock('@kunomax/ink', async importOriginal => {
-  const mod = await importOriginal<typeof KunomaxInk>()
+vi.mock('@max/ink', async importOriginal => {
+  const mod = await importOriginal<typeof MaxInk>()
 
   return {
     ...mod,
@@ -23,7 +23,7 @@ vi.mock('@kunomax/ink', async importOriginal => {
   }
 })
 
-import type { SubscriptionStateResponse } from '@kunomax/shared/gateway-types'
+import type { SubscriptionStateResponse } from '@max/shared/gateway-types'
 
 import type { SubscriptionOverlayState } from '../app/interfaces.js'
 import { SubscriptionOverlay } from '../components/subscriptionOverlay.js'

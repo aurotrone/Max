@@ -114,8 +114,8 @@ def _path(sid: str, home: Optional[Path] = None) -> Path:
     safe = hashlib.sha256(sid.encode()).hexdigest()[:32]
     if home is not None:
         return home / "subagents" / "effect_fences" / f"{safe}.json"
-    from kunomax_constants import get_kunomax_home
-    return get_kunomax_home() / "subagents" / "effect_fences" / f"{safe}.json"
+    from max_constants import get_max_home
+    return get_max_home() / "subagents" / "effect_fences" / f"{safe}.json"
 
 
 def _load(sid: str, *, home: Optional[Path] = None) -> dict[str, Any]:

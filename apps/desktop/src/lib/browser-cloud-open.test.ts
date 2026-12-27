@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { cloudSignInIpcSentinel, unwrapCloudSignInIpc } from '@kunomax/shared'
+import { cloudSignInIpcSentinel, unwrapCloudSignInIpc } from '@max/shared'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 import { $notifications, clearNotifications, notifyError } from '@/store/notifications'
 import { $desktopOnboarding, closeManualOnboarding } from '@/store/onboarding'
 
@@ -51,7 +51,7 @@ const refusalBody = (reason = 'insufficient_scope') =>
 // The serving gateway's relay marks its OWN refusals (webapp_relay_proxy.RELAY_REFUSAL_HEADER).
 const refused = (reason = 'insufficient_scope') =>
   new Response(refusalBody(reason), {
-    headers: { 'X-Kunomax-Relay-Refusal': 'cloud_signin_required' },
+    headers: { 'X-Max-Relay-Refusal': 'cloud_signin_required' },
     status: 409
   })
 
@@ -99,11 +99,11 @@ it('waits out a sleeping Cloud machine’s cold start past the socket’s 15 s b
   expect(fetchMock.mock.calls.length).toBe(calls)
 })
 
-it('turns the relay’s refused Kunomax login into a sign-in on the serving gateway, whichever connection is shown', async () => {
+it('turns the relay’s refused Max login into a sign-in on the serving gateway, whichever connection is shown', async () => {
   const { relays } = relaysAnswering(() => Promise.resolve(refused()))
 
-  const api = vi.fn(async (_request: KunomaxApiRequest) => ({ providers: [] }))
-  vi.stubGlobal('kunomaxDesktop', { api })
+  const api = vi.fn(async (_request: MaxApiRequest) => ({ providers: [] }))
+  vi.stubGlobal('maxDesktop', { api })
   setApiRequestConnection('box')
   setApiRequestProfile('coder')
 
@@ -111,17 +111,17 @@ it('turns the relay’s refused Kunomax login into a sign-in on the serving gate
   await expect(reachCloudMachine(relays, 'owl')).rejects.toBeInstanceOf(CloudSignInRequiredError)
   const prompt = $notifications.get().find(n => n.id === 'cloud-signin:owl')
   expect(prompt?.title).toBe('Sign in again')
-  expect(prompt?.action?.label).toBe('Sign in to Kunomax')
+  expect(prompt?.action?.label).toBe('Sign in to Max')
 
   prompt?.action?.onClick()
   await vi.waitFor(() => expect(api).toHaveBeenCalled())
-  // The Kunomax login is the install's: the sign-in never goes to the remote connection on screen.
+  // The Max login is the install's: the sign-in never goes to the remote connection on screen.
   expect($desktopOnboarding.get().targetScope).toEqual({ connectionId: 'local', profile: 'default' })
   expect(api.mock.calls.map(([request]) => request.connectionId)).toEqual(api.mock.calls.map(() => 'local'))
   closeManualOnboarding()
 })
 
-it('meets a refused Kunomax login on any relayed request the user makes with one prompt worded for its cause', async () => {
+it('meets a refused Max login on any relayed request the user makes with one prompt worded for its cause', async () => {
   const { relays } = relaysAnswering(() => Promise.resolve(refused('portal_signin_required')))
   await relays.gateways()
 
@@ -169,7 +169,7 @@ it('stops the open on this page’s own expired sign-in instead of dialing on', 
     Promise.resolve(new Response(JSON.stringify({ error: 'session_expired', login_url: '/login' }), { status: 401 }))
   )
 
-  window.addEventListener('kunomax:browser-reauth-required', event => event.preventDefault(), { once: true })
+  window.addEventListener('max:browser-reauth-required', event => event.preventDefault(), { once: true })
   await relays.gateways()
   await expect(reachCloudMachine(relays, 'owl')).rejects.toBeInstanceOf(BrowserReauthRequiredError)
 })
@@ -195,7 +195,7 @@ it.each(['insufficient_scope', 'portal_signin_required', 'org_selection_required
 
     expect(desktopPrompt).toEqual(webappPrompt)
     expect(desktopPrompt).toEqual([
-      expect.objectContaining({ id: 'cloud-signin:owl', label: 'Sign in to Kunomax', title: 'Sign in again' })
+      expect.objectContaining({ id: 'cloud-signin:owl', label: 'Sign in to Max', title: 'Sign in again' })
     ])
     $notifications.get()[0].action!.onClick()
     expect($desktopOnboarding.get().targetScope).toEqual({ connectionId: 'local', profile: 'default' })
@@ -243,7 +243,7 @@ it('never reads marker text from a remote answer as a Cloud sign-in refusal', as
 
   const body = refusalBody()
   expect(cloudSignInRefusalOf(new Error(body))).toBeNull()
-  expect(cloudSignInRefusalOf(new Error(`Error invoking remote method 'kunomax:api': Error: 409: ${body}`))).toBeNull()
+  expect(cloudSignInRefusalOf(new Error(`Error invoking remote method 'max:api': Error: 409: ${body}`))).toBeNull()
   expect(cloudSignInRefusalOf(desktopRefusal())).toMatchObject({ connectionId: 'owl' })
 })
 

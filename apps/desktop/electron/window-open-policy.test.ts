@@ -15,7 +15,7 @@ describe('createWindowOpenHandler', () => {
       throw new Error('log failed')
     })
 
-    expect(handler({ url: 'https://github.com/aurotrone/kunomax' })).toEqual({ action: 'deny' })
+    expect(handler({ url: 'https://github.com/aurotrone/max' })).toEqual({ action: 'deny' })
   })
 })
 

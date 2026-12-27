@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { setApiRequestProfile } from '@/api/client'
@@ -92,7 +92,7 @@ describe('installAgentPlugin', () => {
       if ('inspected_sha' in params) {
         throw new JsonRpcGatewayError(
           'invalid params for plugins.manage: inspected_sha: Extra inputs are not permitted — the client and the ' +
-            'Kunomax backend are out of sync (different versions); run `kunomax update` and restart both',
+            'Max backend are out of sync (different versions); run `max update` and restart both',
           { code: 4000 }
         )
       }

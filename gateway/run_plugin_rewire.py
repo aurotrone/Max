@@ -1,7 +1,7 @@
 """Late plugin loads re-wire the running adapters (#87770).
 
 A plugin that finishes loading after an adapter connected — a tool-triggered force re-discovery, or
-``kunomax plugins install/enable`` / the Desktop / ``plugins.manage`` nudging the gateway over the control
+``max plugins install/enable`` / the Desktop / ``plugins.manage`` nudging the gateway over the control
 socket — used to leave its platform handlers (slash commands, button callbacks, inbound transforms)
 silently unwired until a restart. The runner subscribes to ``PluginManager.on_plugin_loaded`` per served
 profile and calls every live adapter's idempotent ``rewire_plugin_handlers()`` on the event loop.
@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Dict, Optional
 
 if TYPE_CHECKING:
-    from kunomax_cli.plugins import LoadedPlugin
+    from max_cli.plugins import LoadedPlugin
 
 logger = logging.getLogger(__name__)
 
@@ -132,18 +132,18 @@ def reload_plugins_verb(runner: Any, loop: asyncio.AbstractEventLoop) -> Callabl
     on the loop AFTER the re-wire callback (FIFO), so a truthful "active now" reaches the caller."""
 
     def _handler(params: Optional[dict] = None) -> dict:
-        from kunomax_constants import get_kunomax_home, kunomax_home_key
-        from kunomax_cli.plugins import discover_plugins, get_plugin_manager
-        from kunomax_cli.plugins_activation import activation_summaries, dependency_blocked_summaries
+        from max_constants import get_max_home, max_home_key
+        from max_cli.plugins import discover_plugins, get_plugin_manager
+        from max_cli.plugins_activation import activation_summaries, dependency_blocked_summaries
         from gateway.run import _profile_runtime_scope
         params = params or {}
-        gateway_home = Path(get_kunomax_home())
+        gateway_home = Path(get_max_home())
         requested = Path(str(params.get("home") or gateway_home)).expanduser()
-        req_key = kunomax_home_key(requested)
+        req_key = max_home_key(requested)
         profile_name: Optional[str] = None
-        if req_key != kunomax_home_key(gateway_home):
+        if req_key != max_home_key(gateway_home):
             served = (getattr(runner, "_served_profile_homes", None) or {}).items()
-            profile_name = next((str(n) for n, h in served if kunomax_home_key(h) == req_key), None)
+            profile_name = next((str(n) for n, h in served if max_home_key(h) == req_key), None)
             if profile_name is None:
                 return {"reloaded": False, "error": "home is not served by this gateway", "home": str(requested)}
             if profile_name == (getattr(runner, "_primary_profile_name", None) or "default"):

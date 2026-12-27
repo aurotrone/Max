@@ -12,7 +12,7 @@ export function preUpdateBackupEnabled(value: unknown): boolean {
   return typeof value !== 'string' || !DISABLED_BACKUP_MODES.has(value.trim().toLowerCase())
 }
 
-export interface KunomaxConfigRuntime {
+export interface MaxConfigRuntime {
   command?: string | null
   args?: string[]
   env?: NodeJS.ProcessEnv
@@ -20,8 +20,8 @@ export interface KunomaxConfigRuntime {
 }
 
 export async function readPreUpdateBackupEnabled(
-  runtime: KunomaxConfigRuntime | Promise<KunomaxConfigRuntime>,
-  kunomaxHome: string,
+  runtime: MaxConfigRuntime | Promise<MaxConfigRuntime>,
+  maxHome: string,
   run = execFileAsync
 ): Promise<boolean> {
   try {
@@ -33,7 +33,7 @@ export async function readPreUpdateBackupEnabled(
 
     const result = await run(resolvedRuntime.command, resolvedRuntime.args, {
       encoding: 'utf8',
-      env: { ...process.env, ...resolvedRuntime.env, KUNOMAX_HOME: kunomaxHome },
+      env: { ...process.env, ...resolvedRuntime.env, MAX_HOME: maxHome },
       shell: Boolean(resolvedRuntime.shell),
       timeout: 15_000,
       windowsHide: true

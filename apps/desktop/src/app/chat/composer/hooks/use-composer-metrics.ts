@@ -237,9 +237,9 @@ export function useComposerMetrics({
     syncComposerMetrics()
   }, [poppedOut, syncComposerMetrics])
 
-  useEffect(() => window.kunomaxDesktop?.zoom?.onChanged?.(syncComposerMetrics), [syncComposerMetrics])
+  useEffect(() => window.maxDesktop?.zoom?.onChanged?.(syncComposerMetrics), [syncComposerMetrics])
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- resets a publish-dedupe cache in cleanup, not a mirrored atom
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- resets a publish-dedupe cache in cleanup, not a mirrored atom
   useEffect(() => {
     // Resolve the owning surface while the composer is still attached; the
     // unmount cleanup runs after React detached the node, where closest() can

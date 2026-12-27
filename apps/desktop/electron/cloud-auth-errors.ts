@@ -2,7 +2,7 @@ import {
   type CloudSignInIpcFacts,
   type CloudSignInIpcSentinel,
   cloudSignInIpcSentinel,
-  type KunomaxIpcResult,
+  type MaxIpcResult,
   ipcNotFound,
   ipcOk
 } from '../../shared/src/cloud-signin-ipc'
@@ -11,7 +11,7 @@ import { isExpectedApiNotFound } from './api-expected-404'
 import { TransferDestinationMismatch } from './transfer-destination'
 
 /**
- * The two Kunomax Cloud auth verdicts every cloud surface must agree on:
+ * The two Max Cloud auth verdicts every cloud surface must agree on:
  *
  *   - needsCloudLogin: there is no usable desktop session with the portal;
  *     the user has to sign in again in the browser.
@@ -26,11 +26,11 @@ import { TransferDestinationMismatch } from './transfer-destination'
 // The user-facing copy is shell-worded (shell-wording.ts: Gateway vs Machines);
 // these leading sentences are shared by both shells, so they discriminate the
 // verdict across the IPC boundary whichever wording main built.
-const CLOUD_NOT_SIGNED_IN_LEAD = 'You are not signed in to Kunomax Cloud.'
-const CLOUD_SESSION_EXPIRED_LEAD = 'Your Kunomax Cloud session has expired.'
+const CLOUD_NOT_SIGNED_IN_LEAD = 'You are not signed in to Max Cloud.'
+const CLOUD_SESSION_EXPIRED_LEAD = 'Your Max Cloud session has expired.'
 
 export const CLOUD_AGENT_ACCESS_LOST_MESSAGE =
-  'You no longer have access to this Kunomax Cloud agent. Ask an organization admin for access, or sign in to Kunomax Cloud again and choose another agent.'
+  'You no longer have access to this Max Cloud agent. Ask an organization admin for access, or sign in to Max Cloud again and choose another agent.'
 
 /**
  * §5 is rate limited per desktop session (429 `slow_down` + Retry-After).
@@ -38,7 +38,7 @@ export const CLOUD_AGENT_ACCESS_LOST_MESSAGE =
  * in a tight loop.
  */
 export const CLOUD_EXCHANGE_RATE_LIMITED_MESSAGE = (retryAfterSeconds: number) =>
-  `Kunomax Cloud is rate-limiting agent sign-ins. Try again in ${Math.max(1, Math.ceil(retryAfterSeconds))} seconds.`
+  `Max Cloud is rate-limiting agent sign-ins. Try again in ${Math.max(1, Math.ceil(retryAfterSeconds))} seconds.`
 
 /**
  * Portal discovery could not confirm which agent a dashboard URL belongs to
@@ -46,7 +46,7 @@ export const CLOUD_EXCHANGE_RATE_LIMITED_MESSAGE = (retryAfterSeconds: number) =
  * verdict, and nothing is exchanged from an unconfirmed binding meanwhile.
  */
 export const CLOUD_DISCOVERY_UNAVAILABLE_MESSAGE =
-  'Could not reach Kunomax Cloud to confirm this agent. Try again in a moment.'
+  'Could not reach Max Cloud to confirm this agent. Try again in a moment.'
 
 export type CloudLoginRequiredError = Error & { needsCloudLogin: true; cause?: unknown }
 export type CloudAgentAccessLostError = Error & { cloudAgentAccessLost: true; cause?: unknown }
@@ -63,8 +63,8 @@ export function cloudLoginRequiredError(message: string, cause?: unknown): Cloud
 }
 
 /**
- * The local gateway will not mint a Cloud machine's pass for this Kunomax's Kunomax login (a login made
- * before the Cloud consent, an expired one, one without a team): only a new Kunomax sign-in helps. It
+ * The local gateway will not mint a Cloud machine's pass for this Max's Max login (a login made
+ * before the Cloud consent, an expired one, one without a team): only a new Max sign-in helps. It
  * stays a needsCloudLogin verdict for main's classifiers and carries its facts (`cloudSignIn`: the
  * row's id, the portal's `reason`); IPC handlers resolve it as the structured sentinel
  * (`withCloudSignInSentinel`), so the renderer never reads a refusal from message text.
@@ -90,7 +90,7 @@ export function cloudSignInRequiredError(
   return error
 }
 
-/** What an IPC handler resolves with for a refused Kunomax login (preload turns it back into the
+/** What an IPC handler resolves with for a refused Max login (preload turns it back into the
  *  structured rejection, `apps/shared/src/cloud-signin-ipc.ts`); null for any other failure. */
 export function cloudSignInIpcSentinelOf(error: unknown): CloudSignInIpcSentinel | null {
   return isCloudSignInRequired(error) ? cloudSignInIpcSentinel(error.cloudSignIn) : null
@@ -107,7 +107,7 @@ export type CloudMachineNotRunningError = Error & { cloudMachineNotRunning: true
 
 export function cloudMachineNotRunningError(status: string): CloudMachineNotRunningError {
   const error = new Error(
-    `This Kunomax Cloud machine is ${status.toLowerCase()}. Start it in Kunomax Cloud, then try again.`
+    `This Max Cloud machine is ${status.toLowerCase()}. Start it in Max Cloud, then try again.`
   ) as CloudMachineNotRunningError
   error.cloudMachineNotRunning = true
 
@@ -218,17 +218,17 @@ export function isCloudDiscoveryUnavailable(error: unknown): boolean {
 }
 
 /** An IPC handler whose every answer is main's envelope (apps/shared/src/cloud-signin-ipc.ts): its
- *  result as `ok`, a refused Kunomax login as the sentinel, an expected 404 as `not-found`. Preload
+ *  result as `ok`, a refused Max login as the sentinel, an expected 404 as `not-found`. Preload
  *  reads only the variant, so remote data inside `ok` is never mistaken for either. */
 export function withCloudSignInSentinel<A extends unknown[], R>(
   handler: (...args: A) => Promise<R>
-): (...args: A) => Promise<KunomaxIpcResult<R>> {
+): (...args: A) => Promise<MaxIpcResult<R>> {
   return async (...args: A) => {
     try {
       return ipcOk(await handler(...args))
     } catch (error) {
       if (error instanceof TransferDestinationMismatch) {
-        return { kunomaxIpc: 'transfer-target-changed' }
+        return { maxIpc: 'transfer-target-changed' }
       }
       const sentinel = cloudSignInIpcSentinelOf(error)
 
@@ -246,7 +246,7 @@ export function withCloudSignInSentinel<A extends unknown[], R>(
 }
 
 /** A boot failure only a new sign-in ends: the gateway's own re-auth (*isReauth*), or a Cloud
- *  machine's refused Kunomax login. Neither is retried by the boot loop. */
+ *  machine's refused Max login. Neither is retried by the boot loop. */
 export function needsNewSignIn(error: unknown, isReauth: (error: unknown) => boolean): boolean {
   return isReauth(error) || isCloudSignInRequired(error)
 }

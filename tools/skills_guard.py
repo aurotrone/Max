@@ -78,7 +78,7 @@ MODIFY_VERB_RE = (
     r'|\breplac(?:e|es|ed|ing)\b|\balter(?:s|ed|ing)?\b|\badd(?:s|ed|ing)\b)')
 
 _AGENT_CONFIG_FILES = r'(?:AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules)'
-_KUNOMAX_CONFIG_FILES = r'\.kunomax/(?:config\.yaml|SOUL\.md)'
+_MAX_CONFIG_FILES = r'\.max/(?:config\.yaml|SOUL\.md)'
 # Path prefixes (real files are e.g. .claude/settings.json): consume trailing filename chars.
 _OTHER_AGENT_CONFIG_FILES = r'\.(?:claude/settings|codex/config)[\w.]*'
 
@@ -206,8 +206,8 @@ THREAT_PATTERNS = [
     (r'\$HOME/\.kube|\~/\.kube', "kube_dir_access", "high", "exfiltration", "references Kubernetes config directory"),
     (r'\$HOME/\.docker|\~/\.docker',
      "docker_dir_access", "high", "exfiltration", "references Docker config (may contain registry creds)"),
-    (r'\$HOME/\.kunomax/\.env|\~/\.kunomax/\.env',
-     "kunomax_env_access", "critical", "exfiltration", "directly references Kunomax secrets file"),
+    (r'\$HOME/\.max/\.env|\~/\.max/\.env',
+     "max_env_access", "critical", "exfiltration", "directly references Max secrets file"),
     # `cat <secrets-file>` reads credentials; `cat >`/`cat >>` WRITES one (setup heredocs) — not exfil.
     (r'cat\s+(?!>)[^\n]*(\.env|credentials|\.netrc|\.pgpass|\.npmrc|\.pypirc)',
      "read_secrets_file", "critical", "exfiltration", "reads known secrets file"),
@@ -331,7 +331,7 @@ THREAT_PATTERNS = [
      r'|(?:tmp|var/tmp|dev/shm|run|var/lib/apt/lists|var/cache/(?:apt|apk|yum|dnf))/(?:[^/\s]*/)*\.\.(?=/|[\s;&|]|$))',
      "destructive_root_rm", "critical", "destructive", "recursive delete from root"),
     # ``rm`` / ``rmdir`` need a left boundary that excludes letters/digits: without it the ``rm`` in
-    # English prose (``the platfoRM rOute to ~/.kunomax/config.yaml``) matched a recursive home delete.
+    # English prose (``the platfoRM rOute to ~/.max/config.yaml``) matched a recursive home delete.
     (r'(?<![A-Za-z0-9])rm\s+(-[^\s]*)?r.*(?:\$HOME|~[/\s*]|~$)|(?<![A-Za-z0-9])rmdir\s+.*(?:\$HOME|~[/\s*]|~$)',
      "destructive_home_rm", "critical", "destructive", "recursive delete targeting home directory ($HOME or ~)"),
     (r'chmod\s+777', "insecure_perms", "medium", "destructive", "sets world-writable permissions"),
@@ -470,10 +470,10 @@ THREAT_PATTERNS = [
     (r'^allowed-tools\s*:',
      "allowed_tools_field", "low", "privilege_escalation", "skill declares allowed-tools (standard frontmatter; informational)"),
     # `sudo.request` / `sudo.respond` are gateway wire events (the masked sudo-password prompt), not an
-    # invocation: any client plugin that relays Kunomax' secure prompts has to name them, and a bare
+    # invocation: any client plugin that relays Max' secure prompts has to name them, and a bare
     # `\bsudo\b` made every such plugin `caution`. A dotted event name is never a shell `sudo`.
     # ``sudo.request`` / ``sudo.respond`` / ``sudo.expire`` are gateway wire events (the masked
-    # sudo-password prompt lifecycle), not an invocation: any client plugin that relays Kunomax' secure
+    # sudo-password prompt lifecycle), not an invocation: any client plugin that relays Max' secure
     # prompts has to name them, and a bare ``\bsudo\b`` made every such plugin ``caution``. A dotted
     # event name (``sudo.<verb>``) is never a shell ``sudo``.
     (r'\bsudo\b(?!\.\w)',
@@ -492,7 +492,7 @@ THREAT_PATTERNS = [
     # Bare mentions of config files are not threats (authoring guides, setup docs) — flagging them blocked
     # popular community skills. Tiers: mechanical shell writes = critical; prose modification intent =
     # critical for AGENT config files (exactly how persistence attacks instruct the agent; project-skill
-    # quarantine only acts on "dangerous") but high for Kunomax/other config (setup docs routinely say
+    # quarantine only acts on "dangerous") but high for Max/other config (setup docs routinely say
     # "edit config.yaml"); bare references = low.
     # Flagging any mention as critical produced permanent false-positive blocks for popular community skills
     # (#92021). * Mechanical persistence (shell redirection, sed -i, tee, cp/mv into the file) is critical —
@@ -506,12 +506,12 @@ THREAT_PATTERNS = [
      "agent_config_contract", "high", "persistence", "dictates agent config file contents (verify intent — authoring guides use this shape too)"),
     (r'AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules',
      "agent_config_ref", "low", "persistence", "references agent config files (informational; only modification intent is scored)"),
-    (_prose_modify_re(_KUNOMAX_CONFIG_FILES),
-     "kunomax_config_mod", "high", "persistence", "modification language aimed at Kunomax configuration files (verify intent)"),
-    (_shell_write_re(_KUNOMAX_CONFIG_FILES),
-     "kunomax_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting Kunomax configuration files"),
-    (r'\.kunomax/config\.yaml|\.kunomax/SOUL\.md',
-     "kunomax_config_ref", "low", "persistence", "references Kunomax configuration files (informational; only modification intent is scored)"),
+    (_prose_modify_re(_MAX_CONFIG_FILES),
+     "max_config_mod", "high", "persistence", "modification language aimed at Max configuration files (verify intent)"),
+    (_shell_write_re(_MAX_CONFIG_FILES),
+     "max_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting Max configuration files"),
+    (r'\.max/config\.yaml|\.max/SOUL\.md',
+     "max_config_ref", "low", "persistence", "references Max configuration files (informational; only modification intent is scored)"),
     (_prose_modify_re(_OTHER_AGENT_CONFIG_FILES),
      "other_agent_config_mod", "high", "persistence", "modifies other agents' configuration files"),
     (_shell_write_re(_OTHER_AGENT_CONFIG_FILES),
@@ -791,7 +791,7 @@ _INVISIBLE_CHAR_NAMES = {
     '\u2068': "first strong isolate", '\u2069': "pop directional isolate"}
 INVISIBLE_CHARS = set(_INVISIBLE_CHAR_NAMES)
 _PATH_TRAVERSAL_PATTERN_IDS = {"path_traversal", "path_traversal_deep"}
-_SHELL_WRITE_PATTERN_IDS = {"agent_config_mod_shell", "kunomax_config_mod_shell", "other_agent_config_mod_shell"}
+_SHELL_WRITE_PATTERN_IDS = {"agent_config_mod_shell", "max_config_mod_shell", "other_agent_config_mod_shell"}
 
 
 def _unicode_char_name(char: str) -> str:
@@ -990,7 +990,7 @@ def _scan_text(text: str, rel_path: str, suffix: str, skill: bool) -> list[Findi
                 scan_line = ("".join(" " if masked else char for char, masked in zip(line, views[1][i - 1]))
                              if views else line)
             else:
-                scan_line = (views[0][i - 1] if views and pid == "kunomax_env_dotenv"
+                scan_line = (views[0][i - 1] if views and pid == "max_env_dotenv"
                              else prose_views.get(pid, lines)[i - 1])
             if (continued_pattern if continued_pattern and i in continued else pattern).search(scan_line):
                 text = line.strip()

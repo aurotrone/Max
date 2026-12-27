@@ -24,7 +24,7 @@ function slack(overrides: Partial<MessagingPlatform>): MessagingPlatform {
 
 async function render(platform: MessagingPlatform) {
   getMessagingPlatforms.mockResolvedValue({
-    env_path: "~/.kunomax/.env", gateway_start_command: "kunomax gateway start", platforms: [platform],
+    env_path: "~/.max/.env", gateway_start_command: "max gateway start", platforms: [platform],
   });
   await act(async () => { root.render(<ChannelsPage />); });
 }

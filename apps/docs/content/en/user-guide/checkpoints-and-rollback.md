@@ -7,22 +7,22 @@ description: "Filesystem safety nets for destructive operations using shadow git
 
 # Checkpoints and `/rollback`
 
-Kunomax Agent can automatically snapshot your project before **destructive operations** and restore it with a single command. Checkpoints are **opt-in** as of v2 — most users never use `/rollback`, and the shadow-store storage is non-trivial over time, so the default is off.
+Max Agent can automatically snapshot your project before **destructive operations** and restore it with a single command. Checkpoints are **opt-in** as of v2 — most users never use `/rollback`, and the shadow-store storage is non-trivial over time, so the default is off.
 
 Enable checkpoints per-session with `--checkpoints`:
 
 ```bash
-kunomax chat --checkpoints
+max chat --checkpoints
 ```
 
-Or enable globally in `~/.kunomax/config.yaml`:
+Or enable globally in `~/.max/config.yaml`:
 
 ```yaml
 checkpoints:
   enabled: true
 ```
 
-This safety net is powered by an internal **Checkpoint Manager** that keeps a single shared shadow git repository under `~/.kunomax/checkpoints/store/` — your real project `.git` is never touched. Every project the agent works in shares the same store, so git's content-addressable object DB deduplicates across projects and across turns.
+This safety net is powered by an internal **Checkpoint Manager** that keeps a single shared shadow git repository under `~/.max/checkpoints/store/` — your real project `.git` is never touched. Every project the agent works in shares the same store, so git's content-addressable object DB deduplicates across projects and across turns.
 
 ## What Triggers a Checkpoint
 
@@ -49,31 +49,31 @@ CLI for inspecting and managing the store outside a session:
 
 | Command | Description |
 |---------|-------------|
-| `kunomax checkpoints` | Show total size, project count, per-project breakdown |
-| `kunomax checkpoints status` | Same as bare `checkpoints` |
-| `kunomax checkpoints list` | Alias for `status` |
-| `kunomax checkpoints prune` | Force a sweep: delete orphans/stale, GC, enforce size cap |
-| `kunomax checkpoints clear` | Nuke the entire checkpoint base (asks first) |
-| `kunomax checkpoints clear-legacy` | Delete only the `legacy-*` archives from v1 migration |
+| `max checkpoints` | Show total size, project count, per-project breakdown |
+| `max checkpoints status` | Same as bare `checkpoints` |
+| `max checkpoints list` | Alias for `status` |
+| `max checkpoints prune` | Force a sweep: delete orphans/stale, GC, enforce size cap |
+| `max checkpoints clear` | Nuke the entire checkpoint base (asks first) |
+| `max checkpoints clear-legacy` | Delete only the `legacy-*` archives from v1 migration |
 
 ## How Checkpoints Work
 
 At a high level:
 
-- Kunomax detects when tools are about to **modify files** in your working tree.
+- Max detects when tools are about to **modify files** in your working tree.
 - Once per conversation turn (per directory), it:
   - Resolves a reasonable project root for the file.
-  - Initialises or reuses the **single shared shadow store** at `~/.kunomax/checkpoints/store/`.
-  - Stages into a per-project index, builds a tree, and commits to a per-project ref (`refs/kunomax/<project-hash>`).
+  - Initialises or reuses the **single shared shadow store** at `~/.max/checkpoints/store/`.
+  - Stages into a per-project index, builds a tree, and commits to a per-project ref (`refs/max/<project-hash>`).
 - These per-project refs form a checkpoint history that you can inspect and restore via `/rollback`.
 
 ```mermaid
 flowchart LR
-  user["User command\n(kunomax, gateway)"]
+  user["User command\n(max, gateway)"]
   agent["AIAgent\n(run_agent.py)"]
   tools["File & terminal tools"]
   cpMgr["CheckpointManager"]
-  store["Shared shadow store\n~/.kunomax/checkpoints/store/"]
+  store["Shared shadow store\n~/.max/checkpoints/store/"]
 
   user --> agent
   agent -->|"tool call"| tools
@@ -85,7 +85,7 @@ flowchart LR
 
 ## Configuration
 
-Configure in `~/.kunomax/config.yaml`:
+Configure in `~/.max/config.yaml`:
 
 ```yaml
 checkpoints:
@@ -94,7 +94,7 @@ checkpoints:
   max_total_size_mb: 500      # hard cap on total store size; oldest commits dropped
   max_file_size_mb: 10        # skip any single file larger than this
 
-  # Auto-maintenance (on by default): sweep ~/.kunomax/checkpoints/ in the
+  # Auto-maintenance (on by default): sweep ~/.max/checkpoints/ in the
   # background on the gateway's housekeeping tick (the CLI never runs it)
   # and delete project entries whose last_touch is
   # older than retention_days. Runs at most once per min_interval_hours,
@@ -103,7 +103,7 @@ checkpoints:
   # large store. This sweep never deletes "orphan" entries (working directory
   # not found) — a missing workdir is ambiguous (deleted project vs. an
   # unmounted external volume / network share / VPN not yet up), so orphan
-  # cleanup is only ever done via the explicit `kunomax checkpoints prune`
+  # cleanup is only ever done via the explicit `max checkpoints prune`
   # command below, with a confirmation prompt.
   auto_prune: true
   retention_days: 7
@@ -118,7 +118,7 @@ checkpoints:
   auto_prune: false
 ```
 
-When `enabled: false`, the Checkpoint Manager is a no-op and never attempts git operations. When `auto_prune: false`, the store grows until you run `kunomax checkpoints prune` manually.
+When `enabled: false`, the Checkpoint Manager is a no-op and never attempts git operations. When `auto_prune: false`, the store grows until you run `max checkpoints prune` manually.
 
 ## Listing Checkpoints
 
@@ -128,7 +128,7 @@ From a CLI session:
 /rollback
 ```
 
-Kunomax responds with a formatted list showing change statistics:
+Max responds with a formatted list showing change statistics:
 
 ```text
 📸 Checkpoints for /path/to/project:
@@ -146,20 +146,20 @@ Kunomax responds with a formatted list showing change statistics:
 ## Inspecting the Store from the Shell
 
 ```bash
-kunomax checkpoints
+max checkpoints
 ```
 
 Sample output:
 
 ```text
-Checkpoint base: /home/you/.kunomax/checkpoints
+Checkpoint base: /home/you/.max/checkpoints
 Total size:      142.3 MB
   store/         138.1 MB
   legacy-*       4.2 MB
 Projects:        12
 
   WORKDIR                                                       COMMITS    LAST TOUCH  STATE
-  /home/you/code/kunomax-agent                                        20       2h ago  live
+  /home/you/code/max-agent                                        20       2h ago  live
   /home/you/code/experiments/rl-runner                                8       1d ago  live
   /home/you/code/old-prototype                                        3       9d ago  orphan
   ...
@@ -167,13 +167,13 @@ Projects:        12
 Legacy archives (1):
   legacy-20260506-050616                           4.2 MB
 
-Clear with: kunomax checkpoints clear-legacy
+Clear with: max checkpoints clear-legacy
 ```
 
 Force a full sweep (ignores the 24h idempotency marker):
 
 ```bash
-kunomax checkpoints prune --retention-days 3 --max-size-mb 200
+max checkpoints prune --retention-days 3 --max-size-mb 200
 ```
 
 ## Previewing Changes with `/rollback diff`
@@ -192,7 +192,7 @@ This shows a git diff stat summary followed by the actual diff.
 /rollback 1
 ```
 
-Behind the scenes, Kunomax:
+Behind the scenes, Max:
 
 1. Verifies the target commit exists in the shadow store.
 2. Takes a **pre-rollback snapshot** of the current state so you can "undo the undo" later.
@@ -201,10 +201,10 @@ Behind the scenes, Kunomax:
 
 ### User hand-edits are preserved by default
 
-`/rollback <N>` restores only the files Kunomax itself changed. Every successful
+`/rollback <N>` restores only the files Max itself changed. Every successful
 `write_file` / `patch` records the file's content hash in an **agent-write
 ledger**; at restore time, any file whose current contents no longer match what
-Kunomax last wrote (you edited it afterwards, or Kunomax never touched it) is
+Max last wrote (you edited it afterwards, or Max never touched it) is
 **skipped** instead of overwritten, and listed in the output:
 
 ```
@@ -220,7 +220,7 @@ edits — add `--all`:
 /rollback 1 --all
 ```
 
-If the ledger is empty (a store created before this feature, or Kunomax hasn't
+If the ledger is empty (a store created before this feature, or Max hasn't
 written any files in the project yet), `/rollback` falls back to the full
 restore automatically.
 
@@ -278,11 +278,11 @@ from the nested repository's own working directory.
 
 ### Container Backends
 
-With a container terminal backend (`docker`, `modal`, `daytona`, `vercel_sandbox`, or a container plugin such as `singularity`), file paths belong to the sandbox rather than the host. Kunomax therefore does not take checkpoints or record the agent-write ledger for those paths, and `/rollback` explains the limitation: it still lists existing host checkpoints but refuses diff and restore, on the CLI and in messaging-gateway chats alike; `/diff session` answers with the same reason. The TUI and Desktop behave the same: `/rollback list` still works while `/rollback diff` and `/rollback <N>` are refused with that reason. Local and SSH backends are unaffected. To point `terminal.cwd` at the container-side view of a mounted directory see [`terminal.docker_mount_cwd_to_workspace`](./configuration.mdx).
+With a container terminal backend (`docker`, `modal`, `daytona`, `vercel_sandbox`, or a container plugin such as `singularity`), file paths belong to the sandbox rather than the host. Max therefore does not take checkpoints or record the agent-write ledger for those paths, and `/rollback` explains the limitation: it still lists existing host checkpoints but refuses diff and restore, on the CLI and in messaging-gateway chats alike; `/diff session` answers with the same reason. The TUI and Desktop behave the same: `/rollback list` still works while `/rollback diff` and `/rollback <N>` are refused with that reason. Local and SSH backends are unaffected. To point `terminal.cwd` at the container-side view of a mounted directory see [`terminal.docker_mount_cwd_to_workspace`](./configuration.mdx).
 
 - **Git availability** — if `git` is not found on `PATH`, checkpoints are transparently disabled.
-- **Directory scope** — Kunomax skips overly broad directories: root `/`, your home `$HOME`, and every directory that contains your home (such as `/home` or `/Users`). It also never snapshots its own checkpoint store, even when the project is `~/.kunomax` itself.
-- **Repository size** — directories with more than 50,000 files are skipped. Excluded directories (`node_modules/`, `.venv/`, `build/`, Kunomax' own browser profiles and the rest of the exclude list) do not count, so a small project with a large `node_modules` is still checkpointed.
+- **Directory scope** — Max skips overly broad directories: root `/`, your home `$HOME`, and every directory that contains your home (such as `/home` or `/Users`). It also never snapshots its own checkpoint store, even when the project is `~/.max` itself.
+- **Repository size** — directories with more than 50,000 files are skipped. Excluded directories (`node_modules/`, `.venv/`, `build/`, Max' own browser profiles and the rest of the exclude list) do not count, so a small project with a large `node_modules` is still checkpointed.
 - **Per-file size cap** — files larger than `max_file_size_mb` (default 10 MB) are excluded from the snapshot. Prevents accidentally swallowing datasets, model weights, or generated media.
 - **Total store size cap** — when the store exceeds `max_total_size_mb` (default 500 MB), the oldest commit per project is dropped round-robin. Each drop is reclaimed before deciding whether another is necessary. Every project keeps at least one snapshot. A failed Git operation stops pruning and is reported; maintenance never discards more history to compensate for failed reclamation.
 - **Real pruning, off the hot path** — `max_snapshots` and the size cap are enforced by rewriting the per-project ref at checkpoint time (cheap); the store is then marked `.gc-pending` and the periodic prune runs `git gc --prune=now` once, so loose objects don't accumulate and a tool call never waits on a full repack.
@@ -293,10 +293,10 @@ With a container terminal backend (`docker`, `modal`, `daytona`, `vercel_sandbox
 ## Where Checkpoints Live
 
 ```text
-~/.kunomax/checkpoints/
+~/.max/checkpoints/
   ├── store/                 # single shared bare git repo
   │   ├── HEAD, objects/     # git internals (shared across projects)
-  │   ├── refs/kunomax/<hash> # per-project branch tip
+  │   ├── refs/max/<hash> # per-project branch tip
   │   ├── indexes/<hash>     # per-project git index
   │   ├── projects/<hash>.json  # workdir + created_at + last_touch
   │   ├── .gc-pending        # refs rewritten since the last gc; cleared by the next prune
@@ -305,28 +305,28 @@ With a container terminal backend (`docker`, `modal`, `daytona`, `vercel_sandbox
   └── legacy-<ts>/           # archived pre-v2 per-project shadow repos
 ```
 
-Each `<hash>` is derived from the absolute path of the working directory. You normally never need to touch these manually — use `kunomax checkpoints status` / `prune` / `clear` instead.
+Each `<hash>` is derived from the absolute path of the working directory. You normally never need to touch these manually — use `max checkpoints status` / `prune` / `clear` instead.
 
-The sibling `.checkpoints.lock` coordinates processes and survives a store clear. Do not remove it while Kunomax is running.
+The sibling `.checkpoints.lock` coordinates processes and survives a store clear. Do not remove it while Max is running.
 
 ### Migration from v1
 
-Before the v2 rewrite, each working directory got its own complete shadow git repo directly under `~/.kunomax/checkpoints/<hash>/`. That layout couldn't dedup objects across projects and had a documented no-op pruner — the store would grow without bound.
+Before the v2 rewrite, each working directory got its own complete shadow git repo directly under `~/.max/checkpoints/<hash>/`. That layout couldn't dedup objects across projects and had a documented no-op pruner — the store would grow without bound.
 
-On first v2 run, any pre-v2 shadow repos are moved into `~/.kunomax/checkpoints/legacy-<timestamp>/` so the new single-store layout starts clean. Old `/rollback` history is still reachable by manually inspecting the legacy archive with `git`; once you're confident you don't need it, run:
+On first v2 run, any pre-v2 shadow repos are moved into `~/.max/checkpoints/legacy-<timestamp>/` so the new single-store layout starts clean. Old `/rollback` history is still reachable by manually inspecting the legacy archive with `git`; once you're confident you don't need it, run:
 
 ```bash
-kunomax checkpoints clear-legacy
+max checkpoints clear-legacy
 ```
 
 to reclaim the space. Legacy archives are also swept by `auto_prune` after `retention_days`.
 
 ## Best Practices
 
-- **Enable checkpoints only when you need them** — `kunomax chat --checkpoints` or per-agent `enabled: true`.
+- **Enable checkpoints only when you need them** — `max chat --checkpoints` or per-agent `enabled: true`.
 - **Use `/rollback diff` before restoring** — preview what will change to pick the right checkpoint.
 - **Use `/rollback` instead of `git reset`** when you want to undo agent-driven changes only.
-- **Check `kunomax checkpoints status` occasionally** if you use checkpoints regularly — shows which projects are active and what the store costs you.
-- **Combine with Git worktrees** for maximum safety — keep each Kunomax session in its own worktree/branch, with checkpoints as an extra layer.
+- **Check `max checkpoints status` occasionally** if you use checkpoints regularly — shows which projects are active and what the store costs you.
+- **Combine with Git worktrees** for maximum safety — keep each Max session in its own worktree/branch, with checkpoints as an extra layer.
 
 For running multiple agents in parallel on the same repo, see the guide on [Git worktrees](./git-worktrees.md).

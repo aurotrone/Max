@@ -1,6 +1,6 @@
-import type { McpServerSummary } from '@/types/kunomax'
+import type { McpServerSummary } from '@/types/max'
 
-import { capabilityScoped, kunomaxApi, type ProfileScope, profileScoped } from './client'
+import { capabilityScoped, maxApi, type ProfileScope, profileScoped } from './client'
 
 export interface McpToolAnnotations {
   destructiveHint?: boolean
@@ -37,7 +37,7 @@ export function testMcpServer(
 ): Promise<McpTestResult> {
   const query = options?.refresh ? '?refresh=true' : ''
 
-  return window.kunomaxDesktop.api<McpTestResult>({
+  return window.maxDesktop.api<McpTestResult>({
     ...capabilityScoped(profile),
     path: `/api/mcp/servers/${encodeURIComponent(name)}/test${query}`,
     method: 'POST',
@@ -56,7 +56,7 @@ export function saveMcpServerEnabled(
   enabled: boolean,
   profile?: ProfileScope
 ): Promise<{ enabled: boolean; name: string; ok: boolean }> {
-  return window.kunomaxDesktop.api<{ enabled: boolean; name: string; ok: boolean }>({
+  return window.maxDesktop.api<{ enabled: boolean; name: string; ok: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/mcp/servers/${encodeURIComponent(name)}/enabled`,
     method: 'PUT',
@@ -70,7 +70,7 @@ export function saveMcpServerTools(
   filter: McpServerToolsFilterPayload,
   profile?: ProfileScope
 ): Promise<{ name: string; ok: boolean; tools: McpServerToolsFilterPayload | null }> {
-  return window.kunomaxDesktop.api<{ name: string; ok: boolean; tools: McpServerToolsFilterPayload | null }>({
+  return window.maxDesktop.api<{ name: string; ok: boolean; tools: McpServerToolsFilterPayload | null }>({
     ...capabilityScoped(profile),
     path: `/api/mcp/servers/${encodeURIComponent(name)}/tools`,
     method: 'PUT',
@@ -79,13 +79,13 @@ export function saveMcpServerTools(
 }
 
 /** Replace the whole `mcp_servers` map (the mcp.json editor's save). Unlike
- *  `saveKunomaxConfig`, this REPLACES rather than deep-merges, so deletes,
+ *  `saveMaxConfig`, this REPLACES rather than deep-merges, so deletes,
  *  re-enables (dropping `enabled: false`), and removed nested fields persist. */
 export function saveMcpServers(
   servers: Record<string, Record<string, unknown>>,
   profile?: ProfileScope
 ): Promise<{ ok: boolean }> {
-  return window.kunomaxDesktop.api<{ ok: boolean }>({
+  return window.maxDesktop.api<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/mcp/servers',
     method: 'PUT',
@@ -108,19 +108,19 @@ export function mcpOAuthRpc(scope?: ProfileScope) {
 
 // ---------------------------------------------------------------------------
 // MCP servers — structured list / test / enable toggle / catalog (parity with
-// `kunomax mcp` and the dashboard MCP page). Raw JSON editing stays in
-// config.yaml via saveKunomaxConfig.
+// `max mcp` and the dashboard MCP page). Raw JSON editing stays in
+// config.yaml via saveMaxConfig.
 // ---------------------------------------------------------------------------
 
 export function listMcpServers(): Promise<{ servers: McpServerSummary[] }> {
-  return kunomaxApi<{ servers: McpServerSummary[] }>({
+  return maxApi<{ servers: McpServerSummary[] }>({
     ...profileScoped(),
     path: '/api/mcp/servers'
   })
 }
 
 export function setMcpServerEnabled(name: string, enabled: boolean): Promise<{ ok: boolean }> {
-  return kunomaxApi<{ ok: boolean }>({
+  return maxApi<{ ok: boolean }>({
     ...profileScoped(),
     path: `/api/mcp/servers/${encodeURIComponent(name)}/enabled`,
     method: 'PUT',

@@ -9,7 +9,7 @@ const sent = vi.hoisted(() => {
   const calls: unknown[] = []
 
   Object.defineProperty(globalThis.navigator, 'platform', { configurable: true, value: 'Linux x86_64' })
-  Object.defineProperty(globalThis.window, 'kunomaxDesktop', {
+  Object.defineProperty(globalThis.window, 'maxDesktop', {
     configurable: true,
     value: {
       glassSupported: false,
@@ -21,7 +21,7 @@ const sent = vi.hoisted(() => {
   return calls
 })
 
-import { type TranslucencyState, windowOpacityFor } from '@kunomax/shared/translucency'
+import { type TranslucencyState, windowOpacityFor } from '@max/shared/translucency'
 
 import { $translucency, setTranslucency, TRANSLUCENCY_SUPPORTED } from './translucency'
 
@@ -39,6 +39,6 @@ describe('translucency where Settings hides the row', () => {
     }
 
     expect(sent.length).toBeGreaterThan(0)
-    expect(document.documentElement.hasAttribute('data-kunomax-clear')).toBe(false)
+    expect(document.documentElement.hasAttribute('data-max-clear')).toBe(false)
   })
 })

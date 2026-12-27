@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { GatewayEvent } from '@kunomax/shared'
+import type { GatewayEvent } from '@max/shared'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { $toolProgress, $toolProgressFor, clearSessionToolProgress, formatToolProgress } from '@/store/tool-progress'

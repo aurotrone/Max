@@ -1,6 +1,6 @@
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import { useI18n } from '@/i18n'
-import type { KunomaxConfigRecord } from '@/types/kunomax'
+import type { MaxConfigRecord } from '@/types/max'
 
 import { FIELD_DESCRIPTIONS } from './constants'
 import { DelegationModelProviderField, type DelegationModelProviderValue } from './delegation-model-provider-field'
@@ -16,9 +16,9 @@ const DIRECT_ENDPOINT_KEYS = ['delegation.base_url', 'delegation.api_key', 'dele
 
 /** The config after applying a subagent route. */
 export function applyDelegationRoute(
-  config: KunomaxConfigRecord,
+  config: MaxConfigRecord,
   { model, provider, resetDirectEndpoint }: DelegationModelProviderValue
-): KunomaxConfigRecord {
+): MaxConfigRecord {
   let next = setNested(setNested(config, 'delegation.model', model), 'delegation.provider', provider)
 
   if (resetDirectEndpoint) {
@@ -34,9 +34,9 @@ export function DelegationRouteRow({
   scope,
   onConfigChange
 }: {
-  config: KunomaxConfigRecord
+  config: MaxConfigRecord
   scope?: ProfileScope
-  onConfigChange: (next: KunomaxConfigRecord) => void
+  onConfigChange: (next: MaxConfigRecord) => void
 }) {
   const { t } = useI18n()
 

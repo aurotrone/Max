@@ -4,9 +4,9 @@ import { resolvePluginSourceLinks } from './plugin-source-urls'
 
 describe('resolvePluginSourceLinks', () => {
   it('maps owner/repo to github browse and clone urls', () => {
-    expect(resolvePluginSourceLinks('NousResearch/kunomax-example-plugins')).toEqual({
-      gitUrl: 'https://github.com/aurotrone/kunomax-example-plugins.git',
-      browseUrl: 'https://github.com/aurotrone/kunomax-example-plugins',
+    expect(resolvePluginSourceLinks('NousResearch/max-example-plugins')).toEqual({
+      gitUrl: 'https://github.com/aurotrone/max-example-plugins.git',
+      browseUrl: 'https://github.com/aurotrone/max-example-plugins',
       subdir: null
     })
   })

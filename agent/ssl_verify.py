@@ -1,4 +1,4 @@
-"""TLS trust for Kunomax. One authority, one trust source.
+"""TLS trust for Max. One authority, one trust source.
 
 Trust comes from the platform verifier via ``truststore``: CryptoAPI on
 Windows, Security.framework on macOS, and OpenSSL's own store (with a
@@ -340,7 +340,7 @@ _PLATFORM_STORE_BUNDLE: Optional[str] = None
 
 
 def _platform_store_bundle() -> Optional[str]:
-    """The OS store's CA certificates written once to a PEM file under KUNOMAX_HOME."""
+    """The OS store's CA certificates written once to a PEM file under MAX_HOME."""
     global _PLATFORM_STORE_BUNDLE
     if _PLATFORM_STORE_BUNDLE and Path(_PLATFORM_STORE_BUNDLE).is_file():
         return _PLATFORM_STORE_BUNDLE
@@ -349,10 +349,10 @@ def _platform_store_bundle() -> Optional[str]:
     certs = ctx.get_ca_certs(binary_form=True)
     if not certs:
         return None
-    from kunomax_constants import get_kunomax_home
+    from max_constants import get_max_home
     from utils import atomic_write_text
 
-    path = get_kunomax_home() / "cache" / "platform-ca-bundle.pem"
+    path = get_max_home() / "cache" / "platform-ca-bundle.pem"
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         atomic_write_text(path, "".join(ssl.DER_cert_to_PEM_cert(der) for der in certs))

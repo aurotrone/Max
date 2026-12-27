@@ -1,4 +1,4 @@
-import type { KnownBillingRefusalCode } from '@kunomax/shared/billing'
+import type { KnownBillingRefusalCode } from '@max/shared/billing'
 import { describe, expect, it } from 'vitest'
 
 import type { BillingRefusal } from './api'

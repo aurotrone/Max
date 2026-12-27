@@ -50,7 +50,7 @@ def _load_toml(path: Path) -> dict:
 
 
 def read_native_manifest(path: Path) -> dict:
-    import kunomax_yaml as yaml
+    import max_yaml as yaml
 
     try:
         data = _parsed(_PARSED_MANIFESTS, path.read_text(encoding="utf-8-sig"), yaml.safe_load)
@@ -64,9 +64,9 @@ def read_native_manifest(path: Path) -> dict:
 
 
 def manifest_version_error(manifest: dict, name: str) -> str | None:
-    from kunomax_cli.plugins_manifest import SUPPORTED_MANIFEST_VERSION, requires_kunomax_error
+    from max_cli.plugins_manifest import SUPPORTED_MANIFEST_VERSION, requires_max_error
 
-    reason = requires_kunomax_error(manifest)
+    reason = requires_max_error(manifest)
     if reason:
         return f"Plugin '{name}' {reason}"
     version = manifest.get("manifest_version")
@@ -118,7 +118,7 @@ class PythonDeclaration:
             return None
         if SpecifierSet(self.requires_python).contains(version, prereleases=True):
             return None
-        return f"requires Python {self.requires_python}, but Kunomax runs on Python {version}"
+        return f"requires Python {self.requires_python}, but Max runs on Python {version}"
 
     def __post_init__(self) -> None:
         if not self.external:
@@ -128,7 +128,7 @@ class PythonDeclaration:
 def applicable_requirements(specs: tuple[str, ...] | list[str]) -> tuple[str, ...]:
     """Index requirements only; let uv evaluate markers for the target interpreter.
 
-    The application checkout supplies Kunomax itself. Installing it from an index
+    The application checkout supplies Max itself. Installing it from an index
     would replace that checkout; direct URLs bypass the reviewed package source.
     Markers must survive snapshots built for a different Python or platform.
     """
@@ -136,7 +136,7 @@ def applicable_requirements(specs: tuple[str, ...] | list[str]) -> tuple[str, ..
     from packaging.utils import canonicalize_name
 
     return tuple(spec for spec in specs
-                 if not (req := Requirement(spec)).url and canonicalize_name(req.name) != "kunomax-agent")
+                 if not (req := Requirement(spec)).url and canonicalize_name(req.name) != "max-agent")
 
 
 def unsupported_requirements(specs: tuple[str, ...] | list[str]) -> tuple[str, ...]:
@@ -165,7 +165,7 @@ def read_python_declaration(plugin_dir: Path) -> PythonDeclaration:
         except FileNotFoundError:
             pass
         else:
-            from kunomax_cli.agent_plugins import read_agent_plugin_manifest
+            from max_cli.agent_plugins import read_agent_plugin_manifest
 
             manifest, _diagnostics = read_agent_plugin_manifest(plugin_dir)
             files.append(portable)
@@ -207,7 +207,7 @@ def _normalize_extra(name: str) -> str:
 
 @dataclass(frozen=True)
 class CoreBaseClosure:
-    """Packages and package extras guaranteed by Kunomax core's base environment."""
+    """Packages and package extras guaranteed by Max core's base environment."""
 
     versions: Mapping[str, frozenset[str]]
     extras: frozenset[tuple[str, str]]
@@ -272,7 +272,7 @@ def _generation_workspace_owner(workspace: Path) -> Path | None:
 
 
 def _canonical_core_root(project_root: Path | None = None) -> Path | None:
-    """Resolve the canonical Kunomax core root (source checkout or sealed payload), never a generation workspace."""
+    """Resolve the canonical Max core root (source checkout or sealed payload), never a generation workspace."""
     from pm import paths
 
     root = paths.install_root().resolve() if project_root is None else Path(project_root).resolve()
@@ -294,7 +294,7 @@ def read_core_base_closure(
     target_env: Mapping[str, str] | None = None,
     root_extras: Iterable[str] = (),
 ) -> CoreBaseClosure | None:
-    """Resolve Kunomax core's guaranteed base dependency closure from ``<core_root> / 'uv.lock'``.
+    """Resolve Max core's guaranteed base dependency closure from ``<core_root> / 'uv.lock'``.
 
     Walks ONLY the root package's base ``dependencies`` (never ``optional-dependencies``,
     ``dev-dependencies``, or any plugin generation), evaluating PEP 508 markers against
@@ -632,7 +632,7 @@ def _pyproject_uv_sources(pyproject: Path | None) -> frozenset[str] | None:
 
 
 def _core_declared_extras(project_root: Path | None = None) -> frozenset[str] | None:
-    """Normalized names of the extras Kunomax core declares, or ``None`` when unreadable.
+    """Normalized names of the extras Max core declares, or ``None`` when unreadable.
 
     PM's ``uv sync`` names only core extras (``--extra``, or ``--all-extras`` over the root),
     and a generation keeps only the member extras that sync selects, so these names bound
@@ -761,7 +761,7 @@ def _optional_dependencies_install(document: dict, *, project_root: Path | None,
         closure = read_core_base_closure(root, target_env=env, root_extras=(extra,))
         # uv evaluates an extra's specs with ``extra`` bound to that extra's name, and unlike
         # base dependencies (stripped by ``applicable_requirements``) optional-dependencies keep
-        # ``kunomax-agent[x]`` intact for ``uv sync --all-packages --extra <name>``.
+        # ``max-agent[x]`` intact for ``uv sync --all-packages --extra <name>``.
         if _unsatisfied_specs([str(spec) for spec in specs], closure, has_uv_sources=has_uv_sources,
                               env={**env, "extra": str(key)}, allow_marker_skip=allow_marker_skip,
                               include_core_extras=True):
@@ -776,7 +776,7 @@ def _pyproject_install_triggers(pyproject: Path | None, *, project_root: Path | 
     """Human-readable names of the ``pyproject.toml`` features that set ``pyproject_installs``.
 
     With *filter_extras*, ``[project.optional-dependencies]`` counts only when an extra can add
-    packages (``_optional_dependencies_install``): an extra no Kunomax sync selects, or one whose
+    packages (``_optional_dependencies_install``): an extra no Max sync selects, or one whose
     specs core's same-named extra already pins, installs nothing new.
     """
     if pyproject is None:
@@ -812,7 +812,7 @@ def unsatisfied_requirements(
     target_env: Mapping[str, str] | None = None,
     allow_marker_skip: bool = True,
 ) -> tuple[str, ...]:
-    """Return declared requirements NOT guaranteed by Kunomax core's base environment.
+    """Return declared requirements NOT guaranteed by Max core's base environment.
 
     Inspects ``declaration.requirements`` (before URL stripping) so applicable direct URLs
     are never bypassed. Fails conservatively: unparseable specs, applicable direct URLs,
@@ -873,11 +873,11 @@ def _unsatisfied_specs(
             unsatisfied.append(spec)
             continue
         name = canonicalize_name(req.name)
-        if name == "kunomax-agent":
-            # In optional-dependencies (``include_core_extras=True``), ``kunomax-agent[x]``
+        if name == "max-agent":
+            # In optional-dependencies (``include_core_extras=True``), ``max-agent[x]``
             # survives into the generated member and activates core extra ``x`` through the
             # workspace root. In base dependencies, ``applicable_requirements`` strips every
-            # ``kunomax-agent`` requirement so it is inert.
+            # ``max-agent`` requirement so it is inert.
             if include_core_extras and req.extras:
                 unsatisfied.append(spec)
             continue
@@ -963,7 +963,7 @@ def assess_workspace_membership(
     """Assess whether *declaration* requires a PM uv workspace member and why.
 
     Single source of truth for PM workspace membership: False for external plugins and for
-    pure-metadata plugins whose declared requirements are already guaranteed by Kunomax core's
+    pure-metadata plugins whose declared requirements are already guaranteed by Max core's
     base environment (no build-system/extras/groups, no ``[tool.uv.sources]`` overrides,
     compatible ``requires-python``, and zero unsatisfied or direct-URL dependencies).
     """
@@ -1017,7 +1017,7 @@ def assess_workspace_membership(
     )
     if unsatisfied:
         reasons.append(
-            "unsatisfied Python requirement(s) not in Kunomax core base environment: "
+            "unsatisfied Python requirement(s) not in Max core base environment: "
             + ", ".join(unsatisfied)
         )
 

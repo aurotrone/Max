@@ -1,4 +1,4 @@
-import { hyphenatedSlashName, lookupSlashName } from '@kunomax/shared/slash'
+import { hyphenatedSlashName, lookupSlashName } from '@max/shared/slash'
 
 import { translateNow } from '@/i18n/runtime'
 import { peekCachedSlashCompletion } from '@/lib/slash-completion-cache'
@@ -105,7 +105,7 @@ export type DesktopActionId =
 /** A command fulfilled by opening a desktop overlay picker. */
 export type DesktopPickerId = 'model' | 'session'
 
-/** Why a known Kunomax command has no desktop UI surface. */
+/** Why a known Max command has no desktop UI surface. */
 export type DesktopUnavailableReason = 'advanced' | 'composer-voice' | 'messaging' | 'settings' | 'terminal'
 
 /**
@@ -244,7 +244,7 @@ const DESKTOP_COMMAND_SPECS: readonly DesktopCommandSpec[] = [
     surface: action('handoff'),
     argumentMode: 'options'
   },
-  { name: '/profile', description: 'Switch the active Kunomax profile', surface: action('profile') },
+  { name: '/profile', description: 'Switch the active Max profile', surface: action('profile') },
   {
     name: '/skin',
     description: 'Switch desktop theme or cycle to the next one',
@@ -302,7 +302,7 @@ const DESKTOP_COMMAND_SPECS: readonly DesktopCommandSpec[] = [
     argumentMode: 'text'
   },
   // /bg (alias /background) must be an action (prompt.background RPC — the
-  // TUI's path), not exec: the slash worker's KunomaxCLI prints the completion
+  // TUI's path), not exec: the slash worker's MaxCLI prints the completion
   // from a fire-and-forget thread after process_command already returned,
   // past the worker's stdout capture window, so the result never reached the
   // desktop conversation that started the task (#97635, #57444).
@@ -411,7 +411,7 @@ const DESKTOP_COMMAND_SPECS: readonly DesktopCommandSpec[] = [
 
 /**
  * Offline fallback for the registry's `desktop=` metadata, dumped from
- * `kunomax_cli/commands.py::desktop_surface_registry` by
+ * `max_cli/commands.py::desktop_surface_registry` by
  * `scripts/dump_desktop_slash_registry.py`. The live `commands.catalog` answers
  * first (`specFromCatalog`); this copy only covers the gap before the backend
  * replies. A Python test and `desktop-slash-commands.test.ts` both fail when
@@ -826,7 +826,7 @@ export function rejectsSlashAttachments(text: string): boolean {
   )
 }
 
-function isKnownKunomaxSlashCommand(command: string): boolean {
+function isKnownMaxSlashCommand(command: string): boolean {
   const normalized = normalizeCommand(command)
 
   if (SPEC_BY_NAME.has(normalized) || ALIAS_TO_CANONICAL.has(normalized)) {
@@ -843,7 +843,7 @@ function isKnownKunomaxSlashCommand(command: string): boolean {
 
 /**
  * An "extension" command is anything the backend surfaces that is NOT one of
- * Kunomax' built-in slash commands — i.e. skill commands (`/gif-search`,
+ * Max' built-in slash commands — i.e. skill commands (`/gif-search`,
  * `/codex`, …) and user-defined quick commands. These are user-activated, so
  * they appear in the desktop slash palette and execute when typed.
  */
@@ -854,7 +854,7 @@ export function isDesktopSlashExtensionCommand(command: string): boolean {
     return false
   }
 
-  return !isKnownKunomaxSlashCommand(normalized)
+  return !isKnownMaxSlashCommand(normalized)
 }
 
 /**
@@ -1031,7 +1031,7 @@ export function desktopSkinSlashCompletions(
  * skills someone reaches for daily under a hundred they have never opened.
  *
  * `pruneUnusedBuiltins` additionally drops bundled skills with no recorded
- * activity — the ones that ship with Kunomax and were never asked for. It is
+ * activity — the ones that ship with Max and were never asked for. It is
  * for BROWSING (a bare `/`) only: typing a query is a search, and a search
  * must never hide a match.
  *

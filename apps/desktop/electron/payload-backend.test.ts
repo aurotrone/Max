@@ -34,7 +34,7 @@ test('bundled launch paths come from build metadata without filesystem access', 
     toolsDir: 'binary-store',
     storePython: 'binary-store/custom-python/python',
     sitePackages: 'dependencies/lib/python3.14/site-packages',
-    commands: { kunomax: 'commands/run-kunomax', custom: 'commands/custom' }
+    commands: { max: 'commands/run-max', custom: 'commands/custom' }
   }
 
   const probe = vi.spyOn(fs, 'existsSync').mockImplementation(() => {
@@ -51,7 +51,7 @@ test('bundled launch paths come from build metadata without filesystem access', 
       assert.ok(result)
       assert.equal(result.storePython, path.join(resources, 'agent-payload', runtime.storePython))
       assert.equal(result.sitePackages, path.join(resources, 'agent-payload', runtime.sitePackages))
-      assert.equal(result.shim, result.commands.kunomax)
+      assert.equal(result.shim, result.commands.max)
       assert.equal(result.commands.custom, path.join(resources, 'agent-payload', runtime.commands.custom))
     }
 
@@ -71,7 +71,7 @@ test('ticket minting runs the payload python, never the CLI shim', () => {
     storePython: '/p/tools/python',
     repoDir: '/p/repo',
     sitePackages: '/p/venv/site-packages',
-    shim: '/p/bin/kunomax'
+    shim: '/p/bin/max'
   }
 
   const runtime = payloadTicketRuntime(payload, {}, 'win32')
@@ -91,13 +91,13 @@ test('the ticket bridge caches bytecode where the POSIX bin launchers do, outsid
   const prefix = (env: NodeJS.ProcessEnv, platform: NodeJS.Platform = 'darwin') =>
     payloadTicketRuntime(payload, env, platform).ticketEnv.PYTHONPYCACHEPREFIX
 
-  assert.equal(prefix({ HOME: '/Users/u' }), '/Users/u/.cache/kunomax-pycache')
-  assert.equal(prefix({ HOME: '/home/u' }, 'linux'), '/home/u/.cache/kunomax-pycache')
-  assert.equal(prefix({ HOME: '/Users/u', XDG_CACHE_HOME: '/Users/u/xdg' }), '/Users/u/xdg/kunomax-pycache')
+  assert.equal(prefix({ HOME: '/Users/u' }), '/Users/u/.cache/max-pycache')
+  assert.equal(prefix({ HOME: '/home/u' }, 'linux'), '/home/u/.cache/max-pycache')
+  assert.equal(prefix({ HOME: '/Users/u', XDG_CACHE_HOME: '/Users/u/xdg' }), '/Users/u/xdg/max-pycache')
   assert.equal(prefix({ HOME: '/Users/u', PYTHONPYCACHEPREFIX: '/Users/u/mine' }), '/Users/u/mine')
   assert.equal(
     prefix({ HOME: '/Users/u', PYTHONPYCACHEPREFIX: '', XDG_CACHE_HOME: '' }),
-    '/Users/u/.cache/kunomax-pycache'
+    '/Users/u/.cache/max-pycache'
   )
   // A baked Windows payload reads its own pycs from a read-only tree, as its launcher does.
   assert.equal(prefix({ LOCALAPPDATA: 'C:\\Users\\u\\AppData\\Local' }, 'win32'), undefined)
@@ -106,21 +106,21 @@ test('the ticket bridge caches bytecode where the POSIX bin launchers do, outsid
 // ─── update channel helpers ─────────────────────────────────────────
 
 test('installIdForRoot matches the Python install id (sha16 of the canonical path)', () => {
-  // sha256('/home/u/.kunomax/kunomax-agent')[:16] — recomputed independently.
+  // sha256('/home/u/.max/max-agent')[:16] — recomputed independently.
   assert.equal(
-    installIdForRoot('/home/u/.kunomax/kunomax-agent'),
-    createHash('sha256').update('/home/u/.kunomax/kunomax-agent', 'utf8').digest('hex').slice(0, 16)
+    installIdForRoot('/home/u/.max/max-agent'),
+    createHash('sha256').update('/home/u/.max/max-agent', 'utf8').digest('hex').slice(0, 16)
   )
   // The canonicalizer output is what gets hashed (symlinked homes).
   assert.equal(
-    installIdForRoot('/link/kunomax-agent', () => '/real/kunomax-agent'),
-    installIdForRoot('/real/kunomax-agent')
+    installIdForRoot('/link/max-agent', () => '/real/max-agent'),
+    installIdForRoot('/real/max-agent')
   )
 })
 
 test('bundled core code precedes the dependencies, as the bin launchers order them', () => {
   assert.equal(
-    payloadPythonPath({ repoDir: 'payload/kunomax-agent', sitePackages: 'payload/venv/site-packages' }),
-    ['payload/kunomax-agent', 'payload/venv/site-packages'].join(path.delimiter)
+    payloadPythonPath({ repoDir: 'payload/max-agent', sitePackages: 'payload/venv/site-packages' }),
+    ['payload/max-agent', 'payload/venv/site-packages'].join(path.delimiter)
   )
 })

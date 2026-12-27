@@ -52,7 +52,7 @@ beforeEach(() => {
   apiMocks.updateKeepGoingOnCredits.mockReset()
   gatewayMock.reset()
   $stepUpInFlight.set(false)
-  Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: { openExternal: vi.fn() } })
+  Object.defineProperty(window, 'maxDesktop', { configurable: true, value: { openExternal: vi.fn() } })
 })
 
 describe('KeepGoingOnCreditsRow', () => {
@@ -79,7 +79,7 @@ describe('KeepGoingOnCreditsRow', () => {
     })
 
     // The browser opens on its own (no second "Verify" click).
-    expect(window.kunomaxDesktop?.openExternal).toHaveBeenCalledWith('https://portal.nousresearch.com/device')
+    expect(window.maxDesktop?.openExternal).toHaveBeenCalledWith('https://portal.nousresearch.com/device')
     expect(screen.getByText('ABCD-1234')).toBeTruthy()
 
     await act(async () => resolveStepUp({ data: { granted: true, ok: true }, ok: true }))

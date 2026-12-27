@@ -24,8 +24,8 @@ _VAULT_REDACTION_LOCK = threading.Lock()
 
 
 def vault_scope() -> str:
-    from kunomax_constants import get_kunomax_home
-    return str(get_kunomax_home())
+    from max_constants import get_max_home
+    return str(get_max_home())
 
 
 def register_vault_redaction_value(value) -> None:

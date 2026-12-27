@@ -3,10 +3,10 @@ import type { GatewayHostTranslations } from './types_gateway_host'
 // Settings → Gateways copy where the connection cannot change, spread into en.ts.
 export const enGatewayHost: GatewayHostTranslations = {
   unavailableTitle: 'Gateway settings unavailable',
-  unavailableDesc: 'Connection settings can only be changed from the Kunomax Desktop app on the computer running it.',
-  webappHostTitle: 'Kunomax host',
+  unavailableDesc: 'Connection settings can only be changed from the Max Desktop app on the computer running it.',
+  webappHostTitle: 'Max host',
   webappHostDesc:
-    'The Webapp always runs on the Kunomax host that serves it. The saved connections below are this machine\'s list, shared with the Kunomax Desktop app; other gateways are reached through this host.',
+    'The Webapp always runs on the Max host that serves it. The saved connections below are this machine\'s list, shared with the Max Desktop app; other gateways are reached through this host.',
   webappOauthPaste: {
     title: 'Finish signing in',
     description:
@@ -18,7 +18,7 @@ export const enGatewayHost: GatewayHostTranslations = {
   webAccess: {
     title: 'Web access',
     intro:
-      'Open Kunomax on this computer from your phone or another computer, signed in with your Kunomax account. Whoever signs in can run commands on this computer.',
+      'Open Max on this computer from your phone or another computer, signed in with your Max account. Whoever signs in can run commands on this computer.',
     failed: "Couldn't change web access",
     running: 'Running',
     stopped: 'Stopped',
@@ -26,8 +26,8 @@ export const enGatewayHost: GatewayHostTranslations = {
     stopping: 'Stopping',
     restartNeeded: 'Restart needed',
     unavailable: 'Unavailable',
-    notRunningDetail: 'Start it to open Kunomax from another device.',
-    needsNous: 'Sign in to your Kunomax account under Providers first.',
+    notRunningDetail: 'Start it to open Max from another device.',
+    needsNous: 'Sign in to your Max account under Providers first.',
     runningLan: 'Open this address on a device on the same network.',
     runningPublic: 'Served through your URL.',
     runningLocal: 'Only this computer can open it. Stop it, then start it again to open it from other devices.',
@@ -42,7 +42,7 @@ export const enGatewayHost: GatewayHostTranslations = {
     startStages: {
       preparing: 'Getting the web app ready. Building it can take a few minutes.',
       building: 'Building the web app. This can take a few minutes.',
-      registering: 'Setting up Kunomax sign-in for this address.',
+      registering: 'Setting up Max sign-in for this address.',
       restarting: 'Restarting the gateway to serve the web app.'
     },
     startElapsed: time => `${time} elapsed`,
@@ -57,8 +57,8 @@ export const enGatewayHost: GatewayHostTranslations = {
     modePublicDetail: port =>
       `An HTTPS address you already run, such as Tailscale Serve or a tunnel, forwarding to http://127.0.0.1:${port}.`,
     multiAccount: providers =>
-      `Sign-in through ${providers} can let in more than one account. Everyone who signs in acts as you, with the same chats, memory, agent and terminal. Give each person their own profile or Kunomax instance.`,
-    multiAccountDocs: 'One owner per Kunomax'
+      `Sign-in through ${providers} can let in more than one account. Everyone who signs in acts as you, with the same chats, memory, agent and terminal. Give each person their own profile or Max instance.`,
+    multiAccountDocs: 'One owner per Max'
   },
   userDevice: {
     section: 'This computer',
@@ -68,10 +68,10 @@ export const enGatewayHost: GatewayHostTranslations = {
     overviewDescription: 'Run commands, edit files and use apps on this computer',
     status: (os, shell) => `${os} · ${shell}`,
     noGitBash:
-      'Git for Windows is needed to run commands here. Install it from git-scm.com, then restart Kunomax.',
+      'Git for Windows is needed to run commands here. Install it from git-scm.com, then restart Max.',
     computerUseOn: 'Computer use available',
     computerUseOff: 'Computer use unavailable',
     failed: 'Could not change this setting',
-    notAsked: 'Not asked yet: Kunomax asks the first time this agent reaches for this computer.'
+    notAsked: 'Not asked yet: Max asks the first time this agent reaches for this computer.'
   }
 }

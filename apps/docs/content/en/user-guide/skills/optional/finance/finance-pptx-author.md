@@ -14,10 +14,10 @@ Build PowerPoint decks headless with python-pptx.
 
 | | |
 |---|---|
-| Source | Optional — install with `kunomax skills install official/finance/pptx-author` |
+| Source | Optional — install with `max skills install official/finance/pptx-author` |
 | Path | `optional-skills/finance/pptx-author` |
 | Version | `1.0.0` |
-| Author | Anthropic (adapted by Kunomax) |
+| Author | Anthropic (adapted by Max) |
 | License | Apache-2.0 |
 | Platforms | linux, macos, windows |
 | Tags | `powerpoint`, `pptx`, `python-pptx`, `presentation`, `finance` |
@@ -26,7 +26,7 @@ Build PowerPoint decks headless with python-pptx.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Kunomax loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that Max loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # pptx-author
@@ -44,34 +44,34 @@ For the broader, already-shipped PowerPoint authoring skill (slides, speaker not
 
 ## Setup
 
-Use `python` when it already imports `pptx` (the Kunomax Docker image ships
-it). Otherwise, when `kunomax` is on PATH, let Kunomax build its shared, pinned
-documents environment under the Kunomax home (safe to run from several agents
-at once); in a Docker sandbox without Kunomax the block builds a venv in the
+Use `python` when it already imports `pptx` (the Max Docker image ships
+it). Otherwise, when `max` is on PATH, let Max build its shared, pinned
+documents environment under the Max home (safe to run from several agents
+at once); in a Docker sandbox without Max the block builds a venv in the
 sandbox home with the same pinned versions. It is the same block as the
 microsoft-office/pdf skills. Never `pip install` into the interpreter that
-runs Kunomax:
+runs Max:
 
 ```bash
-python -c "import pptx" 2>/dev/null && PY=python || if command -v kunomax >/dev/null 2>&1; then
-  PY="$(kunomax pm environment documents --extra documents --extra documents-pdf)"
+python -c "import pptx" 2>/dev/null && PY=python || if command -v max >/dev/null 2>&1; then
+  PY="$(max pm environment documents --extra documents --extra documents-pdf)"
 else
-  PY="$HOME/.cache/kunomax-docs-venv/bin/python"
+  PY="$HOME/.cache/max-docs-venv/bin/python"
   "$PY" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" 2>/dev/null || (
     # Safe to run from several agents at once: each caller builds a private venv,
     # a symlink publishes the first finished one atomically, the others delete theirs;
     # a published build is replaced and deleted only while it still fails to import.
-    mkdir -p "$HOME/.cache" && cd "$HOME/.cache" && stage="$(mktemp -d kunomax-docs-venv.XXXXXX)" || exit 1
-    old="$(readlink kunomax-docs-venv)"  # the published build, if any (another agent may have just published it)
+    mkdir -p "$HOME/.cache" && cd "$HOME/.cache" && stage="$(mktemp -d max-docs-venv.XXXXXX)" || exit 1
+    old="$(readlink max-docs-venv)"  # the published build, if any (another agent may have just published it)
     python3 -m venv "$stage" &&
       "$stage/bin/python" -m pip install -q --disable-pip-version-check python-docx==1.2.0 openpyxl==3.1.5 python-pptx==1.0.2 reportlab==5.1.3 pypdf==6.21.4 pdfplumber==0.11.11 pypdfium2==5.15.2 &&
       "$stage/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" &&
-      if [ -z "$old" ]; then python3 -c 'import os, sys; os.symlink(*sys.argv[1:])' "$stage" kunomax-docs-venv
-      elif [ "$(readlink kunomax-docs-venv)" = "$old" ] && ! "$old/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" 2>/dev/null; then
-        ln -s "$stage" "$stage.lnk" && python3 -c 'import os, sys; os.replace(*sys.argv[1:])' "$stage.lnk" kunomax-docs-venv &&
-          case "$old" in kunomax-docs-venv.??????) rm -rf "$old" ;; esac
+      if [ -z "$old" ]; then python3 -c 'import os, sys; os.symlink(*sys.argv[1:])' "$stage" max-docs-venv
+      elif [ "$(readlink max-docs-venv)" = "$old" ] && ! "$old/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" 2>/dev/null; then
+        ln -s "$stage" "$stage.lnk" && python3 -c 'import os, sys; os.replace(*sys.argv[1:])' "$stage.lnk" max-docs-venv &&
+          case "$old" in max-docs-venv.??????) rm -rf "$old" ;; esac
       fi 2>/dev/null
-    [ "$(readlink kunomax-docs-venv)" = "$stage" ] || rm -rf "$stage" "$stage.lnk"
+    [ "$(readlink max-docs-venv)" = "$stage" ] || rm -rf "$stage" "$stage.lnk"
   )
 fi
 export PY

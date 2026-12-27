@@ -18,6 +18,6 @@
 - ``harness_launcher``: runs inside the harness interpreter (loaded by path): holds the harness and its daemon to the
   approved workspace files, installs the screenshot helpers and runs ``browser_harness.run``.
 """
-from kunomax_agent.compat.loaded_modules import rebind_loaded_modules
+from max_agent.compat.loaded_modules import rebind_loaded_modules
 
 rebind_loaded_modules(__name__)

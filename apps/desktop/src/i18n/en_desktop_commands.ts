@@ -23,11 +23,11 @@ export const enDesktopCommands: DesktopCommandNotices = {
   processesHeader: count => `Background processes (${count}):`,
   configHeader: 'Configuration (display, approvals, paste and voice settings; everything else is not shown):',
   configDefaults: '(defaults)',
-  configFooter: 'Change settings in Settings, or edit config.yaml with `kunomax config edit` on the gateway host.',
+  configFooter: 'Change settings in Settings, or edit config.yaml with `max config edit` on the gateway host.',
   historyHeader: count => `Conversation history (${count} messages):`,
   historyEmpty: 'No messages yet.',
   historyYou: 'You',
-  historyKunomax: 'Kunomax',
+  historyMax: 'Max',
   saveUsage: 'usage: /save [json|md|html] [filename] [redact]',
   backupUsage: 'usage: /backup export [profile] | /backup import — /backup snapshot runs in the terminal',
   saveLegacyRefused:
@@ -39,9 +39,9 @@ export const enDesktopCommands: DesktopCommandNotices = {
   savedTo: path => `Saved conversation to ${path}`,
   saveCancelled: 'Not saved (cancelled).',
   exportRemote:
-    '/export packages a profile from the gateway host, which is not this machine. Run `kunomax profile export` on that host.',
+    '/export packages a profile from the gateway host, which is not this machine. Run `max profile export` on that host.',
   importRemote:
-    '/import installs a profile on the gateway host, which is not this machine. Run `kunomax profile import <archive>` on that host.',
+    '/import installs a profile on the gateway host, which is not this machine. Run `max profile import <archive>` on that host.',
   timestampsUsage: 'usage: /timestamps [on|off|status]',
   timestampsOn: 'Timestamps: on (this window; set display.timestamps in config.yaml to keep it)',
   timestampsOff: 'Timestamps: off (this window; set display.timestamps in config.yaml to keep it)'

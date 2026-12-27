@@ -15,7 +15,7 @@ import {
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-stable-guard-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-stable-guard-'))
   tempDirs.push(dir)
 
   return dir
@@ -55,7 +55,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
     ['Windows Store Stable MSIX (microsoft-store)', makeStableStamp({ updateMechanism: 'microsoft-store' })]
   ])('accepts %s', (_label, stamp) => {
     expect(isStableBundledStamp(stamp)).toBe(true)
-    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Kunomax'] })).toBe(true)
+    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Max'] })).toBe(true)
   })
 
   it.each([
@@ -63,7 +63,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
     ['Official Canary tag', makeStableStamp({ tag: 'canary.20261209T120000Z-v0.25.0' })],
     ['Canary tag', makeStableStamp({ tag: 'v0.25.0-canary.20261209T120000Z' })],
     ['Canary build metadata tag', makeStableStamp({ tag: 'v0.25.0+canary.20261209T120000Z' })],
-    ['Canary CLI command name', makeStableStamp({ runtime: { repoDir: 'repo', toolsDir: 'tools', storePython: 'py', sitePackages: 'sp', commands: { kunomax: 'bin/kunomax-canary' } } })],
+    ['Canary CLI command name', makeStableStamp({ runtime: { repoDir: 'repo', toolsDir: 'tools', storePython: 'py', sitePackages: 'sp', commands: { max: 'bin/max-canary' } } })],
     ['commit build', makeStableStamp({ source: 'commit-build', updateMechanism: 'external', tag: null })],
     [
       'custom channel build',
@@ -74,20 +74,20 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
           buildId: 'b1',
           channel: 'pr-123',
           sequence: 1,
-          repository: 'aurotrone/kunomax',
+          repository: 'aurotrone/max',
           commit: 'abc1234',
           sourceVersion: '0.25.0',
           version: '0.25.0-pr.1',
           windowsVersion: '0.25.0.1',
           identity: {
             token: 'pr123',
-            displayName: 'Kunomax Agent PR123',
-            appId: 'com.kunomaxagent.kunomax-agent.pr123',
-            appNamePascal: 'KunomaxAgentPR123',
-            artifactNamePascal: 'KunomaxBundledPR123',
-            cliName: 'kunomax-pr123',
-            windowsExecutableName: 'KunomaxAgentPR123.exe',
-            msixAppIdWithOrg: 'NousResearch.KunomaxAgentPR123'
+            displayName: 'Max Agent PR123',
+            appId: 'com.maxagent.max-agent.pr123',
+            appNamePascal: 'MaxAgentPR123',
+            artifactNamePascal: 'MaxBundledPR123',
+            cliName: 'max-pr123',
+            windowsExecutableName: 'MaxAgentPR123.exe',
+            msixAppIdWithOrg: 'NousResearch.MaxAgentPR123'
           },
           bundleEnv: {},
           publicBase: 'https://downloads.example.com'
@@ -101,23 +101,23 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
     ['External update mechanism', makeStableStamp({ updateMechanism: 'external' })]
   ])('rejects %s', (_label, stamp) => {
     expect(isStableBundledStamp(stamp)).toBe(false)
-    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Kunomax'] })).toBe(false)
+    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Max'] })).toBe(false)
   })
 
   it('rejects unpackaged dev launches and CI/automated launches', () => {
     const stable = makeStableStamp()
 
-    expect(isStableBundledDesktop({ isPackaged: false, stamp: stable, env: {}, argv: ['Kunomax'] })).toBe(false)
-    expect(isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { CI: '1' }, argv: ['Kunomax'] })).toBe(false)
+    expect(isStableBundledDesktop({ isPackaged: false, stamp: stable, env: {}, argv: ['Max'] })).toBe(false)
+    expect(isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { CI: '1' }, argv: ['Max'] })).toBe(false)
     expect(
-      isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { GITHUB_ACTIONS: 'true' }, argv: ['Kunomax'] })
+      isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { GITHUB_ACTIONS: 'true' }, argv: ['Max'] })
     ).toBe(false)
     expect(
       isStableBundledDesktop({
         isPackaged: true,
         stamp: stable,
-        env: { KUNOMAX_DESKTOP_USER_DATA_DIR: '/tmp/test-ud' },
-        argv: ['Kunomax']
+        env: { MAX_DESKTOP_USER_DATA_DIR: '/tmp/test-ud' },
+        argv: ['Max']
       })
     ).toBe(false)
     expect(
@@ -125,7 +125,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
         isPackaged: true,
         stamp: stable,
         env: {},
-        argv: ['Kunomax', '--remote-debugging-port=9222']
+        argv: ['Max', '--remote-debugging-port=9222']
       })
     ).toBe(false)
   })
@@ -143,9 +143,9 @@ describe('bundleStampVersion and readPayloadInstallStamp', () => {
   it('reads install-stamp.json from standard payload layouts', () => {
     const dir = makeTempDir()
     const payloadA = path.join(dir, 'a', 'agent-payload')
-    fs.mkdirSync(path.join(payloadA, 'kunomax-agent'), { recursive: true })
+    fs.mkdirSync(path.join(payloadA, 'max-agent'), { recursive: true })
     fs.writeFileSync(
-      path.join(payloadA, 'kunomax-agent', 'install-stamp.json'),
+      path.join(payloadA, 'max-agent', 'install-stamp.json'),
       JSON.stringify(makeStableStamp({ tag: 'v0.25.0' })),
       'utf8'
     )

@@ -18,7 +18,7 @@ import {
   discoverCloudAgents,
   PORTAL_AGENTS_URL,
   transferAvailable
-} from '@/lib/kunomax-cloud-agents'
+} from '@/lib/max-cloud-agents'
 import { hostHas } from '@/lib/host-capabilities'
 import { Archive, CloudUpload } from '@/lib/icons'
 import {
@@ -71,7 +71,7 @@ function UnavailableNote({ copy }: { copy: Copy }) {
   return <p className="mt-2 text-xs text-muted-foreground">{copy.unavailableHere}</p>
 }
 
-/** `kunomax backup` of the whole Kunomax home, saved to a file the user picks. Off, with the reason,
+/** `max backup` of the whole Max home, saved to a file the user picks. Off, with the reason,
  *  where the backend has no config.yaml to copy (`unavailable`). */
 function BackupCard({
   copy,
@@ -152,7 +152,7 @@ interface DiscoveryToken {
   pending: boolean
 }
 
-/** Kunomax sign-in and agent discovery, with the team picker a multi-team account needs. */
+/** Max sign-in and agent discovery, with the team picker a multi-team account needs. */
 function useCloudAgents(
   selection: Selection | null,
   onSignedOut: () => void,
@@ -198,7 +198,7 @@ function useCloudAgents(
       const token: DiscoveryToken = { org: orgId, pending: true, view: 'list' }
       generation.current = token
       try {
-        // This Kunomax's own Kunomax Portal login (Settings ▸ Providers) lists the machines and mints
+        // This Max's own Max Portal login (Settings ▸ Providers) lists the machines and mints
         // each one's pass itself: no second sign-in. Without it, the desktop's own sign-in below.
         const install = orgId ? false : await viaInstallLogin(token)
         if (typeof install === 'string') {
@@ -342,7 +342,7 @@ function TransferCard({ copy, hint, owner }: TransferCardProps) {
     if (selection.kind !== 'consent') {
       return
     }
-    // The re-consent is the install's Kunomax sign-in; once it lands, list the machines.
+    // The re-consent is the install's Max sign-in; once it lands, list the machines.
     return $desktopOnboarding.listen(({ flow }) => {
       if (flow.status === 'success' && flow.provider.id === 'nous') {
         setSelection({ kind: 'agents' })
@@ -592,7 +592,7 @@ export function BackupSettings() {
   const support = useHostSupport(profile)
   const unavailable = !support.configFile
 
-  // `?section=transfer` (the tray's Kunomax Mobile offer): scroll to the transfer section and focus it
+  // `?section=transfer` (the tray's Max Mobile offer): scroll to the transfer section and focus it
   // once it renders. Its machine step is that section's first control.
   useDeepLinkHighlight({
     block: 'start',

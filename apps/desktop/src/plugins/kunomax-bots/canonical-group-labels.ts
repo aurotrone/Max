@@ -1,4 +1,4 @@
-import { useI18n } from '@kunomax/plugin-sdk'
+import { useI18n } from '@max/plugin-sdk'
 
 import type { CanonicalGroupMessages } from './canonical-group-locales'
 import { useBots } from './i18n'

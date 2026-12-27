@@ -35,7 +35,7 @@ const todos = (tag: string, count: number) =>
   }))
 
 function sessionRowCount(sandbox: CoreSandbox, sessionId: string): number {
-  const db = new DatabaseSync(path.join(sandbox.kunomaxHome, 'state.db'), { readOnly: true })
+  const db = new DatabaseSync(path.join(sandbox.maxHome, 'state.db'), { readOnly: true })
 
   try {
     const row = db.prepare('SELECT count(*) AS n FROM messages WHERE session_id = ?').get(sessionId) as

@@ -7,9 +7,9 @@ import { webappLaunchLink, withWebapp, writeProviderHome } from './harness'
 
 test('Agents DEFAULT marker and header role follow the saved default agent across reload', async () => {
   await withWebapp('default-agent-badge', async (sandbox, provider, browser) => {
-    const analystHome = path.join(sandbox.kunomaxHome, 'profiles', 'analyst')
+    const analystHome = path.join(sandbox.maxHome, 'profiles', 'analyst')
     writeProviderHome(analystHome, provider.url)
-    fs.writeFileSync(path.join(sandbox.kunomaxHome, 'SOUL.md'), 'General helper for routine tasks.\n')
+    fs.writeFileSync(path.join(sandbox.maxHome, 'SOUL.md'), 'General helper for routine tasks.\n')
     fs.writeFileSync(path.join(analystHome, 'SOUL.md'), 'Focused analyst profile for release audits.\n')
 
     const context = await browser.newContext({ viewport: { width: 1280, height: 860 } })
@@ -18,14 +18,14 @@ test('Agents DEFAULT marker and header role follow the saved default agent acros
       const page = await context.newPage()
       await page.goto(webappLaunchLink(sandbox))
 
-      const nav = page.getByRole('navigation', { name: 'Kunomax', exact: true })
+      const nav = page.getByRole('navigation', { name: 'Max', exact: true })
       const agentsButton = nav.getByRole('button', { name: 'Agents', exact: true })
       await expect(agentsButton).toBeVisible({ timeout: 120_000 })
       await agentsButton.click()
 
       // The Portal Agents destination is a full-page card grid; the default agent reads
-      // "Default · <machine>" under its name. (The default profile is shown as "Kunomax".)
-      const defaultCard = page.getByRole('button', { name: /^(kunomax|default) · /i })
+      // "Default · <machine>" under its name. (The default profile is shown as "Max".)
+      const defaultCard = page.getByRole('button', { name: /^(max|default) · /i })
       const analystCard = page.getByRole('button', { name: /^analyst · / })
       const defaultCardMeta = defaultCard.locator('.agent-directory-card-meta')
       const analystCardMeta = analystCard.locator('.agent-directory-card-meta')
@@ -54,7 +54,7 @@ test('Agents DEFAULT marker and header role follow the saved default agent acros
       )
       await page.keyboard.press('Escape')
 
-      // The grid reads the same saved default: the marker moved from Kunomax to analyst.
+      // The grid reads the same saved default: the marker moved from Max to analyst.
       await agentsButton.click()
       await expect(analystCardMeta).toContainText('Default')
       await expect(defaultCardMeta).not.toContainText('Default')

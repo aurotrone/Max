@@ -6,7 +6,7 @@ export interface ProfileRouteConfig {
   remoteUrl: string
   sshHost: string
   sshPort: null | number
-  sshRemoteKunomaxPath: string
+  sshRemoteMaxPath: string
   sshRemoteProfile: string
   sshUser: string
 }
@@ -172,7 +172,7 @@ async function connectionScope(
     }
 
     // Remote profile is intentionally excluded: profiles mapped into the same
-    // remote Kunomax home form one interaction scope. Key/identity-file paths are
+    // remote Max home form one interaction scope. Key/identity-file paths are
     // credentials and likewise stay out of the scope material.
     return {
       key: [
@@ -180,7 +180,7 @@ async function connectionScope(
         effective.user.trim(),
         effective.hostname.trim().toLowerCase(),
         effective.port ?? 22,
-        config.sshRemoteKunomaxPath.trim()
+        config.sshRemoteMaxPath.trim()
       ].join('\0'),
       mode: 'remote'
     }

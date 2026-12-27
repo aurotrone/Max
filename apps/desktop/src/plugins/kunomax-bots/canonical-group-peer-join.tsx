@@ -1,4 +1,4 @@
-import { Button, ConfirmDialog, host, useValue } from '@kunomax/plugin-sdk'
+import { Button, ConfirmDialog, host, useValue } from '@max/plugin-sdk'
 import { useEffect, useRef, useState } from 'react'
 
 import { canonicalMemberName } from './canonical-group-activity'
@@ -59,7 +59,7 @@ function PeerJoinRows({ binding, room, routes, methods, onChanged, onReplaced }:
   // A replacement that finishes after these controls unmount (a reconnect, the pane closed) stays
   // registered, but only the view that asked for it may move to it.
   const mounted = useRef(true)
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- mounted lifetime, not a reactive store mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- mounted lifetime, not a reactive store mirror
   useEffect(() => {
     mounted.current = true
 

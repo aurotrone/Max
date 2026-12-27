@@ -5,7 +5,7 @@ import { useLocation } from 'react-router'
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { DesktopRosterAgent } from '@/global'
-import { getProfiles, type ProfileScope, profileScopeKey } from '@/kunomax'
+import { getProfiles, type ProfileScope, profileScopeKey } from '@/max'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { activeGatewayConnectionId } from '@/store/gateway'
@@ -104,8 +104,8 @@ export function useCapabilityScope({
   // one gateway is registered. Only then is the (heavier) union agent roster
   // fetched to feed the selector — single-connection setups keep the exact
   // legacy profiles list. Both feature-detected for older Electron mains.
-  const registryBridge = window.kunomaxDesktop?.connections
-  const rosterBridge = window.kunomaxDesktop?.getAgentRoster
+  const registryBridge = window.maxDesktop?.connections
+  const rosterBridge = window.maxDesktop?.getAgentRoster
 
   const registryEnabled = !fixedProfile && Boolean(registryBridge) && Boolean(rosterBridge)
 
@@ -158,7 +158,7 @@ export function useCapabilityScope({
 
     return (profilesData?.profiles ?? []).map(p => ({
       key: p.name,
-      label: p.is_default ? 'Kunomax (default)' : p.name,
+      label: p.is_default ? 'Max (default)' : p.name,
       value: p.name
     }))
   }, [multiConnection, profilesData, rosterData])

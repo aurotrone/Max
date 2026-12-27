@@ -1,4 +1,4 @@
-import { Button, Codicon, DisclosureCaret, GlyphSpinner, PanelEmpty, RowButton } from '@kunomax/plugin-sdk'
+import { Button, Codicon, DisclosureCaret, GlyphSpinner, PanelEmpty, RowButton } from '@max/plugin-sdk'
 import type { ReactNode, RefObject } from 'react'
 
 import type { useRoster } from './data'

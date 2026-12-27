@@ -1,4 +1,4 @@
-import { fileUrlToNativePath } from '@kunomax/shared'
+import { fileUrlToNativePath } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { type RefObject, useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -32,8 +32,8 @@ export function usePreviewFileWatch(
     if (
       target.kind !== 'file' ||
       (!serverBacked && isDesktopFsRemoteMode()) ||
-      !window.kunomaxDesktop?.watchPreviewFile ||
-      !window.kunomaxDesktop?.onPreviewFileChanged
+      !window.maxDesktop?.watchPreviewFile ||
+      !window.maxDesktop?.onPreviewFileChanged
     ) {
       return
     }
@@ -66,7 +66,7 @@ export function usePreviewFileWatch(
       reloadPreview()
     }
 
-    const unsubscribe = window.kunomaxDesktop.onPreviewFileChanged(payload => {
+    const unsubscribe = window.maxDesktop.onPreviewFileChanged(payload => {
       if (!active || payload.id !== watchId) {
         return
       }
@@ -86,8 +86,8 @@ export function usePreviewFileWatch(
 
     const owner = serverBacked && sessionId ? sessionFileOwnerScope(sessionId) : null
     const started = owner
-      ? window.kunomaxDesktop.watchPreviewFile(target.url, { ...owner, sessionId })
-      : window.kunomaxDesktop.watchPreviewFile(target.url)
+      ? window.maxDesktop.watchPreviewFile(target.url, { ...owner, sessionId })
+      : window.maxDesktop.watchPreviewFile(target.url)
 
     void started
       .then(watch => {
@@ -99,7 +99,7 @@ export function usePreviewFileWatch(
         }
 
         if (!active) {
-          void window.kunomaxDesktop?.stopPreviewFileWatch?.(watch.id)
+          void window.maxDesktop?.stopPreviewFileWatch?.(watch.id)
 
           return
         }
@@ -129,7 +129,7 @@ export function usePreviewFileWatch(
       }
 
       if (watchId) {
-        void window.kunomaxDesktop?.stopPreviewFileWatch?.(watchId)
+        void window.maxDesktop?.stopPreviewFileWatch?.(watchId)
       }
     }
   }, [appendConsoleEntry, copy, fsScopeKey, reloadPreview, sessionId, target.kind, target.url])

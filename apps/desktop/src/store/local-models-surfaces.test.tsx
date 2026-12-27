@@ -1,15 +1,15 @@
-import type { ModelOptionsResult } from '@kunomax/shared'
+import type { ModelOptionsResult } from '@max/shared'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, renderHook, type RenderResult, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { KunomaxApiRequest, KunomaxConnection } from '@/global'
-import type { LocalCatalogModel, LocalModelsStatus, LocalRuntimeJob } from '@/types/kunomax'
+import type { MaxApiRequest, MaxConnection } from '@/global'
+import type { LocalCatalogModel, LocalModelsStatus, LocalRuntimeJob } from '@/types/max'
 
-vi.mock('@/kunomax', async (): Promise<object> => ({
+vi.mock('@/max', async (): Promise<object> => ({
   ...(await import('@/api/local-models')),
-  getKunomaxConfigRecord: async (): Promise<object> => ({}),
+  getMaxConfigRecord: async (): Promise<object> => ({}),
   getGlobalModelOptions: async (): Promise<ModelOptionsResult> => ({ providers: [] })
 }))
 vi.mock('@/store/profile', async (): Promise<object> => {
@@ -26,7 +26,7 @@ vi.mock('@/store/profile', async (): Promise<object> => {
 vi.mock('@/store/session', async (): Promise<object> => {
   const { atom } = await import('nanostores')
 
-  return { $connection: atom<KunomaxConnection | null>(null), $defaultReasoningEffort: atom<string>('') }
+  return { $connection: atom<MaxConnection | null>(null), $defaultReasoningEffort: atom<string>('') }
 })
 vi.mock('@/store/notifications', (): object => ({ notify: vi.fn(), notifyError: vi.fn() }))
 
@@ -103,7 +103,7 @@ const model: LocalCatalogModel = {
   fit_summary: 'fits'
 }
 
-const api = vi.fn(async (request: KunomaxApiRequest): Promise<unknown> => {
+const api = vi.fn(async (request: MaxApiRequest): Promise<unknown> => {
   if (request.path.endsWith('/status')) {
     return structuredClone(status)
   }
@@ -153,7 +153,7 @@ beforeEach((): void => {
   $connection.set(null)
   vi.mocked(notify).mockClear()
   vi.mocked(notifyError).mockClear()
-  Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: { api } })
+  Object.defineProperty(window, 'maxDesktop', { configurable: true, value: { api } })
   setApiRequestConnection('A')
   setApiRequestProfile('work')
   $activeGatewayProfile.set('work')
@@ -315,7 +315,7 @@ it('follows an authoritative route change even when its descriptor is unchanged'
 it('discards late legacy completions and update notices without invalidating the new catalog', async (): Promise<void> => {
   setApiRequestConnection(null)
 
-  const connection: KunomaxConnection = {
+  const connection: MaxConnection = {
     baseUrl: 'http://A',
     token: '',
     wsUrl: '',

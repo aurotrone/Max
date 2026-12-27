@@ -1,10 +1,10 @@
-import { host } from '@kunomax/plugin-sdk'
+import { host } from '@max/plugin-sdk'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { $lastRoster } from '@/plugins/kunomax-bots/data'
-import { botsText } from '@/plugins/kunomax-bots/i18n'
-import type * as ScreenPortal from '@/plugins/kunomax-bots/screen-portal'
+import { $lastRoster } from '@/plugins/max-bots/data'
+import { botsText } from '@/plugins/max-bots/i18n'
+import type * as ScreenPortal from '@/plugins/max-bots/screen-portal'
 
 import type { SimplifiedAgent } from '../use-simplified-agents'
 
@@ -17,13 +17,13 @@ const plugin = vi.hoisted(() => ({
   route: null as unknown
 }))
 
-vi.mock('@/plugins/kunomax-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
-vi.mock('@/plugins/kunomax-bots/screen-portal', async original =>
+vi.mock('@/plugins/max-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
+vi.mock('@/plugins/max-bots/screen-portal', async original =>
   (await import('@/test/bots-screen-mocks')).screenPortalMock(original, plugin)
 )
 
-vi.mock('@/plugins/kunomax-bots/screen-open', () => ({ openBotScreen: plugin.open }))
-vi.mock('@/plugins/kunomax-bots/screen-hero', () => ({ ScreenHero: () => null }))
+vi.mock('@/plugins/max-bots/screen-open', () => ({ openBotScreen: plugin.open }))
+vi.mock('@/plugins/max-bots/screen-hero', () => ({ ScreenHero: () => null }))
 
 const copy = botsText().screen
 const OPS: SimplifiedAgent = { connectionId: 'lab', gateway: 'Lab box', id: 'lab/ops', label: 'ops', profile: 'ops' }

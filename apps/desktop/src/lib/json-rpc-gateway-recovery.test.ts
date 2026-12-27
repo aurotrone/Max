@@ -1,4 +1,4 @@
-import { JsonRpcGatewayClient } from '@kunomax/shared'
+import { JsonRpcGatewayClient } from '@max/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 interface ListenerEntry {
@@ -126,7 +126,7 @@ class RecoveryBackend {
   }
 }
 
-describe('kunomax-ws-recovery-v1 silent blackhole', () => {
+describe('max-ws-recovery-v1 silent blackhole', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.useRealTimers()

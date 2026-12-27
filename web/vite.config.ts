@@ -23,22 +23,22 @@ import { fileURLToPath } from "node:url";
 
 const configDir: string = fileURLToPath(new URL(".", import.meta.url));
 
-const BACKEND = process.env.KUNOMAX_DASHBOARD_URL ?? "http://127.0.0.1:9119";
+const BACKEND = process.env.MAX_DASHBOARD_URL ?? "http://127.0.0.1:9119";
 
 /**
  * The Vite dev server serves its own `index.html`, which carries no session
  * token: no page may, since any local process can fetch it. A dev tab signs in
- * through `kunomaxDevLaunch()` below. This plugin forwards the backend's other
+ * through `maxDevLaunch()` below. This plugin forwards the backend's other
  * bootstrap values (no credential among them). No-op in production builds.
  */
-function kunomaxDevToken(): Plugin {
+function maxDevToken(): Plugin {
   const EMBEDDED_RE =
-    /window\.__KUNOMAX_DASHBOARD_EMBEDDED_CHAT__\s*=\s*(true|false)/;
+    /window\.__MAX_DASHBOARD_EMBEDDED_CHAT__\s*=\s*(true|false)/;
   const INITIAL_PROFILE_RE =
-    /window\.__KUNOMAX_INITIAL_PROFILE__\s*=\s*("(?:\\.|[^"\\])*")/;
+    /window\.__MAX_INITIAL_PROFILE__\s*=\s*("(?:\\.|[^"\\])*")/;
 
   return {
-    name: "kunomax:dev-session-token",
+    name: "max:dev-session-token",
     apply: "serve",
     async transformIndexHtml() {
       try {
@@ -53,14 +53,14 @@ function kunomaxDevToken(): Plugin {
             tag: "script",
             injectTo: "head",
             children:
-              `window.__KUNOMAX_DASHBOARD_EMBEDDED_CHAT__=${embeddedJs};` +
-              `window.__KUNOMAX_INITIAL_PROFILE__=${initialProfileJs};`,
+              `window.__MAX_DASHBOARD_EMBEDDED_CHAT__=${embeddedJs};` +
+              `window.__MAX_INITIAL_PROFILE__=${initialProfileJs};`,
           },
         ];
       } catch (err) {
         console.warn(
-          `[kunomax] Dashboard at ${BACKEND} unreachable — ` +
-            `start it with \`kunomax dashboard\` or set KUNOMAX_DASHBOARD_URL. ` +
+          `[max] Dashboard at ${BACKEND} unreachable — ` +
+            `start it with \`max dashboard\` or set MAX_DASHBOARD_URL. ` +
             `(${(err as Error).message})`,
         );
       }
@@ -69,35 +69,35 @@ function kunomaxDevToken(): Plugin {
 }
 
 /**
- * The backend's session token as the developer exported it (`KUNOMAX_DASHBOARD_SESSION_TOKEN`). A
+ * The backend's session token as the developer exported it (`MAX_DASHBOARD_SESSION_TOKEN`). A
  * `file:<path>` value stops the dev server from starting: it serves files from disk, and a token file
  * under one of its roots would reach any caller without a ticket.
  */
 function devSessionToken(): string {
-  const value = process.env.KUNOMAX_DASHBOARD_SESSION_TOKEN ?? "";
+  const value = process.env.MAX_DASHBOARD_SESSION_TOKEN ?? "";
   if (value.startsWith("file:")) {
     throw new Error(
-      "KUNOMAX_DASHBOARD_SESSION_TOKEN is a file: path. The dev server serves files from disk and does " +
+      "MAX_DASHBOARD_SESSION_TOKEN is a file: path. The dev server serves files from disk and does " +
         "not read token files: export the plain token value instead.",
     );
   }
   return value;
 }
 
-const DEV_LAUNCH_PATH = "/__kunomax/dev-launch";
-const DEV_SESSION_PATH = "/__kunomax/dev-session";
+const DEV_LAUNCH_PATH = "/__max/dev-launch";
+const DEV_SESSION_PATH = "/__max/dev-session";
 const DEV_TICKET_TTL_MS = 60_000;
 
 // The launch page: it reads the ticket from the fragment (never sent to a server or kept in
 // history), exchanges it once, and leaves the token where launch-session.ts reads it.
 const DEV_LAUNCH_PAGE =
   '<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer">' +
-  '<title>Opening Kunomax</title><p id="status">Opening Kunomax…</p><script>' +
+  '<title>Opening Max</title><p id="status">Opening Max…</p><script>' +
   "const ticket=new URLSearchParams(location.hash.slice(1)).get('ticket')||'';" +
   "history.replaceState(null,'',location.pathname);" +
-  `fetch(${JSON.stringify(DEV_SESSION_PATH)},{method:'POST',headers:{'X-Kunomax-Dev-Ticket':ticket}})` +
+  `fetch(${JSON.stringify(DEV_SESSION_PATH)},{method:'POST',headers:{'X-Max-Dev-Ticket':ticket}})` +
   ".then(r=>r.ok?r.json():Promise.reject()).then(({token})=>{" +
-  "sessionStorage.setItem('kunomax.webapp.session.v1:'+JSON.stringify([location.origin,'']),token);" +
+  "sessionStorage.setItem('max.webapp.session.v1:'+JSON.stringify([location.origin,'']),token);" +
   "location.replace('/');}).catch(()=>{document.getElementById('status').textContent=" +
   "'This dev link was already used or has expired. Restart the dev server for a new one.';});" +
   "</script>";
@@ -106,13 +106,13 @@ const DEV_LAUNCH_PAGE =
  * Signs a dev tab in without putting the backend's token in any page or URL. At startup the dev
  * server mints a random one-use ticket and prints a launch link to the developer's terminal only
  * (never to piped output). The link's page exchanges the ticket once, within 60 seconds and from
- * this origin, for the token (`KUNOMAX_DASHBOARD_SESSION_TOKEN`, the value the backend was started
+ * this origin, for the token (`MAX_DASHBOARD_SESSION_TOKEN`, the value the backend was started
  * with), stores it in this origin's sessionStorage and opens `/`. Restart the dev server for a new
  * link. Dev server only.
  */
-function kunomaxDevLaunch(): Plugin {
+function maxDevLaunch(): Plugin {
   return {
-    name: "kunomax:dev-launch",
+    name: "max:dev-launch",
     apply: "serve",
     configureServer(server) {
       const token = devSessionToken();
@@ -123,19 +123,19 @@ function kunomaxDevLaunch(): Plugin {
       server.httpServer?.once("listening", () => {
         const logger = server.config.logger;
         if (!token) {
-          logger.warn("[kunomax] KUNOMAX_DASHBOARD_SESSION_TOKEN is not set: start the backend and this dev " +
+          logger.warn("[max] MAX_DASHBOARD_SESSION_TOKEN is not set: start the backend and this dev " +
             "server with the same token to sign a dev tab in.");
           return;
         }
         if (!process.stdout.isTTY) {
-          logger.info("[kunomax] Run the dev server in a terminal for a one-use sign-in link.");
+          logger.info("[max] Run the dev server in a terminal for a one-use sign-in link.");
           return;
         }
         const address = server.httpServer?.address();
         const port = typeof address === "object" && address ? address.port : server.config.server.port;
         const configured = server.config.server.host;
         const host = typeof configured === "string" && !["0.0.0.0", "::"].includes(configured) ? configured : "localhost";
-        logger.info(`[kunomax] Sign the dev tab in with this one-use link (valid for 60 seconds):\n` +
+        logger.info(`[max] Sign the dev tab in with this one-use link (valid for 60 seconds):\n` +
           `  http://${host.includes(":") ? `[${host}]` : host}:${port}${DEV_LAUNCH_PATH}#ticket=${ticket}`);
       });
 
@@ -148,7 +148,7 @@ function kunomaxDevLaunch(): Plugin {
           return;
         }
         if (pathname !== DEV_SESSION_PATH) return next();
-        const presented = Buffer.from(String(req.headers["x-kunomax-dev-ticket"] ?? ""));
+        const presented = Buffer.from(String(req.headers["x-max-dev-ticket"] ?? ""));
         const expected = Buffer.from(ticket);
         const sameOrigin = req.headers.origin === `http://${req.headers.host}`;
         // A loopback peer only, even when the dev server listens on every interface (--host): the
@@ -183,13 +183,13 @@ export default defineConfig({
     // checkout root, where only this workspace's node_modules has it.
     babel({ cwd: configDir, presets: [compilerPreset()] }),
     tailwindcss(),
-    kunomaxDevToken(),
-    kunomaxDevLaunch(),
+    maxDevToken(),
+    maxDevLaunch(),
   ],
   resolve: {
     alias: {
       "@": path.resolve(configDir, "./src"),
-      "@kunomax/shared": path.resolve(configDir, "../apps/shared/src"),
+      "@max/shared": path.resolve(configDir, "../apps/shared/src"),
     },
     // When @nous-research/ui is symlinked via `file:../../design-language`,
     // Node's module resolution would pick up shared deps from
@@ -211,7 +211,7 @@ export default defineConfig({
     ],
   },
   build: {
-    outDir: "../kunomax_cli/web_dist",
+    outDir: "../max_cli/web_dist",
     emptyOutDir: true,
     // Shell stays a bit over Vite's 500 kB default after vendor splits;
     // page/xterm chunks load on demand. Keep a modest ceiling so a true
@@ -273,7 +273,7 @@ export default defineConfig({
         // upgrades arrive that way however BACKEND is reached (port forwards
         // included). The backend trusts no fixed dev port.
       },
-      // Same host as `kunomax dashboard` must serve these; Vite has no
+      // Same host as `max dashboard` must serve these; Vite has no
       // dashboard-plugins/* files, so without this, plugin scripts 404
       // or receive index.html in dev.
       "/dashboard-plugins": BACKEND,

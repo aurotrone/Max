@@ -1,4 +1,4 @@
-import { Button, Tip, useValue } from '@kunomax/plugin-sdk'
+import { Button, Tip, useValue } from '@max/plugin-sdk'
 import { useRef, useState } from 'react'
 
 import { $boardSlug, $pinnedBoards, kanbanConnectionScope, movePinnedBoard } from './api'

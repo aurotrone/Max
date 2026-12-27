@@ -34,7 +34,7 @@ import {
   TOOL_OUTPUT_PREVIEW_CHARS,
   transcribeAudio,
   triggerCronJob
-} from './kunomax'
+} from './max'
 import { $transcriptTailBySessionId, transcriptTailState } from './store/transcript-tail'
 
 const emptySessionsResponse = {
@@ -44,13 +44,13 @@ const emptySessionsResponse = {
   total: 0
 }
 
-describe('Kunomax REST helpers', () => {
+describe('Max REST helpers', () => {
   let api: ReturnType<typeof vi.fn>
 
   beforeEach(() => {
     resetSidebarBatchCapability()
     api = vi.fn().mockResolvedValue(emptySessionsResponse)
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       value: { api }
     })
@@ -60,7 +60,7 @@ describe('Kunomax REST helpers', () => {
     setApiRequestConnection(null)
     setApiRequestProfile(null)
     vi.restoreAllMocks()
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
   })
 
   it('batches the sidebar slices into a single request with per-slice limits + excludes', async () => {
@@ -267,7 +267,7 @@ describe('Kunomax REST helpers', () => {
         // The exact skew failure: Electron surfaces the backend catch-all.
         return Promise.reject(
           new Error(
-            'Error invoking remote method \'kunomax:api\': Error: 404: {"detail":"No such API endpoint: /api/profiles/sessions/sidebar"}'
+            'Error invoking remote method \'max:api\': Error: 404: {"detail":"No such API endpoint: /api/profiles/sessions/sidebar"}'
           )
         )
       }
@@ -523,7 +523,7 @@ describe('Kunomax REST helpers', () => {
     // when the provider backend is unreachable (#63214).
     //
     // The backend bounds the same probe with _MODEL_INFO_PROBE_BUDGET_S = 5.0
-    // (kunomax_cli/web_routers/models.py) and then answers with its fallback.
+    // (max_cli/web_routers/models.py) and then answers with its fallback.
     // The app budget must stay strictly above it, or an equal deadline rejects
     // that valid fallback before it arrives.
     const BACKEND_PROBE_BUDGET_MS = 5_000
@@ -834,7 +834,7 @@ describe('pluginSocket', () => {
 
   beforeEach(() => {
     getConnection = vi.fn().mockResolvedValue(null)
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       value: { api: vi.fn(), getConnection }
     })
@@ -842,7 +842,7 @@ describe('pluginSocket', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
     setApiRequestProfile(null)
   })
 

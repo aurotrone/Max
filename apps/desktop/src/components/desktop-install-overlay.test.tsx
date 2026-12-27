@@ -46,7 +46,7 @@ function installDesktopMock(state: DesktopBootstrapState) {
     }
   }
 
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: desktop
   })
@@ -88,7 +88,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
+  Reflect.deleteProperty(window, 'maxDesktop')
 })
 
 describe('DesktopInstallOverlay first-run setup', () => {
@@ -97,7 +97,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
       bootstrapState({
         setupChoice: {
           platform: 'win32',
-          activeRoot: 'C:\\Users\\me\\AppData\\Local\\kunomax\\kunomax-agent',
+          activeRoot: 'C:\\Users\\me\\AppData\\Local\\max\\max-agent',
           local: 'none',
           bundled: false
         }
@@ -106,20 +106,20 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    expect(await screen.findByText('Set up Kunomax Desktop')).toBeTruthy()
-    expect(screen.getByText('Connect to existing Kunomax')).toBeTruthy()
-    expect(screen.getByText('Install Kunomax locally')).toBeTruthy()
+    expect(await screen.findByText('Set up Max Desktop')).toBeTruthy()
+    expect(screen.getByText('Connect to existing Max')).toBeTruthy()
+    expect(screen.getByText('Install Max locally')).toBeTruthy()
     expect(screen.getByText(/Will install to/i)).toBeTruthy()
     expect(screen.queryByText(/steps complete/i)).toBeNull()
     expect(screen.queryByText(/Fetching installer manifest/i)).toBeNull()
   })
 
-  it('continues local bootstrap only when Install Kunomax locally is selected', async () => {
+  it('continues local bootstrap only when Install Max locally is selected', async () => {
     const desktop = installDesktopMock(
       bootstrapState({
         setupChoice: {
           platform: 'win32',
-          activeRoot: 'C:\\Users\\me\\AppData\\Local\\kunomax\\kunomax-agent',
+          activeRoot: 'C:\\Users\\me\\AppData\\Local\\max\\max-agent',
           local: 'none',
           bundled: false
         }
@@ -128,16 +128,16 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Install Kunomax locally'))
+    fireEvent.click(await screen.findByText('Install Max locally'))
 
     expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1)
-    expect(screen.getByText('Set up Kunomax Desktop')).toBeTruthy()
+    expect(screen.getByText('Set up Max Desktop')).toBeTruthy()
 
     act(() => {
       desktop.emitBootstrapEvent({ type: 'manifest', protocolVersion: 1, stages: [] })
     })
 
-    await waitFor(() => expect(screen.queryByText('Set up Kunomax Desktop')).toBeNull())
+    await waitFor(() => expect(screen.queryByText('Set up Max Desktop')).toBeNull())
     expect(screen.getByText(/Fetching installer manifest/i)).toBeTruthy()
   })
 
@@ -146,7 +146,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
       bootstrapState({
         setupChoice: {
           platform: 'win32',
-          activeRoot: 'C:\\Users\\me\\AppData\\Local\\kunomax\\kunomax-agent',
+          activeRoot: 'C:\\Users\\me\\AppData\\Local\\max\\max-agent',
           local: 'none',
           bundled: false
         }
@@ -156,11 +156,11 @@ describe('DesktopInstallOverlay first-run setup', () => {
     desktop.continueBootstrapLocal = undefined as never
     render(<DesktopInstallOverlay />)
 
-    const install = (await screen.findByText('Install Kunomax locally')).closest('button') as HTMLButtonElement
+    const install = (await screen.findByText('Install Max locally')).closest('button') as HTMLButtonElement
     fireEvent.click(install)
 
     expect(
-      await screen.findByText('Local installation could not start. Restart Kunomax Desktop and try again.')
+      await screen.findByText('Local installation could not start. Restart Max Desktop and try again.')
     ).toBeTruthy()
     expect(install.disabled).toBe(false)
   })
@@ -170,7 +170,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
       bootstrapState({
         setupChoice: {
           platform: 'win32',
-          activeRoot: 'C:\\Users\\me\\AppData\\Local\\kunomax\\kunomax-agent',
+          activeRoot: 'C:\\Users\\me\\AppData\\Local\\max\\max-agent',
           local: 'none',
           bundled: false
         }
@@ -183,14 +183,14 @@ describe('DesktopInstallOverlay first-run setup', () => {
     // Click the instant the choice paints, before React drains the passive
     // effect that reacts to the first snapshot. A loaded runner hits this
     // window by accident; observing the DOM directly hits it every time.
-    const install = (await whenPresent('Install Kunomax locally')).closest('button') as HTMLButtonElement
+    const install = (await whenPresent('Install Max locally')).closest('button') as HTMLButtonElement
     fireEvent.click(install)
 
     await act(async () => {
       await Promise.resolve()
     })
 
-    expect(screen.queryByText('Local installation could not start. Restart Kunomax Desktop and try again.')).toBeTruthy()
+    expect(screen.queryByText('Local installation could not start. Restart Max Desktop and try again.')).toBeTruthy()
   })
 
   it('clears a stale local-start error when a repair presents a different root', async () => {
@@ -198,7 +198,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
       bootstrapState({
         setupChoice: {
           platform: 'win32',
-          activeRoot: 'C:\\Users\\me\\AppData\\Local\\kunomax\\kunomax-agent',
+          activeRoot: 'C:\\Users\\me\\AppData\\Local\\max\\max-agent',
           local: 'none',
           bundled: false
         }
@@ -208,9 +208,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
     desktop.continueBootstrapLocal = undefined as never
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click((await screen.findByText('Install Kunomax locally')).closest('button') as HTMLButtonElement)
+    fireEvent.click((await screen.findByText('Install Max locally')).closest('button') as HTMLButtonElement)
     expect(
-      await screen.findByText('Local installation could not start. Restart Kunomax Desktop and try again.')
+      await screen.findByText('Local installation could not start. Restart Max Desktop and try again.')
     ).toBeTruthy()
 
     act(() => {
@@ -218,47 +218,47 @@ describe('DesktopInstallOverlay first-run setup', () => {
         type: 'setup-choice',
         active: false,
         platform: 'win32',
-        activeRoot: 'C:\\Users\\me\\AppData\\Local\\kunomax\\kunomax-agent-repaired'
+        activeRoot: 'C:\\Users\\me\\AppData\\Local\\max\\max-agent-repaired'
       })
     })
 
-    expect(screen.queryByText('Local installation could not start. Restart Kunomax Desktop and try again.')).toBeNull()
+    expect(screen.queryByText('Local installation could not start. Restart Max Desktop and try again.')).toBeNull()
   })
 
   it('returns from the remote connection form to the first-run choice', async () => {
     installDesktopMock(
       bootstrapState({
-        setupChoice: { platform: 'linux', activeRoot: '/home/me/.kunomax/kunomax-agent', local: 'none', bundled: false }
+        setupChoice: { platform: 'linux', activeRoot: '/home/me/.max/max-agent', local: 'none', bundled: false }
       })
     )
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Kunomax'))
+    fireEvent.click(await screen.findByText('Connect to existing Max'))
 
     fireEvent.click(await screen.findByRole('button', { name: 'Back' }))
 
-    expect(await screen.findByText('Set up Kunomax Desktop')).toBeTruthy()
-    expect(screen.getByText('Install Kunomax locally')).toBeTruthy()
+    expect(await screen.findByText('Set up Max Desktop')).toBeTruthy()
+    expect(screen.getByText('Install Max locally')).toBeTruthy()
   })
 
   it('requires a successful token connection test before applying remote config', async () => {
     const desktop = installDesktopMock(
       bootstrapState({
-        setupChoice: { platform: 'linux', activeRoot: '/home/me/.kunomax/kunomax-agent', local: 'none', bundled: false }
+        setupChoice: { platform: 'linux', activeRoot: '/home/me/.max/max-agent', local: 'none', bundled: false }
       })
     )
 
     desktop.probeConnectionConfig.mockResolvedValue({
       authMode: 'token',
-      baseUrl: 'https://gateway.example.com/kunomax',
+      baseUrl: 'https://gateway.example.com/max',
       error: null,
       providers: [],
       reachable: true,
       version: '0.17.0'
     })
     desktop.testConnectionConfig.mockResolvedValue({
-      baseUrl: 'https://gateway.example.com/kunomax',
+      baseUrl: 'https://gateway.example.com/max',
       ok: true,
       version: '0.17.0'
     })
@@ -270,9 +270,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Kunomax'))
-    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/kunomax'), {
-      target: { value: 'https://gateway.example.com/kunomax' }
+    fireEvent.click(await screen.findByText('Connect to existing Max'))
+    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/max'), {
+      target: { value: 'https://gateway.example.com/max' }
     })
 
     const apply = screen.getByText('Apply and reconnect').closest('button') as HTMLButtonElement
@@ -292,11 +292,11 @@ describe('DesktopInstallOverlay first-run setup', () => {
         mode: 'remote',
         remoteAuthMode: 'token',
         remoteToken: 'session-secret',
-        remoteUrl: 'https://gateway.example.com/kunomax'
+        remoteUrl: 'https://gateway.example.com/max'
       })
     })
 
-    await screen.findByText('Connected to https://gateway.example.com/kunomax (0.17.0).')
+    await screen.findByText('Connected to https://gateway.example.com/max (0.17.0).')
     expect(apply.disabled).toBe(false)
 
     fireEvent.click(screen.getByText('Apply and reconnect'))
@@ -306,7 +306,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
         mode: 'remote',
         remoteAuthMode: 'token',
         remoteToken: 'session-secret',
-        remoteUrl: 'https://gateway.example.com/kunomax'
+        remoteUrl: 'https://gateway.example.com/max'
       })
     })
     await waitFor(() => expect(screen.queryByText('Gateway URL')).toBeNull())
@@ -315,20 +315,20 @@ describe('DesktopInstallOverlay first-run setup', () => {
   it('restores remote apply controls when applying the tested connection fails', async () => {
     const desktop = installDesktopMock(
       bootstrapState({
-        setupChoice: { platform: 'linux', activeRoot: '/home/me/.kunomax/kunomax-agent', local: 'none', bundled: false }
+        setupChoice: { platform: 'linux', activeRoot: '/home/me/.max/max-agent', local: 'none', bundled: false }
       })
     )
 
     desktop.probeConnectionConfig.mockResolvedValue({
       authMode: 'token',
-      baseUrl: 'https://gateway.example.com/kunomax',
+      baseUrl: 'https://gateway.example.com/max',
       error: null,
       providers: [],
       reachable: true,
       version: '0.17.0'
     })
     desktop.testConnectionConfig.mockResolvedValue({
-      baseUrl: 'https://gateway.example.com/kunomax',
+      baseUrl: 'https://gateway.example.com/max',
       ok: true,
       version: '0.17.0'
     })
@@ -336,9 +336,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Kunomax'))
-    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/kunomax'), {
-      target: { value: 'https://gateway.example.com/kunomax' }
+    fireEvent.click(await screen.findByText('Connect to existing Max'))
+    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/max'), {
+      target: { value: 'https://gateway.example.com/max' }
     })
 
     await act(async () => {
@@ -349,7 +349,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
       target: { value: 'session-secret' }
     })
     fireEvent.click(screen.getByText('Test connection'))
-    await screen.findByText('Connected to https://gateway.example.com/kunomax (0.17.0).')
+    await screen.findByText('Connected to https://gateway.example.com/max (0.17.0).')
 
     const apply = screen.getByText('Apply and reconnect').closest('button') as HTMLButtonElement
     fireEvent.click(apply)
@@ -361,25 +361,25 @@ describe('DesktopInstallOverlay first-run setup', () => {
   it('signs in, tests, and applies a password-style remote gateway', async () => {
     const desktop = installDesktopMock(
       bootstrapState({
-        setupChoice: { platform: 'linux', activeRoot: '/home/me/.kunomax/kunomax-agent', local: 'none', bundled: false }
+        setupChoice: { platform: 'linux', activeRoot: '/home/me/.max/max-agent', local: 'none', bundled: false }
       })
     )
 
     desktop.probeConnectionConfig.mockResolvedValue({
       authMode: 'oauth',
-      baseUrl: 'https://gateway.example.com/kunomax',
+      baseUrl: 'https://gateway.example.com/max',
       error: null,
       providers: [{ displayName: 'Username & Password', name: 'password', supportsPassword: true }],
       reachable: true,
       version: '0.17.0'
     })
     desktop.oauthLoginConnectionConfig.mockResolvedValue({
-      baseUrl: 'https://gateway.example.com/kunomax',
+      baseUrl: 'https://gateway.example.com/max',
       connected: true,
       ok: true
     })
     desktop.testConnectionConfig.mockResolvedValue({
-      baseUrl: 'https://gateway.example.com/kunomax',
+      baseUrl: 'https://gateway.example.com/max',
       ok: true,
       version: null
     })
@@ -387,9 +387,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Kunomax'))
-    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/kunomax'), {
-      target: { value: 'https://gateway.example.com/kunomax' }
+    fireEvent.click(await screen.findByText('Connect to existing Max'))
+    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/max'), {
+      target: { value: 'https://gateway.example.com/max' }
     })
 
     await act(async () => {
@@ -400,7 +400,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     fireEvent.click(await screen.findByText('Sign in'))
 
     await waitFor(() => {
-      expect(desktop.oauthLoginConnectionConfig).toHaveBeenCalledWith('https://gateway.example.com/kunomax')
+      expect(desktop.oauthLoginConnectionConfig).toHaveBeenCalledWith('https://gateway.example.com/max')
     })
 
     fireEvent.click(screen.getByText('Test connection'))
@@ -410,11 +410,11 @@ describe('DesktopInstallOverlay first-run setup', () => {
         mode: 'remote',
         remoteAuthMode: 'oauth',
         remoteToken: undefined,
-        remoteUrl: 'https://gateway.example.com/kunomax'
+        remoteUrl: 'https://gateway.example.com/max'
       })
     })
 
-    await screen.findByText('Connected to https://gateway.example.com/kunomax.')
+    await screen.findByText('Connected to https://gateway.example.com/max.')
     const apply = screen.getByText('Apply and reconnect').closest('button') as HTMLButtonElement
     expect(apply.disabled).toBe(false)
     fireEvent.click(apply)
@@ -424,7 +424,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
         mode: 'remote',
         remoteAuthMode: 'oauth',
         remoteToken: undefined,
-        remoteUrl: 'https://gateway.example.com/kunomax'
+        remoteUrl: 'https://gateway.example.com/max'
       })
     })
   })
@@ -432,7 +432,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
   it('does not authorize a new URL with an old login result or save before Apply', async () => {
     const desktop = installDesktopMock(
       bootstrapState({
-        setupChoice: { platform: 'linux', activeRoot: '/tmp/kunomax', local: 'none', bundled: false }
+        setupChoice: { platform: 'linux', activeRoot: '/tmp/max', local: 'none', bundled: false }
       })
     )
 
@@ -453,8 +453,8 @@ describe('DesktopInstallOverlay first-run setup', () => {
       })
     )
     render(<DesktopInstallOverlay />)
-    fireEvent.click(await screen.findByText('Connect to existing Kunomax'))
-    const url = screen.getByPlaceholderText('https://gateway.example.com/kunomax')
+    fireEvent.click(await screen.findByText('Connect to existing Max'))
+    const url = screen.getByPlaceholderText('https://gateway.example.com/max')
     fireEvent.change(url, { target: { value: 'https://a.example' } })
     fireEvent.click(await screen.findByRole('button', { name: /Sign in with/ }))
     await waitFor(() => expect(desktop.oauthLoginConnectionConfig).toHaveBeenCalledWith('https://a.example'))
@@ -466,7 +466,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     expect(saveConnectionConfig).not.toHaveBeenCalled()
     expect(desktop.applyConnectionConfig).not.toHaveBeenCalled()
     fireEvent.click(screen.getByText('Back'))
-    fireEvent.click(await screen.findByText('Install Kunomax locally'))
+    fireEvent.click(await screen.findByText('Install Max locally'))
     expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1)
     expect(saveConnectionConfig).not.toHaveBeenCalled()
   })
@@ -476,7 +476,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
       bootstrapState({
         unsupportedPlatform: {
           platform: 'darwin',
-          activeRoot: '/Users/me/.kunomax/kunomax-agent',
+          activeRoot: '/Users/me/.max/max-agent',
           installCommand: 'curl -fsSL https://example.invalid/install.sh | sh',
           docsUrl: 'https://example.invalid/docs'
         }
@@ -485,20 +485,20 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    expect(await screen.findByText('Kunomax needs a one-time install')).toBeTruthy()
+    expect(await screen.findByText('Max needs a one-time install')).toBeTruthy()
 
     fireEvent.click(screen.getByText('Connect existing'))
 
     desktop.probeConnectionConfig.mockResolvedValue({
       authMode: 'token',
-      baseUrl: 'https://gateway.example.com/kunomax',
+      baseUrl: 'https://gateway.example.com/max',
       error: null,
       providers: [],
       reachable: true,
       version: '0.17.0'
     })
     desktop.testConnectionConfig.mockResolvedValue({
-      baseUrl: 'https://gateway.example.com/kunomax',
+      baseUrl: 'https://gateway.example.com/max',
       ok: true,
       version: '0.17.0'
     })
@@ -508,8 +508,8 @@ describe('DesktopInstallOverlay first-run setup', () => {
       return { mode: 'remote' }
     })
 
-    fireEvent.change(screen.getByPlaceholderText('https://gateway.example.com/kunomax'), {
-      target: { value: 'https://gateway.example.com/kunomax' }
+    fireEvent.change(screen.getByPlaceholderText('https://gateway.example.com/max'), {
+      target: { value: 'https://gateway.example.com/max' }
     })
 
     await act(async () => {
@@ -520,11 +520,11 @@ describe('DesktopInstallOverlay first-run setup', () => {
       target: { value: 'session-secret' }
     })
     fireEvent.click(screen.getByText('Test connection'))
-    await screen.findByText('Connected to https://gateway.example.com/kunomax (0.17.0).')
+    await screen.findByText('Connected to https://gateway.example.com/max (0.17.0).')
     fireEvent.click(screen.getByText('Apply and reconnect'))
 
     await waitFor(() => expect(screen.queryByText('Gateway URL')).toBeNull())
-    expect(screen.queryByText('Kunomax needs a one-time install')).toBeNull()
+    expect(screen.queryByText('Max needs a one-time install')).toBeNull()
   })
 
   it('dismisses a cancelled/failed install via the footer Close button, without reloading or resetting bootstrap', async () => {
@@ -557,9 +557,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
 })
 
 it.each([
-  ['installed', false, 'Use Kunomax on this computer', /already installed here/i, false],
-  ['bundled', true, 'Use Kunomax on this computer', /included with this app/i, false],
-  [undefined, false, 'Install Kunomax locally', /Will install to/i, true]
+  ['installed', false, 'Use Max on this computer', /already installed here/i, false],
+  ['bundled', true, 'Use Max on this computer', /included with this app/i, false],
+  [undefined, false, 'Install Max locally', /Will install to/i, true]
 ] as const)(
   'local presentation for %s (including old backends)',
   async (
@@ -570,7 +570,7 @@ it.each([
     footer: boolean
   ): Promise<void> => {
     const state: DesktopBootstrapState = bootstrapState({
-      setupChoice: { platform: 'win32', activeRoot: 'C:\\Kunomax', local: local ?? 'none', bundled }
+      setupChoice: { platform: 'win32', activeRoot: 'C:\\Max', local: local ?? 'none', bundled }
     })
 
     if (local === undefined && state.setupChoice) {
@@ -584,7 +584,7 @@ it.each([
     expect(screen.queryByText(/Will install to/i) !== null).toBe(footer)
 
     if (!footer) {
-      expect(screen.queryByText('Install Kunomax locally')).toBeNull()
+      expect(screen.queryByText('Install Max locally')).toBeNull()
     }
   }
 )

@@ -1,28 +1,28 @@
-"""CLI entry point for the kunomax-agent ACP adapter.
+"""CLI entry point for the max-agent ACP adapter.
 
-Loads ``~/.kunomax/.env``, routes logging to stderr (stdout is reserved for ACP
+Loads ``~/.max/.env``, routes logging to stderr (stdout is reserved for ACP
 JSON-RPC), and starts the ACP agent server.
 
 Usage::
 
-    python -m acp_adapter.entry   # or: kunomax acp / kunomax-acp
+    python -m acp_adapter.entry   # or: max acp / max-acp
 """
 
-# IMPORTANT: kunomax_bootstrap must be the very first import — UTF-8 stdio
-# on Windows.  No-op on POSIX.  See kunomax_bootstrap.py for full rationale.
+# IMPORTANT: max_bootstrap must be the very first import — UTF-8 stdio
+# on Windows.  No-op on POSIX.  See max_bootstrap.py for full rationale.
 try:
-    import kunomax_bootstrap
+    import max_bootstrap
 except ModuleNotFoundError as exc:
-    # Partial ``kunomax update`` (git-reset landed, ``uv pip install -e .`` did not).
-    if exc.name != "kunomax_bootstrap" and not "kunomax_bootstrap".startswith(f"{exc.name}."):
+    # Partial ``max update`` (git-reset landed, ``uv pip install -e .`` did not).
+    if exc.name != "max_bootstrap" and not "max_bootstrap".startswith(f"{exc.name}."):
         raise  # the bootstrap exists but cannot load: skipping it would skip PM activation
 else:
-    # Stop a ``utils/``/``proxy/``/``ui/`` package in the launch cwd from shadowing Kunomax modules.
-    kunomax_bootstrap.harden_import_path()
+    # Stop a ``utils/``/``proxy/``/``ui/`` package in the launch cwd from shadowing Max modules.
+    max_bootstrap.harden_import_path()
 
-# `kunomax-acp` runs without kunomax_cli.main: repair a `kunomax update` killed mid-pull here, before
-# importing anything else from the checkout (a no-op under `kunomax acp`, which already did).
-from kunomax_cli import _early_recovery
+# `max-acp` runs without max_cli.main: repair a `max update` killed mid-pull here, before
+# importing anything else from the checkout (a no-op under `max acp`, which already did).
+from max_cli import _early_recovery
 
 if _early_recovery.restore_interrupted_pull():
     _early_recovery.relaunch_after_restore()
@@ -32,8 +32,8 @@ import asyncio
 import logging
 import os
 import sys
-from kunomax_constants import get_kunomax_home
-from kunomax_cli._startup_fast import project_root_str
+from max_constants import get_max_home
+from max_cli._startup_fast import project_root_str
 
 
 # Liveness-probe methods outside the ACP schema. The router correctly answers JSON-RPC -32601
@@ -79,24 +79,24 @@ def _setup_logging() -> None:
 
 
 def _load_env() -> None:
-    """Load .env from KUNOMAX_HOME (default ``~/.kunomax``)."""
-    from kunomax_cli.env_loader import load_kunomax_dotenv
+    """Load .env from MAX_HOME (default ``~/.max``)."""
+    from max_cli.env_loader import load_max_dotenv
 
-    kunomax_home = get_kunomax_home()
-    loaded = load_kunomax_dotenv(kunomax_home=kunomax_home)
+    max_home = get_max_home()
+    loaded = load_max_dotenv(max_home=max_home)
     log = logging.getLogger(__name__)
     for env_file in loaded or ():
         log.info("Loaded env from %s", env_file)
     if not loaded:
-        log.info("No .env found at %s, using system env", kunomax_home / ".env")
+        log.info("No .env found at %s, using system env", max_home / ".env")
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(prog="kunomax-acp", description="Run Kunomax Agent as an ACP stdio server.")
-    parser.add_argument("--version", action="store_true", help="Print Kunomax version and exit")
+    parser = argparse.ArgumentParser(prog="max-acp", description="Run Max Agent as an ACP stdio server.")
+    parser.add_argument("--version", action="store_true", help="Print Max version and exit")
     parser.add_argument("--check", action="store_true", help="Verify ACP dependencies and adapter imports, then exit")
     parser.add_argument("--setup", action="store_true",
-                        help="Run interactive Kunomax provider/model setup for ACP terminal auth")
+                        help="Run interactive Max provider/model setup for ACP terminal auth")
     parser.add_argument("--setup-browser", action="store_true",
                         help="Prepare PM's pinned Chromium for browser_exec.")
     parser.add_argument("--yes", "-y", action="store_true", dest="assume_yes",
@@ -105,7 +105,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _print_version() -> None:
-    from kunomax_cli.version_info import get_version_info
+    from max_cli.version_info import get_version_info
 
     print(get_version_info().derived_version)
 
@@ -114,16 +114,16 @@ def _run_check() -> None:
     import acp
     from acp_adapter.gateway_server import GatewayACPAgent
 
-    print("Kunomax ACP check OK")
+    print("Max ACP check OK")
 
 
 def _run_setup() -> None:
-    from kunomax_cli.main import main as kunomax_main
+    from max_cli.main import main as max_main
 
     old_argv = sys.argv[:]
     try:
-        sys.argv = [old_argv[0] if old_argv else "kunomax", "model"]
-        kunomax_main()
+        sys.argv = [old_argv[0] if old_argv else "max", "model"]
+        max_main()
     finally:
         sys.argv = old_argv
 
@@ -162,11 +162,11 @@ def _warm_memory_provider_import(logger: logging.Logger) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     """Entry point: load env, configure logging, run the ACP agent."""
-    if argv is None and "kunomax_cli.main" not in sys.modules:
-        sys.argv = [sys.argv[0] if sys.argv else "kunomax-acp", "acp", *sys.argv[1:]]
-        from kunomax_cli.main import main as kunomax_main
+    if argv is None and "max_cli.main" not in sys.modules:
+        sys.argv = [sys.argv[0] if sys.argv else "max-acp", "acp", *sys.argv[1:]]
+        from max_cli.main import main as max_main
 
-        return kunomax_main()
+        return max_main()
     args = _parse_args(argv)
     for flag, action in (("version", _print_version), ("check", _run_check), ("setup", _run_setup)):
         if getattr(args, flag):
@@ -180,7 +180,7 @@ def main(argv: list[str] | None = None) -> None:
     _load_env()
 
     logger = logging.getLogger(__name__)
-    logger.info("Starting kunomax-agent ACP adapter")
+    logger.info("Starting max-agent ACP adapter")
 
     # Ensure the project root is on sys.path so ``from run_agent import AIAgent`` works
     project_root = project_root_str()
@@ -189,7 +189,7 @@ def main(argv: list[str] | None = None) -> None:
 
     # One TLS authority: trust the OS store before any outbound call (bare
     # requests/urllib included) resolves a CA bundle — see agent/ssl_verify.py.
-    # This console script bypasses kunomax_cli.main, which does the same.
+    # This console script bypasses max_cli.main, which does the same.
     from agent.ssl_verify import install_truststore
 
     install_truststore()

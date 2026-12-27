@@ -33,7 +33,7 @@ const $registered = atom<readonly ButterbarItem[]>([])
 const $closedThisRun = atom<readonly string[]>([])
 
 export const $butterbarDismissed = persistentAtom<string[]>(
-  'kunomax.desktop.butterbar.dismissed',
+  'max.desktop.butterbar.dismissed',
   [],
   Codecs.json<string[]>(sanitizeKeys)
 )

@@ -6,7 +6,7 @@ description: "Step-by-step guide to setting up a Telegram bot that your whole te
 
 # Set Up a Team Telegram Assistant
 
-This tutorial walks you through setting up a Telegram bot powered by Kunomax Agent that multiple team members can use. By the end, your team will have a shared AI assistant they can message for help with code, research, system administration, and anything else — secured with per-user authorization.
+This tutorial walks you through setting up a Telegram bot powered by Max Agent that multiple team members can use. By the end, your team will have a shared AI assistant they can message for help with code, research, system administration, and anything else — secured with per-user authorization.
 
 ## What We're Building
 
@@ -24,12 +24,12 @@ A Telegram bot that:
 
 Before starting, make sure you have:
 
-- **Kunomax Agent installed** on a server or VPS (not your laptop — the bot needs to stay running). Follow the [installation guide](../getting-started/installation.md) if you haven't yet.
+- **Max Agent installed** on a server or VPS (not your laptop — the bot needs to stay running). Follow the [installation guide](../getting-started/installation.md) if you haven't yet.
 - **A Telegram account** for yourself (the bot owner)
-- **An LLM provider configured** — at minimum, an API key for OpenAI, Anthropic, or another supported provider in `~/.kunomax/.env`
+- **An LLM provider configured** — at minimum, an API key for OpenAI, Anthropic, or another supported provider in `~/.max/.env`
 
 :::tip
-A $5/month VPS is plenty for running the gateway. Kunomax itself is lightweight — the LLM API calls are what cost money, and those happen remotely.
+A $5/month VPS is plenty for running the gateway. Max itself is lightweight — the LLM API calls are what cost money, and those happen remotely.
 :::
 
 ---
@@ -41,8 +41,8 @@ Every Telegram bot starts with **@BotFather** — Telegram's official bot for cr
 1. **Open Telegram** and search for `@BotFather`, or go to [t.me/BotFather](https://t.me/BotFather)
 
 2. **Send `/newbot`** — BotFather will ask you two things:
-   - **Display name** — what users see (e.g., `Team Kunomax Assistant`)
-   - **Username** — must end in `bot` (e.g., `myteam_kunomax_bot`)
+   - **Display name** — what users see (e.g., `Team Max Assistant`)
+   - **Username** — must end in `bot` (e.g., `myteam_max_bot`)
 
 3. **Copy the bot token** — BotFather replies with something like:
    ```
@@ -57,7 +57,7 @@ Every Telegram bot starts with **@BotFather** — Telegram's official bot for cr
    ```
    Choose your bot, then enter something like:
    ```
-   Team AI assistant powered by Kunomax Agent. DM me for help with code, research, debugging, and more.
+   Team AI assistant powered by Max Agent. DM me for help with code, research, debugging, and more.
    ```
 
 5. **Set bot commands** (optional — gives users a command menu):
@@ -86,14 +86,14 @@ You have two options: the interactive setup wizard (recommended) or manual confi
 ### Option A: Interactive Setup (Recommended)
 
 ```bash
-kunomax gateway setup
+max gateway setup
 ```
 
 This walks you through everything with arrow-key selection. Pick **Telegram**, paste your bot token, and enter your user ID when prompted.
 
 ### Option B: Manual Configuration
 
-Add these lines to `~/.kunomax/.env`:
+Add these lines to `~/.max/.env`:
 
 ```bash
 # Telegram bot token from BotFather
@@ -124,13 +124,13 @@ Telegram user IDs are permanent numbers like `123456789`. They're different from
 Run the gateway in the foreground first to make sure everything works:
 
 ```bash
-kunomax gateway
+max gateway
 ```
 
 You should see output like:
 
 ```
-[Gateway] Starting Kunomax Gateway...
+[Gateway] Starting Max Gateway...
 [Gateway] Telegram adapter connected
 [Gateway] Cron scheduler started (tick every 60s)
 ```
@@ -142,45 +142,45 @@ Open Telegram, find your bot, and send it a message. If it replies, you're in bu
 For a persistent deployment that survives reboots:
 
 ```bash
-kunomax gateway install
-sudo kunomax gateway install --system   # Linux only: boot-time system service
+max gateway install
+sudo max gateway install --system   # Linux only: boot-time system service
 ```
 
 This creates a background service: a user-level **systemd** service on Linux by default, a **launchd** service on macOS, or a boot-time Linux system service if you pass `--system`.
 
 ```bash
 # Linux — manage the default user service
-kunomax gateway start
-kunomax gateway stop
-kunomax gateway status
+max gateway start
+max gateway stop
+max gateway status
 
 # View live logs
-journalctl --user -u kunomax-gateway -f
+journalctl --user -u max-gateway -f
 
 # Keep running after SSH logout
 sudo loginctl enable-linger $USER
 
 # Linux servers — explicit system-service commands
-sudo kunomax gateway start --system
-sudo kunomax gateway status --system
-journalctl -u kunomax-gateway -f
+sudo max gateway start --system
+sudo max gateway status --system
+journalctl -u max-gateway -f
 ```
 
 ```bash
 # macOS — manage the service
-kunomax gateway start
-kunomax gateway stop
-tail -f ~/.kunomax/logs/gateway.log
+max gateway start
+max gateway stop
+tail -f ~/.max/logs/gateway.log
 ```
 
 :::tip[macOS PATH]
-The launchd plist captures your shell PATH at install time so gateway subprocesses can find tools like Node.js and ffmpeg. If you install new tools later, re-run `kunomax gateway install` to update the plist.
+The launchd plist captures your shell PATH at install time so gateway subprocesses can find tools like Node.js and ffmpeg. If you install new tools later, re-run `max gateway install` to update the plist.
 :::
 
 ### Verify It's Running
 
 ```bash
-kunomax gateway status
+max gateway status
 ```
 
 Then send a test message to your bot on Telegram. You should get a response within a few seconds.
@@ -196,14 +196,14 @@ Now let's give your teammates access. There are two approaches.
 Collect each team member's Telegram user ID (have them message [@userinfobot](https://t.me/userinfobot)) and add them as a comma-separated list:
 
 ```bash
-# In ~/.kunomax/.env
+# In ~/.max/.env
 TELEGRAM_ALLOWED_USERS=123456789,987654321,555555555
 ```
 
 Restart the gateway after changes:
 
 ```bash
-kunomax gateway stop && kunomax gateway start
+max gateway stop && max gateway start
 ```
 
 ### Approach B: DM Pairing (Recommended for Teams)
@@ -220,7 +220,7 @@ DM pairing is more flexible — you don't need to collect user IDs upfront. Here
 
 3. **You approve it** on the server:
    ```bash
-   kunomax pairing approve telegram XKGH5N7P
+   max pairing approve telegram XKGH5N7P
    ```
 
 4. **They're in** — the bot immediately starts responding to their messages
@@ -229,13 +229,13 @@ DM pairing is more flexible — you don't need to collect user IDs upfront. Here
 
 ```bash
 # See all pending and approved users
-kunomax pairing list
+max pairing list
 
 # Revoke someone's access
-kunomax pairing revoke telegram 987654321
+max pairing revoke telegram 987654321
 
 # Clear expired pending codes
-kunomax pairing clear-pending
+max pairing clear-pending
 ```
 
 :::tip
@@ -260,7 +260,7 @@ A **home channel** is where the bot delivers cron job results and proactive mess
 
 **Option 1:** Use the `/sethome` command in any Telegram group or chat where the bot is a member.
 
-**Option 2:** Set it manually in `~/.kunomax/.env`:
+**Option 2:** Set it manually in `~/.max/.env`:
 
 ```bash
 TELEGRAM_HOME_CHANNEL=-1001234567890
@@ -271,7 +271,7 @@ To find a channel ID, add [@userinfobot](https://t.me/userinfobot) to the group 
 
 ### Configure Tool Progress Display
 
-Control how much detail the bot shows when using tools. In `~/.kunomax/config.yaml`:
+Control how much detail the bot shows when using tools. In `~/.max/config.yaml`:
 
 ```yaml
 display:
@@ -289,9 +289,9 @@ Users can also change this per-session with the `/verbose` command in chat.
 
 ### Set Up a Personality with SOUL.md
 
-Customize how the bot communicates by editing `~/.kunomax/SOUL.md`:
+Customize how the bot communicates by editing `~/.max/SOUL.md`:
 
-For a full guide, see [Use SOUL.md with Kunomax](./use-soul-with-kunomax.md).
+For a full guide, see [Use SOUL.md with Max](./use-soul-with-max.md).
 
 ```markdown
 # Soul
@@ -306,7 +306,7 @@ before guessing at solutions.
 If your team works on specific projects, create context files so the bot knows your stack:
 
 ```markdown
-<!-- ~/.kunomax/AGENTS.md -->
+<!-- ~/.max/AGENTS.md -->
 # Team Context
 - We use Python 3.12 with FastAPI and SQLAlchemy
 - Frontend is React with TypeScript
@@ -352,8 +352,8 @@ partitions above 80%, containers that have restarted, or high memory usage.
 
 ```bash
 # From the CLI
-kunomax cron list          # View all scheduled jobs
-kunomax cron status        # Check if scheduler is running
+max cron list          # View all scheduled jobs
+max cron status        # Check if scheduler is running
 
 # From Telegram chat
 /cron list                # View jobs
@@ -373,12 +373,12 @@ Cron job prompts run in completely fresh sessions with no memory of prior conver
 On a shared team bot, use Docker as the terminal backend so agent commands run in a container instead of on your host:
 
 ```bash
-# In ~/.kunomax/.env
+# In ~/.max/.env
 TERMINAL_ENV=docker
-TERMINAL_DOCKER_IMAGE=ghcr.io/aurotrone/kunomax-sandbox:desktop
+TERMINAL_DOCKER_IMAGE=ghcr.io/aurotrone/max-sandbox:desktop
 ```
 
-Or in `~/.kunomax/config.yaml`:
+Or in `~/.max/config.yaml`:
 
 ```yaml
 terminal:
@@ -394,33 +394,33 @@ This way, even if someone asks the bot to run something destructive, your host s
 
 ```bash
 # Check if the gateway is running
-kunomax gateway status
+max gateway status
 
 # Watch live logs (Linux)
-journalctl --user -u kunomax-gateway -f
+journalctl --user -u max-gateway -f
 
 # Watch live logs (macOS)
-tail -f ~/.kunomax/logs/gateway.log
+tail -f ~/.max/logs/gateway.log
 ```
 
-### Keep Kunomax Updated
+### Keep Max Updated
 
 From Telegram, send `/update` to the bot — it will pull the latest version and restart. Or from the server:
 
 ```bash
-kunomax update
-kunomax gateway stop && kunomax gateway start
+max update
+max gateway stop && max gateway start
 ```
 
 ### Log Locations
 
 | What | Location |
 |------|----------|
-| Gateway logs | `journalctl --user -u kunomax-gateway` (Linux) or `~/.kunomax/logs/gateway.log` (macOS) |
-| Cron job output | `~/.kunomax/cron/output/{job_id}/{timestamp}.md` |
-| Cron job definitions | `~/.kunomax/cron/jobs.json` |
-| Pairing data | `~/.kunomax/pairing/` |
-| Session history | `~/.kunomax/sessions/` |
+| Gateway logs | `journalctl --user -u max-gateway` (Linux) or `~/.max/logs/gateway.log` (macOS) |
+| Cron job output | `~/.max/cron/output/{job_id}/{timestamp}.md` |
+| Cron job definitions | `~/.max/cron/jobs.json` |
+| Pairing data | `~/.max/pairing/` |
+| Session history | `~/.max/sessions/` |
 
 ---
 

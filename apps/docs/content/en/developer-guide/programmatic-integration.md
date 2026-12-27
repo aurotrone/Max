@@ -1,12 +1,12 @@
 ---
 sidebar_position: 8
 title: "Programmatic Integration"
-description: "Three protocols for driving kunomax-agent from external programs: ACP, the TUI gateway JSON-RPC, and the OpenAI-compatible HTTP API"
+description: "Three protocols for driving max-agent from external programs: ACP, the TUI gateway JSON-RPC, and the OpenAI-compatible HTTP API"
 ---
 
 # Programmatic Integration
 
-Kunomax ships three protocols for driving the agent from external programs — IDE plugins, custom UIs, CI pipelines, embedded sub-agents. Pick the one that matches your transport and consumer.
+Max ships three protocols for driving the agent from external programs — IDE plugins, custom UIs, CI pipelines, embedded sub-agents. Pick the one that matches your transport and consumer.
 
 | Protocol | Transport | Best for | Defined by |
 |----------|-----------|----------|------------|
@@ -20,41 +20,41 @@ All three drive the same `AIAgent` core. They differ only in wire format and whi
 
 ## ACP (Agent Client Protocol)
 
-`kunomax acp` starts a stdio JSON-RPC server speaking ACP. Used in production by VS Code (Zed Industries' ACP extension), Zed, and any JetBrains IDE with an ACP plugin.
+`max acp` starts a stdio JSON-RPC server speaking ACP. Used in production by VS Code (Zed Industries' ACP extension), Zed, and any JetBrains IDE with an ACP plugin.
 
 Capabilities exposed: session creation, prompt submission, streaming agent message chunks, tool-call events, permission requests, session fork, cancel, and authentication. Tool output is rendered into ACP `Diff`/`ToolCall` content blocks the IDE understands.
 
 Full lifecycle, event bridge, and approval flow: [ACP Internals](./acp-internals).
 
 ```bash
-kunomax acp                  # serve ACP on stdio
-kunomax acp --check          # verify ACP dependencies and adapter imports
-kunomax acp --setup          # interactive provider/model setup for ACP terminal auth
+max acp                  # serve ACP on stdio
+max acp --check          # verify ACP dependencies and adapter imports
+max acp --setup          # interactive provider/model setup for ACP terminal auth
 ```
 
 ---
 
 ## TUI Gateway JSON-RPC
 
-`tui_gateway/server.py` is the method and event catalog behind the Ink TUI (`kunomax --tui`), the Desktop app and the embedded dashboard PTY bridge. The Ink TUI reaches it on the agent's shared gateway over WebSocket (`/api/ws`, protocol `kunomax-gateway-v1`, a single-use ticket per connection); any external host can speak the same frames over stdio (`tui_gateway/entry.py`) or a WebSocket (`tui_gateway/ws.py`).
+`tui_gateway/server.py` is the method and event catalog behind the Ink TUI (`max --tui`), the Desktop app and the embedded dashboard PTY bridge. The Ink TUI reaches it on the agent's shared gateway over WebSocket (`/api/ws`, protocol `max-gateway-v1`, a single-use ticket per connection); any external host can speak the same frames over stdio (`tui_gateway/entry.py`) or a WebSocket (`tui_gateway/ws.py`).
 
-### A Node client: `@kunomax/shared/gateway-client`
+### A Node client: `@max/shared/gateway-client`
 
-The Ink TUI's gateway client lives in `apps/shared` (`@kunomax/shared`), so another Node frontend can use it without compiling Ink's source. It dials the owner with a ticket, reads `runtime.describe` before `session.create`, translates requests and results for `kunomax-gateway-v1` (`@kunomax/shared/gateway-canonical`), reconnects with backoff, re-ensures a gone owner a bounded number of times per minute, and emits typed events (`@kunomax/shared/gateway-types`).
+The Ink TUI's gateway client lives in `apps/shared` (`@max/shared`), so another Node frontend can use it without compiling Ink's source. It dials the owner with a ticket, reads `runtime.describe` before `session.create`, translates requests and results for `max-gateway-v1` (`@max/shared/gateway-canonical`), reconnects with backoff, re-ensures a gone owner a bounded number of times per minute, and emits typed events (`@max/shared/gateway-types`).
 
-The client does not know where its connection comes from. The caller passes `connect(start, recover)`, which returns `{url, protocols, profile_id, instance_id}` and runs again for every reconnect (tickets are single-use). Ink passes its `gateway_bootstrap.py` helper; any other local client can run [`kunomax gateway attach --json`](./gateway-internals.md#kunomax-gateway-attach), with `--start` on the first call and `--recover` when asked to recover, and pass its `url` and `protocols`:
+The client does not know where its connection comes from. The caller passes `connect(start, recover)`, which returns `{url, protocols, profile_id, instance_id}` and runs again for every reconnect (tickets are single-use). Ink passes its `gateway_bootstrap.py` helper; any other local client can run [`max gateway attach --json`](./gateway-internals.md#max-gateway-attach), with `--start` on the first call and `--recover` when asked to recover, and pass its `url` and `protocols`:
 
 ```ts
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 
-import { GatewayClient } from '@kunomax/shared/gateway-client'
-import type { AnyGatewayEvent } from '@kunomax/shared/gateway-types'
+import { GatewayClient } from '@max/shared/gateway-client'
+import type { AnyGatewayEvent } from '@max/shared/gateway-types'
 
 const gw = new GatewayClient({
   connect: async (start, recover) => {
     const flags = start ? ['--start'] : recover ? ['--recover'] : []
-    const { stdout } = await promisify(execFile)('kunomax', ['gateway', 'attach', '--json', ...flags])
+    const { stdout } = await promisify(execFile)('max', ['gateway', 'attach', '--json', ...flags])
     const { url, protocols, endpoint } = JSON.parse(stdout)
 
     return { url, protocols, profile_id: endpoint.profile_id, instance_id: endpoint.instance_id }
@@ -67,9 +67,9 @@ gw.drain()
 const session = await gw.request('session.create', {})
 ```
 
-`kunomax gateway attach` exits non-zero with the verdict on stdout when there is no owner to attach, so `execFile` rejects and the client retries on its backoff. Sessions are created with `source: "tui"`, the gateway's terminal-client policy, and `session.create` refuses an owner whose `runtime.describe` does not offer it.
+`max gateway attach` exits non-zero with the verdict on stdout when there is no owner to attach, so `execFile` rejects and the client retries on its backoff. Sessions are created with `source: "tui"`, the gateway's terminal-client policy, and `session.create` refuses an owner whose `runtime.describe` does not offer it.
 
-Two options say who is launching. `source` picks another policy label from `runtime.describe`'s `session_create.sources` (`session.create` is refused if the owner does not list it). `client` is your client's own name, sent on `session.create` only when the owner lists `client` in `session_create.parameters`; an older owner gets the request without it. `name` is 1-64 characters of `a-z`, `0-9`, `.`, `_` and `-`, starting with a letter or digit (`my-client`, not `My Client` or `@acme/client`), and the optional `version` is 1-64 printable ASCII characters without spaces, with no other keys: an owner that takes `client` refuses `session.create` for anything else. The name is a label for attribution: Kunomax never grants anything because of it.
+Two options say who is launching. `source` picks another policy label from `runtime.describe`'s `session_create.sources` (`session.create` is refused if the owner does not list it). `client` is your client's own name, sent on `session.create` only when the owner lists `client` in `session_create.parameters`; an older owner gets the request without it. `name` is 1-64 characters of `a-z`, `0-9`, `.`, `_` and `-`, starting with a letter or digit (`my-client`, not `My Client` or `@acme/client`), and the optional `version` is 1-64 printable ASCII characters without spaces, with no other keys: an owner that takes `client` refuses `session.create` for anything else. The name is a label for attribution: Max never grants anything because of it.
 
 ```ts
 const gw = new GatewayClient({
@@ -83,11 +83,11 @@ Other options (`terminalConnectFailure`, `attachUrl`, `sidecarUrl`, timeouts, `t
 
 ### Which methods the shared gateway answers
 
-On the shared gateway's `/api/ws` socket (the one `kunomax gateway attach --json` opens), the socket answers the heartbeat `gateway.ping` itself, and every other frame goes to the session authority first. A method the authority does not serve can still reach an older handler in `tui_gateway/server.py`, but only for a connection whose ticket carries the full interactive grant (an attach ticket does). The older handler is never used for a method that acts on the whole process, or for a `session.*`, `prompt.*` or `message.*` method other than a few store-wide reads and the foreign-history import (`session.most_recent`, `session.active_list`, `session.events.stats`, `session.foreign.*`; `tui_gateway/ws_legacy_fallback.py`). Everything else gets `-32601`.
+On the shared gateway's `/api/ws` socket (the one `max gateway attach --json` opens), the socket answers the heartbeat `gateway.ping` itself, and every other frame goes to the session authority first. A method the authority does not serve can still reach an older handler in `tui_gateway/server.py`, but only for a connection whose ticket carries the full interactive grant (an attach ticket does). The older handler is never used for a method that acts on the whole process, or for a `session.*`, `prompt.*` or `message.*` method other than a few store-wide reads and the foreign-history import (`session.most_recent`, `session.active_list`, `session.events.stats`, `session.foreign.*`; `tui_gateway/ws_legacy_fallback.py`). Everything else gets `-32601`.
 
-The OpenRPC document's `x-canonical-methods` (53 names) is not the list of methods a client may call. It lists the methods with a `kunomax-gateway-v1` wire model of their own (`tui_gateway/contracts/canonical*.py`). The authority also serves methods whose wire is the same as the older catalog's (`RpcMethods` in the generated TypeScript), and validates those against that model.
+The OpenRPC document's `x-canonical-methods` (53 names) is not the list of methods a client may call. It lists the methods with a `max-gateway-v1` wire model of their own (`tui_gateway/contracts/canonical*.py`). The authority also serves methods whose wire is the same as the older catalog's (`RpcMethods` in the generated TypeScript), and validates those against that model.
 
-Build on the methods the gateway serves. The methods answered by an older handler have no owner decision yet (`tests/kunomax_cli/serve_handler_ledger.json`, `decision: undecided`), so treat `-32601` from one of them as "not available here". The lists below are generated from the dispatch tables:
+Build on the methods the gateway serves. The methods answered by an older handler have no owner decision yet (`tests/max_cli/serve_handler_ledger.json`, `decision: undecided`), so treat `-32601` from one of them as "not available here". The lists below are generated from the dispatch tables:
 
 <!-- gateway-methods:start -->
 <!-- Generated by scripts/gen_serve_handler_ledger.py from the /api/ws dispatch tables. Do not edit. -->
@@ -108,13 +108,13 @@ Plugins add `plugin.<plugin_id>.<name>` methods (`ctx.register_rpc`) and session
 
 `session.active_list`, `session.activate`, and `session.close` are the live-session controls of a standalone `tui_gateway` process (stdio or its own WebSocket). On the shared gateway, `session.activate` and `session.close` are refused: use `session.resume` and `session.detach`. Use `session.list` for saved conversations.
 
-On the shared gateway's `kunomax-gateway-v1` socket, a session picker reads stored conversations without attaching: `session.list` takes a `workspace` folder filter and, with `picker: true`, returns each row's `preview`, `last_reply`, `cwd`, `git_branch`, `workspace`, `last_active_at` and `pinned`; with `scope: "stored"` it also takes a `query` (title or id text) and pages with `cursor` / `next_cursor` (capability `session-list-cursor-v1`); `session.transcript({session_id, subagent_id?, cursor?, limit?, order?})` pages a conversation's display rows across its compression lineage from the oldest or the newest, each compaction handoff a `row_kind: "compaction"` row at its position (`{rows, next_cursor, reset}`, opaque cursor, at most 2 MiB a page); an oldest-order cursor also polls for rows written since (`reset: true` when the rows it covered changed shape), and `subagent_id` reads a delegated child of the session. None of them subscribes the caller or starts an agent. Details: [Gateway local sessions](./gateway-local-sessions.md).
+On the shared gateway's `max-gateway-v1` socket, a session picker reads stored conversations without attaching: `session.list` takes a `workspace` folder filter and, with `picker: true`, returns each row's `preview`, `last_reply`, `cwd`, `git_branch`, `workspace`, `last_active_at` and `pinned`; with `scope: "stored"` it also takes a `query` (title or id text) and pages with `cursor` / `next_cursor` (capability `session-list-cursor-v1`); `session.transcript({session_id, subagent_id?, cursor?, limit?, order?})` pages a conversation's display rows across its compression lineage from the oldest or the newest, each compaction handoff a `row_kind: "compaction"` row at its position (`{rows, next_cursor, reset}`, opaque cursor, at most 2 MiB a page); an oldest-order cursor also polls for rows written since (`reset: true` when the rows it covered changed shape), and `subagent_id` reads a delegated child of the session. None of them subscribes the caller or starts an agent. Details: [Gateway local sessions](./gateway-local-sessions.md).
 
 Within one authenticated gateway, resuming or activating a live session attaches another event subscriber rather than replacing the previous connection. Streaming and terminal events go to all attached clients; disconnecting one client does not end a session another client is viewing. Existing submit exclusivity and configured busy-input policy remain in force. Attached clients can steer the session's subagents. This does not enable independent gateway processes to write the same session, nor does it imply durable prompt admission across an owner restart.
 
 ### Model overrides on `session.create`
 
-`session.create` accepts per-session `model` / `provider` overrides. A pair the provider cannot serve (`model: gpt-5.5` with `provider: anthropic`, or with no `provider` when the agent's configured provider is Anthropic) is refused up front with JSON-RPC code `-32602` instead of minting a session whose first turn fails at the provider; `error.data` carries `model`, `provider` and up to five `suggestions` from that provider's catalog, and `error.message` repeats them. The check is offline and only refuses names Kunomax knows belong elsewhere: custom endpoints (`custom`, `custom:<name>`), aggregators (OpenRouter, Nous, …), models in the provider's own family that the curated list has not caught up with, and names no catalog lists are all accepted as before.
+`session.create` accepts per-session `model` / `provider` overrides. A pair the provider cannot serve (`model: gpt-5.5` with `provider: anthropic`, or with no `provider` when the agent's configured provider is Anthropic) is refused up front with JSON-RPC code `-32602` instead of minting a session whose first turn fails at the provider; `error.data` carries `model`, `provider` and up to five `suggestions` from that provider's catalog, and `error.message` repeats them. The check is offline and only refuses names Max knows belong elsewhere: custom endpoints (`custom`, `custom:<name>`), aggregators (OpenRouter, Nous, …), models in the provider's own family that the curated list has not caught up with, and names no catalog lists are all accepted as before.
 
 ### Rewinding history on `prompt.submit`
 
@@ -130,7 +130,7 @@ A rewind / edit / regenerate is a `prompt.submit` that drops part of the stored 
 
 A truncation parameter without `confirm_truncate` is refused with code `4004` or `4029` and nothing is written. Hosts that implement rewind must set the flag at the moment the user asks for it, and must never keep truncation parameters in state across ordinary submits. Prefer `truncate_before_row_id` (from resume `row_id` / `_row_id`) over ordinals; keep the ordinal as a back-compat / optimistic-row path only when no durable id is available yet.
 
-A truncating submit is never absorbed by the busy-input policy. While a turn is still running, an ordinary `prompt.submit` is steered, redirected, or queued (`display.busy_input_mode`), but a rewind / edit / regenerate refuses with code `4009` (`session busy`) instead — queueing it would drop the history cut and run the edit as a plain follow-up after the un-edited turn. Hosts call `session.interrupt` and retry the same submit until it lands; the Desktop app does this automatically, so editing a message while Kunomax is still thinking stops the live turn and reruns from the edited prompt.
+A truncating submit is never absorbed by the busy-input policy. While a turn is still running, an ordinary `prompt.submit` is steered, redirected, or queued (`display.busy_input_mode`), but a rewind / edit / regenerate refuses with code `4009` (`session busy`) instead — queueing it would drop the history cut and run the edit as a plain follow-up after the un-edited turn. Hosts call `session.interrupt` and retry the same submit until it lands; the Desktop app does this automatically, so editing a message while Max is still thinking stops the live turn and reruns from the edited prompt.
 
 A user's Stop passes `hold_queue: true` to `session.interrupt` when it should not roll into the next queued message. The input queued at that moment stays queued (pending snapshots then carry `queue_held: true`) until `prompt.resume_queue`, or until any client's next `prompt.submit` of new input to the session (only a submission the owner admits as new releases it: a duplicate of an admitted submission id, retried or sent concurrently, releases nothing), which runs after the held rows. An interrupt that exists to reach the queue (send-now) omits it. Owners that predate the hold send no `queue_held` and refuse the parameter, so a host sends it only to an owner whose snapshots carry `queue_held`. The hold is stored with the admissions: it survives an owner restart, and new input does not release it while a turn or worker lost in a restart (`unknown`) still fences the queue. A Stop that lands while a Resume or new input is still committing wins: the queue stays held. When the owner could not store the hold, `session.interrupt` still stops the turn and this owner keeps the queue held, but its result carries `hold_stored: false` (absent otherwise): an owner restart would release that hold, so a host warns the person.
 
@@ -161,9 +161,9 @@ When the gateway withdraws a question (timeout, interrupt, answered from another
 
 ### Pi-style RPC mapping
 
-Every command in the Pi-mono RPC spec ([issue #360](https://github.com/aurotrone/kunomax/issues/360)) has a TUI-gateway equivalent:
+Every command in the Pi-mono RPC spec ([issue #360](https://github.com/aurotrone/max/issues/360)) has a TUI-gateway equivalent:
 
-| Pi command | Kunomax equivalent |
+| Pi command | Max equivalent |
 |------------|-------------------|
 | `prompt` | `prompt.submit` (or ACP `session/prompt`) |
 | `steer` | `session.steer` |
@@ -181,7 +181,7 @@ Every command in the Pi-mono RPC spec ([issue #360](https://github.com/aurotrone
 
 ## OpenAI-Compatible API Server
 
-`gateway/platforms/api_server.py` exposes kunomax over HTTP for any client that already speaks the OpenAI format. Useful when you want a web frontend, a curl-driven CI runner, or a non-Python consumer.
+`gateway/platforms/api_server.py` exposes max over HTTP for any client that already speaks the OpenAI format. Useful when you want a web frontend, a curl-driven CI runner, or a non-Python consumer.
 
 Endpoints:
 
@@ -197,27 +197,27 @@ POST /v1/runs/{id}/resolve-unknown Acknowledge an exact restart-unknown admissio
 POST /v1/runs/{id}/stop          Interrupt the run
 POST /v1/runs/{id}/cancel        Withdraw a still-queued run (409 run_not_cancellable otherwise)
 GET  /v1/capabilities            Machine-readable feature flags
-GET  /v1/models                  Lists kunomax-agent
+GET  /v1/models                  Lists max-agent
 GET  /api/model/options          Provider-aware picker inventory
 GET  /health, /health/detailed
 ```
 
-Setup, headers (`X-Kunomax-Session-Id`, `X-Kunomax-Session-Key`), and frontend wiring: [API Server](../user-guide/features/api-server).
+Setup, headers (`X-Max-Session-Id`, `X-Max-Session-Key`), and frontend wiring: [API Server](../user-guide/features/api-server).
 
-The browser-extension controller protocol has been removed; to let Kunomax drive a browser you
+The browser-extension controller protocol has been removed; to let Max drive a browser you
 already run, use `browser.cdp_url` or `/browser connect` — see [Browser-extension control (removed)](../user-guide/features/api-server#browser-extension-control-removed).
 
 ### Model catalog surfaces
 
 The OpenAI-compatible API intentionally keeps `GET /v1/models` minimal: it is
-the compatibility endpoint frontends expect, not the full Kunomax provider/model
+the compatibility endpoint frontends expect, not the full Max provider/model
 picker catalog.
 
-If an external control plane needs Kunomax' curated provider rows, per-model
+If an external control plane needs Max' curated provider rows, per-model
 pricing, or capability hints, use one of the authenticated picker surfaces:
 
 - API server REST: `GET /api/model/options` with the API-server bearer key
-- Dashboard backend REST: `GET /api/model/options` with `X-Kunomax-Session-Token`
+- Dashboard backend REST: `GET /api/model/options` with `X-Max-Session-Token`
 - TUI gateway RPC: `model.options`
 
 Those surfaces share the same payload builder and the same custom-provider
@@ -229,9 +229,9 @@ probe policy:
   cache and probe all saved custom providers so live catalogs repopulate fully.
 
 Use `/v1/models` for OpenAI-client compatibility. Use `/api/model/options` or
-`model.options` when you are building a Kunomax-aware model picker.
+`model.options` when you are building a Max-aware model picker.
 
-`POST /v1/runs/{id}/steer` is the HTTP equivalent of Kunomax `/steer`: it does not create a new user turn or immediately rewrite the assistant output already in flight. Instead, the text is appended to the live run and becomes visible to the agent after the next tool boundary, so it can course-correct without discarding the current tool-calling loop.
+`POST /v1/runs/{id}/steer` is the HTTP equivalent of Max `/steer`: it does not create a new user turn or immediately rewrite the assistant output already in flight. Instead, the text is appended to the live run and becomes visible to the agent after the next tool boundary, so it can course-correct without discarding the current tool-calling loop.
 
 A client that wants to steer or replace a turn it has not seen a `run_id` for yet sends the next
 message as its own run with `if_busy`: `steer` folds the text into the session's running turn
@@ -285,10 +285,10 @@ databases, so this endpoint does not provide a global exactly-once guarantee.
 ## Which one should I use?
 
 - **You're writing an IDE plugin and the IDE already speaks ACP** → ACP. Zero protocol work on the IDE side.
-- **You're writing a custom desktop / web / TUI host and want every Kunomax feature** (slash commands, approvals, clarify, multi-agent, session branching) → TUI gateway JSON-RPC.
+- **You're writing a custom desktop / web / TUI host and want every Max feature** (slash commands, approvals, clarify, multi-agent, session branching) → TUI gateway JSON-RPC.
 - **You want any OpenAI-compatible frontend, a language-agnostic HTTP client, or curl-driven automation** → API server.
 - **You want a Python in-process embed without a subprocess** → import `run_agent.AIAgent` directly. See [Agent Loop](./agent-loop).
-- **Your client needs the user's clipboard image** (image paste) → run `kunomax clipboard image --out PATH --json` on the user's machine. It is device-local, never a gateway call, because the gateway may be remote. See [`kunomax clipboard`](../reference/cli-commands.md#kunomax-clipboard).
+- **Your client needs the user's clipboard image** (image paste) → run `max clipboard image --out PATH --json` on the user's machine. It is device-local, never a gateway call, because the gateway may be remote. See [`max clipboard`](../reference/cli-commands.md#max-clipboard).
 
 ---
 
@@ -301,10 +301,10 @@ Mid-session model switching works on every surface — it's the `/model` slash c
 - **ACP:** the IDE sends the slash command as a prompt; the agent dispatches it
 - **API server:** include a `model` field in the request body
 
-Provider-aware resolution (the same model name picks the right format for whatever provider you're on) is built in. See `kunomax_cli/model_switch.py`.
+Provider-aware resolution (the same model name picks the right format for whatever provider you're on) is built in. See `max_cli/model_switch.py`.
 
 ---
 
 ## A note on `--mode rpc`
 
-Kunomax does not have a `--mode rpc` flag. The three protocols above already cover the use cases — ACP for IDE-protocol clients, the TUI gateway for stdio JSON-RPC hosts, and the API server for HTTP. If you find a real gap that none of them fill, open an issue with the concrete consumer you're building.
+Max does not have a `--mode rpc` flag. The three protocols above already cover the use cases — ACP for IDE-protocol clients, the TUI gateway for stdio JSON-RPC hosts, and the API server for HTTP. If you find a real gap that none of them fill, open an issue with the concrete consumer you're building.

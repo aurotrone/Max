@@ -1,4 +1,4 @@
-import { type ProfileScope, profileScopeKey } from '@/kunomax'
+import { type ProfileScope, profileScopeKey } from '@/max'
 import { activeGatewayConnectionId } from '@/store/gateway'
 
 import { CAPABILITIES_ROUTE } from '../../../routes'

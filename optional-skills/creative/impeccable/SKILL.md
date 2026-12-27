@@ -6,21 +6,21 @@ author: Paul Bakaus (pbakaus)
 license: Apache-2.0
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [design, frontend, ui, ux, web-design, anti-slop]
     category: creative
     related_skills: [claude-design, popular-web-designs]
     upstream:
       repo: pbakaus/impeccable
-      path: .kunomax/skills/impeccable
+      path: .max/skills/impeccable
 ---
 
 # Impeccable (upstream-maintained)
 
 > **Catalog stub.** This entry is maintained upstream at
 > [pbakaus/impeccable](https://github.com/pbakaus/impeccable): the project
-> ships and verifies a Kunomax-native skill bundle under `.kunomax/skills/`.
-> `kunomax skills install impeccable` pulls the current bundle live from that
+> ships and verifies a Max-native skill bundle under `.max/skills/`.
+> `max skills install impeccable` pulls the current bundle live from that
 > repo (quarantined and scanned like any hub install) — this directory holds
 > only the catalog metadata, so the vendored copy can never go stale.
 

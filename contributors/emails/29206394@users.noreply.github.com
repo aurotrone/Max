@@ -1,2 +1,2 @@
 29206394
-# PR #110632 salvage (file-safety: exempt the Kunomax root under a named profile)
+# PR #110632 salvage (file-safety: exempt the Max root under a named profile)

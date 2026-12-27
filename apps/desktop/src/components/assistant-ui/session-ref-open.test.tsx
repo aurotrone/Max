@@ -13,13 +13,13 @@ vi.mock('@/app/open-session', () => ({
   openSession: (...args: unknown[]) => openSession(...args)
 }))
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
 
 afterEach(() => {
   cleanup()
   closeRightRail()
   openSession.mockClear()
-  delete desktopWindow.kunomaxDesktop
+  delete desktopWindow.maxDesktop
   __resetSessionLinkTitleCache()
 })
 
@@ -54,7 +54,7 @@ describe('url refs open in the browser pane', () => {
   it('opens a url chip in the user transcript', async () => {
     const openExternal = vi.fn().mockResolvedValue(undefined)
 
-    desktopWindow.kunomaxDesktop = { openExternal } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { openExternal } as unknown as Window['maxDesktop']
 
     render(<DirectiveContent text="see @url:`https://example.com/docs` when you can" />)
 

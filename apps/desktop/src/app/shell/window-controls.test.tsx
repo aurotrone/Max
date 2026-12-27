@@ -18,8 +18,8 @@ const windowControls = {
   toggleMaximize: vi.fn()
 }
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-const originalKunomaxDesktop = desktopWindow.kunomaxDesktop
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+const originalMaxDesktop = desktopWindow.maxDesktop
 
 function renderControls(isMaximized = false, path = '/', isFullscreen = false) {
   return render(
@@ -33,10 +33,10 @@ afterEach(() => {
   cleanup()
   vi.clearAllMocks()
 
-  if (originalKunomaxDesktop) {
-    desktopWindow.kunomaxDesktop = originalKunomaxDesktop
+  if (originalMaxDesktop) {
+    desktopWindow.maxDesktop = originalMaxDesktop
   } else {
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
   }
 })
 
@@ -61,7 +61,7 @@ function press(button: Element) {
 
 describe('WindowControls', () => {
   it('routes minimize, maximize and close through the desktop bridge', () => {
-    desktopWindow.kunomaxDesktop = { windowControls } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { windowControls } as unknown as Window['maxDesktop']
 
     renderControls()
 
@@ -78,7 +78,7 @@ describe('WindowControls', () => {
   })
 
   it('exposes restore semantics while maximized', () => {
-    desktopWindow.kunomaxDesktop = { windowControls } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { windowControls } as unknown as Window['maxDesktop']
 
     renderControls(true)
 
@@ -86,7 +86,7 @@ describe('WindowControls', () => {
   })
 
   it('stays hidden while the BrowserWindow is fullscreen', () => {
-    desktopWindow.kunomaxDesktop = { windowControls } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { windowControls } as unknown as Window['maxDesktop']
 
     renderControls(false, '/', true)
 
@@ -94,7 +94,7 @@ describe('WindowControls', () => {
   })
 
   it('keeps the cluster above every sheet layer, clickable and outside the drag region', () => {
-    desktopWindow.kunomaxDesktop = { windowControls } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { windowControls } as unknown as Window['maxDesktop']
 
     renderControls()
 
@@ -118,7 +118,7 @@ describe('WindowControls', () => {
   })
 
   it('returns nothing where the desktop bridge is absent (browser/webapp host)', () => {
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
 
     const { container } = renderControls()
 
@@ -126,7 +126,7 @@ describe('WindowControls', () => {
   })
 
   it('keeps the caption buttons live over a modal Sheet after Radix installs its outside listener', async () => {
-    desktopWindow.kunomaxDesktop = { windowControls } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { windowControls } as unknown as Window['maxDesktop']
     const onOpenChange = vi.fn()
 
     const { container } = render(
@@ -174,7 +174,7 @@ describe('WindowControls', () => {
   })
 
   it('keeps the caption buttons live over a modal Dialog after Radix installs its outside listener', async () => {
-    desktopWindow.kunomaxDesktop = { windowControls } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { windowControls } as unknown as Window['maxDesktop']
     const onOpenChange = vi.fn()
 
     const { container } = render(
@@ -208,7 +208,7 @@ describe('WindowControls', () => {
   })
 
   it('stops pointerdown propagation without cancelling the click', () => {
-    desktopWindow.kunomaxDesktop = { windowControls } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { windowControls } as unknown as Window['maxDesktop']
     renderControls()
     const event = new MouseEvent('pointerdown', { bubbles: true, cancelable: true })
 

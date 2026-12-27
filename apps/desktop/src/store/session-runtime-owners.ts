@@ -1,4 +1,4 @@
-import { type GatewayEvent, registryBackendScopeKey } from '@kunomax/shared'
+import { type GatewayEvent, registryBackendScopeKey } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { normalizeProfileKey } from './profile'

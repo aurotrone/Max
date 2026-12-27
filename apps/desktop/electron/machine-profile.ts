@@ -13,7 +13,7 @@ export interface MachineProfile {
 }
 
 export function registerMachineProfile(): void {
-  ipcMain.handle('kunomax:machine:profile', readMachineProfile)
+  ipcMain.handle('max:machine:profile', readMachineProfile)
 }
 
 function readMachineProfile(): MachineProfile {

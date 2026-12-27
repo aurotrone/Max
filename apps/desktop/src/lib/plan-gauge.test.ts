@@ -1,4 +1,4 @@
-import type { PlanUsage } from '@kunomax/shared'
+import type { PlanUsage } from '@max/shared'
 import { describe, expect, it } from 'vitest'
 
 import { planGaugeFromPlanUsage } from './plan-gauge'

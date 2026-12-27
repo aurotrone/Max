@@ -10,12 +10,12 @@ import { everforestTheme, midnightTheme } from './presets'
 import type { DesktopTheme } from './types'
 import { installUserTheme } from './user-themes'
 
-// These cases pin the CLASSIC shell's default skin (Kunomax); the redesign's own
+// These cases pin the CLASSIC shell's default skin (Max); the redesign's own
 // default (Portal) is covered in shell-default-skin.test.tsx.
 beforeEach(() => $shellChoice.set(false))
 afterEach(() => $shellChoice.set(null))
 
-// The live-authoring loop: Kunomax writes/edits one skin file and every surface
+// The live-authoring loop: Max writes/edits one skin file and every surface
 // repaints. An in-place edit keeps the NAME — only the palette moves.
 const bloomberg = (foreground: string) => ({
   name: 'bloomberg',
@@ -24,7 +24,7 @@ const bloomberg = (foreground: string) => ({
 
 const cssVar = (name: string) => window.document.documentElement.style.getPropertyValue(name)
 
-const customStyleEl = () => window.document.getElementById('kunomax-desktop-custom-css') as HTMLStyleElement | null
+const customStyleEl = () => window.document.getElementById('max-desktop-custom-css') as HTMLStyleElement | null
 
 describe('ThemeProvider ← backend skin sync', () => {
   beforeEach(() => {
@@ -73,7 +73,7 @@ describe('ThemeProvider ← backend skin sync', () => {
   // name, flattened it to the default, and the connect-time seed (apply: false,
   // by design) never repainted — so the theme "didn't stick" until `/skin`.
   it('paints a persisted backend skin once the connect-time seed makes it resolvable', () => {
-    window.localStorage.setItem('kunomax-desktop-theme-v2', 'bloomberg')
+    window.localStorage.setItem('max-desktop-theme-v2', 'bloomberg')
 
     render(
       <ThemeProvider>
@@ -100,10 +100,10 @@ describe('ThemeProvider ← local bridge fallback', () => {
   })
 
   it('uses the local bridge skin when a remote gateway has not connected yet', async () => {
-    const previous = Object.getOwnPropertyDescriptor(window, 'kunomaxDesktop')
+    const previous = Object.getOwnPropertyDescriptor(window, 'maxDesktop')
 
     try {
-      Object.defineProperty(window, 'kunomaxDesktop', {
+      Object.defineProperty(window, 'maxDesktop', {
         configurable: true,
         value: { localSkin: { profile: 'research', skin: bloomberg('#ff9f0a') } }
       })
@@ -128,9 +128,9 @@ describe('ThemeProvider ← local bridge fallback', () => {
       window.localStorage.clear()
 
       if (previous) {
-        Object.defineProperty(window, 'kunomaxDesktop', previous)
+        Object.defineProperty(window, 'maxDesktop', previous)
       } else {
-        Reflect.deleteProperty(window, 'kunomaxDesktop')
+        Reflect.deleteProperty(window, 'maxDesktop')
       }
 
       vi.resetModules()
@@ -138,10 +138,10 @@ describe('ThemeProvider ← local bridge fallback', () => {
   })
 
   it('drops the local bridge skin once the gateway reports the boot profile back on stock', async () => {
-    const previous = Object.getOwnPropertyDescriptor(window, 'kunomaxDesktop')
+    const previous = Object.getOwnPropertyDescriptor(window, 'maxDesktop')
 
     try {
-      Object.defineProperty(window, 'kunomaxDesktop', {
+      Object.defineProperty(window, 'maxDesktop', {
         configurable: true,
         value: { localSkin: { profile: 'research', skin: bloomberg('#ff9f0a') } }
       })
@@ -168,9 +168,9 @@ describe('ThemeProvider ← local bridge fallback', () => {
       window.localStorage.clear()
 
       if (previous) {
-        Object.defineProperty(window, 'kunomaxDesktop', previous)
+        Object.defineProperty(window, 'maxDesktop', previous)
       } else {
-        Reflect.deleteProperty(window, 'kunomaxDesktop')
+        Reflect.deleteProperty(window, 'maxDesktop')
       }
 
       vi.resetModules()
@@ -178,11 +178,11 @@ describe('ThemeProvider ← local bridge fallback', () => {
   })
 
   it('keeps a saved desktop appearance ahead of the local bridge fallback', async () => {
-    const previous = Object.getOwnPropertyDescriptor(window, 'kunomaxDesktop')
+    const previous = Object.getOwnPropertyDescriptor(window, 'maxDesktop')
 
     try {
-      window.localStorage.setItem('kunomax-desktop-theme-v2', 'everforest')
-      Object.defineProperty(window, 'kunomaxDesktop', {
+      window.localStorage.setItem('max-desktop-theme-v2', 'everforest')
+      Object.defineProperty(window, 'maxDesktop', {
         configurable: true,
         value: { localSkin: { profile: 'research', skin: bloomberg('#ff9f0a') } }
       })
@@ -196,15 +196,15 @@ describe('ThemeProvider ← local bridge fallback', () => {
         </FreshThemeProvider>
       )
 
-      expect(window.document.documentElement.dataset.kunomaxTheme).toBe('everforest')
+      expect(window.document.documentElement.dataset.maxTheme).toBe('everforest')
     } finally {
       cleanup()
       window.localStorage.clear()
 
       if (previous) {
-        Object.defineProperty(window, 'kunomaxDesktop', previous)
+        Object.defineProperty(window, 'maxDesktop', previous)
       } else {
-        Reflect.deleteProperty(window, 'kunomaxDesktop')
+        Reflect.deleteProperty(window, 'maxDesktop')
       }
 
       vi.resetModules()
@@ -463,9 +463,9 @@ describe('ThemeProvider boot-failure palette', () => {
     act(() => ctx!.setTheme('boot-palette'))
 
     const midground = colors.midground ?? colors.ring
-    const snapshot = JSON.parse(window.localStorage.getItem('kunomax-boot-palette')!)
+    const snapshot = JSON.parse(window.localStorage.getItem('max-boot-palette')!)
     expect(snapshot).toEqual({
-      background: window.localStorage.getItem('kunomax-boot-background'),
+      background: window.localStorage.getItem('max-boot-background'),
       foreground: colors.foreground,
       accent: midground,
       accentForeground: colors.midgroundForeground ?? readableInk(midground)
@@ -474,7 +474,7 @@ describe('ThemeProvider boot-failure palette', () => {
   })
 
   it('stores no snapshot for a theme whose accent is a var() the notice could not resolve', () => {
-    window.localStorage.setItem('kunomax-boot-palette', '{"stale":true}')
+    window.localStorage.setItem('max-boot-palette', '{"stale":true}')
     const colors = { ...midnightTheme.colors, midground: 'var(--theme-primary)', midgroundForeground: '#161616' }
     installUserTheme({ ...midnightTheme, name: 'boot-palette-var', colors, darkColors: colors })
     let ctx: ReturnType<typeof useTheme>
@@ -486,7 +486,7 @@ describe('ThemeProvider boot-failure palette', () => {
 
     act(() => ctx!.setTheme('boot-palette-var'))
 
-    expect(window.localStorage.getItem('kunomax-boot-palette')).toBeNull()
-    expect(window.localStorage.getItem('kunomax-boot-background')).not.toBeNull()
+    expect(window.localStorage.getItem('max-boot-palette')).toBeNull()
+    expect(window.localStorage.getItem('max-boot-background')).not.toBeNull()
   })
 })

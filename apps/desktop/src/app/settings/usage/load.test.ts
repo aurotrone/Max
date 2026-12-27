@@ -1,12 +1,12 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 
-import type { AnalyticsResponse } from '@/types/kunomax'
+import type { AnalyticsResponse } from '@/types/max'
 
 import { loadUsageAnalytics } from './load'
 
 const mocks = vi.hoisted(() => ({ getUsageAnalytics: vi.fn() }))
 
-vi.mock('@/kunomax', () => ({ getUsageAnalytics: mocks.getUsageAnalytics }))
+vi.mock('@/max', () => ({ getUsageAnalytics: mocks.getUsageAnalytics }))
 
 const getUsageAnalytics = mocks.getUsageAnalytics
 

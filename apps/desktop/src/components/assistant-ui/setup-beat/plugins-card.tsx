@@ -1,6 +1,6 @@
 'use client'
 
-import type { CatalogPluginPresence, PluginsManageResult } from '@kunomax/shared'
+import type { CatalogPluginPresence, PluginsManageResult } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ClientSessionState } from '@/app/types'
 import { group } from '@/components/pane-shell/tree/model'
 import { $layoutTree, noteActiveTreeGroup } from '@/components/pane-shell/tree/store'
-import type { KunomaxReviewFile, KunomaxReviewShipInfo } from '@/global'
+import type { MaxReviewFile, MaxReviewShipInfo } from '@/global'
 
 import {
   $reviewCommitMsgBusy,
@@ -45,7 +45,7 @@ import { $busy, $currentCwd, $selectedStoredSessionId, $sessions } from './sessi
 import { $sessionStates } from './session-states'
 
 // requestOneShot is the only cross-module dependency that must be faked (it
-// reaches the gateway); everything else routes through window.kunomaxDesktop.git,
+// reaches the gateway); everything else routes through window.maxDesktop.git,
 // which we stub per-test like the sibling coding-status.test.ts does.
 const requestOneShot = vi.fn(async (_args: unknown) => 'generated message')
 vi.mock('@/lib/oneshot', () => ({ requestOneShot: (args: unknown) => requestOneShot(args) }))
@@ -55,8 +55,8 @@ vi.mock('@/lib/oneshot', () => ({ requestOneShot: (args: unknown) => requestOneS
 // branch either.
 vi.mock('./coding-status', () => ({ refreshRepoStatus: vi.fn(), repoStatusForCwd: () => ({ get: () => null }) }))
 
-function file(path: string, over: Partial<KunomaxReviewFile> = {}): KunomaxReviewFile {
-  return { path, status: 'modified', staged: false, added: 1, removed: 0, ...over } as KunomaxReviewFile
+function file(path: string, over: Partial<MaxReviewFile> = {}): MaxReviewFile {
+  return { path, status: 'modified', staged: false, added: 1, removed: 0, ...over } as MaxReviewFile
 }
 
 function deferred<T>() {
@@ -73,7 +73,7 @@ function deferred<T>() {
 
 type ReviewStub = Record<string, ReturnType<typeof vi.fn>>
 
-// Install a review bridge on window.kunomaxDesktop. Any op not supplied defaults
+// Install a review bridge on window.maxDesktop. Any op not supplied defaults
 // to a resolved no-op so a test only declares what it exercises.
 function stubReview(over: ReviewStub = {}) {
   const review: ReviewStub = {
@@ -91,7 +91,7 @@ function stubReview(over: ReviewStub = {}) {
     ...over
   }
 
-  ;(window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop = {
+  ;(window as unknown as { maxDesktop?: unknown }).maxDesktop = {
     git: { review },
     openExternal: vi.fn()
   }
@@ -126,7 +126,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.clearAllTimers()
   vi.useRealTimers()
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('refreshReview', () => {
@@ -143,7 +143,7 @@ describe('refreshReview', () => {
   })
 
   it('flags not-a-repo (and clears loading) when there is no bridge/cwd', async () => {
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
     $reviewOpen.set(true)
     $reviewLoading.set(true)
 
@@ -204,8 +204,8 @@ describe('refreshReview', () => {
   it('keeps a new repository loading when the previous request rejects during the debounce gap', async () => {
     vi.useFakeTimers()
 
-    const repoA = deferred<{ files: KunomaxReviewFile[] }>()
-    const repoB = deferred<{ files: KunomaxReviewFile[] }>()
+    const repoA = deferred<{ files: MaxReviewFile[] }>()
+    const repoB = deferred<{ files: MaxReviewFile[] }>()
 
     const review = stubReview({
       list: vi.fn((cwd: string) => (cwd === '/repo-a' ? repoA.promise : repoB.promise))
@@ -238,7 +238,7 @@ describe('refreshReview', () => {
   })
 
   it('does not let an older list response clear a newer direct selection', async () => {
-    const pendingList = deferred<{ files: KunomaxReviewFile[] }>()
+    const pendingList = deferred<{ files: MaxReviewFile[] }>()
     stubReview({ list: vi.fn(() => pendingList.promise), diff: vi.fn(async () => 'new diff') })
     $reviewOpen.set(true)
 
@@ -253,8 +253,8 @@ describe('refreshReview', () => {
   })
 
   it('does not let an older finally clear a newer in-flight refresh spinner', async () => {
-    const first = deferred<{ files: KunomaxReviewFile[] }>()
-    const second = deferred<{ files: KunomaxReviewFile[] }>()
+    const first = deferred<{ files: MaxReviewFile[] }>()
+    const second = deferred<{ files: MaxReviewFile[] }>()
     let call = 0
     stubReview({ list: vi.fn(() => (++call === 1 ? first.promise : second.promise)) })
     $reviewOpen.set(true)
@@ -312,7 +312,7 @@ describe('selectReviewFile', () => {
   })
 
   it('sets diff null when there is no bridge', async () => {
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 
     await selectReviewFile(file('a.ts'))
 
@@ -471,7 +471,7 @@ describe('view state', () => {
 
   it('keeps openReviewForPath ownership when a debounced refresh was already pending', async () => {
     vi.useFakeTimers()
-    const directList = deferred<{ files: KunomaxReviewFile[] }>()
+    const directList = deferred<{ files: MaxReviewFile[] }>()
     const review = stubReview({ list: vi.fn(() => directList.promise), diff: vi.fn(async () => 'target diff') })
     $reviewOpen.set(true)
 
@@ -550,13 +550,13 @@ describe('ship flow', () => {
 
   it('createOrOpenPr opens the existing PR without creating a new one', async () => {
     const review = stubReview()
-    $reviewShipInfo.set({ ghReady: true, pr: { url: 'https://example.com/pr/9' } } as KunomaxReviewShipInfo)
+    $reviewShipInfo.set({ ghReady: true, pr: { url: 'https://example.com/pr/9' } } as MaxReviewShipInfo)
 
     await createOrOpenPr()
 
     expect(review.createPr).not.toHaveBeenCalled()
     expect(
-      (window.kunomaxDesktop as unknown as { openExternal: ReturnType<typeof vi.fn> }).openExternal
+      (window.maxDesktop as unknown as { openExternal: ReturnType<typeof vi.fn> }).openExternal
     ).toHaveBeenCalledWith('https://example.com/pr/9')
   })
 
@@ -568,15 +568,15 @@ describe('ship flow', () => {
 
     expect(review.createPr).toHaveBeenCalledWith('/repo')
     expect(
-      (window.kunomaxDesktop as unknown as { openExternal: ReturnType<typeof vi.fn> }).openExternal
+      (window.maxDesktop as unknown as { openExternal: ReturnType<typeof vi.fn> }).openExternal
     ).toHaveBeenCalledWith('https://example.com/pr/new')
   })
 })
 
 describe('refreshShipInfo', () => {
   it('resets ship info when there is no bridge', async () => {
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
-    $reviewShipInfo.set({ ghReady: true, pr: { url: 'x' } } as KunomaxReviewShipInfo)
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
+    $reviewShipInfo.set({ ghReady: true, pr: { url: 'x' } } as MaxReviewShipInfo)
 
     await refreshShipInfo()
 
@@ -589,7 +589,7 @@ describe('refreshShipInfo', () => {
         throw new Error('gh missing')
       })
     })
-    $reviewShipInfo.set({ ghReady: true, pr: { url: 'x' } } as KunomaxReviewShipInfo)
+    $reviewShipInfo.set({ ghReady: true, pr: { url: 'x' } } as MaxReviewShipInfo)
 
     await refreshShipInfo()
 
@@ -674,7 +674,7 @@ describe('turn baseline capture', () => {
   })
 
   it('leaves the baseline empty when there is no git bridge', async () => {
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 
     $sessionStates.set({ rt_nobridge: sessionState(true, '/repo') })
 

@@ -30,7 +30,7 @@ describe('saveTextFileAs (Electron-side /save write)', () => {
     const result = await saveTextFileAs(
       {
         content: '# hello',
-        defaultPath: '../../etc/kunomax_session_x.md',
+        defaultPath: '../../etc/max_session_x.md',
         filters: [{ name: 'Markdown', extensions: ['md'] }]
       },
       {
@@ -46,7 +46,7 @@ describe('saveTextFileAs (Electron-side /save write)', () => {
     expect(result).toEqual({ saved: true, path: target })
     expect(fs.readFileSync(target, 'utf8')).toBe('# hello')
     // The renderer's suggestion never picks the directory.
-    expect(seen!.defaultPath).toBe(path.join(dir, 'kunomax_session_x.md'))
+    expect(seen!.defaultPath).toBe(path.join(dir, 'max_session_x.md'))
     expect(seen!.filters).toEqual([{ name: 'Markdown', extensions: ['md'] }])
   })
 
@@ -114,9 +114,9 @@ describe('registerSaveDialogIpc', () => {
       { defaultDir: () => dir, showSaveDialog: async () => ({ canceled: false, filePath: target }) }
     )
 
-    expect([...handlers.keys()].sort()).toEqual(['kunomax:saveTextFileAs', 'kunomax:selectSavePath'])
-    expect(await handlers.get('kunomax:selectSavePath')!(null, { title: 'Export' })).toBe(target)
-    expect(await handlers.get('kunomax:saveTextFileAs')!(null, { content: '{}' })).toEqual({ saved: true, path: target })
+    expect([...handlers.keys()].sort()).toEqual(['max:saveTextFileAs', 'max:selectSavePath'])
+    expect(await handlers.get('max:selectSavePath')!(null, { title: 'Export' })).toBe(target)
+    expect(await handlers.get('max:saveTextFileAs')!(null, { content: '{}' })).toEqual({ saved: true, path: target })
     expect(fs.readFileSync(target, 'utf8')).toBe('{}')
   })
 })

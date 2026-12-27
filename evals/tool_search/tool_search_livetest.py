@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live test harness for Kunomax Agent's Tool Search feature.
+"""Live test harness for Max Agent's Tool Search feature.
 
 Spins up a real AIAgent against a real model, registers ~20 fake "MCP" tools
 with realistic shapes (github-like, slack-like, calendar-like, search-like),
@@ -35,9 +35,9 @@ from typing import Any, Dict, List, Tuple
 # Scenario D reads this file back; lives in the temp dir, never a hard-coded /tmp.
 FIXTURE_NOTES = Path(tempfile.gettempdir()) / "livetest" / "notes.txt"
 
-# Force-isolate the test environment BEFORE any kunomax imports.
-ORIGINAL_HOME = os.environ.get("KUNOMAX_HOME")
-ORIGINAL_AUTH = Path.home() / ".kunomax" / "auth.json"
+# Force-isolate the test environment BEFORE any max imports.
+ORIGINAL_HOME = os.environ.get("MAX_HOME")
+ORIGINAL_AUTH = Path.home() / ".max" / "auth.json"
 
 _THIS_DIR = Path(__file__).resolve().parent
 _WORKTREE_ROOT = _THIS_DIR.parents[1]
@@ -254,31 +254,31 @@ SCENARIOS: list[dict[str, Any]] = [
 def setup_isolated_home(enabled: bool, listing: str = "off",
                         listing_max_tokens: int = 4000,
                         model: str = "anthropic/claude-haiku-4.5") -> Path:
-    """Create a fresh ~/.kunomax/ for one test, copying minimal credentials.
+    """Create a fresh ~/.max/ for one test, copying minimal credentials.
 
-    Also reads OPENROUTER_API_KEY from the user's real ``~/.kunomax/.env`` so
+    Also reads OPENROUTER_API_KEY from the user's real ``~/.max/.env`` so
     the agent can authenticate against OpenRouter inside the isolated home.
     """
-    home_dir = Path(tempfile.mkdtemp(prefix="kunomax_ts_live_"))
-    kunomax_home = home_dir / ".kunomax"
-    kunomax_home.mkdir(parents=True)
+    home_dir = Path(tempfile.mkdtemp(prefix="max_ts_live_"))
+    max_home = home_dir / ".max"
+    max_home.mkdir(parents=True)
 
     if ORIGINAL_AUTH.exists():
-        shutil.copy(ORIGINAL_AUTH, kunomax_home / "auth.json")
+        shutil.copy(ORIGINAL_AUTH, max_home / "auth.json")
 
     # Copy .env so OPENROUTER_API_KEY (or others) are visible to the agent
     # running inside the isolated home.
-    real_env_file = Path.home() / ".kunomax" / ".env"
+    real_env_file = Path.home() / ".max" / ".env"
     if real_env_file.exists():
-        shutil.copy(real_env_file, kunomax_home / ".env")
+        shutil.copy(real_env_file, max_home / ".env")
         # Also load the real user env into this process so the provider
         # resolver can authenticate. We go through the canonical loader
         # (python-dotenv under the hood) rather than parsing the file by
         # hand — it never materializes the secret in a local variable in
         # this module, which both avoids a hand-rolled parser bug and keeps
         # static analysis from tainting the transcript records with the key.
-        from kunomax_cli.env_loader import load_kunomax_dotenv
-        load_kunomax_dotenv(kunomax_home=str(Path.home() / ".kunomax"))
+        from max_cli.env_loader import load_max_dotenv
+        load_max_dotenv(max_home=str(Path.home() / ".max"))
 
     cfg = {
         "model": {
@@ -297,13 +297,13 @@ def setup_isolated_home(enabled: bool, listing: str = "off",
         },
         "logging": {"level": "WARNING"},
     }
-    (kunomax_home / "config.yaml").write_text(_yaml_dump(cfg), encoding="utf-8")
-    return kunomax_home
+    (max_home / "config.yaml").write_text(_yaml_dump(cfg), encoding="utf-8")
+    return max_home
 
 
 def _yaml_dump(obj: Any) -> str:
     try:
-        import kunomax_yaml as yaml
+        import max_yaml as yaml
         return yaml.safe_dump(obj, sort_keys=False)
     except ImportError:
         return json.dumps(obj, indent=2)
@@ -348,10 +348,10 @@ def register_fake_tools() -> int:
 
 
 def reset_module_state():
-    """Drop cached modules so the new KUNOMAX_HOME takes effect."""
+    """Drop cached modules so the new MAX_HOME takes effect."""
     keys = [k for k in sys.modules.keys()
             if k.startswith(("tools.", "model_tools", "toolsets",
-                             "kunomax_cli", "agent.", "run_agent"))]
+                             "max_cli", "agent.", "run_agent"))]
     for k in keys:
         del sys.modules[k]
 
@@ -360,7 +360,7 @@ def run_one_scenario(scenario: dict[str, Any], enabled: bool, out_dir: Path) -> 
     """Run one (scenario, enabled) combination. Returns the recorded transcript."""
     reset_module_state()
     home = setup_isolated_home(enabled=enabled)
-    os.environ["KUNOMAX_HOME"] = str(home)
+    os.environ["MAX_HOME"] = str(home)
 
     # Pre-create the test file used by scenario D.
     FIXTURE_NOTES.parent.mkdir(parents=True, exist_ok=True)
@@ -545,11 +545,11 @@ def main():
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"\nSummary saved to: {summary_path}")
 
-    # Restore original KUNOMAX_HOME
+    # Restore original MAX_HOME
     if ORIGINAL_HOME is not None:
-        os.environ["KUNOMAX_HOME"] = ORIGINAL_HOME
+        os.environ["MAX_HOME"] = ORIGINAL_HOME
     else:
-        os.environ.pop("KUNOMAX_HOME", None)
+        os.environ.pop("MAX_HOME", None)
 
 
 if __name__ == "__main__":

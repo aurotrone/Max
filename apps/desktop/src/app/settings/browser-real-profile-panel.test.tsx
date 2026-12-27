@@ -14,8 +14,8 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn()
 }))
 
-vi.mock('@/kunomax', () => ({
-  saveKunomaxConfigRecord: (config: Record<string, unknown>, profile?: unknown) => mocks.save(config, profile)
+vi.mock('@/max', () => ({
+  saveMaxConfigRecord: (config: Record<string, unknown>, profile?: unknown) => mocks.save(config, profile)
 }))
 
 vi.mock('@/i18n', () => ({
@@ -31,7 +31,7 @@ vi.mock('@/i18n', () => ({
             disabledTitle: 'Real-profile browsing off',
             disabledMessage: 'Snapshot will be deleted.',
             failedSave: 'Could not save the real-profile setting',
-            unavailable: 'Not available: no default Chromium where Kunomax runs.',
+            unavailable: 'Not available: no default Chromium where Max runs.',
             unavailableNoProfile: 'Not available yet: open that browser once to create its profile.'
           }
         }
@@ -54,8 +54,8 @@ vi.mock('../hooks/use-host-support', () => ({
 }))
 
 vi.mock('../hooks/use-config-record', () => ({
-  kunomaxConfigCacheWriter: () => (config: Record<string, unknown>) => mocks.cache(config),
-  useKunomaxConfigRecord: () => ({ data: mocks.loadedConfig })
+  maxConfigCacheWriter: () => (config: Record<string, unknown>) => mocks.cache(config),
+  useMaxConfigRecord: () => ({ data: mocks.loadedConfig })
 }))
 
 describe('BrowserRealProfilePanel', () => {
@@ -71,12 +71,12 @@ describe('BrowserRealProfilePanel', () => {
     mocks.blocker = undefined
   })
 
-  it('is off, with the reason, where Kunomax runs with no default Chromium (a cloud agent)', () => {
+  it('is off, with the reason, where Max runs with no default Chromium (a cloud agent)', () => {
     mocks.available = false
     render(<BrowserRealProfilePanel />)
 
     expect(screen.getByRole('switch', { name: 'Use My Real Browser Profile' })).toHaveProperty('disabled', true)
-    expect(screen.getByText('Not available: no default Chromium where Kunomax runs.')).toBeTruthy()
+    expect(screen.getByText('Not available: no default Chromium where Max runs.')).toBeTruthy()
   })
 
   it('says to open the browser once when it is installed but has no profile yet', () => {

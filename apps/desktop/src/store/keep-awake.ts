@@ -24,9 +24,9 @@ import { DEFAULT_KEEP_AWAKE_MODE, type KeepAwakeMode, parseKeepAwakeMode } from 
 
 export type { KeepAwakeMode }
 
-const KEY = 'kunomax.desktop.keepAwakeMode.v1'
+const KEY = 'max.desktop.keepAwakeMode.v1'
 /** The boolean the toggle persisted before modes existed; read once to migrate. */
-const LEGACY_KEY = 'kunomax.desktop.keepAwake.v1'
+const LEGACY_KEY = 'max.desktop.keepAwake.v1'
 
 function initialKeepAwakeMode(): KeepAwakeMode {
   const stored = parseKeepAwakeMode(storedString(KEY))
@@ -67,7 +67,7 @@ export function offerKeepAwake(): void {
 if (typeof window !== 'undefined') {
   $keepAwakeMode.subscribe(mode => {
     persistString(KEY, mode)
-    window.kunomaxDesktop?.setKeepAwake?.(mode)
+    window.maxDesktop?.setKeepAwake?.(mode)
   })
-  window.kunomaxDesktop?.onKeepAwakeOffer?.(offerKeepAwake)
+  window.maxDesktop?.onKeepAwakeOffer?.(offerKeepAwake)
 }

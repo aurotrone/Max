@@ -31,7 +31,7 @@ export interface ActiveDowngrade {
 }
 
 function invalidateBilling(queryClient: ReturnType<typeof useQueryClient>) {
-  // The plan changed: the tray's Kunomax Mobile item asks again.
+  // The plan changed: the tray's Max Mobile item asks again.
   forgetMobileAppPlan()
 
   return Promise.all([

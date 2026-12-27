@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
-import type { SessionInfo } from '@/types/kunomax'
+import type { MaxConnection } from '@/global'
+import type { SessionInfo } from '@/types/max'
 
 // A cached pin is localStorage, not a click: replaying it at boot or after a
 // connection rescope overwrote an unpin another client made meanwhile
@@ -15,19 +15,19 @@ const patch = vi.fn<(id: string, pinned: boolean, profile?: unknown) => Promise<
 
 const archive = vi.fn(() => Promise.resolve({ ok: true }))
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   setApiRequestProfile: () => {},
   setSessionArchived: () => archive(),
   setSessionPinnedRemote: (id: string, pinned: boolean, profile?: unknown) => patch(id, pinned, profile)
 }))
 
-const PIN_KEY = 'kunomax.desktop.pinnedSessions'
+const PIN_KEY = 'max.desktop.pinnedSessions'
 
 const row = (id: string, extra: Partial<SessionInfo> = {}): SessionInfo =>
   ({ id, message_count: 1, source: 'cli', started_at: 0, title: id, ...extra }) as SessionInfo
 
-const remote = (baseUrl: string): KunomaxConnection =>
-  ({ baseUrl, mode: 'remote', profile: 'default', token: 't', wsUrl: 'ws://x' }) as unknown as KunomaxConnection
+const remote = (baseUrl: string): MaxConnection =>
+  ({ baseUrl, mode: 'remote', profile: 'default', token: 't', wsUrl: 'ws://x' }) as unknown as MaxConnection
 
 const flush = () => Promise.resolve()
 
@@ -41,7 +41,7 @@ async function bootWithCachedPins(pins: string[]) {
 
   sync.watchSessionPins()
   // The app publishes its (local, bare-key) connection after pin sync starts.
-  session.setConnection({ mode: 'local' } as unknown as KunomaxConnection)
+  session.setConnection({ mode: 'local' } as unknown as MaxConnection)
   await flush()
 
   return { ...layout, ...session }
@@ -77,7 +77,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   ;(globalThis as { window?: unknown }).window ??= {}
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {}
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {}
   window.localStorage.clear()
   patch.mockReset()
   patch.mockResolvedValue({ ok: true })
@@ -243,7 +243,7 @@ describe('cached pins after a connection rescope (#152798, #157222)', () => {
     await flush()
 
     const { batch } = await import('nanostores')
-    batch(() => setConnection({ mode: 'local' } as unknown as KunomaxConnection))
+    batch(() => setConnection({ mode: 'local' } as unknown as MaxConnection))
     $sessions.set([row('stale', { pinned: false })])
     await flush()
 
@@ -258,7 +258,7 @@ describe('cached pins after a connection rescope (#152798, #157222)', () => {
     patch.mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
     pinSession('a')
     $sessions.set([])
-    setConnection({ ...remote('https://gw-b.example'), connectionId: 'box' } as KunomaxConnection)
+    setConnection({ ...remote('https://gw-b.example'), connectionId: 'box' } as MaxConnection)
     patch.mockClear()
 
     fail(new Error('offline'))
@@ -451,7 +451,7 @@ describe('pin and unpin intent survives a restart', () => {
 
     await (await archiveActions()).archiveSession('a', { ...chat, profile: 'research' })
 
-    expect(JSON.parse(window.localStorage.getItem('kunomax.desktop.pinIntents') ?? '{}').a?.profile).toBe('default')
+    expect(JSON.parse(window.localStorage.getItem('max.desktop.pinIntents') ?? '{}').a?.profile).toBe('default')
   })
 
   it.each([undefined, 10])(
@@ -530,7 +530,7 @@ describe('pin and unpin intent survives a restart', () => {
     })
     await actions.archiveSession('aliased', chat)
 
-    expect(JSON.parse(window.localStorage.getItem('kunomax.desktop.pinIntents') ?? '{}').aliased).toBeUndefined()
+    expect(JSON.parse(window.localStorage.getItem('max.desktop.pinIntents') ?? '{}').aliased).toBeUndefined()
   })
 
   it('archiving an unstamped row resolved to work settles work pin intent without clearing default', async () => {
@@ -545,12 +545,12 @@ describe('pin and unpin intent survives a restart', () => {
     vi.spyOn(utils, 'resolveStoredSession').mockResolvedValueOnce(row('u', { pinned: false, profile: 'work' }))
     updatePinIntent('u', { connectionId: null, pinned: true, profile: 'work', rev: 1, routeLocked: true })
     await actions.archiveSession('u', unstamped)
-    expect(JSON.parse(window.localStorage.getItem('kunomax.desktop.pinIntents') ?? '{}').u).toBeUndefined()
+    expect(JSON.parse(window.localStorage.getItem('max.desktop.pinIntents') ?? '{}').u).toBeUndefined()
 
     $sessions.set([unstamped])
     vi.spyOn(utils, 'resolveStoredSession').mockResolvedValueOnce(row('u', { pinned: false, profile: 'work' }))
     updatePinIntent('u', { connectionId: null, pinned: true, profile: 'default', rev: 2, routeLocked: true })
     await actions.archiveSession('u', unstamped)
-    expect(JSON.parse(window.localStorage.getItem('kunomax.desktop.pinIntents') ?? '{}').u?.profile).toBe('default')
+    expect(JSON.parse(window.localStorage.getItem('max.desktop.pinIntents') ?? '{}').u?.profile).toBe('default')
   })
 })

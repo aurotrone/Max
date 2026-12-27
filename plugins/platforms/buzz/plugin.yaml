@@ -3,15 +3,15 @@ label: Buzz
 kind: platform
 version: 1.0.0
 description: >
-  Buzz gateway adapter for Kunomax Agent.
+  Buzz gateway adapter for Max Agent.
   Connects to a Buzz community relay (Block's open-source human+agent
   collaboration platform built on Nostr) and relays messages between
-  channels/DMs and the Kunomax agent. Relay operations shell out to the
-  buzz CLI binary (JSON in/out); verified inbound media uses Kunomax' bundled
+  channels/DMs and the Max agent. Relay operations shell out to the
+  buzz CLI binary (JSON in/out); verified inbound media uses Max' bundled
   HTTP client.
-author: Kunomax
-# ``requires_env`` entries are surfaced in ``kunomax config`` UI via the
-# platform-plugin env var injector in ``kunomax_cli/config.py``.
+author: Max
+# ``requires_env`` entries are surfaced in ``max config`` UI via the
+# platform-plugin env var injector in ``max_cli/config.py``.
 requires_env:
   - name: BUZZ_RELAY_URL
     description: "Base URL of the Buzz community relay (e.g. https://mycommunity.communities.buzz.xyz)"

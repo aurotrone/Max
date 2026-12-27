@@ -7,7 +7,7 @@
  *  - the gateway registers and emits redirect_uri = <serving origin>/api/mcp/oauth/callback/<name>
  *    (never a backend 127.0.0.1 loopback listener);
  *  - Chromium opens the provider tab synchronously, follows the redirect back to the gateway's
- *    public callback route, completes the PKCE token exchange, persists OAuth tokens in KUNOMAX_HOME,
+ *    public callback route, completes the PKCE token exchange, persists OAuth tokens in MAX_HOME,
  *    and polls GET /api/mcp/oauth/flows/{id} to approved with discovered tools.
  *
  * Linux (127.0.0.0/8 alias); needs the Webapp renderer (`pnpm run build:webapp`) and Chromium.
@@ -33,7 +33,7 @@ import {
 } from './harness'
 import { startScriptedProvider } from './provider'
 
-const PYTHON = process.env.KUNOMAX_E2E_PYTHON || 'python3'
+const PYTHON = process.env.MAX_E2E_PYTHON || 'python3'
 
 interface MockOAuthMcp {
   authorizedRedirects: string[]
@@ -304,7 +304,7 @@ test('Webapp MCP OAuth completes through the serving gateway public callback on 
   let browser: Browser | null = null
 
   try {
-    writeProviderHome(sandbox.kunomaxHome, model.url)
+    writeProviderHome(sandbox.maxHome, model.url)
     const port = await freePort('127.0.0.1')
     const origin = `http://127.0.0.2:${port}`
     const hash = pythonValue(
@@ -315,13 +315,13 @@ test('Webapp MCP OAuth completes through the serving gateway public callback on 
     const secret = pythonValue(sandbox, 'import secrets; print(secrets.token_hex(32))')
 
     fs.appendFileSync(
-      path.join(sandbox.kunomaxHome, 'config.yaml'),
+      path.join(sandbox.maxHome, 'config.yaml'),
       `\nwebapp:\n  enabled: true\n  port: ${port}\n  public_url: ${origin}\n` +
         `dashboard:\n  basic_auth:\n    username: owner\n    password_hash: '${hash}'\n    secret: '${secret}'\n` +
         `mcp_servers:\n  reports:\n    url: ${mcp.mcpUrl}\n    auth: oauth\n`
     )
 
-    const started = runPython(sandbox, ['-m', 'kunomax_cli.main', 'webapp', '--no-open', '--skip-build'])
+    const started = runPython(sandbox, ['-m', 'max_cli.main', 'webapp', '--no-open', '--skip-build'])
 
     expect(started.code, started.output).toBe(0)
     forwarder = await forward('127.0.0.2', port)
@@ -387,8 +387,8 @@ test('Webapp MCP OAuth completes through the serving gateway public callback on 
     expect(mcp.registeredRedirects).toContain(expectedCallback)
     expect(mcp.authorizedRedirects).toEqual([expectedCallback])
 
-    // Verify OAuth token state was persisted in the sandbox KUNOMAX_HOME and the Connections sheet updates to Connected.
-    const oauthDir = path.join(sandbox.kunomaxHome, 'mcp-tokens')
+    // Verify OAuth token state was persisted in the sandbox MAX_HOME and the Connections sheet updates to Connected.
+    const oauthDir = path.join(sandbox.maxHome, 'mcp-tokens')
 
     expect(fs.existsSync(oauthDir) && fs.readdirSync(oauthDir).length > 0).toBe(true)
     await expect(sheet).toContainText(/Connected/i, { timeout: 30_000 })

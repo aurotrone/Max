@@ -60,7 +60,7 @@ test.skipIf(!powershell)(
   'the Windows remote marker judge agrees with every corpus judge case',
   async () => {
     const corpus = JSON.parse(readFileSync(corpusPath, 'utf8'))
-    const dir = mkdtempSync(path.join(os.tmpdir(), 'kunomax-remote-ps-judge-'))
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'max-remote-ps-judge-'))
     const script = path.join(dir, 'replay.ps1')
 
     try {
@@ -146,14 +146,14 @@ async function gate(args: string[]) {
 test.skipIf(process.platform === 'win32')(
   'the remote gate keeps a dead marker while the default checkout lock is held',
   async () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), 'kunomax-remote-gate-'))
-    const marker = path.join(root, '.kunomax-update-in-progress')
+    const root = mkdtempSync(path.join(os.tmpdir(), 'max-remote-gate-'))
+    const marker = path.join(root, '.max-update-in-progress')
 
     try {
-      mkdirSync(path.join(root, 'kunomax-agent', '.git'), { recursive: true })
+      mkdirSync(path.join(root, 'max-agent', '.git'), { recursive: true })
       deadMarker(marker)
 
-      await withCheckoutLockHeld(path.join(root, 'kunomax-agent', '.git', 'kunomax-update.lock'), async () => {
+      await withCheckoutLockHeld(path.join(root, 'max-agent', '.git', 'max-update.lock'), async () => {
         assert.deepEqual(await gate([marker]), { code: 0, stdout: 'HELD', stderr: '' })
         assert.ok(existsSync(marker), 'a dead marker beside a held checkout lock must be kept')
         const refused = await gate([marker, 'echo PAYLOAD-RAN'])
@@ -169,12 +169,12 @@ test.skipIf(process.platform === 'win32')(
 )
 
 test.skipIf(process.platform === 'win32')(
-  'the remote gate probes the checkout of the kunomax executable it is given (linked worktree)',
+  'the remote gate probes the checkout of the max executable it is given (linked worktree)',
   async () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), 'kunomax-remote-gate-'))
+    const root = mkdtempSync(path.join(os.tmpdir(), 'max-remote-gate-'))
     const home = path.join(root, 'home')
-    const marker = path.join(home, '.kunomax-update-in-progress')
-    const checkout = path.join(root, 'src', 'kunomax-agent')
+    const marker = path.join(home, '.max-update-in-progress')
+    const checkout = path.join(root, 'src', 'max-agent')
     const common = path.join(root, 'repo.git')
 
     try {
@@ -183,15 +183,15 @@ test.skipIf(process.platform === 'win32')(
       mkdirSync(path.join(common, 'worktrees', 'co'), { recursive: true })
       writeFileSync(path.join(checkout, '.git'), `gitdir: ${path.join(common, 'worktrees', 'co')}\n`)
       writeFileSync(path.join(common, 'worktrees', 'co', 'commondir'), '../..\n')
-      writeFileSync(path.join(checkout, 'venv', 'bin', 'kunomax'), '')
+      writeFileSync(path.join(checkout, 'venv', 'bin', 'max'), '')
       mkdirSync(path.join(root, 'bin'))
-      symlinkSync(path.join(checkout, 'venv', 'bin', 'kunomax'), path.join(root, 'bin', 'kunomax'))
+      symlinkSync(path.join(checkout, 'venv', 'bin', 'max'), path.join(root, 'bin', 'max'))
       deadMarker(marker)
 
-      await withCheckoutLockHeld(path.join(common, 'kunomax-update.lock'), async () => {
-        const kunomax = path.join(root, 'bin', 'kunomax')
-        assert.deepEqual(await gate([marker, '', kunomax]), { code: 0, stdout: 'HELD', stderr: '' })
-        assert.deepEqual((await gate([marker, 'echo PAYLOAD-RAN', kunomax])).code, 75)
+      await withCheckoutLockHeld(path.join(common, 'max-update.lock'), async () => {
+        const max = path.join(root, 'bin', 'max')
+        assert.deepEqual(await gate([marker, '', max]), { code: 0, stdout: 'HELD', stderr: '' })
+        assert.deepEqual((await gate([marker, 'echo PAYLOAD-RAN', max])).code, 75)
         assert.ok(existsSync(marker))
       })
     } finally {
@@ -204,7 +204,7 @@ test.skipIf(process.platform === 'win32')(
 // for it in UTC (TZ=UTC0 + calendar.timegm); a local-time parse of the repeated
 // DST hour lands an hour off and judges a live owner dead (review G2).
 test.skipIf(process.platform === 'win32')('the remote judge reads ps lstart in UTC, not local time', async () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kunomax-remote-lstart-'))
+  const root = mkdtempSync(path.join(os.tmpdir(), 'max-remote-lstart-'))
 
   try {
     // Started 01:30 EST on 2026-11-01 (06:30 UTC): New York local time repeats 01:30.

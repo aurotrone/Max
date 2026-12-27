@@ -2,8 +2,8 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as Kunomax from '@/kunomax'
-import { getStatus } from '@/kunomax'
+import type * as Max from '@/max'
+import { getStatus } from '@/max'
 import { $freeTierStatus } from '@/store/free-tier'
 import { $setupReadyTick, notifySetupReady } from '@/store/live-sync'
 import { $notifications, clearNotifications } from '@/store/notifications'
@@ -15,8 +15,8 @@ import { deferred } from '../../../test/deferred'
 
 import { useStatusSnapshot } from './use-status-snapshot'
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof Kunomax>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof Max>()),
   getStatus: vi.fn()
 }))
 
@@ -601,7 +601,7 @@ describe('useStatusSnapshot', () => {
     await flushAsync()
     expect(result.current.inferenceStatus).toMatchObject({ ready: false, source: 'runtime_check' })
 
-    // User leaves Kunomax for the browser to complete OAuth; no focus event fires.
+    // User leaves Max for the browser to complete OAuth; no focus event fires.
     vi.mocked(document.hasFocus).mockReturnValue(false)
     healthy = true
 
@@ -609,7 +609,7 @@ describe('useStatusSnapshot', () => {
     await act(async () => {
       $desktopOnboarding.set({
         ...$desktopOnboarding.get(),
-        flow: { status: 'success', provider: { id: 'nous', name: 'Kunomax' } as never }
+        flow: { status: 'success', provider: { id: 'nous', name: 'Max' } as never }
       })
       await vi.advanceTimersByTimeAsync(0)
     })
@@ -634,7 +634,7 @@ describe('useStatusSnapshot', () => {
     await act(async () => {
       $desktopOnboarding.set({
         ...$desktopOnboarding.get(),
-        flow: { status: 'starting', provider: { id: 'nous', name: 'Kunomax' } as never }
+        flow: { status: 'starting', provider: { id: 'nous', name: 'Max' } as never }
       })
       await vi.advanceTimersByTimeAsync(0)
     })

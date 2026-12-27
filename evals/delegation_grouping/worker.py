@@ -33,25 +33,25 @@ if not (INFER_URL and INFER_KEY and CHILD_MODEL):
 for var in list(os.environ):
     if var.endswith(("_API_KEY", "_TOKEN")):
         os.environ.pop(var, None)
-os.environ.pop("KUNOMAX_PROFILE", None)
+os.environ.pop("MAX_PROFILE", None)
 
 HARNESS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HARNESS, "..", "core_tool_deferral"))
 from sandbox import isolate_host
 
 tmp_root = tempfile.mkdtemp(prefix=f"dg-{ARM}-{TASK_ID}-")
-kunomax_home = os.path.join(tmp_root, ".kunomax")
+max_home = os.path.join(tmp_root, ".max")
 ws = os.path.join(tmp_root, "ws")
-os.makedirs(kunomax_home)
+os.makedirs(max_home)
 os.makedirs(os.path.join(ws, "out"))
-isolate_host(tmp_root, kunomax_home)
-with open(os.path.join(kunomax_home, "config.yaml"), "w", encoding="utf-8") as f:
+isolate_host(tmp_root, max_home)
+with open(os.path.join(max_home, "config.yaml"), "w", encoding="utf-8") as f:
     f.write(
         f"model:\n  provider: custom\n  base_url: {INFER_URL}\n  model: {MODEL}\n"
         "delegation:\n  independent_completions: true\n  subagent_auto_approve: true\n"
         f"  max_concurrent_children: 5\n  model: {CHILD_MODEL}\n"
     )
-os.environ["KUNOMAX_HOME"] = kunomax_home
+os.environ["MAX_HOME"] = max_home
 os.environ["TERMINAL_CWD"] = ws
 os.chdir(ws)
 sys.path.insert(0, TREE)

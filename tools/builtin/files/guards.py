@@ -17,7 +17,7 @@ from pathlib import Path
 
 from approval import preapproved
 from agent.file_safety import deny_key, get_nt_namespace_error, is_pseudo_filesystem_write_path
-from kunomax_constants import get_kunomax_home, named_profile_home
+from max_constants import get_max_home, named_profile_home
 from tools.builtin.files import state as file_state
 from tools.builtin.files.binary import (
     has_binary_extension,
@@ -39,46 +39,46 @@ _SENSITIVE_PATH_PREFIXES = (
     "/private/var/db/", "/private/var/root/")
 _SENSITIVE_EXACT_PATHS = {"/var/run/docker.sock", "/run/docker.sock"}
 
-def _get_kunomax_config_resolved() -> str | None:
-    """Resolved absolute path of the Kunomax config file for the ACTIVE profile.
+def _get_max_config_resolved() -> str | None:
+    """Resolved absolute path of the Max config file for the ACTIVE profile.
 
     Resolved per call, never memoised: a multiplexed gateway serves many profiles
     in one process, and a memo would let a later profile rewrite its own
     ``config.yaml`` (#107327). ``None`` when the home cannot be resolved: no
     unrelated home is ever substituted."""
     try:
-        return str((get_kunomax_home() / "config.yaml").resolve())
+        return str((get_max_home() / "config.yaml").resolve())
     except Exception:
         return None
 
 
-def _get_real_kunomax_home() -> str | None:
-    """Realpath of the authoritative Kunomax home for the ACTIVE profile.
+def _get_real_max_home() -> str | None:
+    """Realpath of the authoritative Max home for the ACTIVE profile.
 
-    Resolved per call so it tracks the per-turn ``KUNOMAX_HOME`` scope (#107327).
-    ``None`` fails closed at the consumer: the ``~/.kunomax`` exemption is skipped,
-    so the gate runs. Consumers exempting a whole TREE want ``_kunomax_exempt_homes()``:
+    Resolved per call so it tracks the per-turn ``MAX_HOME`` scope (#107327).
+    ``None`` fails closed at the consumer: the ``~/.max`` exemption is skipped,
+    so the gate runs. Consumers exempting a whole TREE want ``_max_exempt_homes()``:
     under a named profile this home is ``<root>/profiles/<name>`` and the root is
     exempt too."""
     try:
-        return os.path.realpath(str(get_kunomax_home()))
+        return os.path.realpath(str(get_max_home()))
     except Exception:
         return None
 
 
-def _kunomax_exempt_homes() -> tuple[str, ...]:
-    """Realpaths of the Kunomax home tree(s) the protected-instruction gate must stay out of:
-    the ACTIVE profile's home, plus the Kunomax ROOT when that home is a named profile
+def _max_exempt_homes() -> tuple[str, ...]:
+    """Realpaths of the Max home tree(s) the protected-instruction gate must stay out of:
+    the ACTIVE profile's home, plus the Max ROOT when that home is a named profile
     (``<root>/profiles/<name>``). Exempting only the profile dir left the root's DIRECT files
-    (LEDGER.md / MEMORY.md / USER.md ...) to the ``.kunomax`` component rule, which
-    gated them like a project-local ``<repo>/.kunomax/config.yaml`` — fail-closed headless
+    (LEDGER.md / MEMORY.md / USER.md ...) to the ``.max`` component rule, which
+    gated them like a project-local ``<repo>/.max/config.yaml`` — fail-closed headless
     (#110630). They are the agent's own store, governed by their own guards, exactly like
-    ``~/.kunomax`` under the default profile. The root is added only when the shape really is a
+    ``~/.max`` under the default profile. The root is added only when the shape really is a
     named profile (``named_profile_home``), so a coincidental ``profiles/`` dir elsewhere never
-    exempts its parent; the home comes from the ACTIVE scope, never ``KUNOMAX_HOME`` alone.
-    The exemption only skips the ``.kunomax`` component rule: instruction files (SOUL.md,
+    exempts its parent; the home comes from the ACTIVE scope, never ``MAX_HOME`` alone.
+    The exemption only skips the ``.max`` component rule: instruction files (SOUL.md,
     AGENTS.md, ...) and ``extra_patterns`` are still gated inside these homes (#92146)."""
-    home = _get_real_kunomax_home()
+    home = _get_real_max_home()
     if not home:
         return ()
     try:
@@ -145,17 +145,17 @@ def _check_sensitive_path(filepath: str, task_id: str = "default") -> str | None
             "Use the terminal tool with sudo if you need to modify system files.")
     # approvals.mode and other security settings live in config.yaml; a
     # prompt-injected agent could silently disable exec approval by editing it.
-    kunomax_config = _get_kunomax_config_resolved()
-    if kunomax_config and (deny_key(kunomax_config) in keys or (
-            _writes_host_filesystem(task_id) and _same_existing_file(candidates[0], kunomax_config))):
+    max_config = _get_max_config_resolved()
+    if max_config and (deny_key(max_config) in keys or (
+            _writes_host_filesystem(task_id) and _same_existing_file(candidates[0], max_config))):
         return (
-            f"Refusing to write to Kunomax config file: {filepath}\n"
+            f"Refusing to write to Max config file: {filepath}\n"
             "Agent cannot modify security-sensitive configuration with file tools. "
             # The CLI is the sanctioned route (a change to the approval policy through it asks
             # first), not editing this same file, and the profile's path differs per platform
-            # (%LOCALAPPDATA%\kunomax on Windows), so none is named here (#150443).
-            "Change a setting with 'kunomax config set <key> <value>' and read it back with "
-            "'kunomax config get <key>'; 'kunomax config path' prints where the file is.")
+            # (%LOCALAPPDATA%\max on Windows), so none is named here (#150443).
+            "Change a setting with 'max config set <key> <value>' and read it back with "
+            "'max config get <key>'; 'max config path' prints where the file is.")
     # A hosted path names the tenant's sandbox, and its skills are not this host's: resolving it
     # against this profile's locked skills would stat host paths and name host skills.
     from tools.context import host_feature_enabled
@@ -169,7 +169,7 @@ def _check_sensitive_path(filepath: str, task_id: str = "default") -> str | None
 
 # ── Protected agent-instruction files (always-ask approval gate) ─────────
 # Files that steer FUTURE agent behavior are a prompt-injection persistence
-# vector (AGENTS.md / CLAUDE.md / SOUL.md / .cursorrules / project .kunomax tree).
+# vector (AGENTS.md / CLAUDE.md / SOUL.md / .cursorrules / project .max tree).
 # Writes ALWAYS require human approval — even under --yolo — and fail closed
 # without a human channel. Basenames match in ANY directory, case-insensitively.
 # Ported from: RooCodeInc/Roo-Code RooProtectedController (Apache-2.0). Companion: the terminal-tool vector
@@ -194,7 +194,7 @@ def _protected_instruction_config() -> tuple[bool, list[str]]:
     ``security.protected_instruction_extra_patterns`` (fnmatch on basename). Config read
     failures keep the gate ON — fail-safe for a security boundary."""
     try:
-        from kunomax_cli.config import load_config, cfg_get
+        from max_cli.config import load_config, cfg_get
         cfg = load_config()
         enabled = cfg_get(cfg, "security", "protected_instruction_files", default=True)
         extra = cfg_get(cfg, "security", "protected_instruction_extra_patterns", default=[])
@@ -237,7 +237,7 @@ def _protected_instruction_reason(filepath: str, task_id: str = "default",
     except (OSError, ValueError, RuntimeError):
         resolved = normalized if hosted else os.path.realpath(normalized)
 
-    # Basenames and operator patterns gate EVERYWHERE, the Kunomax home included:
+    # Basenames and operator patterns gate EVERYWHERE, the Max home included:
     # the live SOUL.md / AGENTS.md and cron ``scripts/`` there steer the agent and
     # no other file-tool guard covers them (#92146).
     for candidate in (normalized, resolved):
@@ -250,20 +250,20 @@ def _protected_instruction_reason(filepath: str, task_id: str = "default",
                 for key, norm in zip(keys, (str.lower, _name_key))):
             return base
 
-    # The ``.kunomax`` component rule below targets PROJECT-LOCAL config, and the home
-    # itself is usually named ``.kunomax``; without this every state/cache/session write
-    # there would prompt. ``_kunomax_exempt_homes`` also covers the ROOT when the active
+    # The ``.max`` component rule below targets PROJECT-LOCAL config, and the home
+    # itself is usually named ``.max``; without this every state/cache/session write
+    # there would prompt. ``_max_exempt_homes`` also covers the ROOT when the active
     # home is a named profile (#110630).
-    for real_home in _kunomax_exempt_homes():
+    for real_home in _max_exempt_homes():
         if resolved == real_home or resolved.startswith(real_home + os.sep):
             return None
 
     for candidate in (normalized, resolved):
-        # Project-local .kunomax config dirs (<repo>/.kunomax/config.yaml) steer
+        # Project-local .max config dirs (<repo>/.max/config.yaml) steer
         # behavior too. Only the IMMEDIATE parent counts — matching any ancestor
-        # would gate every write inside a checkout living under ~/.kunomax.
+        # would gate every write inside a checkout living under ~/.max.
         parts = candidate.replace("\\", "/").rstrip("/").split("/")
-        if len(parts) >= 2 and deny_key(parts[-2]) == ".kunomax":
+        if len(parts) >= 2 and deny_key(parts[-2]) == ".max":
             return candidate
     return None
 
@@ -428,7 +428,7 @@ def _check_approval_required_write(paths: list[str], task_id: str = "default") -
                     "without a user present to approve it. To allow flagged "
                     "actions in single-query mode, set approvals.single_query_mode: "
                     "approve in config.yaml."),
-            # The gate's clause: an unattended platform (named) or a turn Kunomax started itself.
+            # The gate's clause: an unattended platform (named) or a turn Max started itself.
             unattended_deny_message=blocked.format(
                 why=f"requires approval but {_approval._unattended_clause()}. To allow "
                     "flagged actions when no user is present, set "
@@ -442,7 +442,7 @@ def _check_approval_required_write(paths: list[str], task_id: str = "default") -
 
 
 def _get_container_mirror_prefix_for_task(task_id: str = "default") -> str | None:
-    """Return the container-side Kunomax mirror prefix for persistent Docker file tools."""
+    """Return the container-side Max mirror prefix for persistent Docker file tools."""
     try:
         from tools.terminal_tool import (
             _cached_env_on_backend, _env_lock, _get_env_config, _planned_backends,
@@ -455,18 +455,18 @@ def _get_container_mirror_prefix_for_task(task_id: str = "default") -> str | Non
         if env is not None:
             persistent_docker = (env.__class__.__name__ == "DockerEnvironment"
                                  and bool(getattr(env, "_persistent", False)))
-            return "/root/.kunomax" if persistent_docker else None
+            return "/root/.max" if persistent_docker else None
         config = _get_env_config()
     except Exception:
         return None
     if config.get("env_type") == "docker" and config.get("container_persistent", True):
-        return "/root/.kunomax"
+        return "/root/.max"
     return None
 
 
 def _check_cross_profile_path(filepath: str, task_id: str = "default") -> str | None:
     """Soft-guard: warn when ``filepath`` lands on a host-side or Docker sandbox MIRROR of
-    Kunomax state (a write the host never reads). Not profile isolation — that guard was
+    Max state (a write the host never reads). Not profile isolation — that guard was
     removed; ``cross_profile=True`` keeps bypassing this one for replay compat. Fails open."""
     try:
         from agent.file_safety import get_container_mirror_warning, get_sandbox_mirror_warning

@@ -254,7 +254,7 @@ export function createBackendOwnership(deps: BackendOwnershipDeps) {
         // A backend whose Electron parent is still running is NOT an orphan:
         // reaping it would kill a live instance's session. This is what stops
         // a second launch from SIGTERMing the running instance's backend even
-        // if it reaches reapOrphans (see main.ts startKunomax + #87295).
+        // if it reaches reapOrphans (see main.ts startMax + #87295).
         let parentAlive: boolean | undefined
 
         try {
@@ -312,7 +312,7 @@ export function createBackendOwnership(deps: BackendOwnershipDeps) {
 }
 
 export function backendCommandMatches(command: unknown): boolean {
-  return /(?:^|[\s/\\"])(?:kunomax(?:\.exe)?|kunomax_cli\.main|kunomax_cli[/\\]main\.py)"?(?:\s+(?:--profile|-p)\s+\S+)?\s+(?:serve|dashboard)(?:\s|$)/i.test(
+  return /(?:^|[\s/\\"])(?:max(?:\.exe)?|max_cli\.main|max_cli[/\\]main\.py)"?(?:\s+(?:--profile|-p)\s+\S+)?\s+(?:serve|dashboard)(?:\s|$)/i.test(
     String(command ?? '')
   )
 }

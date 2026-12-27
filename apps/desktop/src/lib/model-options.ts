@@ -1,7 +1,7 @@
-import type { ModelCapabilities, ModelOptionProvider, ModelOptionsResult } from '@kunomax/shared'
+import type { ModelCapabilities, ModelOptionProvider, ModelOptionsResult } from '@max/shared'
 import type { QueryFunctionContext } from '@tanstack/react-query'
 
-import { getGlobalModelOptions, type KunomaxGateway } from '@/kunomax'
+import { getGlobalModelOptions, type MaxGateway } from '@/max'
 import { contextPickBase } from '@/lib/context-variant'
 import { queryClient } from '@/lib/query-client'
 
@@ -46,7 +46,7 @@ export function persistentReasoningOffered(
   return base ? capabilities[base]?.persistent_reasoning === true : false
 }
 
-/** The picker's provider order on every surface: Kunomax Portal first when the catalog has it, then
+/** The picker's provider order on every surface: Max Portal first when the catalog has it, then
  *  alphabetical by name. Stable across switches (the backend floats the CURRENT provider first). */
 export function compareCatalogProviders(
   a: Pick<ModelOptionProvider, 'name' | 'slug'>,
@@ -121,7 +121,7 @@ export function cachedDeclaredEffortLevels(
 
 /** The single, deliberate exception to the sticky-pick rule above: the virtual
  *  `moa` provider. Its catalog row vanishes entirely once no MoA preset is
- *  enabled (`kunomax_cli/inventory.py` filters it out of explicit-only
+ *  enabled (`max_cli/inventory.py` filters it out of explicit-only
  *  catalogs), so a persisted manual pick pointing at it leaves the composer
  *  pill reading `Model · moa: default` forever (#90244). For this one provider
  *  — and only with a populated catalog in hand — row absence is authoritative:
@@ -226,7 +226,7 @@ export interface ModelOptionsRequest {
    *  surfaces). Chat pickers default to true so only explicitly configured
    *  providers are listed (#56974). */
   explicitOnly?: boolean
-  gateway?: KunomaxGateway
+  gateway?: MaxGateway
   /** Owner-routed RPC. When set, catalog reads hit this dispatcher instead of
    *  `gateway.request` — a tile's model menu must not query the ambient
    *  chrome socket (#93892). */

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 
 import { NO_GATEWAY_CODE, toLocalGateway } from './cloud-gateway-route'
 
 describe('toLocalGateway', () => {
   it('asks only the local gateway, passively, and never another connection', async () => {
-    const requests: KunomaxApiRequest[] = []
+    const requests: MaxApiRequest[] = []
 
-    const api = async <T>(request: KunomaxApiRequest): Promise<T> => {
+    const api = async <T>(request: MaxApiRequest): Promise<T> => {
       requests.push(request)
 
       if (request.method === 'POST') {
@@ -33,7 +33,7 @@ describe('toLocalGateway', () => {
   it("passes a gateway's own refusal through as it is", async () => {
     const refusal = new Error('404: {"detail":"Not Found"}')
 
-    const api = async <T>(_request: KunomaxApiRequest): Promise<T> => {
+    const api = async <T>(_request: MaxApiRequest): Promise<T> => {
       throw refusal
     }
 

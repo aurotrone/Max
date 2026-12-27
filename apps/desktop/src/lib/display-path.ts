@@ -98,7 +98,7 @@ function inferredHomePrefix(path: string): string {
 /**
  * Format a filesystem path for UI chrome.
  *
- *   /Users/brooklyn/www/kunomax-agent  →  ~/www/kunomax-agent
+ *   /Users/brooklyn/www/max-agent  →  ~/www/max-agent
  *   /Users/brooklyn                   →  ~
  *   C:\Users\brooklyn\src             →  ~/src
  *   /var/log                          →  /var/log
@@ -139,20 +139,20 @@ export function displayPath(raw: null | string | undefined, options: DisplayPath
 }
 
 /**
- * The home directory a Kunomax profile folder lives under, when its layout says so: the default
- * profile is `<home>/.kunomax`, a named one `<home>/.kunomax/profiles/<name>`. The backend may be
+ * The home directory a Max profile folder lives under, when its layout says so: the default
+ * profile is `<home>/.max`, a named one `<home>/.max/profiles/<name>`. The backend may be
  * another machine, so its home is read from its own paths rather than this machine's. A custom
- * `KUNOMAX_HOME` elsewhere gives null and `displayPath` falls back to its heuristic.
+ * `MAX_HOME` elsewhere gives null and `displayPath` falls back to its heuristic.
  */
-export function homeOfKunomaxProfile(raw: null | string | undefined): null | string {
-  const match = normalizeDisplayPath(raw || '').match(/^(.+)\/\.kunomax(?:\/profiles\/[^/]+)?$/)
+export function homeOfMaxProfile(raw: null | string | undefined): null | string {
+  const match = normalizeDisplayPath(raw || '').match(/^(.+)\/\.max(?:\/profiles\/[^/]+)?$/)
 
   return match ? match[1]! : null
 }
 
-/** A profile folder for display: `~/.kunomax`, `~/.kunomax/profiles/ops` on the machine that owns it. */
+/** A profile folder for display: `~/.max`, `~/.max/profiles/ops` on the machine that owns it. */
 export function displayProfilePath(raw: null | string | undefined): string {
-  return displayPath(raw, { home: homeOfKunomaxProfile(raw) })
+  return displayPath(raw, { home: homeOfMaxProfile(raw) })
 }
 
 /** Last path segment for compact labels (statusbar leaf, settings rows). */

@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
-import * as kunomax from '@/kunomax'
+import * as max from '@/max'
 import { queryClient } from '@/lib/query-client'
 import { $defaultProfileRoute } from '@/store/default-profile'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $profiles } from '@/store/profile'
 import { $shellChoice } from '@/store/shell-variant'
-import type { ProfileInfo } from '@/types/kunomax'
+import type { ProfileInfo } from '@/types/max'
 
 import { $lastViewedAgent } from './landing'
 import { prefetchLandingAgentOverview } from './overview-queries'
@@ -55,12 +55,12 @@ afterEach(() => {
 it.each(['local', null] as const)(
   'prefetches the saved default agent on this machine instead of the root profile (connectionId=%s)',
   async connectionId => {
-    const soul = vi.spyOn(kunomax, 'getProfileSoul').mockResolvedValue({ content: '' } as never)
-    vi.spyOn(kunomax, 'getKunomaxConfigRecord').mockResolvedValue({} as never)
-    vi.spyOn(kunomax, 'getSkills').mockResolvedValue([] as never)
-    vi.spyOn(kunomax, 'getToolsets').mockResolvedValue([] as never)
+    const soul = vi.spyOn(max, 'getProfileSoul').mockResolvedValue({ content: '' } as never)
+    vi.spyOn(max, 'getMaxConfigRecord').mockResolvedValue({} as never)
+    vi.spyOn(max, 'getSkills').mockResolvedValue([] as never)
+    vi.spyOn(max, 'getToolsets').mockResolvedValue([] as never)
     const api = vi.fn(async () => ({}))
-    vi.stubGlobal('kunomaxDesktop', { api })
+    vi.stubGlobal('maxDesktop', { api })
 
     try {
       $defaultProfileRoute.set({ connectionId, profile: 'analyst' })
@@ -73,10 +73,10 @@ it.each(['local', null] as const)(
 )
 
 it('skips prefetching when the saved default agent lives on another machine', async () => {
-  const soul = vi.spyOn(kunomax, 'getProfileSoul').mockResolvedValue({ content: '' } as never)
-  vi.spyOn(kunomax, 'getKunomaxConfigRecord').mockResolvedValue({} as never)
-  vi.spyOn(kunomax, 'getSkills').mockResolvedValue([] as never)
-  vi.spyOn(kunomax, 'getToolsets').mockResolvedValue([] as never)
+  const soul = vi.spyOn(max, 'getProfileSoul').mockResolvedValue({ content: '' } as never)
+  vi.spyOn(max, 'getMaxConfigRecord').mockResolvedValue({} as never)
+  vi.spyOn(max, 'getSkills').mockResolvedValue([] as never)
+  vi.spyOn(max, 'getToolsets').mockResolvedValue([] as never)
 
   $defaultProfileRoute.set({ connectionId: 'beta', profile: 'ops' })
   await prefetchLandingAgentOverview()

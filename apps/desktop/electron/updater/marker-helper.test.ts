@@ -28,14 +28,14 @@ afterEach(cleanupFakeCheckouts)
 
 describe('protocol negotiation', () => {
   test.each([
-    ['exact protocol 2 line', '#!/bin/sh\n# kunomax-handoff-protocol: 2\n', 2],
-    ['trailing whitespace', '# kunomax-handoff-protocol: 2  \r\n', 2],
-    ['a later protocol', 'x\n# kunomax-handoff-protocol: 3\n', 3],
-    ['protocol 1 is legacy', '# kunomax-handoff-protocol: 1\n', 1],
+    ['exact protocol 2 line', '#!/bin/sh\n# max-handoff-protocol: 2\n', 2],
+    ['trailing whitespace', '# max-handoff-protocol: 2  \r\n', 2],
+    ['a later protocol', 'x\n# max-handoff-protocol: 3\n', 3],
+    ['protocol 1 is legacy', '# max-handoff-protocol: 1\n', 1],
     ['no line (origin/main scripts)', '#!/usr/bin/env bash\necho hi\n', 1],
-    ['indented line does not count', '  # kunomax-handoff-protocol: 2\n', 1],
-    ['mid-line mention does not count', 'echo "# kunomax-handoff-protocol: 2"\n', 1],
-    ['two spaces after the colon', '# kunomax-handoff-protocol:  2\n', 1]
+    ['indented line does not count', '  # max-handoff-protocol: 2\n', 1],
+    ['mid-line mention does not count', 'echo "# max-handoff-protocol: 2"\n', 1],
+    ['two spaces after the colon', '# max-handoff-protocol:  2\n', 1]
   ])('%s', (_label, text, expected) => {
     const file = path.join(fakeHelperCheckout().root, 'script.sh')
     fs.writeFileSync(file, text)
@@ -80,7 +80,7 @@ describe.skipIf(process.platform === 'win32')('runMarkerHelper against a real sc
 
     const got = await runMarkerHelper('withdraw', {
       updateRoot: root,
-      kunomaxHome: home,
+      maxHome: home,
       desktopPid: 4242,
       runId: 'desk-4242-abc-0001',
       isWindows: false
@@ -90,7 +90,7 @@ describe.skipIf(process.platform === 'win32')('runMarkerHelper against a real sc
     assert.equal(
       fs.readFileSync(path.join(home, 'helper-calls.log'), 'utf8'),
       `--marker-op withdraw --install-root ${root} --desktop-pid 4242 --handoff-run desk-4242-abc-0001\n`,
-      'exact argv, and KUNOMAX_HOME reached the script'
+      'exact argv, and MAX_HOME reached the script'
     )
   })
 
@@ -98,7 +98,7 @@ describe.skipIf(process.platform === 'win32')('runMarkerHelper against a real sc
     const { root, home } = fakeHelperCheckout()
     fs.writeFileSync(path.join(home, 'helper-verdict'), 'absent')
 
-    assert.deepEqual(await runMarkerHelper('reclaim', { updateRoot: root, kunomaxHome: home, isWindows: false }), {
+    assert.deepEqual(await runMarkerHelper('reclaim', { updateRoot: root, maxHome: home, isWindows: false }), {
       kind: 'absent'
     })
     assert.equal(
@@ -117,14 +117,14 @@ describe.skipIf(process.platform === 'win32')('runMarkerHelper against a real sc
     fs.writeFileSync(path.join(home, 'helper-verdict'), verdict)
     fs.writeFileSync(path.join(home, 'helper-exit'), exit)
 
-    assert.deepEqual(await runMarkerHelper('reclaim', { updateRoot: root, kunomaxHome: home, isWindows: false }), {
+    assert.deepEqual(await runMarkerHelper('reclaim', { updateRoot: root, maxHome: home, isWindows: false }), {
       kind: 'error'
     })
   })
 
   test('a verdict only the other op can give is an error, never clearance (R8 m7)', async () => {
     const { root, home } = fakeHelperCheckout()
-    const opts = { updateRoot: root, kunomaxHome: home, desktopPid: 4242, runId: 'desk-4242-abc-0001', isWindows: false }
+    const opts = { updateRoot: root, maxHome: home, desktopPid: 4242, runId: 'desk-4242-abc-0001', isWindows: false }
 
     for (const [op, verdict, expected] of [
       ['reclaim', 'live 31337', 'live'],
@@ -149,7 +149,7 @@ describe.skipIf(process.platform === 'win32')('runMarkerHelper against a real sc
       fs.writeFileSync(path.join(home, 'helper-verdict'), 'reclaimed')
       fs.chmodSync(path.join(root, 'scripts', 'desktop-update', 'posix.sh'), 0o000)
 
-      assert.deepEqual(await runMarkerHelper('reclaim', { updateRoot: root, kunomaxHome: home, isWindows: false }), {
+      assert.deepEqual(await runMarkerHelper('reclaim', { updateRoot: root, maxHome: home, isWindows: false }), {
         kind: 'error'
       })
     }
@@ -162,7 +162,7 @@ describe.skipIf(process.platform === 'win32')('runMarkerHelper against a real sc
     const started = Date.now()
 
     assert.deepEqual(
-      await runMarkerHelper('reclaim', { updateRoot: root, kunomaxHome: home, isWindows: false, timeoutMs: 300 }),
+      await runMarkerHelper('reclaim', { updateRoot: root, maxHome: home, isWindows: false, timeoutMs: 300 }),
       { kind: 'error' }
     )
     assert.ok(Date.now() - started < 4000, 'bounded by the timeout')
@@ -171,17 +171,17 @@ describe.skipIf(process.platform === 'win32')('runMarkerHelper against a real sc
   test('a checkout without the script is unsupported', async () => {
     const root = scratchRoot('marker-helper-none')
 
-    assert.deepEqual(await runMarkerHelper('reclaim', { updateRoot: root, kunomaxHome: root, isWindows: false }), {
+    assert.deepEqual(await runMarkerHelper('reclaim', { updateRoot: root, maxHome: root, isWindows: false }), {
       kind: 'unsupported'
     })
   })
 })
 
-test('the Windows command line: powershell -File windows.ps1 -MarkerOp ... (hidden, KUNOMAX_HOME set)', async () => {
+test('the Windows command line: powershell -File windows.ps1 -MarkerOp ... (hidden, MAX_HOME set)', async () => {
   const root = scratchRoot('marker-helper-win')
   const script = path.join(root, 'scripts', 'desktop-update', 'windows.ps1')
   fs.mkdirSync(path.dirname(script), { recursive: true })
-  fs.writeFileSync(script, '# kunomax-handoff-protocol: 2\n')
+  fs.writeFileSync(script, '# max-handoff-protocol: 2\n')
   const calls: Parameters<HelperSpawn>[] = []
 
   const spawn: HelperSpawn = async (...args) => {
@@ -192,7 +192,7 @@ test('the Windows command line: powershell -File windows.ps1 -MarkerOp ... (hidd
 
   const got = await runMarkerHelper('withdraw', {
     updateRoot: root,
-    kunomaxHome: path.join(root, 'home'),
+    maxHome: path.join(root, 'home'),
     desktopPid: 12,
     runId: 'desk-12-a-beef',
     isWindows: true,
@@ -219,7 +219,7 @@ test('the Windows command line: powershell -File windows.ps1 -MarkerOp ... (hidd
     '-HandoffRun',
     'desk-12-a-beef'
   ])
-  assert.equal(options.env.KUNOMAX_HOME, path.join(root, 'home'))
+  assert.equal(options.env.MAX_HOME, path.join(root, 'home'))
   assert.equal(options.windowsHide, true)
   assert.equal(options.timeout, 20_000)
   assert.deepEqual(markerHelperCommand('reclaim', script, { updateRoot: root, isWindows: true }).args.slice(-4), [

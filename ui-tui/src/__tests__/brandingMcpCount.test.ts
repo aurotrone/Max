@@ -1,7 +1,7 @@
 import { PassThrough } from 'stream'
 
-import { renderSync } from '@kunomax/ink'
-import type { SessionInfo } from '@kunomax/shared/gateway-types'
+import { renderSync } from '@max/ink'
+import type { SessionInfo } from '@max/shared/gateway-types'
 import React from 'react'
 import { describe, expect, it } from 'vitest'
 
@@ -13,7 +13,7 @@ import type { McpServerStatus } from '../types.js'
 // Invariant under test: the TUI banner's MCP headline counts *connected*
 // servers, never configured-but-disabled ones. This mirrors the classic CLI
 // banner (`mcp_connected = sum(1 for s in mcp_status if s["connected"])` in
-// kunomax_cli/banner.py) and the "connected" label on the MCP collapse toggle.
+// max_cli/banner.py) and the "connected" label on the MCP collapse toggle.
 //
 // Regression: branding.tsx used the raw `info.mcp_servers.length`, so a
 // disabled `linear` server alongside a connected `nous-support` server made

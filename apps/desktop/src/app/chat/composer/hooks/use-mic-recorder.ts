@@ -142,7 +142,7 @@ export async function openSharedMic(
     throw new Error(unsupportedMicrophone(copy))
   }
 
-  const permitted = await window.kunomaxDesktop?.requestMicrophoneAccess?.()
+  const permitted = await window.maxDesktop?.requestMicrophoneAccess?.()
   checkCurrent()
 
   if (permitted === false) {
@@ -451,7 +451,7 @@ export function useMicRecorder(copy: MicRecorderErrorCopy): {
       throw new Error(unsupportedMicrophone(copy))
     }
 
-    const permitted = await window.kunomaxDesktop?.requestMicrophoneAccess?.()
+    const permitted = await window.maxDesktop?.requestMicrophoneAccess?.()
     checkCurrent()
 
     if (permitted === false) {

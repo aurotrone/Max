@@ -1,4 +1,4 @@
-import { getOlderSessionMessages, type ProfileScope } from '@/kunomax'
+import { getOlderSessionMessages, type ProfileScope } from '@/max'
 import { type ChatMessage, heldSubmissionIds, toChatMessages } from '@/lib/chat-messages'
 import {
   type InFlightRecoveryResult,
@@ -7,7 +7,7 @@ import {
   recoverInFlightTurnJournal
 } from '@/lib/inflight-turn-journal'
 import { tailStateFromPage, type TranscriptTailState } from '@/store/transcript-tail'
-import type { SessionMessagesResponse } from '@/types/kunomax'
+import type { SessionMessagesResponse } from '@/types/max'
 
 import { chatMessageArraysEquivalent } from './message-equivalence'
 import { missingSourceHistory } from './resume-reconcile'

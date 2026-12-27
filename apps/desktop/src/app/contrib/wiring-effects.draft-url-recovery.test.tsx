@@ -117,7 +117,7 @@ beforeEach(() => {
     activeConnection.current = 'local'
     activeProfile.current = profile
   })
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
   setSelectedStoredSessionId(null)
   setActiveSessionId(null)
 })
@@ -130,7 +130,7 @@ afterEach(async () => {
   _resetDraftUrlSyncForTests()
   clearProfilePick()
   $gateway.set(null)
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
   window.history.replaceState(null, '', '/#/')
 })
 

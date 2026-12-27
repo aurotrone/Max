@@ -1,4 +1,4 @@
-import { compactNumber, gaugeTitle, type ModelOptionsResult } from '@kunomax/shared'
+import { compactNumber, gaugeTitle, type ModelOptionsResult } from '@max/shared'
 import { useContext, useMemo } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,7 @@ import {
 import { contextUsagePercent, usageContextLabel } from '@/lib/statusbar'
 import { formatPercentUsed, formatResetsIn } from '@/lib/usage-percent'
 import { cn } from '@/lib/utils'
-import type { ContextBreakdown, ContextUsageCategory, UsageStats } from '@/types/kunomax'
+import type { ContextBreakdown, ContextUsageCategory, UsageStats } from '@/types/max'
 
 import type { CompactConversationAction } from './hooks/use-compact-conversation'
 import { StatusbarMenuCloseContext } from './statusbar-controls'

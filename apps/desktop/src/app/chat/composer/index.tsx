@@ -152,10 +152,10 @@ import { VoiceActivity, VoicePlaybackActivity } from './voice-activity'
 function composerSurfaceMode(
   redesigned: boolean,
   hudMode: boolean,
-  labels: { classic: string; kunomax: string }
+  labels: { classic: string; max: string }
 ): { label: string; portal: boolean; showClassicVoiceActivity: boolean } {
   if (redesigned && !hudMode) {
-    return { label: labels.kunomax, portal: true, showClassicVoiceActivity: false }
+    return { label: labels.max, portal: true, showClassicVoiceActivity: false }
   }
 
   return { label: labels.classic, portal: false, showClassicVoiceActivity: true }
@@ -514,7 +514,7 @@ export const ChatBar = memo(function ChatBar({
   const setupGuide = useStore($setupGuideOnboarding)
   const touchPointer = useStore($touchPointer)
   const tapFocus = useMemo(() => (touchPointer ? touchTapFocusHandlers() : undefined), [touchPointer])
-  const hudWindowing = window.kunomaxDesktop?.hud?.windowing
+  const hudWindowing = window.maxDesktop?.hud?.windowing
   const hudNativeDrag = hudMode && hudWindowing?.nativeDrag === true
 
   const { grabbing: hudGrabbing, onPointerDown: onHudDragPointerDown } = useHudComposerDrag(hudMode && !hudNativeDrag, {
@@ -1592,7 +1592,7 @@ export const ChatBar = memo(function ChatBar({
 
   const surfaceMode = composerSurfaceMode(redesigned, hudMode, {
     classic: t.composer.message,
-    kunomax: t.composer.messageKunomax
+    max: t.composer.messageMax
   })
   const inputWidthClass = composerInputWidthClassFor(redesigned, stacked)
   const blurCompositionHandlers = useEditorBlurComposition({

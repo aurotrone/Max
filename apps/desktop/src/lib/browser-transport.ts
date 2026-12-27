@@ -1,7 +1,7 @@
-import { BROWSER_NATIVE_DIAL, buildKunomaxWebSocketUrl, cloudSignInIpcFacts, normalizeBasePath } from '@kunomax/shared'
+import { BROWSER_NATIVE_DIAL, buildMaxWebSocketUrl, cloudSignInIpcFacts, normalizeBasePath } from '@max/shared'
 
 import { cloudMachinesCopy } from '@/app/settings/cloud-machines-copy'
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 import { getRuntimeI18nLocale } from '@/i18n/runtime'
 import { ImportReplyLost, TransferTargetChanged } from '@/lib/agent-transfer'
 import { readWebappSession, webappSignInRequired } from '@/lib/browser-launch-session'
@@ -16,11 +16,11 @@ export interface BrowserBootstrap {
   token: string
 }
 
-const SESSION_HEADER = 'X-Kunomax-Session-Token'
+const SESSION_HEADER = 'X-Max-Session-Token'
 const DEFAULT_TIMEOUT_MS = 30_000
 // Exceeds Cloud's 15s webappWakeBudget so waking instances are not aborted early.
 export const GATEWAY_TICKET_MINT_TIMEOUT_MS = 20_000
-const REAUTH_EVENT = 'kunomax:browser-reauth-required'
+const REAUTH_EVENT = 'max:browser-reauth-required'
 
 export class BrowserApiError extends Error {
   readonly body: string
@@ -37,8 +37,8 @@ export class BrowserApiError extends Error {
 }
 
 /**
- * The serving gateway's relay refused a Kunomax Cloud machine because this Kunomax's Kunomax login
- * cannot open it (409 `cloud_signin_required`): only a new Kunomax sign-in helps. Still an HTTP error
+ * The serving gateway's relay refused a Max Cloud machine because this Max's Max login
+ * cannot open it (409 `cloud_signin_required`): only a new Max sign-in helps. Still an HTTP error
  * (callers that read a 409 keep reading it), worded for its cause instead of the raw body.
  */
 export class CloudSignInRequiredError extends BrowserApiError {
@@ -62,7 +62,7 @@ export class CloudSignInRequiredError extends BrowserApiError {
 const CLOUD_SIGNIN_REQUIRED = 'cloud_signin_required'
 /** Set by the serving gateway's relay on ITS OWN refusals only, never on a machine's forwarded
  *  answer (the relay keeps a fixed allow-list of upstream headers; webapp_relay_proxy.RELAY_REFUSAL_HEADER). */
-const RELAY_REFUSAL_HEADER = 'x-kunomax-relay-refusal'
+const RELAY_REFUSAL_HEADER = 'x-max-relay-refusal'
 
 /** The refusal a `cloud_signin_required` body names, or null for any other body. */
 function refusalFromBody(text: string): CloudSignInRequiredError | null {
@@ -95,7 +95,7 @@ function cloudSignInRefusal(response: Response, text: string, announce: boolean)
 }
 
 /**
- * The relayed Cloud machines whose Kunomax login the serving gateway's relay refused, by the relay's
+ * The relayed Cloud machines whose Max login the serving gateway's relay refused, by the relay's
  * base path. A background read (`passive`: the roster and Bots polls) of one is answered from its
  * refusal and never sent, so an open tab does not keep asking for a machine only a sign-in can open;
  * a request the user makes still goes, and the first one that gets through lifts the park.
@@ -112,8 +112,8 @@ export function forgetParkedSignIn(basePath: string): void {
 const typedIpcRefusals = new WeakMap<object, CloudSignInRequiredError>()
 
 /**
- * The one reader of a refused Kunomax login, for both shells: the typed error itself (the Webapp's
- * relay refusal), or Desktop main's structured IPC rejection (`@kunomax/shared` cloud-signin-ipc).
+ * The one reader of a refused Max login, for both shells: the typed error itself (the Webapp's
+ * relay refusal), or Desktop main's structured IPC rejection (`@max/shared` cloud-signin-ipc).
  * Never text: a remote's error message or body that mentions the marker stays an ordinary error.
  */
 export function cloudSignInRefusalOf(error: unknown): CloudSignInRequiredError | null {
@@ -250,9 +250,9 @@ export function browserBootstrap(): BrowserBootstrap | null {
   }
 
   const win = window as Window & BrowserHostGlobals
-  const authRequired = win.__KUNOMAX_AUTH_REQUIRED__ === true
-  const basePath = normalizeBasePath(win.__KUNOMAX_BASE_PATH__)
-  const privateSession = !authRequired && win.__KUNOMAX_UI_SURFACE__ === 'webapp'
+  const authRequired = win.__MAX_AUTH_REQUIRED__ === true
+  const basePath = normalizeBasePath(win.__MAX_BASE_PATH__)
+  const privateSession = !authRequired && win.__MAX_UI_SURFACE__ === 'webapp'
   const token = privateSession ? readWebappSession(basePath) : ''
 
   return {
@@ -269,11 +269,11 @@ export function endpointUrl(path: string, basePath: string, profile?: null | str
   const url = new URL(`${normalizedBase}${suffix}`, window.location.origin)
 
   if (url.origin !== window.location.origin) {
-    throw new Error('Kunomax API paths must remain on the Webapp origin')
+    throw new Error('Max API paths must remain on the Webapp origin')
   }
 
   if (normalizedBase && url.pathname !== normalizedBase && !url.pathname.startsWith(`${normalizedBase}/`)) {
-    throw new Error('Kunomax API paths must remain inside the configured base path')
+    throw new Error('Max API paths must remain inside the configured base path')
   }
 
   if (profile && !url.searchParams.has('profile')) {
@@ -290,7 +290,7 @@ export function websocketUrl(
   credential: { ticket?: string },
   profile?: null | string
 ): string {
-  return buildKunomaxWebSocketUrl({
+  return buildMaxWebSocketUrl({
     authParam: credential.ticket ? ['ticket', credential.ticket] : undefined,
     basePath,
     params: profile ? { profile } : undefined,
@@ -425,7 +425,7 @@ export async function browserFetch(
       if (
         response.status === 200 && !response.redirected && request.method === 'POST' &&
         (request.path === '/api/ops/transfer/restore' || request.path === '/api/ops/import') &&
-        new Headers(request.headers).has('X-Kunomax-Transfer-Url') &&
+        new Headers(request.headers).has('X-Max-Transfer-Url') &&
         response.headers.get('content-type')?.startsWith('application/json')
       ) {
         throw new ImportReplyLost('Import accepted but reply lost', { cause: error })
@@ -498,22 +498,22 @@ export async function browserFetchBlob(bootstrap: BrowserBootstrap, request: Bro
   return (await browserFetchBlobResponse(bootstrap, request)).blob
 }
 
-/** An automatic dial refused because its Kunomax Cloud machine sleeps: nothing was sent, so it was
+/** An automatic dial refused because its Max Cloud machine sleeps: nothing was sent, so it was
  *  not woken. The dial parks until the user's own open, which wakes it. */
 export class CloudMachineAsleepError extends Error {
   constructor(
     readonly connectionId: string,
     label: string
   ) {
-    super(`The Kunomax Cloud machine "${label}" is asleep; open it to wake it.`)
+    super(`The Max Cloud machine "${label}" is asleep; open it to wake it.`)
     this.name = 'CloudMachineAsleepError'
   }
 }
 
 /** Marks a background read; the relay answers `machine_asleep` instead of waking a sleeping machine. */
-export const BACKGROUND_HEADER = 'X-Kunomax-Background'
+export const BACKGROUND_HEADER = 'X-Max-Background'
 
-/** The relay's answer to a background read of a sleeping Kunomax Cloud machine (nothing was sent). */
+/** The relay's answer to a background read of a sleeping Max Cloud machine (nothing was sent). */
 export function isMachineAsleep(error: unknown): boolean {
   if (!(error instanceof BrowserApiError) || error.status !== 409) {
     return false
@@ -528,7 +528,7 @@ export function isMachineAsleep(error: unknown): boolean {
 
 export async function browserApi<T>(
   bootstrap: BrowserBootstrap,
-  request: KunomaxApiRequest,
+  request: MaxApiRequest,
   options?: { signal?: AbortSignal }
 ): Promise<T> {
   const headers = new Headers()
@@ -538,7 +538,7 @@ export async function browserApi<T>(
     if (!request.connectionId || !bootstrap.basePath.endsWith(`/api/relay/${encodeURIComponent(request.connectionId)}`)) {
       throw new TransferTargetChanged()
     }
-    headers.set('X-Kunomax-Transfer-Url', request.expectedTransferUrl)
+    headers.set('X-Max-Transfer-Url', request.expectedTransferUrl)
   }
 
   if (request.upload) {
@@ -556,7 +556,7 @@ export async function browserApi<T>(
   }
 
   // A background read (no user asked for it): the serving gateway's relay does not wake a sleeping
-  // Kunomax Cloud machine for it (`webapp_relay_proxy.BACKGROUND_HEADER`).
+  // Max Cloud machine for it (`webapp_relay_proxy.BACKGROUND_HEADER`).
   if (request.passive) {
     const parked = parkedSignIns.get(bootstrap.basePath)
 
@@ -599,7 +599,7 @@ export async function browserApi<T>(
   }
 
   if (/^\s*<(?:!doctype|html)/i.test(text)) {
-    throw new Error(`Kunomax API returned HTML for ${request.path}`)
+    throw new Error(`Max API returned HTML for ${request.path}`)
   }
 
   return JSON.parse(text) as T
@@ -645,7 +645,7 @@ export async function fileEndpointUrl(
     const ticket = String(result?.ticket || '')
 
     if (!ticket) {
-      throw new Error('Kunomax did not return a file ticket')
+      throw new Error('Max did not return a file ticket')
     }
     url.searchParams.set('ticket', ticket)
   }
@@ -701,7 +701,7 @@ export async function ticketedWebsocketUrl(
   const ticket = String(result?.ticket || '').trim()
 
   if (!ticket) {
-    throw new Error(`Kunomax did not return a ticket for ${path}`)
+    throw new Error(`Max did not return a ticket for ${path}`)
   }
 
   if (!gateway) {

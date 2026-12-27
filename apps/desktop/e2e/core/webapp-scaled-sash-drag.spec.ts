@@ -37,11 +37,11 @@ async function settleFrames(page: Page): Promise<void> {
 
 async function setUiScale(page: Page, percent: number): Promise<void> {
   await page.evaluate(value => {
-    const win = window as unknown as { kunomaxDesktop?: { zoom?: { setPercent?: (n: number) => void } } }
-    const setPercent = win.kunomaxDesktop?.zoom?.setPercent
+    const win = window as unknown as { maxDesktop?: { zoom?: { setPercent?: (n: number) => void } } }
+    const setPercent = win.maxDesktop?.zoom?.setPercent
 
     if (typeof setPercent !== 'function') {
-      throw new Error('Missing window.kunomaxDesktop.zoom.setPercent bridge')
+      throw new Error('Missing window.maxDesktop.zoom.setPercent bridge')
     }
 
     setPercent(value)
@@ -136,10 +136,10 @@ async function waitForOverviewVisible(page: Page): Promise<void> {
 
 test('main-window pane dividers track the pointer 1:1 without snapping across Webapp UI scales', async () => {
   await withWebapp('scaled-sash-drag', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.kunomaxHome, {
-      'kunomax-desktop-mode-v1': 'dark',
-      'kunomax-desktop-tips-enabled-v1': 'false',
-      'kunomax.desktop.guidance.v1': JSON.stringify(GUIDANCE)
+    seedUiPreferences(sandbox.maxHome, {
+      'max-desktop-mode-v1': 'dark',
+      'max-desktop-tips-enabled-v1': 'false',
+      'max.desktop.guidance.v1': JSON.stringify(GUIDANCE)
     })
 
     const context = await browser.newContext({ viewport: { height: 860, width: 1680 } })
@@ -147,7 +147,7 @@ test('main-window pane dividers track the pointer 1:1 without snapping across We
     try {
       const page = await context.newPage()
       await context.addInitScript(guidance => {
-        window.localStorage.setItem('kunomax.desktop.guidance.v1', guidance)
+        window.localStorage.setItem('max.desktop.guidance.v1', guidance)
       }, JSON.stringify(GUIDANCE))
 
       await page.goto(webappLaunchLink(sandbox))

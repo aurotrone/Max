@@ -14,7 +14,7 @@ function pushState(state: WakeIndicatorState): void {
   }
 
   lastState = state
-  window.kunomaxDesktop?.wakeIndicator?.setState(state)
+  window.maxDesktop?.wakeIndicator?.setState(state)
 }
 
 /** How many wake detections this window has seen. A counter, not a mirror of any listener state:

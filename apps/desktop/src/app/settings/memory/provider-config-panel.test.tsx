@@ -1,15 +1,15 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as Kunomax from '@/kunomax'
+import type * as Max from '@/max'
 import type * as Profile from '@/store/profile'
-import type { MemoryProviderConfig } from '@/types/kunomax'
+import type { MemoryProviderConfig } from '@/types/max'
 
 const getMemoryProviderConfig = vi.fn()
 const saveMemoryProviderConfig = vi.fn()
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof Kunomax>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof Max>()),
   getMemoryProviderConfig: (provider: string) => getMemoryProviderConfig(provider),
   saveMemoryProviderConfig: (provider: string, values: unknown) => saveMemoryProviderConfig(provider, values)
 }))
@@ -36,7 +36,7 @@ function honchoSchema(): MemoryProviderConfig {
   return {
     name: 'honcho',
     label: 'Honcho',
-    docs_url: 'https://docs.honcho.dev/v3/guides/integrations/kunomax',
+    docs_url: 'https://docs.honcho.dev/v3/guides/integrations/max',
     fields: [
       {
         key: 'apiKey',
@@ -84,7 +84,7 @@ function honchoSchema(): MemoryProviderConfig {
         kind: 'text',
         value: 'myws',
         description: 'Honcho workspace ID.',
-        placeholder: 'kunomax',
+        placeholder: 'max',
         is_set: true,
         inline: true,
         group: 'Connection',
@@ -179,7 +179,7 @@ describe('ProviderConfigPanel', () => {
   })
 
   it('shows an inline error with retry when the load fails, then recovers', async () => {
-    getMemoryProviderConfig.mockRejectedValueOnce(new Error('Timed out connecting to Kunomax backend'))
+    getMemoryProviderConfig.mockRejectedValueOnce(new Error('Timed out connecting to Max backend'))
 
     await renderPanel()
 

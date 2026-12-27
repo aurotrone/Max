@@ -13,16 +13,16 @@ import { SettingsOwnerContext } from './profile-scope'
 
 // The agent's Memory & Context page: the context engine is a choice among what the backend discovered.
 
-const getKunomaxConfigRecord = vi.fn()
-const getKunomaxConfigSchema = vi.fn()
-const saveKunomaxConfig = vi.fn()
+const getMaxConfigRecord = vi.fn()
+const getMaxConfigSchema = vi.fn()
+const saveMaxConfig = vi.fn()
 
-vi.mock('@/kunomax', async () => ({
+vi.mock('@/max', async () => ({
   ...(await vi.importActual<typeof ConfigApi>('@/api/config')),
   profileScopeKey: (scope?: unknown) => (typeof scope === 'string' && scope.trim()) || 'default',
-  getKunomaxConfigRecord: (profile?: string) => getKunomaxConfigRecord(profile),
-  getKunomaxConfigSchema: () => getKunomaxConfigSchema(),
-  saveKunomaxConfig: (config: unknown, profile?: string) => saveKunomaxConfig(config, profile),
+  getMaxConfigRecord: (profile?: string) => getMaxConfigRecord(profile),
+  getMaxConfigSchema: () => getMaxConfigSchema(),
+  saveMaxConfig: (config: unknown, profile?: string) => saveMaxConfig(config, profile),
   getElevenLabsVoices: async () => ({ available: false }),
   getStatus: async () => ({}),
   getTerminalBackends: async () => ({}),
@@ -55,7 +55,7 @@ beforeAll(async () => {
 }, 60_000)
 
 beforeEach(() => {
-  saveKunomaxConfig.mockResolvedValue({ ok: true })
+  saveMaxConfig.mockResolvedValue({ ok: true })
 })
 
 afterEach(() => {
@@ -66,8 +66,8 @@ afterEach(() => {
 
 async function openAgentEnginePicker(schemaOptions: string[], engine: unknown = 'compressor') {
   $shellChoice.set(true)
-  getKunomaxConfigRecord.mockResolvedValue({ context: { engine } })
-  getKunomaxConfigSchema.mockResolvedValue({
+  getMaxConfigRecord.mockResolvedValue({ context: { engine } })
+  getMaxConfigSchema.mockResolvedValue({
     fields: {
       'context.engine': { description: 'Context management engine', options: schemaOptions, type: 'select' }
     }
@@ -104,7 +104,7 @@ it('offers an agent the context engines its backend discovered, on its Memory pa
     await vi.advanceTimersByTimeAsync(700)
 
     await vi.waitFor(() =>
-      expect(saveKunomaxConfig).toHaveBeenCalledWith(
+      expect(saveMaxConfig).toHaveBeenCalledWith(
         { context: { engine: 'lcm' } },
         { connectionId: 'local', profile: 'research' }
       )

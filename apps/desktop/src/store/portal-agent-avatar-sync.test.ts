@@ -41,7 +41,7 @@ function configureMeta(): Record<string, unknown> {
   const call = calls.find(entry => entry.method === 'profiles.configure')
   const uiMeta = call?.params.ui_meta as Record<string, unknown> | undefined
 
-  return (uiMeta?.['kunomax-bots'] as Record<string, unknown> | undefined) ?? {}
+  return (uiMeta?.['max-bots'] as Record<string, unknown> | undefined) ?? {}
 }
 
 beforeEach(() => {
@@ -55,8 +55,8 @@ beforeEach(() => {
     {
       has_avatar: true,
       name: 'writer',
-      ui_meta: { 'kunomax-bots': { color: '#6d28d9', shape: 'orb:158:inv' } },
-      ui_meta_revisions: { 'kunomax-bots': 4 }
+      ui_meta: { 'max-bots': { color: '#6d28d9', shape: 'orb:158:inv' } },
+      ui_meta_revisions: { 'max-bots': 4 }
     }
   ]
   gatewayRequest.mockImplementation(
@@ -101,7 +101,7 @@ describe('portal agent appearance sync', () => {
         has_avatar: true,
         name: 'writer',
         ui_meta: {
-          'kunomax-bots': {
+          'max-bots': {
             color: '#00f279',
             groups: ['Core'],
             pinned: true,
@@ -110,7 +110,7 @@ describe('portal agent appearance sync', () => {
             title: 'Writer'
           }
         },
-        ui_meta_revisions: { 'kunomax-bots': 2 }
+        ui_meta_revisions: { 'max-bots': 2 }
       }
     ]
 
@@ -130,7 +130,7 @@ describe('portal agent appearance sync', () => {
 
     const configure = calls.find(call => call.method === 'profiles.configure')
 
-    expect(configure?.params.ui_meta_expected_revisions).toEqual({ 'kunomax-bots': 2 })
+    expect(configure?.params.ui_meta_expected_revisions).toEqual({ 'max-bots': 2 })
     // Picking an orb while the server still holds has_avatar clears the stale asset so it cannot override the orb.
     expect(calls.find(call => call.method === 'profiles.set_asset')?.params).toMatchObject({
       asset: 'avatar',
@@ -144,8 +144,8 @@ describe('portal agent appearance sync', () => {
       {
         has_avatar: true,
         name: 'writer',
-        ui_meta: { 'kunomax-bots': { title: 'Writer' } },
-        ui_meta_revisions: { 'kunomax-bots': 1 }
+        ui_meta: { 'max-bots': { title: 'Writer' } },
+        ui_meta_revisions: { 'max-bots': 1 }
       }
     ]
     setPortalAgentAvatar('writer', { image: PHOTO }, 'conn-a')
@@ -191,9 +191,9 @@ describe('portal agent appearance sync', () => {
     const photoSecond = `data:image/png;base64,${btoa('second-custom-photo-data')}`
 
     rows = [
-      { has_avatar: true, name: 'default', ui_meta: { 'kunomax-bots': { imageKind: 'photo' } } },
-      { has_avatar: true, name: 'research', ui_meta: { 'kunomax-bots': { imageKind: 'photo' } } },
-      { has_avatar: false, name: 'plain', ui_meta: { 'kunomax-bots': { shape: 'orb:12' } } }
+      { has_avatar: true, name: 'default', ui_meta: { 'max-bots': { imageKind: 'photo' } } },
+      { has_avatar: true, name: 'research', ui_meta: { 'max-bots': { imageKind: 'photo' } } },
+      { has_avatar: false, name: 'plain', ui_meta: { 'max-bots': { shape: 'orb:12' } } }
     ]
 
     gatewayRequest.mockRejectedValueOnce(new Error('gateway restarting'))

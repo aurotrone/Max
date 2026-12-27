@@ -26,8 +26,8 @@ import { markSessionGone, resetBackgroundPollingGuard } from './runtime-gone'
 import { $sessions, setActiveSessionId } from './session'
 import { dropSessionState, publishSessionState } from './session-states'
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-const initialKunomaxDesktop = desktopWindow.kunomaxDesktop
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+const initialMaxDesktop = desktopWindow.maxDesktop
 
 const notify = vi.fn().mockResolvedValue(true)
 
@@ -48,7 +48,7 @@ function freshSession(): string {
 
 beforeEach(() => {
   notify.mockClear()
-  desktopWindow.kunomaxDesktop = { notify } as unknown as Window['kunomaxDesktop']
+  desktopWindow.maxDesktop = { notify } as unknown as Window['maxDesktop']
   setNativeNotifyEnabled(true)
 
   for (const kind of NATIVE_NOTIFICATION_KINDS) {
@@ -68,10 +68,10 @@ afterEach(() => {
   __resetTrackedDesktopChatSessionsForTests()
   $sessions.set([])
 
-  if (initialKunomaxDesktop) {
-    desktopWindow.kunomaxDesktop = initialKunomaxDesktop
+  if (initialMaxDesktop) {
+    desktopWindow.maxDesktop = initialMaxDesktop
   } else {
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
   }
 
   resetBackgroundPollingGuard()
@@ -124,13 +124,13 @@ describe('dispatchNativeNotification focus gating', () => {
       noteDesktopChatSession(bgSession)
       setWindowState({ focused: false, hidden: false })
 
-      expect(dispatchNativeNotification({ kind: 'turnDone', sessionId: bgSession, title: 'Kunomax finished' })).toBe(true)
+      expect(dispatchNativeNotification({ kind: 'turnDone', sessionId: bgSession, title: 'Max finished' })).toBe(true)
       expect(notify).toHaveBeenCalledWith(
         expect.objectContaining({
           focusSessionId: 'durable-bg',
           kind: 'turnDone',
           sessionId: bgSession,
-          title: 'Kunomax finished — Refactor presence'
+          title: 'Max finished — Refactor presence'
         })
       )
 
@@ -157,8 +157,8 @@ describe('dispatchNativeNotification focus gating', () => {
       noteDesktopChatSession(active)
       setWindowState({ focused: false, hidden: false })
 
-      dispatchNativeNotification({ kind: 'turnDone', sessionId: active, title: 'Kunomax finished' })
-      expect(notify).toHaveBeenCalledWith(expect.objectContaining({ title: 'Kunomax finished' }))
+      dispatchNativeNotification({ kind: 'turnDone', sessionId: active, title: 'Max finished' })
+      expect(notify).toHaveBeenCalledWith(expect.objectContaining({ title: 'Max finished' }))
     } finally {
       dropSessionState(active)
     }
@@ -297,10 +297,10 @@ describe('dispatchPluginNativeNotification', () => {
     // Unique tag (throttle is per plugin id); activate still uses the plugin deep link.
     dispatchPluginNativeNotification('index-network-alerts', {
       actions: [
-        { id: 'open', label: 'Open', activate: 'kunomax://index-network/intent/1' },
+        { id: 'open', label: 'Open', activate: 'max://index-network/intent/1' },
         { id: 'dismiss', label: 'Dismiss', onAction: () => undefined }
       ],
-      activate: 'kunomax://index-network/intent/1',
+      activate: 'max://index-network/intent/1',
       body: 'New match',
       icon: '/tmp/index-network.png',
       title: 'Opportunity'
@@ -327,7 +327,7 @@ describe('dispatchPluginNativeNotification', () => {
     const onAction = vi.fn()
 
     dispatchPluginNativeNotification('handlers-plugin', {
-      activate: 'kunomax://index-network/intent/1',
+      activate: 'max://index-network/intent/1',
       onActivate,
       actions: [{ id: 'dismiss', label: 'Dismiss', onAction }],
       title: 'Opportunity'
@@ -356,7 +356,7 @@ describe('sendTestNativeNotification', () => {
   it('fires regardless of focus or active session', () => {
     setWindowState({ focused: true, hidden: false })
     setActiveSessionId('on-screen')
-    void sendTestNativeNotification('Kunomax', 'works')
+    void sendTestNativeNotification('Max', 'works')
     expect(notify).toHaveBeenCalledTimes(1)
   })
 })

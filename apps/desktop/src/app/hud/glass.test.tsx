@@ -34,7 +34,7 @@ afterEach(() => {
   setFrost.mockClear()
 })
 
-Object.assign(window, { kunomaxDesktop: { hud: { setFrost } } })
+Object.assign(window, { maxDesktop: { hud: { setFrost } } })
 
 describe('useHudGlass', () => {
   // The bug this replaced: the caller widened the gate to "recent or held", so

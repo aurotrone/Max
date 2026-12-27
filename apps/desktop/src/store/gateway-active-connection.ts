@@ -1,4 +1,4 @@
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import { gatewayState } from '@/store/gateway-registry-state'
 import { setComposerSelectionOwner, setConnection } from '@/store/session'
 
@@ -22,7 +22,7 @@ export function republishPrimaryConnection(registryOwner?: string, profile?: str
   }
 }
 
-export function publishActiveConnection(connection: KunomaxConnection, foreign = true): void {
+export function publishActiveConnection(connection: MaxConnection, foreign = true): void {
   g.foreignDescriptorPublished = foreign
 
   if (g.config?.onActiveConnectionChanged) {
@@ -35,7 +35,7 @@ export function publishActiveConnection(connection: KunomaxConnection, foreign =
 // A route riding the shared primary publishes its own descriptor. A failed
 // remote probe still rides (#96493) but resolves none: fall back to the
 // primary's own, never leave the previous agent's as the window's route.
-export function publishRider(connection: KunomaxConnection | null): void {
+export function publishRider(connection: MaxConnection | null): void {
   if (connection) {
     publishActiveConnection(connection)
   } else {

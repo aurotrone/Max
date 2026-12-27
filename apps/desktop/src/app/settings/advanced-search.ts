@@ -1,5 +1,5 @@
 import type { Translations } from '@/i18n'
-import type { ConfigFieldSchema, KunomaxConfigRecord } from '@/types/kunomax'
+import type { ConfigFieldSchema, MaxConfigRecord } from '@/types/max'
 
 import { SECTIONS } from './constants'
 import { settingSearchTargets } from './settings-manifest'
@@ -10,7 +10,7 @@ interface AdvancedSearchOptions {
   activeSectionId: string
   agentModel?: boolean
   compactAgent?: boolean
-  config: KunomaxConfigRecord | null
+  config: MaxConfigRecord | null
   locale: string
   portal: boolean
   schema: Record<string, ConfigFieldSchema> | null

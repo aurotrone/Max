@@ -289,10 +289,10 @@ async function verifyMediumSheetAndCompactDrawer(page: Page): Promise<void> {
 
 test('global nav resize handle stays grabbable across full 6px width over route overlays without bleeding above sheets, menus, or dialogs', async () => {
   await withWebapp('nav-resize-overlay', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.kunomaxHome, {
-      'kunomax-desktop-mode-v1': 'dark',
-      'kunomax-desktop-tips-enabled-v1': 'false',
-      'kunomax.desktop.guidance.v1': JSON.stringify(GUIDANCE)
+    seedUiPreferences(sandbox.maxHome, {
+      'max-desktop-mode-v1': 'dark',
+      'max-desktop-tips-enabled-v1': 'false',
+      'max.desktop.guidance.v1': JSON.stringify(GUIDANCE)
     })
     const context = await browser.newContext({
       reducedMotion: 'reduce',

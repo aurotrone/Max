@@ -1,5 +1,5 @@
 // The desktop REST/WS client, split by domain under src/api/. This module is
-// the compatibility barrel: every helper keeps its historical `@/kunomax`
+// the compatibility barrel: every helper keeps its historical `@/max`
 // import path while the implementations live in focused files.
 // client is the one module with internals: profileScoped / connectionScoped /
 // capabilityScoped are shared across api/ but must not reach call sites, or
@@ -7,8 +7,8 @@
 export {
   getApiRequestConnection,
   getApiRequestProfile,
-  kunomaxApi,
-  KunomaxGateway,
+  maxApi,
+  MaxGateway,
   profileScopeKey,
   PROMPT_SUBMIT_REQUEST_TIMEOUT_MS,
   resolveOwnerNow,
@@ -73,8 +73,8 @@ export type {
   ElevenLabsVoice,
   ElevenLabsVoicesResponse,
   EnvVarInfo,
-  KunomaxConfig,
-  KunomaxConfigRecord,
+  MaxConfig,
+  MaxConfigRecord,
   LogsResponse,
   McpServerSummary,
   McpServerTestResponse,
@@ -132,7 +132,7 @@ export type {
   ToolsetModelsResponse,
   UpdateActiveWorkResponse,
   UpdateActiveWorkUnit
-} from '@/types/kunomax'
+} from '@/types/max'
 export type {
   SkillHubInstalledEntry,
   SkillHubPreview,

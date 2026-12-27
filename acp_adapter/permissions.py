@@ -1,4 +1,4 @@
-"""ACP permission cards for Kunomax dangerous-command approvals."""
+"""ACP permission cards for Max dangerous-command approvals."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ from acp.schema import PermissionOption
 
 logger = logging.getLogger(__name__)
 
-# ACP permission option id -> Kunomax approval result. Ids are stable across the
+# ACP permission option id -> Max approval result. Ids are stable across the
 # ``allow_permanent=True`` and ``False`` paths even though the option list differs.
-_OPTION_ID_TO_KUNOMAX = {
+_OPTION_ID_TO_MAX = {
     "allow_once": "once", "allow_session": "session", "allow_always": "always", "deny": "deny", "deny_always": "deny"
 }
 
@@ -33,13 +33,13 @@ def _permission_option_supports_kind(kind: str) -> bool:
 def _build_permission_options(
     *, allow_permanent: bool, allow_session: bool = True,
 ) -> list[PermissionOption]:
-    """Return ACP options that match Kunomax approval semantics."""
+    """Return ACP options that match Max approval semantics."""
     # A gate that re-asks every time (allow_session=False, e.g. protected
-    # agent-instruction writes) collapses to once/deny: offering a scope Kunomax
+    # agent-instruction writes) collapses to once/deny: offering a scope Max
     # discards would re-prompt every write. See #81887.
     options = [PermissionOption(option_id="allow_once", kind="allow_once", name="Allow once")]
     if allow_session:
-        # ACP has no session-scoped kind: closest persistent hint, Kunomax semantics in the id.
+        # ACP has no session-scoped kind: closest persistent hint, Max semantics in the id.
         options.append(PermissionOption(option_id="allow_session", kind="allow_always", name="Allow for session"))
         if allow_permanent:
             options.append(PermissionOption(option_id="allow_always", kind="allow_always", name="Allow always"))
@@ -106,7 +106,7 @@ def await_permission(
 def resolve_permission_timeout(timeout: float | None) -> float:
     """``None`` → the user's ``approvals.timeout`` (same knob as CLI/gateway prompts, default
     300 s). The ACP bridges used to hardcode 60 s, so a host whose approval card was still
-    waiting saw Kunomax self-deny under it (#73403)."""
+    waiting saw Max self-deny under it (#73403)."""
     if timeout is not None:
         return float(timeout)
     from approval.context import _get_approval_timeout

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { type I18nContextValue, I18nProvider, useI18n } from '@/i18n'
 import { $shellChoice } from '@/store/shell-variant'
-import type { CustomEndpointsResponse } from '@/types/kunomax'
+import type { CustomEndpointsResponse } from '@/types/max'
 
 const deleteCustomEndpoint = vi.fn()
 const getCustomEndpoints = vi.fn()
@@ -25,7 +25,7 @@ vi.mock('@/store/profile', () => ({
   profileLabel: (p: { display_name?: string; name: string }) => p.display_name || p.name
 }))
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   activateCustomEndpoint: vi.fn(),
   deleteCustomEndpoint: (...args: unknown[]) => deleteCustomEndpoint(...args),

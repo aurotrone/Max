@@ -3,7 +3,7 @@ import type * as React from 'react'
 import type { ChatMessage } from '@/lib/chat-messages'
 import type { Tiered } from '@/store/interface-mode'
 import type { SessionOwnerScope } from '@/store/session-request-router'
-import type { SessionMessage, UsageStats } from '@/types/kunomax'
+import type { SessionMessage, UsageStats } from '@/types/max'
 
 export interface ContextSuggestion {
   text: string

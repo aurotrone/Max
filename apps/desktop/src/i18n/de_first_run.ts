@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const deFirstRun: FirstRunCopy = {
   guide: {
-    title: 'Kunomax einrichten',
+    title: 'Max einrichten',
     resume: 'Einrichtung fortsetzen',
     upgradeRequired:
-      'Kunomax auf diesem Rechner benötigt ein Update für die Einrichtung ohne Sitzung. Führen Sie auf dem Rechner kunomax update aus, starten Sie Kunomax neu und versuchen Sie es erneut. Ihre Chats bleiben unverändert.',
+      'Max auf diesem Rechner benötigt ein Update für die Einrichtung ohne Sitzung. Führen Sie auf dem Rechner max update aus, starten Sie Max neu und versuchen Sie es erneut. Ihre Chats bleiben unverändert.',
     intro:
       'Ein paar optionale Einstellungen, dann Ihr normaler Chat. Die Einrichtung erstellt niemals eine Unterhaltung.',
     appearance: 'Darstellung',
@@ -61,7 +61,7 @@ export const deFirstRun: FirstRunCopy = {
     notNow: 'Nicht jetzt'
   },
   intro: {
-    greeting: 'Hallo, ich bin Kunomax.',
+    greeting: 'Hallo, ich bin Max.',
     plan: 'Richten wir alles für Sie ein. Danach machen wir etwas Cooles.'
   },
   rerun: {

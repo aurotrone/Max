@@ -1,6 +1,6 @@
-import { compactNumber } from '@kunomax/shared'
+import { compactNumber } from '@max/shared'
 
-import { getUsageAnalytics, type McpTestResult, type ProfileScope } from '@/kunomax'
+import { getUsageAnalytics, type McpTestResult, type ProfileScope } from '@/max'
 import type { Translations } from '@/i18n'
 import { estimateServerTokens, serverUsageCount } from '@/lib/mcp-cost'
 import { NEEDS_AUTH_RE } from '@/lib/mcp-probe-cache'
@@ -15,7 +15,7 @@ export const okProbe = (probe: Probe | undefined): McpTestResult | null =>
   probe && probe !== 'probing' && probe.ok ? probe : null
 
 // The probe's own connect-timeout sentence names `oauth.timeout` as one of its bounds
-// (kunomax_cli/mcp_config.py::_probe_single_server): a server that never answered is
+// (max_cli/mcp_config.py::_probe_single_server): a server that never answered is
 // unreachable, not signed out, so that sentence must not read as an auth failure.
 const CONNECT_TIMEOUT_RE = /^Connecting to MCP server '.+' timed out after \d+s\b/
 

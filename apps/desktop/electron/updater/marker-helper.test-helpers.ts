@@ -23,28 +23,28 @@ export function scratchRoot(tag: string): string {
 
 /**
  * Text of a REAL fake hand-off script: it records its argv to
- * `$KUNOMAX_HOME/helper-calls.log`, prints the verdict staged in
- * `$KUNOMAX_HOME/helper-verdict`, exits with `$KUNOMAX_HOME/helper-exit`
+ * `$MAX_HOME/helper-calls.log`, prints the verdict staged in
+ * `$MAX_HOME/helper-verdict`, exits with `$MAX_HOME/helper-exit`
  * (default 0), and — like the real helper — removes the marker when it
  * answers `reclaimed`/`withdrawn`.
  */
-export function fakeHelperScript(protocolLine = '# kunomax-handoff-protocol: 2'): string {
+export function fakeHelperScript(protocolLine = '# max-handoff-protocol: 2'): string {
   return [
     '#!/usr/bin/env bash',
     protocolLine,
-    'printf "%s\\n" "$*" >> "$KUNOMAX_HOME/helper-calls.log"',
+    'printf "%s\\n" "$*" >> "$MAX_HOME/helper-calls.log"',
     'if [ "$1" != "--marker-op" ]; then exit 3; fi',
-    '[ -f "$KUNOMAX_HOME/helper-sleep" ] && sleep "$(cat "$KUNOMAX_HOME/helper-sleep")"',
-    'verdict="$(cat "$KUNOMAX_HOME/helper-verdict" 2>/dev/null)"',
-    'case "$verdict" in reclaimed|withdrawn) rm -f "$KUNOMAX_HOME/.kunomax-update-in-progress" ;; esac',
+    '[ -f "$MAX_HOME/helper-sleep" ] && sleep "$(cat "$MAX_HOME/helper-sleep")"',
+    'verdict="$(cat "$MAX_HOME/helper-verdict" 2>/dev/null)"',
+    'case "$verdict" in reclaimed|withdrawn) rm -f "$MAX_HOME/.max-update-in-progress" ;; esac',
     'printf "%s\\n" "$verdict"',
-    'exit "$(cat "$KUNOMAX_HOME/helper-exit" 2>/dev/null || echo 0)"',
+    'exit "$(cat "$MAX_HOME/helper-exit" 2>/dev/null || echo 0)"',
     ''
   ].join('\n')
 }
 
 /** A checkout whose posix.sh is `fakeHelperScript`. */
-export function fakeHelperCheckout(protocolLine = '# kunomax-handoff-protocol: 2'): { root: string; home: string } {
+export function fakeHelperCheckout(protocolLine = '# max-handoff-protocol: 2'): { root: string; home: string } {
   const root = scratchRoot('marker-helper')
   const home = path.join(root, 'home')
   fs.mkdirSync(home)

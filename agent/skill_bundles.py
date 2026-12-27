@@ -1,6 +1,6 @@
 """Skill bundles — aliases that load multiple skills under one slash command.
 
-YAML files in ``<KUNOMAX_HOME>/skill-bundles/`` (``name``, ``description``,
+YAML files in ``<MAX_HOME>/skill-bundles/`` (``name``, ``description``,
 ``skills: [...]``, optional ``instruction``; file stem = fallback name).
 ``/<bundle>`` loads every member skill into one user message. If a bundle and a
 skill share a slug, the bundle wins — slash dispatch checks bundles first, on purpose.
@@ -14,9 +14,9 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import kunomax_yaml as yaml
+import max_yaml as yaml
 
-from kunomax_constants import get_kunomax_home
+from max_constants import get_max_home
 from utils import atomic_write_text
 from agent.skill_commands import command_snapshot, diff_command_snapshots, resolve_slash_key, slugify_skill_name as _slugify
 
@@ -27,9 +27,9 @@ _bundles_cache_mtime: Optional[tuple] = None  # _bundles_sig() (content digests)
 
 
 def _bundles_dir() -> Path:
-    """Bundles directory: ``KUNOMAX_BUNDLES_DIR`` override (tests) or ``<KUNOMAX_HOME>/skill-bundles``."""
-    override = os.environ.get("KUNOMAX_BUNDLES_DIR")
-    return Path(override).expanduser() if override else get_kunomax_home() / "skill-bundles"
+    """Bundles directory: ``MAX_BUNDLES_DIR`` override (tests) or ``<MAX_HOME>/skill-bundles``."""
+    override = os.environ.get("MAX_BUNDLES_DIR")
+    return Path(override).expanduser() if override else get_max_home() / "skill-bundles"
 
 
 def _iter_bundle_files() -> list[Path]:
@@ -166,7 +166,7 @@ def build_bundle_invocation_message(
     return ("\n\n".join([header, *skill_blocks]), loaded_names, missing)
 
 
-# File-level CRUD — used by `kunomax bundles`.
+# File-level CRUD — used by `max bundles`.
 
 
 def bundle_path_for(name: str) -> Path:

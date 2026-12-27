@@ -4,7 +4,7 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 beforeAll(async () => {
   vi.resetModules()
   localStorage.clear()
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
   // Host detection must precede module initialization; cold graph loading is setup, not interaction.
   await import('@/app/settings/keybind-settings')
 }, 60_000)
@@ -12,7 +12,7 @@ beforeAll(async () => {
 afterEach(() => {
   cleanup()
   window.document.body.replaceChildren()
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
 })
 
 it('renders the resolved browser binding in the first-run tip, tooltips and settings, including remaps', async () => {

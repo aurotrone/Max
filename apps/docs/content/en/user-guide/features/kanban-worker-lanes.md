@@ -5,20 +5,20 @@ A **worker lane** is a class of process that the kanban dispatcher can route tas
 This page is the contract. It exists for two audiences:
 
 - **Operators** picking which lanes to wire into a board (which agents to create, which assignees to use).
-- **Plugin / integration authors** wanting to add a new lane shape (a CLI worker that wraps Codex / Claude Code / OpenCode, a containerised review worker, a non-Kunomax service that pulls tasks via the API).
+- **Plugin / integration authors** wanting to add a new lane shape (a CLI worker that wraps Codex / Claude Code / OpenCode, a containerised review worker, a non-Max service that pulls tasks via the API).
 
-If you're writing the worker code itself — the agent that runs *inside* a lane — the kanban lifecycle and reference details are injected into the worker's system prompt automatically (the `KANBAN_GUIDANCE` block in [`agent/prompt_builder.py`](https://github.com/aurotrone/kunomax/blob/main/agent/prompt_builder.py)).
+If you're writing the worker code itself — the agent that runs *inside* a lane — the kanban lifecycle and reference details are injected into the worker's system prompt automatically (the `KANBAN_GUIDANCE` block in [`agent/prompt_builder.py`](https://github.com/aurotrone/max/blob/main/agent/prompt_builder.py)).
 
 ## The hierarchy
 
 ```text
-Kunomax Kanban  =  canonical task lifecycle + audit trail
+Max Kanban  =  canonical task lifecycle + audit trail
 Worker lane    =  implementation executor for one assigned card
 Reviewer       =  human or human-proxy that gates "done"
 GitHub PR      =  upstreamable artifact (optional, for code lanes)
 ```
 
-Kunomax Kanban owns lifecycle truth — `ready` → `running` → `review` / `blocked` / `done` / `archived`. Worker lanes execute work but never own that truth; everything they do flows back through the kanban kernel via the `kanban_*` tools (or, for non-Kunomax external workers, via the API). Reviewers gate the transition from "code change written" to "task done."
+Max Kanban owns lifecycle truth — `ready` → `running` → `review` / `blocked` / `done` / `archived`. Worker lanes execute work but never own that truth; everything they do flows back through the kanban kernel via the `kanban_*` tools (or, for non-Max external workers, via the API). Reviewers gate the transition from "code change written" to "task done."
 
 ## What a lane provides
 
@@ -26,41 +26,41 @@ To be a kanban worker lane, an integration must provide three things:
 
 ### 1. An assignee string
 
-The dispatcher matches `task.assignee` against either a Kunomax agent name (the default lane shape) or a registered non-spawnable identifier (the plugin lane shape — see [Adding an external CLI worker lane](#adding-an-external-cli-worker-lane) below). Tasks whose assignee doesn't resolve are left on `ready` with a `skipped_nonspawnable` event so a board operator can fix them; they are not silently dropped or executed by an arbitrary fallback.
+The dispatcher matches `task.assignee` against either a Max agent name (the default lane shape) or a registered non-spawnable identifier (the plugin lane shape — see [Adding an external CLI worker lane](#adding-an-external-cli-worker-lane) below). Tasks whose assignee doesn't resolve are left on `ready` with a `skipped_nonspawnable` event so a board operator can fix them; they are not silently dropped or executed by an arbitrary fallback.
 
 ### 2. A spawn mechanism
 
-For Kunomax agent lanes, the dispatcher's `_default_spawn` runs `kunomax -p <assignee> chat -q <prompt>` (or the equivalent module form when the `kunomax` shim isn't on `$PATH`) inside the task's pinned workspace, with these env vars set:
+For Max agent lanes, the dispatcher's `_default_spawn` runs `max -p <assignee> chat -q <prompt>` (or the equivalent module form when the `max` shim isn't on `$PATH`) inside the task's pinned workspace, with these env vars set:
 
 | Variable | Carries |
 |---|---|
-| `KUNOMAX_KANBAN_TASK` | the task id the worker is operating on |
-| `KUNOMAX_KANBAN_DB` | absolute path to the per-board SQLite file |
-| `KUNOMAX_KANBAN_BOARD` | board slug |
-| `KUNOMAX_KANBAN_WORKSPACES_ROOT` | root of the board's workspace tree |
-| `KUNOMAX_KANBAN_WORKSPACE` | absolute path to *this* task's workspace |
-| `KUNOMAX_KANBAN_RUN_ID` | the current run's id (for the lifecycle gate) |
-| `KUNOMAX_KANBAN_CLAIM_LOCK` | the claim lock string (`<host>:<pid>:<uuid>`) |
-| `KUNOMAX_PROFILE` | the worker's own agent name (for `kanban_comment` author attribution) |
-| `KUNOMAX_TENANT` | tenant namespace, if the task has one |
+| `MAX_KANBAN_TASK` | the task id the worker is operating on |
+| `MAX_KANBAN_DB` | absolute path to the per-board SQLite file |
+| `MAX_KANBAN_BOARD` | board slug |
+| `MAX_KANBAN_WORKSPACES_ROOT` | root of the board's workspace tree |
+| `MAX_KANBAN_WORKSPACE` | absolute path to *this* task's workspace |
+| `MAX_KANBAN_RUN_ID` | the current run's id (for the lifecycle gate) |
+| `MAX_KANBAN_CLAIM_LOCK` | the claim lock string (`<host>:<pid>:<uuid>`) |
+| `MAX_PROFILE` | the worker's own agent name (for `kanban_comment` author attribution) |
+| `MAX_TENANT` | tenant namespace, if the task has one |
 
-For non-Kunomax lanes (registered via a plugin), the plugin supplies its own `spawn_fn` callable that gets `task`, `workspace`, and `board` and returns an optional pid for crash detection.
+For non-Max lanes (registered via a plugin), the plugin supplies its own `spawn_fn` callable that gets `task`, `workspace`, and `board` and returns an optional pid for crash detection.
 
 ### Descendant process scope
 
 A task assignment belongs to the dispatcher worker, not to every program it starts.
-Kunomax subprocess helpers carry a non-owner fence into shells, execution kernels,
+Max subprocess helpers carry a non-owner fence into shells, execution kernels,
 cron deliveries, hooks, language servers, and ordinary stdio MCP servers. Later
 children remain fenced even when a script removes the inherited task ID: CLI and
 tool mutations are rejected, rather than treating that script as an orchestrator.
 Board/database routing and workspace paths are retained. Descendants can read an
 existing board without running schema migrations; its owner must initialize it.
 The fence is scoped to the lineage's board root (the marker's value is that root, plus the
-dispatcher-pinned `KUNOMAX_KANBAN_DB`): a descendant that works against a different Kanban
-home — a test or reproduction under a scratch `KUNOMAX_HOME` — gets a normal read-write board.
+dispatcher-pinned `MAX_KANBAN_DB`): a descendant that works against a different Kanban
+home — a test or reproduction under a scratch `MAX_HOME` — gets a normal read-write board.
 
 The dispatcher explicitly grants a newly assigned worker its own scope. The managed
-Kunomax-tools MCP endpoint can likewise act for its supervising worker, while the
+Max-tools MCP endpoint can likewise act for its supervising worker, while the
 executor's ordinary shell children remain fenced. Workers may only perform lifecycle
 handoffs and attach files to their assigned task; `unblock` remains orchestrator-only.
 Cross-task comments and follow-up task creation retain their existing behavior.
@@ -102,27 +102,27 @@ The dispatcher writes per-task worker stdout/stderr to `<board-root>/logs/<task_
 - `task_events` rows carry every state transition (`promoted`, `claimed`, `heartbeat`, `completed`, `blocked`, `review_requested`, `changes_requested`, `review_reopened`, `gave_up`, `crashed`, `timed_out`, `reclaimed`, `claim_extended`).
 - `kanban_show` returns both, so a reviewer (or a follow-up worker) reading the task gets the full history without needing dashboard access.
 
-The dashboard renders run history with summaries, metadata blocks, and exit-status badges. CLI users can run `kunomax kanban tail <task_id>` to follow live, or `kunomax kanban runs <task_id>` for the historical attempt list.
+The dashboard renders run history with summaries, metadata blocks, and exit-status badges. CLI users can run `max kanban tail <task_id>` to follow live, or `max kanban runs <task_id>` for the historical attempt list.
 
 ## Existing lane shapes
 
-### Kunomax agent lane (default) [#kunomax-profile-lane-default]
+### Max agent lane (default) [#max-profile-lane-default]
 
-The shape every kanban worker takes today: the assignee is an agent name, the dispatcher spawns `kunomax -p <profile>`, the worker gets the `KANBAN_GUIDANCE` system-prompt block injected automatically, and uses the `kanban_*` tools to terminate the run. No setup beyond defining the agent.
+The shape every kanban worker takes today: the assignee is an agent name, the dispatcher spawns `max -p <profile>`, the worker gets the `KANBAN_GUIDANCE` system-prompt block injected automatically, and uses the `kanban_*` tools to terminate the run. No setup beyond defining the agent.
 
-When you create agents for your fleet, choose names that match the *role* you want the orchestrator to route to. The orchestrator (when there is one) discovers your agent names via `kunomax profile list` — there's no fixed roster the system assumes (the orchestrator side of the contract is part of the injected `KANBAN_GUIDANCE`).
+When you create agents for your fleet, choose names that match the *role* you want the orchestrator to route to. The orchestrator (when there is one) discovers your agent names via `max profile list` — there's no fixed roster the system assumes (the orchestrator side of the contract is part of the injected `KANBAN_GUIDANCE`).
 
 ### Orchestrator agent lane [#orchestrator-profile-lane]
 
-A specialisation of the agent lane: an orchestrator is a Kunomax agent whose toolset includes `kanban` but excludes `terminal` / `file` / `code` / `web` for implementation. Its job is decomposing a high-level goal into child tasks via `kanban_create` + `kanban_link` and stepping back. The orchestrator skill encodes the anti-temptation rules.
+A specialisation of the agent lane: an orchestrator is a Max agent whose toolset includes `kanban` but excludes `terminal` / `file` / `code` / `web` for implementation. Its job is decomposing a high-level goal into child tasks via `kanban_create` + `kanban_link` and stepping back. The orchestrator skill encodes the anti-temptation rules.
 
 ## Adding an external CLI worker lane
 
-Wiring a non-Kunomax CLI tool (Codex CLI, Claude Code CLI, OpenCode CLI, a local coding-model runner, etc.) as a kanban worker lane is *not yet a paved path*. The dispatcher's spawn function is pluggable (`spawn_fn` is a parameter on `dispatch_once`), and a plugin could register its own `spawn_fn` for a non-Kunomax assignee, but the surrounding integration work — wrapping the CLI's exit code into `kanban_complete` / `kanban_block` calls, mapping the CLI's workspace/sandbox conventions onto the dispatcher's `KUNOMAX_KANBAN_WORKSPACE` env, handling auth and per-CLI policy — is still per-integration design work.
+Wiring a non-Max CLI tool (Codex CLI, Claude Code CLI, OpenCode CLI, a local coding-model runner, etc.) as a kanban worker lane is *not yet a paved path*. The dispatcher's spawn function is pluggable (`spawn_fn` is a parameter on `dispatch_once`), and a plugin could register its own `spawn_fn` for a non-Max assignee, but the surrounding integration work — wrapping the CLI's exit code into `kanban_complete` / `kanban_block` calls, mapping the CLI's workspace/sandbox conventions onto the dispatcher's `MAX_KANBAN_WORKSPACE` env, handling auth and per-CLI policy — is still per-integration design work.
 
 If you're considering adding a CLI lane, open an issue describing the specific CLI and the workflow you're trying to enable. The contract above is the constraints any such lane must satisfy; the implementation shape (one plugin per CLI vs a generic CLI-runner plugin parameterised by config) is open.
 
-The historical issue for this is [#19931](https://github.com/aurotrone/kunomax/issues/19931) and the closed-not-merged Codex-specific PR [#19924](https://github.com/aurotrone/kunomax/pull/19924) — those describe the original architecture proposal but didn't land a runner.
+The historical issue for this is [#19931](https://github.com/aurotrone/max/issues/19931) and the closed-not-merged Codex-specific PR [#19924](https://github.com/aurotrone/max/pull/19924) — those describe the original architecture proposal but didn't land a runner.
 
 ## Failure modes the dispatcher handles
 
@@ -132,13 +132,13 @@ So lane authors don't have to reimplement these:
 - **Crashed worker** — a worker whose host-local PID has vanished is detected by `detect_crashed_workers` and reaped; the task increments `consecutive_failures` and may auto-block when the breaker trips.
 - **Run-level retry** — when a task is retried (post-block, post-crash, post-reclaim), the worker can use the `expected_run_id` parameter on terminating tools to fail fast if its own run was already superseded.
 - **Per-task max runtime** — `task.max_runtime_seconds` hard-caps wall-clock time per run, regardless of PID liveness. Catches genuinely-deadlocked workers that the live-PID extension would otherwise keep running.
-- **Stranded-task detection** — a ready task whose assignee never produces a claim within `kanban.stranded_threshold_seconds` (default 30 min) shows up in `kunomax kanban diagnostics` as a `stranded_in_ready` warning. Severity escalates to error at 2x the threshold and critical at 6x. Catches typo'd assignees, deleted agents, and down external worker pools in one signal — identity-agnostic, no per-board allowlist to curate.
-- **Dead attempt behind an unresolved owner receipt** — a worker killed by a restart can leave an `owner_admitted` receipt the dispatcher cannot resolve, and reclaims used to be refused on that ground alone, forever: the card stayed `running`, held its agent's `kanban.max_in_progress_per_profile` slot, and the alarms named the cards queued behind it rather than the cause. The refusal now lapses as soon as nothing can be executing the attempt — the owner's process is gone or recycled, no heartbeat inside `DEFAULT_CLAIM_HEARTBEAT_MAX_STALE_SECONDS`, and every pid the run recorded (`worker_pid`, `spawned`, `worker_bound`) is dead — including runs that never wrote a `worker_bound` event. Anything unprovable (a live pid, a missing fingerprint, no recorded pid, another host's lock) still holds the claim. A card that survives even that shows up in `kunomax kanban diagnostics` as `stale_running`, escalated by age past `kanban.diagnostics.stale_running_grace_seconds` (default 1h).
-- **Running with open parents** — a `running` card whose direct parent is not `done`/`archived` (the parent reopened mid-run, or the link predates the running-child refusal) shows a `running_with_open_parents` warning: the dependency gate is not serialising the two runs and `kanban_complete` will be refused until the parent finishes. Read-only; suggests `kunomax kanban unlink`.
+- **Stranded-task detection** — a ready task whose assignee never produces a claim within `kanban.stranded_threshold_seconds` (default 30 min) shows up in `max kanban diagnostics` as a `stranded_in_ready` warning. Severity escalates to error at 2x the threshold and critical at 6x. Catches typo'd assignees, deleted agents, and down external worker pools in one signal — identity-agnostic, no per-board allowlist to curate.
+- **Dead attempt behind an unresolved owner receipt** — a worker killed by a restart can leave an `owner_admitted` receipt the dispatcher cannot resolve, and reclaims used to be refused on that ground alone, forever: the card stayed `running`, held its agent's `kanban.max_in_progress_per_profile` slot, and the alarms named the cards queued behind it rather than the cause. The refusal now lapses as soon as nothing can be executing the attempt — the owner's process is gone or recycled, no heartbeat inside `DEFAULT_CLAIM_HEARTBEAT_MAX_STALE_SECONDS`, and every pid the run recorded (`worker_pid`, `spawned`, `worker_bound`) is dead — including runs that never wrote a `worker_bound` event. Anything unprovable (a live pid, a missing fingerprint, no recorded pid, another host's lock) still holds the claim. A card that survives even that shows up in `max kanban diagnostics` as `stale_running`, escalated by age past `kanban.diagnostics.stale_running_grace_seconds` (default 1h).
+- **Running with open parents** — a `running` card whose direct parent is not `done`/`archived` (the parent reopened mid-run, or the link predates the running-child refusal) shows a `running_with_open_parents` warning: the dependency gate is not serialising the two runs and `kanban_complete` will be refused until the parent finishes. Read-only; suggests `max kanban unlink`.
 - **Legacy review dependency deadlock** — a parent sticky-blocked with `review-required:` while one or more direct children remain dependency-gated in `todo` produces an immediate `review_dependency_deadlock` error. The diagnostic is read-only: it suggests completing the finished phase or unlinking the incorrect edge but never removes a user block automatically.
 
 ## Related
 
 - [Kanban overview](./kanban) — the user-facing intro.
 - [Kanban tutorial](./kanban-tutorial) — walkthrough with the dashboard open.
-- [`KANBAN_GUIDANCE`](https://github.com/aurotrone/kunomax/blob/main/agent/prompt_builder.py) — the worker + orchestrator lifecycle injected into every kanban worker's system prompt.
+- [`KANBAN_GUIDANCE`](https://github.com/aurotrone/max/blob/main/agent/prompt_builder.py) — the worker + orchestrator lifecycle injected into every kanban worker's system prompt.

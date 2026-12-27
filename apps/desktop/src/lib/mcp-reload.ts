@@ -1,4 +1,4 @@
-import type { ReloadMcpResult } from '@kunomax/shared'
+import type { ReloadMcpResult } from '@max/shared'
 
 import { translateNow } from '@/i18n'
 import { notify } from '@/store/notifications'

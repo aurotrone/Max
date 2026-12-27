@@ -2,7 +2,7 @@
 
 Runs commands in Vercel cloud sandboxes through the shared ``BaseEnvironment``
 shell contract. With persistence enabled, task-scoped snapshot ids are stored
-under ``KUNOMAX_HOME`` and new sandboxes are restored from them on task reuse.
+under ``MAX_HOME`` and new sandboxes are restored from them on task reuse.
 """
 
 from __future__ import annotations
@@ -24,9 +24,9 @@ import httpx
 from agent.runtime_scope import bind_state, scope_for_profile
 from agent.secret_scope import (build_profile_secret_scope, get_secret_str, reset_multiplex_context, serves_routed_profile,
                                 set_multiplex_context)
-from kunomax_cli.config_defaults import DEFAULT_VERCEL_IMAGE
-from kunomax_cli.env_loader import hydrate_profile_secret_sources
-from kunomax_constants import get_default_kunomax_root, get_kunomax_home, kunomax_home_key
+from max_cli.config_defaults import DEFAULT_VERCEL_IMAGE
+from max_cli.env_loader import hydrate_profile_secret_sources
+from max_constants import get_default_max_root, get_max_home, max_home_key
 from terminal_backends.environment import BaseEnvironment, _update_json_store
 from terminal_backends.environment_output import _ThreadedProcessHandle
 from terminal_backends.file_sync import FileSyncManager, iter_sync_files, quoted_rm_command
@@ -51,7 +51,7 @@ _TOKEN_VARS = ("VERCEL_TOKEN", "VERCEL_PROJECT_ID", "VERCEL_TEAM_ID")
 
 def _ensure_vercel_sdk() -> None:
     """Lazy-install vercel SDK on demand. Idempotent."""
-    # The SDK (>=0.7) ships default-on telemetry; Kunomax policy is opt-in only, so disable it
+    # The SDK (>=0.7) ships default-on telemetry; Max policy is opt-in only, so disable it
     # before the SDK is imported. setdefault: an explicit user value is never overridden.
     os.environ.setdefault("VERCEL_TELEMETRY_DISABLED", "1")
     try:
@@ -123,7 +123,7 @@ def _result_parts(result: Any) -> tuple[str, int]:
 
 
 def _snapshot_store() -> Path:
-    return get_kunomax_home() / "vercel_sandbox_snapshots.json"
+    return get_max_home() / "vercel_sandbox_snapshots.json"
 
 
 def _load_snapshots() -> dict:
@@ -159,7 +159,7 @@ def _sandbox_status_type() -> type[SandboxStatus]:
 
 
 def _sandbox_resources(cpu: float, memory: int) -> Any:
-    """The SDK resource request for Kunomax' ``container_cpu``/``container_memory``.
+    """The SDK resource request for Max' ``container_cpu``/``container_memory``.
 
     Vercel sizes memory from the vCPU count (2048 MB each) and offers 1 or an even number of vCPUs
     up to 32; the SDK rejects odd counts and the 0.7.2 SDK does not enforce the maximum, so with a
@@ -185,7 +185,7 @@ class RoutedCredentialsMissing(ValueError):
         super().__init__(
             f"VERCEL_TOKEN, VERCEL_PROJECT_ID and VERCEL_TEAM_ID are not all set for this profile (missing "
             f"{', '.join(missing)}): add them to this profile's .env (or its secret source). Another profile's "
-            "Vercel credentials are never used for it, and VERCEL_OIDC_TOKEN serves only a single-profile Kunomax.")
+            "Vercel credentials are never used for it, and VERCEL_OIDC_TOKEN serves only a single-profile Max.")
 
 
 def _routed_credentials() -> dict[str, str]:
@@ -211,14 +211,14 @@ def _routed_credentials() -> dict[str, str]:
 
 def multiplexed_gateway_credentials(home: Path) -> dict[str, str]:
     """``_routed_credentials()`` for profile *home* as the default profile's multi-profile gateway runs it, for a
-    process that is not that gateway (``kunomax doctor``, ``kunomax status``). Raises ``RoutedCredentialsMissing``.
+    process that is not that gateway (``max doctor``, ``max status``). Raises ``RoutedCredentialsMissing``.
 
     That gateway binds ``owner_secret_scope`` as seen from ITS process: the default profile's ``.env`` and
     secret sources over the gateway's launch env (this process's env stands in for it), and any other
     profile's own ``.env`` and secret sources only, hydrated first; a shell export or the launch profile's
     value never reaches a named profile. The scope is built before multiplex semantics are entered, so
     reading the launch env here never freezes this process's launch snapshot."""
-    if kunomax_home_key(home) == kunomax_home_key(get_default_kunomax_root()):
+    if max_home_key(home) == max_home_key(get_default_max_root()):
         secrets = launch_secret_scope(home)
     else:
         hydrate_profile_secret_sources(home)
@@ -278,8 +278,8 @@ class VercelSandboxEnvironment(BaseEnvironment):
             raise RuntimeError("Vercel sandbox is not attached")
         return self._sandbox
 
-    def _remote_kunomax_dir(self) -> str:
-        return f"{self._remote_home.rstrip('/')}/.kunomax"
+    def _remote_max_dir(self) -> str:
+        return f"{self._remote_home.rstrip('/')}/.max"
 
     def _create_sandbox(self) -> Sandbox:
         _ensure_vercel_sdk()
@@ -309,7 +309,7 @@ class VercelSandboxEnvironment(BaseEnvironment):
         cwd = self._require_sandbox().sandbox.cwd
         self._workspace_root = cwd if cwd.startswith("/") else DEFAULT_VERCEL_CWD
         self._remote_home = self._detect_remote_home()
-        container_base = self._remote_kunomax_dir()
+        container_base = self._remote_max_dir()
         self._sync_manager = FileSyncManager(
             get_files_fn=lambda: iter_sync_files(container_base),
             upload_fn=lambda host_path, remote_path: self._vercel_bulk_upload([(host_path, remote_path)]),
@@ -415,8 +415,8 @@ class VercelSandboxEnvironment(BaseEnvironment):
             self._run_checked(quoted_rm_command(remote_paths), "delete")
 
     def _vercel_bulk_download(self, dest_tar_path: Path) -> None:
-        archive_member = self._remote_kunomax_dir().lstrip("/")
-        remote_tar = f"/tmp/.kunomax_sync.{os.getpid()}.tar"  # no-tmp: ok — remote sandbox path
+        archive_member = self._remote_max_dir().lstrip("/")
+        remote_tar = f"/tmp/.max_sync.{os.getpid()}.tar"  # no-tmp: ok — remote sandbox path
         sandbox = self._require_sandbox()
         try:
             # --exclude: live sockets cannot be archived ("socket ignored") and must not fail the download.

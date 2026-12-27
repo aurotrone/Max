@@ -116,15 +116,15 @@ def _check_frontmatter(frontmatter: dict[str, Any], skill_dir: Optional[Path]) -
         if key not in frontmatter:
             yield _warn("missing-metadata", f"frontmatter is missing '{key}'; every peer skill has it.")
     meta = frontmatter.get("metadata")
-    kunomax_meta = meta.get("kunomax") if isinstance(meta, dict) else None
-    if not isinstance(kunomax_meta, dict):
-        yield _warn("missing-metadata", "frontmatter is missing metadata.kunomax.{tags, related_skills}.")
-    elif "tags" not in kunomax_meta:
-        yield _warn("missing-metadata", "metadata.kunomax.tags is missing.")
+    max_meta = meta.get("max") if isinstance(meta, dict) else None
+    if not isinstance(max_meta, dict):
+        yield _warn("missing-metadata", "frontmatter is missing metadata.max.{tags, related_skills}.")
+    elif "tags" not in max_meta:
+        yield _warn("missing-metadata", "metadata.max.tags is missing.")
     author = str(frontmatter.get("author", ""))
-    if author and author.strip().lower() in ("kunomax", "agent", "kunomax agent") and (
-        author != "Kunomax Agent"):
-        yield _warn("author-caps", f"author '{author}' should be 'Kunomax Agent' (proper caps) "
+    if author and author.strip().lower() in ("max", "agent", "max agent") and (
+        author != "Max Agent"):
+        yield _warn("author-caps", f"author '{author}' should be 'Max Agent' (proper caps) "
                     f"or a real contributor name.")
     platforms = frontmatter.get("platforms")
     if platforms:

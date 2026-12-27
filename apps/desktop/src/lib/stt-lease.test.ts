@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ResolvedOwner } from '@/kunomax'
+import type { ResolvedOwner } from '@/max'
 
 const setSttLease = vi.fn(async (_lease: string, _active: boolean, _owner: ResolvedOwner) => ({ ok: true }))
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   setSttLease: (lease: string, active: boolean, owner: ResolvedOwner) => setSttLease(lease, active, owner)
 }))
 

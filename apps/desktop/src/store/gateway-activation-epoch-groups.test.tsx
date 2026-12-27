@@ -5,22 +5,22 @@
 // `groups.capabilities` answer is discarded by its own fence and the UI stays in
 // `checking` forever (New Group Chat: two bots ticked, Create disabled, no warning).
 // No mock of the epoch: the real beginGatewayActivation runs.
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
-import { host } from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
+import { host } from '@max/plugin-sdk'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { groupCreationSource, useGroupCapability } from '@/plugins/kunomax-bots/canonical-group-capabilities'
-import { CreateGroupChatDialog } from '@/plugins/kunomax-bots/create-dialog'
-import { GroupChatWorkspace } from '@/plugins/kunomax-bots/group-chat-view'
+import { groupCreationSource, useGroupCapability } from '@/plugins/max-bots/canonical-group-capabilities'
+import { CreateGroupChatDialog } from '@/plugins/max-bots/create-dialog'
+import { GroupChatWorkspace } from '@/plugins/max-bots/group-chat-view'
 import { ensureGatewayForProfile } from '@/store/gateway'
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
   const { en } = await import('@/i18n/en')
-  const { translateBots } = await import('@/plugins/kunomax-bots/i18n-test-helper')
+  const { translateBots } = await import('@/plugins/max-bots/i18n-test-helper')
 
   return {
     ...sdk,
@@ -39,7 +39,7 @@ vi.mock('@kunomax/plugin-sdk', async importOriginal => {
     usePluginI18n: () => translateBots
   }
 })
-vi.mock('@/plugins/kunomax-bots/group-chat-parts', async importOriginal => ({
+vi.mock('@/plugins/max-bots/group-chat-parts', async importOriginal => ({
   ...(await importOriginal<any>()),
   GroupImageControls: () => null
 }))

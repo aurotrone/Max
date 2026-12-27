@@ -19,7 +19,7 @@ afterEach((): void => {
 const baseVersion: DesktopVersionInfo = {
   appVersion: '0.19.0',
   electronVersion: '37.0.0',
-  kunomaxRoot: '/tmp/kunomax',
+  maxRoot: '/tmp/max',
   nodeVersion: '22.0.0',
   platform: 'linux'
 }
@@ -37,15 +37,15 @@ describe('VersionDetails', () => {
     { version: { source: 'nix', distribution: 'nix' }, visible: ['Build Origin', 'Nix', 'Distribution'] },
     { version: { source: 'ci', distribution: 'docker' }, visible: ['CI', 'Distribution', 'Docker'] },
     {
-      version: { distribution: 'desktop-app', kunomaxRuntime: { type: 'embedded' } },
+      version: { distribution: 'desktop-app', maxRuntime: { type: 'embedded' } },
       visible: ['Runtime', 'Embedded runtime']
     },
     {
-      version: { kunomaxRuntime: { type: 'external', source: { type: 'git', root: '/home/u/.kunomax/kunomax-agent' } } },
-      visible: ['Runtime', 'git (/home/u/.kunomax/kunomax-agent)'],
+      version: { maxRuntime: { type: 'external', source: { type: 'git', root: '/home/u/.max/max-agent' } } },
+      visible: ['Runtime', 'git (/home/u/.max/max-agent)'],
       absent: ['External (uses the machine runtime)']
     },
-    { version: { kunomaxRuntime: { type: 'external' } }, visible: ['Runtime', 'External (uses the machine runtime)'] },
+    { version: { maxRuntime: { type: 'external' } }, visible: ['Runtime', 'External (uses the machine runtime)'] },
     {
       version: { distribution: 'desktop-app', updateMechanism: 'microsoft-store' },
       visible: ['Distribution', 'Microsoft Store'],
@@ -68,7 +68,7 @@ describe('VersionDetails', () => {
       visible: ['Desktop app (installer)'],
       absent: ['Desktop app (MSIX)', 'Microsoft Store']
     },
-    // `kunomax desktop` packs the same bootstrap payload from a source checkout;
+    // `max desktop` packs the same bootstrap payload from a source checkout;
     // a locally built stamp names the source install, never the installer.
     {
       version: {
@@ -78,12 +78,12 @@ describe('VersionDetails', () => {
         source: 'local',
         installedByScript: true
       },
-      visible: ['Source (install script) + kunomax desktop'],
+      visible: ['Source (install script) + max desktop'],
       absent: ['Desktop app (installer)']
     },
     {
       version: { distribution: 'desktop-app', updateMechanism: 'self', payload: 'bootstrap', source: 'local' },
-      visible: ['Source + kunomax desktop'],
+      visible: ['Source + max desktop'],
       absent: ['Desktop app (installer)']
     },
     // install.sh / install.ps1 checkout (receipt present) vs a manual git
@@ -129,11 +129,11 @@ describe('VersionDetails', () => {
   })
 
   it('opens the commit URL via the system-browser bridge without opening a preview tab', async () => {
-    const openExternal: Mock<Window['kunomaxDesktop']['openExternal']> = vi
-      .fn<Window['kunomaxDesktop']['openExternal']>()
+    const openExternal: Mock<Window['maxDesktop']['openExternal']> = vi
+      .fn<Window['maxDesktop']['openExternal']>()
       .mockResolvedValue(undefined)
 
-    vi.stubGlobal('kunomaxDesktop', { openExternal } satisfies Pick<Window['kunomaxDesktop'], 'openExternal'>)
+    vi.stubGlobal('maxDesktop', { openExternal } satisfies Pick<Window['maxDesktop'], 'openExternal'>)
 
     render(
       <I18nProvider configClient={null} initialLocale="en">
@@ -145,7 +145,7 @@ describe('VersionDetails', () => {
 
     await waitFor(() => {
       expect(openExternal).toHaveBeenCalledWith(
-        'https://github.com/aurotrone/kunomax/commit/d233b6d7a9c5b79288e48dfb3b29e2ead106ac73'
+        'https://github.com/aurotrone/max/commit/d233b6d7a9c5b79288e48dfb3b29e2ead106ac73'
       )
     })
     expect($previewTabs.get()).toHaveLength(0)

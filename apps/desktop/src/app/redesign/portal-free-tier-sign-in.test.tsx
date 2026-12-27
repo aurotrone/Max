@@ -7,7 +7,7 @@ import { $freeTierSignIn } from '@/store/free-tier-sign-in'
 import { $globalNavCollapsed } from '@/store/global-nav'
 import { setInterfaceMode } from '@/store/interface-mode'
 import { markOnboardingDecided } from '@/store/onboarding-presence'
-import type { FreeTierStatus } from '@/types/kunomax'
+import type { FreeTierStatus } from '@/types/max'
 
 import { $widthClass } from './breakpoints'
 import { PortalFreeTierSignIn } from './portal-free-tier-sign-in'

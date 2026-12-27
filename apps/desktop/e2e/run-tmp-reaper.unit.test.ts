@@ -29,7 +29,7 @@ function exited(child: ChildProcess): Promise<NodeJS.Signals | null> {
 /** A stand-in backend: a real process whose environment names `root` the way a sandbox gateway's does. */
 function backendUnder(root: string): ChildProcess {
   const child = spawn('sleep', ['300'], {
-    env: { PATH: process.env.PATH, KUNOMAX_E2E_RUN_TMP: root, KUNOMAX_HOME: path.join(root, 'sandbox', 'kunomax-home') },
+    env: { PATH: process.env.PATH, MAX_E2E_RUN_TMP: root, MAX_HOME: path.join(root, 'sandbox', 'max-home') },
     stdio: 'ignore'
   })
 

@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatRefValue, kunomaxDirectiveFormatter } from './directive-text'
+import { formatRefValue, maxDirectiveFormatter } from './directive-text'
 
 describe('formatRefValue', () => {
   it('distinguishes generated paths from prose and persisted image spellings', () => {
     for (const name of ['notes!', 'notes,', 'notes.', 'notes;', 'notes?', 'notes?!']) {
       for (const type of ['file', 'folder']) {
-        const token = kunomaxDirectiveFormatter.serialize({ type, id: name, label: name })
-        expect(kunomaxDirectiveFormatter.parse(token)).toMatchObject([{ type, id: name }])
+        const token = maxDirectiveFormatter.serialize({ type, id: name, label: name })
+        expect(maxDirectiveFormatter.parse(token)).toMatchObject([{ type, id: name }])
       }
       expect(formatRefValue(name, 'image')).toBe(name)
       expect(formatRefValue(name)).toBe(name)
     }
-    expect(kunomaxDirectiveFormatter.parse('see @file:notes.')[1]).toMatchObject({ id: 'notes' })
+    expect(maxDirectiveFormatter.parse('see @file:notes.')[1]).toMatchObject({ id: 'notes' })
   })
 
   it('leaves simple paths untouched', () => {
@@ -29,9 +29,9 @@ describe('formatRefValue', () => {
   })
 })
 
-describe('kunomaxDirectiveFormatter.parse', () => {
+describe('maxDirectiveFormatter.parse', () => {
   it('keeps quoted file paths whole when parsing', () => {
-    const segments = kunomaxDirectiveFormatter.parse('see @image:`apple-touch-icon (1).png` for the icon')
+    const segments = maxDirectiveFormatter.parse('see @image:`apple-touch-icon (1).png` for the icon')
 
     expect(segments).toEqual([
       { kind: 'text', text: 'see ' },
@@ -41,7 +41,7 @@ describe('kunomaxDirectiveFormatter.parse', () => {
   })
 
   it('still parses unquoted paths', () => {
-    const segments = kunomaxDirectiveFormatter.parse('@file:src/main.tsx the entry point')
+    const segments = maxDirectiveFormatter.parse('@file:src/main.tsx the entry point')
 
     // The label keeps its directory: it's the same string the `@` popover row
     // showed, and a bare `main.tsx` can't tell two files apart.
@@ -52,8 +52,8 @@ describe('kunomaxDirectiveFormatter.parse', () => {
   })
 
   it('preserves punctuation inside quoted values but trims bare sentence punctuation', () => {
-    const quoted = kunomaxDirectiveFormatter.parse('see @file:`report!` now')
-    const bare = kunomaxDirectiveFormatter.parse('see @file:report! now')
+    const quoted = maxDirectiveFormatter.parse('see @file:`report!` now')
+    const bare = maxDirectiveFormatter.parse('see @file:report! now')
 
     expect(quoted).toEqual([
       { kind: 'text', text: 'see ' },
@@ -68,7 +68,7 @@ describe('kunomaxDirectiveFormatter.parse', () => {
   })
 
   it('parses session links with profile/id values', () => {
-    const segments = kunomaxDirectiveFormatter.parse('see @session:work/20260101_abc123 next')
+    const segments = maxDirectiveFormatter.parse('see @session:work/20260101_abc123 next')
 
     expect(segments).toEqual([
       { kind: 'text', text: 'see ' },
@@ -80,7 +80,7 @@ describe('kunomaxDirectiveFormatter.parse', () => {
 
 describe('inline skill references', () => {
   const skills = (text: string) =>
-    [...kunomaxDirectiveFormatter.parse(text)]
+    [...maxDirectiveFormatter.parse(text)]
       .filter(segment => segment.kind === 'mention' && segment.type === 'skill')
       .map(segment => (segment.kind === 'mention' ? segment.id : ''))
 
@@ -89,7 +89,7 @@ describe('inline skill references', () => {
   })
 
   it('keeps the surrounding prose as text around the chip', () => {
-    const segments = kunomaxDirectiveFormatter.parse('tidy this with /clean thanks')
+    const segments = maxDirectiveFormatter.parse('tidy this with /clean thanks')
 
     expect(segments).toEqual([
       { kind: 'text', text: 'tidy this with ' },
@@ -115,7 +115,7 @@ describe('inline skill references', () => {
   })
 
   it('parses a skill chip alongside an @ reference', () => {
-    const mentions = [...kunomaxDirectiveFormatter.parse('run /clean on @file:`src/a.ts`')].filter(
+    const mentions = [...maxDirectiveFormatter.parse('run /clean on @file:`src/a.ts`')].filter(
       segment => segment.kind === 'mention'
     )
 

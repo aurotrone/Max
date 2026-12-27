@@ -1,9 +1,9 @@
 import os, sys, asyncio, json, tempfile, types
 from pathlib import Path
 
-ROOT = os.environ.get("KUNOMAX_EVAL_REPO", str(Path(__file__).resolve().parents[2]))
+ROOT = os.environ.get("MAX_EVAL_REPO", str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, ROOT)
-HOME = Path(os.environ["KUNOMAX_HOME"])
+HOME = Path(os.environ["MAX_HOME"])
 HOME.mkdir(parents=True, exist_ok=True)
 (HOME / "config.yaml").write_text(
     "display:\n  background_process_notifications: concise\n"

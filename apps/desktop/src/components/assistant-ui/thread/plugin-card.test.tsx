@@ -13,7 +13,7 @@ import { registry } from '@/contrib/registry'
 import { type ChatMessage, toChatMessages } from '@/lib/chat-messages'
 import { toRuntimeMessage } from '@/lib/chat-runtime'
 import { TRANSCRIPT_DIRECTIVE_AREA, type TranscriptDirectiveContribution } from '@/lib/transcript-directives'
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
 import { stubThreadEnvironment } from '../test-utils'
 

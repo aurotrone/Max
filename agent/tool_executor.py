@@ -66,7 +66,7 @@ from tools.results import (
     extract_persisted_path,
 )
 from tools.results import BudgetConfig, DEFAULT_BUDGET, budget_for_context_window
-from kunomax_cli.observability.shared_metrics_efficiency import note_tool_result, record_tool_batch
+from max_cli.observability.shared_metrics_efficiency import note_tool_result, record_tool_batch
 
 
 def _noop_release_skill_view(*_args: Any, **_kwargs: Any) -> None:
@@ -201,13 +201,13 @@ def _parse_tool_arguments(raw_arguments: Any) -> tuple[dict, Optional[str]]:
 
 def _resolve_concurrent_tool_timeout() -> float | None:
     """Per-batch concurrent deadline: ``timeouts.tools.concurrent_batch`` wins,
-    ``KUNOMAX_CONCURRENT_TOOL_TIMEOUT_S`` is the legacy bridge, ``0``/negative disables."""
+    ``MAX_CONCURRENT_TOOL_TIMEOUT_S`` is the legacy bridge, ``0``/negative disables."""
     from agent.deadline import resolve_timeout
 
     return resolve_timeout(
         "tools.concurrent_batch",
         default=_DEFAULT_CONCURRENT_TOOL_TIMEOUT_S,
-        env_var="KUNOMAX_CONCURRENT_TOOL_TIMEOUT_S",
+        env_var="MAX_CONCURRENT_TOOL_TIMEOUT_S",
     )
 
 
@@ -244,7 +244,7 @@ def _flush_session_db_after_tool_progress(agent, messages: list, *, stage: str, 
 def _image_generate_parallel_limit() -> int:
     """Configured image-generation parallelism cap (conservative: backend bursts hit rate limits)."""
     try:
-        from kunomax_cli.config import load_config
+        from max_cli.config import load_config
 
         cfg = load_config() or {}
         image_gen = cfg.get("image_gen") if isinstance(cfg, dict) else None
@@ -534,7 +534,7 @@ class _ConcurrentToolAuthorizationGate:
             # (#65673). Auth failures park here too rather than returning. Returning ends the run task, and
             # with it the only listener on ``_reconnect_event`` — so a 401 on the very first connect left
             # the server unrevivable for the life of the process, even after the user re-authenticated with
-            # ``kunomax mcp login``. Parking keeps the task alive so the 300s self-probe (and an explicit
+            # ``max mcp login``. Parking keeps the task alive so the 300s self-probe (and an explicit
             # /mcp refresh) can pick up fresh tokens.
             logger.warning(
                 "authorization gate lock not acquired after %.1fs "
@@ -644,7 +644,7 @@ def _pre_tool_block(agent, ref: _ToolCallRef):
     """Run ``pre_tool_call`` plugin hooks; returns ``(block_message, final_args)`` with any
     hook-modified args applied. Hook failures never block."""
     try:
-        from kunomax_cli.plugins import _dispatch_pre_tool_call_hooks
+        from max_cli.plugins import _dispatch_pre_tool_call_hooks
 
         block_msg, modified_args = _dispatch_pre_tool_call_hooks(
             ref.name,
@@ -663,7 +663,7 @@ def _dispatch_authorized_once(
     authorization_gate: _ConcurrentToolAuthorizationGate | None, emit_tool_start: bool = True,
     sdk_wrappers: list[Callable] | None = None, original_args: dict[str, Any] | None = None,
 ) -> Any:
-    """Kunomax policy (scope → plugin pre-hooks → pruned-arg check → guardrails) then the one real dispatch.
+    """Max policy (scope → plugin pre-hooks → pruned-arg check → guardrails) then the one real dispatch.
 
     Plugin ``modify`` hooks may rewrite ``ref.args`` (mirrored into ``state.args``).
     ``begin_execution`` (concurrent start-order gate) is advanced exactly once on every
@@ -751,7 +751,7 @@ def _dispatch_authorized_once(
 
     if not sdk_wrappers:
         return dispatch(ref.args)
-    from kunomax_cli.middleware import run_checked_tool_execution
+    from max_cli.middleware import run_checked_tool_execution
 
     result = run_checked_tool_execution(
         ref.name, ref.args, dispatch, wrappers=sdk_wrappers, original_args=original_args,
@@ -778,9 +778,9 @@ def _run_agent_tool_execution_middleware(
     authorization_gate: _ConcurrentToolAuthorizationGate | None = None,
     emit_tool_start: bool = True,
 ) -> _ManagedToolResult:
-    """Run Relay rewrites before Kunomax policy and dispatch exactly once."""
+    """Run Relay rewrites before Max policy and dispatch exactly once."""
     from agent import relay_tools
-    from kunomax_cli import middleware
+    from max_cli import middleware
 
     trace = middleware_trace if middleware_trace is not None else []
     state = _ManagedToolResult(result=None, args=function_args, middleware_trace=trace, blocked=False, dispatched=False)
@@ -792,7 +792,7 @@ def _run_agent_tool_execution_middleware(
         nonlocal claimed
         with dispatch_lock:
             if claimed:
-                raise RuntimeError("Kunomax tool execution callback invoked more than once")
+                raise RuntimeError("Max tool execution callback invoked more than once")
             claimed = True
             state.args = final_args
         return _dispatch_authorized_once(
@@ -810,7 +810,7 @@ def _run_agent_tool_execution_middleware(
     from agent.tool_attempts import bind_attempt_recorder
     _authorized_dispatch = bind_prepared_dispatch(bind_attempt_recorder(_authorized_dispatch))
 
-    def _kunomax_pipeline(relay_args: dict[str, Any]) -> Any:
+    def _max_pipeline(relay_args: dict[str, Any]) -> Any:
         ids = tool_hook_ids(agent, effective_task_id, tool_call_id)
         try:
             request_result = middleware.apply_tool_request_middleware(
@@ -832,7 +832,7 @@ def _run_agent_tool_execution_middleware(
     state.result, _relay_args = relay_tools.execute(
         function_name,
         function_args,
-        _kunomax_pipeline,
+        _max_pipeline,
         session_id=str(getattr(agent, "session_id", "") or ""),
         tool_call_id=tool_call_id or None,
         metadata={
@@ -1114,7 +1114,7 @@ def _commit_tool_result(
     pre-persist content for UI previews) or ``None`` when the flush failed (stop the batch).
     """
     function_name, function_args, tool_call_id, effective_task_id = ref.name, ref.args, ref.call_id, ref.task_id
-    from kunomax_cli.observability.shared_metrics_harness import observe_tool_outcome
+    from max_cli.observability.shared_metrics_harness import observe_tool_outcome
 
     observe_tool_outcome(agent, function_name, is_error)
     if not (blocked or is_error):

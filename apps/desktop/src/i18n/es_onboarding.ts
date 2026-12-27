@@ -1,12 +1,12 @@
 import type { TranslationOverrides } from './define-locale'
 
 export const esOnboarding: TranslationOverrides['onboarding'] = {
-  headerTitle: 'Vamos a configurar Kunomax Agent',
+  headerTitle: 'Vamos a configurar Max Agent',
   headerDesc: 'Conecta un proveedor de modelo para empezar a chatear. La mayoría de opciones requieren un clic.',
-  preparingInstall: 'Kunomax está terminando la instalación. En el primer inicio suele tardar menos de un minuto.',
-  starting: 'Iniciando Kunomax…',
+  preparingInstall: 'Max está terminando la instalación. En el primer inicio suele tardar menos de un minuto.',
+  starting: 'Iniciando Max…',
   setupSlowTitle: 'La configuración está tardando más de lo habitual.',
-  setupSlowBody: 'Kunomax sigue iniciándose en segundo plano.',
+  setupSlowBody: 'Max sigue iniciándose en segundo plano.',
   continueWithoutSetup: 'Continuar sin configurar',
   lookingUpProviders: 'Buscando proveedores...',
   collapse: 'Contraer',
@@ -15,7 +15,7 @@ export const esOnboarding: TranslationOverrides['onboarding'] = {
   chooseLater: 'Elegiré un proveedor más tarde',
   recommended: 'Recomendado',
   connected: 'Conectado',
-  featuredPitch: 'Una suscripción, más de 300 modelos frontier: la forma recomendada de usar Kunomax',
+  featuredPitch: 'Una suscripción, más de 300 modelos frontier: la forma recomendada de usar Max',
   fireworksPitch: 'API directa de modelos: modelos frontier alojados en Fireworks',
   localModelsTitle: 'Ejecutar modelos localmente',
   localModelsPitch: 'Sin cuenta: descarga un modelo y ejecútalo en este equipo',
@@ -45,7 +45,7 @@ export const esOnboarding: TranslationOverrides['onboarding'] = {
     local: {
       short: 'autohospedado',
       description:
-        'Apunta Kunomax a un endpoint local o autohospedado compatible con OpenAI (vLLM, llama.cpp, Ollama, etc.).'
+        'Apunta Max a un endpoint local o autohospedado compatible con OpenAI (vLLM, llama.cpp, Ollama, etc.).'
     }
   },
   backToSignIn: 'Volver al inicio de sesión',
@@ -59,7 +59,7 @@ export const esOnboarding: TranslationOverrides['onboarding'] = {
   update: 'Actualizar',
   flowSubtitles: {
     pkce: 'Abre tu navegador para iniciar sesión y luego continúa aquí',
-    device_code: 'Abre una página de verificación en tu navegador; Kunomax se conecta automáticamente',
+    device_code: 'Abre una página de verificación en tu navegador; Max se conecta automáticamente',
     external: 'Inicia sesión una vez en tu terminal y vuelve para chatear'
   },
   startingSignIn: provider => `Iniciando sesión con ${provider}...`,
@@ -77,7 +77,7 @@ export const esOnboarding: TranslationOverrides['onboarding'] = {
   pickDifferentProvider: 'Elegir otro proveedor',
   signInWith: provider => `Iniciar sesión con ${provider}`,
   openedBrowser: provider => `Abrimos ${provider} en tu navegador.`,
-  authorizeThere: 'Autoriza Kunomax allí.',
+  authorizeThere: 'Autoriza Max allí.',
   copyAuthCode: 'Si el navegador no vuelve aquí automáticamente, copia el código de autorización o la URL de callback completa de la barra de direcciones del navegador y pégala abajo.',
   pasteAuthCode: 'Pegar código de autorización o URL de callback',
   reopenAuthPage: 'Volver a abrir página de autorización',
@@ -99,7 +99,7 @@ export const esOnboarding: TranslationOverrides['onboarding'] = {
   startChatting: 'Empezar',
   docs: provider => `Docs de ${provider}`,
   cliSignIn: {
-    intro: 'Tu navegador abre la página de inicio de sesión. Apruébala allí y Kunomax hace el resto.',
+    intro: 'Tu navegador abre la página de inicio de sesión. Apruébala allí y Max hace el resto.',
     runYourself: '¿Prefieres la terminal? Ejecuta el comando tú',
     starting: 'Abriendo la página de inicio de sesión…',
     opened:
@@ -113,10 +113,10 @@ export const esOnboarding: TranslationOverrides['onboarding'] = {
     accountAddedTitle: 'Cuenta añadida',
     signedInAgainTitle: 'Sesión iniciada',
     accountAdded: provider =>
-      `Se añadió otra cuenta de ${provider}. Kunomax pasa a la siguiente cuando una alcanza el límite de su plan.`,
+      `Se añadió otra cuenta de ${provider}. Max pasa a la siguiente cuando una alcanza el límite de su plan.`,
     signedInAgain: provider => `La cuenta de ${provider} volvió a iniciar sesión.`,
     accountsTitle: 'Cuentas',
-    accountsIntro: 'Kunomax usa una cuenta a la vez y pasa a la siguiente cuando alcanza el límite de su plan.',
+    accountsIntro: 'Max usa una cuenta a la vez y pasa a la siguiente cuando alcanza el límite de su plan.',
     addAccount: provider => `Añadir otra cuenta de ${provider}`,
     stateActive: 'En uso',
     stateReady: 'Lista',
@@ -125,6 +125,6 @@ export const esOnboarding: TranslationOverrides['onboarding'] = {
     signInAgain: 'Volver a iniciar sesión',
     remove: label => `Quitar ${label}`,
     removeDetail:
-      'Kunomax deja de usar esta cuenta y olvida su inicio de sesión en este equipo. La cuenta en sí no cambia.'
+      'Max deja de usar esta cuenta y olvida su inicio de sesión en este equipo. La cuenta en sí no cambia.'
   }
 }

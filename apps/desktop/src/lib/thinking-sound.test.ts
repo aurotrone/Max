@@ -2,9 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/store/haptics', () => ({ $hapticsMuted: { get: vi.fn(() => false) } }))
-vi.mock('@/kunomax', () => ({
-  getKunomaxConfigRecord: vi.fn(async () => ({})),
-  saveKunomaxConfig: vi.fn(async () => undefined)
+vi.mock('@/max', () => ({
+  getMaxConfigRecord: vi.fn(async () => ({})),
+  saveMaxConfig: vi.fn(async () => undefined)
 }))
 
 import { $hapticsMuted } from '@/store/haptics'

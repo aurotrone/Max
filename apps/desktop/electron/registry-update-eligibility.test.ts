@@ -1,5 +1,5 @@
 /**
- * "Update all instances" never runs `kunomax update` against a Kunomax Cloud
+ * "Update all instances" never runs `max update` against a Max Cloud
  * agent, however it was saved: as a Cloud connection or as a plain URL remote.
  */
 

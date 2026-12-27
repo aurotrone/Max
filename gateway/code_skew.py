@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from kunomax_cli._startup_fast import project_root_str
+from max_cli._startup_fast import project_root_str
 
 _PROJECT_ROOT = Path(project_root_str())
 _boot_fingerprint: str | None = None
@@ -20,9 +20,9 @@ _boot_fingerprint: str | None = None
 
 def _fingerprint() -> str | None:
     """Current checkout fingerprint via the CLI's worktree-aware git-rev reader
-    (``kunomax_cli.main`` is always already imported in a gateway process)."""
+    (``max_cli.main`` is always already imported in a gateway process)."""
     try:
-        from kunomax_cli.main import _read_git_revision_fingerprint
+        from max_cli.main import _read_git_revision_fingerprint
 
         return _read_git_revision_fingerprint(_PROJECT_ROOT)
     except Exception:

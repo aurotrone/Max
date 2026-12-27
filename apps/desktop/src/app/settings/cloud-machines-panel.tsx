@@ -44,7 +44,7 @@ import {
 import { ListRow, Pill, SectionHeading } from './primitives'
 import { SettingsCard, SettingsGroup } from './settings-card'
 
-/** The gateway's account `errorCode` for a sign-in without the Kunomax Cloud scope. */
+/** The gateway's account `errorCode` for a sign-in without the Max Cloud scope. */
 const SCOPE_REQUIRED = 'cloud_scope_required'
 
 /** A saved Cloud machine row queued for per-machine Disconnect confirmation. */
@@ -108,8 +108,8 @@ export function UseMachineAction({
 }
 
 /**
- * The Machines page's Kunomax Cloud section: how to sign in with no account, else this Kunomax's own
- * Kunomax account (a person in a team) with its machines. The gateway saves the machines as connections.
+ * The Machines page's Max Cloud section: how to sign in with no account, else this Max's own
+ * Max account (a person in a team) with its machines. The gateway saves the machines as connections.
  */
 export function CloudMachinesSection({ bridge, load, publish, retry, use }: CloudMachinesSectionProps) {
   const copy = useCloudMachinesCopy()
@@ -487,10 +487,10 @@ function hostOf(url: string): string {
 }
 
 /**
- * Everything the Saved connections section needs from Kunomax Cloud, in one place: which saved
+ * Everything the Saved connections section needs from Max Cloud, in one place: which saved
  * rows are machines Desktop saved itself, the editor's Cloud tab wiring, the Remove copy for an
  * auto-saved machine (it comes back with its account's next listing). The accounts themselves
- * are listed under the Kunomax Cloud connection mode (CloudModePanel).
+ * are listed under the Max Cloud connection mode (CloudModePanel).
  */
 export function useCloudRegistryWiring(
   editor: { id?: null | string; kind: string } | null,

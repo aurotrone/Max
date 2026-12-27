@@ -10,12 +10,12 @@
  * keeps core's header untouched.
  */
 
-import { $botChatScopes, host } from '@kunomax/plugin-sdk'
+import { $botChatScopes, host } from '@max/plugin-sdk'
 import type {
   ChatHeaderIdentity,
   ChatHeaderIdentityContribution,
   ChatHeaderIdentityProps
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 
 import { avatarColor, botAppearance, BotBadge } from './avatar'
 import { isBackfilledFacePng } from './avatar-image'

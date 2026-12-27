@@ -12,7 +12,7 @@ it('renders parent steps as links and the current page as plain text, separated 
     <PageBreadcrumb
       items={[
         { label: 'Agents', onClick: openAgents },
-        { label: 'Kunomax', onClick: openAgent },
+        { label: 'Max', onClick: openAgent },
         { label: 'Providers' }
       ]}
       label="Agents"
@@ -22,7 +22,7 @@ it('renders parent steps as links and the current page as plain text, separated 
   const breadcrumb = screen.getByRole('navigation', { name: 'Agents' })
 
   fireEvent.click(screen.getByRole('button', { name: 'Agents' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Kunomax' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Max' }))
   expect(openAgents).toHaveBeenCalledOnce()
   expect(openAgent).toHaveBeenCalledOnce()
 

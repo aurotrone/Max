@@ -14,7 +14,7 @@ function wrapDmgbuildExecFile(execFile, write = chunk => process.stderr.write(ch
       !Array.isArray(args) ||
       typeof options !== 'object' ||
       ((options?.env?.CUSTOM_DMGBUILD_PATH || process.env.CUSTOM_DMGBUILD_PATH)?.trim() &&
-        !(options?.env?.KUNOMAX_PREPARED_PACKAGING || process.env.KUNOMAX_PREPARED_PACKAGING))
+        !(options?.env?.MAX_PREPARED_PACKAGING || process.env.MAX_PREPARED_PACKAGING))
     ) {
       return execFile.apply(this, arguments)
     }

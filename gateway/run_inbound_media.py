@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from gateway.platforms.event import MessageEvent
-from kunomax_constants import get_kunomax_dir, get_kunomax_home, get_routing_process_kunomax_home, kunomax_home_key
+from max_constants import get_max_dir, get_max_home, get_routing_process_max_home, max_home_key
 from terminal_backends.credential_files import to_agent_visible_cache_path
 
 # Log-record parity with the origin module.
@@ -35,7 +35,7 @@ def observed_media_text(content: str, metadata: dict | None) -> str:
         kind = prefix.rpartition("\n")[2].partition(" '")[0].removeprefix("[")
     if not isinstance(kind, str) or kind not in _OBSERVED_DIRS:
         return content
-    root = get_kunomax_dir(f"cache/{_OBSERVED_DIRS[kind]}", f"{kind}_cache")
+    root = get_max_dir(f"cache/{_OBSERVED_DIRS[kind]}", f"{kind}_cache")
     return content if to_agent_visible_cache_path(str(root)) else f"{prefix} unavailable in this sandbox]"
 
 
@@ -91,7 +91,7 @@ def _destination(src: Path, launch: Path, active: Path) -> Path | None:
         modern, legacy = f'cache/{subdir}', f'{kind}_cache'
         for root in (launch / modern, launch / legacy):
             if src.is_relative_to(root):
-                return get_kunomax_dir(modern, legacy, home=active) / src.relative_to(root)
+                return get_max_dir(modern, legacy, home=active) / src.relative_to(root)
     if src.is_relative_to(launch / 'cache'):
         return active / src.relative_to(launch)
     return None
@@ -109,8 +109,8 @@ def rehome_inbound_media(event: MessageEvent) -> None:
     """
     if not event.media_urls:
         return
-    active, launch = Path(get_kunomax_home()), Path(get_routing_process_kunomax_home())
-    same = kunomax_home_key(active) == kunomax_home_key(launch)
+    active, launch = Path(get_max_home()), Path(get_routing_process_max_home())
+    same = max_home_key(active) == max_home_key(launch)
     failed = []
     rewritten = list(event.media_urls)
     for i, raw in enumerate(event.media_urls):

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
-import { queryClient } from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
+import { queryClient } from '@max/plugin-sdk'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { $botMeta, $lastRoster } from './data'
@@ -14,8 +14,8 @@ const { snapshot, ownerLabels } = vi.hoisted(() => ({
   ownerLabels: vi.fn()
 }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   return {
     ...sdk,

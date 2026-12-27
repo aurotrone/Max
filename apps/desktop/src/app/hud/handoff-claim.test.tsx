@@ -12,14 +12,14 @@ import { useHudHandoff } from './handoff'
 
 type HudChanged = (state: { open: boolean; sessionId: null | string }) => void
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-const initialKunomaxDesktop = desktopWindow.kunomaxDesktop
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+const initialMaxDesktop = desktopWindow.maxDesktop
 
 afterEach(() => {
-  if (initialKunomaxDesktop) {
-    desktopWindow.kunomaxDesktop = initialKunomaxDesktop
+  if (initialMaxDesktop) {
+    desktopWindow.maxDesktop = initialMaxDesktop
   } else {
-    delete desktopWindow.kunomaxDesktop
+    delete desktopWindow.maxDesktop
   }
 })
 
@@ -27,7 +27,7 @@ afterEach(() => {
 // hands its session back to the chat, so the caret must go to that chat, not into the room.
 it('puts the caret in the chat the HUD hands back to, not in a room holding the active composer', async () => {
   let emitHudChanged: HudChanged | null = null
-  desktopWindow.kunomaxDesktop = {
+  desktopWindow.maxDesktop = {
     hud: {
       onChanged: (listener: HudChanged) => {
         emitHudChanged = listener
@@ -35,7 +35,7 @@ it('puts the caret in the chat the HUD hands back to, not in a room holding the 
         return () => undefined
       }
     }
-  } as unknown as Window['kunomaxDesktop']
+  } as unknown as Window['maxDesktop']
 
   const room = window.document.createElement('section')
   window.document.body.append(room)

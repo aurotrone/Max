@@ -14,7 +14,7 @@ import {
 } from '@/store/composer-queue'
 import { reconcilePendingSubmissions } from '@/store/pending-submissions'
 import { $sessions } from '@/store/session'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { resumeParkedQueue } from './discard-lost-prompt'
 

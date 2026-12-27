@@ -6,7 +6,7 @@ import type { PortalAccent } from '@/store/portal-accent'
 
 import type { Artwork } from '../redesign/artwork'
 
-/** The redesign's first-run surfaces for someone new to Kunomax (Figma "Prod - Desktop" › Onboarding,
+/** The redesign's first-run surfaces for someone new to Max (Figma "Prod - Desktop" › Onboarding,
  *  01 Discover & sign in): the first-time splash and its "Make it yours" step, its tray entries, the
  *  empty chat's heading, the sidebar's sign-up card, and the reply to a message held
  *  until sign up. Only the redesign renders them. The destinations' names (Chats, Agents, ...) are the
@@ -65,7 +65,7 @@ export interface FirstTimeCopy {
     awayTitle: string
     awayLine: string
   }
-  /** "How's Kunomax going so far?" (Onboarding C7 18677:28705) on the new chat's landing. */
+  /** "How's Max going so far?" (Onboarding C7 18677:28705) on the new chat's landing. */
   checkIn: {
     eyebrow: string
     title: string
@@ -100,7 +100,7 @@ export interface FirstTimeCopy {
   held: {
     /** Who said what, for assistive tech. */
     you: string
-    kunomax: string
+    max: string
     /** When the held message was sent: it is always the moment before. */
     justNow: string
     title: string
@@ -134,10 +134,10 @@ export interface FirstTimeCopy {
 
 const en: FirstTimeCopy = {
   splash: {
-    eyebrow: 'Kunomax Agent',
-    title: 'Welcome to Kunomax',
+    eyebrow: 'Max Agent',
+    title: 'Welcome to Max',
     subtitle: 'Give it a task. It learns how you work and keeps going while you’re away.',
-    listLabel: 'What Kunomax does',
+    listLabel: 'What Max does',
     placeNames: { connections: 'Connections' },
     lines: {
       chats: {
@@ -149,7 +149,7 @@ const en: FirstTimeCopy = {
         example: 'e.g. a research agent that knows your industry'
       },
       routines: {
-        line: 'Set it once. Kunomax keeps checking.',
+        line: 'Set it once. Max keeps checking.',
         example: 'e.g. a table for 2 opening up, a sold-out item back in stock'
       },
       connections: {
@@ -159,11 +159,11 @@ const en: FirstTimeCopy = {
     },
     style: {
       title: 'Select your style',
-      line: 'Theme and choose your Kunomax artwork.',
+      line: 'Theme and choose your Max artwork.',
       action: 'Make it yours'
     },
     theme: {
-      eyebrow: 'Your Kunomax',
+      eyebrow: 'Your Max',
       title: 'Make it yours',
       subtitle: 'Give it a task. It learns how you work and keeps going while you’re away.',
       back: 'Back',
@@ -201,7 +201,7 @@ const en: FirstTimeCopy = {
     lookAround: 'Look around',
     start: 'Let’s get to work',
     webApp: {
-      title: 'Kunomax works in your browser too',
+      title: 'Max works in your browser too',
       body: 'Open your cloud machine’s agents from any browser, even your phone.',
       open: 'Open in browser',
       dismiss: 'Dismiss'
@@ -210,25 +210,25 @@ const en: FirstTimeCopy = {
   tray: {
     signUp: {
       title: 'Ready to get started?',
-      description: 'Your own Kunomax, set up in about a minute.',
+      description: 'Your own Max, set up in about a minute.',
       action: 'Sign up to start'
     },
     meet: {
-      title: 'Meet Kunomax',
+      title: 'Meet Max',
       description: 'See what your agent can do.',
       action: 'Open'
     },
     checkIn: {
-      title: 'How’s Kunomax going so far?',
+      title: 'How’s Max going so far?',
       description: 'Keep going with what works, or try something new.',
       action: 'Open'
     }
   },
   landing: {
-    title: 'Welcome to Kunomax Agent',
-    titlePortal: 'Welcome to Kunomax Portal',
+    title: 'Welcome to Max Agent',
+    titlePortal: 'Welcome to Max Portal',
     signUp: 'Sign up to start',
-    placeholderIdeas: 'Give Kunomax a task',
+    placeholderIdeas: 'Give Max a task',
     placeholderRetired: 'Give your agent a task',
     back: 'Welcome back.',
     subtitleRetired: 'What would you like your agent to work on?',
@@ -241,7 +241,7 @@ const en: FirstTimeCopy = {
   },
   held: {
     you: 'You',
-    kunomax: 'Kunomax',
+    max: 'Max',
     justNow: 'Just now',
     title: 'I can do that',
     body: 'Sign up and I’ll start on it right away. Your own agent will be ready in about a minute.',
@@ -254,11 +254,11 @@ const en: FirstTimeCopy = {
     subtitle: 'The sign-in window closed before we could finish.',
     listLabel: 'Where signing in stands',
     account: 'Your account',
-    accountLine: 'One account for Kunomax and Kunomax',
+    accountLine: 'One account for Max and Max',
     unverified: 'Unverified',
     request: 'Your request',
     saved: 'Saved',
-    opening: 'Opening Kunomax',
+    opening: 'Opening Max',
     openingLine: 'This should only take a moment',
     waiting: 'Waiting',
     tryAgain: 'Try again',
@@ -268,7 +268,7 @@ const en: FirstTimeCopy = {
   },
   checkIn: {
     eyebrow: 'Return visit / Check in',
-    title: 'How’s Kunomax going so far?',
+    title: 'How’s Max going so far?',
     subtitle: 'Keep going with what works, or try something new.',
     listLabel: 'Things to try',
     video: 'Turn a video into a page',
@@ -297,10 +297,10 @@ const en: FirstTimeCopy = {
 
 const fr: FirstTimeCopy = {
   splash: {
-    eyebrow: 'Kunomax Agent',
-    title: 'Bienvenue dans Kunomax',
+    eyebrow: 'Max Agent',
+    title: 'Bienvenue dans Max',
     subtitle: 'Confiez-lui une tâche. Il apprend votre façon de travailler et continue pendant votre absence.',
-    listLabel: 'Ce que fait Kunomax',
+    listLabel: 'Ce que fait Max',
     placeNames: { connections: 'Connexions' },
     lines: {
       chats: {
@@ -312,7 +312,7 @@ const fr: FirstTimeCopy = {
         example: 'ex. un agent recherche qui connaît votre secteur'
       },
       routines: {
-        line: 'Réglez-la une fois. Kunomax continue de vérifier.',
+        line: 'Réglez-la une fois. Max continue de vérifier.',
         example: 'ex. une table pour 2 qui se libère, un article épuisé de nouveau en stock'
       },
       connections: {
@@ -322,11 +322,11 @@ const fr: FirstTimeCopy = {
     },
     style: {
       title: 'Choisissez votre style',
-      line: 'Thème et illustration de votre Kunomax.',
+      line: 'Thème et illustration de votre Max.',
       action: 'À votre image'
     },
     theme: {
-      eyebrow: 'Votre Kunomax',
+      eyebrow: 'Votre Max',
       title: 'À votre image',
       subtitle: 'Confiez-lui une tâche. Il apprend votre façon de travailler et continue pendant votre absence.',
       back: 'Retour',
@@ -364,7 +364,7 @@ const fr: FirstTimeCopy = {
     lookAround: 'Jeter un œil',
     start: 'Au travail',
     webApp: {
-      title: 'Kunomax fonctionne aussi dans votre navigateur',
+      title: 'Max fonctionne aussi dans votre navigateur',
       body: 'Ouvrez les agents de votre machine cloud depuis n’importe quel navigateur, même sur votre téléphone.',
       open: 'Ouvrir dans le navigateur',
       dismiss: 'Fermer'
@@ -373,25 +373,25 @@ const fr: FirstTimeCopy = {
   tray: {
     signUp: {
       title: 'Prêt à commencer ?',
-      description: 'Votre propre Kunomax, prêt en une minute environ.',
+      description: 'Votre propre Max, prêt en une minute environ.',
       action: 'S’inscrire pour commencer'
     },
     meet: {
-      title: 'Découvrir Kunomax',
+      title: 'Découvrir Max',
       description: 'Voyez ce que votre agent sait faire.',
       action: 'Ouvrir'
     },
     checkIn: {
-      title: 'Comment se passe Kunomax jusqu’ici ?',
+      title: 'Comment se passe Max jusqu’ici ?',
       description: 'Continuez ce qui marche, ou essayez autre chose.',
       action: 'Ouvrir'
     }
   },
   landing: {
-    title: 'Bienvenue dans Kunomax Agent',
-    titlePortal: 'Bienvenue dans Kunomax Portal',
+    title: 'Bienvenue dans Max Agent',
+    titlePortal: 'Bienvenue dans Max Portal',
     signUp: 'S’inscrire pour commencer',
-    placeholderIdeas: 'Confiez une tâche à Kunomax',
+    placeholderIdeas: 'Confiez une tâche à Max',
     placeholderRetired: 'Confiez une tâche à votre agent',
     back: 'Bon retour.',
     subtitleRetired: 'Sur quoi votre agent doit-il travailler ?',
@@ -404,7 +404,7 @@ const fr: FirstTimeCopy = {
   },
   held: {
     you: 'Vous',
-    kunomax: 'Kunomax',
+    max: 'Max',
     justNow: 'À l’instant',
     title: 'Je peux m’en charger',
     body: 'Inscrivez-vous et je m’y mets tout de suite. Votre propre agent sera prêt en une minute environ.',
@@ -417,11 +417,11 @@ const fr: FirstTimeCopy = {
     subtitle: 'La fenêtre de connexion s’est fermée avant la fin.',
     listLabel: 'Où en est la connexion',
     account: 'Votre compte',
-    accountLine: 'Un seul compte pour Kunomax et Kunomax',
+    accountLine: 'Un seul compte pour Max et Max',
     unverified: 'Non vérifié',
     request: 'Votre demande',
     saved: 'Enregistrée',
-    opening: 'Ouverture de Kunomax',
+    opening: 'Ouverture de Max',
     openingLine: 'Cela ne devrait prendre qu’un instant',
     waiting: 'En attente',
     tryAgain: 'Réessayer',
@@ -431,7 +431,7 @@ const fr: FirstTimeCopy = {
   },
   checkIn: {
     eyebrow: 'Retour / Point d’étape',
-    title: 'Comment se passe Kunomax jusqu’ici ?',
+    title: 'Comment se passe Max jusqu’ici ?',
     subtitle: 'Continuez ce qui marche, ou essayez autre chose.',
     listLabel: 'Idées à essayer',
     video: 'Transformer une vidéo en page',
@@ -460,10 +460,10 @@ const fr: FirstTimeCopy = {
 
 const de: FirstTimeCopy = {
   splash: {
-    eyebrow: 'Kunomax Agent',
-    title: 'Willkommen bei Kunomax',
+    eyebrow: 'Max Agent',
+    title: 'Willkommen bei Max',
     subtitle: 'Gib ihm eine Aufgabe. Er lernt, wie du arbeitest, und macht weiter, während du weg bist.',
-    listLabel: 'Was Kunomax kann',
+    listLabel: 'Was Max kann',
     placeNames: { connections: 'Verbindungen' },
     lines: {
       chats: {
@@ -475,7 +475,7 @@ const de: FirstTimeCopy = {
         example: 'z. B. ein Rechercheagent, der deine Branche kennt'
       },
       routines: {
-        line: 'Einmal einrichten. Kunomax prüft weiter.',
+        line: 'Einmal einrichten. Max prüft weiter.',
         example: 'z. B. ein Tisch für 2, der frei wird, ein ausverkaufter Artikel wieder auf Lager'
       },
       connections: {
@@ -485,11 +485,11 @@ const de: FirstTimeCopy = {
     },
     style: {
       title: 'Wähle deinen Stil',
-      line: 'Design und Kunomax-Artwork auswählen.',
+      line: 'Design und Max-Artwork auswählen.',
       action: 'Mach es zu deinem'
     },
     theme: {
-      eyebrow: 'Dein Kunomax',
+      eyebrow: 'Dein Max',
       title: 'Mach es zu deinem',
       subtitle: 'Gib ihm eine Aufgabe. Er lernt, wie du arbeitest, und macht weiter, während du weg bist.',
       back: 'Zurück',
@@ -527,7 +527,7 @@ const de: FirstTimeCopy = {
     lookAround: 'Umschauen',
     start: 'An die Arbeit',
     webApp: {
-      title: 'Kunomax läuft auch in deinem Browser',
+      title: 'Max läuft auch in deinem Browser',
       body: 'Öffne die Agenten deiner Cloud-Maschine in jedem Browser, sogar auf deinem Handy.',
       open: 'Im Browser öffnen',
       dismiss: 'Schließen'
@@ -536,25 +536,25 @@ const de: FirstTimeCopy = {
   tray: {
     signUp: {
       title: 'Bereit loszulegen?',
-      description: 'Dein eigenes Kunomax, in etwa einer Minute eingerichtet.',
+      description: 'Dein eigenes Max, in etwa einer Minute eingerichtet.',
       action: 'Registrieren und loslegen'
     },
     meet: {
-      title: 'Kunomax kennenlernen',
+      title: 'Max kennenlernen',
       description: 'Sieh dir an, was dein Agent kann.',
       action: 'Öffnen'
     },
     checkIn: {
-      title: 'Wie läuft es bisher mit Kunomax?',
+      title: 'Wie läuft es bisher mit Max?',
       description: 'Mach weiter mit dem, was funktioniert, oder probier etwas Neues.',
       action: 'Öffnen'
     }
   },
   landing: {
-    title: 'Willkommen bei Kunomax Agent',
-    titlePortal: 'Willkommen bei Kunomax Portal',
+    title: 'Willkommen bei Max Agent',
+    titlePortal: 'Willkommen bei Max Portal',
     signUp: 'Registrieren und loslegen',
-    placeholderIdeas: 'Gib Kunomax eine Aufgabe',
+    placeholderIdeas: 'Gib Max eine Aufgabe',
     placeholderRetired: 'Gib deinem Agenten eine Aufgabe',
     back: 'Willkommen zurück.',
     subtitleRetired: 'Woran soll dein Agent arbeiten?',
@@ -567,7 +567,7 @@ const de: FirstTimeCopy = {
   },
   held: {
     you: 'Du',
-    kunomax: 'Kunomax',
+    max: 'Max',
     justNow: 'Gerade eben',
     title: 'Das kann ich erledigen',
     body: 'Registriere dich und ich lege sofort los. Dein eigener Agent ist in etwa einer Minute bereit.',
@@ -581,11 +581,11 @@ const de: FirstTimeCopy = {
     subtitle: 'Das Anmeldefenster wurde geschlossen, bevor wir fertig waren.',
     listLabel: 'Stand der Anmeldung',
     account: 'Dein Konto',
-    accountLine: 'Ein Konto für Kunomax und Kunomax',
+    accountLine: 'Ein Konto für Max und Max',
     unverified: 'Nicht bestätigt',
     request: 'Deine Anfrage',
     saved: 'Gespeichert',
-    opening: 'Kunomax wird geöffnet',
+    opening: 'Max wird geöffnet',
     openingLine: 'Das dauert nur einen Moment',
     waiting: 'Wartet',
     tryAgain: 'Erneut versuchen',
@@ -595,7 +595,7 @@ const de: FirstTimeCopy = {
   },
   checkIn: {
     eyebrow: 'Wiederbesuch / Rückfrage',
-    title: 'Wie läuft es bisher mit Kunomax?',
+    title: 'Wie läuft es bisher mit Max?',
     subtitle: 'Mach weiter mit dem, was funktioniert, oder probier etwas Neues.',
     listLabel: 'Zum Ausprobieren',
     video: 'Ein Video in eine Seite verwandeln',
@@ -624,10 +624,10 @@ const de: FirstTimeCopy = {
 
 const es: FirstTimeCopy = {
   splash: {
-    eyebrow: 'Kunomax Agent',
-    title: 'Te damos la bienvenida a Kunomax',
+    eyebrow: 'Max Agent',
+    title: 'Te damos la bienvenida a Max',
     subtitle: 'Dale una tarea. Aprende cómo trabajas y sigue mientras no estás.',
-    listLabel: 'Qué hace Kunomax',
+    listLabel: 'Qué hace Max',
     placeNames: { connections: 'Conexiones' },
     lines: {
       chats: {
@@ -639,7 +639,7 @@ const es: FirstTimeCopy = {
         example: 'p. ej. un agente de investigación que conoce tu sector'
       },
       routines: {
-        line: 'Configúrala una vez. Kunomax sigue comprobando.',
+        line: 'Configúrala una vez. Max sigue comprobando.',
         example: 'p. ej. una mesa para 2 que se libera, un artículo agotado que vuelve a estar disponible'
       },
       connections: {
@@ -649,11 +649,11 @@ const es: FirstTimeCopy = {
     },
     style: {
       title: 'Elige tu estilo',
-      line: 'Tema e ilustración de tu Kunomax.',
+      line: 'Tema e ilustración de tu Max.',
       action: 'Hazlo tuyo'
     },
     theme: {
-      eyebrow: 'Tu Kunomax',
+      eyebrow: 'Tu Max',
       title: 'Hazlo tuyo',
       subtitle: 'Dale una tarea. Aprende cómo trabajas y sigue mientras no estás.',
       back: 'Atrás',
@@ -691,7 +691,7 @@ const es: FirstTimeCopy = {
     lookAround: 'Echar un vistazo',
     start: 'Manos a la obra',
     webApp: {
-      title: 'Kunomax también funciona en tu navegador',
+      title: 'Max también funciona en tu navegador',
       body: 'Abre los agentes de tu máquina en la nube desde cualquier navegador, incluso desde tu teléfono.',
       open: 'Abrir en el navegador',
       dismiss: 'Descartar'
@@ -700,25 +700,25 @@ const es: FirstTimeCopy = {
   tray: {
     signUp: {
       title: '¿Listo para empezar?',
-      description: 'Tu propio Kunomax, listo en un minuto aproximadamente.',
+      description: 'Tu propio Max, listo en un minuto aproximadamente.',
       action: 'Regístrate para empezar'
     },
     meet: {
-      title: 'Conoce Kunomax',
+      title: 'Conoce Max',
       description: 'Mira lo que puede hacer tu agente.',
       action: 'Abrir'
     },
     checkIn: {
-      title: '¿Qué tal te va con Kunomax?',
+      title: '¿Qué tal te va con Max?',
       description: 'Sigue con lo que funciona o prueba algo nuevo.',
       action: 'Abrir'
     }
   },
   landing: {
-    title: 'Te damos la bienvenida a Kunomax Agent',
-    titlePortal: 'Te damos la bienvenida a Kunomax Portal',
+    title: 'Te damos la bienvenida a Max Agent',
+    titlePortal: 'Te damos la bienvenida a Max Portal',
     signUp: 'Regístrate para empezar',
-    placeholderIdeas: 'Dale una tarea a Kunomax',
+    placeholderIdeas: 'Dale una tarea a Max',
     placeholderRetired: 'Dale una tarea a tu agente',
     back: 'Hola de nuevo.',
     subtitleRetired: '¿En qué quieres que trabaje tu agente?',
@@ -731,7 +731,7 @@ const es: FirstTimeCopy = {
   },
   held: {
     you: 'Tú',
-    kunomax: 'Kunomax',
+    max: 'Max',
     justNow: 'Justo ahora',
     title: 'Puedo hacerlo',
     body: 'Regístrate y empiezo ahora mismo. Tu propio agente estará listo en un minuto aproximadamente.',
@@ -744,11 +744,11 @@ const es: FirstTimeCopy = {
     subtitle: 'La ventana de inicio de sesión se cerró antes de terminar.',
     listLabel: 'Estado del inicio de sesión',
     account: 'Tu cuenta',
-    accountLine: 'Una cuenta para Kunomax y Kunomax',
+    accountLine: 'Una cuenta para Max y Max',
     unverified: 'Sin verificar',
     request: 'Tu petición',
     saved: 'Guardada',
-    opening: 'Abriendo Kunomax',
+    opening: 'Abriendo Max',
     openingLine: 'Solo tardará un momento',
     waiting: 'En espera',
     tryAgain: 'Reintentar',
@@ -758,7 +758,7 @@ const es: FirstTimeCopy = {
   },
   checkIn: {
     eyebrow: 'Regreso / Consulta',
-    title: '¿Qué tal te va con Kunomax?',
+    title: '¿Qué tal te va con Max?',
     subtitle: 'Sigue con lo que funciona o prueba algo nuevo.',
     listLabel: 'Cosas para probar',
     video: 'Convertir un vídeo en una página',
@@ -787,10 +787,10 @@ const es: FirstTimeCopy = {
 
 const ja: FirstTimeCopy = {
   splash: {
-    eyebrow: 'Kunomax Agent',
-    title: 'Kunomax へようこそ',
+    eyebrow: 'Max Agent',
+    title: 'Max へようこそ',
     subtitle: 'タスクを任せてください。あなたの働き方を学び、留守の間も進め続けます。',
-    listLabel: 'Kunomax にできること',
+    listLabel: 'Max にできること',
     placeNames: { connections: '接続' },
     lines: {
       chats: {
@@ -802,7 +802,7 @@ const ja: FirstTimeCopy = {
         example: '例：業界を知っているリサーチエージェント'
       },
       routines: {
-        line: '一度設定すれば、Kunomax が確認し続けます。',
+        line: '一度設定すれば、Max が確認し続けます。',
         example: '例：2 名の席が空いたとき、売り切れ商品が再入荷したとき'
       },
       connections: {
@@ -812,11 +812,11 @@ const ja: FirstTimeCopy = {
     },
     style: {
       title: 'スタイルを選ぶ',
-      line: 'テーマと Kunomax のアートワークを選びます。',
+      line: 'テーマと Max のアートワークを選びます。',
       action: '自分好みに'
     },
     theme: {
-      eyebrow: 'あなたの Kunomax',
+      eyebrow: 'あなたの Max',
       title: '自分好みに',
       subtitle: 'タスクを任せてください。あなたの働き方を学び、留守の間も進め続けます。',
       back: '戻る',
@@ -854,7 +854,7 @@ const ja: FirstTimeCopy = {
     lookAround: '見てまわる',
     start: 'さっそく始める',
     webApp: {
-      title: 'Kunomax はブラウザでも使えます',
+      title: 'Max はブラウザでも使えます',
       body: 'クラウドマシンのエージェントを、スマートフォンを含むどのブラウザからでも開けます。',
       open: 'ブラウザで開く',
       dismiss: '閉じる'
@@ -863,25 +863,25 @@ const ja: FirstTimeCopy = {
   tray: {
     signUp: {
       title: 'さっそく始めますか？',
-      description: 'あなた専用の Kunomax を、1 分ほどで準備します。',
+      description: 'あなた専用の Max を、1 分ほどで準備します。',
       action: '登録して始める'
     },
     meet: {
-      title: 'Kunomax について',
+      title: 'Max について',
       description: 'エージェントにできることを見てみましょう。',
       action: '開く'
     },
     checkIn: {
-      title: 'Kunomax の使い心地はいかがですか？',
+      title: 'Max の使い心地はいかがですか？',
       description: 'うまくいっていることを続けるか、新しいことを試しましょう。',
       action: '開く'
     }
   },
   landing: {
-    title: 'Kunomax Agent へようこそ',
-    titlePortal: 'Kunomax Portal へようこそ',
+    title: 'Max Agent へようこそ',
+    titlePortal: 'Max Portal へようこそ',
     signUp: '登録して始める',
-    placeholderIdeas: 'Kunomax にタスクを任せる',
+    placeholderIdeas: 'Max にタスクを任せる',
     placeholderRetired: 'エージェントにタスクを任せる',
     back: 'おかえりなさい。',
     subtitleRetired: 'エージェントに何を任せますか？',
@@ -894,7 +894,7 @@ const ja: FirstTimeCopy = {
   },
   held: {
     you: 'あなた',
-    kunomax: 'Kunomax',
+    max: 'Max',
     justNow: 'たった今',
     title: 'お任せください',
     body: '登録すれば、すぐに取りかかります。あなた専用のエージェントは 1 分ほどで準備できます。',
@@ -907,11 +907,11 @@ const ja: FirstTimeCopy = {
     subtitle: '完了する前にサインイン画面が閉じました。',
     listLabel: 'サインインの状況',
     account: 'アカウント',
-    accountLine: 'Kunomax と Kunomax で共通のアカウント',
+    accountLine: 'Max と Max で共通のアカウント',
     unverified: '未確認',
     request: 'リクエスト',
     saved: '保存済み',
-    opening: 'Kunomax を開いています',
+    opening: 'Max を開いています',
     openingLine: 'すぐに終わります',
     waiting: '待機中',
     tryAgain: 'もう一度試す',
@@ -921,7 +921,7 @@ const ja: FirstTimeCopy = {
   },
   checkIn: {
     eyebrow: '再訪 / チェックイン',
-    title: 'Kunomax の使い心地はいかがですか？',
+    title: 'Max の使い心地はいかがですか？',
     subtitle: 'うまくいっていることを続けるか、新しいことを試しましょう。',
     listLabel: '試してみること',
     video: '動画をページにまとめる',
@@ -950,10 +950,10 @@ const ja: FirstTimeCopy = {
 
 const zh: FirstTimeCopy = {
   splash: {
-    eyebrow: 'Kunomax Agent',
-    title: '欢迎使用 Kunomax',
+    eyebrow: 'Max Agent',
+    title: '欢迎使用 Max',
     subtitle: '交给它一个任务。它会了解你的工作方式，并在你离开时继续推进。',
-    listLabel: 'Kunomax 能做什么',
+    listLabel: 'Max 能做什么',
     placeNames: { connections: '连接' },
     lines: {
       chats: {
@@ -965,7 +965,7 @@ const zh: FirstTimeCopy = {
         example: '例如：了解你所在行业的研究智能体'
       },
       routines: {
-        line: '设置一次，Kunomax 会持续检查。',
+        line: '设置一次，Max 会持续检查。',
         example: '例如：有 2 人桌空出来时、售罄商品重新到货时'
       },
       connections: {
@@ -975,11 +975,11 @@ const zh: FirstTimeCopy = {
     },
     style: {
       title: '选择你的风格',
-      line: '选择主题和你的 Kunomax 插画。',
+      line: '选择主题和你的 Max 插画。',
       action: '打造你的风格'
     },
     theme: {
-      eyebrow: '你的 Kunomax',
+      eyebrow: '你的 Max',
       title: '打造你的风格',
       subtitle: '交给它一个任务。它会了解你的工作方式，并在你离开时继续推进。',
       back: '返回',
@@ -1017,7 +1017,7 @@ const zh: FirstTimeCopy = {
     lookAround: '先看看',
     start: '开始工作',
     webApp: {
-      title: 'Kunomax 也能在浏览器中使用',
+      title: 'Max 也能在浏览器中使用',
       body: '在任意浏览器中打开你云端机器上的智能体，手机也可以。',
       open: '在浏览器中打开',
       dismiss: '关闭'
@@ -1026,25 +1026,25 @@ const zh: FirstTimeCopy = {
   tray: {
     signUp: {
       title: '准备好开始了吗？',
-      description: '你自己的 Kunomax，大约一分钟即可设置好。',
+      description: '你自己的 Max，大约一分钟即可设置好。',
       action: '注册并开始'
     },
     meet: {
-      title: '认识 Kunomax',
+      title: '认识 Max',
       description: '看看你的智能体能做什么。',
       action: '打开'
     },
     checkIn: {
-      title: 'Kunomax 用得怎么样？',
+      title: 'Max 用得怎么样？',
       description: '继续用顺手的，或者试试新东西。',
       action: '打开'
     }
   },
   landing: {
-    title: '欢迎使用 Kunomax Agent',
-    titlePortal: '欢迎使用 Kunomax Portal',
+    title: '欢迎使用 Max Agent',
+    titlePortal: '欢迎使用 Max Portal',
     signUp: '注册并开始',
-    placeholderIdeas: '给 Kunomax 布置任务',
+    placeholderIdeas: '给 Max 布置任务',
     placeholderRetired: '给你的智能体布置任务',
     back: '欢迎回来。',
     subtitleRetired: '你想让智能体做些什么？',
@@ -1057,7 +1057,7 @@ const zh: FirstTimeCopy = {
   },
   held: {
     you: '你',
-    kunomax: 'Kunomax',
+    max: 'Max',
     justNow: '刚刚',
     title: '这个我能做',
     body: '注册后我会立刻开始。你自己的智能体大约一分钟就能准备好。',
@@ -1070,11 +1070,11 @@ const zh: FirstTimeCopy = {
     subtitle: '登录窗口在完成前关闭了。',
     listLabel: '登录进度',
     account: '你的账户',
-    accountLine: 'Kunomax 与 Kunomax 共用一个账户',
+    accountLine: 'Max 与 Max 共用一个账户',
     unverified: '未验证',
     request: '你的请求',
     saved: '已保存',
-    opening: '正在打开 Kunomax',
+    opening: '正在打开 Max',
     openingLine: '马上就好',
     waiting: '等待中',
     tryAgain: '重试',
@@ -1084,7 +1084,7 @@ const zh: FirstTimeCopy = {
   },
   checkIn: {
     eyebrow: '回访 / 问候',
-    title: 'Kunomax 用得怎么样？',
+    title: 'Max 用得怎么样？',
     subtitle: '继续用顺手的，或者试试新东西。',
     listLabel: '可以试试',
     video: '把视频变成一页',
@@ -1113,10 +1113,10 @@ const zh: FirstTimeCopy = {
 
 const zhHant: FirstTimeCopy = {
   splash: {
-    eyebrow: 'Kunomax Agent',
-    title: '歡迎使用 Kunomax',
+    eyebrow: 'Max Agent',
+    title: '歡迎使用 Max',
     subtitle: '交給它一項任務。它會了解你的工作方式，並在你離開時繼續進行。',
-    listLabel: 'Kunomax 能做什麼',
+    listLabel: 'Max 能做什麼',
     placeNames: { connections: '連線' },
     lines: {
       chats: {
@@ -1128,7 +1128,7 @@ const zhHant: FirstTimeCopy = {
         example: '例如：了解你所在產業的研究代理'
       },
       routines: {
-        line: '設定一次，Kunomax 會持續檢查。',
+        line: '設定一次，Max 會持續檢查。',
         example: '例如：有 2 人桌空出來時、售完的商品重新到貨時'
       },
       connections: {
@@ -1138,11 +1138,11 @@ const zhHant: FirstTimeCopy = {
     },
     style: {
       title: '選擇你的風格',
-      line: '選擇主題和你的 Kunomax 插畫。',
+      line: '選擇主題和你的 Max 插畫。',
       action: '打造你的風格'
     },
     theme: {
-      eyebrow: '你的 Kunomax',
+      eyebrow: '你的 Max',
       title: '打造你的風格',
       subtitle: '交給它一項任務。它會了解你的工作方式，並在你離開時繼續進行。',
       back: '返回',
@@ -1180,7 +1180,7 @@ const zhHant: FirstTimeCopy = {
     lookAround: '先看看',
     start: '開始工作',
     webApp: {
-      title: 'Kunomax 也能在瀏覽器中使用',
+      title: 'Max 也能在瀏覽器中使用',
       body: '在任何瀏覽器中開啟你雲端機器上的代理，手機也可以。',
       open: '在瀏覽器中開啟',
       dismiss: '關閉'
@@ -1189,25 +1189,25 @@ const zhHant: FirstTimeCopy = {
   tray: {
     signUp: {
       title: '準備好開始了嗎？',
-      description: '你自己的 Kunomax，大約一分鐘即可設定好。',
+      description: '你自己的 Max，大約一分鐘即可設定好。',
       action: '註冊並開始'
     },
     meet: {
-      title: '認識 Kunomax',
+      title: '認識 Max',
       description: '看看你的代理能做什麼。',
       action: '開啟'
     },
     checkIn: {
-      title: 'Kunomax 用得怎麼樣？',
+      title: 'Max 用得怎麼樣？',
       description: '繼續用順手的，或者試試新東西。',
       action: '開啟'
     }
   },
   landing: {
-    title: '歡迎使用 Kunomax Agent',
-    titlePortal: '歡迎使用 Kunomax Portal',
+    title: '歡迎使用 Max Agent',
+    titlePortal: '歡迎使用 Max Portal',
     signUp: '註冊並開始',
-    placeholderIdeas: '交辦任務給 Kunomax',
+    placeholderIdeas: '交辦任務給 Max',
     placeholderRetired: '交辦任務給你的代理',
     back: '歡迎回來。',
     subtitleRetired: '你想讓代理做些什麼？',
@@ -1220,7 +1220,7 @@ const zhHant: FirstTimeCopy = {
   },
   held: {
     you: '你',
-    kunomax: 'Kunomax',
+    max: 'Max',
     justNow: '剛剛',
     title: '這個我能做',
     body: '註冊後我會馬上開始。你自己的代理大約一分鐘就能準備好。',
@@ -1233,11 +1233,11 @@ const zhHant: FirstTimeCopy = {
     subtitle: '登入視窗在完成前關閉了。',
     listLabel: '登入進度',
     account: '你的帳戶',
-    accountLine: 'Kunomax 與 Kunomax 共用一個帳戶',
+    accountLine: 'Max 與 Max 共用一個帳戶',
     unverified: '未驗證',
     request: '你的請求',
     saved: '已儲存',
-    opening: '正在開啟 Kunomax',
+    opening: '正在開啟 Max',
     openingLine: '馬上就好',
     waiting: '等待中',
     tryAgain: '再試一次',
@@ -1247,7 +1247,7 @@ const zhHant: FirstTimeCopy = {
   },
   checkIn: {
     eyebrow: '回訪 / 問候',
-    title: 'Kunomax 用得怎麼樣？',
+    title: 'Max 用得怎麼樣？',
     subtitle: '繼續用順手的，或者試試新東西。',
     listLabel: '可以試試',
     video: '把影片變成一頁',
@@ -1276,10 +1276,10 @@ const zhHant: FirstTimeCopy = {
 
 const ru: FirstTimeCopy = {
   splash: {
-    eyebrow: 'Kunomax Agent',
-    title: 'Добро пожаловать в Kunomax',
-    subtitle: 'Дайте задачу. Kunomax изучит, как вы работаете, и продолжит, пока вас нет.',
-    listLabel: 'Что умеет Kunomax',
+    eyebrow: 'Max Agent',
+    title: 'Добро пожаловать в Max',
+    subtitle: 'Дайте задачу. Max изучит, как вы работаете, и продолжит, пока вас нет.',
+    listLabel: 'Что умеет Max',
     placeNames: { connections: 'Подключения' },
     lines: {
       chats: {
@@ -1291,7 +1291,7 @@ const ru: FirstTimeCopy = {
         example: 'напр. исследовательский агент, знающий вашу отрасль'
       },
       routines: {
-        line: 'Настройте один раз. Kunomax продолжит проверять.',
+        line: 'Настройте один раз. Max продолжит проверять.',
         example: 'напр. освободился столик на двоих, распроданный товар снова в наличии'
       },
       connections: {
@@ -1301,13 +1301,13 @@ const ru: FirstTimeCopy = {
     },
     style: {
       title: 'Выберите стиль',
-      line: 'Тема и иллюстрация вашего Kunomax.',
+      line: 'Тема и иллюстрация вашего Max.',
       action: 'Под себя'
     },
     theme: {
-      eyebrow: 'Ваш Kunomax',
+      eyebrow: 'Ваш Max',
       title: 'Под себя',
-      subtitle: 'Дайте задачу. Kunomax изучит, как вы работаете, и продолжит, пока вас нет.',
+      subtitle: 'Дайте задачу. Max изучит, как вы работаете, и продолжит, пока вас нет.',
       back: 'Назад',
       color: 'Цвет',
       colors: {
@@ -1343,7 +1343,7 @@ const ru: FirstTimeCopy = {
     lookAround: 'Осмотреться',
     start: 'За работу',
     webApp: {
-      title: 'Kunomax работает и в браузере',
+      title: 'Max работает и в браузере',
       body: 'Открывайте агентов своей облачной машины в любом браузере, даже на телефоне.',
       open: 'Открыть в браузере',
       dismiss: 'Закрыть'
@@ -1352,25 +1352,25 @@ const ru: FirstTimeCopy = {
   tray: {
     signUp: {
       title: 'Готовы начать?',
-      description: 'Ваш собственный Kunomax, готов примерно за минуту.',
+      description: 'Ваш собственный Max, готов примерно за минуту.',
       action: 'Зарегистрироваться'
     },
     meet: {
-      title: 'Знакомство с Kunomax',
+      title: 'Знакомство с Max',
       description: 'Посмотрите, что умеет ваш агент.',
       action: 'Открыть'
     },
     checkIn: {
-      title: 'Как вам Kunomax?',
+      title: 'Как вам Max?',
       description: 'Продолжайте то, что работает, или попробуйте новое.',
       action: 'Открыть'
     }
   },
   landing: {
-    title: 'Добро пожаловать в Kunomax Agent',
-    titlePortal: 'Добро пожаловать в Kunomax Portal',
+    title: 'Добро пожаловать в Max Agent',
+    titlePortal: 'Добро пожаловать в Max Portal',
     signUp: 'Зарегистрироваться',
-    placeholderIdeas: 'Дайте Kunomax задачу',
+    placeholderIdeas: 'Дайте Max задачу',
     placeholderRetired: 'Дайте агенту задачу',
     back: 'С возвращением.',
     subtitleRetired: 'Над чем поработать вашему агенту?',
@@ -1383,7 +1383,7 @@ const ru: FirstTimeCopy = {
   },
   held: {
     you: 'Вы',
-    kunomax: 'Kunomax',
+    max: 'Max',
     justNow: 'Только что',
     title: 'Я могу это сделать',
     body: 'Зарегистрируйтесь, и я сразу начну. Ваш собственный агент будет готов примерно за минуту.',
@@ -1396,11 +1396,11 @@ const ru: FirstTimeCopy = {
     subtitle: 'Окно входа закрылось раньше, чем мы закончили.',
     listLabel: 'Как идёт вход',
     account: 'Ваш аккаунт',
-    accountLine: 'Один аккаунт для Kunomax и Kunomax',
+    accountLine: 'Один аккаунт для Max и Max',
     unverified: 'Не подтверждён',
     request: 'Ваш запрос',
     saved: 'Сохранён',
-    opening: 'Открываем Kunomax',
+    opening: 'Открываем Max',
     openingLine: 'Это займёт всего момент',
     waiting: 'Ожидание',
     tryAgain: 'Попробовать снова',
@@ -1410,7 +1410,7 @@ const ru: FirstTimeCopy = {
   },
   checkIn: {
     eyebrow: 'Возвращение / Как дела',
-    title: 'Как вам Kunomax?',
+    title: 'Как вам Max?',
     subtitle: 'Продолжайте то, что работает, или попробуйте новое.',
     listLabel: 'Что попробовать',
     video: 'Превратить видео в страницу',
@@ -1439,10 +1439,10 @@ const ru: FirstTimeCopy = {
 
 const ar: FirstTimeCopy = {
   splash: {
-    eyebrow: 'Kunomax Agent',
-    title: 'مرحبًا بك في Kunomax',
+    eyebrow: 'Max Agent',
+    title: 'مرحبًا بك في Max',
     subtitle: 'أعطه مهمة. يتعلّم طريقة عملك ويواصل أثناء غيابك.',
-    listLabel: 'ما يفعله Kunomax',
+    listLabel: 'ما يفعله Max',
     placeNames: { connections: 'الاتصالات' },
     lines: {
       chats: {
@@ -1454,7 +1454,7 @@ const ar: FirstTimeCopy = {
         example: 'مثلًا: وكيل بحث يعرف مجال عملك'
       },
       routines: {
-        line: 'اضبطه مرة واحدة. يواصل Kunomax التحقق.',
+        line: 'اضبطه مرة واحدة. يواصل Max التحقق.',
         example: 'مثلًا: طاولة لشخصين أصبحت متاحة، منتج نفد عاد إلى المخزون'
       },
       connections: {
@@ -1464,11 +1464,11 @@ const ar: FirstTimeCopy = {
     },
     style: {
       title: 'اختر أسلوبك',
-      line: 'السمة والعمل الفني لـ Kunomax الخاص بك.',
+      line: 'السمة والعمل الفني لـ Max الخاص بك.',
       action: 'اجعله على ذوقك'
     },
     theme: {
-      eyebrow: 'Kunomax الخاص بك',
+      eyebrow: 'Max الخاص بك',
       title: 'اجعله على ذوقك',
       subtitle: 'أعطه مهمة. يتعلّم طريقة عملك ويواصل أثناء غيابك.',
       back: 'رجوع',
@@ -1506,7 +1506,7 @@ const ar: FirstTimeCopy = {
     lookAround: 'ألقِ نظرة',
     start: 'لنبدأ العمل',
     webApp: {
-      title: 'يعمل Kunomax في متصفحك أيضًا',
+      title: 'يعمل Max في متصفحك أيضًا',
       body: 'افتح وكلاء جهازك السحابي من أي متصفح، حتى من هاتفك.',
       open: 'افتح في المتصفح',
       dismiss: 'إغلاق'
@@ -1515,25 +1515,25 @@ const ar: FirstTimeCopy = {
   tray: {
     signUp: {
       title: 'هل أنت مستعد للبدء؟',
-      description: 'نسختك الخاصة من Kunomax، جاهزة في نحو دقيقة.',
+      description: 'نسختك الخاصة من Max، جاهزة في نحو دقيقة.',
       action: 'سجّل للبدء'
     },
     meet: {
-      title: 'تعرّف على Kunomax',
+      title: 'تعرّف على Max',
       description: 'اكتشف ما يستطيع وكيلك فعله.',
       action: 'فتح'
     },
     checkIn: {
-      title: 'كيف تجد Kunomax حتى الآن؟',
+      title: 'كيف تجد Max حتى الآن؟',
       description: 'واصل ما ينجح، أو جرّب شيئًا جديدًا.',
       action: 'فتح'
     }
   },
   landing: {
-    title: 'مرحبًا بك في Kunomax Agent',
-    titlePortal: 'مرحبًا بك في Kunomax Portal',
+    title: 'مرحبًا بك في Max Agent',
+    titlePortal: 'مرحبًا بك في Max Portal',
     signUp: 'سجّل للبدء',
-    placeholderIdeas: 'أعطِ Kunomax مهمة',
+    placeholderIdeas: 'أعطِ Max مهمة',
     placeholderRetired: 'أعطِ وكيلك مهمة',
     back: 'مرحبًا بعودتك.',
     subtitleRetired: 'على ماذا تريد أن يعمل وكيلك؟',
@@ -1546,7 +1546,7 @@ const ar: FirstTimeCopy = {
   },
   held: {
     you: 'أنت',
-    kunomax: 'Kunomax',
+    max: 'Max',
     justNow: 'الآن',
     title: 'يمكنني فعل ذلك',
     body: 'سجّل وسأبدأ عليه فورًا. سيكون وكيلك الخاص جاهزًا في نحو دقيقة.',
@@ -1559,11 +1559,11 @@ const ar: FirstTimeCopy = {
     subtitle: 'أُغلقت نافذة تسجيل الدخول قبل أن ننتهي.',
     listLabel: 'حالة تسجيل الدخول',
     account: 'حسابك',
-    accountLine: 'حساب واحد لـ Kunomax و Kunomax',
+    accountLine: 'حساب واحد لـ Max و Max',
     unverified: 'غير مُتحقَّق',
     request: 'طلبك',
     saved: 'محفوظ',
-    opening: 'جارٍ فتح Kunomax',
+    opening: 'جارٍ فتح Max',
     openingLine: 'لن يستغرق ذلك سوى لحظة',
     waiting: 'في الانتظار',
     tryAgain: 'حاول مرة أخرى',
@@ -1573,7 +1573,7 @@ const ar: FirstTimeCopy = {
   },
   checkIn: {
     eyebrow: 'زيارة مجددة / اطمئنان',
-    title: 'كيف تجد Kunomax حتى الآن؟',
+    title: 'كيف تجد Max حتى الآن؟',
     subtitle: 'واصل ما ينجح، أو جرّب شيئًا جديدًا.',
     listLabel: 'أشياء لتجربتها',
     video: 'حوّل مقطع فيديو إلى صفحة',

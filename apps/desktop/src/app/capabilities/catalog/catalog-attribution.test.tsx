@@ -12,7 +12,7 @@ const row = {
   source: 'plugin.9d52e3990755847056e40e39e61be6814336daa89ba2ebf4c42e1a56eeb068db.team',
   identifier: 'plugin.9d52e3990755847056e40e39e61be6814336daa89ba2ebf4c42e1a56eeb068db.team:090114f0-0bff-406c-afd8-87f80afe8112',
   provider: {
-    id: 'team', plugin_id: 'collective-wisdom', label: 'Team skills · Kunomax',
+    id: 'team', plugin_id: 'collective-wisdom', label: 'Team skills · Max',
     version: '1', author: null, managed_state: 'not_installed', scan_verdict: 'unknown', actions: ['install']
   }
 }

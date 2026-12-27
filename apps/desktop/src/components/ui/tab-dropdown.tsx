@@ -1,4 +1,4 @@
-import { compactNumber } from '@kunomax/shared'
+import { compactNumber } from '@max/shared'
 import { Fragment } from 'react'
 
 import { Codicon } from '@/components/ui/codicon'

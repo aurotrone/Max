@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError } from '@kunomax/shared/json-rpc-channel'
+import { JsonRpcGatewayError } from '@max/shared/json-rpc-channel'
 import { describe, expect, it } from 'vitest'
 
 import { describeRpcError, isVersionSkewError } from '../app/userMessages.js'
@@ -8,7 +8,7 @@ import { describeRpcError, isVersionSkewError } from '../app/userMessages.js'
 // that the versions differ, nor into update advice.
 describe('a method the backend says it does not provide', () => {
   const unavailable = new JsonRpcGatewayError(
-    'unknown method: groups.no_such_verb — not available on this Kunomax backend',
+    'unknown method: groups.no_such_verb — not available on this Max backend',
     { code: -32601 }
   )
 
@@ -18,6 +18,6 @@ describe('a method the backend says it does not provide', () => {
     const text = describeRpcError(unavailable)
 
     expect(text).toContain('groups.no_such_verb')
-    expect(text).not.toMatch(/out of sync|different versions|\/update|kunomax update/)
+    expect(text).not.toMatch(/out of sync|different versions|\/update|max update/)
   })
 })

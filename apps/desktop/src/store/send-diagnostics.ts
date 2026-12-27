@@ -3,12 +3,12 @@
 // Flow: an error card (or any surface) calls requestSendDiagnostics() with
 // optional error context → the modal host renders the privacy notice → the
 // user explicitly clicks Upload → diagnostics.share_nous runs backend-side
-// (collect + force-redact + Kunomax-S3 upload) → the modal shows the private
-// view link plus the support handoff (GitHub Issues · Kunomax Portal Support ·
+// (collect + force-redact + Max-S3 upload) → the modal shows the private
+// view link plus the support handoff (GitHub Issues · Max Portal Support ·
 // Discord).
 //
 // Consent is per-upload and explicit — no "always allow", mirroring the CLI's
-// `kunomax debug share --nous` confirmation contract. On a remote connection
+// `max debug share --nous` confirmation contract. On a remote connection
 // the backend bundles ITS OWN logs (the runtime that owns the failure); the
 // local desktop.log is attached as a client-side extra so support sees both
 // halves in one bundle.
@@ -77,7 +77,7 @@ interface ShareNousResponse {
  *  absence of the bridge (older shells) or an empty ring buffer omits the file. */
 async function collectLocalExtras(): Promise<Record<string, string>> {
   try {
-    const logs = await window.kunomaxDesktop?.getRecentLogs?.()
+    const logs = await window.maxDesktop?.getRecentLogs?.()
     const lines = Array.isArray(logs?.lines) ? logs.lines : []
     const label = isBrowserHostedDesktop() ? 'browser-client.log' : 'desktop.log'
 
@@ -110,7 +110,7 @@ export async function confirmSendDiagnostics(): Promise<void> {
     const gateway = $gateway.get()
 
     if (!gateway) {
-      throw new Error('Kunomax gateway unavailable')
+      throw new Error('Max gateway unavailable')
     }
 
     const extraFiles = { ...(await collectLocalExtras()), ...current.extraFiles }

@@ -1,8 +1,8 @@
 """Private bootstrap policy for admission-owned workers: the frozen session config every
 config reader returns, plus (troubleshooting workers only) the safe/ignore-user-config bypass.
 
-Stdlib-only: kunomax_cli's config/env layer imports it, so it ships in the installer's
-kunomax_cli + i18n-kernel tail and must never import beyond the standard library.
+Stdlib-only: max_cli's config/env layer imports it, so it ships in the installer's
+max_cli + i18n-kernel tail and must never import beyond the standard library.
 
 Bind once in a fresh exec, before config/agent/plugin imports. This is not a
 sandbox or a public launch switch: only the managed worker bootstrap consumes
@@ -27,8 +27,8 @@ class _SafeWorkerPolicy:
 _policy: _SafeWorkerPolicy | None = None
 _bind_lock = Lock()
 _RUNTIME_IMPORTS = frozenset({
-    "run_agent", "tools.schemas", "kunomax_cli.config", "kunomax_cli.env_loader",
-    "kunomax_cli.plugins", "providers", "agent.agent_init",
+    "run_agent", "tools.schemas", "max_cli.config", "max_cli.env_loader",
+    "max_cli.plugins", "providers", "agent.agent_init",
 })
 
 

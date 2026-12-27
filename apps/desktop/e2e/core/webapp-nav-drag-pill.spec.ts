@@ -217,10 +217,10 @@ async function verifyRtlTrailingEdge(page: Page): Promise<void> {
 
 test('global nav Release to collapse pill tracks pointer Y beside the dragged rail edge', async () => {
   await withWebapp('nav-drag-pill', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.kunomaxHome, {
-      'kunomax-desktop-mode-v1': 'dark',
-      'kunomax-desktop-tips-enabled-v1': 'false',
-      'kunomax.desktop.guidance.v1': JSON.stringify(GUIDANCE)
+    seedUiPreferences(sandbox.maxHome, {
+      'max-desktop-mode-v1': 'dark',
+      'max-desktop-tips-enabled-v1': 'false',
+      'max.desktop.guidance.v1': JSON.stringify(GUIDANCE)
     })
     const context = await browser.newContext({ viewport: { height: 860, width: 1280 } })
     try {

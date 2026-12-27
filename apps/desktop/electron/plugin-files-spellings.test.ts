@@ -17,24 +17,24 @@ const posix = process.platform !== 'win32'
 
 let scratch: string
 let userData: string
-let kunomaxHome: string
+let maxHome: string
 let vault: string
 
 const make = (platform?: NodeJS.Platform): PluginFiles =>
   createPluginFiles({
     userDataDir: () => userData,
-    protectedRoots: () => [kunomaxHome],
+    protectedRoots: () => [maxHome],
     trashItem: target => fs.promises.rm(target, { recursive: true }),
     platform
   })
 
 beforeEach(() => {
-  scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-plugin-files-spell-')))
+  scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'max-plugin-files-spell-')))
   userData = path.join(scratch, 'userData')
-  kunomaxHome = path.join(scratch, 'home', '.kunomax')
+  maxHome = path.join(scratch, 'home', '.max')
   vault = path.join(scratch, 'home', 'Vault')
   fs.mkdirSync(userData, { recursive: true })
-  fs.mkdirSync(kunomaxHome, { recursive: true })
+  fs.mkdirSync(maxHome, { recursive: true })
   fs.mkdirSync(vault, { recursive: true })
   fs.writeFileSync(path.join(vault, 'a.md'), '# A\n')
 })
@@ -81,8 +81,8 @@ describe('case on a case-sensitive macOS volume', () => {
     })
   })
 
-  it.runIf(posix)('a differently-cased spelling of the Kunomax home still cannot be granted', async () => {
-    const lookalike = path.join(scratch, 'home', '.KUNOMAX')
+  it.runIf(posix)('a differently-cased spelling of the Max home still cannot be granted', async () => {
+    const lookalike = path.join(scratch, 'home', '.MAX')
     fs.mkdirSync(lookalike)
 
     expect(await make('darwin').addGrant('plexus', lookalike)).toMatchObject({ ok: false, error: 'protected' })
@@ -165,8 +165,8 @@ describe('Windows second paths to this machine', () => {
     ['\\\\wsl$\\Ubuntu\\home', true],
     ['\\\\wsl.localhost\\Ubuntu\\home\\me', true],
     ['\\\\wsl.localhost\\Ubuntu\\root', true],
-    ['\\\\wsl.localhost\\Ubuntu\\home\\me\\.kunomax\\profiles', true],
-    ['\\\\WSL.LOCALHOST\\Debian\\HOME\\me\\.Kunomax', true],
+    ['\\\\wsl.localhost\\Ubuntu\\home\\me\\.max\\profiles', true],
+    ['\\\\WSL.LOCALHOST\\Debian\\HOME\\me\\.Max', true],
     // The distro's own process environments and its view of the Windows drives.
     ['\\\\wsl.localhost\\Ubuntu\\proc', true],
     ['\\\\wsl$\\Ubuntu\\proc\\1\\environ', true],
@@ -232,12 +232,12 @@ describe('kernel pseudo-filesystems wherever they are mounted', () => {
   })
 })
 
-describe('Kunomax data reached by another spelling', () => {
+describe('Max data reached by another spelling', () => {
   it('compares folders by filesystem identity', async () => {
-    expect(await overlapsByIdentity(kunomaxHome, [kunomaxHome])).toBe(true)
-    expect(await overlapsByIdentity(path.join(scratch, 'home'), [kunomaxHome])).toBe(true)
-    fs.mkdirSync(path.join(kunomaxHome, 'skills'))
-    expect(await overlapsByIdentity(path.join(kunomaxHome, 'skills'), [kunomaxHome])).toBe(true)
-    expect(await overlapsByIdentity(vault, [kunomaxHome])).toBe(false)
+    expect(await overlapsByIdentity(maxHome, [maxHome])).toBe(true)
+    expect(await overlapsByIdentity(path.join(scratch, 'home'), [maxHome])).toBe(true)
+    fs.mkdirSync(path.join(maxHome, 'skills'))
+    expect(await overlapsByIdentity(path.join(maxHome, 'skills'), [maxHome])).toBe(true)
+    expect(await overlapsByIdentity(vault, [maxHome])).toBe(false)
   })
 })

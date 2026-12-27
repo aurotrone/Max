@@ -2,16 +2,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { pluginSocket } from '@/api/plugins'
-import { setApiRequestConnection, setApiRequestProfile } from '@/kunomax'
+import { setApiRequestConnection, setApiRequestProfile } from '@/max'
 import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
 type MutableWindow = Window & {
-  __KUNOMAX_AUTH_REQUIRED__?: boolean
-  __KUNOMAX_BASE_PATH__?: string
-  __KUNOMAX_UI_SURFACE__?: string
-  kunomaxDesktop?: Window['kunomaxDesktop']
+  __MAX_AUTH_REQUIRED__?: boolean
+  __MAX_BASE_PATH__?: string
+  __MAX_UI_SURFACE__?: string
+  maxDesktop?: Window['maxDesktop']
 }
 
 const mutableWindow = () => window as unknown as MutableWindow
@@ -37,12 +37,12 @@ class FakeWebSocket {
 afterEach(() => {
   FakeWebSocket.all = []
   const win = mutableWindow()
-  delete win.__KUNOMAX_AUTH_REQUIRED__
-  delete win.__KUNOMAX_BASE_PATH__
-  delete win.__KUNOMAX_UI_SURFACE__
+  delete win.__MAX_AUTH_REQUIRED__
+  delete win.__MAX_BASE_PATH__
+  delete win.__MAX_UI_SURFACE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'kunomaxDesktop')
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  Reflect.deleteProperty(win, 'maxDesktop')
+  document.documentElement.removeAttribute('data-max-desktop-host')
   setApiRequestConnection(null)
   setApiRequestProfile(null)
   vi.unstubAllGlobals()
@@ -56,8 +56,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const token = 's'.repeat(43)
     const win = mutableWindow()
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
-    win.__KUNOMAX_BASE_PATH__ = '/kunomax'
+    win.__MAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_BASE_PATH__ = '/max'
     seedWebappSession(token)
 
     let mintCount = 0
@@ -65,7 +65,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
       const url = new URL(String(input))
 
-      if (url.pathname === '/kunomax/api/webapp/socket-ticket') {
+      if (url.pathname === '/max/api/webapp/socket-ticket') {
         mintCount += 1
 
         return new Response(JSON.stringify({ ticket: `plg-ticket-${mintCount}`, ttl_seconds: 30 }), {
@@ -86,23 +86,23 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     const [mintUrl, mintInit] = fetchMock.mock.calls[0] as [URL, RequestInit]
-    expect(mintUrl.pathname).toBe('/kunomax/api/webapp/socket-ticket')
+    expect(mintUrl.pathname).toBe('/max/api/webapp/socket-ticket')
     expect(mintUrl.searchParams.get('socket')).toBe('plugin')
     expect(mintUrl.searchParams.get('plugin')).toBe('kanban')
     expect(mintInit.method).toBe('POST')
-    expect(new Headers(mintInit.headers).get('X-Kunomax-Session-Token')).toBe(token)
+    expect(new Headers(mintInit.headers).get('X-Max-Session-Token')).toBe(token)
 
     expect(FakeWebSocket.all).toHaveLength(1)
     const socket = FakeWebSocket.all[0]
     const dialed = new URL(socket.url)
-    expect(dialed.pathname).toBe('/kunomax/api/plugins/kanban/events')
+    expect(dialed.pathname).toBe('/max/api/plugins/kanban/events')
     expect(dialed.searchParams.get('board')).toBe('main')
     expect(dialed.searchParams.get('since')).toBe('7')
     expect(dialed.searchParams.has('token')).toBe(false)
     expect(dialed.searchParams.has('ticket')).toBe(false)
     expect(socket.url).not.toContain(token)
     expect(socket.url).not.toContain('plg-ticket-1')
-    expect(socket.protocols).toEqual(['kunomax-plugin-v1', 'kunomax-plugin-ticket.plg-ticket-1'])
+    expect(socket.protocols).toEqual(['max-plugin-v1', 'max-plugin-ticket.plg-ticket-1'])
 
     socket.onopen?.()
     socket.onmessage?.({ data: '{"events":[{"kind":"task_updated"}],"cursor":8}' })
@@ -112,7 +112,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     socket.onclose?.()
     await vi.advanceTimersByTimeAsync(31_000)
     expect(FakeWebSocket.all).toHaveLength(2)
-    expect(FakeWebSocket.all[1].protocols).toEqual(['kunomax-plugin-v1', 'kunomax-plugin-ticket.plg-ticket-2'])
+    expect(FakeWebSocket.all[1].protocols).toEqual(['max-plugin-v1', 'max-plugin-ticket.plg-ticket-2'])
     dispose()
   })
 
@@ -120,8 +120,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__KUNOMAX_AUTH_REQUIRED__ = true
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_AUTH_REQUIRED__ = true
+    win.__MAX_UI_SURFACE__ = 'webapp'
 
     const fetchMock = vi.fn(
       async (_input: RequestInfo | URL, _init?: RequestInit) =>
@@ -145,7 +145,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(mintUrl.searchParams.get('plugin')).toBe('kanban')
     expect(mintUrl.searchParams.get('profile')).toBe('worker-b')
     expect(mintInit.credentials).toBe('same-origin')
-    expect(new Headers(mintInit.headers).has('X-Kunomax-Session-Token')).toBe(false)
+    expect(new Headers(mintInit.headers).has('X-Max-Session-Token')).toBe(false)
 
     expect(FakeWebSocket.all).toHaveLength(1)
     const dialed = new URL(FakeWebSocket.all[0].url)
@@ -154,7 +154,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(dialed.searchParams.get('profile')).toBe('worker-b')
     expect(dialed.searchParams.has('token')).toBe(false)
     expect(dialed.searchParams.has('ticket')).toBe(false)
-    expect(FakeWebSocket.all[0].protocols).toEqual(['kunomax-plugin-v1', 'kunomax-plugin-ticket.gated-ticket'])
+    expect(FakeWebSocket.all[0].protocols).toEqual(['max-plugin-v1', 'max-plugin-ticket.gated-ticket'])
 
     FakeWebSocket.all[0].onopen?.()
     FakeWebSocket.all[0].onmessage?.({ data: '{"ok":true}' })
@@ -166,14 +166,14 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__KUNOMAX_AUTH_REQUIRED__ = true
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
-    win.__KUNOMAX_BASE_PATH__ = '/kunomax'
+    win.__MAX_AUTH_REQUIRED__ = true
+    win.__MAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_BASE_PATH__ = '/max'
 
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input))
 
-      if (url.pathname === '/kunomax/api/gateway-connections') {
+      if (url.pathname === '/max/api/gateway-connections') {
         return new Response(
           JSON.stringify({
             connections: [
@@ -188,7 +188,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
         )
       }
 
-      if (url.pathname === '/kunomax/api/webapp/socket-ticket') {
+      if (url.pathname === '/max/api/webapp/socket-ticket') {
         return new Response(
           JSON.stringify({ connection_id: 'mini', plugin: 'kanban', ticket: 'relay-plg-ticket', ttl_seconds: 30 }),
           {
@@ -203,7 +203,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
-    await window.kunomaxDesktop.connections!.list()
+    await window.maxDesktop.connections!.list()
     setApiRequestConnection('mini')
     setApiRequestProfile('research')
 
@@ -221,13 +221,13 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
     expect(FakeWebSocket.all).toHaveLength(1)
     const dialed = new URL(FakeWebSocket.all[0].url)
-    expect(dialed.pathname).toBe('/kunomax/api/relay/mini/api/plugins/kanban/events')
+    expect(dialed.pathname).toBe('/max/api/relay/mini/api/plugins/kanban/events')
     expect(dialed.searchParams.get('board')).toBe('main')
     expect(dialed.searchParams.get('profile')).toBe('research')
     expect(dialed.searchParams.has('relay_ticket')).toBe(false)
     expect(dialed.searchParams.has('token')).toBe(false)
     expect(dialed.searchParams.has('ticket')).toBe(false)
-    expect(FakeWebSocket.all[0].protocols).toEqual(['kunomax-plugin-v1', 'kunomax-plugin-ticket.relay-plg-ticket'])
+    expect(FakeWebSocket.all[0].protocols).toEqual(['max-plugin-v1', 'max-plugin-ticket.relay-plg-ticket'])
     dispose()
   })
 
@@ -239,8 +239,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__KUNOMAX_AUTH_REQUIRED__ = true
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_AUTH_REQUIRED__ = true
+    win.__MAX_UI_SURFACE__ = 'webapp'
 
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ detail: body }), { status }))
     vi.stubGlobal('fetch', fetchMock)
@@ -262,8 +262,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__KUNOMAX_AUTH_REQUIRED__ = false
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_AUTH_REQUIRED__ = false
+    win.__MAX_UI_SURFACE__ = 'webapp'
     seedWebappSession('r'.repeat(43))
 
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ detail: 'Unauthorized' }), { status: 401 }))
@@ -286,8 +286,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__KUNOMAX_AUTH_REQUIRED__ = true
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_AUTH_REQUIRED__ = true
+    win.__MAX_UI_SURFACE__ = 'webapp'
 
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ detail: 'Forbidden' }), { status: 403 }))
     vi.stubGlobal('fetch', fetchMock)
@@ -303,20 +303,20 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
   it('rejects path traversal and encoded dot segments before minting any ticket', async () => {
     const win = mutableWindow()
-    win.__KUNOMAX_AUTH_REQUIRED__ = true
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_AUTH_REQUIRED__ = true
+    win.__MAX_UI_SURFACE__ = 'webapp'
 
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
 
     for (const bad of ['/%2e%2e/other/events', '/a%2fb', '/%5c..%5cother', '/./events']) {
-      await expect(window.kunomaxDesktop.getPluginWsUrl!({ path: bad, pluginId: 'kanban' })).rejects.toThrow(
+      await expect(window.maxDesktop.getPluginWsUrl!({ path: bad, pluginId: 'kanban' })).rejects.toThrow(
         'Invalid plugin socket path'
       )
     }
 
-    await expect(window.kunomaxDesktop.getPluginWsUrl!({ path: '/events', pluginId: '../ws' })).rejects.toThrow(
+    await expect(window.maxDesktop.getPluginWsUrl!({ path: '/events', pluginId: '../ws' })).rejects.toThrow(
       'Invalid plugin id'
     )
     expect(fetchMock).not.toHaveBeenCalled()
@@ -324,9 +324,9 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
   it('strips caller-supplied URL credential and conflicting profile params via endpointUrl', async () => {
     const win = mutableWindow()
-    win.__KUNOMAX_AUTH_REQUIRED__ = true
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
-    win.__KUNOMAX_BASE_PATH__ = '/kunomax'
+    win.__MAX_AUTH_REQUIRED__ = true
+    win.__MAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_BASE_PATH__ = '/max'
 
     const fetchMock = vi.fn(
       async () =>
@@ -339,17 +339,17 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const reply = await window.kunomaxDesktop.getPluginWsUrl!({
+    const reply = await window.maxDesktop.getPluginWsUrl!({
       path: '/events?board=main&profile=stale&token=leak1&ticket=leak2&relay_ticket=leak3',
       pluginId: 'kanban',
       profile: 'worker-b'
     })
 
     expect(reply).not.toBeNull()
-    expect(reply).toMatchObject({ protocols: ['kunomax-plugin-v1', 'kunomax-plugin-ticket.clean-ticket'] })
+    expect(reply).toMatchObject({ protocols: ['max-plugin-v1', 'max-plugin-ticket.clean-ticket'] })
     const dialed = new URL((reply as { url: string }).url)
     expect(dialed.protocol).toBe('ws:')
-    expect(dialed.pathname).toBe('/kunomax/api/plugins/kanban/events')
+    expect(dialed.pathname).toBe('/max/api/plugins/kanban/events')
     expect(dialed.searchParams.get('board')).toBe('main')
     expect(dialed.searchParams.getAll('profile')).toEqual(['worker-b'])
     expect(dialed.searchParams.has('token')).toBe(false)
@@ -357,7 +357,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(dialed.searchParams.has('relay_ticket')).toBe(false)
 
     // Launch-profile mint (no payload.profile) must strip any caller-supplied ?profile= too.
-    const launchReply = await window.kunomaxDesktop.getPluginWsUrl!({
+    const launchReply = await window.maxDesktop.getPluginWsUrl!({
       path: '/events?board=main&profile=stale',
       pluginId: 'kanban'
     })
@@ -370,8 +370,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__KUNOMAX_AUTH_REQUIRED__ = true
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_AUTH_REQUIRED__ = true
+    win.__MAX_UI_SURFACE__ = 'webapp'
 
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input))
@@ -404,7 +404,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
-    await window.kunomaxDesktop.connections!.list()
+    await window.maxDesktop.connections!.list()
     setApiRequestConnection('mini')
 
     const dispose = pluginSocket('kanban', '/events', () => undefined)
@@ -426,8 +426,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__KUNOMAX_AUTH_REQUIRED__ = true
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_AUTH_REQUIRED__ = true
+    win.__MAX_UI_SURFACE__ = 'webapp'
 
     let calls = 0
 
@@ -448,7 +448,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
     expect(calls).toBe(3)
     expect(FakeWebSocket.all).toHaveLength(1)
-    expect(FakeWebSocket.all[0].protocols).toEqual(['kunomax-plugin-v1', 'kunomax-plugin-ticket.recovered-ticket'])
+    expect(FakeWebSocket.all[0].protocols).toEqual(['max-plugin-v1', 'max-plugin-ticket.recovered-ticket'])
     FakeWebSocket.all[0].onopen?.()
     FakeWebSocket.all[0].onmessage?.({ data: '{"recovered":true}' })
     expect(frames).toEqual([{ recovered: true }])
@@ -459,8 +459,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__KUNOMAX_AUTH_REQUIRED__ = true
-    // Standalone dashboard (no __KUNOMAX_UI_SURFACE__ = 'webapp'): relayed connections stay on polling.
+    win.__MAX_AUTH_REQUIRED__ = true
+    // Standalone dashboard (no __MAX_UI_SURFACE__ = 'webapp'): relayed connections stay on polling.
     let counter = 0
 
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
@@ -479,7 +479,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(installBrowserDesktopBridge()).toBe(true)
 
     await expect(
-      window.kunomaxDesktop.getPluginWsUrl!({ connectionId: 'mini', path: '/events', pluginId: 'kanban' })
+      window.maxDesktop.getPluginWsUrl!({ connectionId: 'mini', path: '/events', pluginId: 'kanban' })
     ).resolves.toBeNull()
     expect(fetchMock).not.toHaveBeenCalled()
 
@@ -496,7 +496,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(FakeWebSocket.all[0].closed).toBe(true)
     expect(FakeWebSocket.all).toHaveLength(2)
     expect(new URL(FakeWebSocket.all[1].url).searchParams.get('profile')).toBe('beta')
-    expect(FakeWebSocket.all[1].protocols).toEqual(['kunomax-plugin-v1', 'kunomax-plugin-ticket.t-2'])
+    expect(FakeWebSocket.all[1].protocols).toEqual(['max-plugin-v1', 'max-plugin-ticket.t-2'])
     dispose()
   })
 })

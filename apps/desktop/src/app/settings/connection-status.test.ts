@@ -24,9 +24,9 @@ describe('connectionStatus', () => {
   })
 })
 
-// One status for every surface (`machineState`): a Kunomax Cloud machine asleep, or the window's own
-// parked on a refused Kunomax login, reads CONNECTED on the Machines page as in the sidebar and popover.
-describe('a Kunomax Cloud machine asleep or waiting on sign-in', () => {
+// One status for every surface (`machineState`): a Max Cloud machine asleep, or the window's own
+// parked on a refused Max login, reads CONNECTED on the Machines page as in the sidebar and popover.
+describe('a Max Cloud machine asleep or waiting on sign-in', () => {
   it('reads CONNECTED, never no-status or a pending socket', () => {
     const asleep = roster([
       { connectionId: 'night-owl', label: 'Night owl', kind: 'cloud', reachable: true, error: 'connect-on-demand' }

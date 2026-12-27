@@ -1,5 +1,5 @@
 /**
- * KUNOMAX_PYTHON for the electron contracts that drive real kunomax_cli / pm code
+ * MAX_PYTHON for the electron contracts that drive real max_cli / pm code
  * (mac-sign, source-backend, checkout-source). CI exports the PM test
  * environment's interpreter; a developer's plain `pnpm exec vitest` does not, and the
  * PATH python3 lacks the application dependencies. Resolve the checkout's test
@@ -11,22 +11,22 @@ import path from 'node:path'
 const repo = path.resolve(import.meta.dirname, '../..')
 
 export default function setup(): void {
-  if (process.env.KUNOMAX_PYTHON || process.platform === 'win32') {
+  if (process.env.MAX_PYTHON || process.platform === 'win32') {
     return
   }
 
   try {
     const python = execFileSync(
       'bash',
-      [path.join(repo, 'scripts', 'run-in-kunomax-env'), 'sh', '-c', 'printf %s "$__KUNOMAX_TEST_PYTHON"'],
+      [path.join(repo, 'scripts', 'run-in-max-env'), 'sh', '-c', 'printf %s "$__MAX_TEST_PYTHON"'],
       { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }
     )
 
     if (python) {
-      process.env.KUNOMAX_PYTHON = python
+      process.env.MAX_PYTHON = python
     }
   } catch (error: unknown) {
-    // Electron tests that need no Python still run; only the contracts above fail, naming KUNOMAX_PYTHON.
-    console.warn(`vitest: could not resolve the Kunomax test interpreter: ${String(error)}`)
+    // Electron tests that need no Python still run; only the contracts above fail, naming MAX_PYTHON.
+    console.warn(`vitest: could not resolve the Max test interpreter: ${String(error)}`)
   }
 }

@@ -80,7 +80,7 @@ def observe_turn_completion(agent):
     finally:
         try:
             if observation.pending is not None:
-                from kunomax_cli.lifecycle import invoke_hook
+                from max_cli.lifecycle import invoke_hook
 
                 result = observation.result or {}
                 interrupted = isinstance(error, (KeyboardInterrupt, InterruptedError, asyncio.CancelledError))

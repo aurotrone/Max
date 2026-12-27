@@ -1,7 +1,7 @@
 """Environment and shell line for the detached ``/restart`` helper (#152714).
 
-The helper runs ``<python> -m kunomax_cli.main gateway restart`` after the gateway exits, so it
-must import the same Kunomax the gateway runs, and its failure must leave a trace somewhere.
+The helper runs ``<python> -m max_cli.main gateway restart`` after the gateway exits, so it
+must import the same Max the gateway runs, and its failure must leave a trace somewhere.
 """
 
 import os
@@ -11,9 +11,9 @@ from typing import Optional
 
 
 def _running_checkout_root() -> Optional[str]:
-    """Root of the source checkout ``kunomax_cli`` was imported from, or None for an install in
+    """Root of the source checkout ``max_cli`` was imported from, or None for an install in
     site-packages (the interpreter finds that one without PYTHONPATH)."""
-    from kunomax_cli._startup_fast import project_root_str
+    from max_cli._startup_fast import project_root_str
 
     root = Path(project_root_str())
     if any(part in ("site-packages", "dist-packages") for part in root.parts):
@@ -24,10 +24,10 @@ def _running_checkout_root() -> Optional[str]:
 def keep_running_checkout_importable(watcher_env: dict) -> dict:
     """Put the running checkout back on the watcher's PYTHONPATH.
 
-    The child-env builders strip Kunomax-owned PYTHONPATH entries so ordinary children never
+    The child-env builders strip Max-owned PYTHONPATH entries so ordinary children never
     inherit the gateway's checkout. The restart helper is the one child that must re-run THIS
-    install: a gateway started through PYTHONPATH (``scripts/kunomax-python``) otherwise respawns
-    a helper that dies on ``No module named 'kunomax_cli'``."""
+    install: a gateway started through PYTHONPATH (``scripts/max-python``) otherwise respawns
+    a helper that dies on ``No module named 'max_cli'``."""
     root = _running_checkout_root()
     if root:
         existing = [p for p in watcher_env.get("PYTHONPATH", "").split(os.pathsep) if p]
@@ -37,10 +37,10 @@ def keep_running_checkout_importable(watcher_env: dict) -> dict:
 
 
 def _detached_restart_log_path() -> Optional[Path]:
-    """``<KUNOMAX_HOME>/logs/detached-restart.log``, or None when the logs dir cannot be made."""
-    from kunomax_constants import get_kunomax_home
+    """``<MAX_HOME>/logs/detached-restart.log``, or None when the logs dir cannot be made."""
+    from max_constants import get_max_home
 
-    log_path = get_kunomax_home() / "logs" / "detached-restart.log"
+    log_path = get_max_home() / "logs" / "detached-restart.log"
     try:
         log_path.parent.mkdir(parents=True, exist_ok=True)
     except OSError:

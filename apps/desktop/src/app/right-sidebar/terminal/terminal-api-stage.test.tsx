@@ -29,12 +29,12 @@ afterEach(() => {
   vi.useRealTimers()
   $terminals.set([])
   $connectionsRegistry.set(null)
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
 })
 
 it('a remote tab restored before the connection list loads waits for it, says so if it never comes, and binds once it does', () => {
   vi.useFakeTimers()
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { terminal: {} }
+  ;(window as { maxDesktop?: unknown }).maxDesktop = { terminal: {} }
   $connectionsRegistry.set(null)
   $terminals.set([{ auto: true, connectionId: 'homelab', cwd: '', id: 'restored', kind: 'user', title: 'bash' }])
 

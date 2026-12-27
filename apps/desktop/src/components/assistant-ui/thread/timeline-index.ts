@@ -1,4 +1,4 @@
-import { capabilityScoped, kunomaxApi, type ProfileScope, sessionReadOwnerPin } from '@/api/client'
+import { capabilityScoped, maxApi, type ProfileScope, sessionReadOwnerPin } from '@/api/client'
 
 import type { TimelineEntry } from './timeline-data'
 
@@ -69,7 +69,7 @@ export function fetchTimelineIndex(id: string, scope: ProfileScope, beyondRowId?
     query.set('after_row_id', String(previous.cursor))
   }
 
-  const request = kunomaxApi<TimelinePage>({
+  const request = maxApi<TimelinePage>({
     ...route,
     path: `/api/sessions/${encodeURIComponent(id)}/timeline?${query}`,
     passive: true

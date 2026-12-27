@@ -2,7 +2,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { AnalyticsResponse } from '@/kunomax'
+import type { AnalyticsResponse } from '@/max'
 import { $shellChoice } from '@/store/shell-variant'
 
 import type { AgentUsageScope } from './load'

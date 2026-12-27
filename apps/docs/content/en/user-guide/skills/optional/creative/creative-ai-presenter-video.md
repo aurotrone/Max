@@ -14,10 +14,10 @@ Make a verified AI presenter video from script + image.
 
 | | |
 |---|---|
-| Source | Optional — install with `kunomax skills install official/creative/ai-presenter-video` |
+| Source | Optional — install with `max skills install official/creative/ai-presenter-video` |
 | Path | `optional-skills/creative/ai-presenter-video` |
 | Version | `1.0.0` |
-| Author | cclank (https://github.com/cclank/lanshu-create-ai-presenter-video), ported by Kunomax Agent |
+| Author | cclank (https://github.com/cclank/lanshu-create-ai-presenter-video), ported by Max Agent |
 | License | MIT |
 | Platforms | linux, macos |
 | Tags | `video`, `presenter`, `avatar`, `lipsync`, `tts`, `captions`, `creative` |
@@ -26,7 +26,7 @@ Make a verified AI presenter video from script + image.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Kunomax loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that Max loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # AI Presenter Video
@@ -44,17 +44,17 @@ is actually available in the session (FAL video/image models via
 the whisper/STT tooling, ffmpeg for everything deterministic).
 
 > Ported from cclank/lanshu-create-ai-presenter-video (MIT). Upstream body
-> kept substantively verbatim in `references/`; Kunomax adaptations live in
+> kept substantively verbatim in `references/`; Max adaptations live in
 > this hub file. Scripts are deterministic (no network, no credentials).
 
-## Kunomax adaptations (read first)
+## Max adaptations (read first)
 
 - **Skill dir resolution** — upstream hardcoded its own agent's skills path.
-  In Kunomax the loader expands `${KUNOMAX_SKILL_DIR}` to this skill's installed
+  In Max the loader expands `${MAX_SKILL_DIR}` to this skill's installed
   directory, so every command below uses that token directly:
 
   ```bash
-  SKILL_DIR="${KUNOMAX_SKILL_DIR}"
+  SKILL_DIR="${MAX_SKILL_DIR}"
   ```
 
   Shell variables do not persist between tool calls — re-paste the assignment

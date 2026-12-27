@@ -18,7 +18,7 @@
  * re-derived. `nous-alt` is first-party — do not re-derive it from GitHub.
  */
 
-import { THEME_PRESET_PALETTES } from '@kunomax/shared'
+import { THEME_PRESET_PALETTES } from '@max/shared'
 
 import { EMOJI_FALLBACK, THAI_SANS_FALLBACK } from './font-stacks'
 import { portalTheme } from './portal'
@@ -44,13 +44,13 @@ const SYSTEM_MONO =
 export const DEFAULT_TYPOGRAPHY: DesktopThemeTypography = { fontSans: SYSTEM_SANS, fontMono: SYSTEM_MONO }
 
 /**
- * Kunomax — the canonical Kunomax desktop identity, forked from the GitHub VS Code
+ * Max — the canonical Max desktop identity, forked from the GitHub VS Code
  * theme (github.github-vscode-theme). Light is GitHub Light Default, dark is
  * GitHub Dark Default, both converted through the same path a Marketplace
  * install takes, so the palette here is byte-identical to importing the
  * extension yourself.
  *
- * Typography stays Kunomax's own: a VS Code theme carries no font opinion, and
+ * Typography stays Max's own: a VS Code theme carries no font opinion, and
  * these are the stacks every skin has been rendering with.
  */
 /**
@@ -115,7 +115,7 @@ export const githubTheme: DesktopTheme = {
 /** Catppuccin — Latte in light, Mocha in dark (Catppuccin.catppuccin-vsc). */
 
 /**
- * Kunomax — the canonical Kunomax desktop identity: GitHub's chrome carrying Kunomax
+ * Max — the canonical Max desktop identity: GitHub's chrome carrying Max
  * blue. Forked from github.github-vscode-theme (Light Default / Dark Default),
  * with only the accent family re-seeded; every neutral is upstream's.
  *
@@ -127,8 +127,8 @@ export const githubTheme: DesktopTheme = {
  */
 export const nousTheme: DesktopTheme = {
   name: 'nous',
-  label: 'Kunomax',
-  description: 'GitHub chrome, Kunomax blue accent',
+  label: 'Max',
+  description: 'GitHub chrome, Max blue accent',
   ...THEME_PRESET_PALETTES.nous,
   typography: {
     fontSans: SYSTEM_SANS,
@@ -322,12 +322,12 @@ export const solarizedTheme: DesktopTheme = {
 }
 
 /**
- * Kunomax Alt — the hand-authored Kunomax from before the GitHub fork. Light is
+ * Max Alt — the hand-authored Max from before the GitHub fork. Light is
  * glass neutrals with brand blue; dark is cream on mission-blue.
  */
 export const nousAltTheme: DesktopTheme = {
   name: 'nous-alt',
-  label: 'Kunomax Alt',
+  label: 'Max Alt',
   description: 'Glass neutrals, cream on mission-blue',
   ...THEME_PRESET_PALETTES['nous-alt'],
   typography: {
@@ -337,13 +337,13 @@ export const nousAltTheme: DesktopTheme = {
   }
 }
 
-// The converter's input: the keys it reads from `kunomax_cli/skin_engine.py`'s
+// The converter's input: the keys it reads from `max_cli/skin_engine.py`'s
 // `default` skin. Light is that skin's `light_colors` overlay (its goldenrod
 // ladder for white backgrounds; `banner_border` is not overridden there) with
 // one change: the ink. The CLI's `#5C4718` is a single-weight terminal color,
 // but Desktop sets secondary and tertiary text at 74% / 54% of it, which left
 // them at 4.2:1 / 2.7:1. A deeper ink of the same brown gives 6.5:1 / 3.5:1,
-// the levels Kunomax Light has.
+// the levels Max Light has.
 const CLASSIC_DARK_SKIN_COLORS = {
   status_bar_bg: '#1a1a2e',
   banner_text: '#FFF8DC',
@@ -367,7 +367,7 @@ const CLASSIC_LIGHT_SKIN_COLORS = {
 const classicPalette = (colors: Record<string, string>) => skinToDesktopTheme({ name: 'classic', colors })!.colors
 
 /**
- * Classic Kunomax — the CLI's stock `default` skin (gold on navy), offered as a
+ * Classic Max — the CLI's stock `default` skin (gold on navy), offered as a
  * Desktop pick under its OWN id. Never `default`: stock config ships
  * `display.skin: default`, and Desktop reads that as "no pick" (→ nous), so a
  * user only ever gets Classic by choosing it (#76579). Both palettes go through
@@ -376,7 +376,7 @@ const classicPalette = (colors: Record<string, string>) => skinToDesktopTheme({ 
  */
 export const classicTheme: DesktopTheme = {
   name: 'classic',
-  label: 'Classic Kunomax',
+  label: 'Classic Max',
   description: "Gold on navy, the CLI's original look",
   colors: classicPalette(CLASSIC_LIGHT_SKIN_COLORS),
   darkColors: classicPalette(CLASSIC_DARK_SKIN_COLORS)
@@ -554,5 +554,5 @@ export function skinInShell(name: string, portalShell: boolean): boolean {
 /** Names that no longer resolve to a skin of their own. A stored pick of one
  *  falls back to DEFAULT_SKIN_NAME, and a cached backend theme under one is
  *  dropped (the reverted #130015 build cached the CLI `default` skin as a
- *  second "Classic Kunomax"). */
+ *  second "Classic Max"). */
 export const RETIRED_SKINS = new Set(['nous-light', 'default', 'gold'])

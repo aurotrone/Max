@@ -8,7 +8,7 @@
  * Real SDK components and stores; only the gateway transport is mocked.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { atom } from 'nanostores'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -21,8 +21,8 @@ const { connection, gateway, requestProfile } = vi.hoisted(() => ({
   requestProfile: vi.fn()
 }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
   const state = atom('connecting')
   const connectionId = atom<null | string>('local')
   gateway.state = state
@@ -51,7 +51,7 @@ const room = { room_id: 'room-1', name: 'Launch crew', members: [], updated_at: 
 beforeEach(() => {
   requestProfile.mockImplementation(async () => {
     if (gatewayState().get() !== 'open') {
-      throw new Error('Kunomax gateway is not connected')
+      throw new Error('Max gateway is not connected')
     }
 
     return { rooms: [room], next_offset: null }

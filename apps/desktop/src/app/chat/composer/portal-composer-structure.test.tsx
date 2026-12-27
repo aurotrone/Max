@@ -217,7 +217,7 @@ describe('portal composer while dictating: one on/off switch', () => {
     expect(body?.hasAttribute('data-dictating')).toBe(true)
     expect(container.querySelector('.portal-composer-add')).toBeTruthy()
     expect(container.querySelector('.portal-composer-tools')).toBeTruthy()
-    expect(container.querySelector("[aria-label='Talk to Kunomax']")).toBeTruthy()
+    expect(container.querySelector("[aria-label='Talk to Max']")).toBeTruthy()
     expect(container.querySelector("[data-slot='portal-dictation-strip']")).toBeNull()
     expect(container.querySelector("[data-slot='portal-dictation-timer']")).toBeNull()
     expect(mic?.getAttribute('aria-pressed')).toBe('true')

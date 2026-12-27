@@ -9,11 +9,11 @@ export interface NativeAccessTokenOptions {
 export interface NativeAccessTokenCoordinatorDeps {
   /**
    * Whether a stored set can be renewed at all. Defaults to "has a refresh
-   * token"; Kunomax Cloud agent bearers carry none but renew by re-exchange.
+   * token"; Max Cloud agent bearers carry none but renew by re-exchange.
    */
   canRefresh?: (tokens: NativeTokenSet, baseUrl: string) => boolean
   /**
-   * Mint a token set for a host with nothing stored (Kunomax Cloud: a
+   * Mint a token set for a host with nothing stored (Max Cloud: a
    * discovered agent re-exchanges from the live portal session). Resolving
    * null — or an auth rejection — means "not signed in". Shares the host's
    * single refresh flight and epoch fence.
@@ -24,7 +24,7 @@ export interface NativeAccessTokenCoordinatorDeps {
   commitRefresh?: (baseUrl: string, expected: NativeTokenSet | null, next: NativeTokenSet | null, logout?: string) => void
   isRefreshAuthRejection: (error: unknown) => boolean
   /** An auth rejection the caller must see as itself rather than as "not signed in" (a Cloud
-   *  machine's refused Kunomax login names its reason): cleared like any other, then thrown. */
+   *  machine's refused Max login names its reason): cleared like any other, then thrown. */
   isSurfacedRejection?: (error: unknown) => boolean
   loadTokens: (baseUrl: string) => NativeTokenSet | null
   normalizeBaseUrl: (baseUrl: string) => string

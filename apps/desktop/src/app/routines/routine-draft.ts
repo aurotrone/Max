@@ -1,4 +1,4 @@
-import type { AutomationBlueprint, CronJob, CronJobCreatePayload, CronJobUpdates } from '@/kunomax'
+import type { AutomationBlueprint, CronJob, CronJobCreatePayload, CronJobUpdates } from '@/max'
 
 import {
   cronEditorUpdates,

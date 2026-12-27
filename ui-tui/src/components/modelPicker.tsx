@@ -1,5 +1,5 @@
-import { Box, Text, useInput, useStdout } from '@kunomax/ink'
-import type { ModelOptionProvider, ModelOptionsResult } from '@kunomax/shared/gateway-events'
+import { Box, Text, useInput, useStdout } from '@max/ink'
+import type { ModelOptionProvider, ModelOptionsResult } from '@max/shared/gateway-events'
 import {
   formatUsageMultiplier,
   planBlocks,
@@ -7,9 +7,9 @@ import {
   sectionAt,
   usageBasis,
   usageChip
-} from '@kunomax/shared/plan-usage'
-import { REASONING_EFFORTS } from '@kunomax/shared/reasoning-effort'
-import { TUI_SESSION_MODEL_FLAG } from '@kunomax/shared/slash-input'
+} from '@max/shared/plan-usage'
+import { REASONING_EFFORTS } from '@max/shared/reasoning-effort'
+import { TUI_SESSION_MODEL_FLAG } from '@max/shared/slash-input'
 import { useEffect, useMemo, useState } from 'react'
 
 import type { GatewayClient } from '../gatewayClient.js'
@@ -368,7 +368,7 @@ export function ModelPicker({
                         authenticated: false,
                         models: [],
                         total_models: 0,
-                        warning: p.key_env ? M.pasteKeyToActivate(p.key_env) : M.runKunomaxModelToConfigure
+                        warning: p.key_env ? M.pasteKeyToActivate(p.key_env) : M.runMaxModelToConfigure
                       }
                     : p
                 )
@@ -492,7 +492,7 @@ export function ModelPicker({
             setFilter('')
           }
 
-          // Other auth types: no-op (warning shown tells them to run kunomax model)
+          // Other auth types: no-op (warning shown tells them to run max model)
           return
         }
 
@@ -548,7 +548,7 @@ export function ModelPicker({
     }
 
     // Persist-global toggle moved to Ctrl+G so 'g' can be typed into the
-    // filter. With Ctrl held, @kunomax/ink reports `ch` as the key name ('g'),
+    // filter. With Ctrl held, @max/ink reports `ch` as the key name ('g'),
     // not the raw control byte (see input-event.ts: input = ctrl ? name : seq).
     if (allowPersistGlobal && key.ctrl && ch === 'g') {
       setPersistGlobal(v => !v)

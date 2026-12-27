@@ -17,7 +17,7 @@ import { translateBots } from './i18n-test-helper'
 
 const mocks = await vi.hoisted(async () => (await import('./create-agent-test-utils')).createMocks())
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal =>
+vi.mock('@max/plugin-sdk', async importOriginal =>
   (await import('./create-agent-test-utils')).sdkMock(await importOriginal(), mocks, () => translateBots)
 )
 vi.mock('./canonical-chat', () => ({ createCanonicalChat: mocks.createCanonicalChat }))

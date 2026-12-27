@@ -1,4 +1,4 @@
-import { backendScopeKey } from '@kunomax/shared'
+import { backendScopeKey } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { type OwnerScope, type ResolvedOwner, resolveOwnerNow } from '@/api/client'

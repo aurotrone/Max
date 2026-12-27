@@ -4,7 +4,7 @@ import { displayPath, displayProfilePath, normalizeDisplayPath, pathLeaf } from 
 
 describe('displayPath', () => {
   it('collapses a macOS home prefix to ~', () => {
-    expect(displayPath('/Users/brooklyn/www/kunomax-agent')).toBe('~/www/kunomax-agent')
+    expect(displayPath('/Users/brooklyn/www/max-agent')).toBe('~/www/max-agent')
     expect(displayPath('/Users/brooklyn')).toBe('~')
   })
 
@@ -40,24 +40,24 @@ describe('displayPath', () => {
 
 describe('pathLeaf', () => {
   it('returns the last segment', () => {
-    expect(pathLeaf('/Users/me/www/kunomax-agent')).toBe('kunomax-agent')
-    expect(pathLeaf('~/www/kunomax-agent')).toBe('kunomax-agent')
+    expect(pathLeaf('/Users/me/www/max-agent')).toBe('max-agent')
+    expect(pathLeaf('~/www/max-agent')).toBe('max-agent')
     expect(pathLeaf('/')).toBe('/')
   })
 })
 
 describe('displayProfilePath', () => {
   it('collapses the home the profile folder lives under, wherever that is', () => {
-    expect(displayProfilePath('/srv/sandbox/home/.kunomax')).toBe('~/.kunomax')
-    expect(displayProfilePath('/srv/sandbox/home/.kunomax/profiles/ops')).toBe('~/.kunomax/profiles/ops')
-    expect(displayProfilePath('C:\\Users\\me\\.kunomax')).toBe('~/.kunomax')
+    expect(displayProfilePath('/srv/sandbox/home/.max')).toBe('~/.max')
+    expect(displayProfilePath('/srv/sandbox/home/.max/profiles/ops')).toBe('~/.max/profiles/ops')
+    expect(displayProfilePath('C:\\Users\\me\\.max')).toBe('~/.max')
   })
 
   it('keeps every character of a dotted path', () => {
-    expect(displayProfilePath('/home/me/.cache/x/.kunomax-custom')).toBe('~/.cache/x/.kunomax-custom')
+    expect(displayProfilePath('/home/me/.cache/x/.max-custom')).toBe('~/.cache/x/.max-custom')
   })
 
-  it('leaves a custom KUNOMAX_HOME outside a home untouched', () => {
-    expect(displayProfilePath('/opt/kunomax')).toBe('/opt/kunomax')
+  it('leaves a custom MAX_HOME outside a home untouched', () => {
+    expect(displayProfilePath('/opt/max')).toBe('/opt/max')
   })
 })

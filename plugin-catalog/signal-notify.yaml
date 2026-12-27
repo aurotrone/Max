@@ -1,8 +1,8 @@
 name: signal-notify
-repo: https://github.com/dbrosnan/kunomax-signal-notify
+repo: https://github.com/dbrosnan/max-signal-notify
 sha: 78151657d0c96c308c465d472a73d47ac209f629
 description: >-
-  Signal texts when a Kunomax turn pauses, fails or is interrupted, and when Kunomax
+  Signal texts when a Max turn pauses, fails or is interrupted, and when Max
   waits on a clarify question, approval or sudo prompt. Sends through the user's own
   signal-cli HTTP daemon (the same SIGNAL_* settings as the core Signal gateway);
   skips Signal-origin, cron and subagent turns, and dedupes identical texts within 60s.
@@ -17,13 +17,13 @@ description: >-
 maintainer: dbrosnan
 tier: community
 category: automation
-requires_kunomax: ">=0.21.5"
-docs_url: https://github.com/dbrosnan/kunomax-signal-notify#readme
+requires_max: ">=0.21.5"
+docs_url: https://github.com/dbrosnan/max-signal-notify#readme
 version: "1.1.0"
-image: https://raw.githubusercontent.com/dbrosnan/kunomax-signal-notify/78151657d0c96c308c465d472a73d47ac209f629/docs/assets/banner.jpg
+image: https://raw.githubusercontent.com/dbrosnan/max-signal-notify/78151657d0c96c308c465d472a73d47ac209f629/docs/assets/banner.jpg
 screenshots:
-  - https://raw.githubusercontent.com/dbrosnan/kunomax-signal-notify/78151657d0c96c308c465d472a73d47ac209f629/docs/assets/texts.jpg
-  - https://raw.githubusercontent.com/dbrosnan/kunomax-signal-notify/78151657d0c96c308c465d472a73d47ac209f629/docs/assets/toggles.jpg
+  - https://raw.githubusercontent.com/dbrosnan/max-signal-notify/78151657d0c96c308c465d472a73d47ac209f629/docs/assets/texts.jpg
+  - https://raw.githubusercontent.com/dbrosnan/max-signal-notify/78151657d0c96c308c465d472a73d47ac209f629/docs/assets/toggles.jpg
 platforms: []
 capabilities:
   provides_tools: []

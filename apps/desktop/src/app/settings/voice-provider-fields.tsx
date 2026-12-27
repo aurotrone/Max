@@ -3,16 +3,16 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   getElevenLabsVoices,
-  getKunomaxConfigSchema,
+  getMaxConfigSchema,
   type ProfileScope,
   profileScopeKey,
-  saveKunomaxConfigRecord
-} from '@/kunomax'
+  saveMaxConfigRecord
+} from '@/max'
 import { useI18n } from '@/i18n'
 import { notifyError } from '@/store/notifications'
-import type { KunomaxConfigRecord } from '@/types/kunomax'
+import type { MaxConfigRecord } from '@/types/max'
 
-import { kunomaxConfigCacheWriter, useKunomaxConfigRecord } from '../hooks/use-config-record'
+import { maxConfigCacheWriter, useMaxConfigRecord } from '../hooks/use-config-record'
 
 import { ConfigField } from './config-field'
 import { SECTIONS } from './constants'
@@ -53,33 +53,33 @@ export function VoiceProviderFields({
 }) {
   const { t } = useI18n()
   const keys = useMemo(() => voiceProviderKeys(section, providerKey), [section, providerKey])
-  const { data: loadedConfig, writeScope } = useKunomaxConfigRecord(profile)
+  const { data: loadedConfig, writeScope } = useMaxConfigRecord(profile)
   // Parents pass `profile` as a fresh object literal each render; keying the
   // writer and the autosave effect on its identity would re-arm the 550ms
   // timer on every unrelated re-render. Key on the scope string instead
   // (null when unscoped, which maps to the bare cache row).
   const scopeKey = profile == null ? null : profileScopeKey(profile)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- scopeKey is the identity of `profile`
-  const writeConfigCache = useMemo(() => kunomaxConfigCacheWriter(profile), [scopeKey])
+  const writeConfigCache = useMemo(() => maxConfigCacheWriter(profile), [scopeKey])
 
   const { data: schemaResponse } = useQuery({
-    queryKey: ['kunomax-config-schema'],
-    queryFn: () => getKunomaxConfigSchema(),
+    queryKey: ['max-config-schema'],
+    queryFn: () => getMaxConfigSchema(),
     staleTime: 5 * 60 * 1000
   })
 
   // Local editable draft, seeded once from the shared cache (background
   // refetches must not clobber in-progress edits) — the same shape as
   // config-settings.tsx's autosave loop.
-  const [config, setConfig] = useState<KunomaxConfigRecord | null>(null)
+  const [config, setConfig] = useState<MaxConfigRecord | null>(null)
   // Autosave sends only what changed against this baseline (config-settings.tsx
   // pattern): the seeded record is a default-expanded snapshot, and echoing it
   // whole would overwrite keys other surfaces changed since it loaded. The
   // baseline advances to each successfully saved draft.
-  const [baseline, setBaseline] = useState<KunomaxConfigRecord | null>(null)
+  const [baseline, setBaseline] = useState<MaxConfigRecord | null>(null)
   const seeded = useRef(false)
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- one-shot config seed flag, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- one-shot config seed flag, not an atom mirror
   useEffect(() => {
     if (loadedConfig && !seeded.current) {
       seeded.current = true
@@ -97,7 +97,7 @@ export function VoiceProviderFields({
     }
 
     const timeout = window.setTimeout(() => {
-      void saveKunomaxConfigRecord(diffConfig(baseline ?? {}, config), writeScope ?? profile)
+      void saveMaxConfigRecord(diffConfig(baseline ?? {}, config), writeScope ?? profile)
         .then(() => {
           setBaseline(config)
           writeConfigCache(config)
@@ -147,7 +147,7 @@ export function VoiceProviderFields({
 
   const schema = schemaResponse?.fields ?? {}
 
-  const updateConfig = (next: KunomaxConfigRecord) => {
+  const updateConfig = (next: MaxConfigRecord) => {
     saveVersionRef.current += 1
     setConfig(next)
     setSaveVersion(saveVersionRef.current)

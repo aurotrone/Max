@@ -152,7 +152,7 @@ export function initFindInPageListener(): () => void {
   listenerRefs += 1
 
   if (listenerRefs === 1) {
-    detachListener = window.kunomaxDesktop?.onFoundInPage?.(result => {
+    detachListener = window.maxDesktop?.onFoundInPage?.(result => {
       updateFindResults(result.activeMatchOrdinal, result.count)
     })
   }

@@ -1,11 +1,11 @@
-name: kunomax-plugin-guard
-repo: https://github.com/mauricemohr88-debug/kunomax-plugin-guard
+name: max-plugin-guard
+repo: https://github.com/mauricemohr88-debug/max-plugin-guard
 sha: 857d881be77249c192c5fefa8254db186a7abbca
-description: Static review of candidate Kunomax plugins; target code is never executed.
+description: Static review of candidate Max plugins; target code is never executed.
 maintainer: mauricemohr88-debug
 tier: community
 category: tools
-docs_url: https://github.com/mauricemohr88-debug/kunomax-plugin-guard#readme
+docs_url: https://github.com/mauricemohr88-debug/max-plugin-guard#readme
 capabilities:
   provides_tools:
   - plugin_guard_review_candidate

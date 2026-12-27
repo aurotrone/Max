@@ -1,1 +1,1 @@
-"""Built-in tool families shipped with Kunomax."""
+"""Built-in tool families shipped with Max."""

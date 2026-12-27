@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 
-import { renderSync, Text } from '@kunomax/ink'
+import { renderSync, Text } from '@max/ink'
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -25,7 +25,7 @@ let unmount = () => {}
 
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), 'backtrack-image-'))
-  vi.stubEnv('KUNOMAX_HOME', home)
+  vi.stubEnv('MAX_HOME', home)
   resetUiState()
   resetOverlayState()
   patchUiState({ sid: 'A' })

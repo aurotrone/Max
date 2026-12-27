@@ -25,7 +25,7 @@ export function useComposerScreenshot({ sessionKey, focusKey, onAttachImageBlob 
   latest.current = { onAttachImageBlob, copy: t.settings.screenshot }
 
   useLayoutEffect(() => {
-    const api = window.kunomaxDesktop?.screenshot
+    const api = window.maxDesktop?.screenshot
 
     if (!api || !surfaceId || !visible) {
       return

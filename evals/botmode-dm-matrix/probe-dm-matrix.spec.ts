@@ -17,12 +17,12 @@ test.beforeAll(async () => {
   const sandbox = createSandbox('dm-delivery')
   const mock = await startMockServer({ holdFirstCompletionContaining: 'Message from 🤖 beta (@beta): matrix-unowned-sentinel' })
   for (const name of ['default', 'alpha', 'beta', 'gamma']) {
-    const home = name === 'default' ? sandbox.kunomaxHome : path.join(sandbox.kunomaxHome, 'profiles', name)
+    const home = name === 'default' ? sandbox.maxHome : path.join(sandbox.maxHome, 'profiles', name)
     fs.mkdirSync(home, { recursive: true })
     writeMockProviderConfig(home, mock.url)
     writeEnvFile(home)
     fs.writeFileSync(path.join(home, 'SOUL.md'), `# ${name}\nA Bot Mode teammate.\n`)
-    fs.writeFileSync(path.join(home, 'profile.yaml'), 'name: ' + name + '\nui_meta:\n  kunomax-bots: {}\n')
+    fs.writeFileSync(path.join(home, 'profile.yaml'), 'name: ' + name + '\nui_meta:\n  max-bots: {}\n')
   }
   if (process.env.BOT_DM_SERVICE_PATH === '1') {
     const sourceVenv = path.dirname(path.dirname(python))
@@ -32,19 +32,19 @@ test.beforeAll(async () => {
     fs.symlinkSync(path.join(sourceVenv, 'lib'), path.join(runtime, 'lib'))
     fs.symlinkSync(python, path.join(runtime, 'bin', 'python'))
     python = path.join(runtime, 'bin', 'python')
-    fs.writeFileSync(path.join(runtime, 'bin', 'kunomax'), `#!/bin/sh\ncd ${repo}\nexec ${python} -m kunomax_cli.main "$@"\n`, { mode: 0o755 })
+    fs.writeFileSync(path.join(runtime, 'bin', 'max'), `#!/bin/sh\ncd ${repo}\nexec ${python} -m max_cli.main "$@"\n`, { mode: 0o755 })
   }
   const bin = path.join(sandbox.root, 'bin')
   fs.mkdirSync(bin)
-  fs.writeFileSync(path.join(bin, 'kunomax'), `#!/bin/sh\ncd ${repo}\nexec ${python} -m kunomax_cli.main "$@"\n`, { mode: 0o755 })
+  fs.writeFileSync(path.join(bin, 'max'), `#!/bin/sh\ncd ${repo}\nexec ${python} -m max_cli.main "$@"\n`, { mode: 0o755 })
   if (process.env.BOT_DM_SERVICE_PATH === '1') {
-    fs.writeFileSync(path.join(bin, 'kunomax'), `#!/bin/sh\nprintf 'WRONG_PATH_KUNOMAX invoked: %s\\n' "$*" >> ${path.join(evidence, 'wrong-path.log')}\nprintf 'old launcher rejects --query-file\\n' >&2\nexit 2\n`, { mode: 0o755 })
+    fs.writeFileSync(path.join(bin, 'max'), `#!/bin/sh\nprintf 'WRONG_PATH_MAX invoked: %s\\n' "$*" >> ${path.join(evidence, 'wrong-path.log')}\nprintf 'old launcher rejects --query-file\\n' >&2\nexit 2\n`, { mode: 0o755 })
   }
-  env = buildAppEnv(sandbox, { HOME: sandbox.root, KUNOMAX_DESKTOP_PYTHON: python,
-    KUNOMAX_DESKTOP_KUNOMAX: path.join(bin, 'kunomax'), PATH: `${bin}:${process.env.PATH}`,
-    PYTHONPATH: repo, KUNOMAX_SINGLE_QUERY_LINGER_SECONDS: '30' })
+  env = buildAppEnv(sandbox, { HOME: sandbox.root, MAX_DESKTOP_PYTHON: python,
+    MAX_DESKTOP_MAX: path.join(bin, 'max'), PATH: `${bin}:${process.env.PATH}`,
+    PYTHONPATH: repo, MAX_SINGLE_QUERY_LINGER_SECONDS: '30' })
   for (const name of ['alpha', 'beta', 'gamma']) {
-    const h = path.join(sandbox.kunomaxHome, 'profiles', name)
+    const h = path.join(sandbox.maxHome, 'profiles', name)
     execFileSync(python, ['-c', 'import sys; from pathlib import Path; from persistence.conversation.sessions import NewSession; from persistence_assembly import open_persistence, profile_scope; d=open_persistence(profile_scope(home=Path(sys.argv[1])), eager=True); d.sessions.create(NewSession(session_id="matrix-"+sys.argv[2], source="cli", cwd=sys.argv[3])); d.sessions.set_title("matrix-"+sys.argv[2], "Bot Chat"); d.close()', h, name, sandbox.root], { env, cwd: repo })
   }
   const { app, page } = await launchDesktop(env)
@@ -62,7 +62,7 @@ test.afterAll(async () => { await fixture?.cleanup() })
 async function openBot(name: string) {
   const page = fixture.page
   await page.getByRole('button', { name: 'Bots', exact: true }).or(page.getByRole('tab', { name: 'Bots', exact: true })).first().click()
-  const row = page.getByRole('button', { name: new RegExp(`^${name === 'default' ? 'kunomax' : name}\\b`, 'i') }).filter({ visible: true }).first()
+  const row = page.getByRole('button', { name: new RegExp(`^${name === 'default' ? 'max' : name}\\b`, 'i') }).filter({ visible: true }).first()
   await expect(row).toBeVisible({ timeout: 30_000 })
   await row.click()
   const composer = page.locator('[data-slot="composer-root"] [contenteditable="true"]').filter({ visible: true }).first()
@@ -71,7 +71,7 @@ async function openBot(name: string) {
 }
 
 function dbMessages(name: string) {
-  const home = name === 'default' ? fixture.sandbox.kunomaxHome : path.join(fixture.sandbox.kunomaxHome, 'profiles', name)
+  const home = name === 'default' ? fixture.sandbox.maxHome : path.join(fixture.sandbox.maxHome, 'profiles', name)
   return JSON.parse(execFileSync(python, ['-c', 'import sqlite3,json,sys; c=sqlite3.connect(sys.argv[1]); print(json.dumps(c.execute("select role,content from messages").fetchall()))', path.join(home, 'state.db')], { env, cwd: repo, encoding: 'utf8' })) as string[][]
 }
 
@@ -83,10 +83,10 @@ function owner(name: string) {
   return py('import json,sys; from bots.live_delivery import find_canonical_live_owner; print(json.dumps(find_canonical_live_owner(sys.argv[1])))', [home(name)])
 }
 function home(name: string) {
-  return name === 'default' ? fixture.sandbox.kunomaxHome : path.join(fixture.sandbox.kunomaxHome, 'profiles', name)
+  return name === 'default' ? fixture.sandbox.maxHome : path.join(fixture.sandbox.maxHome, 'profiles', name)
 }
 function snapshot(name: string) {
-  return py('import json,sqlite3,sys; from kunomax_cli.active_sessions import active_session_registry_snapshot; c=sqlite3.connect(sys.argv[1]+"/state.db"); c.row_factory=sqlite3.Row; print(json.dumps(dict(sessions=[dict(x) for x in c.execute("select * from sessions")],messages=[dict(x) for x in c.execute("select * from messages")],owners=active_session_registry_snapshot(registry_home=sys.argv[1])),default=str))', [home(name)])
+  return py('import json,sqlite3,sys; from max_cli.active_sessions import active_session_registry_snapshot; c=sqlite3.connect(sys.argv[1]+"/state.db"); c.row_factory=sqlite3.Row; print(json.dumps(dict(sessions=[dict(x) for x in c.execute("select * from sessions")],messages=[dict(x) for x in c.execute("select * from messages")],owners=active_session_registry_snapshot(registry_home=sys.argv[1])),default=str))', [home(name)])
 }
 async function capture(label: string) {
   fs.writeFileSync(path.join(evidence, `${label}.json`), JSON.stringify({ default: snapshot('default'), alpha: snapshot('alpha'), beta: snapshot('beta'), gamma: snapshot('gamma'), processes: Object.fromEntries(['default', 'alpha', 'beta', 'gamma'].map(n => { const file = path.join(home(n), 'processes.json'); return [n, fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null] })), prompts: fixture.mock.receivedPrompts, dom: await fixture.page.locator('body').innerText() }, null, 2))
@@ -157,7 +157,7 @@ test('incoming live sender card is rendered before any reload', async () => {
   await expect(page.getByText(MOCK_REPLY).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 })
   expect(owner('alpha')).not.toBeNull()
   const output = fs.openSync(path.join(evidence, 'live-sender.log'), 'w')
-  const child = spawn(python, ['-m', 'kunomax_cli.main', '-p', 'beta', 'chat', '--in', '~', '-c', 'Bot Chat', '--create-if-missing', '-Q', '-q', 'E2E_DM(alpha)[matrix-live-sender-card]'], { cwd: repo, env, stdio: ['ignore', output, output] })
+  const child = spawn(python, ['-m', 'max_cli.main', '-p', 'beta', 'chat', '--in', '~', '-c', 'Bot Chat', '--create-if-missing', '-Q', '-q', 'E2E_DM(alpha)[matrix-live-sender-card]'], { cwd: repo, env, stdio: ['ignore', output, output] })
   try {
     await expect.poll(() => dbMessages('alpha').filter(([r,t]) => r === 'user' && t.includes('matrix-live-sender-card')).length, { timeout: 100_000 }).toBe(1)
     await expect.poll(() => child.exitCode, { timeout: 100_000 }).toBe(0)

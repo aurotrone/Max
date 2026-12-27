@@ -110,7 +110,7 @@ export const GROUP_SURFACE_DE = {
     statusUnknown: "Status unbekannt",
     unavailable: "Nicht verfügbar",
     retryNow: "Jetzt erneut versuchen",
-    rosterUnavailable: reason => `Liste nicht verfügbar: ${reason}. Falls dein Gateway profiles.list noch nicht unterstützt, aktualisiere Kunomax und starte das Gateway neu.`,
+    rosterUnavailable: reason => `Liste nicht verfügbar: ${reason}. Falls dein Gateway profiles.list noch nicht unterstützt, aktualisiere Max und starte das Gateway neu.`,
     waitingForGateway: "Warte auf die Gateway-Verbindung… (entfernte Gateways können einige Sekunden benötigen; automatischer neuer Versuch)"
   },
   sections: {
@@ -157,7 +157,7 @@ export const GROUP_SURFACE_DE = {
     attentionFallback: "Benötigt Aufmerksamkeit",
     attentionProviderAuth: "Für dieses Profil erneut anmelden",
     attentionQuota: "Kontingent oder Guthaben aufgebraucht",
-    attentionMissingConfig: "Anbieter nicht eingerichtet — kunomax model ausführen",
+    attentionMissingConfig: "Anbieter nicht eingerichtet — max model ausführen",
     attentionBlocked: "Bot blockiert — letzte Nachricht ansehen",
     editMenu: "Bearbeiten…",
     duplicate: "Duplizieren",

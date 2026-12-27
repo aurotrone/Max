@@ -1,7 +1,7 @@
-"""Fold the resolved user home and KUNOMAX_HOME in a command to ``~/`` / ``~/.kunomax/``.
+"""Fold the resolved user home and MAX_HOME in a command to ``~/`` / ``~/.max/``.
 
 Detection-time normalization for :mod:`approval.detection.patterns`: the dangerous-command patterns
-name Kunomax's own files through ``~/.kunomax`` / ``$KUNOMAX_HOME`` spellings, so every spelling a shell
+name Max's own files through ``~/.max`` / ``$MAX_HOME`` spellings, so every spelling a shell
 uses for the resolved homes (native, Git Bash ``/c/…``, ``~``, ``$HOME``, ``$LOCALAPPDATA``, …) is
 rewritten into those forms first.
 """
@@ -10,7 +10,7 @@ import functools
 import os
 import re
 
-from kunomax_platform.host import facts
+from max_platform.host import facts
 
 
 # Shell metacharacters, quotes, and whitespace that terminate a path token.
@@ -34,10 +34,10 @@ def _fold_matches(pattern, command: str, replace) -> str:
     That backslash belongs to the last name, which goes on past the match:
 
     - right after the home (the tail is only that backslash run): the home's own last name continues,
-      so ``kunomax\\ data\\ backup`` is a sibling of the home ``kunomax data``. It stays unfolded.
+      so ``max\\ data\\ backup`` is a sibling of the home ``max data``. It stays unfolded.
       Quoted, the backslash is a literal name character and the name is no closer to the home, so
       this rule needs no quote state.
-    - in a child name (``My\\ Documents``, ``.kunomax/\\ x``, ``config.yaml${u:+\\ }``, ``config.yaml{,\\ }``):
+    - in a child name (``My\\ Documents``, ``.max/\\ x``, ``config.yaml${u:+\\ }``, ``config.yaml{,\\ }``):
       the home is a real prefix. Fold it and preserve the child spelling for the detector, so the rest of
       the word survives after ``~/`` and an expansion that bash turns back into ``config.yaml`` still meets
       the patterns. This can also prompt for a literal backup name such as ``.bashrc\\ backup``, just as
@@ -127,8 +127,8 @@ def _path_below(root: str, path: str) -> str | None:
 def _home_spellings(paths, command: str) -> list[str]:
     """Every spelling a shell uses for one of *paths*: as written (native and Git Bash drive form)
     and the same location written through a home variable — ``~``, ``$HOME``, ``$LOCALAPPDATA`` /
-    ``%LOCALAPPDATA%``, ``$USERPROFILE``. Windows's default KUNOMAX_HOME nests under the profile,
-    which Git Bash reaches as ``/c/Users/<me>/AppData/Local/kunomax``; folding only the absolute
+    ``%LOCALAPPDATA%``, ``$USERPROFILE``. Windows's default MAX_HOME nests under the profile,
+    which Git Bash reaches as ``/c/Users/<me>/AppData/Local/max``; folding only the absolute
     native form left that spelling — and its ``~/…`` and ``$LOCALAPPDATA/…`` siblings — unmatched.
     The variable spellings are only derived when *command* writes one of ``~``, ``$``, ``%``, so a
     command with no variable syntax costs nothing beyond its own absolute prefixes."""
@@ -162,23 +162,23 @@ def _rewrite_resolved_user_home(command: str) -> str:
     return _fold_home_prefixes(command, paths, "~")
 
 
-def _rewrite_resolved_kunomax_home(command: str) -> str:
-    """Resolved KUNOMAX_HOME -> ``~/.kunomax/`` so the _KUNOMAX_CONFIG_PATH / _KUNOMAX_ENV_PATH rules
+def _rewrite_resolved_max_home(command: str) -> str:
+    """Resolved MAX_HOME -> ``~/.max/`` so the _MAX_CONFIG_PATH / _MAX_ENV_PATH rules
     match Docker/gateway deployments and the platform default in every spelling a shell uses for it
-    (native, Git Bash ``/c/…``, ``~/AppData/Local/kunomax``, ``$LOCALAPPDATA/kunomax``)."""
+    (native, Git Bash ``/c/…``, ``~/AppData/Local/max``, ``$LOCALAPPDATA/max``)."""
     try:
-        from kunomax_constants import get_kunomax_home
-        home = get_kunomax_home().expanduser()
+        from max_constants import get_max_home
+        home = get_max_home().expanduser()
         paths = _home_spellings([str(home), str(home.resolve(strict=False))], command)
     except Exception:
         return command
-    command = _fold_home_prefixes(command, paths, "~/.kunomax")
+    command = _fold_home_prefixes(command, paths, "~/.max")
     # The prefix fold needs a child tail; fold the bare home word too (`mv /opt/data /tmp/x`) so the
-    # Kunomax-home rules see it.
+    # Max-home rules see it.
     for path in dict.fromkeys(sorted((p for p in paths if p), key=len, reverse=True)):
         pattern = _bare_home_fold_regex(path)
         if pattern is not None:
-            command = _fold_matches(pattern, command, lambda _m: "~/.kunomax")
+            command = _fold_matches(pattern, command, lambda _m: "~/.max")
     return command
 
 

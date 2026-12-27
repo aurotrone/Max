@@ -30,7 +30,7 @@ export function SidebarFooter({ status }: SidebarFooterProps) {
         name="footer-right"
         fallback={
           <a
-            href="https://kunomax.cc.cd"
+            href="https://max.cc.cd"
             target="_blank"
             rel="noopener noreferrer"
             className={cn(

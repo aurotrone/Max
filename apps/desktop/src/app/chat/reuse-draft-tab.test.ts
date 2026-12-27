@@ -13,7 +13,7 @@ import { noteDraftTabFolder } from '@/store/fresh-draft-cwd'
 import { $projectTree } from '@/store/project-tree'
 import * as session from '@/store/session'
 import * as states from '@/store/session-states'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { $workspaceIsPage } from '../routes'
 

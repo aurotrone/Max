@@ -1,10 +1,10 @@
-import { isGatewayReauthRequired, LOCAL_CONNECTION_ID, pluginSocketPathFor, pluginWsPath } from '@kunomax/shared'
+import { isGatewayReauthRequired, LOCAL_CONNECTION_ID, pluginSocketPathFor, pluginWsPath } from '@max/shared'
 
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 import { BrowserApiError, browserBootstrap, endpointUrl } from '@/lib/browser-transport'
 
-export const PLUGIN_WS_PROTOCOL = 'kunomax-plugin-v1'
-export const PLUGIN_WS_TICKET_PREFIX = 'kunomax-plugin-ticket.'
+export const PLUGIN_WS_PROTOCOL = 'max-plugin-v1'
+export const PLUGIN_WS_TICKET_PREFIX = 'max-plugin-ticket.'
 
 export interface BrowserPluginWsDial {
   protocols: string[]
@@ -35,7 +35,7 @@ function buildCredentialFreePluginWsUrl(basePath: string, targetPath: string, pr
 }
 
 function isWebappSurface(): boolean {
-  return (window as Window & { __KUNOMAX_UI_SURFACE__?: string }).__KUNOMAX_UI_SURFACE__ === 'webapp'
+  return (window as Window & { __MAX_UI_SURFACE__?: string }).__MAX_UI_SURFACE__ === 'webapp'
 }
 
 interface MintedPluginTicketResponse {
@@ -47,7 +47,7 @@ interface MintedPluginTicketResponse {
 type TicketMintResult = null | { refused: 'permission' } | { ticket: string }
 
 async function mintPluginWsTicket(
-  api: <T>(request: KunomaxApiRequest) => Promise<T>,
+  api: <T>(request: MaxApiRequest) => Promise<T>,
   params: { connectionId: null | string; isRelayed: boolean; pluginId: string; profile: null | string }
 ): Promise<TicketMintResult> {
   const mintParams = new URLSearchParams({
@@ -109,7 +109,7 @@ async function mintPluginWsTicket(
 export function createBrowserPluginWsUrl({
   api
 }: {
-  api: <T>(request: KunomaxApiRequest) => Promise<T>
+  api: <T>(request: MaxApiRequest) => Promise<T>
 }): (payload: BrowserPluginWsRequest) => Promise<BrowserPluginWsReply> {
   return async payload => {
     const validatedPath = pluginWsPath(payload.pluginId, payload.path)

@@ -7,7 +7,7 @@ export const arThemePicker: ThemePickerCopy = {
   customColor: 'لون مخصص',
   themeAccent: 'افتراضي السمة',
   basic: 'أساسي',
-  basicDetail: 'للتحدث مع Kunomax.',
+  basicDetail: 'للتحدث مع Max.',
   elite: 'متقدم',
   eliteDetail: 'للمطورين: الطرفية والملفات والفروقات.',
   noPick: 'لا اختيار'

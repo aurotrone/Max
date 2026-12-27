@@ -2,11 +2,11 @@
 name: ascii-video
 description: "ASCII video: convert video/audio to colored ASCII MP4/GIF."
 version: 1.0.0
-author: SHL0MS, Kunomax Agent
+author: SHL0MS, Max Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [ASCII, Video, FFmpeg, Terminal-Art]
     related_skills: []
 ---

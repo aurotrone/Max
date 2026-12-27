@@ -11,12 +11,12 @@ import sys
 import tempfile
 
 source = Path(sys.argv[1]).resolve()
-with tempfile.TemporaryDirectory(prefix="kunomax-deny-dispatch-") as directory:
+with tempfile.TemporaryDirectory(prefix="max-deny-dispatch-") as directory:
     home = Path(directory)
     os.environ.clear()
     # The terminal's own NOPASSWD probe must also resolve to our inert fixture.
-    os.environ.update(PATH=directory + ":/usr/bin:/bin", HOME=directory, KUNOMAX_HOME=directory,
-                      KUNOMAX_INTERACTIVE="1", TERMINAL_ENV="local")
+    os.environ.update(PATH=directory + ":/usr/bin:/bin", HOME=directory, MAX_HOME=directory,
+                      MAX_INTERACTIVE="1", TERMINAL_ENV="local")
     (home / "config.yaml").write_text(
         'approvals:\n  mode: "off"\n  deny: ["sudo *", "printf SAFE", "git status"]\n',
         encoding="utf-8")

@@ -1,4 +1,4 @@
-import { isGatewayReauthRequired } from '@kunomax/shared'
+import { isGatewayReauthRequired } from '@max/shared'
 import { atom } from 'nanostores'
 
 import type { CronJob } from '@/types/cron'

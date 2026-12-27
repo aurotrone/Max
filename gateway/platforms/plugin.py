@@ -24,7 +24,7 @@ from gateway.platforms.base import (
 from gateway.platforms.event import MessageEvent, MessageType, ProcessingOutcome
 from gateway.platforms.helpers import authorization_ready
 from gateway.session_context import get_session_env
-from kunomax_sdk.tools import declaration
+from max_sdk.tools import declaration
 
 if TYPE_CHECKING:
     from aiohttp import web
@@ -79,7 +79,7 @@ def send_result(receipt: Receipt) -> SendResult:
 
 
 class PluginAdapter(BasePlatformAdapter):
-    """The gateway's side of a plugin transport. Kunomax builds it; plugins implement `PlatformAdapter`."""
+    """The gateway's side of a plugin transport. Max builds it; plugins implement `PlatformAdapter`."""
 
     _token: str | None = None  # the declared account's digest, never the credential itself
 
@@ -194,7 +194,7 @@ class PluginAdapter(BasePlatformAdapter):
         thread = metadata.get("thread_id") if metadata else None
         return send_result(await self.transport.send(Outbound(
             chat_id, text or "", reply_to, str(thread) if thread is not None else None, payload,
-            _public_metadata(metadata), get_session_env("KUNOMAX_SESSION_PLATFORM") or None,
+            _public_metadata(metadata), get_session_env("MAX_SESSION_PLATFORM") or None,
             bool(metadata and metadata.get("_interim_send")),
         )))
 
@@ -444,9 +444,9 @@ def adapter_class(cards: bool, access_policy: bool, streaming_voice: bool, edits
 
 
 def credential_digest(platform: str, credential: str | None) -> str | None:
-    """The only form in which Kunomax keeps or compares a platform's account credential."""
+    """The only form in which Max keeps or compares a platform's account credential."""
     text = (credential or "").strip()
-    return hashlib.sha256(f"kunomax-platform:{platform}:{text}".encode("utf-8", "surrogatepass")).hexdigest() if text \
+    return hashlib.sha256(f"max-platform:{platform}:{text}".encode("utf-8", "surrogatepass")).hexdigest() if text \
         else None
 
 

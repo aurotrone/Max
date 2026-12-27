@@ -3,7 +3,7 @@
 through ``tools.skill_manager_tool`` so that module owns it."""
 
 from contextlib import suppress
-from kunomax_cli.skill_catalog import provenance
+from max_cli.skill_catalog import provenance
 from tools.skill_usage import skill_file_lock
 
 import json

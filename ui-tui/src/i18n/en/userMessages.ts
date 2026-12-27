@@ -4,7 +4,7 @@
 //
 // Every slash command cited here exists in ui-tui/src/app/slash/commands
 // (/logs, /retry, /model, /update, /resume, /quit, /compress,
-// /skills, /setup) and `kunomax doctor` is a real subcommand — keep them as-is.
+// /skills, /setup) and `max doctor` is a real subcommand — keep them as-is.
 
 export const userMessagesEn = {
   userMessages: {
@@ -12,28 +12,28 @@ export const userMessagesEn = {
     details: (text: string) => `Details: ${text}`,
 
     backend: {
-      restarting: 'Kunomax stopped unexpectedly — restarting and reopening your chat (the reply in progress was lost).',
-      restartingActivity: 'Kunomax stopped unexpectedly · restarting…',
-      connectionLost: 'Connection to Kunomax lost — reconnecting and reopening your chat…',
+      restarting: 'Max stopped unexpectedly — restarting and reopening your chat (the reply in progress was lost).',
+      restartingActivity: 'Max stopped unexpectedly · restarting…',
+      connectionLost: 'Connection to Max lost — reconnecting and reopening your chat…',
       connectionLostActivity: 'connection lost · reconnecting…',
-      gaveUpTitle: 'Kunomax stopped and could not be restarted. Your chat is saved.',
+      gaveUpTitle: 'Max stopped and could not be restarted. Your chat is saved.',
       /** `{0}` = process exit code. */
       gaveUpTitleWithCode: (code: string) =>
-        `Kunomax stopped (exit code ${code}) and could not be restarted. Your chat is saved.`,
+        `Max stopped (exit code ${code}) and could not be restarted. Your chat is saved.`,
       gaveUpReconnect:
-        'Kunomax keeps trying to reconnect in the background and reopens this chat when it succeeds; if it does not, type /resume.',
-      gaveUpLogs: 'Type /logs for the full log, or /quit and run `kunomax doctor` to check the install.',
-      gaveUpActivity: 'Kunomax stopped · /logs for details',
+        'Max keeps trying to reconnect in the background and reopens this chat when it succeeds; if it does not, type /resume.',
+      gaveUpLogs: 'Type /logs for the full log, or /quit and run `max doctor` to check the install.',
+      gaveUpActivity: 'Max stopped · /logs for details',
       /** `{0}` = seconds until the next attempt. */
       reconnecting: (secs: string) => `retrying in ${secs}s`,
       /** `{0}` = seconds until the next attempt, `{1}` = attempt number. */
       reconnectingAttempt: (secs: string, attempt: string) => `retrying in ${secs}s (attempt ${attempt})`,
       slowStart:
-        'Kunomax is taking longer than usual to start. Still waiting… If it never connects: /logs shows the last backend output; /quit and run `kunomax doctor`.',
+        'Max is taking longer than usual to start. Still waiting… If it never connects: /logs shows the last backend output; /quit and run `max doctor`.',
       slowStartStatus: 'still starting…',
-      stderrProblem: 'Something went wrong inside Kunomax · /logs for details',
+      stderrProblem: 'Something went wrong inside Max · /logs for details',
       /** `{0}` = the Python exception class name (e.g. `ValueError`). */
-      stderrProblemNamed: (what: string) => `Something went wrong inside Kunomax (${what}) · /logs for details`
+      stderrProblemNamed: (what: string) => `Something went wrong inside Max (${what}) · /logs for details`
     },
 
     rpc: {
@@ -44,26 +44,26 @@ export const userMessagesEn = {
       shellBackendRefusedUnnamed:
         "!commands run on the gateway host, but this session's terminal backend isn't local, so the command was not run. Ask the agent to run it instead.",
       /** `{0}` = the JSON-RPC method name the backend does not serve. Not a version claim. */
-      methodUnavailable: (method: string) => `This Kunomax backend does not provide ${method}, so that was not done.`,
+      methodUnavailable: (method: string) => `This Max backend does not provide ${method}, so that was not done.`,
       versionSkew:
-        'The terminal UI and the Kunomax backend are out of sync (different versions). Run /update, or exit and run `kunomax update`, then start the TUI again.',
+        'The terminal UI and the Max backend are out of sync (different versions). Run /update, or exit and run `max update`, then start the TUI again.',
       sessionNotFound:
         'This chat is no longer attached to the backend (it was idle or the backend restarted). Your history is saved: type /resume to reopen it.',
       /** The owner refused a control on a chat whose launch API key changed or was removed. */
       launchCredentialsChanged:
         "This chat can't use the API key it was started with any more (it changed or was removed), so that was not done. A chat never switches to a different key on its own. Type /new to start a new chat on your current key.",
       sessionReadOnly:
-        'This chat is stored history Kunomax can show but not continue, so your message was not run. Use /new to start a new chat.',
+        'This chat is stored history Max can show but not continue, so your message was not run. Use /new to start a new chat.',
       sessionHasChildren:
         'This chat has child sessions (such as subagent runs) that deleting it would remove too, so it was not deleted.',
       notConnected:
-        'Kunomax is not connected right now, so that was not sent. It reconnects automatically; wait a moment and try again, or type /logs if this persists.',
+        'Max is not connected right now, so that was not sent. It reconnects automatically; wait a moment and try again, or type /logs if this persists.',
       noReply:
-        'Kunomax is taking too long to answer; it may be busy. Wait a moment and try again; if it keeps happening, type /logs and report the last lines.',
-      disconnected: 'Lost the connection to Kunomax. It reconnects automatically; wait a moment and try again.',
-      connectionChanged: 'Kunomax reconnected while this was in progress. Try again.',
-      unreachable: 'Kunomax is not reachable. If it does not come back, quit and run `kunomax doctor`.',
-      restarting: 'Kunomax is restarting. Wait a moment and try again.',
+        'Max is taking too long to answer; it may be busy. Wait a moment and try again; if it keeps happening, type /logs and report the last lines.',
+      disconnected: 'Lost the connection to Max. It reconnects automatically; wait a moment and try again.',
+      connectionChanged: 'Max reconnected while this was in progress. Try again.',
+      unreachable: 'Max is not reachable. If it does not come back, quit and run `max doctor`.',
+      restarting: 'Max is restarting. Wait a moment and try again.',
       /** `{0}` = slash command name without the slash. */
       slashTimedOut: (command: string) =>
         `/${command} did not finish: the command helper timed out. Try again; if it keeps happening, type /logs and report the last lines.`,
@@ -110,7 +110,7 @@ export const userMessagesEn = {
         localRuntimeUnavailable: {
           title: 'The local model server is not running',
           hint: 'Try /retry once it is up, or switch with /model.',
-          hintNoRetry: 'Start the local model server (Kunomax desktop app, or `kunomax model` → Local models), or switch with /model.'
+          hintNoRetry: 'Start the local model server (Max desktop app, or `max model` → Local models), or switch with /model.'
         },
         modelNotFound: {
           title: 'The model provider does not know this model',
@@ -148,13 +148,13 @@ export const userMessagesEn = {
           title: 'The model provider reports no credit left',
           hint: 'Top up the account or switch with /model.'
         },
-        disk: { title: 'The disk is full, so Kunomax could not save the turn', hint: 'Free some space, then /retry.' },
+        disk: { title: 'The disk is full, so Max could not save the turn', hint: 'Free some space, then /retry.' },
         endpoint: {
           title: 'Your custom model endpoint did not answer',
           hint: 'Check the endpoint is running, then /retry.'
         },
         gateway: {
-          title: 'Kunomax hit an internal error while running this turn',
+          title: 'Max hit an internal error while running this turn',
           hint: 'Send /retry; type /logs for the trace.',
           hintNoRetry: 'Pick another model with /model; type /logs for the trace.'
         },

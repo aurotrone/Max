@@ -33,8 +33,8 @@ function servedMode(registry: DesktopConnectionsRegistry | null, activeId: null 
 const SAVED_CONNECTIONS_POLL_MS = 5_000
 
 /**
- * Machines in the Webapp: the same Connection mode cards and Kunomax Cloud view as native Desktop
- * (the serving gateway holds the Kunomax accounts), which host serves the page and signing out of it,
+ * Machines in the Webapp: the same Connection mode cards and Max Cloud view as native Desktop
+ * (the serving gateway holds the Max accounts), which host serves the page and signing out of it,
  * then the Saved connections list this machine keeps. Local runtime controls and logs stay native.
  */
 export function WebappGatewaySettings({ embedded }: { embedded: boolean }) {
@@ -52,7 +52,7 @@ export function WebappGatewaySettings({ embedded }: { embedded: boolean }) {
   useEffect(() => {
     let cancelled = false
 
-    void window.kunomaxDesktop
+    void window.maxDesktop
       .getConnectionConfig(null)
       .then(config => {
         if (!cancelled) {
@@ -70,7 +70,7 @@ export function WebappGatewaySettings({ embedded }: { embedded: boolean }) {
   // An edit in native Desktop or another tab shows here while the page is open (the read publishes
   // what changed, which the section and the gateway switcher follow).
   useEffect(() => {
-    const list = window.kunomaxDesktop?.connections?.list
+    const list = window.maxDesktop?.connections?.list
 
     if (!list) {
       return
@@ -86,7 +86,7 @@ export function WebappGatewaySettings({ embedded }: { embedded: boolean }) {
     setSigningOut(true)
 
     try {
-      await window.kunomaxDesktop.oauthLogoutConnectionConfig(url)
+      await window.maxDesktop.oauthLogoutConnectionConfig(url)
       // The signed-out account's chats must not paint on the next launch.
       clearAllSidebarSnapshots()
     } catch (err) {

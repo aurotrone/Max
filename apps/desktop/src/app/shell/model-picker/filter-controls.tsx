@@ -1,6 +1,6 @@
 import './model-picker-filters.css'
 
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 import { Check, ChevronDown, ListFilter, Search } from 'lucide-react'
 import {
   type KeyboardEvent,

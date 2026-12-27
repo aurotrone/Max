@@ -77,7 +77,7 @@ function Harness() {
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshKunomaxConfig: async () => undefined,
+    refreshMaxConfig: async () => undefined,
     refreshSessions: async () => undefined
   })
 
@@ -124,7 +124,7 @@ afterEach(() => {
   $connection.set(null)
   vi.useRealTimers()
   ;(globalThis as { WebSocket: unknown }).WebSocket = originalWebSocket
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
 })
 
 async function flushAsync() {
@@ -136,7 +136,7 @@ async function flushAsync() {
 it('a hold published after boot (a pool/profile backend) still reaches the blocked screen (R8 M6)', async () => {
   const desktop = fakeDesktop()
 
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+  ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
   render(<Harness />)
   await flushAsync()
   expect($gatewayState.get()).toBe('open')
@@ -153,7 +153,7 @@ it('a hold published after boot (a pool/profile backend) still reaches the block
   const progress = {
     error: null,
     fakeMode: false,
-    message: 'Kunomax is ready',
+    message: 'Max is ready',
     phase: 'backend.ready',
     progress: 100,
     retryable: false,

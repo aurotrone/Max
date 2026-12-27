@@ -2,18 +2,18 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { $pluginRecords, type PluginStatus } from '@/contrib/plugins-store'
-import { $openBotChat, $pendingBotOpen } from '@/plugins/kunomax-bots/bot-state'
-import { $lastRoster } from '@/plugins/kunomax-bots/data'
-import { openRosterBot } from '@/plugins/kunomax-bots/roster-actions'
-import { botWorkspaceOwnerKey } from '@/plugins/kunomax-bots/routing'
-import type { RosterRow } from '@/plugins/kunomax-bots/types'
+import { $openBotChat, $pendingBotOpen } from '@/plugins/max-bots/bot-state'
+import { $lastRoster } from '@/plugins/max-bots/data'
+import { openRosterBot } from '@/plugins/max-bots/roster-actions'
+import { botWorkspaceOwnerKey } from '@/plugins/max-bots/routing'
+import type { RosterRow } from '@/plugins/max-bots/types'
 import * as profile from '@/store/profile'
 import { $selectedStoredSessionId } from '@/store/session'
 import { $sessionTiles } from '@/store/session-states'
 
 import { SimplifiedBotChatRow } from './simplified-bot-chat-row'
 
-vi.mock('@/plugins/kunomax-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
+vi.mock('@/plugins/max-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
 
 const agent = {
   id: 'remote-alpha',
@@ -26,7 +26,7 @@ const agent = {
 }
 
 const botMode = (status: PluginStatus) =>
-  $pluginRecords.set({ 'kunomax-bots': { id: 'kunomax-bots', kind: 'bundled', name: 'Bot Mode', status } })
+  $pluginRecords.set({ 'max-bots': { id: 'max-bots', kind: 'bundled', name: 'Bot Mode', status } })
 
 beforeEach(() => botMode('loaded'))
 

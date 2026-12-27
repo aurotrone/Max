@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { setApiRequestConnection, setApiRequestProfile } from '@/kunomax'
+import { setApiRequestConnection, setApiRequestProfile } from '@/max'
 
 import { $confirmRequest, runConfirm, settleConfirm } from './confirm'
 import { $connectionsRegistry } from './connection-registry-state'

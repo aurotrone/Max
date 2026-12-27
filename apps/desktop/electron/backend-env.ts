@@ -2,11 +2,11 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { resolveDesktopKunomaxHome } from './data-paths'
+import { resolveDesktopMaxHome } from './data-paths'
 
 // macOS apps launched from Finder/Dock inherit only /usr/bin:/bin:/usr/sbin:/sbin,
 // which misses Homebrew and user-installed CLI tools (codex, git credential
-// helpers). Kunomax' own managed tools need no PATH help — the backend composes
+// helpers). Max' own managed tools need no PATH help — the backend composes
 // their environment in-process via pm — but user tools on PATH do.
 const POSIX_SANE_PATH_ENTRIES = Object.freeze([
   '/opt/homebrew/bin',
@@ -59,10 +59,10 @@ function appendUniquePathEntries(entries, { delimiter = path.delimiter } = {}) {
   return ordered.join(delimiter)
 }
 
-function resolveKunomaxHomePath(kunomaxHome, { pathModule, homedir = os.homedir() }: any) {
+function resolveMaxHomePath(maxHome, { pathModule, homedir = os.homedir() }: any) {
   // fish (and any shell when the value is quoted) hands a literal `~` through; path.resolve()
-  // would pin it under cwd and the Python backend inherits that absolute path via KUNOMAX_HOME.
-  let raw = String(kunomaxHome)
+  // would pin it under cwd and the Python backend inherits that absolute path via MAX_HOME.
+  let raw = String(maxHome)
 
   if (raw === '~' || raw.startsWith('~/') || (pathModule === path.win32 && raw.startsWith('~\\'))) {
     raw = pathModule.join(homedir, raw.slice(1))
@@ -75,26 +75,26 @@ function isProfileHome(resolved, pathModule) {
   return pathModule.basename(pathModule.dirname(resolved)).toLowerCase() === 'profiles'
 }
 
-function normalizeKunomaxHomeRoot(
-  kunomaxHome,
+function normalizeMaxHomeRoot(
+  maxHome,
   { pathModule = pathModuleForPlatform(process.platform), homedir = os.homedir() }: any = {}
 ) {
-  if (!kunomaxHome) {
-    return kunomaxHome
+  if (!maxHome) {
+    return maxHome
   }
 
-  const resolved = resolveKunomaxHomePath(kunomaxHome, { pathModule, homedir })
+  const resolved = resolveMaxHomePath(maxHome, { pathModule, homedir })
 
   return isProfileHome(resolved, pathModule) ? pathModule.dirname(pathModule.dirname(resolved)) : resolved
 }
 
 // OS/interpreter names a dotenv may redeclare that no child can run without, plus the launch-only
-// Kunomax keys (kunomax_constants.LAUNCH_ONLY_ENV_KEYS): the loader never takes those from a .env.
+// Max keys (max_constants.LAUNCH_ONLY_ENV_KEYS): the loader never takes those from a .env.
 const PROCESS_ENV_NAMES = new Set([
   'APPDATA',
   'COMSPEC',
-  'KUNOMAX_HOME',
-  'KUNOMAX_MANAGED_DIR',
+  'MAX_HOME',
+  'MAX_MANAGED_DIR',
   'HOME',
   'LANG',
   'LC_ALL',
@@ -130,9 +130,9 @@ function readTextOrEmpty(fsModule, file) {
 }
 
 /**
- * Parent env for a local `kunomax serve` child of `profile` (#68367).
+ * Parent env for a local `max serve` child of `profile` (#68367).
  *
- * `kunomax desktop` loads its launch profile's `.env`/`.op.env` into os.environ
+ * `max desktop` loads its launch profile's `.env`/`.op.env` into os.environ
  * before exec'ing Electron, so `process.env` carries that profile's platform
  * credentials. A child for ANOTHER profile would inherit them ahead of its own
  * dotenv (`.op.env` is even skipped once OP_SERVICE_ACCOUNT_TOKEN is set) and,
@@ -143,10 +143,10 @@ function readTextOrEmpty(fsModule, file) {
  * declared pass through everywhere.
  *
  * `profile` null/empty means no `--profile` flag: the child follows the sticky
- * `active_profile` like a bare `kunomax serve` (`_apply_profile_override`).
+ * `active_profile` like a bare `max serve` (`_apply_profile_override`).
  */
 function profileBackendParentEnv({
-  kunomaxHome,
+  maxHome,
   profile,
   currentEnv = process.env,
   platform = process.platform,
@@ -155,15 +155,15 @@ function profileBackendParentEnv({
 }: any = {}) {
   const env = { ...(currentEnv || {}) }
 
-  if (!kunomaxHome) {
+  if (!maxHome) {
     return env
   }
 
   const fold = platform === 'win32' ? (value: string) => value.toUpperCase() : (value: string) => value
-  const inheritedHome = currentEnv?.KUNOMAX_HOME ? resolveKunomaxHomePath(currentEnv.KUNOMAX_HOME, { pathModule }) : null
-  const launchHome = inheritedHome && isProfileHome(inheritedHome, pathModule) ? inheritedHome : kunomaxHome
-  const name = profile || readTextOrEmpty(fsModule, pathModule.join(kunomaxHome, 'active_profile')).trim()
-  const targetHome = !name || name === 'default' ? kunomaxHome : pathModule.join(kunomaxHome, 'profiles', name)
+  const inheritedHome = currentEnv?.MAX_HOME ? resolveMaxHomePath(currentEnv.MAX_HOME, { pathModule }) : null
+  const launchHome = inheritedHome && isProfileHome(inheritedHome, pathModule) ? inheritedHome : maxHome
+  const name = profile || readTextOrEmpty(fsModule, pathModule.join(maxHome, 'active_profile')).trim()
+  const targetHome = !name || name === 'default' ? maxHome : pathModule.join(maxHome, 'profiles', name)
 
   if (fold(pathModule.resolve(launchHome)) === fold(pathModule.resolve(targetHome))) {
     return env
@@ -186,12 +186,12 @@ function profileBackendParentEnv({
 }
 
 /**
- * PATH with the entries under the PM store (KUNOMAX_RUNTIME_DIR, else
- * <kunomax home>/tools, as pm.environments.store_root resolves it) moved to the
- * front, every other entry kept in order. Kunomax's own children must run the
+ * PATH with the entries under the PM store (MAX_RUNTIME_DIR, else
+ * <max home>/tools, as pm.environments.store_root resolves it) moved to the
+ * front, every other entry kept in order. Max's own children must run the
  * store's uv/node/npm, but shell-path.ts puts the user's login-shell entries
  * (nvm, Homebrew, ~/.local/bin) ahead of the inherited PATH, which is where
- * `kunomax desktop` put the store dirs.
+ * `max desktop` put the store dirs.
  */
 function storeFirstPath(
   pathValue: string,
@@ -199,8 +199,8 @@ function storeFirstPath(
 ) {
   const pathModule = pathModuleForPlatform(platform)
   const delimiter = delimiterForPlatform(platform)
-  const kunomaxHome = resolveDesktopKunomaxHome({ home: homedir, env: currentEnv, platform })
-  const roots = [currentEnv?.KUNOMAX_RUNTIME_DIR, pathModule.join(kunomaxHome, 'tools')].filter(Boolean)
+  const maxHome = resolveDesktopMaxHome({ home: homedir, env: currentEnv, platform })
+  const roots = [currentEnv?.MAX_RUNTIME_DIR, pathModule.join(maxHome, 'tools')].filter(Boolean)
 
   const owned = (entry: string) =>
     roots.some(root => {
@@ -237,7 +237,7 @@ function buildDesktopBackendEnv({
     PYTHONHOME: '',
     // Force PEP 540 UTF-8 mode in the spawned Python backend so its stdio and
     // subprocess defaults are UTF-8 even on non-UTF-8 Windows locales (GBK,
-    // cp1252, ...). kunomax_bootstrap sets this inside the child too, but only
+    // cp1252, ...). max_bootstrap sets this inside the child too, but only
     // after import — anything emitted earlier (interpreter startup errors,
     // pre-bootstrap tracebacks) still decodes with the locale default without
     // this. User's explicit setting wins. Re-port of PR #56499 (echoriver89).
@@ -250,7 +250,7 @@ export {
   appendUniquePathEntries,
   buildDesktopBackendEnv,
   delimiterForPlatform,
-  normalizeKunomaxHomeRoot,
+  normalizeMaxHomeRoot,
   pathEnvKey,
   POSIX_SANE_PATH_ENTRIES,
   profileBackendParentEnv,

@@ -14,10 +14,10 @@ Set up op CLI, sign in, and read or inject secrets.
 
 | | |
 |---|---|
-| Source | Optional — install with `kunomax skills install official/security/1password` |
+| Source | Optional — install with `max skills install official/security/1password` |
 | Path | `optional-skills/security/1password` |
 | Version | `1.2.0` |
-| Author | arceus77-7, enhanced by Kunomax Agent |
+| Author | arceus77-7, enhanced by Max Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `security`, `secrets`, `1password`, `op`, `cli` |
@@ -25,7 +25,7 @@ Set up op CLI, sign in, and read or inject secrets.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Kunomax loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that Max loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # 1Password CLI
@@ -36,15 +36,15 @@ Use this skill when the user wants secrets managed through 1Password instead of 
 
 - 1Password account
 - 1Password CLI (`op`) installed
-- For `op` in the Kunomax terminal: desktop app integration (you approve access in the app)
-- `tmux` available for stable authenticated sessions during Kunomax terminal calls
+- For `op` in the Max terminal: desktop app integration (you approve access in the app)
+- `tmux` available for stable authenticated sessions during Max terminal calls
 
 Commands the model runs (terminal, `execute_code`, MCP servers) do not inherit 1Password credentials:
 not `OP_SERVICE_ACCOUNT_TOKEN`, not the Connect settings (`OP_CONNECT_HOST`, `OP_CONNECT_TOKEN`) and not
 the `op signin` session variables (`OP_SESSION`, `OP_SESSION_<account>`), even when they are in `.env`,
-the environment Kunomax was started from, or `terminal.env_passthrough`. A token or session reads
-whatever its account is granted. Kunomax' own 1Password lookups (`op://` references for its provider
-keys, `kunomax secrets onepassword setup`) keep them; to run `op` with them yourself, use your own shell.
+the environment Max was started from, or `terminal.env_passthrough`. A token or session reads
+whatever its account is granted. Max' own 1Password lookups (`op://` references for its provider
+keys, `max secrets onepassword setup`) keep them; to run `op` with them yourself, use your own shell.
 
 ## When to Use
 
@@ -56,18 +56,18 @@ keys, `kunomax secrets onepassword setup`) keep them; to run `op` with them your
 
 ## Authentication Methods
 
-### Desktop App Integration (the Kunomax terminal)
+### Desktop App Integration (the Max terminal)
 
 1. Enable in 1Password desktop app: Settings → Developer → Integrate with 1Password CLI
 2. Ensure app is unlocked
 3. Run `op signin` and approve the prompt in the app; it asks again once that approval expires
 
-### Service Account (Kunomax's own secret resolution, or your own shell)
+### Service Account (Max's own secret resolution, or your own shell)
 
-A service-account token in `${KUNOMAX_HOME:-~/.kunomax}/.env` lets Kunomax resolve `op://` references for
-its own provider keys at startup (`kunomax secrets onepassword setup`). It is stripped from the processes the
-agent spawns, so `op` run through the Kunomax terminal does not see it. To use the token with `op`
-directly, run those commands in your own shell, outside Kunomax:
+A service-account token in `${MAX_HOME:-~/.max}/.env` lets Max resolve `op://` references for
+its own provider keys at startup (`max secrets onepassword setup`). It is stripped from the processes the
+agent spawns, so `op` run through the Max terminal does not see it. To use the token with `op`
+directly, run those commands in your own shell, outside Max:
 
 ```bash
 export OP_SERVICE_ACCOUNT_TOKEN="your-token-here"
@@ -76,8 +76,8 @@ op whoami  # verify — should show Type: SERVICE_ACCOUNT
 
 ### Connect Server (self-hosted; your own shell)
 
-Like the service-account token, the Connect settings are not passed to the Kunomax terminal. Set them
-in your own shell, outside Kunomax:
+Like the service-account token, the Connect settings are not passed to the Max terminal. Set them
+in your own shell, outside Max:
 
 ```bash
 export OP_CONNECT_HOST="http://localhost:8080"
@@ -107,18 +107,18 @@ op --version
 
 3. Choose an auth method above and configure it.
 
-## Kunomax Execution Pattern (desktop app flow)
+## Max Execution Pattern (desktop app flow)
 
-Kunomax terminal commands are non-interactive by default and can lose auth context between calls.
+Max terminal commands are non-interactive by default and can lose auth context between calls.
 For reliable `op` use with desktop app integration, run sign-in and secret operations inside a dedicated tmux session.
 
-Note: session variables from an `op signin` run before Kunomax started, a service-account token and
+Note: session variables from an `op signin` run before Max started, a service-account token and
 the Connect settings are never available here (see Requirements). Sign in inside the tmux session.
 
 ```bash
-SOCKET_DIR="${TMPDIR:-${KUNOMAX_HOME:-$HOME/.kunomax}/cache/scratch}/kunomax-tmux-sockets"
+SOCKET_DIR="${TMPDIR:-${MAX_HOME:-$HOME/.max}/cache/scratch}/max-tmux-sockets"
 mkdir -p "$SOCKET_DIR"
-SOCKET="$SOCKET_DIR/kunomax-op.sock"
+SOCKET="$SOCKET_DIR/max-op.sock"
 SESSION="op-auth-$(date +%Y%m%d-%H%M%S)"
 
 tmux -S "$SOCKET" new -d -s "$SESSION" -n shell
@@ -171,12 +171,12 @@ op run -- sh -c '[ -n "$DB_PASSWORD" ] && echo "DB_PASSWORD is set" || echo "DB_
 - Never print raw secrets back to user unless they explicitly request the value.
 - Prefer `op run` / `op inject` instead of writing secrets into files.
 - If command fails with "account is not signed in", run `op signin` again in the same tmux session.
-- If desktop app integration is unavailable (headless/CI), `op` cannot run from the Kunomax terminal: run it in the user's own shell (service account or Connect), or let Kunomax resolve `op://` references itself.
+- If desktop app integration is unavailable (headless/CI), `op` cannot run from the Max terminal: run it in the user's own shell (service account or Connect), or let Max resolve `op://` references itself.
 
 ## CI / Headless note
 
-For non-interactive use outside Kunomax, authenticate with `OP_SERVICE_ACCOUNT_TOKEN` or a Connect server and
-avoid interactive `op signin`. Service accounts require CLI v2.18.0+. Neither reaches the Kunomax terminal.
+For non-interactive use outside Max, authenticate with `OP_SERVICE_ACCOUNT_TOKEN` or a Connect server and
+avoid interactive `op signin`. Service accounts require CLI v2.18.0+. Neither reaches the Max terminal.
 
 ## References
 

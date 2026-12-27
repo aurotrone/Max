@@ -3,23 +3,23 @@
 import os
 
 
-def _is_under_kunomax_home(path: str) -> bool:
-    """True when an absolute ``config.yaml`` path sits under the active Kunomax home or root.
+def _is_under_max_home(path: str) -> bool:
+    """True when an absolute ``config.yaml`` path sits under the active Max home or root.
 
-    The default home's basename is an installation detail — ``.kunomax`` on POSIX, ``kunomax``
-    under ``AppData/Local`` on Windows — and a resolved path never spells ``$KUNOMAX_HOME``,
+    The default home's basename is an installation detail — ``.max`` on POSIX, ``max``
+    under ``AppData/Local`` on Windows — and a resolved path never spells ``$MAX_HOME``,
     so the literal-segment test in ``_is_secret_file_arg`` cannot see a native Windows path.
     Compare against the resolved homes instead. Only reached for a ``config.yaml`` basename,
     so the resolve cost stays off the per-token command scan.
     """
-    from agent.file_safety import _kunomax_dirs
+    from agent.file_safety import _max_dirs
     from terminal_backends.hosted_scope import sandbox_lexical_path
     # A hosted path names a file in the sandbox: judged as written (never empty), not resolved on this host.
     try:
         target = os.path.normcase(sandbox_lexical_path(path) or os.path.realpath(os.path.expanduser(path)))
     except (OSError, ValueError):
         return False
-    for home in _kunomax_dirs():
+    for home in _max_dirs():
         try:
             base = os.path.normcase(os.path.realpath(str(home)))
         except (OSError, ValueError):

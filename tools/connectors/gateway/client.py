@@ -168,7 +168,7 @@ class _Attempts:
     def concluded(self, settled: bool) -> None:
         """The latest transmission's failure answer was read whole and ends the request. Unless it
         *settled* the call (:func:`~tools.connectors.gateway.wire.failure_settles_call`), it says only
-        that no upstream outcome reached Kunomax (a 504, a ``PROVIDER_TIMEOUT``, a redirect): the call
+        that no upstream outcome reached Max (a 504, a ``PROVIDER_TIMEOUT``, a redirect): the call
         may have run, as if that answer had been lost."""
         if not settled:
             self.maybe_ran = True
@@ -798,7 +798,7 @@ class ConnectorClient:
         headers.update(connector_headers(self._call))
         headers["Content-Type"] = "application/json"
         if _is_execute(url):
-            headers["x-kunomax-file-delivery"] = "1"
+            headers["x-max-file-delivery"] = "1"
         if idempotency_key:
             headers["x-idempotency-key"] = idempotency_key
         return headers
@@ -809,11 +809,11 @@ def return_to_args(*, op: Optional[str] = None) -> dict[str, Any]:
     can send the browser back to the app that asked for the connection.
 
     Only the desktop registers a URL scheme for that return, so every other surface sends neither
-    field and keeps the vendor's own done page. The dev build registers ``kunomax-dev://`` instead, and
-    announces itself to its backend with ``KUNOMAX_DESKTOP_DEV_SERVER``."""
+    field and keeps the vendor's own done page. The dev build registers ``max-dev://`` instead, and
+    announces itself to its backend with ``MAX_DESKTOP_DEV_SERVER``."""
     if session_platform() != "desktop":
         return {}
-    target = "kunomax-desktop-dev" if os.environ.get("KUNOMAX_DESKTOP_DEV_SERVER") else "kunomax-desktop"
+    target = "max-desktop-dev" if os.environ.get("MAX_DESKTOP_DEV_SERVER") else "max-desktop"
     return {"return_to": target, "op": op} if op else {"return_to": target}
 
 

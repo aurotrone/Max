@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest'
 
-const KEY = 'kunomax.desktop.composerAutopredict.v1'
+const KEY = 'max.desktop.composerAutopredict.v1'
 
 beforeEach(() => {
   vi.resetModules()

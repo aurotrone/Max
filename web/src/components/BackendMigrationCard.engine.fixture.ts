@@ -4,7 +4,7 @@
 // restores with missing backups, a relative launcher refused in the background, and an unrecognized record
 // state. Pasted as returned.
 
-export const unknownActivityBlocker = "Cannot tell whether turns are running on the old backend: these turn-marker files cannot be read, or hold a marker whose writer cannot be checked: /var/tmp/kunomax-pytest-1000/r-hnrt3wof/pytest-of-mark/pytest-0/test_unreadable_marker_automat0/kunomax-home/desktop/interrupted_turns.json. To move it, confirm it is idle, then re-run with --force-interrupt (any running turn is interrupted).";
+export const unknownActivityBlocker = "Cannot tell whether turns are running on the old backend: these turn-marker files cannot be read, or hold a marker whose writer cannot be checked: /var/tmp/max-pytest-1000/r-hnrt3wof/pytest-of-mark/pytest-0/test_unreadable_marker_automat0/max-home/desktop/interrupted_turns.json. To move it, confirm it is idle, then re-run with --force-interrupt (any running turn is interrupted).";
 
 export const refusedUrlPlans = {
   "held": {
@@ -12,7 +12,7 @@ export const refusedUrlPlans = {
     "dry_run": true,
     "exit_code": 3,
     "plan": {
-      "home": "/var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_refused_url0/kunomax-home",
+      "home": "/var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_refused_url0/max-home",
       "old_backend": null,
       "old_address": null,
       "new_address": null,
@@ -31,9 +31,9 @@ export const refusedUrlPlans = {
       "unsupported": [
         {
           "supervisor": "systemd",
-          "unit": "kunomax-dashboard.service",
+          "unit": "max-dashboard.service",
           "pid": 4242,
-          "instructions": "The backend is a systemd SYSTEM unit: this command changes no system unit, and kunomax -p default cannot run as root on a per-user install. Run the steps below as yourself; only the one `sudo systemctl` line needs root.",
+          "instructions": "The backend is a systemd SYSTEM unit: this command changes no system unit, and max -p default cannot run as root on a per-user install. Run the steps below as yourself; only the one `sudo systemctl` line needs root.",
           "steps": []
         }
       ],
@@ -42,9 +42,9 @@ export const refusedUrlPlans = {
       "steps": [],
       "text": [
         "Backend migration plan (dry run — nothing changed)",
-        "  home:          /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_refused_url0/kunomax-home",
-        "  ✗ systemd kunomax-dashboard.service cannot be migrated automatically. Nothing changed.",
-        "    The backend is a systemd SYSTEM unit: this command changes no system unit, and kunomax -p default cannot run as root on a per-user install. Run the steps below as yourself; only the one `sudo systemctl` line needs root.",
+        "  home:          /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_refused_url0/max-home",
+        "  ✗ systemd max-dashboard.service cannot be migrated automatically. Nothing changed.",
+        "    The backend is a systemd SYSTEM unit: this command changes no system unit, and max -p default cannot run as root on a per-user install. Run the steps below as yourself; only the one `sudo systemctl` line needs root.",
         "    Steps, in this order (one command per line):",
         "",
         "  ✗ Blockers (nothing will be changed):",
@@ -58,7 +58,7 @@ export const refusedUrlPlans = {
         "supervisor": "systemd",
         "running": true,
         "pid": 4242,
-        "unit": "kunomax-dashboard.service",
+        "unit": "max-dashboard.service",
         "scope": "system",
         "state": "enabled",
         "this_home": true,
@@ -80,8 +80,8 @@ export const refusedUrlPlans = {
     },
     "profile": "default",
     "commands": {
-      "status": "kunomax -p default gateway migrate --backends --status",
-      "restore": "kunomax -p default gateway migrate --backends --restore"
+      "status": "max -p default gateway migrate --backends --status",
+      "restore": "max -p default gateway migrate --backends --restore"
     }
   },
   "forced": {
@@ -89,7 +89,7 @@ export const refusedUrlPlans = {
     "dry_run": true,
     "exit_code": 3,
     "plan": {
-      "home": "/var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_refused_url0/kunomax-home",
+      "home": "/var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_refused_url0/max-home",
       "old_backend": null,
       "old_address": null,
       "new_address": null,
@@ -108,9 +108,9 @@ export const refusedUrlPlans = {
       "unsupported": [
         {
           "supervisor": "systemd",
-          "unit": "kunomax-dashboard.service",
+          "unit": "max-dashboard.service",
           "pid": 4242,
-          "instructions": "The backend is a systemd SYSTEM unit: this command changes no system unit, and kunomax -p default cannot run as root on a per-user install. Run the steps below as yourself; only the one `sudo systemctl` line needs root.",
+          "instructions": "The backend is a systemd SYSTEM unit: this command changes no system unit, and max -p default cannot run as root on a per-user install. Run the steps below as yourself; only the one `sudo systemctl` line needs root.",
           "steps": []
         }
       ],
@@ -119,9 +119,9 @@ export const refusedUrlPlans = {
       "steps": [],
       "text": [
         "Backend migration plan (dry run — nothing changed)",
-        "  home:          /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_refused_url0/kunomax-home",
-        "  ✗ systemd kunomax-dashboard.service cannot be migrated automatically. Nothing changed.",
-        "    The backend is a systemd SYSTEM unit: this command changes no system unit, and kunomax -p default cannot run as root on a per-user install. Run the steps below as yourself; only the one `sudo systemctl` line needs root.",
+        "  home:          /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_refused_url0/max-home",
+        "  ✗ systemd max-dashboard.service cannot be migrated automatically. Nothing changed.",
+        "    The backend is a systemd SYSTEM unit: this command changes no system unit, and max -p default cannot run as root on a per-user install. Run the steps below as yourself; only the one `sudo systemctl` line needs root.",
         "    Steps, in this order (one command per line):",
         "",
         "  ✗ Blockers (nothing will be changed):",
@@ -135,7 +135,7 @@ export const refusedUrlPlans = {
         "supervisor": "systemd",
         "running": true,
         "pid": 4242,
-        "unit": "kunomax-dashboard.service",
+        "unit": "max-dashboard.service",
         "scope": "system",
         "state": "enabled",
         "this_home": true,
@@ -157,17 +157,17 @@ export const refusedUrlPlans = {
     },
     "profile": "default",
     "commands": {
-      "status": "kunomax -p default gateway migrate --backends --status",
-      "restore": "kunomax -p default gateway migrate --backends --restore"
+      "status": "max -p default gateway migrate --backends --status",
+      "restore": "max -p default gateway migrate --backends --restore"
     }
   }
 };
 
 export const refusalBlockers = {
-  "configBackend": "KUNOMAX_CONFIG_BACKEND=remote keeps the settings outside config.yaml, but the migration backs up, rolls back and restores only config.yaml, so it needs the file config backend. Move this home by hand with the steps in the docs. Nothing changed.",
+  "configBackend": "MAX_CONFIG_BACKEND=remote keeps the settings outside config.yaml, but the migration backs up, rolls back and restores only config.yaml, so it needs the file config backend. Move this home by hand with the steps in the docs. Nothing changed.",
   "providers": "The old backend requires sign-in but its sign-in providers could not be read (127.0.0.1:9119/api/auth/providers did not answer), so the move could not check that the gateway offers the same ones. Check that the old backend answers there, then run this again. Nothing changed.",
-  "managed": "The managed config /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_managed0/managed/config.yaml sets webapp.port, which the gateway applies after this home's config.yaml: after the move its Webapp would serve 0.0.0.0:8000 instead of serving 0.0.0.0:9119, so the old backend would be stopped for nothing. Have the administrator change that setting, then run this again. Nothing changed.",
-  "guardPath": "/var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_refusals_guard_path_0/systemd-user/kunomax-dashboard.service.d/kunomax-migrated.conf already exists; move it aside before migrating this backend."
+  "managed": "The managed config /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_managed0/managed/config.yaml sets webapp.port, which the gateway applies after this home's config.yaml: after the move its Webapp would serve 0.0.0.0:8000 instead of serving 0.0.0.0:9119, so the old backend would be stopped for nothing. Have the administrator change that setting, then run this again. Nothing changed.",
+  "guardPath": "/var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_refusals_guard_path_0/systemd-user/max-dashboard.service.d/max-migrated.conf already exists; move it aside before migrating this backend."
 };
 
 export const relativeLauncherStatus = {
@@ -193,8 +193,8 @@ export const relativeLauncherStatus = {
   "now": 1795209898.741727,
   "profile": "default",
   "commands": {
-    "status": "kunomax -p default gateway migrate --backends --status",
-    "restore": "kunomax -p default gateway migrate --backends --restore"
+    "status": "max -p default gateway migrate --backends --status",
+    "restore": "max -p default gateway migrate --backends --restore"
   }
 };
 
@@ -249,8 +249,8 @@ export const lateTurnStatus = {
     "now": 1795209897.6841922,
     "profile": "default",
     "commands": {
-      "status": "kunomax -p default gateway migrate --backends --status",
-      "restore": "kunomax -p default gateway migrate --backends --restore"
+      "status": "max -p default gateway migrate --backends --status",
+      "restore": "max -p default gateway migrate --backends --restore"
     }
   },
   "unknown": {
@@ -303,8 +303,8 @@ export const lateTurnStatus = {
     "now": 1795209897.8841934,
     "profile": "default",
     "commands": {
-      "status": "kunomax -p default gateway migrate --backends --status",
-      "restore": "kunomax -p default gateway migrate --backends --restore"
+      "status": "max -p default gateway migrate --backends --status",
+      "restore": "max -p default gateway migrate --backends --restore"
     }
   }
 };
@@ -347,18 +347,18 @@ export const killedWhileWritingStatus = {
         "state": "pending"
       }
     ],
-    "message": "interrupted at write_config; rollback incomplete: restored config.yaml: the migration stopped while writing /var/tmp/kunomax-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing_conf0/kunomax-home/config.yaml, so it may hold the migration's changes; it was not written back",
+    "message": "interrupted at write_config; rollback incomplete: restored config.yaml: the migration stopped while writing /var/tmp/max-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing_conf0/max-home/config.yaml, so it may hold the migration's changes; it was not written back",
     "old_address": "0.0.0.0:9119",
     "new_address": "0.0.0.0:9119",
     "started_at": 1795209912.180449,
     "finished_at": 1795209912.7922745,
     "manual_steps": [
-      "kunomax -p default gateway stop",
-      "the migration stopped while writing /var/tmp/kunomax-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing_conf0/kunomax-home/config.yaml, so it may hold the migration's changes: compare it with /var/tmp/kunomax-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing_conf0/kunomax-home/backend_migration/config.yaml.bak and put back by hand what the migration changed, before you start the old backend",
-      "/var/tmp/kunomax-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing_conf0/kunomax-home/.env was restored from its backup (nothing to do for it)",
-      "kunomax -p default gateway uninstall",
-      "systemctl --user enable kunomax-dashboard.service",
-      "systemctl --user start kunomax-dashboard.service"
+      "max -p default gateway stop",
+      "the migration stopped while writing /var/tmp/max-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing_conf0/max-home/config.yaml, so it may hold the migration's changes: compare it with /var/tmp/max-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing_conf0/max-home/backend_migration/config.yaml.bak and put back by hand what the migration changed, before you start the old backend",
+      "/var/tmp/max-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing_conf0/max-home/.env was restored from its backup (nothing to do for it)",
+      "max -p default gateway uninstall",
+      "systemctl --user enable max-dashboard.service",
+      "systemctl --user start max-dashboard.service"
     ],
     "reason": "interrupted at write_config",
     "log_tail": [],
@@ -367,8 +367,8 @@ export const killedWhileWritingStatus = {
     "now": 1795209912.9019082,
     "profile": "default",
     "commands": {
-      "status": "kunomax -p default gateway migrate --backends --status",
-      "restore": "kunomax -p default gateway migrate --backends --restore"
+      "status": "max -p default gateway migrate --backends --status",
+      "restore": "max -p default gateway migrate --backends --restore"
     }
   },
   "env": {
@@ -408,18 +408,18 @@ export const killedWhileWritingStatus = {
         "state": "pending"
       }
     ],
-    "message": "interrupted at write_config; rollback incomplete: restored .env: the migration stopped while writing /var/tmp/kunomax-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing__env0/kunomax-home/.env, so it may hold the migration's changes; it was not written back",
+    "message": "interrupted at write_config; rollback incomplete: restored .env: the migration stopped while writing /var/tmp/max-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing__env0/max-home/.env, so it may hold the migration's changes; it was not written back",
     "old_address": "0.0.0.0:9119",
     "new_address": "0.0.0.0:9119",
     "started_at": 1795209913.6149676,
     "finished_at": 1795209914.2343907,
     "manual_steps": [
-      "kunomax -p default gateway stop",
-      "/var/tmp/kunomax-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing__env0/kunomax-home/config.yaml was restored from its backup (nothing to do for it)",
-      "the migration stopped while writing /var/tmp/kunomax-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing__env0/kunomax-home/.env, so it may hold the migration's changes: compare it with /var/tmp/kunomax-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing__env0/kunomax-home/backend_migration/env.bak and put back by hand what the migration changed, before you start the old backend",
-      "kunomax -p default gateway uninstall",
-      "systemctl --user enable kunomax-dashboard.service",
-      "systemctl --user start kunomax-dashboard.service"
+      "max -p default gateway stop",
+      "/var/tmp/max-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing__env0/max-home/config.yaml was restored from its backup (nothing to do for it)",
+      "the migration stopped while writing /var/tmp/max-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing__env0/max-home/.env, so it may hold the migration's changes: compare it with /var/tmp/max-pytest-1000/r-6k0fwp96/pytest-of-mark/pytest-0/test_killed_while_writing__env0/max-home/backend_migration/env.bak and put back by hand what the migration changed, before you start the old backend",
+      "max -p default gateway uninstall",
+      "systemctl --user enable max-dashboard.service",
+      "systemctl --user start max-dashboard.service"
     ],
     "reason": "interrupted at write_config",
     "log_tail": [],
@@ -428,8 +428,8 @@ export const killedWhileWritingStatus = {
     "now": 1795209914.3737178,
     "profile": "default",
     "commands": {
-      "status": "kunomax -p default gateway migrate --backends --status",
-      "restore": "kunomax -p default gateway migrate --backends --restore"
+      "status": "max -p default gateway migrate --backends --status",
+      "restore": "max -p default gateway migrate --backends --restore"
     }
   }
 };
@@ -444,19 +444,19 @@ export const restoreRefusedStatus = {
         "state": "failed"
       }
     ],
-    "message": "the background restore did not start (exit 3): the backup of .env (/var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/kunomax-home/backend_migration/env.bak) cannot be read: No such file or directory; a restore would overwrite it, so nothing was written: your edits were kept and the gateway keeps serving; nothing changed",
+    "message": "the background restore did not start (exit 3): the backup of .env (/var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/max-home/backend_migration/env.bak) cannot be read: No such file or directory; a restore would overwrite it, so nothing was written: your edits were kept and the gateway keeps serving; nothing changed",
     "old_address": "",
     "new_address": "",
     "started_at": 1795209898.007876,
     "finished_at": 1795209898.007876,
     "manual_steps": [
-      "kunomax -p default gateway stop",
-      "cp /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/kunomax-home/backend_migration/config.yaml.bak /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/kunomax-home/config.yaml",
-      "the backup /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/kunomax-home/backend_migration/env.bak of .env is missing or cannot be read: recover it, or put /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/kunomax-home/.env back as it was before the migration by hand, before you start the old backend",
-      "kunomax -p default gateway uninstall",
-      "rm -f /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/systemd-user/kunomax-dashboard.service.d/kunomax-migrated.conf && systemctl --user daemon-reload",
-      "systemctl --user enable kunomax-dashboard.service",
-      "systemctl --user start kunomax-dashboard.service"
+      "max -p default gateway stop",
+      "cp /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/max-home/backend_migration/config.yaml.bak /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/max-home/config.yaml",
+      "the backup /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/max-home/backend_migration/env.bak of .env is missing or cannot be read: recover it, or put /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/max-home/.env back as it was before the migration by hand, before you start the old backend",
+      "max -p default gateway uninstall",
+      "rm -f /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_env_missing_0/systemd-user/max-dashboard.service.d/max-migrated.conf && systemctl --user daemon-reload",
+      "systemctl --user enable max-dashboard.service",
+      "systemctl --user start max-dashboard.service"
     ],
     "refused": true,
     "reason": null,
@@ -466,8 +466,8 @@ export const restoreRefusedStatus = {
     "now": 1795209898.0234776,
     "profile": "default",
     "commands": {
-      "status": "kunomax -p default gateway migrate --backends --status",
-      "restore": "kunomax -p default gateway migrate --backends --restore"
+      "status": "max -p default gateway migrate --backends --status",
+      "restore": "max -p default gateway migrate --backends --restore"
     }
   },
   "configMissing": {
@@ -479,19 +479,19 @@ export const restoreRefusedStatus = {
         "state": "failed"
       }
     ],
-    "message": "the background restore did not start (exit 3): the backup of config.yaml (/var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/kunomax-home/backend_migration/config.yaml.bak) cannot be read: No such file or directory; a restore would overwrite it, so nothing was written: your edits were kept and the gateway keeps serving; nothing changed",
+    "message": "the background restore did not start (exit 3): the backup of config.yaml (/var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/max-home/backend_migration/config.yaml.bak) cannot be read: No such file or directory; a restore would overwrite it, so nothing was written: your edits were kept and the gateway keeps serving; nothing changed",
     "old_address": "",
     "new_address": "",
     "started_at": 1795209898.158249,
     "finished_at": 1795209898.158249,
     "manual_steps": [
-      "kunomax -p default gateway stop",
-      "the backup /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/kunomax-home/backend_migration/config.yaml.bak of config.yaml is missing or cannot be read: recover it, or put /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/kunomax-home/config.yaml back as it was before the migration by hand, before you start the old backend",
-      "cp /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/kunomax-home/backend_migration/env.bak /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/kunomax-home/.env && chmod 600 /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/kunomax-home/.env",
-      "kunomax -p default gateway uninstall",
-      "rm -f /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/systemd-user/kunomax-dashboard.service.d/kunomax-migrated.conf && systemctl --user daemon-reload",
-      "systemctl --user enable kunomax-dashboard.service",
-      "systemctl --user start kunomax-dashboard.service"
+      "max -p default gateway stop",
+      "the backup /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/max-home/backend_migration/config.yaml.bak of config.yaml is missing or cannot be read: recover it, or put /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/max-home/config.yaml back as it was before the migration by hand, before you start the old backend",
+      "cp /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/max-home/backend_migration/env.bak /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/max-home/.env && chmod 600 /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/max-home/.env",
+      "max -p default gateway uninstall",
+      "rm -f /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_config_missing_0/systemd-user/max-dashboard.service.d/max-migrated.conf && systemctl --user daemon-reload",
+      "systemctl --user enable max-dashboard.service",
+      "systemctl --user start max-dashboard.service"
     ],
     "refused": true,
     "reason": null,
@@ -501,8 +501,8 @@ export const restoreRefusedStatus = {
     "now": 1795209898.1767595,
     "profile": "default",
     "commands": {
-      "status": "kunomax -p default gateway migrate --backends --status",
-      "restore": "kunomax -p default gateway migrate --backends --restore"
+      "status": "max -p default gateway migrate --backends --status",
+      "restore": "max -p default gateway migrate --backends --restore"
     }
   },
   "bothMissing": {
@@ -514,19 +514,19 @@ export const restoreRefusedStatus = {
         "state": "failed"
       }
     ],
-    "message": "the background restore did not start (exit 3): the backup of config.yaml (/var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/kunomax-home/backend_migration/config.yaml.bak) cannot be read: No such file or directory; a restore would overwrite it, so nothing was written: your edits were kept and the gateway keeps serving; nothing changed",
+    "message": "the background restore did not start (exit 3): the backup of config.yaml (/var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/max-home/backend_migration/config.yaml.bak) cannot be read: No such file or directory; a restore would overwrite it, so nothing was written: your edits were kept and the gateway keeps serving; nothing changed",
     "old_address": "",
     "new_address": "",
     "started_at": 1795209898.316791,
     "finished_at": 1795209898.316791,
     "manual_steps": [
-      "kunomax -p default gateway stop",
-      "the backup /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/kunomax-home/backend_migration/config.yaml.bak of config.yaml is missing or cannot be read: recover it, or put /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/kunomax-home/config.yaml back as it was before the migration by hand, before you start the old backend",
-      "the backup /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/kunomax-home/backend_migration/env.bak of .env is missing or cannot be read: recover it, or put /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/kunomax-home/.env back as it was before the migration by hand, before you start the old backend",
-      "kunomax -p default gateway uninstall",
-      "rm -f /var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/systemd-user/kunomax-dashboard.service.d/kunomax-migrated.conf && systemctl --user daemon-reload",
-      "systemctl --user enable kunomax-dashboard.service",
-      "systemctl --user start kunomax-dashboard.service"
+      "max -p default gateway stop",
+      "the backup /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/max-home/backend_migration/config.yaml.bak of config.yaml is missing or cannot be read: recover it, or put /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/max-home/config.yaml back as it was before the migration by hand, before you start the old backend",
+      "the backup /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/max-home/backend_migration/env.bak of .env is missing or cannot be read: recover it, or put /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/max-home/.env back as it was before the migration by hand, before you start the old backend",
+      "max -p default gateway uninstall",
+      "rm -f /var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_restore_both_missing_0/systemd-user/max-dashboard.service.d/max-migrated.conf && systemctl --user daemon-reload",
+      "systemctl --user enable max-dashboard.service",
+      "systemctl --user start max-dashboard.service"
     ],
     "refused": true,
     "reason": null,
@@ -536,8 +536,8 @@ export const restoreRefusedStatus = {
     "now": 1795209898.3347783,
     "profile": "default",
     "commands": {
-      "status": "kunomax -p default gateway migrate --backends --status",
-      "restore": "kunomax -p default gateway migrate --backends --restore"
+      "status": "max -p default gateway migrate --backends --status",
+      "restore": "max -p default gateway migrate --backends --restore"
     }
   }
 };
@@ -546,7 +546,7 @@ export const unknownStateStatus = {
   "state": "failed",
   "step": "",
   "steps": [],
-  "message": "/var/tmp/kunomax-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_unknown_state0/kunomax-home/backend_migration.json has an unrecognized migration state; nothing can be undone automatically",
+  "message": "/var/tmp/max-pytest-1000/r-deb5velf/pytest-of-mark/pytest-0/test_unknown_state0/max-home/backend_migration.json has an unrecognized migration state; nothing can be undone automatically",
   "old_address": "",
   "new_address": "",
   "started_at": 0.0,
@@ -559,8 +559,8 @@ export const unknownStateStatus = {
   "now": 1795209898.4772065,
   "profile": "default",
   "commands": {
-    "status": "kunomax -p default gateway migrate --backends --status",
-    "restore": "kunomax -p default gateway migrate --backends --restore"
+    "status": "max -p default gateway migrate --backends --status",
+    "restore": "max -p default gateway migrate --backends --restore"
   }
 };
 
@@ -615,8 +615,8 @@ export const changedBackendStatus = {
   "now": 1795212431.943505,
   "profile": "default",
   "commands": {
-    "status": "kunomax -p default gateway migrate --backends --status",
-    "restore": "kunomax -p default gateway migrate --backends --restore"
+    "status": "max -p default gateway migrate --backends --status",
+    "restore": "max -p default gateway migrate --backends --restore"
   }
 };
 
@@ -628,14 +628,14 @@ export const nonFileBackendApply = {
     "error": "blocked",
     "message": "The move cannot start yet.",
     "blockers": [
-      "KUNOMAX_CONFIG_BACKEND=remote keeps the settings outside config.yaml, but the migration backs up, rolls back and restores only config.yaml, so it needs the file config backend. Move this home by hand with the steps in the docs. Nothing changed."
+      "MAX_CONFIG_BACKEND=remote keeps the settings outside config.yaml, but the migration backs up, rolls back and restores only config.yaml, so it needs the file config backend. Move this home by hand with the steps in the docs. Nothing changed."
     ]
   },
   "launcher": {
     "ok": false,
     "error": "not_started",
-    "message": "KUNOMAX_CONFIG_BACKEND=remote keeps the settings outside config.yaml, but the migration backs up, rolls back and restores only config.yaml, so it needs the file config backend. Move this home by hand with the steps in the docs. Nothing changed.",
-    "status_command": "kunomax -p default gateway migrate --backends --status"
+    "message": "MAX_CONFIG_BACKEND=remote keeps the settings outside config.yaml, but the migration backs up, rolls back and restores only config.yaml, so it needs the file config backend. Move this home by hand with the steps in the docs. Nothing changed.",
+    "status_command": "max -p default gateway migrate --backends --status"
   }
 };
 
@@ -679,18 +679,18 @@ export const exit5BundleStatus = {
         "state": "pending"
       }
     ],
-    "message": "webapp_bundle failed: the Webapp bundle is still missing after the build: dist/index.html is missing; rollback incomplete: old backend not verified: kunomax-dashboard.service is not active",
+    "message": "webapp_bundle failed: the Webapp bundle is still missing after the build: dist/index.html is missing; rollback incomplete: old backend not verified: max-dashboard.service is not active",
     "old_address": "0.0.0.0:9119",
     "new_address": "0.0.0.0:9119",
     "started_at": 1795213477.5999467,
     "finished_at": 1795213537.6100283,
     "manual_steps": [
-      "kunomax -p default gateway stop",
-      "cp /var/tmp/kunomax-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back0/kunomax-home/backend_migration/config.yaml.bak /var/tmp/kunomax-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back0/kunomax-home/config.yaml",
-      "cp /var/tmp/kunomax-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back0/kunomax-home/backend_migration/env.bak /var/tmp/kunomax-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back0/kunomax-home/.env && chmod 600 /var/tmp/kunomax-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back0/kunomax-home/.env",
-      "kunomax -p default gateway uninstall",
-      "systemctl --user enable kunomax-dashboard.service",
-      "systemctl --user start kunomax-dashboard.service"
+      "max -p default gateway stop",
+      "cp /var/tmp/max-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back0/max-home/backend_migration/config.yaml.bak /var/tmp/max-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back0/max-home/config.yaml",
+      "cp /var/tmp/max-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back0/max-home/backend_migration/env.bak /var/tmp/max-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back0/max-home/.env && chmod 600 /var/tmp/max-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back0/max-home/.env",
+      "max -p default gateway uninstall",
+      "systemctl --user enable max-dashboard.service",
+      "systemctl --user start max-dashboard.service"
     ],
     "reason": "webapp_bundle failed: the Webapp bundle is still missing after the build: dist/index.html is missing",
     "log_tail": [],
@@ -699,8 +699,8 @@ export const exit5BundleStatus = {
     "now": 1795213537.622485,
     "profile": "default",
     "commands": {
-      "status": "kunomax -p default gateway migrate --backends --status",
-      "restore": "kunomax -p default gateway migrate --backends --restore"
+      "status": "max -p default gateway migrate --backends --status",
+      "restore": "max -p default gateway migrate --backends --restore"
     }
   },
   "manual": {
@@ -740,16 +740,16 @@ export const exit5BundleStatus = {
         "state": "pending"
       }
     ],
-    "message": "webapp_bundle failed: the Webapp bundle is still missing after the build: dist/index.html is missing; rollback incomplete: old backend not verified: kunomax-dashboard.service is not active",
+    "message": "webapp_bundle failed: the Webapp bundle is still missing after the build: dist/index.html is missing; rollback incomplete: old backend not verified: max-dashboard.service is not active",
     "old_address": "0.0.0.0:9119",
     "new_address": "0.0.0.0:9119",
     "started_at": 1795213537.6783073,
     "finished_at": 1795213597.6890085,
     "manual_steps": [
-      "kunomax -p default gateway stop",
-      "cp /var/tmp/kunomax-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back1/kunomax-home/backend_migration/config.yaml.bak /var/tmp/kunomax-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back1/kunomax-home/config.yaml",
-      "cp /var/tmp/kunomax-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back1/kunomax-home/backend_migration/env.bak /var/tmp/kunomax-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back1/kunomax-home/.env && chmod 600 /var/tmp/kunomax-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back1/kunomax-home/.env",
-      "kunomax -p default gateway uninstall",
+      "max -p default gateway stop",
+      "cp /var/tmp/max-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back1/max-home/backend_migration/config.yaml.bak /var/tmp/max-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back1/max-home/config.yaml",
+      "cp /var/tmp/max-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back1/max-home/backend_migration/env.bak /var/tmp/max-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back1/max-home/.env && chmod 600 /var/tmp/max-pytest-1000/r-ua90v9hb/pytest-of-mark/pytest-0/test_bundle_fails_and_old_back1/max-home/.env",
+      "max -p default gateway uninstall",
       "start the old backend again the way you started it before (it was pid 4242), so it serves 0.0.0.0:9119 again"
     ],
     "reason": "webapp_bundle failed: the Webapp bundle is still missing after the build: dist/index.html is missing",
@@ -759,17 +759,17 @@ export const exit5BundleStatus = {
     "now": 1795213597.6973193,
     "profile": "default",
     "commands": {
-      "status": "kunomax -p default gateway migrate --backends --status",
-      "restore": "kunomax -p default gateway migrate --backends --restore"
+      "status": "max -p default gateway migrate --backends --status",
+      "restore": "max -p default gateway migrate --backends --restore"
     }
   }
 };
 
-// The plan route's blockers for a Kunomax home whose path holds the engine's remedy text: a symbolic-link
+// The plan route's blockers for a Max home whose path holds the engine's remedy text: a symbolic-link
 // config.yaml, and an unreadable turn-marker file under that home.
 export const flagInPathBlockers = {
-  "symlink": "/var/tmp/kunomax-pytest-1000/r-3n0nc6rb/pytest-of-mark/pytest-0/test_flag_text_inside_a_path0/--force-interrupt/, then re-run with --force-interrupt (any running turn is interrupted)./h/config.yaml is a symbolic link: the migration would change the file it points to, which may be shared. Replace the link with a copy of the file (or move this home off the shared file), then run this again.",
-  "unknown": "Cannot tell whether turns are running on the old backend: these turn-marker files cannot be read, or hold a marker whose writer cannot be checked: /var/tmp/kunomax-pytest-1000/r-3n0nc6rb/pytest-of-mark/pytest-0/test_flag_text_inside_a_path0/--force-interrupt/, then re-run with --force-interrupt (any running turn is interrupted)./h/desktop/interrupted_turns.json. To move it, confirm it is idle, then re-run with --force-interrupt (any running turn is interrupted)."
+  "symlink": "/var/tmp/max-pytest-1000/r-3n0nc6rb/pytest-of-mark/pytest-0/test_flag_text_inside_a_path0/--force-interrupt/, then re-run with --force-interrupt (any running turn is interrupted)./h/config.yaml is a symbolic link: the migration would change the file it points to, which may be shared. Replace the link with a copy of the file (or move this home off the shared file), then run this again.",
+  "unknown": "Cannot tell whether turns are running on the old backend: these turn-marker files cannot be read, or hold a marker whose writer cannot be checked: /var/tmp/max-pytest-1000/r-3n0nc6rb/pytest-of-mark/pytest-0/test_flag_text_inside_a_path0/--force-interrupt/, then re-run with --force-interrupt (any running turn is interrupted)./h/desktop/interrupted_turns.json. To move it, confirm it is idle, then re-run with --force-interrupt (any running turn is interrupted)."
 };
 
 // Every distinct step the engine's by-hand planners (POSIX: systemd user and system, launchd, Nix, s6,
@@ -779,108 +779,108 @@ export const engineStepStrings = [
   "# (an 'already exists' error from mkdir is fine)",
   "# and Disable that task in Task Scheduler",
   "# and remove whatever starts it at sign-in",
-  "# copy K1 from the old backend's environment into C:\\Users\\u\\.kunomax/.env (values are never printed here)",
+  "# copy K1 from the old backend's environment into C:\\Users\\u\\.max/.env (values are never printed here)",
   "# copy K1, K2 from the old launcher's environment into /h/.env, then: chmod 600 /h/.env  (values are never printed here)",
-  "# copy every KUNOMAX_DASHBOARD_* line from the old launcher's environment, if any, into /h/.env (chmod 600)",
-  "# copy every KUNOMAX_DASHBOARD_* line from the old launcher's environment, if any, into /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h/.env (chmod 600)",
-  "# copy every KUNOMAX_DASHBOARD_* line from the old launcher's environment, if any, into the Kunomax .env (chmod 600)",
-  "# copy the old backend's public URL (dashboard.public_url, or KUNOMAX_DASHBOARD_PUBLIC_URL in its environment) into webapp.public_url: open config.yaml with $env:KUNOMAX_HOME='C:\\Users\\u\\.kunomax'; kunomax config edit",
+  "# copy every MAX_DASHBOARD_* line from the old launcher's environment, if any, into /h/.env (chmod 600)",
+  "# copy every MAX_DASHBOARD_* line from the old launcher's environment, if any, into /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h/.env (chmod 600)",
+  "# copy every MAX_DASHBOARD_* line from the old launcher's environment, if any, into the Max .env (chmod 600)",
+  "# copy the old backend's public URL (dashboard.public_url, or MAX_DASHBOARD_PUBLIC_URL in its environment) into webapp.public_url: open config.yaml with $env:MAX_HOME='C:\\Users\\u\\.max'; max config edit",
   "# dashboard.public_url is not a URL the gateway accepts (http:// or https://, no credentials, query or fragment): set webapp.public_url yourself (the value is not printed here)",
   "# enable the gateway service there, then run home-manager switch",
   "# enable the gateway service there, then run nixos-rebuild switch or home-manager switch",
   "# give the gateway K1, K2 through the environment file your Nix configuration provides (values are never printed here)",
-  "# give the gateway every KUNOMAX_DASHBOARD_* variable the backend had through the environment file your Nix configuration provides (values are never printed here)",
+  "# give the gateway every MAX_DASHBOARD_* variable the backend had through the environment file your Nix configuration provides (values are never printed here)",
   "# in Task Scheduler, End the task that starts it",
-  "# in the mounted Kunomax home's config.yaml set webapp.enabled: true, webapp.host and webapp.port to the old backend's address",
-  "# in the mounted Kunomax home's config.yaml set webapp.enabled: true, webapp.host: 0.0.0.0, webapp.port: 9119",
-  "# in the mounted Kunomax home's config.yaml set webapp.enabled: true, webapp.host: 0.0.0.0, webapp.port: 9119, webapp.public_url: https://dash.example",
-  "# in your Nix configuration: disable the kunomax backend service and set webapp.enabled: true, webapp.host and webapp.port to the old backend's address in the Kunomax settings",
-  "# in your Nix configuration: disable the kunomax backend service and set webapp.enabled: true, webapp.host: 0.0.0.0, webapp.port: 9119 in the Kunomax settings",
-  "# in your Nix configuration: disable the kunomax backend service and set webapp.enabled: true, webapp.host: 0.0.0.0, webapp.port: 9119, webapp.public_url: https://dash.example in the Kunomax settings",
+  "# in the mounted Max home's config.yaml set webapp.enabled: true, webapp.host and webapp.port to the old backend's address",
+  "# in the mounted Max home's config.yaml set webapp.enabled: true, webapp.host: 0.0.0.0, webapp.port: 9119",
+  "# in the mounted Max home's config.yaml set webapp.enabled: true, webapp.host: 0.0.0.0, webapp.port: 9119, webapp.public_url: https://dash.example",
+  "# in your Nix configuration: disable the max backend service and set webapp.enabled: true, webapp.host and webapp.port to the old backend's address in the Max settings",
+  "# in your Nix configuration: disable the max backend service and set webapp.enabled: true, webapp.host: 0.0.0.0, webapp.port: 9119 in the Max settings",
+  "# in your Nix configuration: disable the max backend service and set webapp.enabled: true, webapp.host: 0.0.0.0, webapp.port: 9119, webapp.public_url: https://dash.example in the Max settings",
   "# more than one Startup-folder entry starts this exact command: find the one that starts this backend (shell:startup) and move it aside",
   "# move it to a folder outside shell:startup, and move it back to undo",
   "# publish 9119 on the gateway's container and restart it, so its gateway serves the address",
   "# publish the old backend's port on the gateway's container and restart it, so its gateway serves the address",
-  "# remove the dashboard: recreate the container without KUNOMAX_DASHBOARD=1, or drop the Compose `dashboard` service and run: docker compose up -d --remove-orphans",
+  "# remove the dashboard: recreate the container without MAX_DASHBOARD=1, or drop the Compose `dashboard` service and run: docker compose up -d --remove-orphans",
   "# run the next line from your own supervisor (restart on exit and at boot):",
-  "# set the old backend's address: $env:KUNOMAX_HOME='C:\\Users\\u\\.kunomax'; kunomax config set webapp.host HOST, then webapp.port PORT",
-  "# set the old backend's address: KUNOMAX_HOME=/h kunomax config set webapp.host HOST, then webapp.port PORT",
+  "# set the old backend's address: $env:MAX_HOME='C:\\Users\\u\\.max'; max config set webapp.host HOST, then webapp.port PORT",
+  "# set the old backend's address: MAX_HOME=/h max config set webapp.host HOST, then webapp.port PORT",
   "# stop the old backend (Ctrl+C in its window)",
   "# stop the old backend through its supervisor and keep it from starting at boot",
   "# the gateway takes a few seconds to serve the address: if the next line prints 'The gateway is not running', wait 5 seconds and run it again",
-  "# then by what it prints: 'Gateway is not running' (no service installed) -> $env:KUNOMAX_HOME='C:\\Users\\u\\.kunomax'; kunomax gateway install; 'No gateway process detected' -> $env:KUNOMAX_HOME='C:\\Users\\u\\.kunomax'; kunomax gateway start; 'Gateway process running' or 'Running manually' -> $env:KUNOMAX_HOME='C:\\Users\\u\\.kunomax'; kunomax gateway restart",
-  "# then by what it prints: 'Gateway is not running' (no service installed) -> $env:KUNOMAX_HOME='\\var\\tmp\\kunomax-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; kunomax gateway install; 'No gateway process detected' -> $env:KUNOMAX_HOME='\\var\\tmp\\kunomax-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; kunomax gateway start; 'Gateway process running' or 'Running manually' -> $env:KUNOMAX_HOME='\\var\\tmp\\kunomax-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; kunomax gateway restart",
-  "# then by what it prints: 'Gateway is not running' (no service installed) -> KUNOMAX_HOME='/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' kunomax gateway install; 'service is stopped', 'service is not loaded' or 'registered with launchd' -> KUNOMAX_HOME='/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' kunomax gateway start; 'service is running', 'supervised by launchd' or 'Running manually' -> KUNOMAX_HOME='/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' kunomax gateway restart",
-  "# then by what it prints: 'Gateway is not running' (no service installed) -> KUNOMAX_HOME=/h kunomax gateway install; 'service is stopped', 'service is not loaded' or 'registered with launchd' -> KUNOMAX_HOME=/h kunomax gateway start; 'service is running', 'supervised by launchd' or 'Running manually' -> KUNOMAX_HOME=/h kunomax gateway restart",
-  "# then by what it prints: 'Gateway is not running' (no service installed) -> kunomax -p default gateway install; 'No gateway process detected' -> kunomax -p default gateway start; 'Gateway process running' or 'Running manually' -> kunomax -p default gateway restart",
-  "# then by what it prints: 'Gateway is not running' (no service installed) -> kunomax -p default gateway install; 'service is stopped', 'service is not loaded' or 'registered with launchd' -> kunomax -p default gateway start; 'service is running', 'supervised by launchd' or 'Running manually' -> kunomax -p default gateway restart",
-  "# these lines set KUNOMAX_HOME for this Kunomax root: run them in PowerShell, not Command Prompt",
+  "# then by what it prints: 'Gateway is not running' (no service installed) -> $env:MAX_HOME='C:\\Users\\u\\.max'; max gateway install; 'No gateway process detected' -> $env:MAX_HOME='C:\\Users\\u\\.max'; max gateway start; 'Gateway process running' or 'Running manually' -> $env:MAX_HOME='C:\\Users\\u\\.max'; max gateway restart",
+  "# then by what it prints: 'Gateway is not running' (no service installed) -> $env:MAX_HOME='\\var\\tmp\\max-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; max gateway install; 'No gateway process detected' -> $env:MAX_HOME='\\var\\tmp\\max-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; max gateway start; 'Gateway process running' or 'Running manually' -> $env:MAX_HOME='\\var\\tmp\\max-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; max gateway restart",
+  "# then by what it prints: 'Gateway is not running' (no service installed) -> MAX_HOME='/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' max gateway install; 'service is stopped', 'service is not loaded' or 'registered with launchd' -> MAX_HOME='/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' max gateway start; 'service is running', 'supervised by launchd' or 'Running manually' -> MAX_HOME='/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' max gateway restart",
+  "# then by what it prints: 'Gateway is not running' (no service installed) -> MAX_HOME=/h max gateway install; 'service is stopped', 'service is not loaded' or 'registered with launchd' -> MAX_HOME=/h max gateway start; 'service is running', 'supervised by launchd' or 'Running manually' -> MAX_HOME=/h max gateway restart",
+  "# then by what it prints: 'Gateway is not running' (no service installed) -> max -p default gateway install; 'No gateway process detected' -> max -p default gateway start; 'Gateway process running' or 'Running manually' -> max -p default gateway restart",
+  "# then by what it prints: 'Gateway is not running' (no service installed) -> max -p default gateway install; 'service is stopped', 'service is not loaded' or 'registered with launchd' -> max -p default gateway start; 'service is running', 'supervised by launchd' or 'Running manually' -> max -p default gateway restart",
+  "# these lines set MAX_HOME for this Max root: run them in PowerShell, not Command Prompt",
   "# this Startup-folder entry starts the same command; if it is what starts this backend at sign-in, move it out of the Startup folder (Windows tries to open any file left there, even a renamed one):",
-  "# to undo later: move \"C:\\Users\\u\\.kunomax\\backend_migration\\kunomax.lnk\" \"C:\\Users\\u\\Startup\\kunomax.lnk\"",
-  "$env:KUNOMAX_HOME='C:\\Users\\u\\.kunomax'; kunomax config set webapp.enabled true",
-  "$env:KUNOMAX_HOME='C:\\Users\\u\\.kunomax'; kunomax config set webapp.host 0.0.0.0",
-  "$env:KUNOMAX_HOME='C:\\Users\\u\\.kunomax'; kunomax config set webapp.port 9119",
-  "$env:KUNOMAX_HOME='C:\\Users\\u\\.kunomax'; kunomax gateway status",
-  "$env:KUNOMAX_HOME='C:\\Users\\u\\.kunomax'; kunomax webapp --build-only",
-  "$env:KUNOMAX_HOME='C:\\Users\\u\\.kunomax'; kunomax webapp --status",
-  "$env:KUNOMAX_HOME='\\var\\tmp\\kunomax-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; kunomax config set webapp.enabled true",
-  "$env:KUNOMAX_HOME='\\var\\tmp\\kunomax-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; kunomax config set webapp.host 0.0.0.0",
-  "$env:KUNOMAX_HOME='\\var\\tmp\\kunomax-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; kunomax config set webapp.port 9119",
-  "$env:KUNOMAX_HOME='\\var\\tmp\\kunomax-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; kunomax gateway status",
-  "$env:KUNOMAX_HOME='\\var\\tmp\\kunomax-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; kunomax webapp --build-only",
-  "$env:KUNOMAX_HOME='\\var\\tmp\\kunomax-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; kunomax webapp --status",
-  "/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env was restored from its backup (nothing to do for it)",
-  "/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml was restored from its backup (nothing to do for it)",
-  "KUNOMAX_HOME='/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' kunomax config set webapp.enabled true",
-  "KUNOMAX_HOME='/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' kunomax config set webapp.host 0.0.0.0",
-  "KUNOMAX_HOME='/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' kunomax config set webapp.port 9119",
-  "KUNOMAX_HOME='/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' kunomax gateway status",
-  "KUNOMAX_HOME='/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' kunomax webapp --build-only",
-  "KUNOMAX_HOME='/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' kunomax webapp --status",
-  "KUNOMAX_HOME=/h kunomax config set webapp.enabled true",
-  "KUNOMAX_HOME=/h kunomax config set webapp.host 0.0.0.0",
-  "KUNOMAX_HOME=/h kunomax config set webapp.port 9119",
-  "KUNOMAX_HOME=/h kunomax config set webapp.public_url https://dash.example",
-  "KUNOMAX_HOME=/h kunomax gateway run",
-  "KUNOMAX_HOME=/h kunomax gateway status",
-  "KUNOMAX_HOME=/h kunomax webapp --build-only",
-  "KUNOMAX_HOME=/h kunomax webapp --status",
-  "KUNOMAX_HOME=/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home kunomax gateway start",
-  "KUNOMAX_HOME=/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home kunomax gateway stop",
-  "KUNOMAX_HOME=/var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home kunomax gateway uninstall",
-  "cp /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/backend_migration/config.yaml.bak /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml",
-  "cp /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/backend_migration/env.bak /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env && chmod 600 /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env",
-  "kunomax -p default config set webapp.enabled true",
-  "kunomax -p default config set webapp.host 0.0.0.0",
-  "kunomax -p default config set webapp.port 9119",
-  "kunomax -p default gateway status",
-  "kunomax -p default webapp --build-only",
-  "kunomax -p default webapp --status",
-  "keep /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env as it is (it was edited after the migration wrote it): merge the lines you need from /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/backend_migration/env.bak into it by hand before you start the old backend",
-  "keep /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env as it is (it was edited after the migration wrote it): merge the lines you need from nothing (it did not exist before the migration) into it by hand before you start the old backend",
-  "keep /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml as it is (it was edited after the migration wrote it): merge the lines you need from /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/backend_migration/config.yaml.bak into it by hand before you start the old backend",
-  "keep /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml as it is (it was edited after the migration wrote it): merge the lines you need from nothing (it did not exist before the migration) into it by hand before you start the old backend",
-  "launchctl bootout gui/501/ai.kunomax.dashboard; launchctl disable gui/501/ai.kunomax.dashboard",
-  "mkdir \"C:\\Users\\u\\.kunomax\\backend_migration\"",
-  "move \"C:\\Users\\u\\Startup\\kunomax.lnk\" \"C:\\Users\\u\\.kunomax\\backend_migration\\kunomax.lnk\"",
-  "mv /Users/u/Library/LaunchAgents/ai.kunomax.dashboard.plist.disabled /Users/u/Library/LaunchAgents/ai.kunomax.dashboard.plist; launchctl enable gui/501/ai.kunomax.dashboard; launchctl bootstrap gui/501 /Users/u/Library/LaunchAgents/ai.kunomax.dashboard.plist",
-  "rm -f /u/.config/systemd/user/kunomax-dashboard.service.d/kunomax-migrated.conf && systemctl --user daemon-reload",
-  "rm /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env",
-  "rm /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml",
-  "schtasks /Change /TN \"Kunomax Dashboard\" /DISABLE",
-  "schtasks /End /TN \"Kunomax Dashboard\"",
+  "# to undo later: move \"C:\\Users\\u\\.max\\backend_migration\\max.lnk\" \"C:\\Users\\u\\Startup\\max.lnk\"",
+  "$env:MAX_HOME='C:\\Users\\u\\.max'; max config set webapp.enabled true",
+  "$env:MAX_HOME='C:\\Users\\u\\.max'; max config set webapp.host 0.0.0.0",
+  "$env:MAX_HOME='C:\\Users\\u\\.max'; max config set webapp.port 9119",
+  "$env:MAX_HOME='C:\\Users\\u\\.max'; max gateway status",
+  "$env:MAX_HOME='C:\\Users\\u\\.max'; max webapp --build-only",
+  "$env:MAX_HOME='C:\\Users\\u\\.max'; max webapp --status",
+  "$env:MAX_HOME='\\var\\tmp\\max-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; max config set webapp.enabled true",
+  "$env:MAX_HOME='\\var\\tmp\\max-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; max config set webapp.host 0.0.0.0",
+  "$env:MAX_HOME='\\var\\tmp\\max-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; max config set webapp.port 9119",
+  "$env:MAX_HOME='\\var\\tmp\\max-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; max gateway status",
+  "$env:MAX_HOME='\\var\\tmp\\max-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; max webapp --build-only",
+  "$env:MAX_HOME='\\var\\tmp\\max-pytest-1000\\r-7q_qoome\\pytest-of-mark\\pytest-0\\test_collect0\\w h'; max webapp --status",
+  "/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env was restored from its backup (nothing to do for it)",
+  "/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml was restored from its backup (nothing to do for it)",
+  "MAX_HOME='/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' max config set webapp.enabled true",
+  "MAX_HOME='/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' max config set webapp.host 0.0.0.0",
+  "MAX_HOME='/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' max config set webapp.port 9119",
+  "MAX_HOME='/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' max gateway status",
+  "MAX_HOME='/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' max webapp --build-only",
+  "MAX_HOME='/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/x h' max webapp --status",
+  "MAX_HOME=/h max config set webapp.enabled true",
+  "MAX_HOME=/h max config set webapp.host 0.0.0.0",
+  "MAX_HOME=/h max config set webapp.port 9119",
+  "MAX_HOME=/h max config set webapp.public_url https://dash.example",
+  "MAX_HOME=/h max gateway run",
+  "MAX_HOME=/h max gateway status",
+  "MAX_HOME=/h max webapp --build-only",
+  "MAX_HOME=/h max webapp --status",
+  "MAX_HOME=/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home max gateway start",
+  "MAX_HOME=/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home max gateway stop",
+  "MAX_HOME=/var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home max gateway uninstall",
+  "cp /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/backend_migration/config.yaml.bak /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml",
+  "cp /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/backend_migration/env.bak /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env && chmod 600 /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env",
+  "max -p default config set webapp.enabled true",
+  "max -p default config set webapp.host 0.0.0.0",
+  "max -p default config set webapp.port 9119",
+  "max -p default gateway status",
+  "max -p default webapp --build-only",
+  "max -p default webapp --status",
+  "keep /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env as it is (it was edited after the migration wrote it): merge the lines you need from /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/backend_migration/env.bak into it by hand before you start the old backend",
+  "keep /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env as it is (it was edited after the migration wrote it): merge the lines you need from nothing (it did not exist before the migration) into it by hand before you start the old backend",
+  "keep /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml as it is (it was edited after the migration wrote it): merge the lines you need from /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/backend_migration/config.yaml.bak into it by hand before you start the old backend",
+  "keep /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml as it is (it was edited after the migration wrote it): merge the lines you need from nothing (it did not exist before the migration) into it by hand before you start the old backend",
+  "launchctl bootout gui/501/ai.max.dashboard; launchctl disable gui/501/ai.max.dashboard",
+  "mkdir \"C:\\Users\\u\\.max\\backend_migration\"",
+  "move \"C:\\Users\\u\\Startup\\max.lnk\" \"C:\\Users\\u\\.max\\backend_migration\\max.lnk\"",
+  "mv /Users/u/Library/LaunchAgents/ai.max.dashboard.plist.disabled /Users/u/Library/LaunchAgents/ai.max.dashboard.plist; launchctl enable gui/501/ai.max.dashboard; launchctl bootstrap gui/501 /Users/u/Library/LaunchAgents/ai.max.dashboard.plist",
+  "rm -f /u/.config/systemd/user/max-dashboard.service.d/max-migrated.conf && systemctl --user daemon-reload",
+  "rm /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env",
+  "rm /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml",
+  "schtasks /Change /TN \"Max Dashboard\" /DISABLE",
+  "schtasks /End /TN \"Max Dashboard\"",
   "start the old backend again the way you started it before (it was pid 4242), so it serves 0.0.0.0:9119 again",
   "start the old backend again the way you started it before, so it serves 0.0.0.0:9119 again",
-  "sudo systemctl disable --now kunomax-dashboard.service",
-  "systemctl --user disable --now kunomax-dashboard.service",
-  "systemctl --user enable kunomax-dashboard.service",
-  "systemctl --user start kunomax-dashboard.service",
-  "systemctl enable --runtime kunomax-dashboard.service",
-  "systemctl is-active kunomax-dashboard.service  # must print inactive (or failed) before the next line",
+  "sudo systemctl disable --now max-dashboard.service",
+  "systemctl --user disable --now max-dashboard.service",
+  "systemctl --user enable max-dashboard.service",
+  "systemctl --user start max-dashboard.service",
+  "systemctl enable --runtime max-dashboard.service",
+  "systemctl is-active max-dashboard.service  # must print inactive (or failed) before the next line",
   "taskkill /PID 4242 /T /F",
-  "the backup /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/gone-env.bak of .env is missing or cannot be read: recover it, or put /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env back as it was before the migration by hand, before you start the old backend",
-  "the backup /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/gone.bak of config.yaml is missing or cannot be read: recover it, or put /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml back as it was before the migration by hand, before you start the old backend",
-  "the migration stopped while writing /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml, so it may hold the migration's changes: compare it with /var/tmp/kunomax-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/backend_migration/config.yaml.bak and put back by hand what the migration changed, before you start the old backend"
+  "the backup /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/gone-env.bak of .env is missing or cannot be read: recover it, or put /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/.env back as it was before the migration by hand, before you start the old backend",
+  "the backup /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/gone.bak of config.yaml is missing or cannot be read: recover it, or put /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml back as it was before the migration by hand, before you start the old backend",
+  "the migration stopped while writing /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/config.yaml, so it may hold the migration's changes: compare it with /var/tmp/max-pytest-1000/r-7q_qoome/pytest-of-mark/pytest-0/test_collect0/home/backend_migration/config.yaml.bak and put back by hand what the migration changed, before you start the old backend"
 ];
 
 // The plan route's answer read while a move runs (between its steps): run.state "running", alive.
@@ -889,10 +889,10 @@ export const planWhileRunning = {
   "dry_run": true,
   "exit_code": 0,
   "plan": {
-    "home": "/var/tmp/kunomax-pytest-1000/r-f3103xa2/pytest-of-mark/pytest-0/test_plan_while_a_run_is_runni0/kunomax-home",
+    "home": "/var/tmp/max-pytest-1000/r-f3103xa2/pytest-of-mark/pytest-0/test_plan_while_a_run_is_runni0/max-home",
     "old_backend": {
       "supervisor": "systemd",
-      "unit": "kunomax-dashboard.service",
+      "unit": "max-dashboard.service",
       "scope": "user",
       "pid": 4242,
       "unit_file_state": "enabled",
@@ -912,7 +912,7 @@ export const planWhileRunning = {
     },
     "gateway": {
       "kind": "systemd",
-      "unit": "kunomax-gateway",
+      "unit": "max-gateway",
       "installed": true,
       "enabled": true,
       "active": false,
@@ -961,12 +961,12 @@ export const planWhileRunning = {
     ],
     "text": [
       "Backend migration plan (dry run — nothing changed)",
-      "  home:          /var/tmp/kunomax-pytest-1000/r-f3103xa2/pytest-of-mark/pytest-0/test_plan_while_a_run_is_runni0/kunomax-home",
-      "  old backend:   systemd user unit kunomax-dashboard.service, pid 4242 on 0.0.0.0:9119",
+      "  home:          /var/tmp/max-pytest-1000/r-f3103xa2/pytest-of-mark/pytest-0/test_plan_while_a_run_is_runni0/max-home",
+      "  old backend:   systemd user unit max-dashboard.service, pid 4242 on 0.0.0.0:9119",
       "  new backend:   the gateway's Webapp on 0.0.0.0:9119 (same bind and port: exposure unchanged)",
       "  sign-in:       required (interactive providers: basic)",
       "  .env copies:   none needed (names only; values are never printed)",
-      "  gateway:       installed, stopped (kunomax-gateway) → start it",
+      "  gateway:       installed, stopped (max-gateway) → start it",
       "  webapp bundle: present",
       "  running turns: 0",
       "",
@@ -980,10 +980,10 @@ export const planWhileRunning = {
       "    7. verify 127.0.0.1:9119: /api/status 200 from the gateway and the Webapp page served, within 300 s",
       "  Any failure after step 1 undoes what was changed and verifies the old backend answers again.",
       "  After a move, in the browser:",
-      "    • 0.0.0.0:9119 serves the Webapp (the browser version of Kunomax Desktop); the Web Dashboard's pages (Sessions, Analytics, Logs, Cron, Skills, Plugins, MCP, Channels, Pairing, Config, Keys, System and its other pages) are not served at that address.",
+      "    • 0.0.0.0:9119 serves the Webapp (the browser version of Max Desktop); the Web Dashboard's pages (Sessions, Analytics, Logs, Cron, Skills, Plugins, MCP, Channels, Pairing, Config, Keys, System and its other pages) are not served at that address.",
       "    • Each browser signs in once more (new cookies).",
       "    • Old-protocol WebSocket clients and loopback page-token clients stop working.",
-      "    • To keep the Web Dashboard at this address, do not move it. After a finished move, `kunomax -p default gateway migrate --backends --restore` puts the old backend back on its address."
+      "    • To keep the Web Dashboard at this address, do not move it. After a finished move, `max -p default gateway migrate --backends --restore` puts the old backend back on its address."
     ],
     "expect_token": "29321721297f7001c05a882d48e3d7ef",
     "found": true
@@ -993,7 +993,7 @@ export const planWhileRunning = {
       "supervisor": "systemd",
       "running": true,
       "pid": 4242,
-      "unit": "kunomax-dashboard.service",
+      "unit": "max-dashboard.service",
       "scope": "user",
       "state": "enabled",
       "this_home": true,
@@ -1049,7 +1049,7 @@ export const planWhileRunning = {
   },
   "profile": "default",
   "commands": {
-    "status": "kunomax -p default gateway migrate --backends --status",
-    "restore": "kunomax -p default gateway migrate --backends --restore"
+    "status": "max -p default gateway migrate --backends --status",
+    "restore": "max -p default gateway migrate --backends --restore"
   }
 };

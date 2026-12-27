@@ -1,4 +1,4 @@
-import { applyDocumentLocale, LOCALE_ENDONYMS } from "@kunomax/shared/i18n";
+import { applyDocumentLocale, LOCALE_ENDONYMS } from "@max/shared/i18n";
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
 import type { Locale, Translations } from "./types";
 import { en } from "./en";
@@ -41,13 +41,13 @@ const TRANSLATIONS: Record<Locale, Translations> = {
 
 const SUPPORTED_LOCALES = Object.keys(TRANSLATIONS) as Locale[];
 
-// Display metadata for the language picker — endonyms from @kunomax/shared so the
+// Display metadata for the language picker — endonyms from @max/shared so the
 // desktop and web pickers can never disagree on a language's native name.
 export const LOCALE_META: Record<Locale, { name: string }> = Object.fromEntries(
   SUPPORTED_LOCALES.map((id) => [id, { name: LOCALE_ENDONYMS[id] }]),
 ) as Record<Locale, { name: string }>;
 
-const STORAGE_KEY = "kunomax-locale";
+const STORAGE_KEY = "max-locale";
 
 function isLocale(value: string): value is Locale {
   return (SUPPORTED_LOCALES as string[]).includes(value);

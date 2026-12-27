@@ -1,9 +1,9 @@
 import { map } from 'nanostores'
 
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import { gatewayRouteState, requestGatewayForAgent } from '@/store/gateway'
 import type { AgentProfileRoute } from '@/store/profile'
-import type { ProjectInfo, ProjectsPayload } from '@/types/kunomax'
+import type { ProjectInfo, ProjectsPayload } from '@/types/max'
 
 // A project another gateway owns is drawn from that gateway's session rows; its
 // look (color / icon) lives in THAT gateway profile's projects.db, the same
@@ -96,15 +96,15 @@ interface OwnerRead {
   /** The socket reconnected while a read was in flight: that read may predate it, so read again. */
   rereadQueued: boolean
   /** The socket the published looks came over; until it matches the route's socket, a render reads. */
-  readOver: KunomaxGateway | null
+  readOver: MaxGateway | null
   stopWatching: () => void
-  watching: KunomaxGateway | null
+  watching: MaxGateway | null
 }
 
 const MAX_FAILED_READS = 3
 const reads = new Map<string, OwnerRead>()
 
-async function readOwner(route: AgentProfileRoute, read: OwnerRead, gateway: KunomaxGateway): Promise<void> {
+async function readOwner(route: AgentProfileRoute, read: OwnerRead, gateway: MaxGateway): Promise<void> {
   const sentAt = writeSeq
 
   read.inFlight = true
@@ -133,7 +133,7 @@ async function readOwner(route: AgentProfileRoute, read: OwnerRead, gateway: Kun
 }
 
 /** A socket that drops and reopens re-reads: the owner's window may have recoloured meanwhile. */
-function watchSocket(route: AgentProfileRoute, read: OwnerRead, gateway: KunomaxGateway): void {
+function watchSocket(route: AgentProfileRoute, read: OwnerRead, gateway: MaxGateway): void {
   let dropped = false
 
   read.stopWatching()

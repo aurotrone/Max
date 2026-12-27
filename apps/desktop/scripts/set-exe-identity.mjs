@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// set-exe-identity.mjs — stamp the Kunomax icon + version metadata onto the
-// built Kunomax.exe using rcedit, completely decoupled from electron-builder's
+// set-exe-identity.mjs — stamp the Max icon + version metadata onto the
+// built Max.exe using rcedit, completely decoupled from electron-builder's
 // signing path.
 //
 // WHY THIS EXISTS
@@ -13,7 +13,7 @@
 // try to extract winCodeSign.
 //
 // The cost of disabling signAndEditExecutable is that electron-builder also
-// skips rcedit, so the unpacked Kunomax.exe keeps the stock Electron icon and
+// skips rcedit, so the unpacked Max.exe keeps the stock Electron icon and
 // "Electron" taskbar name. This script restores the icon + identity by calling
 // rcedit DIRECTLY. rcedit is a pure PE resource editor: no signing, no certs,
 // no winCodeSign, no symlinks.
@@ -21,14 +21,14 @@
 // HOW IT RUNS
 // -----------
 // Primarily as an electron-builder `afterExtract` hook (scripts/after-extract.mjs),
-// so EVERY packed build — first install, `kunomax desktop`, the installer's
+// so EVERY packed build — first install, `max desktop`, the installer's
 // --update rebuild, or a dev's manual `pnpm run pack` — gets a branded exe from
 // one place. Previously this stamp lived only in install.ps1, so the update
-// path (which rebuilds via `kunomax desktop --build-only`, never install.ps1)
+// path (which rebuilds via `max desktop --build-only`, never install.ps1)
 // shipped a stock "Electron" exe. Keeping it in afterExtract closes that gap.
 //
 // Also runnable standalone for ad-hoc re-stamping:
-//   node scripts/set-exe-identity.mjs <path-to-Kunomax.exe>
+//   node scripts/set-exe-identity.mjs <path-to-Max.exe>
 //
 // Exits 0 on success, non-zero on failure when run as a CLI. As a hook,
 // stampExeIdentity() resolves on success and rejects on failure; the caller
@@ -62,7 +62,7 @@ function wait(delay) {
   return new Promise(resolve => setTimeout(resolve, delay))
 }
 
-// Stamp the Kunomax icon + identity onto `exe`. Resolves on success, throws on
+// Stamp the Max icon + identity onto `exe`. Resolves on success, throws on
 // failure. `desktopRoot` defaults to this script's package root so the icon and
 // the rcedit dependency resolve regardless of cwd.
 async function stampExeIdentity(
@@ -86,10 +86,10 @@ async function stampExeIdentity(
   const options = {
     icon,
     'version-string': {
-      ProductName: 'Kunomax',
-      FileDescription: 'Kunomax',
-      CompanyName: 'Kunomax',
-      LegalCopyright: 'Copyright (c) 2026 Kunomax'
+      ProductName: 'Max',
+      FileDescription: 'Max',
+      CompanyName: 'Max',
+      LegalCopyright: 'Copyright (c) 2026 Max'
     }
   }
 
@@ -107,7 +107,7 @@ async function stampExeIdentity(
     }
   }
 
-  console.log('[set-exe-identity] done — Kunomax icon + identity stamped')
+  console.log('[set-exe-identity] done — Max icon + identity stamped')
 }
 
 export { RCEDIT_COMMIT_RETRY_DELAYS_MS, stampExeIdentity }

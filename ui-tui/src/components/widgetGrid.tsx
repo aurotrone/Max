@@ -1,4 +1,4 @@
-import { Box } from '@kunomax/ink'
+import { Box } from '@max/ink'
 import { Fragment, memo, type ReactNode, useMemo } from 'react'
 
 import {

@@ -2,10 +2,10 @@
  * Guard the packaged backend-readiness parser against artifact skew (#60772).
  *
  * The packaged app's `dist/electron-main.mjs` bundle must accept BOTH ready
- * tokens (`KUNOMAX_BACKEND_READY` from a current backend, and the legacy
- * `KUNOMAX_DASHBOARD_READY` from older ones). A stale artifact that matches
+ * tokens (`MAX_BACKEND_READY` from a current backend, and the legacy
+ * `MAX_DASHBOARD_READY` from older ones). A stale artifact that matches
  * only one token boots a perfectly healthy backend and then kills it after
- * "Timed out waiting for Kunomax backend port announcement" — invisible to
+ * "Timed out waiting for Max backend port announcement" — invisible to
  * every source-level test, because the packaged bundle is the only thing that
  * ships. afterPack runs for every packed build, so this turns that class of
  * skew into a build failure instead of a user-side boot loop.
@@ -19,12 +19,12 @@ const require = createRequire(import.meta.url)
 
 const PACKAGED_MAIN_MODULE = 'dist/electron-main.mjs'
 const PACKAGED_CHUNK_PREFIX = 'dist/electron-chunk-'
-const READY_TOKENS = ['KUNOMAX_BACKEND_READY', 'KUNOMAX_DASHBOARD_READY']
+const READY_TOKENS = ['MAX_BACKEND_READY', 'MAX_DASHBOARD_READY']
 // The esbuild-bundled regex source for the dual-token readiness matcher. The
 // bundle keeps the source literal verbatim, so the packaged text contains the
-// (unexecuted) source form `KUNOMAX_(?:BACKEND|DASHBOARD)_READY`; the parens
+// (unexecuted) source form `MAX_(?:BACKEND|DASHBOARD)_READY`; the parens
 // and `?` are escaped here to match that substring as text.
-const READY_MATCHER_SOURCE = /KUNOMAX_\(\?:BACKEND\|DASHBOARD\)_READY/
+const READY_MATCHER_SOURCE = /MAX_\(\?:BACKEND\|DASHBOARD\)_READY/
 
 function resolvePackagedAsarPath(context) {
   const appOutDir = context?.appOutDir
@@ -36,7 +36,7 @@ function resolvePackagedAsarPath(context) {
     if (appOutDir.endsWith('.app')) {
       return path.join(appOutDir, 'Contents', 'Resources', 'app.asar')
     }
-    const productName = context.packager?.appInfo?.productFilename || 'Kunomax'
+    const productName = context.packager?.appInfo?.productFilename || 'Max'
     return path.join(appOutDir, `${productName}.app`, 'Contents', 'Resources', 'app.asar')
   }
 

@@ -11,7 +11,7 @@ import { SettingsView } from './index'
 afterEach(() => {
   cleanup()
   $shellChoice.set(null)
-  delete document.documentElement.dataset.kunomaxDesktopHost
+  delete document.documentElement.dataset.maxDesktopHost
 })
 
 function Location() {
@@ -65,7 +65,7 @@ it('steps from a deep link to the Settings home on Escape, but no further', () =
 
 it('shows Back only inside Account & Plan and replaces the detail page with the Settings home', () => {
   $shellChoice.set(true)
-  document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  document.documentElement.dataset.maxDesktopHost = 'browser'
   const close = vi.fn()
   renderSettings(close, '/settings')
 
@@ -79,7 +79,7 @@ it('shows Back only inside Account & Plan and replaces the detail page with the 
 
 it('keeps classic’s one close button', () => {
   $shellChoice.set(false)
-  document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  document.documentElement.dataset.maxDesktopHost = 'browser'
   const close = vi.fn()
   renderSettings(close)
 

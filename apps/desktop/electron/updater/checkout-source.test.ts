@@ -17,7 +17,7 @@ import { readSourceUpdate, sourceChannelName, type SourceUpdate } from './checko
 
 const execute: typeof execFile.__promisify__ = promisify(execFile)
 const repository: string = path.resolve(import.meta.dirname, '../../../..')
-const python: string = process.env.KUNOMAX_PYTHON || 'python3'
+const python: string = process.env.MAX_PYTHON || 'python3'
 
 function buildId(channel: 'stable' | 'canary'): string {
   return (channel === 'stable' ? 'a' : 'b').repeat(32)
@@ -106,25 +106,25 @@ function canonicalJson(value: FixtureManifest): string {
   return JSON.stringify(value)
 }
 
-/** R2 channel record per kunomax_cli.release_channels.validate_record. */
+/** R2 channel record per max_cli.release_channels.validate_record. */
 function channelRecord(channel: 'stable' | 'canary', sequence: number): FixtureRecord {
   return {
     schema: 1,
     name: channel,
-    repository: 'aurotrone/kunomax',
+    repository: 'aurotrone/max',
     policy: channel === 'stable' ? 'stable-release' : 'canary-release',
     state: 'active',
     revision: 1,
     nextSequence: sequence + 1,
     identity: {
       token: 'b'.repeat(16),
-      displayName: channel === 'stable' ? 'Kunomax Stable' : 'Kunomax Canary',
-      appNamePascal: 'Kunomax',
-      artifactNamePascal: 'Kunomax',
-      appId: 'chat.nous.kunomax',
-      msixAppIdWithOrg: 'NousResearch.Kunomax',
-      cliName: 'kunomax',
-      windowsExecutableName: 'kunomax'
+      displayName: channel === 'stable' ? 'Max Stable' : 'Max Canary',
+      appNamePascal: 'Max',
+      artifactNamePascal: 'Max',
+      appId: 'chat.nous.max',
+      msixAppIdWithOrg: 'NousResearch.Max',
+      cliName: 'max',
+      windowsExecutableName: 'max'
     },
     head: {
       buildId: 'a'.repeat(32),
@@ -135,7 +135,7 @@ function channelRecord(channel: 'stable' | 'canary', sequence: number): FixtureR
   }
 }
 
-/** Build manifest per kunomax_cli.release_channels.validate_manifest. */
+/** Build manifest per max_cli.release_channels.validate_manifest. */
 function buildManifest(
   channel: 'stable' | 'canary',
   sha: string,
@@ -144,13 +144,13 @@ function buildManifest(
 ): FixtureManifest {
   const identity: FixtureIdentity = {
     token: 'b'.repeat(16),
-    displayName: channel === 'stable' ? 'Kunomax Stable' : 'Kunomax Canary',
-    appNamePascal: 'Kunomax',
-    artifactNamePascal: 'Kunomax',
-    appId: 'chat.nous.kunomax',
-    msixAppIdWithOrg: 'NousResearch.Kunomax',
-    cliName: 'kunomax',
-    windowsExecutableName: 'kunomax'
+    displayName: channel === 'stable' ? 'Max Stable' : 'Max Canary',
+    appNamePascal: 'Max',
+    artifactNamePascal: 'Max',
+    appId: 'chat.nous.max',
+    msixAppIdWithOrg: 'NousResearch.Max',
+    cliName: 'max',
+    windowsExecutableName: 'max'
   }
 
   const sequence: number = channel === 'stable' ? 1 : 2
@@ -161,7 +161,7 @@ function buildManifest(
       schema: 1,
       buildId: id,
       channel,
-      repository: 'aurotrone/kunomax',
+      repository: 'aurotrone/max',
       commit: sha,
       sourceVersion: releaseTagVersion(tag)!.split('+')[0],
       releaseTag: tag,
@@ -170,14 +170,14 @@ function buildManifest(
       windowsVersion: `0.0.${sequence}.0`,
       identity,
       bundleEnv: {},
-      publicBase: 'https://assets.kunomax.cc.cd'
+      publicBase: 'https://assets.max.cc.cd'
     },
     packages: [
       {
         platform: 'darwin',
         arch: 'arm64',
         variant: 'bundled',
-        identity: 'chat.nous.kunomax',
+        identity: 'chat.nous.max',
         version: releaseTagVersion(tag)!,
         teamId: 'TESTTEAM12',
         artifact: {
@@ -261,16 +261,16 @@ it.each(['stable', 'canary', 'main'] as const)('carries the %s install channel f
         })
       )
       responses.set(`/${manifestKey(channel)}`, body)
-      responses.set(`/repos/aurotrone/kunomax/releases/tags/${tags[channel]}`, {
+      responses.set(`/repos/aurotrone/max/releases/tags/${tags[channel]}`, {
         tag_name: tags[channel],
         draft: false,
         prerelease: channel === 'canary'
       })
-      responses.set(`/repos/aurotrone/kunomax/commits/${tags[channel]}`, { sha })
+      responses.set(`/repos/aurotrone/max/commits/${tags[channel]}`, { sha })
     }
 
     // Stable IS the latest published GitHub release; no R2 record is consulted for it.
-    responses.set('/repos/aurotrone/kunomax/releases/latest', {
+    responses.set('/repos/aurotrone/max/releases/latest', {
       tag_name: tags.stable,
       draft: false,
       prerelease: false
@@ -285,12 +285,12 @@ it.each(['stable', 'canary', 'main'] as const)('carries the %s install channel f
     })
     const address: AddressInfo = server.address() as AddressInfo
     // Redirect only network transport. Selection, config, tag validation and Git are real.
-    fs.cpSync(path.join(repository, 'kunomax_cli'), path.join(root, 'kunomax_cli'), { recursive: true })
+    fs.cpSync(path.join(repository, 'max_cli'), path.join(root, 'max_cli'), { recursive: true })
     fs.writeFileSync(
       path.join(root, 'transport.py'),
       `import sys, os
 sys.path.append(${JSON.stringify(repository)})
-assert not os.environ.get('KUNOMAX_RUNTIME_DIR')
+assert not os.environ.get('MAX_RUNTIME_DIR')
 import urllib.request
 from urllib.parse import urlsplit
 # source_check.py runs this on import, and is imported twice (the CLI entry, then the module
@@ -301,7 +301,7 @@ def install():
     passthrough = original_build().open
     def local(request, *args, **kwargs):
         parsed = urlsplit(request.full_url if isinstance(request, urllib.request.Request) else request)
-        assert parsed.hostname in ('assets.kunomax.cc.cd', 'api.github.com')
+        assert parsed.hostname in ('assets.max.cc.cd', 'api.github.com')
         url = 'http://127.0.0.1:${address.port}' + parsed.path + ('?' + parsed.query if parsed.query else '')
         # ChannelReader compares response.geturl() against the ORIGINAL request url:
         # wrap so the redirect detector still sees the un-rewritten authority.
@@ -316,26 +316,26 @@ def install():
         opener.open = local
         return opener
     urllib.request.build_opener = local_build
-if not getattr(urllib.request, '_kunomax_loopback', False):
-    urllib.request._kunomax_loopback = True
+if not getattr(urllib.request, '_max_loopback', False):
+    urllib.request._max_loopback = True
     install()
 `
     )
-    vi.stubEnv('KUNOMAX_MANAGED', '')
-    vi.stubEnv('KUNOMAX_RUNTIME_DIR', path.join(temporary, 'wrong-runtime'))
+    vi.stubEnv('MAX_MANAGED', '')
+    vi.stubEnv('MAX_RUNTIME_DIR', path.join(temporary, 'wrong-runtime'))
     vi.stubEnv('PYTHONPATH', path.join(temporary, 'wrong-checkout'))
     vi.stubEnv('PYTHONHOME', path.join(temporary, 'wrong-python'))
-    vi.stubEnv('KUNOMAX_INSTALL_ROOT', origin)
+    vi.stubEnv('MAX_INSTALL_ROOT', origin)
     const sdkRoot = '/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk'
     vi.stubEnv('SDKROOT', sdkRoot)
 
     const environment: NodeJS.ProcessEnv = {
       ...process.env,
-      KUNOMAX_HOME: home,
-      KUNOMAX_INSTALL_ROOT: root,
+      MAX_HOME: home,
+      MAX_INSTALL_ROOT: root,
       PYTHONPATH: repository,
       PYTHONHOME: '',
-      KUNOMAX_RUNTIME_DIR: ''
+      MAX_RUNTIME_DIR: ''
     }
 
     async function setChannel(channel: 'stable' | 'canary' | 'main', install: string = root): Promise<void> {
@@ -343,7 +343,7 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
         python,
         [
           '-c',
-          'import sys; from pathlib import Path; from kunomax_cli.update_channel import set_install_channel; set_install_channel(sys.argv[1], Path(sys.argv[2]))',
+          'import sys; from pathlib import Path; from max_cli.update_channel import set_install_channel; set_install_channel(sys.argv[1], Path(sys.argv[2]))',
           channel,
           install
         ],
@@ -351,7 +351,7 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
       )
     }
 
-    const checkerPath: string = path.join(root, 'kunomax_cli', 'source_check.py')
+    const checkerPath: string = path.join(root, 'max_cli', 'source_check.py')
     fs.writeFileSync(
       checkerPath,
       fs
@@ -363,7 +363,7 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
     )
 
     const deps: CheckoutStrategyDeps = {
-      kunomaxHome: home,
+      maxHome: home,
       isWindows: process.platform === 'win32',
       isMac: process.platform === 'darwin',
       defaultUpdateBranch: 'main',
@@ -375,7 +375,7 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
           python,
           git: 'git',
           updateRoot: install,
-          kunomaxHome: home,
+          maxHome: home,
           force: opts.force
         }),
       resolveUpdaterBinary: (): null => null,
@@ -383,7 +383,7 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
 
       emitUpdateProgress: vi.fn(),
       rememberLog: vi.fn(),
-      startKunomax: async (): Promise<void> => {},
+      startMax: async (): Promise<void> => {},
 
       stopBackendsForUpdate: vi.fn(async (): Promise<void> => {}),
       repairMacUpdaterHelper: (): void => {},
@@ -400,9 +400,9 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
         spawned.push({ command, args, options })
         // C2: a hand-off has started only once the script takes the Desktop's
         // bridge marker in its own (live, foreign) name — do that here. Line 2
-        // echoes KUNOMAX_UPDATE_STARTED_AT as posix.sh does; a fresh clock read
+        // echoes MAX_UPDATE_STARTED_AT as posix.sh does; a fresh clock read
         // misses the Desktop's stamp whenever the spawn lands in the next second.
-        fs.writeFileSync(markerPath(home), `${process.ppid}\n${options.env?.KUNOMAX_UPDATE_STARTED_AT}\n`)
+        fs.writeFileSync(markerPath(home), `${process.ppid}\n${options.env?.MAX_UPDATE_STARTED_AT}\n`)
 
         return { unref: (): void => {} }
       }
@@ -412,8 +412,8 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
     const script: string = path.join(scriptDirectory, process.platform === 'win32' ? 'windows.ps1' : 'posix.sh')
     fs.mkdirSync(scriptDirectory, { recursive: true })
     fs.writeFileSync(path.join(scriptDirectory, 'runtime.ps1'), '')
-    fs.mkdirSync(path.join(root, '.kunomax', 'bin'), { recursive: true })
-    fs.writeFileSync(path.join(root, '.kunomax', 'bin', 'kunomax.exe'), '')
+    fs.mkdirSync(path.join(root, '.max', 'bin'), { recursive: true })
+    fs.writeFileSync(path.join(root, '.max', 'bin', 'max.exe'), '')
 
     for (const channel of scenario === 'main' ? [] : [scenario]) {
       await setChannel(channel)
@@ -426,9 +426,9 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
         updateAvailable: true
       })
       fs.rmSync(scriptDirectory, { recursive: true, force: true })
-      expect(await strategy.apply()).toMatchObject({ manual: true, command: `kunomax update --channel ${channel}` })
+      expect(await strategy.apply()).toMatchObject({ manual: true, command: `max update --channel ${channel}` })
       deps.resolveUpdaterBinary = (): string => path.join(temporary, 'frozen-updater')
-      expect(await strategy.apply()).toMatchObject({ manual: true, command: `kunomax update --channel ${channel}` })
+      expect(await strategy.apply()).toMatchObject({ manual: true, command: `max update --channel ${channel}` })
       expect(spawned).toHaveLength(0)
       fs.mkdirSync(scriptDirectory, { recursive: true })
       fs.writeFileSync(script, '')
@@ -437,7 +437,7 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
       // The update ran and released its claim; the next apply starts clean.
       fs.rmSync(markerPath(home), { force: true })
       if (process.platform === 'win32') {
-        const payload = JSON.parse(handoff!.options.env!.KUNOMAX_UPDATE_HANDOFF!)
+        const payload = JSON.parse(handoff!.options.env!.MAX_UPDATE_HANDOFF!)
         expect(payload).toMatchObject({ script, parameters: { Channel: channel } })
         expect(payload.parameters).not.toHaveProperty('Branch')
       } else {
@@ -445,11 +445,11 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
         expect(handoff?.args).not.toContain('--branch')
       }
       expect(handoff?.command).not.toBe(deps.resolveUpdaterBinary())
-      expect(handoff?.options.env?.KUNOMAX_HOME).toBe(home)
-      expect(handoff?.options.env?.KUNOMAX_INSTALL_ROOT).toBe(root)
+      expect(handoff?.options.env?.MAX_HOME).toBe(home)
+      expect(handoff?.options.env?.MAX_INSTALL_ROOT).toBe(root)
       expect(handoff?.options.env?.PYTHONPATH).toBe('')
       expect(handoff?.options.env?.PYTHONHOME).toBe('')
-      expect(handoff?.options.env?.KUNOMAX_RUNTIME_DIR).toBeUndefined()
+      expect(handoff?.options.env?.MAX_RUNTIME_DIR).toBeUndefined()
       expect(handoff?.options.env?.SDKROOT).toBe(process.platform === 'darwin' ? undefined : sdkRoot)
       expect(process.env.SDKROOT).toBe(sdkRoot)
       deps.resolveUpdaterBinary = (): null => null
@@ -474,7 +474,7 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
     expect(deps.stopBackendsForUpdate).not.toHaveBeenCalled()
     expect(spawned).toHaveLength(0)
     await setChannel('main')
-    expect(await readSourceUpdate({ python, git: 'git', updateRoot: root, kunomaxHome: home })).toMatchObject({
+    expect(await readSourceUpdate({ python, git: 'git', updateRoot: root, maxHome: home })).toMatchObject({
       supported: true,
       branch: 'feature/gui',
       targetSha: commits[3],
@@ -490,7 +490,7 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
     const handoff = spawned.pop()!
 
     if (process.platform === 'win32') {
-      const { parameters } = JSON.parse(handoff.options.env!.KUNOMAX_UPDATE_HANDOFF!)
+      const { parameters } = JSON.parse(handoff.options.env!.MAX_UPDATE_HANDOFF!)
       expect(parameters.Branch).toBe('feature/gui')
       expect(parameters).not.toHaveProperty('Channel')
     } else {
@@ -498,7 +498,7 @@ if not getattr(urllib.request, '_kunomax_loopback', False):
     }
     fs.rmSync(markerPath(home), { force: true })
     fs.rmSync(scriptDirectory, { recursive: true, force: true })
-    expect(await strategy.apply()).toMatchObject({ manual: true, command: 'kunomax update --branch feature/gui' })
+    expect(await strategy.apply()).toMatchObject({ manual: true, command: 'max update --branch feature/gui' })
     // main IS the git branch: re-resolving it reads no channel record and makes no
     // GitHub or artifact request, so a WAF that 403s the record can't stop the update.
     expect(requests.slice(count)).toEqual([])

@@ -17,11 +17,11 @@
  * app session; a known "no" drops them.
  *
  * Every value is a code-defined id from the closed sets below (mirrored by
- * kunomax_cli/observability/shared_metrics_contract.py, which collapses any
+ * max_cli/observability/shared_metrics_contract.py, which collapses any
  * stranger to `other`). Never a session id, path, message, bot name or setting
  * value.
  *
- * Local state (localStorage, under the `kunomax.desktop.metrics.v1:<hash of connection|profile>`
+ * Local state (localStorage, under the `max.desktop.metrics.v1:<hash of connection|profile>`
  * scope, written only while on): each unsent UTC day in its own `:frames:day:<day>` record
  * (aggregated action counts, per-mode activity, bot count) and a small `:frames:meta` record
  * (areas already reported today, per-day caps, the onboarding latch). Today's counters are
@@ -36,7 +36,7 @@
  * the RPC boundary.
  */
 
-import { randomUuid } from '@kunomax/shared'
+import { randomUuid } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { $apiRequestScope } from '@/api/client'
@@ -403,7 +403,7 @@ export type DesktopMode = 'bots' | 'sessions'
 
 // ── limits ────────────────────────────────────────────────────────────────────
 
-const STATE_KEY = 'kunomax.desktop.metrics.v1'
+const STATE_KEY = 'max.desktop.metrics.v1'
 /** Friction per (kind, detail) per day; slow frames per bucket per day. */
 const FRICTION_DAILY_CAP = 20
 const SLOW_FRAME_DAILY_CAP = 5
@@ -1155,7 +1155,7 @@ export function completeFlow(flow: DesktopFlowId): void {
 
 /** The primary gateway socket dropped after a healthy boot. Classified a few
  *  seconds later: a backend process exit around it makes it `backend_exit`, a
- *  gateway switch starting in the window (Restart Kunomax recycles the backend
+ *  gateway switch starting in the window (Restart Max recycles the backend
  *  before the switch flag rises) cancels it. */
 export function noteBackendDrop(reason: 'timeout' | null, now = Date.now()): void {
   if (pendingDrop || !desktopMetricsEnabled()) {
@@ -1339,7 +1339,7 @@ export function trackDesktopVisibleTime(maxSpanMs: number): () => void {
   }
 }
 
-/** Configured bots (Bot Mode roster = Kunomax profiles) — a count, never names. */
+/** Configured bots (Bot Mode roster = Max profiles) — a count, never names. */
 export function setDesktopBotCount(count: number): void {
   const observed = Math.max(0, Math.floor(finite(count)))
 
@@ -1646,7 +1646,7 @@ async function sendDaily(
 
 /** Renderer crashes main persisted while this renderer (or its predecessor) was gone. */
 async function drainRendererCrashes(): Promise<void> {
-  const bridge = window.kunomaxDesktop?.desktopMetrics
+  const bridge = window.maxDesktop?.desktopMetrics
   const generation = gateOwner
 
   try {
@@ -1704,7 +1704,7 @@ export function flushDesktopMetrics(): void {
 /** Main records this window's renderer crashes only while its profile is on; off drops that profile's. */
 function tellMain(on: boolean): void {
   try {
-    Promise.resolve(window.kunomaxDesktop?.desktopMetrics?.setEnabled?.(on, scope)).catch(() => undefined)
+    Promise.resolve(window.maxDesktop?.desktopMetrics?.setEnabled?.(on, scope)).catch(() => undefined)
   } catch {
     // An older shell without the bridge.
   }

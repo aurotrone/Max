@@ -65,7 +65,7 @@ export function useActiveComposerClaim(
   const { target } = claim
   const releaseRef = useRef<(() => void) | null>(null)
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- the live claim's release handle, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- the live claim's release handle, not an atom mirror
   useEffect(() => {
     const covers = (feature: ComposerFeature) =>
       Boolean(HANDLED[feature]?.(current.current)) && (current.current.available?.(feature) ?? true)

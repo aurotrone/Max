@@ -10,10 +10,10 @@ import { clearWebappSession } from '@/test/webapp-session'
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
 type RelayWindow = Window & {
-  __KUNOMAX_AUTH_REQUIRED__?: boolean
-  __KUNOMAX_BASE_PATH__?: string
-  __KUNOMAX_UI_SURFACE__?: string
-  kunomaxDesktop?: Window['kunomaxDesktop']
+  __MAX_AUTH_REQUIRED__?: boolean
+  __MAX_BASE_PATH__?: string
+  __MAX_UI_SURFACE__?: string
+  maxDesktop?: Window['maxDesktop']
 }
 
 const win = window as unknown as RelayWindow
@@ -44,13 +44,13 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' }, status })
 
 function install() {
-  win.__KUNOMAX_AUTH_REQUIRED__ = true
-  win.__KUNOMAX_BASE_PATH__ = '/kunomax'
-  win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+  win.__MAX_AUTH_REQUIRED__ = true
+  win.__MAX_BASE_PATH__ = '/max'
+  win.__MAX_UI_SURFACE__ = 'webapp'
 
   expect(installBrowserDesktopBridge()).toBe(true)
 
-  return win.kunomaxDesktop!
+  return win.maxDesktop!
 }
 
 beforeEach(() => {
@@ -58,17 +58,17 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete win.__KUNOMAX_AUTH_REQUIRED__
-  delete win.__KUNOMAX_BASE_PATH__
-  delete win.__KUNOMAX_UI_SURFACE__
+  delete win.__MAX_AUTH_REQUIRED__
+  delete win.__MAX_BASE_PATH__
+  delete win.__MAX_UI_SURFACE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'kunomaxDesktop')
+  Reflect.deleteProperty(win, 'maxDesktop')
   window.localStorage.clear()
   $connection.set(null)
   vi.unstubAllGlobals()
 })
 
-it('asks a re-pointed connection again in the background after its old target refused the Kunomax login', async () => {
+it('asks a re-pointed connection again in the background after its old target refused the Max login', async () => {
   let row: DesktopRegistryConnection = { ...MINI, cloudAccountId: 'acct', cloudMachineId: 'm1', id: 'owl-edit', kind: 'cloud' }
   let refuses = true
   const polls: string[] = []
@@ -76,16 +76,16 @@ it('asks a re-pointed connection again in the background after its old target re
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: URL) => {
-      if (url.pathname === '/kunomax/api/gateway-connections') {
+      if (url.pathname === '/max/api/gateway-connections') {
         return json(registryWith([row]))
       }
 
-      if (url.pathname === '/kunomax/api/relay/owl-edit/api/profiles') {
+      if (url.pathname === '/max/api/relay/owl-edit/api/profiles') {
         polls.push(url.pathname)
 
         return refuses
           ? new Response(JSON.stringify({ connection_id: 'owl-edit', error: 'cloud_signin_required' }), {
-              headers: { 'X-Kunomax-Relay-Refusal': 'cloud_signin_required' },
+              headers: { 'X-Max-Relay-Refusal': 'cloud_signin_required' },
               status: 409
             })
           : json({ profiles: [{ name: 'default' }] })

@@ -1,5 +1,5 @@
 import type { OwnerScope } from '@/api/client'
-import { speakText } from '@/kunomax'
+import { speakText } from '@/max'
 
 import { sanitizeTextForSpeech } from './speech-text'
 import { type DirectTtsConfig, directTtsConfig, synthesizeSpeechClientDirect } from './voice-client-direct'

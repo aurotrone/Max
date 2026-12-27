@@ -1,9 +1,9 @@
-import type { ModelOptionsResult } from '@kunomax/shared'
+import type { ModelOptionsResult } from '@max/shared'
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { ContextBreakdown, UsageStats } from '@/types/kunomax'
+import type { ContextBreakdown, UsageStats } from '@/types/max'
 
 import { ContextMeterDetail, ContextUsagePanel } from './context-usage-panel'
 import { useContextBreakdown } from './hooks/use-context-breakdown'

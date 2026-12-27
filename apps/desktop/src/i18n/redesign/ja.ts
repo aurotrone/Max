@@ -11,11 +11,11 @@ export const jaRedesign: RedesignOverlay = {
       'アプリの状態：クラッシュ、起動と応答の速さ、アップデート、メッセージングの接続、種類ごとの接続先マシンの数、そのサインインと起動の方法、接続できたかどうか',
     collectedMilestones: 'セットアップ：完了したステップ、プロバイダーの接続、スキル・プラグイン・ルーティンの数',
     sending:
-      '共有すると、Kunomax はこのエージェント用のランダムな ID とともに 1 日 1 回 Kunomax に統計を送信します。Kunomax がインストールされたことを示す 1 回限りの記録を除き、オプトイン前の統計が送信されることはありません。この設定はいつでも設定画面で変更できます。',
+      '共有すると、Max はこのエージェント用のランダムな ID とともに 1 日 1 回 Max に統計を送信します。Max がインストールされたことを示す 1 回限りの記録を除き、オプトイン前の統計が送信されることはありません。この設定はいつでも設定画面で変更できます。',
     sendDesc:
       '件数のみを、このエージェント用のランダムな ID を付けて 1 日 1 回送信します。メッセージ、ファイル、パス、エラーテキストは一切含みません。',
     consentBody:
-      'Kunomax は使われ方を集計できます：チャットの長さ、実行されたモデルとツール、何かが失敗したタイミング。メッセージ、ファイル、パス、エラーテキストは一切記録しません。',
+      'Max は使われ方を集計できます：チャットの長さ、実行されたモデルとツール、何かが失敗したタイミング。メッセージ、ファイル、パス、エラーテキストは一切記録しません。',
     collectedActivity: 'チャット：長さ、結果、エラーの種類、1 日あたりのアクティブ時間'
   },
   common: {
@@ -34,7 +34,7 @@ export const jaRedesign: RedesignOverlay = {
     },
     failure: {
       description:
-        'バックグラウンドの Kunomax が起動しませんでした。以下の回復手順をお試しください。チャットや設定は削除されません。',
+        'バックグラウンドの Max が起動しませんでした。以下の回復手順をお試しください。チャットや設定は削除されません。',
       remoteTitle: 'リモートマシンへのサインインが必要です',
       remoteDescription:
         'リモートマシンのセッションが期限切れです。再接続するにはもう一度サインインしてください。チャットや設定は削除されません。',
@@ -44,7 +44,7 @@ export const jaRedesign: RedesignOverlay = {
         `保存済みのリモートブラウザセッションからサインアウトし、${signInLabel}を開きます。代わりにバンドルされたバックエンドに切り替えるには「ローカルマシンを使用」を選択してください。`,
       remoteFailureHint: '「マシン設定」でマシンの URL とサインインを確認するか、ローカルマシンに切り替えてください。',
       cloudDownDescription:
-        '接続先の Kunomax 管理のクラウドエージェントがサーバーエラーを返しています。ここから再起動することはできません。ステータスを確認するか、ローカルマシンに切り替えるか、サポートに連絡してください。',
+        '接続先の Max 管理のクラウドエージェントがサーバーエラーを返しています。ここから再起動することはできません。ステータスを確認するか、ローカルマシンに切り替えるか、サポートに連絡してください。',
       signedInMessage: 'リモートマシンに再接続中…',
       signInToRemoteGateway: 'リモートマシンにサインイン'
     }
@@ -52,7 +52,7 @@ export const jaRedesign: RedesignOverlay = {
   notifications: {
     errors: {
       gatewayAuthFailed:
-        'この Kunomax は保存済みのサインインを受け付けなくなりました。「マシン」を開いてもう一度サインインするか（または新しいアクセストークンを貼り付けて）、再試行してください。'
+        'この Max は保存済みのサインインを受け付けなくなりました。「マシン」を開いてもう一度サインインするか（または新しいアクセストークンを貼り付けて）、再試行してください。'
     },
     voice: {
       couldNotStartSession: '音声チャットを開始できませんでした'
@@ -65,15 +65,15 @@ export const jaRedesign: RedesignOverlay = {
   promptNotices: {
     desktopCommands: {
       configFooter:
-        '設定画面で変更するか、接続先のマシンで `kunomax config edit` を使って config.yaml を編集してください。',
+        '設定画面で変更するか、接続先のマシンで `max config edit` を使って config.yaml を編集してください。',
       saveLegacyRefused:
-        '保存されませんでした: このマシンは秘匿化・ファイル名指定・JSON 以外のコピーを書き出せません。Kunomax を更新するか、オプションなしで /save を実行して接続先のマシンに生の JSON を書き込んでください。',
+        '保存されませんでした: このマシンは秘匿化・ファイル名指定・JSON 以外のコピーを書き出せません。Max を更新するか、オプションなしで /save を実行して接続先のマシンに生の JSON を書き込んでください。',
       savedOnHost: (path: string) => `接続先のマシンに保存しました: ${path}`,
       exportRemote:
-        '/export は接続先のマシンからエージェントをパッケージ化しますが、そのマシンはこのコンピューターではありません。そのマシンで `kunomax profile export` を実行してください。',
+        '/export は接続先のマシンからエージェントをパッケージ化しますが、そのマシンはこのコンピューターではありません。そのマシンで `max profile export` を実行してください。',
       importRemote:
-        '/import は接続先のマシンにエージェントをインストールしますが、そのマシンはこのコンピューターではありません。そのマシンで `kunomax profile import <archive>` を実行してください。',
-      historyKunomax: 'エージェント',
+        '/import は接続先のマシンにエージェントをインストールしますが、そのマシンはこのコンピューターではありません。そのマシンで `max profile import <archive>` を実行してください。',
+      historyMax: 'エージェント',
       checkpointsDisabled:
         'このチャットではチェックポイントが有効になっていません（config.yaml で checkpoints.enabled を設定してください）。',
       backupUsage: '使い方: /backup export [agent] | /backup import — /backup snapshot はターミナルで実行します'
@@ -90,7 +90,7 @@ export const jaRedesign: RedesignOverlay = {
   },
   sendDiagnostics: {
     privacyNotice:
-      'デバッグバンドルを Kunomax 内部ストレージにアップロードします（公開ペーストではありません）。システム情報（OS、バージョン、プロバイダー、設定済み API キーの種類 — キー自体は含まれません）と、エージェント/Kunomax サービス/デスクトップの完全なログ（各最大 512 KB。会話内容、ツール出力、ファイルパスを含む可能性が高い）が含まれます。シークレットはアップロード前にマスクされます。閲覧できるのは Kunomax スタッフと許可された Discord モデレーターのみで、14 日後に自動削除されます。'
+      'デバッグバンドルを Max 内部ストレージにアップロードします（公開ペーストではありません）。システム情報（OS、バージョン、プロバイダー、設定済み API キーの種類 — キー自体は含まれません）と、エージェント/Max サービス/デスクトップの完全なログ（各最大 512 KB。会話内容、ツール出力、ファイルパスを含む可能性が高い）が含まれます。シークレットはアップロード前にマスクされます。閲覧できるのは Max スタッフと許可された Discord モデレーターのみで、14 日後に自動削除されます。'
   },
   settings: {
     subpages: {
@@ -134,7 +134,7 @@ export const jaRedesign: RedesignOverlay = {
       channel: {
         backendTitle: 'マシンのアップデートチャンネル',
         heldBody: (v: string) =>
-          `このビルドはリリース ${v} より新しく、チャットはすでに ${v} では開けない Kunomax ランタイムを使っています。新しいリリースが出るまで、Kunomax はこのビルドのままです。`
+          `このビルドはリリース ${v} より新しく、チャットはすでに ${v} では開けない Max ランタイムを使っています。新しいリリースが出るまで、Max はこのビルドのままです。`
       }
     },
     gateway: {
@@ -142,34 +142,34 @@ export const jaRedesign: RedesignOverlay = {
       unavailableTitle: 'マシン設定は利用できません',
       unavailableDesc: 'デスクトップ IPC ブリッジはマシン設定を公開していません。',
       webappHostDesc:
-        'Webapp は常にそれを配信する Kunomax マシン上で動作します。下の保存済み接続はこのマシンの一覧で、Kunomax Desktop アプリと共有されます。他のマシンにはこのマシン経由で接続します。',
+        'Webapp は常にそれを配信する Max マシン上で動作します。下の保存済み接続はこのマシンの一覧で、Max Desktop アプリと共有されます。他のマシンにはこのマシン経由で接続します。',
       webappOauthPaste: {
         description:
           'サインインのタブが読み込めないアドレスで止まった場合（このブラウザが接続先のマシン上にない場合）、そのアドレスをここに貼り付けてください。'
       },
       webAccess: {
-        pendingOn: '保存しました。Kunomax の再起動後に Web アプリが提供されます。',
-        pendingOff: 'オフにしましたが、Kunomax は再起動するまで Web アプリを提供し続けます。',
-        unavailableDetail: reason => `Kunomax が Web アプリを提供できませんでした: ${reason}`,
+        pendingOn: '保存しました。Max の再起動後に Web アプリが提供されます。',
+        pendingOff: 'オフにしましたが、Max は再起動するまで Web アプリを提供し続けます。',
+        unavailableDetail: reason => `Max が Web アプリを提供できませんでした: ${reason}`,
         restartBusy:
-          '保存しました。チャットが実行中のため、Kunomax は再起動しませんでした。終了したら「Kunomax を再起動」を選んでください。',
+          '保存しました。チャットが実行中のため、Max は再起動しませんでした。終了したら「Max を再起動」を選んでください。',
         restartFailed:
-          '保存しましたが、Kunomax を再起動できませんでした。「Kunomax を再起動」を選んで再試行してください。',
-        restartFailedBecause: reason => `Kunomax を再起動できませんでした: ${reason}`,
-        startTimedOut: 'Kunomax が 90 秒以内に Web アプリを提供しませんでした。',
-        stopTimedOut: 'Kunomax が 90 秒以内に Web アプリの提供を停止しませんでした。',
+          '保存しましたが、Max を再起動できませんでした。「Max を再起動」を選んで再試行してください。',
+        restartFailedBecause: reason => `Max を再起動できませんでした: ${reason}`,
+        startTimedOut: 'Max が 90 秒以内に Web アプリを提供しませんでした。',
+        stopTimedOut: 'Max が 90 秒以内に Web アプリの提供を停止しませんでした。',
         startStages: {
-          restarting: 'Web アプリを提供するために Kunomax を再起動しています。'
+          restarting: 'Web アプリを提供するために Max を再起動しています。'
         },
-        restartGateway: 'Kunomax を再起動'
+        restartGateway: 'Max を再起動'
       },
       title: 'マシン接続',
       intro:
-        'Kunomax Desktop はデフォルトでこのマシン上の Kunomax に接続します。別のマシンや信頼できるプロキシの背後で動作する Kunomax を使用する場合は、リモートマシンに接続してください。マシンへの接続はこの端末の設定として保存され、エージェントは接続先のマシンから検出されます。',
+        'Max Desktop はデフォルトでこのマシン上の Max に接続します。別のマシンや信頼できるプロキシの背後で動作する Max を使用する場合は、リモートマシンに接続してください。マシンへの接続はこの端末の設定として保存され、エージェントは接続先のマシンから検出されます。',
       localTitle: 'ローカルマシン',
-      localDesc: 'このコンピューターで動く Kunomax。',
+      localDesc: 'このコンピューターで動く Max。',
       cloudDesc: 'ホスティング済み。インストール不要。',
-      remoteDesc: 'ご自身で運用するサーバー上の Kunomax。',
+      remoteDesc: 'ご自身で運用するサーバー上の Max。',
       sshDesc: 'SSH でマシンに接続します。',
       remoteTitle: 'リモートマシン',
       probing: 'このマシンの認証方法を確認中…',
@@ -184,7 +184,7 @@ export const jaRedesign: RedesignOverlay = {
       plainTextConfirmTitle: 'マシントークンを平文で保存しますか？',
       keychainEncryptionDesc:
         'デフォルトはオフです。オンにすると、マシンのトークンとサインイン資格情報がシステムのキーチェーン（Keychain Access、GNOME Keyring、Windows DPAPI）で暗号化されます。システムから許可やパスワードを求められる場合があります。オフの場合は、現在のユーザーのみが読める通常ファイルとして保存されます。',
-      diagnosticsDesc: 'ファイルマネージャーで desktop.log を表示します。Kunomax の起動に失敗した際に役立ちます。',
+      diagnosticsDesc: 'ファイルマネージャーで desktop.log を表示します。Max の起動に失敗した際に役立ちます。',
       incompleteTitle: 'リモートマシンの設定が不完全です',
       restartingTitle: 'マシンに再接続中',
       savedTitle: 'マシン設定を保存しました',
@@ -194,8 +194,8 @@ export const jaRedesign: RedesignOverlay = {
       testFailed: 'リモートマシンのテストに失敗しました',
       applyFailed: 'マシン設定を適用できませんでした',
       saveFailed: 'マシン設定を保存できませんでした',
-      webappHostTitle: 'Kunomax マシン',
-      envOverrideTitle: 'この接続は Kunomax の起動方法によって固定されています。'
+      webappHostTitle: 'Max マシン',
+      envOverrideTitle: 'この接続は Max の起動方法によって固定されています。'
     },
     profileScope: {
       editsProfile: profile => `このページの変更はエージェント「${profile}」に適用されます。`
@@ -293,7 +293,7 @@ export const jaRedesign: RedesignOverlay = {
     plugins: {
       halfAgentIn: (profile: string) => `エージェント：${profile}`,
       autoUpdateTip: (hours: number) =>
-        `Kunomax の確認時（${hours} 時間ごと）にプラグインの更新を自動で適用します。更新されたコードは新しいチャットで読み込まれます。`
+        `Max の確認時（${hours} 時間ごと）にプラグインの更新を自動で適用します。更新されたコードは新しいチャットで読み込まれます。`
     },
     remotePluginHint:
       'プラグインを管理するには、このエージェントをそのマシンで開いてください。プラグインのインストールには接続中のマシンを使用します。',
@@ -318,11 +318,11 @@ export const jaRedesign: RedesignOverlay = {
     },
     gatewayRunning: 'メッセージングが実行中',
     gatewayStopped: 'メッセージングが停止中',
-    restartGateway: 'Kunomax を再起動',
-    gatewayRestartFailed: 'Kunomax の再起動に失敗しました。',
-    sharedGatewayRestartTitle: 'すべてのエージェントの Kunomax を再起動しますか？',
+    restartGateway: 'Max を再起動',
+    gatewayRestartFailed: 'Max の再起動に失敗しました。',
+    sharedGatewayRestartTitle: 'すべてのエージェントの Max を再起動しますか？',
     sharedGatewayRestartDescription: bots => `このデバイス上のすべてのエージェントが再接続します: ${bots}`,
-    sharedGatewayRestarted: count => `Kunomax を再起動しました（エージェント ${count} 件）`,
+    sharedGatewayRestarted: count => `Max を再起動しました（エージェント ${count} 件）`,
     searchPlaceholder: 'チャット、ビュー、アクションを検索',
     goToSession: 'チャットへ移動',
     sections: {
@@ -343,30 +343,30 @@ export const jaRedesign: RedesignOverlay = {
     exportSession: 'チャットをエクスポート',
     deleteSession: 'チャットを削除',
     noSessions: 'チャットはまだありません。',
-    kunomaxActiveSessions: (version, count) => `Kunomax ${version} · アクティブチャット ${count}`,
+    maxActiveSessions: (version, count) => `Max ${version} · アクティブチャット ${count}`,
     statSessions: 'チャット'
   },
   messaging: {
     states: {
       gateway_stopped: 'メッセージングが停止中'
     },
-    hintPendingRestart: 'この変更を適用するにはステータスバーから Kunomax を再起動してください。',
+    hintPendingRestart: 'この変更を適用するにはステータスバーから Max を再起動してください。',
     sharedListenerUrl: '利用可能なアドレス:',
-    hintGatewayStopped: 'ステータスバーから Kunomax を起動して接続してください。',
+    hintGatewayStopped: 'ステータスバーから Max を起動して接続してください。',
     gatewayStopped: 'メッセージングが停止中',
-    restartToApply: 'この変更は Kunomax の再起動後に有効になります。',
-    restartToReconnect: '新しい認証情報は Kunomax の再起動後に有効になります。',
-    appliedLive: 'Kunomax を再起動せずに適用しました。',
+    restartToApply: 'この変更は Max の再起動後に有効になります。',
+    restartToReconnect: '新しい認証情報は Max の再起動後に有効になります。',
+    appliedLive: 'Max を再起動せずに適用しました。',
     connectingLive: '新しい認証情報で接続しています。',
-    restartNeeded: '保存しました。新しい設定を反映するには Kunomax を再起動してください。',
-    restartFailedManual: 'Kunomax の再起動に失敗しました。手動で再起動し、Kunomax のログを確認してください。',
+    restartNeeded: '保存しました。新しい設定を反映するには Max を再起動してください。',
+    restartFailedManual: 'Max の再起動に失敗しました。手動で再起動し、Max のログを確認してください。',
     relayLink: {
       managedNote: (platform: string) =>
-        `このインスタンスではメッセージを Team Gateway が扱うため、Kunomax は起動のたびに ${platform} の直接接続をオフにします。リレーと併用するには、Kunomax の環境に GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true を設定してください（直接接続があるとインスタンスがゼロまでスケールダウンできず、メッセージが二重に届くことがあります）。`
+        `このインスタンスではメッセージを Team Gateway が扱うため、Max は起動のたびに ${platform} の直接接続をオフにします。リレーと併用するには、Max の環境に GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true を設定してください（直接接続があるとインスタンスがゼロまでスケールダウンできず、メッセージが二重に届くことがあります）。`
     },
     telegramQr: {
-      savedRestarting: 'Telegram を保存しました。Kunomax を再起動中…',
-      savedRestartFailed: detail => `Telegram を保存しましたが、Kunomax の再起動に失敗しました${detail}`
+      savedRestarting: 'Telegram を保存しました。Max を再起動中…',
+      savedRestartFailed: detail => `Telegram を保存しましたが、Max の再起動に失敗しました${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -391,12 +391,12 @@ export const jaRedesign: RedesignOverlay = {
     failedImport: 'エージェントのインポートに失敗しました',
     failedExport: 'エージェントのエクスポートに失敗しました',
     exportNeedsHost: name =>
-      `ブラウザーではエージェントのアーカイブを保存できません。Kunomax を実行しているマシンで次を実行してください: kunomax profile export ${name}`,
+      `ブラウザーではエージェントのアーカイブを保存できません。Max を実行しているマシンで次を実行してください: max profile export ${name}`,
     allProfiles: 'すべてのエージェント',
     showAllProfiles: 'すべてのエージェントを表示',
     manageProfiles: 'エージェントを管理…',
     remoteOverride: {
-      description: 'このエージェントのチャットは、このパソコンではなく指定したリモートの Kunomax で実行されます。',
+      description: 'このエージェントのチャットは、このパソコンではなく指定したリモートの Max で実行されます。',
       collisionWarning: (label: string) =>
         `「${label}」という名前のマシンが設定に既に存在します。このエージェントの接続は別物であり、それを変更しません。`,
       confirmTitle: 'このエージェントをリモートマシンに接続しますか？',
@@ -408,7 +408,7 @@ export const jaRedesign: RedesignOverlay = {
       authFailedTitle: 'リモートマシンが保存済みトークンを拒否しました'
     },
     defaultProfile: 'デフォルトのエージェント',
-    defaultDescription: 'Kunomax の起動時と新しいチャットに使用します。既存のチャットのエージェントは変わりません。',
+    defaultDescription: 'Max の起動時と新しいチャットに使用します。既存のチャットのエージェントは変わりません。',
     failedSetDefault: 'デフォルトのエージェントを設定できませんでした',
     noProfiles: 'エージェントはまだありません。',
     selectPrompt: '詳細を表示するにはエージェントを選択してください。',
@@ -434,9 +434,9 @@ export const jaRedesign: RedesignOverlay = {
     failedRename: 'エージェントの名前変更に失敗しました',
     fleet: {
       localDevice:
-        'このデバイス（ローカルバックエンド — Kunomax が無ければインストールし、あれば新しいチャットを開きます）',
+        'このデバイス（ローカルバックエンド — Max が無ければインストールし、あれば新しいチャットを開きます）',
       installDeviceDesc:
-        'Kunomax をローカルにインストールしてから、このコンピュータで新しいチャットを開きます。確認するまでインストールは始まりません。'
+        'Max をローカルにインストールしてから、このコンピュータで新しいチャットを開きます。確認するまでインストールは始まりません。'
     },
     created: 'エージェントを作成しました',
     renamed: 'エージェントの名前を変更しました',
@@ -557,7 +557,7 @@ export const jaRedesign: RedesignOverlay = {
       '/model': 'このチャットのモデルを切り替え'
     },
     queueLostDiscardTip:
-      'ターン中に Kunomax が再起動したため完了できません。破棄すると後続のキュー済みターンが実行されます。',
+      'ターン中に Max が再起動したため完了できません。破棄すると後続のキュー済みターンが実行されます。',
     newSessionPlaceholders: [
       '何を作りますか？',
       'エージェントにタスクを与える',
@@ -575,21 +575,21 @@ export const jaRedesign: RedesignOverlay = {
   },
   updates: {
     bundleOutOfSyncDesc:
-      'Kunomax ランタイムは更新されましたが、デスクトップアプリ自体は古いビルドのままです。アプリを更新するまで、新しいインターフェース機能（エージェントモードなど）は表示されません。下の更新を実行してアプリを再ビルドしてください。それでもこの警告が消えない場合は、最新のデスクトップインストーラーから再インストールしてください。',
+      'Max ランタイムは更新されましたが、デスクトップアプリ自体は古いビルドのままです。アプリを更新するまで、新しいインターフェース機能（エージェントモードなど）は表示されません。下の更新を実行してアプリを再ビルドしてください。それでもこの警告が消えない場合は、最新のデスクトップインストーラーから再インストールしてください。',
     applyStatus: {
       noReturn:
-        'バックエンドがオンラインに戻りませんでした。更新が完了していない可能性があります。Kunomax を実行しているマシンを確認してください。'
+        'バックエンドがオンラインに戻りませんでした。更新が完了していない可能性があります。Max を実行しているマシンを確認してください。'
     }
   },
   install: {
     setupChoiceDesc:
-      'Kunomax がすでに動作しているマシンに接続するか、このコンピューターに Kunomax をローカルインストールします。',
+      'Max がすでに動作しているマシンに接続するか、このコンピューターに Max をローカルインストールします。',
     remoteSetupDesc:
-      'マシン URL を入力してください。Kunomax Desktop がトークンとブラウザーサインインのどちらが必要かを検出します。',
+      'マシン URL を入力してください。Max Desktop がトークンとブラウザーサインインのどちらが必要かを検出します。',
     remoteUrlTitle: 'マシン URL',
-    remoteUrlDesc: 'Kunomax マシンのベース URL を使用します。リモートの場合は https:// を含めてください。',
+    remoteUrlDesc: 'Max マシンのベース URL を使用します。リモートの場合は https:// を含めてください。',
     probing: 'マシン認証方式を検出中...',
-    probeError: 'その Kunomax マシンに到達できませんでした。',
+    probeError: 'その Max マシンに到達できませんでした。',
     authNeedsOauth: provider => `このマシンをテストする前に ${provider} でサインインしてください。`,
     enterUrlFirst: '先にマシン URL を入力してください。',
     tokenDesc: 'リモートマシンの .env ファイルからセッショントークンを貼り付けます。',
@@ -603,7 +603,7 @@ export const jaRedesign: RedesignOverlay = {
       gateway: 'マシン',
       reconnectGateway: 'マシンに再接続',
       machineSettings: 'マシン',
-      restartTitle: 'このマシンで Kunomax を再起動しますか？',
+      restartTitle: 'このマシンで Max を再起動しますか？',
       switchToMachine: 'このマシンに切り替える',
       restartBody: 'このマシンで実行中の応答は停止します。数秒で復帰し、自動で再接続します。'
     },
@@ -624,7 +624,7 @@ export const jaRedesign: RedesignOverlay = {
       'このターミナルが動作していたマシンは削除されたため、再度開けません。このタブを閉じてください。',
     terminalGatewayNoShellBody:
       'このマシンにはシェルアクセスがないため、このターミナルは再度開けません。このタブを閉じてください。',
-    terminalGatewayTooOldBody: 'このマシンの Kunomax はリモートターミナルに対応していない古いバージョンです。そちらの Kunomax を更新してから、新しいターミナルを開いてください。',
+    terminalGatewayTooOldBody: 'このマシンの Max はリモートターミナルに対応していない古いバージョンです。そちらの Max を更新してから、新しいターミナルを開いてください。',
     terminalGatewayUnresolvedBody: 'Desktop が保存済みのマシンを読み込めなかったため、このターミナルはまだ開けません。読み込まれると開きます。'
   },
   preview: {
@@ -674,16 +674,16 @@ export const jaRedesign: RedesignOverlay = {
     approval: {
       access: {
         alwaysDescription:
-          'フォルダーがこのエージェントのサンドボックスに追加されます。Kunomax はどのチャットでも再度尋ねません。'
+          'フォルダーがこのエージェントのサンドボックスに追加されます。Max はどのチャットでも再度尋ねません。'
       },
       network: {
         alwaysDescription:
-          'サイトがこのエージェントの許可済みサイトに追加されます。Kunomax はどのチャットでも再度尋ねません。'
+          'サイトがこのエージェントの許可済みサイトに追加されます。Max はどのチャットでも再度尋ねません。'
       },
       gatewayDisconnected: 'マシンに接続されていません',
       allowSession: 'このチャットで許可',
       alwaysDescription: pattern =>
-        `これにより "${pattern}" パターンが永続的な許可リスト (~/.kunomax/config.yaml) に追加されます。エージェントはこのチャットや将来のチャットで、このようなコマンドについて再度尋ねません。`
+        `これにより "${pattern}" パターンが永続的な許可リスト (~/.max/config.yaml) に追加されます。エージェントはこのチャットや将来のチャットで、このようなコマンドについて再度尋ねません。`
     },
     clarify: {
       gatewayDisconnected: 'マシンに接続されていません'
@@ -730,11 +730,11 @@ export const jaRedesign: RedesignOverlay = {
     newChatsProfile: name => `新しいチャットはエージェント「${name}」を使用します。`,
     setProfileFailed: 'エージェントの設定に失敗しました',
     resumeStrandedBody:
-      'このチャットへの接続に失敗し、自動再試行も停止しました。マシン上で Kunomax が実行中か確認してから、もう一度お試しください。',
+      'このチャットへの接続に失敗し、自動再試行も停止しました。マシン上で Max が実行中か確認してから、もう一度お試しください。',
     poolSlotTimeoutBody:
       'すべてのローカルエージェントのバックエンドスロットが使用中です。「設定」→「詳細設定」で待機状態に保つエージェントのバックエンド数を増やすか、アイドル状態のバックエンドが解放された後に再試行してください。',
     handoff: {
-      timedOut: 'Kunomax の待機がタイムアウトしました。`kunomax gateway` は起動していますか？'
+      timedOut: 'Max の待機がタイムアウトしました。`max gateway` は起動していますか？'
     },
     sessionUnavailable: 'チャットが利用できません',
     createSessionFailed: '新しいチャットを作成できませんでした',
@@ -781,7 +781,7 @@ export const jaRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        'チャットなしのセットアップには、このマシン上の Kunomax の更新が必要です。そのマシンで kunomax update を実行し、Kunomax を再起動してから再試行してください。チャットは変更されません。'
+        'チャットなしのセットアップには、このマシン上の Max の更新が必要です。そのマシンで max update を実行し、Max を再起動してから再試行してください。チャットは変更されません。'
     },
     intro: {
       greeting: 'こんにちは、あなたのエージェントです。'

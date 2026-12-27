@@ -13,18 +13,18 @@ import type { ConfigSettings as ConfigSettingsType } from './config-settings'
 // built from the backend's Speech-to-Text rows. Kept apart from the autosave suite so their provider
 // mocks and Radix patches stay here.
 
-const getKunomaxConfigRecord = vi.fn()
-const getKunomaxConfigSchema = vi.fn()
-const saveKunomaxConfig = vi.fn()
+const getMaxConfigRecord = vi.fn()
+const getMaxConfigSchema = vi.fn()
+const saveMaxConfig = vi.fn()
 const getToolsetConfig = vi.fn()
 const selectToolsetProvider = vi.fn()
 
-vi.mock('@/kunomax', async () => ({
+vi.mock('@/max', async () => ({
   ...(await vi.importActual<typeof ConfigApi>('@/api/config')),
   profileScopeKey: (scope?: unknown) => (typeof scope === 'string' && scope.trim()) || 'default',
-  getKunomaxConfigRecord: (profile?: string) => getKunomaxConfigRecord(profile),
-  getKunomaxConfigSchema: () => getKunomaxConfigSchema(),
-  saveKunomaxConfig: (config: unknown, profile?: string) => saveKunomaxConfig(config, profile),
+  getMaxConfigRecord: (profile?: string) => getMaxConfigRecord(profile),
+  getMaxConfigSchema: () => getMaxConfigSchema(),
+  saveMaxConfig: (config: unknown, profile?: string) => saveMaxConfig(config, profile),
   getElevenLabsVoices: () => Promise.resolve({ available: false }),
   getTerminalBackends: () => Promise.resolve({ backends: [] }),
   getStatus: () => Promise.resolve({ config_unset: [] }),
@@ -57,8 +57,8 @@ beforeAll(async () => {
 }, 60_000)
 
 beforeEach(() => {
-  getKunomaxConfigSchema.mockResolvedValue({ fields: {} })
-  saveKunomaxConfig.mockResolvedValue({ ok: true })
+  getMaxConfigSchema.mockResolvedValue({ fields: {} })
+  saveMaxConfig.mockResolvedValue({ ok: true })
   getToolsetConfig.mockRejectedValue(new Error('no toolset config'))
 })
 
@@ -92,8 +92,8 @@ describe('ConfigSettings voice providers', () => {
   })
 
   it('offers a plugin-registered TTS provider from the backend schema (#136485)', async () => {
-    getKunomaxConfigRecord.mockResolvedValue({ tts: { provider: 'edge' } })
-    getKunomaxConfigSchema.mockResolvedValue({
+    getMaxConfigRecord.mockResolvedValue({ tts: { provider: 'edge' } })
+    getMaxConfigSchema.mockResolvedValue({
       fields: { 'tts.provider': { type: 'select', options: ['edge', 'openai', 'fish-audio'] } }
     })
 
@@ -116,7 +116,7 @@ describe('ConfigSettings voice providers', () => {
       tag: ''
     })
 
-    getKunomaxConfigRecord.mockResolvedValue({ stt: { enabled: true } })
+    getMaxConfigRecord.mockResolvedValue({ stt: { enabled: true } })
     getToolsetConfig.mockResolvedValue({
       name: 'stt',
       has_category: true,
@@ -145,11 +145,11 @@ describe('ConfigSettings voice providers', () => {
     // The pick still needs its key: the field to add it opens right below the picker.
     expect(await screen.findByText('GROQ_API_KEY')).toBeTruthy()
     // The backend wrote stt.provider; the page never re-saves it as a draft edit.
-    expect(saveKunomaxConfig).not.toHaveBeenCalled()
+    expect(saveMaxConfig).not.toHaveBeenCalled()
   })
   it('keeps the schema-driven select against a backend whose rows carry no stt_provider', async () => {
-    getKunomaxConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'groq' } })
-    getKunomaxConfigSchema.mockResolvedValue({
+    getMaxConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'groq' } })
+    getMaxConfigSchema.mockResolvedValue({
       fields: { 'stt.provider': { type: 'select', options: ['local', 'groq', 'openai'] } }
     })
     // An older backend: the managed row still carries managed_nous_feature, nothing names stt_provider.
@@ -157,7 +157,7 @@ describe('ConfigSettings voice providers', () => {
       name: 'stt',
       has_category: true,
       providers: [
-        { name: 'Kunomax Subscription', managed_nous_feature: 'openai_audio', env_vars: [], status: 'needs_auth' },
+        { name: 'Max Subscription', managed_nous_feature: 'openai_audio', env_vars: [], status: 'needs_auth' },
         { name: 'Groq', env_vars: [], status: 'ready' }
       ]
     })
@@ -183,7 +183,7 @@ describe('ConfigSettings voice providers', () => {
   })
 
   it('names what autodetect runs for an unset provider and warns only when nothing can run', async () => {
-    getKunomaxConfigRecord.mockResolvedValue({ stt: { enabled: true } })
+    getMaxConfigRecord.mockResolvedValue({ stt: { enabled: true } })
     getToolsetConfig.mockResolvedValue({
       name: 'stt',
       has_category: true,
@@ -214,12 +214,12 @@ describe('ConfigSettings voice providers', () => {
 
   it('names the credential autodetect bills, an off state when STT is disabled, and an unentitled plan', async () => {
     const rows = [
-      sttRow('Kunomax Subscription', 'openai', 'ready', { managed_nous_feature: 'stt' }),
+      sttRow('Max Subscription', 'openai', 'ready', { managed_nous_feature: 'stt' }),
       sttRow('OpenAI', 'openai', 'ready')
     ]
 
     const show = async (config: Record<string, unknown>, auto: string, providers = rows) => {
-      getKunomaxConfigRecord.mockResolvedValue({ stt: config })
+      getMaxConfigRecord.mockResolvedValue({ stt: config })
       getToolsetConfig.mockResolvedValue({ name: 'stt', has_category: true, stt_auto_provider: auto, providers })
       const view = renderVoiceSettings()
       const picker = await fieldCombobox('stt.provider')
@@ -232,7 +232,7 @@ describe('ConfigSettings voice providers', () => {
     await waitFor(() => expect(picker.textContent).toBe('Automatic: OpenAI'))
     view.unmount()
     ;({ picker, view } = await show({ enabled: true }, 'nous'))
-    await waitFor(() => expect(picker.textContent).toBe('Automatic: Kunomax Subscription'))
+    await waitFor(() => expect(picker.textContent).toBe('Automatic: Max Subscription'))
     view.unmount()
 
     // Speech-to-text off: an off state, no "nothing ready" warning or setup.
@@ -245,23 +245,23 @@ describe('ConfigSettings voice providers', () => {
 
     // A signed-in user whose plan lacks it: the dropdown tag says so, not "Needs sign-in".
     ;({ picker } = await show({ enabled: true, provider: 'groq' }, '', [
-      sttRow('Kunomax Subscription', 'openai', 'needs_auth', { managed_nous_feature: 'stt', auth_detail: 'not_entitled' }),
+      sttRow('Max Subscription', 'openai', 'needs_auth', { managed_nous_feature: 'stt', auth_detail: 'not_entitled' }),
       sttRow('Groq', 'groq', 'ready')
     ]))
     fireEvent.pointerDown(picker, { button: 0, ctrlKey: false, pointerType: 'mouse' })
-    const option = await screen.findByRole('option', { name: /Kunomax Subscription/ })
+    const option = await screen.findByRole('option', { name: /Max Subscription/ })
     expect(option.textContent).toContain('Not in your plan')
     expect(option.textContent).not.toContain('sign-in')
   })
 
-  it('offers plans, not sign-in, to a signed-in Kunomax user whose plan lacks it; xAI also takes a key', async () => {
-    getKunomaxConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'nous' } })
+  it('offers plans, not sign-in, to a signed-in Max user whose plan lacks it; xAI also takes a key', async () => {
+    getMaxConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'nous' } })
     getToolsetConfig.mockResolvedValue({
       name: 'stt',
       has_category: true,
       stt_auto_provider: null,
       providers: [
-        sttRow('Kunomax Subscription', 'openai', 'needs_auth', {
+        sttRow('Max Subscription', 'openai', 'needs_auth', {
           managed_nous_feature: 'stt',
           auth_detail: 'not_entitled'
         })
@@ -273,7 +273,7 @@ describe('ConfigSettings voice providers', () => {
     expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
     unmount()
 
-    getKunomaxConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'xai' } })
+    getMaxConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'xai' } })
     getToolsetConfig.mockResolvedValue({
       name: 'stt',
       has_category: true,

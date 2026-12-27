@@ -56,7 +56,7 @@ describe('createPluginContext.os', () => {
   it('resolves false (never throws) when the desktop bridge is missing', async () => {
     const ctx = createPluginContext('demo')
 
-    // jsdom has no window.kunomaxDesktop — the exact older-shell/browser case.
+    // jsdom has no window.maxDesktop — the exact older-shell/browser case.
     await expect(ctx.os.openExternal('https://example.com')).resolves.toBe(false)
     await expect(ctx.os.revealPath('/tmp')).resolves.toBe(false)
     await expect(ctx.os.writeClipboard('hi')).resolves.toBe(false)
@@ -71,7 +71,7 @@ describe('createPluginContext.os', () => {
       selectSavePath: vi.fn().mockResolvedValue('/tmp/out.tar.gz')
     }
 
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = bridge
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = bridge
 
     try {
       const ctx = createPluginContext('demo')
@@ -88,19 +88,19 @@ describe('createPluginContext.os', () => {
       await expect(ctx.os.pickSavePath()).resolves.toBeNull()
       await expect(ctx.os.pickOpenPath()).resolves.toBeNull()
     } finally {
-      delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+      delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
     }
   })
 
   it('file pickers degrade to null on an older shell that lacks them', async () => {
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {}
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {}
 
     try {
       const ctx = createPluginContext('demo')
       await expect(ctx.os.pickSavePath()).resolves.toBeNull()
       await expect(ctx.os.pickOpenPath()).resolves.toBeNull()
     } finally {
-      delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+      delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
     }
   })
 
@@ -111,7 +111,7 @@ describe('createPluginContext.os', () => {
       writeClipboard: vi.fn().mockRejectedValue(new Error('nope'))
     }
 
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = bridge
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = bridge
 
     try {
       const ctx = createPluginContext('demo')
@@ -120,7 +120,7 @@ describe('createPluginContext.os', () => {
       await expect(ctx.os.revealPath('/tmp')).resolves.toBe(true)
       await expect(ctx.os.writeClipboard('hi')).resolves.toBe(false)
     } finally {
-      delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+      delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
     }
   })
 })

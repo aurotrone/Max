@@ -3,65 +3,65 @@ import type { Translations } from './types'
 // The boot screen's copy (including the update-hold screen), composed by en.ts.
 export const enBoot = {
   boot: {
-    ready: 'Kunomax Desktop is ready',
+    ready: 'Max Desktop is ready',
     loadingDesktopHeadline: 'Loading the desktop app...',
     loadingSubtitle: 'It opens here as soon as your agent is ready. This can take a moment.',
     desktopBootFailedWithMessage: message => `Desktop boot failed: ${message}`,
     steps: {
       connectingGateway: 'Connecting live desktop gateway',
-      loadingSettings: 'Loading Kunomax settings',
+      loadingSettings: 'Loading Max settings',
       loadingSessions: 'Loading recent sessions',
-      retryingRemoteBackend: 'Reconnecting to the remote Kunomax backend…',
+      retryingRemoteBackend: 'Reconnecting to the remote Max backend…',
       startingDesktopConnection: 'Starting desktop connection',
-      startingKunomaxDesktop: 'Starting Kunomax Desktop…'
+      startingMaxDesktop: 'Starting Max Desktop…'
     },
     // The Webapp's boot copy: a browser tab does not name the Desktop app (lib/boot-copy).
     webapp: {
-      ready: 'Kunomax is ready',
+      ready: 'Max is ready',
       loadingHeadline: 'Loading the web app...',
       steps: {
         startingConnection: 'Starting connection',
-        startingKunomax: 'Starting Kunomax…'
+        startingMax: 'Starting Max…'
       }
     },
     errors: {
       backgroundExited:
         'The service that runs your chats closed unexpectedly. Restart it to keep going — your chats and settings are safe.',
-      backgroundExitedDuringStartup: 'Kunomax stopped right after it started.',
-      backendStopped: 'Kunomax stopped working in the background',
-      restartKunomax: 'Restart Kunomax',
+      backgroundExitedDuringStartup: 'Max stopped right after it started.',
+      backendStopped: 'Max stopped working in the background',
+      restartMax: 'Restart Max',
       openLogs: 'Open logs',
-      desktopBootFailed: "Kunomax couldn't start",
-      gatewayConnectionLost: 'Kunomax lost its connection',
+      desktopBootFailed: "Max couldn't start",
+      gatewayConnectionLost: 'Max lost its connection',
       gatewayConnectionLostDetail:
         'Still trying to reconnect. You can keep reading and drafting. If this keeps up, reconnect now or check your connection settings.',
       reconnectNow: 'Reconnect now',
       connectionSettings: 'Connection settings',
-      gatewaySignInRequired: 'Your remote Kunomax signed you out',
+      gatewaySignInRequired: 'Your remote Max signed you out',
       gatewaySignInRequiredDetail: 'Sign in again to reconnect. Your chats and settings are safe.',
       signInAgain: 'Sign in again',
-      ipcBridgeUnavailable: "Kunomax Desktop couldn't talk to its own background layer. Restart the app."
+      ipcBridgeUnavailable: "Max Desktop couldn't talk to its own background layer. Restart the app."
     },
     // Plain causes for a local backend boot failure (`classifyBootFailure`);
     // the raw output stays behind "Show recent logs".
     causes: {
-      exitedEarly: "Kunomax' background service stopped right after starting.",
-      timedOut: "Kunomax' background service didn't answer in time.",
-      permission: "Kunomax couldn't write to its data folder (permission problem).",
-      diskFull: 'The disk is full, so Kunomax could not start.',
-      portInUse: 'Another program is using the network port Kunomax needs.',
-      installMissing: "Part of Kunomax' installation is missing. Choose Repair install to put it back."
+      exitedEarly: "Max' background service stopped right after starting.",
+      timedOut: "Max' background service didn't answer in time.",
+      permission: "Max couldn't write to its data folder (permission problem).",
+      diskFull: 'The disk is full, so Max could not start.',
+      portInUse: 'Another program is using the network port Max needs.',
+      installMissing: "Part of Max' installation is missing. Choose Repair install to put it back."
     },
     failure: {
-      title: "Kunomax couldn't start",
+      title: "Max couldn't start",
       description:
-        "Kunomax' background service didn't come up. Try one of the recovery steps below. Nothing here deletes your chats or settings.",
+        "Max' background service didn't come up. Try one of the recovery steps below. Nothing here deletes your chats or settings.",
       details: 'Details',
       remoteTitle: 'Remote gateway sign-in required',
       remoteDescription:
         'Your remote gateway session has expired. Sign in again to reconnect. Nothing here deletes your chats or settings.',
-      webappTitle: 'Sign in to Kunomax',
-      webappDescription: 'Run kunomax webapp on this computer to sign this browser in.',
+      webappTitle: 'Sign in to Max',
+      webappDescription: 'Run max webapp on this computer to sign this browser in.',
       retry: 'Retry',
       repairInstall: 'Repair install',
       useLocalGateway: 'Use local gateway',
@@ -76,11 +76,11 @@ export const enBoot = {
         `Signs out of the saved remote browser session, then opens ${signInLabel}. Use local gateway to switch to the bundled backend instead.`,
       signOutAndSignIn: 'Sign out & sign in',
       remoteFailureHint: 'Check the gateway URL and sign-in under Gateway settings, or switch to the local gateway.',
-      cloudDownTitle: 'Kunomax Cloud agent is down',
+      cloudDownTitle: 'Max Cloud agent is down',
       cloudDownDescription:
-        'The Kunomax-managed cloud agent this gateway connects to is returning a server error. It cannot be restarted from here — check its status, switch to the local gateway, or get support.',
+        'The Max-managed cloud agent this gateway connects to is returning a server error. It cannot be restarted from here — check its status, switch to the local gateway, or get support.',
       cloudDownHint:
-        'The buttons below open the Kunomax Portal (instance status and controls) and our Discord for support.',
+        'The buttons below open the Max Portal (instance status and controls) and our Discord for support.',
       cloudDownCheckPortal: 'Check Portal status',
       cloudDownDiscord: 'Get help on Discord',
       hideRecentLogs: 'Hide recent logs',
@@ -96,40 +96,40 @@ export const enBoot = {
       identityProvider: 'your identity provider'
     },
     updateHold: {
-      title: 'An earlier update still holds Kunomax',
-      titleUnverified: "Kunomax can't confirm the last update finished",
+      title: 'An earlier update still holds Max',
+      titleUnverified: "Max can't confirm the last update finished",
       description:
-        "Kunomax is holding off on starting so it can't load files an update may still be changing. It starts by itself as soon as the hold ends.",
+        "Max is holding off on starting so it can't load files an update may still be changing. It starts by itself as soon as the hold ends.",
       heldByProcess: pid =>
-        `The update (process ${pid}) exited, but a process it started still holds the Kunomax install.`,
-      heldUnknown: 'An update exited, but a process it started still holds the Kunomax install.',
-      unverified: "The update helper couldn't check who owns the Kunomax install right now. Kunomax keeps checking.",
+        `The update (process ${pid}) exited, but a process it started still holds the Max install.`,
+      heldUnknown: 'An update exited, but a process it started still holds the Max install.',
+      unverified: "The update helper couldn't check who owns the Max install right now. Max keeps checking.",
       since: time => `Waiting since ${time}`,
       lastChecked: time => `Last checked ${time}`,
       recoveryHint:
-        'This usually clears in a few minutes. If it does not: quit Kunomax, end leftover git or kunomax processes (or restart the computer), then open Kunomax again.',
+        'This usually clears in a few minutes. If it does not: quit Max, end leftover git or max processes (or restart the computer), then open Max again.',
       checkAgain: 'Check again',
-      quit: 'Quit Kunomax',
+      quit: 'Quit Max',
       openLogs: 'Open logs',
       startAnyway: 'Start anyway…',
-      confirmTitle: 'Start Kunomax while the update still holds it?',
+      confirmTitle: 'Start Max while the update still holds it?',
       confirmBody:
-        "The leftover update process may still be changing Kunomax' files. Starting now can load a half-updated install, which may not work until you run the update again. Kunomax records this choice in its log and leaves the update marker in place.",
+        "The leftover update process may still be changing Max' files. Starting now can load a half-updated install, which may not work until you run the update again. Max records this choice in its log and leaves the update marker in place.",
       confirmKeepWaiting: 'Keep waiting',
       confirmStart: 'Start anyway',
-      startAnywayRefused: 'What holds the install changed before Kunomax could start. Review it and try again.'
+      startAnywayRefused: 'What holds the install changed before Max could start. Review it and try again.'
     },
     crashNotice: {
-      rendererTitle: 'Kunomax reloaded its window',
+      rendererTitle: 'Max reloaded its window',
       rendererMessage: reason =>
-        `The window stopped unexpectedly (Chromium reported: ${reason}) and Kunomax reloaded it. Chats saved before then are kept.`,
+        `The window stopped unexpectedly (Chromium reported: ${reason}) and Max reloaded it. Chats saved before then are kept.`,
       killedHint:
         '“killed” means something outside the window ended it — often the system reclaiming memory, but it can be another program too.',
-      uncleanTitle: "Kunomax didn't close normally last time",
+      uncleanTitle: "Max didn't close normally last time",
       uncleanMessage:
-        'Kunomax last stopped without a normal quit — for example a crash, a force-quit, the system ending it when memory ran low, or the computer shutting down. Chats saved before then are kept; a reply that was still in progress may be incomplete.',
+        'Max last stopped without a normal quit — for example a crash, a force-quit, the system ending it when memory ran low, or the computer shutting down. Chats saved before then are kept; a reply that was still in progress may be incomplete.',
       nextSteps:
-        'If this happens again, open the logs or run kunomax debug share --local in a terminal. Review the report and remove private details before sharing it with support. This notice sends nothing.',
+        'If this happens again, open the logs or run max debug share --local in a terminal. Review the report and remove private details before sharing it with support. This notice sends nothing.',
       openLogs: 'Open logs',
       getHelp: 'Get help'
     }

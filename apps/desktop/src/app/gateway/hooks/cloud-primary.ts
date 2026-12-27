@@ -1,4 +1,4 @@
-import { isGatewayReauthRequired, LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { isGatewayReauthRequired, LOCAL_CONNECTION_ID } from '@max/shared'
 import { useStore } from '@nanostores/react'
 
 import type { DesktopConnectionsRegistry } from '@/global'
@@ -17,7 +17,7 @@ import { windowProfileOverride } from '@/store/windows'
 import type { ReconnectAttemptSource } from './wake-recovery'
 
 /**
- * The window's primary when it is a Kunomax Cloud machine (a row linked to a Cloud machine). A
+ * The window's primary when it is a Max Cloud machine (a row linked to a Cloud machine). A
  * Cloud machine is always available: asleep, waking or waiting on a sign-in, it is never a broken
  * install. So the app start never blocks on its dial, and the user's own reconnect waits out its
  * cold start inside the one budget both shells share (CLOUD_WAKE_TIMEOUT_MS), saying so.
@@ -86,7 +86,7 @@ export function wakingPrimary<T>(source: ReconnectAttemptSource, work: Promise<T
 
 /**
  * The app start's failed dial of a Cloud primary, parked instead of failing the start: a refused
- * Kunomax login (*recordRefusal* offers its one prompt) or its cold start (asleep, still starting:
+ * Max login (*recordRefusal* offers its one prompt) or its cold start (asleep, still starting:
  * `isCloudColdStart`). The window records the primary as that remote machine and renders the normal
  * shell; the user's first open of it is the wake. Returns false for anything else (a gateway
  * re-auth, a non-Cloud primary), which keeps the app start's own retry and recovery.

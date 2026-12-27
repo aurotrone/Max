@@ -237,7 +237,7 @@ describe('PluginsCollection', () => {
 
   it('says when the agent has another version of a package than the app runs, and switches only on request', async () => {
     const adoptDesktopHalf = vi.fn(async () => ({ published: ['/home/u/desktop-plugins/xpanel'], refused: [] }))
-    vi.stubGlobal('kunomaxDesktop', { ...window.kunomaxDesktop, adoptDesktopHalf })
+    vi.stubGlobal('maxDesktop', { ...window.maxDesktop, adoptDesktopHalf })
     $agentPlugins.set([
       {
         description: '',
@@ -295,7 +295,7 @@ describe('PluginsCollection', () => {
         name: 'Accent Picker',
         status: 'loaded'
       },
-      'kunomax-bots': { id: 'kunomax-bots', kind: 'bundled', name: 'Bot Mode', status: 'disabled' },
+      'max-bots': { id: 'max-bots', kind: 'bundled', name: 'Bot Mode', status: 'disabled' },
       kanban: { id: 'kanban', kind: 'bundled', name: 'Kanban', status: 'loaded' }
     })
 

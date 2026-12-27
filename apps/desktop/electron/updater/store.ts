@@ -71,13 +71,13 @@ export class StoreStrategy implements UpdaterStrategy {
 
         this.deps.emitProgress({
           stage: 'prepare',
-          message: 'Waiting for Kunomax background work to finish before installing.',
+          message: 'Waiting for Max background work to finish before installing.',
           percent: null
         })
         await stop()
         this.deps.emitProgress({
           stage: 'restart',
-          message: 'Microsoft Store is installing the update. Kunomax will reopen.',
+          message: 'Microsoft Store is installing the update. Max will reopen.',
           percent: null
         })
         const installed = await this.deps.run('install')

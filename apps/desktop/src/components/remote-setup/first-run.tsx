@@ -29,7 +29,7 @@ export function FirstRunRemoteSetup({ onBack }: FirstRunRemoteSetupProps): React
     setError(null)
 
     try {
-      await window.kunomaxDesktop.applyConnectionConfig(setup.payload)
+      await window.maxDesktop.applyConnectionConfig(setup.payload)
       onBack()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err || t.settings.gateway.applyFailed))

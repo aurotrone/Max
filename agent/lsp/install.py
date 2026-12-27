@@ -1,10 +1,10 @@
 """Installation of LSP server binaries.
 
-Installs go to a Kunomax-owned staging dir, ``<KUNOMAX_HOME>/lsp/bin/``, so the
+Installs go to a Max-owned staging dir, ``<MAX_HOME>/lsp/bin/``, so the
 user's global toolchain stays untouched.  Strategies: ``manual`` / ``off`` (the
 default: probe the staging dir and PATH only; a missing binary skips the server
-and ``kunomax lsp status`` reports it), ``auto`` (install with the best available
-package manager the first time a server is needed).  ``kunomax lsp install``
+and ``max lsp status`` reports it), ``auto`` (install with the best available
+package manager the first time a server is needed).  ``max lsp install``
 always installs.  Installs are serialized per profile and package; every failure
 path returns ``None`` so the tool layer falls back to its other linters.
 """
@@ -18,8 +18,8 @@ import threading
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
-from kunomax_cli._subprocess_compat import windows_hide_flags
-from kunomax_constants import find_node_executable, kunomax_home_key, with_kunomax_node_path
+from max_cli._subprocess_compat import windows_hide_flags
+from max_constants import find_node_executable, max_home_key, with_max_node_path
 
 logger = logging.getLogger("agent.lsp.install")
 
@@ -44,9 +44,9 @@ TYPESCRIPT_SDK_PKG = "typescript@6.0.3"
 # registry on first use, so a bare name or a range takes whatever upstream
 # published last.  Bump by hand to a release at least 14 days old (the JS
 # minimum-release-age rule in pm/AGENTS.md).  Transitive deps still float
-# (there is no lockfile under ``<KUNOMAX_HOME>/lsp``).
+# (there is no lockfile under ``<MAX_HOME>/lsp``).
 # Recipe key → {strategy, pkg, bin[, extra_pkgs]}.  After install we look for
-# ``bin`` in ``<KUNOMAX_HOME>/lsp/bin/`` first, then on PATH.  ``extra_pkgs``
+# ``bin`` in ``<MAX_HOME>/lsp/bin/`` first, then on PATH.  ``extra_pkgs``
 # are sibling npm packages a server needs in the same node_modules tree.
 INSTALL_RECIPES: dict[str, dict[str, Any]] = {
     # Python recipes follow the Python dependency release-age rule (pinned releases older than 3 days).
@@ -77,11 +77,11 @@ INSTALL_RECIPES: dict[str, dict[str, Any]] = {
     # laravel-lsp ships via composer (`composer global require laravel/lsp`), not npm.
     "laravel-lsp": _manual("laravel-lsp"),
     # PowerShellEditorServices is a release-zip bundle driven by pwsh; we probe
-    # the host so `kunomax lsp status` reports its presence.
+    # the host so `max lsp status` reports its presence.
     "powershell": _manual("pwsh"),
 }
 
-# Keyed by (kunomax_home_key(), pkg): each profile stages into its own <KUNOMAX_HOME>/lsp, so one profile's
+# Keyed by (max_home_key(), pkg): each profile stages into its own <MAX_HOME>/lsp, so one profile's
 # install result must never answer for another multiplexed in the same process.
 _install_locks: dict[tuple[str, str], threading.Lock] = {}
 _install_results: dict[tuple[str, str], Optional[str]] = {}
@@ -93,11 +93,11 @@ def _is_windows() -> bool:
     return os.name == "nt"
 
 
-def kunomax_lsp_bin_dir() -> Path:
-    """Return the Kunomax-owned bin staging dir for LSP servers."""
-    from kunomax_constants import get_kunomax_home
+def max_lsp_bin_dir() -> Path:
+    """Return the Max-owned bin staging dir for LSP servers."""
+    from max_constants import get_max_home
 
-    p = get_kunomax_home() / "lsp" / "bin"
+    p = get_max_home() / "lsp" / "bin"
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -125,7 +125,7 @@ def _first_existing(*bases: Path, is_windows: Optional[bool] = None) -> Optional
 
 def _npm_bin_dir() -> Path:
     """npm's own ``node_modules/.bin`` under the staging tree, where its ``%~dp0``-relative wrappers work."""
-    return kunomax_lsp_bin_dir().parent / "node_modules" / ".bin"
+    return max_lsp_bin_dir().parent / "node_modules" / ".bin"
 
 
 def _existing_binary(name: str, *, is_windows: Optional[bool] = None) -> Optional[str]:
@@ -134,7 +134,7 @@ def _existing_binary(name: str, *, is_windows: Optional[bool] = None) -> Optiona
     ``is_windows`` overrides the host check so the Windows resolution is testable as data on every lane.
     """
     win = _is_windows() if is_windows is None else is_windows
-    bases = [kunomax_lsp_bin_dir() / name] + ([_npm_bin_dir() / name] if win else [])
+    bases = [max_lsp_bin_dir() / name] + ([_npm_bin_dir() / name] if win else [])
     for staged in (c for base in bases for c in _native_binary_candidates(base, is_windows=win)):
         if staged.exists() and os.access(staged, os.X_OK):
             return str(staged)
@@ -160,7 +160,7 @@ def try_install(pkg: str, strategy: str = "auto") -> Optional[str]:
     """
     if strategy != "auto":
         return _existing_binary(INSTALL_RECIPES.get(pkg, {}).get("bin", pkg))
-    key = (kunomax_home_key(), pkg)
+    key = (max_home_key(), pkg)
     if key in _install_results:
         return _install_results[key]
     with _install_lock_meta:
@@ -216,7 +216,7 @@ def _run_installer(tool: str, pkg: str, cmd: list, *, timeout: int, env: Optiona
 
 def _link_into_bin(target: Path) -> str:
     """Symlink (or copy, where symlinks fail) ``target`` into ``lsp/bin/`` and return the path to use."""
-    link = kunomax_lsp_bin_dir() / target.name
+    link = max_lsp_bin_dir() / target.name
     if not link.exists():
         try:
             link.symlink_to(target)
@@ -243,7 +243,7 @@ _NODE_PM_ARGV: dict[str, Callable[[str], list]] = {
 def _node_package_manager() -> Optional[str]:
     """``lsp.package_manager`` from config (npm default); an unknown value fails closed (``None``)."""
     try:
-        from kunomax_cli.config import load_config_readonly
+        from max_cli.config import load_config_readonly
         lsp_cfg = load_config_readonly().get("lsp") or {}
     except Exception:
         return "npm"
@@ -263,11 +263,11 @@ def _install_npm(pkg: str, bin_name: str, extra_pkgs: Optional[list] = None) -> 
     pm = _node_package_manager()
     if pm is None:
         return None
-    from terminal_backends.local import kunomax_subprocess_env
+    from terminal_backends.local import max_subprocess_env
 
     try:
         if pm == "npm":
-            pm_bin, env = pm_store.npm_command(kunomax_subprocess_env())
+            pm_bin, env = pm_store.npm_command(max_subprocess_env())
         else:
             pm_bin = find_node_executable(pm)
             if pm_bin is None:
@@ -275,18 +275,18 @@ def _install_npm(pkg: str, bin_name: str, extra_pkgs: Optional[list] = None) -> 
                 logger.warning("[install] cannot install %s: lsp.package_manager is %r but no usable %s was found "
                                "(install it, or set lsp.package_manager: npm)", pkg, pm, pm)
                 return None
-            env = with_kunomax_node_path(kunomax_subprocess_env())
+            env = with_max_node_path(max_subprocess_env())
     except (pm_store.InstallError, OSError) as exc:
         logger.warning("[install] cannot prepare %s for %s: %s", pm, pkg, exc)
         return None
     except Exception as exc:
         logger.warning("[install] cannot prepare %s for %s: %s", pm, pkg, exc, exc_info=True)
         return None
-    staging = kunomax_lsp_bin_dir().parent  # <KUNOMAX_HOME>/lsp/
+    staging = max_lsp_bin_dir().parent  # <MAX_HOME>/lsp/
     install_targets = [pkg] + list(extra_pkgs or [])
     cmd = [pm_bin, *_NODE_PM_ARGV[pm](str(staging)), *install_targets]
     logger.info("[install] %s %s", pm, " ".join(cmd[1:]))
-    # Package install scripts are third-party code: scrubbed env, never Kunomax' credentials.
+    # Package install scripts are third-party code: scrubbed env, never Max' credentials.
     if not _run_installer(pm, pkg, cmd, timeout=300, env=env):
         return None
     found = _first_existing(staging / "node_modules" / ".bin" / bin_name)
@@ -304,10 +304,10 @@ def _install_go(pkg: str, bin_name: str) -> Optional[str]:
     if go is None:
         logger.info("[install] cannot install %s: go not on PATH", pkg)
         return None
-    staging = kunomax_lsp_bin_dir()
+    staging = max_lsp_bin_dir()
     logger.info("[install] go install %s (GOBIN=%s)", pkg, staging)
-    from terminal_backends.local import kunomax_subprocess_env
-    env = {**kunomax_subprocess_env(), "GOBIN": str(staging)}
+    from terminal_backends.local import max_subprocess_env
+    env = {**max_subprocess_env(), "GOBIN": str(staging)}
     if not _run_installer("go", pkg, [go, "install", pkg], timeout=600, env=env):
         return None
     bin_path = (staging / bin_name).with_suffix(".exe") if _is_windows() else staging / bin_name
@@ -337,11 +337,11 @@ _INSTALLERS: dict[str, Callable[[dict[str, Any], str], Optional[str]]] = {
 
 
 def detect_status(pkg: str) -> str:
-    """Return ``installed``, ``missing``, or ``manual-only`` (for ``kunomax lsp status``; spawns nothing)."""
+    """Return ``installed``, ``missing``, or ``manual-only`` (for ``max lsp status``; spawns nothing)."""
     recipe = INSTALL_RECIPES.get(pkg)
     if _existing_binary(recipe.get("bin", pkg) if recipe else pkg):
         return "installed"
     return "manual-only" if recipe and recipe.get("strategy") == "manual" else "missing"
 
 
-__all__ = ["INSTALL_RECIPES", "detect_status", "kunomax_lsp_bin_dir", "reset_install_cache", "try_install"]
+__all__ = ["INSTALL_RECIPES", "detect_status", "max_lsp_bin_dir", "reset_install_cache", "try_install"]

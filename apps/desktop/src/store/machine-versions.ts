@@ -1,17 +1,17 @@
 /**
- * Each saved machine's Kunomax version, as that machine's own backend reports it.
+ * Each saved machine's Max version, as that machine's own backend reports it.
  *
- * The backend is the authority for its version and whether it is behind (`/api/kunomax/update/check`,
+ * The backend is the authority for its version and whether it is behind (`/api/max/update/check`,
  * the same check the window's own backend update reads); this store only caches each machine's
- * answer, probed through the per-connection REST routing (`checkKunomaxUpdate` with an explicit
+ * answer, probed through the per-connection REST routing (`checkMaxUpdate` with an explicit
  * owner), so every machine speaks for itself whichever machine the window is on. A machine that
  * does not answer after a bounded number of tries reads `unknown`, never "up to date".
  */
 
-import { isKunomaxCloudUrl } from '@kunomax/shared'
+import { isMaxCloudUrl } from '@max/shared'
 import { computed, map, type ReadableAtom } from 'nanostores'
 
-import { checkKunomaxUpdate } from '@/api/system'
+import { checkMaxUpdate } from '@/api/system'
 import type { DesktopRegistryConnection, DesktopUpdateStatus } from '@/global'
 import { shortVersion } from '@/lib/version-label'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
@@ -32,7 +32,7 @@ export type MachineVersion =
       /** Its update check ran: without it (offline update source, no self-update) the machine is
        *  neither "behind" nor "up to date", only on the version it names. */
       checked: boolean
-      /** Kunomax Cloud replaces this machine's image itself: no in-app update is offered. */
+      /** Max Cloud replaces this machine's image itself: no in-app update is offered. */
       cloud: boolean
       current: null | string
       /** The release an update installs, when the backend names one (a stable channel). */
@@ -47,11 +47,11 @@ export type KnownMachineVersion = Extract<MachineVersion, { state: 'known' }>
 
 export const $machineVersions = map<Partial<Record<string, MachineVersion>>>({})
 
-/** A Kunomax Cloud machine, by its saved row: Cloud owns its updates. */
+/** A Max Cloud machine, by its saved row: Cloud owns its updates. */
 export function isCloudMachineRow(
   row: Pick<DesktopRegistryConnection, 'cloudAccountId' | 'cloudMachineId' | 'kind' | 'url'>
 ): boolean {
-  return row.kind === 'cloud' || Boolean(cloudMachineLink(row)) || Boolean(row.url && isKunomaxCloudUrl(row.url))
+  return row.kind === 'cloud' || Boolean(cloudMachineLink(row)) || Boolean(row.url && isMaxCloudUrl(row.url))
 }
 
 const cleanVersion = (value: null | string | undefined): null | string =>
@@ -74,7 +74,7 @@ export function machineVersionFrom(status: DesktopUpdateStatus, cloud: boolean):
 }
 
 /** This device is the desktop app and the agent it runs: one update brings both current (a bundled
- *  runtime ships inside the app; a checkout's hand-off runs `kunomax update` on the tree the app is
+ *  runtime ships inside the app; a checkout's hand-off runs `max update` on the tree the app is
  *  built from), and main's Update all runs the app's updater for a `local` row, never its backend's
  *  self-update. So once that updater answers, the row is the app's: its version, whether it is
  *  behind and the release an update installs. An app with no working updater (a commit build, a
@@ -101,7 +101,7 @@ export interface ProbeOptions {
   /** The user is waiting on this answer (Update all, a machine's Update): it may dial a machine no
    *  socket holds open. Every other probe is background contact (`passive`): main answers it only
    *  from a backend already warm, never opening an SSH tunnel, a remote dashboard or a local child,
-   *  so a cold machine reads `unknown` until it is opened or the user asks. A Kunomax Cloud machine
+   *  so a cold machine reads `unknown` until it is opened or the user asks. A Max Cloud machine
    *  is asked passively either way. */
   interactive?: boolean
   sleep?: (ms: number) => Promise<void>
@@ -116,12 +116,12 @@ export async function probeMachineVersion(
   { attempts, force = false, interactive = false, sleep = wait }: ProbeOptions = {}
 ): Promise<MachineVersion> {
   const tries = attempts ?? (interactive ? 1 : PROBE_ATTEMPTS)
-  // A Kunomax Cloud machine is never updated from here, so even a click must not wake it to ask.
+  // A Max Cloud machine is never updated from here, so even a click must not wake it to ask.
   const contact = interactive ? { passive: cloud, timeoutMs: INTERACTIVE_PROBE_TIMEOUT_MS } : { passive: true }
 
   for (let attempt = 1; attempt <= tries; attempt++) {
     try {
-      const response = await checkKunomaxUpdate(force, { connectionId, profile: null }, contact)
+      const response = await checkMaxUpdate(force, { connectionId, profile: null }, contact)
 
       return machineVersionFrom(mapBackendCheck(response), cloud)
     } catch {
@@ -323,7 +323,7 @@ export interface MachineBehind {
   target: null | string
 }
 
-/** The machines an update is waiting on that the app can update (Kunomax Cloud updates its own). */
+/** The machines an update is waiting on that the app can update (Max Cloud updates its own). */
 export const $machinesBehind = computed([$machineVersions, $connectionsRegistry], (versions, registry) =>
   (registry?.connections ?? []).flatMap((row): MachineBehind[] => {
     const version = versions[row.id]
@@ -337,7 +337,7 @@ export const $machinesBehind = computed([$machineVersions, $connectionsRegistry]
 export interface UpdateAllPlan {
   /** Every saved machine, with the version the dialog names for it. */
   rows: { connection: DesktopRegistryConnection; version: MachineVersion | undefined }[]
-  /** The ones it updates: behind, and updatable from the app (never a Kunomax Cloud one). An
+  /** The ones it updates: behind, and updatable from the app (never a Max Cloud one). An
    *  up-to-date machine is skipped, and one that could not be checked is left as is. */
   run: DesktopRegistryConnection[]
 }
@@ -360,7 +360,7 @@ export function updateAllPlan(
   }
 }
 
-/** The machines a bulk update could not check, and so leaves as they are (never a Kunomax Cloud
+/** The machines a bulk update could not check, and so leaves as they are (never a Max Cloud
  *  one: Cloud updates it). An empty run with any of these is not "everything is up to date". */
 export function uncheckedMachines(plan: UpdateAllPlan): DesktopRegistryConnection[] {
   return plan.rows.flatMap(({ connection, version }) =>

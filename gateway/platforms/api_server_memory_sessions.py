@@ -59,9 +59,9 @@ class ApiServerMemorySessions:
     def _owner_home() -> tuple[str, Optional[Path]]:
         """(registry key, profile home to re-enter on eviction) for the CURRENT scope. Callers run
         inside ``_profile_scope`` (or a single-profile gateway), so the ambient home is the owner's."""
-        from kunomax_constants import get_kunomax_home, kunomax_home_key
-        home = Path(get_kunomax_home())
-        return kunomax_home_key(home), home
+        from max_constants import get_max_home, max_home_key
+        home = Path(get_max_home())
+        return max_home_key(home), home
 
     # -- check-out / check-in ----------------------------------------------------------------
 

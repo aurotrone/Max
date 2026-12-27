@@ -6,7 +6,7 @@ sidebar_position: 0
 
 # Integrations
 
-Kunomax Agent connects to external systems for AI inference, tool servers, IDE workflows, programmatic access, and more. These integrations extend what Kunomax can do and where it can run.
+Max Agent connects to external systems for AI inference, tool servers, IDE workflows, programmatic access, and more. These integrations extend what Max can do and where it can run.
 
 :::tip[Start here]
 If you only have time to set up one integration, set up [Nous Portal](./nous-portal.md) — a single OAuth login covers 300+ models plus the four Tool Gateway tools (web search, image generation, TTS, and browser automation).
@@ -14,19 +14,19 @@ If you only have time to set up one integration, set up [Nous Portal](./nous-por
 
 ## AI Providers & Routing
 
-Kunomax supports multiple AI inference providers out of the box. Use `kunomax model` to configure interactively, or set them in `config.yaml`.
+Max supports multiple AI inference providers out of the box. Use `max model` to configure interactively, or set them in `config.yaml`.
 
-- **[AI Providers](./providers.md)** — OpenRouter, Anthropic, OpenAI, Google, and any OpenAI-compatible endpoint. Kunomax auto-detects capabilities like vision, streaming, and tool use per provider.
+- **[AI Providers](./providers.md)** — OpenRouter, Anthropic, OpenAI, Google, and any OpenAI-compatible endpoint. Max auto-detects capabilities like vision, streaming, and tool use per provider.
 - **[Provider Routing](../user-guide/features/provider-routing.md)** — Fine-grained control over which underlying providers handle your OpenRouter requests. Optimize for cost, speed, or quality with sorting, whitelists, blacklists, and explicit priority ordering.
 - **[Fallback Providers](../user-guide/features/fallback-providers.md)** — Automatic failover to backup LLM providers when your primary model encounters errors. Includes primary model fallback and independent fallback for auxiliary tasks such as vision, compression, and title generation.
 
 ## Tool Servers (MCP)
 
-- **[MCP Servers](../user-guide/features/mcp.md)** — Connect Kunomax to external tool servers via Model Context Protocol. Access tools from GitHub, databases, file systems, browser stacks, internal APIs, and more without writing native Kunomax tools. Supports both stdio and SSE transports, per-server tool filtering, and capability-aware resource/prompt registration.
+- **[MCP Servers](../user-guide/features/mcp.md)** — Connect Max to external tool servers via Model Context Protocol. Access tools from GitHub, databases, file systems, browser stacks, internal APIs, and more without writing native Max tools. Supports both stdio and SSE transports, per-server tool filtering, and capability-aware resource/prompt registration.
 
 ## Web Search Backends
 
-The `web_search` and `web_extract` tools support eight backend providers, configured via `config.yaml` or `kunomax tools`:
+The `web_search` and `web_extract` tools support eight backend providers, configured via `config.yaml` or `max tools`:
 
 | Backend | Env Var | Search | Extract | Crawl |
 |---------|---------|--------|---------|-------|
@@ -49,14 +49,14 @@ If `web.backend` is not set, the backend is auto-detected from whichever API key
 
 ## Browser Automation
 
-Kunomax includes full browser automation through `browser_exec` (Python over CDP) for navigating websites, filling forms, and extracting information, with several places the browser can run:
+Max includes full browser automation through `browser_exec` (Python over CDP) for navigating websites, filling forms, and extracting information, with several places the browser can run:
 
 - **Browser Use Cloud** — Managed Chromium with stealth, residential proxies, CAPTCHA solving, and reusable browser profiles
 - **Browserbase** — Alternative cloud browser provider with managed browsers, anti-bot tooling, CAPTCHA solving, and residential proxies
 - **Local Chromium-family CDP** — Connect to your running Chrome, Brave, Chromium, or Edge browser using `/browser connect`
-- **Local Chromium** — Headless local Chromium that Kunomax launches itself (the default)
+- **Local Chromium** — Headless local Chromium that Max launches itself (the default)
 
-The Camofox anti-detection browser is a catalog plugin: `kunomax plugins install camofox`.
+The Camofox anti-detection browser is a catalog plugin: `max plugins install camofox`.
 
 See [Browser Automation](../user-guide/features/browser.md) for setup and usage.
 
@@ -77,20 +77,20 @@ Speech-to-text supports eight providers: local faster-whisper (free, runs on-dev
 
 ## IDE & Editor Integration
 
-- **[IDE Integration (ACP)](../user-guide/features/acp.md)** — Use Kunomax Agent inside ACP-compatible editors such as VS Code, Zed, and JetBrains. Kunomax runs as an ACP server, rendering chat messages, tool activity, file diffs, and terminal commands inside your editor.
+- **[IDE Integration (ACP)](../user-guide/features/acp.md)** — Use Max Agent inside ACP-compatible editors such as VS Code, Zed, and JetBrains. Max runs as an ACP server, rendering chat messages, tool activity, file diffs, and terminal commands inside your editor.
 
 ## Programmatic Access
 
-- **[API Server](../user-guide/features/api-server.md)** — Expose Kunomax as an OpenAI-compatible HTTP endpoint. Any frontend that speaks the OpenAI format — Open WebUI, LobeChat, LibreChat, NextChat, ChatBox — can connect and use Kunomax as a backend with its full toolset.
+- **[API Server](../user-guide/features/api-server.md)** — Expose Max as an OpenAI-compatible HTTP endpoint. Any frontend that speaks the OpenAI format — Open WebUI, LobeChat, LibreChat, NextChat, ChatBox — can connect and use Max as a backend with its full toolset.
 
 ## Memory & Personalization
 
 - **[Built-in Memory](../user-guide/features/memory.md)** — Persistent, curated memory via `MEMORY.md` and `USER.md` files. The agent maintains bounded stores of personal notes and user profile data that survive across sessions.
-- **[Memory Providers](../user-guide/features/memory-providers.md)** — Plug in external memory backends for deeper personalization. Honcho (dialectic reasoning), Hindsight (knowledge graphs), Supermemory (semantic recall), Mem0 (cloud extraction), OpenViking (tiered retrieval) and Holographic (local SQLite) are available from the plugin catalog via `kunomax plugins install <name>`, as are ByteRover (CLI-based) and RetainDB (hybrid search), now unsupported Kunomax Labs plugins.
+- **[Memory Providers](../user-guide/features/memory-providers.md)** — Plug in external memory backends for deeper personalization. Honcho (dialectic reasoning), Hindsight (knowledge graphs), Supermemory (semantic recall), Mem0 (cloud extraction), OpenViking (tiered retrieval) and Holographic (local SQLite) are available from the plugin catalog via `max plugins install <name>`, as are ByteRover (CLI-based) and RetainDB (hybrid search), now unsupported Max Labs plugins.
 
 ## Messaging Platforms
 
-Kunomax runs as a gateway bot on 27+ messaging platforms, all configured through the same `gateway` subsystem:
+Max runs as a gateway bot on 27+ messaging platforms, all configured through the same `gateway` subsystem:
 
 - **[Telegram](../user-guide/messaging/telegram.md)**, **[Discord](../user-guide/messaging/discord.md)**, **[Slack](../user-guide/messaging/slack.md)**, **[WhatsApp](../user-guide/messaging/whatsapp.md)**, **[Signal](../user-guide/messaging/signal.md)**, **[Matrix](../user-guide/messaging/matrix.md)**, **[Mattermost](../user-guide/messaging/mattermost.md)**, **[Email](../user-guide/messaging/email.md)**, **[SMS](../user-guide/messaging/sms.md)**, **[DingTalk](../user-guide/messaging/dingtalk.md)**, **[Feishu/Lark](../user-guide/messaging/feishu.md)**, **[WeCom](../user-guide/messaging/wecom.md)**, **[WeCom Callback](../user-guide/messaging/wecom-callback.md)**, **[Weixin](../user-guide/messaging/weixin.md)**, **[BlueBubbles](../user-guide/messaging/bluebubbles.md)**, **[Buzz](../user-guide/messaging/buzz.md)**, **[QQ Bot](../user-guide/messaging/qqbot.md)**, **[Yuanbao](../user-guide/messaging/yuanbao.md)**, **[Home Assistant](../user-guide/messaging/homeassistant.md)** (plugin), **[Microsoft Teams](../user-guide/messaging/teams.md)**, **[Microsoft Teams Meetings](../user-guide/messaging/teams-meetings.md)**, **[Microsoft Graph Webhook](../user-guide/messaging/msgraph-webhook.md)**, **[Google Chat](../user-guide/messaging/google_chat.md)**, **[LINE](../user-guide/messaging/line.md)**, **[ntfy](../user-guide/messaging/ntfy.md)**, **[SimpleX](../user-guide/messaging/simplex.md)**, **[Open WebUI](../user-guide/messaging/open-webui.md)**, **[Webhooks](../user-guide/messaging/webhooks.mdx)**
 
@@ -104,7 +104,7 @@ The big platforms have a canonical "create your bot/app" URL, and some accept pa
 |----------|-------------|---------------|
 | **Telegram** | [t.me/BotFather](https://t.me/BotFather) | Chat with BotFather — send `/newbot` to mint a bot token |
 | **Discord** | [discord.com/developers/applications?new_application=true](https://discord.com/developers/applications?new_application=true) | Developer Portal with the **New Application** dialog pre-opened |
-| **Slack** | [api.slack.com/apps?new_app=1](https://api.slack.com/apps?new_app=1) | The **Create New App** dialog — pick *From an app manifest* and paste the manifest `kunomax slack manifest --agent-view` generates |
+| **Slack** | [api.slack.com/apps?new_app=1](https://api.slack.com/apps?new_app=1) | The **Create New App** dialog — pick *From an app manifest* and paste the manifest `max slack manifest --agent-view` generates |
 | **LINE** | [developers.line.biz/console](https://developers.line.biz/console/) | LINE Developers Console for creating a Messaging API channel |
 | **Feishu/Lark** | [open.feishu.cn/app](https://open.feishu.cn/app) | Feishu open-platform console for creating a custom app |
 
@@ -112,16 +112,16 @@ Each platform's setup page walks through what to do once you're there.
 
 ## Collaboration Workspaces
 
-- **[Buzz](./buzz.md)** — Block's Nostr-based human+agent workspace. Three integration paths: Buzz Desktop spawns Kunomax as a managed ACP runtime, the `buzz-acp` relay bridge hosts a Kunomax identity server-side, or the native gateway platform joins Buzz channels with full Kunomax memory/skills/approvals/cron. The overview page compares all three.
+- **[Buzz](./buzz.md)** — Block's Nostr-based human+agent workspace. Three integration paths: Buzz Desktop spawns Max as a managed ACP runtime, the `buzz-acp` relay bridge hosts a Max identity server-side, or the native gateway platform joins Buzz channels with full Max memory/skills/approvals/cron. The overview page compares all three.
 
 ## Home Automation
 
-- **[Home Assistant](../user-guide/messaging/homeassistant.md)** — Control smart home devices via four dedicated tools (`ha_list_entities`, `ha_get_state`, `ha_list_services`, `ha_call_service`) and react to real-time state changes through the gateway. Ships as the `homeassistant` catalog plugin (`kunomax plugins install homeassistant`); its toolset activates automatically when `HASS_TOKEN` is configured.
+- **[Home Assistant](../user-guide/messaging/homeassistant.md)** — Control smart home devices via four dedicated tools (`ha_list_entities`, `ha_get_state`, `ha_list_services`, `ha_call_service`) and react to real-time state changes through the gateway. Ships as the `homeassistant` catalog plugin (`max plugins install homeassistant`); its toolset activates automatically when `HASS_TOKEN` is configured.
 
 ## Plugins
 
-- **[Plugin System](../user-guide/features/plugins.md)** — Extend Kunomax with custom tools, lifecycle hooks, and CLI commands without modifying core code. Plugins are discovered from `~/.kunomax/plugins/`, project-local `.kunomax/plugins/`, and pip-installed entry points.
-- **[Build a Plugin](../developer-guide/plugins/index.md)** — Step-by-step guide for creating Kunomax plugins with tools, hooks, and CLI commands.
+- **[Plugin System](../user-guide/features/plugins.md)** — Extend Max with custom tools, lifecycle hooks, and CLI commands without modifying core code. Plugins are discovered from `~/.max/plugins/`, project-local `.max/plugins/`, and pip-installed entry points.
+- **[Build a Plugin](../developer-guide/plugins/index.md)** — Step-by-step guide for creating Max plugins with tools, hooks, and CLI commands.
 
 ## Observability
 

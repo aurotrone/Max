@@ -1,5 +1,5 @@
 import type { SkillHubUpdatesResponse } from '@/api/skills'
-import type { OfficialSkillInfo, SkillInfo } from '@/types/kunomax'
+import type { OfficialSkillInfo, SkillInfo } from '@/types/max'
 import type { CatalogManagedInstallation, CatalogSource } from '@/types/skill-catalog'
 import type { SkillHubSourcesResponse } from '@/types/skill-hub'
 

@@ -28,7 +28,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlencode, urlsplit
 sys.path.append(str(Path(__file__).resolve().parents[2]))  # this checkout's tests.fixtures
-from tests.fixtures.child_env import kunomax_child_env
+from tests.fixtures.child_env import max_child_env
 
 
 class Provider(ThreadingHTTPServer):
@@ -184,11 +184,11 @@ def run_probe(repo, receipt):
     sys.path.insert(0, str(repo))
     logging.disable(logging.CRITICAL)
     import httpx
-    from kunomax_constants import set_kunomax_home_override, reset_kunomax_home_override
+    from max_constants import set_max_home_override, reset_max_home_override
     from tui_gateway import mcp_oauth_sessions as sessions
-    from tools.mcp.auth import KunomaxTokenStorage
+    from tools.mcp.auth import MaxTokenStorage
 
-    owner = Path(os.environ["KUNOMAX_HOME"])
+    owner = Path(os.environ["MAX_HOME"])
     other = owner.parent / "other-profile"
     other.mkdir()
     checks = receipt["checks"]
@@ -239,7 +239,7 @@ def run_probe(repo, receipt):
         check("disk_token_matches_provider", stored["access_token"] in provider.tokens)
         check("disk_refresh_token_and_absolute_expiry", bool(stored.get("refresh_token")) and stored["expires_at"] > time.time())
         check("token_file_private", token_path.stat().st_mode & 0o777 == 0o600)
-        reloaded = asyncio.run(KunomaxTokenStorage("positive", kunomax_home=owner).get_tokens())
+        reloaded = asyncio.run(MaxTokenStorage("positive", max_home=owner).get_tokens())
         check("fresh_storage_reload", reloaded.access_token in provider.tokens)
         check("wrong_profile_has_no_token", not (other / "mcp-tokens" / "positive.json").exists())
         check("config_saved_to_owner", "positive" in (owner / "config.yaml").read_text(encoding="utf-8"))
@@ -271,12 +271,12 @@ def run_probe(repo, receipt):
         # Even possession of valid session/state cannot cross the resolved home.
         flow = begin("owner_boundary")
         browser.get(flow["auth_url"], follow_redirects=True)
-        override = set_kunomax_home_override(other)
+        override = set_max_home_override(other)
         try:
             foreign_poll = sessions.poll_flow(flow["session_id"], "owner_boundary")
             foreign_callback = sessions.deliver_callback_flow(flow["session_id"], "owner_boundary", **callback.callback)
         finally:
-            reset_kunomax_home_override(override)
+            reset_max_home_override(override)
         receipt["ownership_boundary"] = {
             "cancel_owner_enforced": checks["wrong_owner_cancel_rejected"],
             "cross_profile_poll_rejected": foreign_poll["status"] == "error",
@@ -307,17 +307,17 @@ def main():
     if args.cold_probe:
         sys.path.insert(0, str(repo))
         logging.disable(logging.CRITICAL)
-        from kunomax_cli.mcp_config import _get_mcp_servers, _probe_single_server
+        from max_cli.mcp_config import _get_mcp_servers, _probe_single_server
         from tools.mcp.auth import suppress_interactive_oauth
         with suppress_interactive_oauth():
             tools = _probe_single_server("positive", _get_mcp_servers()["positive"])
         return 0 if any(name == "fixture_ping" for name, _ in tools) else 1
     output.parent.mkdir(parents=True, exist_ok=True)
     if not args.isolated_worker:
-        with tempfile.TemporaryDirectory(prefix="kunomax-oauth-http-") as temp:
+        with tempfile.TemporaryDirectory(prefix="max-oauth-http-") as temp:
             home = Path(temp)
-            (home / ".kunomax").mkdir()
-            env = kunomax_child_env(("PATH",), HOME=temp, KUNOMAX_HOME=str(home / ".kunomax"),
+            (home / ".max").mkdir()
+            env = max_child_env(("PATH",), HOME=temp, MAX_HOME=str(home / ".max"),
                                    LANG="C.UTF-8", TZ="UTC", PYTHONNOUSERSITE="1")
             completed = subprocess.run([sys.executable, str(Path(__file__).resolve()),
                 "--repo", str(repo), "--output", str(output), "--isolated-worker"],

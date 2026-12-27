@@ -77,7 +77,7 @@ def _display_flag_enabled(agent, *, env_var: str, config_key: str, cache_attr: s
 
     ``env_var`` overrides on every call and is never cached. Reads the persisted config.yaml
     so gateway and CLI share the setting; ``load_config`` is imported lazily (startup cycle,
-    and tests patch it at ``kunomax_cli.config``). Any failure → True (safe default: on)."""
+    and tests patch it at ``max_cli.config``). Any failure → True (safe default: on)."""
     try:
         env = os.environ.get(env_var)
         if env is not None:
@@ -86,7 +86,7 @@ def _display_flag_enabled(agent, *, env_var: str, config_key: str, cache_attr: s
         if cached is not None:
             return cached
         try:
-            from kunomax_cli.config import load_config as _load_config
+            from max_cli.config import load_config as _load_config
             _cfg = _load_config() or {}
         except Exception:
             _cfg = {}
@@ -125,7 +125,7 @@ class TurnExplainersMixin:
         landed_paths = _extract_landed_file_mutation_paths(tool_name, args, result)
         changed.update(landed_paths)
         # Feed the checkpoint agent-write ledger so /rollback's safe mode can tell
-        # Kunomax-authored content from later user hand-edits.
+        # Max-authored content from later user hand-edits.
         mgr = getattr(self, "_checkpoint_mgr", None)
         if mgr is not None and getattr(mgr, "enabled", False):
             from terminal_backends.workspace_paths import container_backend_for_task
@@ -135,9 +135,9 @@ class TurnExplainersMixin:
                         mgr.record_agent_write(_p)
 
     def _turn_completion_explainer_enabled(self) -> bool:
-        """``display.turn_completion_explainer`` / ``KUNOMAX_TURN_COMPLETION_EXPLAINER``."""
+        """``display.turn_completion_explainer`` / ``MAX_TURN_COMPLETION_EXPLAINER``."""
         return _display_flag_enabled(
-            self, env_var="KUNOMAX_TURN_COMPLETION_EXPLAINER", config_key="turn_completion_explainer",
+            self, env_var="MAX_TURN_COMPLETION_EXPLAINER", config_key="turn_completion_explainer",
             cache_attr="_turn_completion_explainer_enabled_cache",
         )
 
@@ -168,22 +168,22 @@ class TurnExplainersMixin:
         if key is not None:
             body = t(key, model=model or t("explainer.shared.the_model"))
         elif reason == "session_persistence_failed":
-            from kunomax_constants import display_kunomax_home, profile_cli_selector
+            from max_constants import display_max_home, profile_cli_selector
             from storage_user_copy import STORAGE_RECOVERY_DOCS_URL
 
-            # Copy-pasteable, so pin every `kunomax` command to the profile whose store failed:
+            # Copy-pasteable, so pin every `max` command to the profile whose store failed:
             # a multi-profile backend (Desktop serve) hosts sessions whose state.db is NOT the
-            # process default, and a bare `kunomax` follows active_profile (#105887).
+            # process default, and a bare `max` follows active_profile (#105887).
             fill: dict[str, str] = {
-                "home": display_kunomax_home(), "profile_arg": profile_cli_selector(),
+                "home": display_max_home(), "profile_arg": profile_cli_selector(),
                 "recovery_docs": STORAGE_RECOVERY_DOCS_URL, "db_path": "", "backups_dir": "",
             }
             if persistence_cause in ("corrupt", "fts_index"):
-                from kunomax_constants import get_default_kunomax_root
+                from max_constants import get_default_max_root
                 from persistence_assembly import profile_scope, store_location
 
                 fill["db_path"] = str(db_path or store_location(profile_scope()))
-                fill["backups_dir"] = str(get_default_kunomax_root() / "backups")
+                fill["backups_dir"] = str(get_default_max_root() / "backups")
             body = " ".join(t(key, **fill) for key in _persistence_explanation_keys(persistence_cause, tools_may_have_run))
         else:
             body = None

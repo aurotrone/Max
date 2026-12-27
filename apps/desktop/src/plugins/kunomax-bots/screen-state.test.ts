@@ -28,7 +28,7 @@ const human: DisplayLease = { ...agent, holder: 'human', viewer_hash: 'abc123abc
 
 const statusWith = (lease: DisplayLease): DisplayStatus => ({
   profile: 'ops',
-  profile_key: '/home/kunomax/.kunomax',
+  profile_key: '/home/max/.max',
   supported: true,
   installed: true,
   missing: [],

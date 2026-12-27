@@ -18,7 +18,7 @@ import {
   setSelectedStoredSessionId,
   workspaceCwdBelongsToSelectedSession
 } from '@/store/session'
-import type { SessionInfo, SessionResumeResult } from '@/types/kunomax'
+import type { SessionInfo, SessionResumeResult } from '@/types/max'
 
 import {
   appendLiveSessionProjection,
@@ -2398,7 +2398,7 @@ describe('applyStoredSessionPreviewRuntimeInfo does not persist the preview', ()
     expect($currentProvider.get()).toBe('')
 
     // …but nothing was persisted: the composer's sticky selection survives.
-    expect(localStorage.getItem('kunomax.desktop.composer.model')).toBe('user-pick')
-    expect(localStorage.getItem('kunomax.desktop.composer.provider')).toBe('anthropic')
+    expect(localStorage.getItem('max.desktop.composer.model')).toBe('user-pick')
+    expect(localStorage.getItem('max.desktop.composer.provider')).toBe('anthropic')
   })
 })

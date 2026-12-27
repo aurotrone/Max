@@ -111,7 +111,7 @@ describe('TranscriptDirectiveLeaf', () => {
       )
     })
 
-    window.addEventListener('kunomax:composer-insert', onInsert)
+    window.addEventListener('max:composer-insert', onInsert)
 
     try {
       render(
@@ -129,7 +129,7 @@ describe('TranscriptDirectiveLeaf', () => {
 
       expect(targets).toEqual(['tile:sess-b', 'main'])
     } finally {
-      window.removeEventListener('kunomax:composer-insert', onInsert)
+      window.removeEventListener('max:composer-insert', onInsert)
       dispose()
       setActiveSessionId(null)
       $selectedStoredSessionId.set(null)

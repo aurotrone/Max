@@ -4,14 +4,14 @@
 // in entry.tsx. Owned namespace: `chatBits`.
 //
 // loaders.tsx and banner.ts carry no prose (glyph runs + brand art only), so
-// they have no leaves here. Brand names ("Kunomax", "Kunomax"), slash
+// they have no leaves here. Brand names ("Max", "Max"), slash
 // command names and hotkey chords stay as-is inside the sentences that carry
 // them; the sentence itself is the translatable unit.
 
 export const chatBitsEn = {
   chatBits: {
     branding: {
-      tagFull: 'Kunomax · Messenger of the Digital Gods',
+      tagFull: 'Max · Messenger of the Digital Gods',
       tagMid: 'Messenger of the Digital Gods',
       scanningSkills: 'scanning skills',
       moreCategories: (count: number) => `(and ${count} more categories…)`,
@@ -91,14 +91,14 @@ export const chatBitsEn = {
       more: (count: number) => `…and ${count} more`
     },
     entry: {
-      noTty: 'kunomax-tui: no TTY',
+      noTty: 'max-tui: no TTY',
       // {0} = memory level ('high' | 'critical'), {1} = formatted heap size, {2} = dump path.
       memoryDump: (level: string, heap: string, path: string) =>
-        `kunomax-tui: ${level} memory (${heap}) — auto heap dump → ${path}`,
+        `max-tui: ${level} memory (${heap}) — auto heap dump → ${path}`,
       dumpFailed: '(failed)',
-      exitingOom: 'kunomax-tui: exiting to avoid OOM; restart to recover',
+      exitingOom: 'max-tui: exiting to avoid OOM; restart to recover',
       heapClimbing: (heap: string) =>
-        `kunomax-tui: heap climbing fast (${heap}) — a large tool output or long session may be straining memory`
+        `max-tui: heap climbing fast (${heap}) — a large tool output or long session may be straining memory`
     }
   }
 }

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/kunomax', () => ({
-  getKunomaxConfigRecord: vi.fn(async () => ({})),
-  saveKunomaxConfig: vi.fn(async () => undefined)
+vi.mock('@/max', () => ({
+  getMaxConfigRecord: vi.fn(async () => ({})),
+  saveMaxConfig: vi.fn(async () => undefined)
 }))
 
-import { saveKunomaxConfig } from '@/kunomax'
+import { saveMaxConfig } from '@/max'
 import { isVoiceStopCommand } from '@/lib/voice-stop-word'
 
 import {
@@ -35,14 +35,14 @@ it('keeps the desktop toggle local across config refreshes', async () => {
         })
       }
 
-      vi.mocked(saveKunomaxConfig).mockClear()
+      vi.mocked(saveMaxConfig).mockClear()
 
       try {
         await prefs.setAutoSpeakReplies(enabled)
         prefs.applyAutoSpeakFromConfig({ voice: { auto_tts: !enabled } })
         expect(prefs.$autoSpeakReplies.get()).toBe(enabled)
-        expect(saveKunomaxConfig).not.toHaveBeenCalled()
-        expect(localStorage.getItem('kunomax.desktop.autoSpeakReplies')).toBe(fails ? null : String(enabled))
+        expect(saveMaxConfig).not.toHaveBeenCalled()
+        expect(localStorage.getItem('max.desktop.autoSpeakReplies')).toBe(fails ? null : String(enabled))
       } finally {
         write.mockRestore()
       }
@@ -66,11 +66,11 @@ it('migrates the legacy preference once, not on every refresh', async () => {
 
       try {
         prefs.applyAutoSpeakFromConfig(null)
-        expect(localStorage.getItem('kunomax.desktop.autoSpeakReplies')).toBeNull()
+        expect(localStorage.getItem('max.desktop.autoSpeakReplies')).toBeNull()
         prefs.applyAutoSpeakFromConfig({ voice: { auto_tts: enabled } })
         prefs.applyAutoSpeakFromConfig({ voice: { auto_tts: !enabled } })
         expect(prefs.$autoSpeakReplies.get()).toBe(enabled)
-        expect(localStorage.getItem('kunomax.desktop.autoSpeakReplies')).toBe(fails ? null : String(enabled))
+        expect(localStorage.getItem('max.desktop.autoSpeakReplies')).toBe(fails ? null : String(enabled))
       } finally {
         write.mockRestore()
       }
@@ -87,9 +87,9 @@ it('turning read-aloud off in another window stops this one (Discord: the off to
   expect(prefs.$autoSpeakReplies.get()).toBe(true)
 
   // The preference sync writes the other window's value, then announces it.
-  localStorage.setItem('kunomax.desktop.autoSpeakReplies', 'false')
+  localStorage.setItem('max.desktop.autoSpeakReplies', 'false')
   window.dispatchEvent(
-    new StorageEvent('storage', { key: 'kunomax.desktop.autoSpeakReplies', newValue: 'false', oldValue: 'true' })
+    new StorageEvent('storage', { key: 'max.desktop.autoSpeakReplies', newValue: 'false', oldValue: 'true' })
   )
   expect(prefs.$autoSpeakReplies.get()).toBe(false)
 
@@ -110,11 +110,11 @@ describe('applyVoiceStopPhraseFromConfig', () => {
   })
 
   it('uses the first configured phrase so a custom phrase renders correctly', () => {
-    applyVoiceStopPhraseFromConfig({ voice: { stop_phrases: ['goodbye kunomax', 'stop'] } })
-    expect($voiceStopPhrase.get()).toBe('goodbye kunomax')
+    applyVoiceStopPhraseFromConfig({ voice: { stop_phrases: ['goodbye max', 'stop'] } })
+    expect($voiceStopPhrase.get()).toBe('goodbye max')
     expect($voiceStopPhraseConfig.get()).toEqual({
       mode: 'custom',
-      phrases: ['goodbye kunomax', 'stop']
+      phrases: ['goodbye max', 'stop']
     })
   })
 
@@ -138,7 +138,7 @@ describe('applyVoiceStopPhraseFromConfig', () => {
 })
 
 // The live matcher reads the atoms these seed, so drive it through them the way
-// `useKunomaxConfig` does: `/api/config` (defaults merged in) + `/api/config/defaults`.
+// `useMaxConfig` does: `/api/config` (defaults merged in) + `/api/config/defaults`.
 describe('spoken stop follows the loaded voice.stop_phrases (#117801)', () => {
   const defaults = { voice: { stop_phrases: ['stop'] } }
 

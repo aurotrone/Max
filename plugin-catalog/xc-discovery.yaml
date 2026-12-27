@@ -7,7 +7,7 @@ description: "Check a public Solana address for recoverable rent from empty toke
 maintainer: MDD-MSCH
 tier: community
 category: tools
-requires_kunomax: ">=1.0.7"
+requires_max: ">=1.0.7"
 docs_url: https://github.com/MDD-MSCH/xc-discovery#readme
 readme: true
 screenshots:

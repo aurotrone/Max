@@ -1,4 +1,4 @@
-import { host, useValue } from '@kunomax/plugin-sdk'
+import { host, useValue } from '@max/plugin-sdk'
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -23,23 +23,23 @@ import { RowButton } from '@/components/ui/row-button'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { MessageSquarePlus, MoreHorizontal, Plus } from '@/lib/icons'
-import { botOnConnection } from '@/plugins/kunomax-bots/canonical-group-capabilities'
-import { useCanonicalGroupLabels } from '@/plugins/kunomax-bots/canonical-group-labels'
+import { botOnConnection } from '@/plugins/max-bots/canonical-group-capabilities'
+import { useCanonicalGroupLabels } from '@/plugins/max-bots/canonical-group-labels'
 import {
   $disbandedGatewayRooms,
   bindGatewayGroupRoom,
   disbandGatewayGroupRoom,
   type GatewayGroupRoom,
   useGatewayGroupRoomRead
-} from '@/plugins/kunomax-bots/canonical-group-registry'
-import { CanonicalGroupRow } from '@/plugins/kunomax-bots/canonical-group-row'
-import { CreateGroupChatDialog } from '@/plugins/kunomax-bots/create-dialog'
-import { $botMeta, $lastRoster } from '@/plugins/kunomax-bots/data'
-import { $groupChats, $groupChatWorkspace } from '@/plugins/kunomax-bots/group-chat'
-import { disbandGroupChat, openGroupChat } from '@/plugins/kunomax-bots/group-chat-view'
-import { groupChatMemberBots, groupChatNames } from '@/plugins/kunomax-bots/group-membership'
-import { useBots } from '@/plugins/kunomax-bots/i18n'
-import type { RosterRow } from '@/plugins/kunomax-bots/types'
+} from '@/plugins/max-bots/canonical-group-registry'
+import { CanonicalGroupRow } from '@/plugins/max-bots/canonical-group-row'
+import { CreateGroupChatDialog } from '@/plugins/max-bots/create-dialog'
+import { $botMeta, $lastRoster } from '@/plugins/max-bots/data'
+import { $groupChats, $groupChatWorkspace } from '@/plugins/max-bots/group-chat'
+import { disbandGroupChat, openGroupChat } from '@/plugins/max-bots/group-chat-view'
+import { groupChatMemberBots, groupChatNames } from '@/plugins/max-bots/group-membership'
+import { useBots } from '@/plugins/max-bots/i18n'
+import type { RosterRow } from '@/plugins/max-bots/types'
 import { $portalGroupChatsSectionOpen } from '@/store/agent-sidebar-preferences'
 import { confirm } from '@/store/confirm'
 import { $activeGatewayProfile } from '@/store/profile'

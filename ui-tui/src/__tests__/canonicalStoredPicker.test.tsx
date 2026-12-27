@@ -1,6 +1,6 @@
 import { PassThrough } from 'node:stream'
 
-import { renderSync } from '@kunomax/ink'
+import { renderSync } from '@max/ink'
 import React from 'react'
 import { expect, it, vi } from 'vitest'
 

@@ -9,9 +9,9 @@
  * it once on mount so a bot the user never opened still shows real state.
  */
 
-import { Codicon, host, useValue } from '@kunomax/plugin-sdk'
-import type { RpcEvent } from '@kunomax/plugin-sdk'
-import type { PaletteContribution, ProfileGroupRoute } from '@kunomax/plugin-sdk'
+import { Codicon, host, useValue } from '@max/plugin-sdk'
+import type { RpcEvent } from '@max/plugin-sdk'
+import type { PaletteContribution, ProfileGroupRoute } from '@max/plugin-sdk'
 import { useEffect, useMemo } from 'react'
 
 import { $lastRoster, botSelectionKey } from './data'

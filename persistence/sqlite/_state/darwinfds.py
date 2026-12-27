@@ -13,7 +13,7 @@ import threading
 import time
 from typing import Optional
 
-logger = logging.getLogger("kunomax_state")
+logger = logging.getLogger("max_state")
 
 # ── macOS fd enumeration (libproc) ──────────────────────────────────────────────────────────────
 #

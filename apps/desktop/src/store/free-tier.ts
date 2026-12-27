@@ -5,13 +5,13 @@ import { noticesFromWire, setFreeTierNotices } from '@/store/free-tier-notices'
 import { setModeContext } from '@/store/interface-mode'
 import { $onboardingSurfaceClear, onboardingSurfaceActive } from '@/store/onboarding-presence'
 import { $connection } from '@/store/session'
-import type { FreeTierStatus } from '@/types/kunomax'
+import type { FreeTierStatus } from '@/types/max'
 
 /** The model the free-tier route runs on. Used to recognise a session that is
  *  still homed on the free tier after a sign-in. */
 export const FREE_TIER_MODEL = 'nous/welcome'
 
-/** The provider slug the free-tier route and a signed-in Kunomax account share. */
+/** The provider slug the free-tier route and a signed-in Max account share. */
 export const NOUS_PROVIDER_ID = 'nous'
 
 export type FreeTierRequester = <T = unknown>(method: string, params?: Record<string, unknown>) => Promise<T>
@@ -130,7 +130,7 @@ export async function refreshFreeTierStatus(
  * codes get "try again / another provider" only.
  */
 export interface FreeTierSetupFailure {
-  /** One of the backend's `anon_*` codes (`kunomax_cli/anon_auth.py`), or a newer one this build does not know. */
+  /** One of the backend's `anon_*` codes (`max_cli/anon_auth.py`), or a newer one this build does not know. */
   code: string
   door: 'retry' | 'sign_in'
   message: string

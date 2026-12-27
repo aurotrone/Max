@@ -1,5 +1,5 @@
 /**
- * Desktop's refused Kunomax Cloud sign-in, carried across Electron's IPC as a value, never as text.
+ * Desktop's refused Max Cloud sign-in, carried across Electron's IPC as a value, never as text.
  *
  * A main handler that can refuse (`withCloudSignInSentinel` in electron/cloud-auth-errors.ts)
  * RESOLVES with a main-owned envelope EVERY time: `ipcOk(value)` for its answer (remote JSON
@@ -12,9 +12,9 @@
  * in src/lib/browser-transport.ts).
  */
 
-export const CLOUD_SIGNIN_IPC_KEY = '__kunomaxCloudSignIn__'
+export const CLOUD_SIGNIN_IPC_KEY = '__maxCloudSignIn__'
 
-/** What a refused Kunomax login says: the machine's row and the portal's reason. */
+/** What a refused Max login says: the machine's row and the portal's reason. */
 export interface CloudSignInIpcFacts {
   connectionId: string
   detail: string
@@ -22,13 +22,13 @@ export interface CloudSignInIpcFacts {
 }
 
 /** Main's answer to a refusable invoke: always one of these, never a bare value. */
-export type KunomaxIpcResult<T> =
-  | { kunomaxIpc: 'transfer-target-changed' }
-  | { facts: CloudSignInIpcFacts; kunomaxIpc: 'cloud-signin' }
-  | { kunomaxIpc: 'not-found'; message: string }
-  | { kunomaxIpc: 'ok'; value: T }
+export type MaxIpcResult<T> =
+  | { maxIpc: 'transfer-target-changed' }
+  | { facts: CloudSignInIpcFacts; maxIpc: 'cloud-signin' }
+  | { maxIpc: 'not-found'; message: string }
+  | { maxIpc: 'ok'; value: T }
 
-export type CloudSignInIpcSentinel = { facts: CloudSignInIpcFacts; kunomaxIpc: 'cloud-signin' }
+export type CloudSignInIpcSentinel = { facts: CloudSignInIpcFacts; maxIpc: 'cloud-signin' }
 
 /** The rejection preload hands the renderer: the facts, plus a message for generic readers. */
 export interface CloudSignInIpcRejection {
@@ -37,18 +37,18 @@ export interface CloudSignInIpcRejection {
   name: 'CloudSignInRequired'
 }
 
-export function ipcOk<T>(value: T): KunomaxIpcResult<T> {
-  return { kunomaxIpc: 'ok', value }
+export function ipcOk<T>(value: T): MaxIpcResult<T> {
+  return { maxIpc: 'ok', value }
 }
 
-export function ipcNotFound(message: string): KunomaxIpcResult<never> {
-  return { kunomaxIpc: 'not-found', message }
+export function ipcNotFound(message: string): MaxIpcResult<never> {
+  return { maxIpc: 'not-found', message }
 }
 
 export function cloudSignInIpcSentinel(facts: CloudSignInIpcFacts): CloudSignInIpcSentinel {
   return {
     facts: { connectionId: facts.connectionId, detail: facts.detail, reason: facts.reason },
-    kunomaxIpc: 'cloud-signin'
+    maxIpc: 'cloud-signin'
   }
 }
 
@@ -73,16 +73,16 @@ export function cloudSignInIpcFacts(value: unknown): CloudSignInIpcFacts | null 
 }
 
 /** Preload's half: the envelope's answer, or its refusal / expected 404 as the rejection. */
-export function unwrapCloudSignInIpc<T>(result: KunomaxIpcResult<T>): T {
-  if (result.kunomaxIpc === 'ok') {
+export function unwrapCloudSignInIpc<T>(result: MaxIpcResult<T>): T {
+  if (result.maxIpc === 'ok') {
     return result.value
   }
 
-  if (result.kunomaxIpc === 'not-found') {
+  if (result.maxIpc === 'not-found') {
     throw new Error(result.message)
   }
 
-  if (result.kunomaxIpc === 'transfer-target-changed') {
+  if (result.maxIpc === 'transfer-target-changed') {
     throw result
   }
 

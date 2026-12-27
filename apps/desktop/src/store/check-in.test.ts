@@ -49,7 +49,7 @@ describe('the check-in (C7)', () => {
     expect($checkInDue.get()).toBe(true)
   })
 
-  it('is not for someone who used Kunomax before', () => {
+  it('is not for someone who used Max before', () => {
     $guidanceLedger.set({ renameSplash: 'seen', finishedTaskChats: ['a', 'b'] })
 
     expect($checkInDue.get()).toBe(false)

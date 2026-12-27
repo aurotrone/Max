@@ -1,4 +1,4 @@
-import { backendScopeKey } from '@kunomax/shared'
+import { backendScopeKey } from '@max/shared'
 import { atom, computed } from 'nanostores'
 
 import { $apiRequestScope, type ProfileScope } from '@/api/client'
@@ -10,7 +10,7 @@ import {
   registerMessagingPlatformSources,
   resetDiscoveredMessagingSourcesForTests
 } from '@/lib/session-source'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import {
   type DesktopActionVia,

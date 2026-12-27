@@ -70,8 +70,8 @@ class ResponseStore:
         if db_path is None:
             db_path = ":memory:"
             with suppress(Exception):
-                from kunomax_cli.config import get_kunomax_home
-                db_path = str(get_kunomax_home() / "response_store.db")
+                from max_cli.config import get_max_home
+                db_path = str(get_max_home() / "response_store.db")
         self._db_path: Optional[str] = db_path if db_path != ":memory:" else None
         try:
             if self._db_path and os.name != "nt":

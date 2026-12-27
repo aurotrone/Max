@@ -1,4 +1,4 @@
-import { atom, host } from '@kunomax/plugin-sdk'
+import { atom, host } from '@max/plugin-sdk'
 import { useEffect } from 'react'
 
 import { $lastRoster } from './data'

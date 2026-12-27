@@ -11,7 +11,7 @@ vi.mock("@/contexts/useProfileScope", () => ({ useProfileScope: () => ({ setProf
 
 const MESSAGE =
   "Deletion of profile 'gone' did not finish: /profiles/gone still holds its files. " +
-  "Finish it with `kunomax profile delete gone`, or keep it with `kunomax profile rename gone <new-name>`.";
+  "Finish it with `max profile delete gone`, or keep it with `max profile rename gone <new-name>`.";
 
 let root: Root;
 let container: HTMLDivElement;

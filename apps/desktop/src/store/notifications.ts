@@ -1,4 +1,4 @@
-import { type GatewayFailureKind, gatewayFailureKind } from '@kunomax/shared'
+import { type GatewayFailureKind, gatewayFailureKind } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { translateNow } from '@/i18n'
@@ -8,7 +8,7 @@ import { cloudSignInNoticeId } from '@/lib/cloud-signin-refusal'
 import { errorPageText } from '@/lib/error-page-text'
 import { isErrorTextTooLarge } from '@/lib/error-size'
 import { gatewayRefusalDetail, isOutOfSyncRpcParams } from '@/lib/gateway-rpc'
-import { servedByKunomaxCloud } from '@/lib/kunomax-cloud-host'
+import { servedByMaxCloud } from '@/lib/max-cloud-host'
 import { isTimeoutError } from '@/lib/with-timeout'
 import { type ErrorToastCategory, recordFriction } from '@/store/desktop-metrics'
 import { requestBackendRestart, requestRoute } from '@/store/recovery-requests'
@@ -165,15 +165,15 @@ const COMPRESSION_MODEL_ROUTE = '/settings?tab=config:model&aux=compression'
 /** One-click recoveries reused by several rules. */
 export const RECOVERY_ACTIONS = {
   openUpdates: (): NotificationAction => ({
-    label: translateNow('notifications.updateKunomax'),
+    label: translateNow('notifications.updateMax'),
     onClick: () => void import('@/store/updates').then(({ openUpdatesWindow }) => openUpdatesWindow())
   }),
   reload: (): NotificationAction => ({
     label: translateNow('commandCenter.reloadWindow'),
     onClick: () => window.location.reload()
   }),
-  restartKunomax: (): NotificationAction => ({
-    label: translateNow('notifications.actions.restartKunomax'),
+  restartMax: (): NotificationAction => ({
+    label: translateNow('notifications.actions.restartMax'),
     onClick: requestBackendRestart
   }),
   openKeys: (envKey: string): NotificationAction => ({
@@ -303,7 +303,7 @@ const ERROR_SUMMARIES: ErrorSummaryRule[] = [
     category: 'method_not_allowed',
     test: msg => /method not allowed/i.test(msg),
     summarize: () => translateNow('notifications.errors.methodNotAllowed'),
-    action: () => RECOVERY_ACTIONS.restartKunomax()
+    action: () => RECOVERY_ACTIONS.restartMax()
   },
   {
     category: 'microphone_permission',
@@ -314,14 +314,14 @@ const ERROR_SUMMARIES: ErrorSummaryRule[] = [
     category: 'rpc_out_of_sync',
     test: msg => isOutOfSyncRpcParams(msg),
     summarize: () => translateNow('notifications.errors.rpcOutOfSync'),
-    // A Webapp served by Kunomax Cloud has no updater: reloading picks up the agent's new app.
-    action: () => (servedByKunomaxCloud() ? RECOVERY_ACTIONS.reload() : RECOVERY_ACTIONS.openUpdates())
+    // A Webapp served by Max Cloud has no updater: reloading picks up the agent's new app.
+    action: () => (servedByMaxCloud() ? RECOVERY_ACTIONS.reload() : RECOVERY_ACTIONS.openUpdates())
   },
   {
     category: 'restart_required',
     test: msg => /Restart required:/i.test(msg),
     summarize: () => translateNow('notifications.errors.codeSkewRestartRequired'),
-    action: () => RECOVERY_ACTIONS.restartKunomax()
+    action: () => RECOVERY_ACTIONS.restartMax()
   }
 ]
 
@@ -561,7 +561,7 @@ function logErrorToDesktopLog(error: unknown, fallback: string): void {
     const raw: string =
       error instanceof Error ? (error.stack ?? error.message) : typeof error === 'string' ? error : fallback
 
-    window.kunomaxDesktop?.logLine?.(`[renderer error:${label}] ${fallback}: ${raw}`)
+    window.maxDesktop?.logLine?.(`[renderer error:${label}] ${fallback}: ${raw}`)
   } catch {
     // A missing or closed IPC bridge must not prevent the error toast.
   }
@@ -572,7 +572,7 @@ export function notifyError(
   fallback: string,
   options: { action?: NotificationAction; id?: string } = {}
 ): string {
-  // A refused Kunomax login stands as its sign-in prompt (Desktop's arrives as an IPC message, the
+  // A refused Max login stands as its sign-in prompt (Desktop's arrives as an IPC message, the
   // Webapp's typed): the toast is that prompt, never a second one beside it.
   const refusal = offerCloudSignInRefusal(error)
 

@@ -1,7 +1,7 @@
-import { randomUuid } from '@kunomax/shared'
+import { randomUuid } from '@max/shared'
 
 type StreamWorkBridge = Required<
-  Pick<NonNullable<Window['kunomaxDesktop']>, 'scheduleStreamWorkWake' | 'onStreamWorkWake'>
+  Pick<NonNullable<Window['maxDesktop']>, 'scheduleStreamWorkWake' | 'onStreamWorkWake'>
 >
 
 interface StreamWork {
@@ -54,7 +54,7 @@ function onNativeWake(token: string): void {
 }
 
 function connectBridge(): void {
-  const candidate = typeof window === 'undefined' ? undefined : window.kunomaxDesktop
+  const candidate = typeof window === 'undefined' ? undefined : window.maxDesktop
 
   if (candidate?.scheduleStreamWorkWake && candidate.onStreamWorkWake) {
     bridge = {

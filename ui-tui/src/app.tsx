@@ -1,4 +1,4 @@
-import { useStdout } from '@kunomax/ink'
+import { useStdout } from '@max/ink'
 import { useStore } from '@nanostores/react'
 
 import { GatewayProvider } from './app/gatewayContext.js'

@@ -1,13 +1,13 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
-import type { SessionInfo } from '@/types/kunomax'
+import type { MaxConnection } from '@/global'
+import type { SessionInfo } from '@/types/max'
 
 const patch = vi.fn<(id: string, pinned: boolean, scope?: unknown) => Promise<{ ok: boolean }>>(() =>
   Promise.resolve({ ok: true })
 )
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   // The layout store reaches the profile store, which sets the request profile
   // at import time; this suite only cares about the pin call.
   setApiRequestProfile: () => {},
@@ -51,7 +51,7 @@ import {
 const row = (id: string, extra: Partial<SessionInfo> = {}): SessionInfo =>
   ({ id, message_count: 1, source: 'cli', started_at: 0, title: id, ...extra }) as SessionInfo
 
-const remote = (connectionId: string): KunomaxConnection =>
+const remote = (connectionId: string): MaxConnection =>
   ({
     baseUrl: 'https://gw.example:8443',
     connectionId,
@@ -59,13 +59,13 @@ const remote = (connectionId: string): KunomaxConnection =>
     profile: 'default',
     token: 't',
     wsUrl: 'ws://x'
-  }) as unknown as KunomaxConnection
+  }) as unknown as MaxConnection
 
 const flush = () => Promise.resolve()
 
 beforeAll(() => {
   ;(globalThis as { window?: unknown }).window ??= {}
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {}
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {}
   // Attach the listeners once — module state is process-global.
   watchSessionPins()
 })
@@ -83,7 +83,7 @@ beforeEach(() => {
   $removedSessionIds.set(new Set())
   // Pin sync only reconciles for a published connection whose scope the
   // connection-scoped stores are on; the local connection is the bare key.
-  setConnection({ mode: 'local' } as unknown as KunomaxConnection)
+  setConnection({ mode: 'local' } as unknown as MaxConnection)
   // The mirror/pending/unconfirmed maps are module-global, so one test's
   // bookkeeping would otherwise suppress the next test's PATCH (or fence out
   // its page). Same reset the gateway switch uses.
@@ -942,7 +942,7 @@ describe('Portal session caches', () => {
       profile: 'default',
       token: 't',
       wsUrl: 'ws://x'
-    } as unknown as KunomaxConnection)
+    } as unknown as MaxConnection)
     $portalProjectSessions.set({
       'owner::project': {
         failed: false,

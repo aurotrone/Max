@@ -21,7 +21,7 @@ import { SettingsCard } from './settings-card'
 
 /**
  * Settings › Safety › Privacy: one switch for the answer the first-run offer and
- * `kunomax setup` write, for the profile this page applies to. On sets both
+ * `max setup` write, for the profile this page applies to. On sets both
  * opt-ins (collect and send), off clears both. A collect-only answer from
  * before the offer dropped it reads off here: nothing is shared. Optimistic,
  * rolled back on failure.
@@ -64,7 +64,7 @@ function SharedMetricsSettingsForOwner({ connectionId, profile }: SharedMetricsO
     [connectionId, profile]
   )
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- component lifetime flag, not a reactive-value mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- component lifetime flag, not a reactive-value mirror
   useEffect(() => {
     let cancelled = false
     mounted.current = true

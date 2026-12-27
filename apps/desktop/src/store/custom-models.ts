@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { persistString, storedString } from '@/lib/storage'
@@ -23,7 +23,7 @@ export interface CustomModel {
   provider: string
 }
 
-const STORAGE_KEY = 'kunomax.desktop.custom-models'
+const STORAGE_KEY = 'max.desktop.custom-models'
 
 function loadCustomModels(): CustomModel[] {
   const raw = storedString(STORAGE_KEY)

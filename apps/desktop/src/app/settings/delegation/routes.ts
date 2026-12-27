@@ -1,6 +1,6 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 
-import type { DelegationModelMap, DelegationModelRoute, DelegationProfileRoutes } from '@/kunomax'
+import type { DelegationModelMap, DelegationModelRoute, DelegationProfileRoutes } from '@/max'
 import { CONTEXT_VARIANT_SUFFIX, contextBudgetLabel } from '@/lib/context-variant'
 
 /** The fields the route dialog edits; every other key of a stored route round-trips untouched. */

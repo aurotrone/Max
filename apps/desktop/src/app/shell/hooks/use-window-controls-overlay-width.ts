@@ -86,7 +86,7 @@ export function useNativeWindowControlsReserve(): string {
   }
 
   const custom =
-    connection?.customWindowControls ?? window.kunomaxDesktop?.windowControls?.custom ?? false
+    connection?.customWindowControls ?? window.maxDesktop?.windowControls?.custom ?? false
 
   if (custom && !connection?.isFullscreen) {
     return WINDOW_CONTROLS_RESERVE_CSS

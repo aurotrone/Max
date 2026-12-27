@@ -1,4 +1,4 @@
-import type { StarmapGraph, StarmapNode } from '@/types/kunomax'
+import type { StarmapGraph, StarmapNode } from '@/types/max'
 
 import { clamp } from './geometry'
 

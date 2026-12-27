@@ -2,11 +2,11 @@
 name: document-to-action-items
 description: "Extract cited obligations, deadlines, tasks from documents."
 version: 0.1.0
-author: Ben Barclay (benbarclay), Kunomax Agent
+author: Ben Barclay (benbarclay), Max Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  kunomax:
+  max:
     tags: [Documents, OCR, Action-Items, Deadlines, Extraction]
     related_skills: [pdf, microsoft-office]
 ---

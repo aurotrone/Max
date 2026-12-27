@@ -12,8 +12,8 @@ const pinnedCodec: Codec<boolean> = { decode: raw => raw !== 'false', encode: va
  *  default. The prompt's own pin button (thread/user-message.tsx) flips it. Stored in this
  *  renderer's localStorage, so it is per app/browser origin: not a machine-wide UI preference
  *  (`lib/ui-preferences/keys.ts` does not list it), so unpinning on a phone leaves the desktop
- *  app's prompts pinned, and not per Kunomax profile. */
-export const $promptPinned = persistentAtom('kunomax.desktop.promptPinned', true, pinnedCodec)
+ *  app's prompts pinned, and not per Max profile. */
+export const $promptPinned = persistentAtom('max.desktop.promptPinned', true, pinnedCodec)
 
 /** What the transcript obeys. The button lives in the redesigned shell, so the classic shell keeps
  *  its pinned prompt whatever was chosen there. Unpinned, the prompt is not sticky, its clamp lifts

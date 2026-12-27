@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { DelegationModelMap, DelegationRouting } from '@/api/delegation'
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 import { queryClient } from '@/lib/query-client'
 
 import { routingQueryKey, saveModelRoutes } from './routing-data'
@@ -26,9 +26,9 @@ beforeEach(() => {
     profiles: []
   })
   // Each PUT waits until the test settles it, so the test picks the order answers come back in.
-  window.kunomaxDesktop = {
-    ...window.kunomaxDesktop,
-    api: (request: KunomaxApiRequest) => {
+  window.maxDesktop = {
+    ...window.maxDesktop,
+    api: (request: MaxApiRequest) => {
       if (request.path === '/api/delegation/routing') {
         return Promise.resolve({ ...queryClient.getQueryData(routingQueryKey(undefined)), model_map: server })
       }
@@ -49,7 +49,7 @@ beforeEach(() => {
         })
       )
     }
-  } as typeof window.kunomaxDesktop
+  } as typeof window.maxDesktop
 })
 
 afterEach(() => queryClient.clear())

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Partial<Window['kunomaxDesktop']> }
+const desktopWindow = window as unknown as { maxDesktop?: Partial<Window['maxDesktop']> }
 
 // The bridge reports native capability as a fact, so no host OS is faked.
 async function loadTranslucency(host: 'browser' | 'electron') {
-  document.documentElement.dataset.kunomaxDesktopHost = host
-  desktopWindow.kunomaxDesktop = { glassSupported: true, translucencySupported: true }
+  document.documentElement.dataset.maxDesktopHost = host
+  desktopWindow.maxDesktop = { glassSupported: true, translucencySupported: true }
   vi.resetModules()
 
   return import('@/store/translucency')
@@ -15,11 +15,11 @@ async function loadTranslucency(host: 'browser' | 'electron') {
 describe('browser translucency capability', () => {
   beforeEach(() => {
     localStorage.clear()
-    document.documentElement.removeAttribute('data-kunomax-desktop-host')
+    document.documentElement.removeAttribute('data-max-desktop-host')
   })
 
   afterEach(() => {
-    Reflect.deleteProperty(desktopWindow, 'kunomaxDesktop')
+    Reflect.deleteProperty(desktopWindow, 'maxDesktop')
     vi.restoreAllMocks()
     vi.resetModules()
   })

@@ -133,7 +133,7 @@ export function SimplifiedGatewayHeader({
             className="portal-machine-row"
             onClick={onToggle}
           >
-            {/* A Kunomax Cloud machine (synced, or a hand-saved row the sync adopted) says so on its name. */}
+            {/* A Max Cloud machine (synced, or a hand-saved row the sync adopted) says so on its name. */}
             <Tip label={registered && isCloudMachineRow(registered) ? copy.cloudMachine : null}>
               <span className="portal-machine-name">{label}</span>
             </Tip>

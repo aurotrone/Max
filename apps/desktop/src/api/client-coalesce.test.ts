@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest'
 
-import { kunomaxApi, setApiRequestConnection } from './client'
+import { maxApi, setApiRequestConnection } from './client'
 
-describe('kunomaxApi in-flight GET coalescing', () => {
-  const originalDesktop = window.kunomaxDesktop
+describe('maxApi in-flight GET coalescing', () => {
+  const originalDesktop = window.maxDesktop
 
   afterEach(() => {
     setApiRequestConnection(null)
-    Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: originalDesktop, writable: true })
+    Object.defineProperty(window, 'maxDesktop', { configurable: true, value: originalDesktop, writable: true })
   })
 
   function installMockApi(api: Mock) {
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       value: { api },
       writable: true
@@ -25,14 +25,14 @@ describe('kunomaxApi in-flight GET coalescing', () => {
     const api = vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
     installMockApi(api)
 
-    const a = kunomaxApi<{ ok: boolean }>({ path: '/api/profiles' })
-    const b = kunomaxApi<{ ok: boolean }>({ path: '/api/profiles' })
+    const a = maxApi<{ ok: boolean }>({ path: '/api/profiles' })
+    const b = maxApi<{ ok: boolean }>({ path: '/api/profiles' })
 
     expect(api).toHaveBeenCalledTimes(1)
     first.resolve({ ok: true })
     expect(await Promise.all([a, b])).toEqual([{ ok: true }, { ok: true }])
 
-    const c = kunomaxApi<{ ok: boolean }>({ path: '/api/profiles' })
+    const c = maxApi<{ ok: boolean }>({ path: '/api/profiles' })
     expect(api).toHaveBeenCalledTimes(2)
     second.resolve({ ok: false })
     expect(await c).toEqual({ ok: false })
@@ -42,11 +42,11 @@ describe('kunomaxApi in-flight GET coalescing', () => {
     const api = vi.fn(() => Promise.withResolvers<unknown>().promise)
     installMockApi(api)
 
-    void kunomaxApi({ path: '/api/config', profile: 'default' })
-    void kunomaxApi({ path: '/api/config', profile: 'ops' })
-    void kunomaxApi({ connectionId: 'remote-1', path: '/api/config', profile: 'default' })
-    void kunomaxApi({ body: { a: 1 }, method: 'POST', path: '/api/config' })
-    void kunomaxApi({ body: { a: 1 }, method: 'POST', path: '/api/config' })
+    void maxApi({ path: '/api/config', profile: 'default' })
+    void maxApi({ path: '/api/config', profile: 'ops' })
+    void maxApi({ connectionId: 'remote-1', path: '/api/config', profile: 'default' })
+    void maxApi({ body: { a: 1 }, method: 'POST', path: '/api/config' })
+    void maxApi({ body: { a: 1 }, method: 'POST', path: '/api/config' })
 
     expect(api).toHaveBeenCalledTimes(5)
   })

@@ -63,7 +63,7 @@ _NO_ANSWER = frozenset({"none", "no suggestion", "nothing", "n/a"})
 
 
 def enabled() -> bool:
-    from kunomax_cli.config import cfg_get, load_config_readonly
+    from max_cli.config import cfg_get, load_config_readonly
     from utils import is_truthy_value
 
     try:

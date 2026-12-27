@@ -9,7 +9,7 @@ export default defineConfig(
     },
     overrides: [
       {
-        files: ['packages/kunomax-ink/**/*.{ts,tsx}'],
+        files: ['packages/max-ink/**/*.{ts,tsx}'],
         rules: {
           'typescript/consistent-type-imports': 'off',
           'no-constant-condition': 'off',

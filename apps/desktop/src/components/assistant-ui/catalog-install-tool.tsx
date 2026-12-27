@@ -272,7 +272,7 @@ export function CatalogRow({ request, showRowSkip = true, target }: CatalogRowPr
   const showDescription = description !== '' && !repeated.some(word => word && word.toLowerCase() === description.toLowerCase())
   const prerequisites = [
     ...catalog.platforms.map(platformName),
-    catalog.requiresKunomax ? copy.requiresKunomax(catalog.requiresKunomax) : ''
+    catalog.requiresMax ? copy.requiresMax(catalog.requiresMax) : ''
   ].filter(Boolean)
 
   return (

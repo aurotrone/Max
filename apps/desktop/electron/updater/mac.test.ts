@@ -57,8 +57,8 @@ describe('macOS strategy', () => {
   })
 
   it.each([
-    ['App Translocation', '/private/var/folders/x/T/AppTranslocation/1F2E/d/Kunomax.app', undefined],
-    ['a mounted disk image', '/Volumes/Kunomax/Kunomax.app', 'EROFS']
+    ['App Translocation', '/private/var/folders/x/T/AppTranslocation/1F2E/d/Max.app', undefined],
+    ['a mounted disk image', '/Volumes/Max/Max.app', 'EROFS']
   ])('refuses before any download or teardown when run from %s', async (_label, bundlePath, code) => {
     const { deps, events } = fixture()
 
@@ -69,19 +69,19 @@ describe('macOS strategy', () => {
     })
 
     const strategy = new MacStrategy({ ...deps, bundlePath, access })
-    await expect(strategy.apply()).rejects.toThrow('drag Kunomax into the Applications folder')
+    await expect(strategy.apply()).rejects.toThrow('drag Max into the Applications folder')
     expect(events).toEqual([])
     expect(deps.emitProgress).toHaveBeenCalledWith(expect.objectContaining({ stage: 'error' }))
   })
 
   it('leaves a writable or admin-owned Applications folder to Squirrel', () => {
-    expect(macReadOnlyBundleReason('/Applications/Kunomax.app', () => undefined)).toBeNull()
+    expect(macReadOnlyBundleReason('/Applications/Max.app', () => undefined)).toBeNull()
 
     const eacces = () => {
       throw Object.assign(new Error('permission denied'), { code: 'EACCES' })
     }
 
-    expect(macReadOnlyBundleReason('/Applications/Kunomax.app', eacces)).toBeNull()
+    expect(macReadOnlyBundleReason('/Applications/Max.app', eacces)).toBeNull()
   })
 
   it.each(['downloadUpdate', 'prepareInstall'] as const)('keeps backends alive on %s failure', async failure => {

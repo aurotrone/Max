@@ -1,7 +1,7 @@
-import { compactNumber } from '@kunomax/shared'
+import { compactNumber } from '@max/shared'
 import { useLocation, useNavigate } from 'react-router'
 
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 
 import type { McpServersController } from '../mcp/use-mcp-servers'
 

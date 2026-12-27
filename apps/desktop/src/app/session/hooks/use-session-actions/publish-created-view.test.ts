@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type { SessionCreateResponse } from '@/types/kunomax'
+import type { SessionCreateResponse } from '@/types/max'
 
 import { sessionRoute } from '../../../routes'
 

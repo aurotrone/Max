@@ -4,7 +4,7 @@ import {
   PROMPT_SUGGESTION_FRAME_TYPES,
   type PromptSuggestionTrack,
   trackPromptSuggestion
-} from '@kunomax/shared/prompt-suggestion'
+} from '@max/shared/prompt-suggestion'
 import { atom, computed } from 'nanostores'
 
 // Keyed by runtime session id (what gateway events and the composer's `sessionId` both speak), so

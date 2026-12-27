@@ -17,10 +17,10 @@ import { playCompletionSound, previewCompletionSound } from './completion-sound'
 
 vi.mock('@/lib/audio-context', () => ({ getAudioContext: vi.fn(() => null) }))
 
-const original = window.kunomaxDesktop
+const original = window.maxDesktop
 
 afterEach(() => {
-  window.kunomaxDesktop = original
+  window.maxDesktop = original
   setHapticsMuted(false)
   $completionSoundVariantId.set(DEFAULT_COMPLETION_SOUND_VARIANT_ID)
   vi.clearAllMocks()
@@ -37,7 +37,7 @@ it('rechecks mute after ownership resolves, including a failed claim and a later
     })
 
     const claim = vi.fn(() => pending)
-    window.kunomaxDesktop = { ...original, claimAmbientCue: claim }
+    window.maxDesktop = { ...original, claimAmbientCue: claim }
     setHapticsMuted(false)
     playCompletionSound('session')
     expect(claim).toHaveBeenCalledWith('sound:session')
@@ -58,7 +58,7 @@ it('rechecks mute after ownership resolves, including a failed claim and a later
   }
 
   setHapticsMuted(false)
-  window.kunomaxDesktop = { ...original, claimAmbientCue: vi.fn(async () => true) }
+  window.maxDesktop = { ...original, claimAmbientCue: vi.fn(async () => true) }
   playCompletionSound('session')
   await Promise.resolve()
   await Promise.resolve()
@@ -68,7 +68,7 @@ it('rechecks mute after ownership resolves, including a failed claim and a later
 
 it('stays silent on None and never claims the cue from an audible peer', () => {
   const claim = vi.fn(async () => true)
-  window.kunomaxDesktop = { ...original, claimAmbientCue: claim }
+  window.maxDesktop = { ...original, claimAmbientCue: claim }
   $completionSoundVariantId.set(NO_COMPLETION_SOUND_VARIANT_ID)
 
   playCompletionSound('session')
@@ -99,21 +99,21 @@ it('does not let a suspended browser-bridge tab steal the completion sound from 
       }
     })
 
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
     expect(installBrowserDesktopBridge()).toBe(true)
-    const suspendedBridge = window.kunomaxDesktop!
+    const suspendedBridge = window.maxDesktop!
     const suspendedClaimSpy = vi.spyOn(suspendedBridge, 'claimAmbientCue')
 
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
     expect(installBrowserDesktopBridge()).toBe(true)
-    const playableBridge = window.kunomaxDesktop!
+    const playableBridge = window.maxDesktop!
 
     // Case 1: userActivation.hasBeenActive === false with suspended AudioContext bails before claiming.
     Object.defineProperty(navigator, 'userActivation', {
       configurable: true,
       value: { hasBeenActive: false, isActive: false }
     })
-    window.kunomaxDesktop = suspendedBridge
+    window.maxDesktop = suspendedBridge
     playCompletionSound('autoplay-session')
     await new Promise(resolve => setTimeout(resolve, 40))
     expect(suspendedClaimSpy).not.toHaveBeenCalled()
@@ -134,7 +134,7 @@ it('does not let a suspended browser-bridge tab steal the completion sound from 
       configurable: true,
       value: { hasBeenActive: true, isActive: false }
     })
-    window.kunomaxDesktop = playableBridge
+    window.maxDesktop = playableBridge
     playCompletionSound('autoplay-session')
 
     await vi.waitFor(() => {
@@ -147,7 +147,7 @@ it('does not let a suspended browser-bridge tab steal the completion sound from 
       value: undefined
     })
     audioState = 'running'
-    window.kunomaxDesktop = suspendedBridge
+    window.maxDesktop = suspendedBridge
     playCompletionSound('autoplay-running-session')
 
     await vi.waitFor(() => {
@@ -187,7 +187,7 @@ it('does not let a suspended browser-bridge tab steal the completion sound from 
     disposeActiveBrowserClientLogs()
     clearWebappSession()
     window.localStorage.clear()
-    document.documentElement.removeAttribute('data-kunomax-desktop-host')
+    document.documentElement.removeAttribute('data-max-desktop-host')
   }
 })
 
@@ -196,17 +196,17 @@ it('plays the turn-end sound once when two browser-bridge tabs observe the same 
   seedWebappSession('served-token')
 
   try {
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
     expect(installBrowserDesktopBridge()).toBe(true)
-    const firstBridge = window.kunomaxDesktop!
+    const firstBridge = window.maxDesktop!
 
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
     expect(installBrowserDesktopBridge()).toBe(true)
-    const secondBridge = window.kunomaxDesktop!
+    const secondBridge = window.maxDesktop!
 
-    window.kunomaxDesktop = firstBridge
+    window.maxDesktop = firstBridge
     playCompletionSound('shared-session')
-    window.kunomaxDesktop = secondBridge
+    window.maxDesktop = secondBridge
     playCompletionSound('shared-session')
 
     await vi.waitFor(() => {
@@ -219,6 +219,6 @@ it('plays the turn-end sound once when two browser-bridge tabs observe the same 
     disposeActiveBrowserClientLogs()
     clearWebappSession()
     window.localStorage.clear()
-    document.documentElement.removeAttribute('data-kunomax-desktop-host')
+    document.documentElement.removeAttribute('data-max-desktop-host')
   }
 })

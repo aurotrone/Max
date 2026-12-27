@@ -4,7 +4,7 @@
  * reach runBootstrap unseen.
  */
 export async function localBootstrapNeeded(): Promise<boolean> {
-  const probe = window.kunomaxDesktop?.probeLocalBackend
+  const probe = window.maxDesktop?.probeLocalBackend
 
   if (!probe) {
     return true

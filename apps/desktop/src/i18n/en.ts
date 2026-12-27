@@ -92,7 +92,7 @@ export const en: Translations = {
       kindManaged: 'Managed',
       kindCustom: 'MCP · Custom',
       kindPlugin: (plugin: string) => `MCP · Plugin ${plugin}`,
-      inCatalog: 'In the Kunomax catalog',
+      inCatalog: 'In the Max catalog',
       open: (name: string) => `Open ${name}`,
       turnServerOn: (name: string) => `Turn ${name} on`,
       turnServerOff: (name: string) => `Turn ${name} off`,
@@ -139,7 +139,7 @@ export const en: Translations = {
       loading: 'Reading the catalog and the servers on this computer',
       emptyTitle: 'No apps here yet. Add a server on this computer to get started.',
       noMatchTitle: 'No matching apps',
-      noMatchBody: 'Nothing here matches. Point Kunomax at your own MCP server to add it.',
+      noMatchBody: 'Nothing here matches. Point Max at your own MCP server to add it.',
       clearSearch: 'Clear the search',
       hostedFailedTitle: 'Could not reach the hosted apps.',
       hostedFailedBody: 'The servers on this computer are unaffected and still running. Nothing was turned off.',
@@ -148,14 +148,14 @@ export const en: Translations = {
       showAllMatches: 'Show all matches',
       segmentNoMatch: (segment: string) => `No match in ${segment}, so every match is shown.`,
       freeTierNote: 'Connections stay on this computer until you sign in.',
-      signInLine: 'Sign in to Kunomax to use managed apps.',
+      signInLine: 'Sign in to Max to use managed apps.',
       signIn: 'Sign in',
       managedUnavailable: 'Managed apps are not available for this account yet.',
       writeFailed: 'That change was not saved.',
       refreshFailed: 'The tool list was not refreshed.',
-      disconnectNoAccount: 'Kunomax has no account to disconnect here. Refresh the page and try again.',
+      disconnectNoAccount: 'Max has no account to disconnect here. Refresh the page and try again.',
       disconnectRefused:
-        'Kunomax could not remove this sign-in right now. Turn the app off with the switch instead, or try again later.'
+        'Max could not remove this sign-in right now. Turn the app off with the switch instead, or try again later.'
     },
 
     add: {
@@ -195,18 +195,18 @@ export const en: Translations = {
     dialog: {
       disconnect: 'Disconnect',
       disconnectTitle: (name: string) => `Disconnect ${name}?`,
-      disconnectBody: 'Kunomax stops acting as this account. You can connect again at any time.',
+      disconnectBody: 'Max stops acting as this account. You can connect again at any time.',
       menuRefreshTools: 'Refresh tools',
       moreActions: 'More actions',
       removeServerTitle: (name: string) => `Remove ${name}?`,
       removeServerBody: 'The entry leaves mcp.json on this computer. Nothing else is deleted.',
-      appSwitch: (name: string) => `Kunomax can use ${name}`,
+      appSwitch: (name: string) => `Max can use ${name}`,
       providedByPlugin: (plugin: string) => `Provided by plugin ${plugin}`,
       openPlugins: 'Open the Plugins tab',
-      nousLine: 'Kunomax apps follow your account, not the profile.',
+      nousLine: 'Max apps follow your account, not the profile.',
       rulesReadOnly: 'Rules cannot be changed right now.',
       rulesAppOff: (name: string) => `Turn ${name} on to change its tools.`,
-      rulesSignIn: 'Sign in to change what Kunomax may do here.',
+      rulesSignIn: 'Sign in to change what Max may do here.',
       orgNote: (count: number) => `Your organisation turned ${count} ${count === 1 ? 'tool' : 'tools'} off.`,
       orgLink: 'Open the connectors admin',
       connectEnded: 'The sign-in did not finish.',
@@ -221,8 +221,8 @@ export const en: Translations = {
 
     tools: {
       title: 'Tools',
-      summaryTitle: (name: string) => `What Kunomax may do with ${name}`,
-      summaryPreviewTitle: (name: string) => `What Kunomax could do with ${name} once you connect`,
+      summaryTitle: (name: string) => `What Max may do with ${name}`,
+      summaryPreviewTitle: (name: string) => `What Max could do with ${name} once you connect`,
       summaryCount: (count: number) => `${count} tool${count === 1 ? '' : 's'}`,
       summaryAllTools: 'All tools',
       summaryOther: 'Other',
@@ -255,11 +255,11 @@ export const en: Translations = {
       needsAuthBody: 'The sign-in stays on this computer. Nothing leaves it.',
       retry: 'Retry',
       goneTitle: (name: string) => `${name} left the catalog.`,
-      goneBody: 'Kunomax cannot call it any more. The row stays until you remove it, so nothing vanishes.',
+      goneBody: 'Max cannot call it any more. The row stays until you remove it, so nothing vanishes.',
       remove: 'Remove',
       offTitle: (name: string) => `${name} is off.`,
       offBody: 'Turn it on with the switch above to read the tools it brings.',
-      signedOutTitle: 'Sign in to Kunomax to read the tool list.',
+      signedOutTitle: 'Sign in to Max to read the tool list.',
       signedOutBody: 'Your servers on this computer are unaffected.',
       conflictTitle: 'Someone changed this rule while you were editing.',
       // Two sentences at most, and the second says the work is still here.
@@ -299,7 +299,7 @@ export const en: Translations = {
 
   sessionImport: {
     title: 'Continue from another app',
-    subtitle: 'Bring a conversation into Kunomax and pick up where you left off.',
+    subtitle: 'Bring a conversation into Max and pick up where you left off.',
     action: 'Import session',
     readingFrom: 'Reading from',
     connectedComputer: 'the connected computer',
@@ -317,18 +317,18 @@ export const en: Translations = {
     more: 'Load more sessions',
     messages: 'messages',
     choose: 'A conversation worth continuing',
-    chooseHelp: 'Choose a session to read its history before bringing it into Kunomax.',
+    chooseHelp: 'Choose a session to read its history before bringing it into Max.',
     previewLoading: 'Opening preview',
     previewError: 'Preview unavailable',
     previewHelp: 'The source may have moved or changed. Refresh the list and try again.',
     previewLimit: 'Preview shortened for readability. The complete conversation is imported.',
     you: 'You',
-    snapshot: 'This conversation is already in Kunomax. Open your existing copy to continue.',
+    snapshot: 'This conversation is already in Max. Open your existing copy to continue.',
     copyNotice:
       'Copies conversation text. Source files stay unchanged. Tool output and reasoning are not carried over.',
     importing: 'Importing…',
-    open: 'Open in Kunomax',
-    continue: 'Continue in Kunomax',
+    open: 'Open in Max',
+    continue: 'Continue in Max',
     importError: 'Could not import this conversation.'
   },
   common: {
@@ -415,17 +415,17 @@ export const en: Translations = {
     compressDeferredDone: 'Context compression finished',
     backendOutOfDateTitle: 'Backend out of date',
     backendOutOfDateMessage:
-      'Your Kunomax backend is older than this desktop build and may not work correctly. Update to align them.',
-    desktopOutOfDateTitle: 'Kunomax app out of date',
+      'Your Max backend is older than this desktop build and may not work correctly. Update to align them.',
+    desktopOutOfDateTitle: 'Max app out of date',
     desktopOutOfDateMessage:
-      'This Kunomax app is older than the backend it is connected to and may not work correctly. Update the app to align them.',
+      'This Max app is older than the backend it is connected to and may not work correctly. Update the app to align them.',
     updateDesktopApp: 'Update app',
     installMethodUnsupportedTitle: 'Unsupported install method',
-    updateKunomax: 'Update Kunomax',
+    updateMax: 'Update Max',
     updateReadyTitle: 'Update ready',
     updateReadyMessage: count => `${count} new change${count === 1 ? '' : 's'} available.`,
     updateReadyMessageUnknown: 'A new update is available.',
-    updateReadyMessageAppInstaller: 'A new version of Kunomax is ready. Update now and Windows will finish it for you.',
+    updateReadyMessageAppInstaller: 'A new version of Max is ready. Update now and Windows will finish it for you.',
     seeWhatsNew: "See what's new",
     mcp: {
       needsAuthTitle: 'MCP server needs re-authentication',
@@ -440,18 +440,18 @@ export const en: Translations = {
     },
     configIssues: {
       title: 'Problems in config.yaml',
-      message: count => `Kunomax found ${count} problem${count === 1 ? '' : 's'} in config.yaml. Those settings may be ignored until they are fixed.`
+      message: count => `Max found ${count} problem${count === 1 ? '' : 's'} in config.yaml. Those settings may be ignored until they are fixed.`
     },
     errors: {
       elevenLabsNeedsKey: 'Voice input needs an ElevenLabs key. Add one in Settings → Keys.',
       noSttProvider: 'No speech-to-text provider is ready for this agent. Choose one in Settings → Voice.',
       elevenLabsRejectedKey: "ElevenLabs didn't accept your API key. Update it in Settings → Keys, then try again.",
       diskFull: 'Disk full — free some space, then try again.',
-      storageFailure: "Kunomax couldn't save to its data folder. Open Maintenance to check and repair it.",
+      storageFailure: "Max couldn't save to its data folder. Open Maintenance to check and repair it.",
       gatewayAuthFailed:
-        'This Kunomax no longer accepts your saved sign-in. Open Gateways and sign in again (or paste a new access token), then retry.',
+        'This Max no longer accepts your saved sign-in. Open Gateways and sign in again (or paste a new access token), then retry.',
       methodNotAllowed:
-        "Kunomax' background service is out of step with the app, probably after an update. Restart it to fix this.",
+        "Max' background service is out of step with the app, probably after an update. Restart it to fix this.",
       microphonePermission: 'Microphone permission was denied.',
       tooLarge: 'The error message was too large to show.',
       errorPage: (status: null | number) =>
@@ -461,18 +461,18 @@ export const en: Translations = {
       openaiRejectedApiKey: "OpenAI didn't accept your API key. Update it in Settings → Keys, then try again.",
       openaiTtsNeedsKey: 'Voice needs an OpenAI key. Add one in Settings → Keys.',
       codeSkewRestartRequired:
-        'Kunomax was updated but is still running the old version. Restart it to finish the update.',
+        'Max was updated but is still running the old version. Restart it to finish the update.',
       rpcOutOfSync: 'The app and the backend are on different versions. Update both.',
-      gatewayNoReply: 'Kunomax is taking too long to answer. It may be busy; try again in a moment.',
-      gatewayDisconnected: 'Lost the connection to Kunomax. It reconnects on its own; try again in a moment.',
-      gatewayConnectionChanged: 'Kunomax reconnected while this was in progress. Try again.',
-      gatewayNotConnected: "Kunomax isn't connected yet. Try again in a moment.",
-      gatewayUnreachable: "Can't reach Kunomax. Make sure it's running, then try again.",
-      gatewayRestarting: 'Kunomax is restarting. Try again in a moment.',
-      restartKunomaxFailed: "Couldn't restart Kunomax"
+      gatewayNoReply: 'Max is taking too long to answer. It may be busy; try again in a moment.',
+      gatewayDisconnected: 'Lost the connection to Max. It reconnects on its own; try again in a moment.',
+      gatewayConnectionChanged: 'Max reconnected while this was in progress. Try again.',
+      gatewayNotConnected: "Max isn't connected yet. Try again in a moment.",
+      gatewayUnreachable: "Can't reach Max. Make sure it's running, then try again.",
+      gatewayRestarting: 'Max is restarting. Try again in a moment.',
+      restartMaxFailed: "Couldn't restart Max"
     },
     actions: {
-      restartKunomax: 'Restart Kunomax',
+      restartMax: 'Restart Max',
       openKeys: 'Open Keys',
       openGateways: 'Open Gateways',
       openMaintenance: 'Open Maintenance',
@@ -484,7 +484,7 @@ export const en: Translations = {
       autoFallback: (engine, vendor, next) => `${engine} didn't start with your ${vendor} account, so Auto is using ${next} for this call.`,
       authFallbackQuota: (engine, account, vendor) => `Your ${account} voice allowance is used up, so this ${engine} call runs on your ${vendor} API key (billed per minute).`,
       authFallbackRefused: (engine, account, vendor) => `Your ${account} plan refused ${engine}, so this call runs on your ${vendor} API key (billed per minute).`,
-      authFallbackToNous: (engine, account, vendor, fromKey) => (fromKey ? `Your ${vendor} API key couldn't take this ${engine} call, so it runs on your Kunomax credits (billed per second).` : `Your ${account} plan couldn't take this ${engine} call, so it runs on your Kunomax credits (billed per second).`),
+      authFallbackToNous: (engine, account, vendor, fromKey) => (fromKey ? `Your ${vendor} API key couldn't take this ${engine} call, so it runs on your Max credits (billed per second).` : `Your ${account} plan couldn't take this ${engine} call, so it runs on your Max credits (billed per second).`),
       subscriptionRefused: (engine, account, vendor, hasKey) => hasKey ? `${engine} couldn't start on your ${account} plan: its voice allowance is used up or voice isn't included. Switch ${engine} to your ${vendor} API key to keep talking.` : `${engine} couldn't start on your ${account} plan: its voice allowance is used up or voice isn't included. Add an ${vendor} API key to keep talking.`,
       useApiKey: vendor => `Use ${vendor} API key`,
       microphoneAccessDenied: 'Microphone access denied.',
@@ -503,7 +503,7 @@ export const en: Translations = {
       ackDefault: 'One moment.',
       ackSteer: 'Got it, adding that.',
       ackWeb: 'Checking that now.',
-      promptApproval: what => `Kunomax wants to ${what}. Should it go ahead? Say yes or no.`,
+      promptApproval: what => `Max wants to ${what}. Should it go ahead? Say yes or no.`,
       promptChoices: list => `Your options: ${list}.`,
       fullAnswerInChat: 'The full answer is in the chat.',
       progressCode: 'Still on it, working through the details now.',
@@ -530,7 +530,7 @@ export const en: Translations = {
       liveEndedSessionLimit: 'The live voice call reached the service\'s 10-minute limit.',
       liveCallAgain: 'Call again',
       liveError: 'Live voice',
-      liveDelegationFailed: 'Could not hand the request to Kunomax',
+      liveDelegationFailed: 'Could not hand the request to Max',
       liveUnavailable: reason => `Live voice chat is not available: ${reason}. Using speech-to-text instead.`
     },
     native: {
@@ -548,8 +548,8 @@ export const en: Translations = {
       denyAction: 'Deny',
       inputTitle: 'Input needed',
       inputTitleNamed: session => `Input needed — ${session}`,
-      inputBody: 'Kunomax is waiting for your response.',
-      turnDoneTitle: 'Kunomax finished',
+      inputBody: 'Max is waiting for your response.',
+      turnDoneTitle: 'Max finished',
       turnDoneBody: 'Message complete.',
       turnErrorTitle: 'Turn failed',
       backgroundDoneTitle: 'Background task finished',
@@ -563,9 +563,9 @@ export const en: Translations = {
   ...enBilling,
 
   sendDiagnostics: {
-    title: 'Send diagnostics to Kunomax',
+    title: 'Send diagnostics to Max',
     privacyNotice:
-      'This uploads a debug bundle to Kunomax-internal storage (not a public paste). It includes system info (OS, versions, provider, which API keys are configured — never the keys themselves) and full agent, gateway, and desktop logs (up to 512 KB each), which likely contain conversation content, tool outputs, and file paths. Secrets are redacted before upload. The bundle is viewable only by Kunomax staff and allowlisted Discord moderators, and auto-deletes after 14 days.',
+      'This uploads a debug bundle to Max-internal storage (not a public paste). It includes system info (OS, versions, provider, which API keys are configured — never the keys themselves) and full agent, gateway, and desktop logs (up to 512 KB each), which likely contain conversation content, tool outputs, and file paths. Secrets are redacted before upload. The bundle is viewable only by Max staff and allowlisted Discord moderators, and auto-deletes after 14 days.',
     upload: 'Upload',
     uploading: 'Uploading…',
     cancel: 'Cancel',
@@ -577,11 +577,11 @@ export const en: Translations = {
       'Your bundle was uploaded privately. Share the link below in your support thread so the team can see your logs.',
     failedTitle: 'Upload failed',
     failedHint:
-      'You can also run `kunomax debug share --nous` from a terminal, or `kunomax debug share --local` to print the report without uploading.',
+      'You can also run `max debug share --nous` from a terminal, or `max debug share --local` to print the report without uploading.',
     handoffLead: 'Pick up the discussion in:',
     links: {
       github: 'GitHub Issues',
-      portal: 'Kunomax Portal Support',
+      portal: 'Max Portal Support',
       discord: 'Discord'
     }
   },
@@ -809,7 +809,7 @@ export const en: Translations = {
     exportConfig: 'Export config',
     importConfig: 'Import config',
     resetToDefaults: 'Reset to defaults',
-    resetConfirm: 'Reset all settings to Kunomax defaults?',
+    resetConfirm: 'Reset all settings to Max defaults?',
     exportFailed: 'Export failed',
     resetFailed: 'Reset failed',
     pluginPages: {
@@ -862,7 +862,7 @@ export const en: Translations = {
         repoLabel: 'Repository',
         verified: 'Verified',
         unverified: 'Unverified',
-        reviewedByNous: 'Reviewed by Kunomax.',
+        reviewedByNous: 'Reviewed by Max.',
         installsAndEnables: profile => `Installs for ${profile} and turns on right away.`,
         installsOnly: profile => `Installs for ${profile}.`,
         advanced: 'Advanced',
@@ -919,7 +919,7 @@ export const en: Translations = {
         desktopSuccess: name => `Desktop plugin ${name} installed`,
         agentFailed: 'Agent plugin install failed',
         installUncertain:
-          'Kunomax stopped waiting for the install result, but the plugin may still be installing. Close this dialog and use Rescan in Plugins before trying Install again.',
+          'Max stopped waiting for the install result, but the plugin may still be installing. Close this dialog and use Rescan in Plugins before trying Install again.',
         desktopFailed: 'Desktop plugin install failed',
         missingEnv: (name, vars) =>
           `${name} is installed but needs a key before it can work: ${vars}. Add it now, or the plugin's tools will fail.`
@@ -978,11 +978,11 @@ export const en: Translations = {
       keepSecretPlaceholder: 'Leave blank to keep',
       editOutdated: 'This item changed. Close and reopen it to edit the latest version.',
       editUnsupported:
-        'This Kunomax version can’t edit saved items yet. Update Kunomax, or delete this item and add it again.',
+        'This Max version can’t edit saved items yet. Update Max, or delete this item and add it again.',
       otpField: 'Authenticator key',
       otpPlaceholder: 'Base32 secret or otpauth:// link',
       otpHint:
-        'The "setup key" the site shows when you enable 2FA. With it saved, Kunomax generates the codes itself.',
+        'The "setup key" the site shows when you enable 2FA. With it saved, Max generates the codes itself.',
       twoFactorBadge: '2FA auto',
       deleteTitle: 'Delete this item?',
       deleteDescription: label => `"${label}" will be removed. This cannot be undone.`,
@@ -993,11 +993,11 @@ export const en: Translations = {
           'Installed password managers are picked up automatically. The agent asks you to unlock one the first time it needs a login from it (once per session); only a session token stays in memory, and the agent never sees your master password or any login.',
         toggleFailed: 'Could not update password manager',
         notInstalled: name =>
-          `Not detected. Install the ${name} command-line tool and sign in to it; Kunomax picks it up automatically.`,
-        disabledDesc: 'Detected but turned off for Kunomax.',
+          `Not detected. Install the ${name} command-line tool and sign in to it; Max picks it up automatically.`,
+        disabledDesc: 'Detected but turned off for Max.',
         lockedDesc: 'Detected. The agent will ask you to unlock it when it needs a login, or unlock now.',
         unlockedDesc:
-          'Stays unlocked until you select Lock or Kunomax stops running, so scheduled jobs and chats keep access. Interactive 1Password sessions can expire sooner.',
+          'Stays unlocked until you select Lock or Max stops running, so scheduled jobs and chats keep access. Interactive 1Password sessions can expire sooner.',
         statusLocked: 'Locked',
         statusNotDetected: 'Not detected',
         statusOff: 'Off',
@@ -1024,7 +1024,7 @@ export const en: Translations = {
       advanced: 'Advanced'
     },
     searchPlaceholder: {
-      about: 'About Kunomax Desktop',
+      about: 'About Max Desktop',
       config: 'Search settings...',
       gateway: 'Gateway connection...',
       keys: 'Search API keys...',
@@ -1050,7 +1050,7 @@ export const en: Translations = {
       title: 'Appearance',
       intro: 'Desktop-only. Mode is brightness; theme is palette and chat chrome.',
       colorMode: 'Color Mode',
-      colorModeDesc: 'Pick a fixed mode or let Kunomax follow your system setting.',
+      colorModeDesc: 'Pick a fixed mode or let Max follow your system setting.',
       toolViewTitle: 'Tool Call Display',
       toolViewDesc: 'Product hides raw tool payloads; Technical shows full input/output.',
       hideCodeDiffsTitle: 'Hide code diffs',
@@ -1128,14 +1128,14 @@ export const en: Translations = {
       modelPricingTitle: 'Model Pricing',
       modelPricingDesc: 'Show input, output, and cache-read prices per million tokens in the model picker.',
       reactionsTitle: 'Message Reactions',
-      reactionsDesc: 'iMessage-style emoji tapbacks — react to messages, and Kunomax can react to yours.',
+      reactionsDesc: 'iMessage-style emoji tapbacks — react to messages, and Max can react to yours.',
       tipsTitle: 'In-App Tips',
       tipsDesc:
-        'Occasional hints from the app and Kunomax. Each tip appears once. Turns off automatically after your first 30 days; you can turn it back on.',
+        'Occasional hints from the app and Max. Each tip appears once. Turns off automatically after your first 30 days; you can turn it back on.',
       tipsReset: (count: number) => `Show ${count} ${count === 1 ? 'tip' : 'tips'} again`,
       toursTitle: 'Guided Tours',
       toursDesc:
-        'Let Kunomax spotlight each step as it guides you through the app. Turns off automatically after your first 30 days; you can turn it back on.',
+        'Let Max spotlight each step as it guides you through the app. Turns off automatically after your first 30 days; you can turn it back on.',
       composerPopoutTitle: 'Floating Composer',
       composerPopoutDesc: 'Allow dragging the composer out of its dock. When off, it stays docked at the bottom.',
       fileBrowserTitle: 'File Browser',
@@ -1175,9 +1175,9 @@ export const en: Translations = {
       pet: {
         title: 'Pet',
         intro:
-          'Adopt an animated petdex mascot that floats over the app and reacts to what Kunomax is doing — running while tools execute, celebrating on success, sulking on errors.',
+          'Adopt an animated petdex mascot that floats over the app and reacts to what Max is doing — running while tools execute, celebrating on success, sulking on errors.',
         restartHint:
-          'Pets need a quick restart — the running app started before this feature was added. Quit and reopen Kunomax, then come back here.',
+          'Pets need a quick restart — the running app started before this feature was added. Quit and reopen Max, then come back here.',
         scaleTitle: 'Size',
         scaleDesc: 'Resize the floating mascot. Applies everywhere instantly.',
         roamTitle: 'Roam',
@@ -1266,13 +1266,13 @@ export const en: Translations = {
       updates: 'Updates',
       channel: enUpdateChannel,
       prestageTitle: 'Prepare updates in the background',
-      prestageDesc: 'Download and stage app updates while Kunomax runs so restarting takes seconds.',
+      prestageDesc: 'Download and stage app updates while Max runs so restarting takes seconds.',
       prestageFailed: 'Could not save background update setting'
     },
     config: {
       minimizeToTrayTitle: 'Minimize to tray',
       minimizeToTrayDesc:
-        'Minimize windows or close the main window to hide them in the system tray (menu bar on macOS) and keep Kunomax running. Use Quit Kunomax from the tray menu or Cmd+Q to exit. Off by default; applies only to this device.',
+        'Minimize windows or close the main window to hide them in the system tray (menu bar on macOS) and keep Max running. Use Quit Max from the tray menu or Cmd+Q to exit. Off by default; applies only to this device.',
       minimizeToTrayUnavailable:
         'The system tray is unavailable. Windows will minimize and close normally. Turn this off and on to retry.',
       none: 'None',
@@ -1284,7 +1284,7 @@ export const en: Translations = {
       searchPlaceholder: 'Search…',
       noResults: 'No results found',
       systemDefault: 'System default',
-      loading: 'Loading Kunomax configuration...',
+      loading: 'Loading Max configuration...',
       emptyTitle: 'Nothing to configure',
       emptyDesc: 'This section has no adjustable settings.',
       failedLoad: 'Settings failed to load',
@@ -1322,27 +1322,27 @@ export const en: Translations = {
       description:
         'Tap and release ⌘ + Option on Mac, or Ctrl + Alt on Windows/Linux, to bring the HUD forward from any app. Off by default; applies only to this device.',
       permission:
-        'Allow Kunomax in System Settings → Privacy & Security → Input Monitoring, then retry. This gesture does not record keystrokes or capture your screen.',
+        'Allow Max in System Settings → Privacy & Security → Input Monitoring, then retry. This gesture does not record keystrokes or capture your screen.',
       unavailable:
-        'The HUD gesture helper could not start or stopped unexpectedly. Retry, or restart Kunomax. The existing HUD shortcut still works inside Kunomax.',
+        'The HUD gesture helper could not start or stopped unexpectedly. Retry, or restart Max. The existing HUD shortcut still works inside Max.',
       missingHelper:
-        'This Kunomax installation is missing the HUD gesture helper. Update or reinstall Kunomax, then retry.',
+        'This Max installation is missing the HUD gesture helper. Update or reinstall Max, then retry.',
       unsupportedSession:
         'This desktop session does not support global modifier taps. Linux requires X11; Wayland is not supported.'
     },
     screenshot: {
       enabledTitle: 'Screenshot shortcut',
       enabledDesc:
-        'Press both Command keys together from any app to capture its frontmost window and attach it to your current Kunomax draft. Never sends automatically. Off by default; applies only to this Mac. Window contents may be sensitive — review the attachment before sending.',
+        'Press both Command keys together from any app to capture its frontmost window and attach it to your current Max draft. Never sends automatically. Off by default; applies only to this Mac. Window contents may be sensitive — review the attachment before sending.',
       statusTitle: 'Screenshot shortcut status',
       checking: 'Checking screenshot shortcut…',
       disabled: 'Screenshot shortcut is off.',
       starting: 'Starting the shortcut listener. It is not ready yet.',
       ready: 'Shortcut is ready. Screenshots attach to your current draft without sending.',
       inputPermission:
-        'Input Monitoring permission lets Kunomax detect both Command keys while another app is active. Allow Kunomax in System Settings → Privacy & Security → Input Monitoring, then return here and retry.',
+        'Input Monitoring permission lets Max detect both Command keys while another app is active. Allow Max in System Settings → Privacy & Security → Input Monitoring, then return here and retry.',
       screenPermission:
-        'Screen Recording permission lets Kunomax capture the frontmost app window when you use this shortcut. Allow Kunomax in System Settings → Privacy & Security → Screen Recording, then return here and retry. Restart Kunomax if macOS asks.',
+        'Screen Recording permission lets Max capture the frontmost app window when you use this shortcut. Allow Max in System Settings → Privacy & Security → Screen Recording, then return here and retry. Restart Max if macOS asks.',
       openSettings: 'Open System Settings',
       retry: 'Retry',
       unavailable: 'The screenshot shortcut is unavailable. Retry, or turn it off.',
@@ -1356,14 +1356,14 @@ export const en: Translations = {
     quickEntry: {
       enabledTitle: 'Quick Entry',
       enabledDesc:
-        'Summon a small composer from anywhere with a global shortcut and fire a prompt without opening Kunomax.',
+        'Summon a small composer from anywhere with a global shortcut and fire a prompt without opening Max.',
       shortcutTitle: 'Quick Entry shortcut',
       shortcutDesc: 'Needs at least one modifier, e.g. CommandOrControl+Shift+Space.',
       active: 'Shortcut is active.',
       takenBy: 'Another app already uses this shortcut — pick a different one.',
       invalidShortcut: 'Not a valid shortcut. Include at least one modifier key.',
-      ask: 'Ask Kunomax…',
-      disconnected: 'Not connected — open Kunomax to reconnect',
+      ask: 'Ask Max…',
+      disconnected: 'Not connected — open Max to reconnect',
       sendTo: 'Send to',
       targetSession: 'Target chat',
       currentChat: 'Current chat',
@@ -1378,8 +1378,8 @@ export const en: Translations = {
       windowRemove: 'Remove window',
       windowCaptureFailed: 'That window is closed or could not be captured. Nothing was attached.',
       windowExpired: 'That window list is out of date. Search again.',
-      windowPermission: 'Allow Screen Recording for Kunomax to capture another app’s window.',
-      windowOwnerUnavailable: 'Kunomax can’t verify which app owns these windows. Try a window from another app.',
+      windowPermission: 'Allow Screen Recording for Max to capture another app’s window.',
+      windowOwnerUnavailable: 'Max can’t verify which app owns these windows. Try a window from another app.',
       windowX11FrameUnavailable: 'Cannot verify X11 window frames. Use a window manager that gives each window its own frame, or send text only.',
       windowX11Unavailable: 'Cannot list windows. Check that X11 or XWayland is running and xprop and xwininfo are installed.',
       windowListFailed: 'Could not list open windows.',
@@ -1409,7 +1409,7 @@ export const en: Translations = {
     connections: {
       title: 'Registered gateways',
       intro:
-        'Manage this device and every Kunomax gateway it can reach through remote, SSH, or Cloud connections.',
+        'Manage this device and every Max gateway it can reach through remote, SSH, or Cloud connections.',
       stagedNote:
         'Every gateway stays connected. Profiles, chats, messaging, and cron jobs stay with their gateway, and Sessions can show all of them at once.',
       launchModeTitle: 'At startup, return to Sessions on the last-used gateway',
@@ -1436,10 +1436,10 @@ export const en: Translations = {
       updateAllRunning: 'Updating all instances…',
       updateAllDone: 'Updates dispatched',
       updateAllFailed: 'Update fan-out failed',
-      updateAllConfirmTitle: 'Update Kunomax everywhere?',
+      updateAllConfirmTitle: 'Update Max everywhere?',
       updateAllConfirmDesc:
-        'Kunomax updates and restarts on each of these. Turns running on them stop until it is back.',
-      updateSkippedCloud: 'Managed by Kunomax Cloud',
+        'Max updates and restarts on each of these. Turns running on them stop until it is back.',
+      updateSkippedCloud: 'Managed by Max Cloud',
       updateSkippedTargetChanged: 'Not updated: it now points at a different address than the one you confirmed',
       updateUpToDate: 'Up to date',
       updateAvailableShort: 'Update available',
@@ -1447,12 +1447,12 @@ export const en: Translations = {
       updateAllUnknown: 'Couldn’t check, so it is left as is',
       kindLocal: 'Local',
       kindRemote: 'Remote gateway',
-      kindCloud: 'Kunomax Cloud',
+      kindCloud: 'Max Cloud',
       kindSsh: 'SSH',
-      kindLocalDesc: 'The Kunomax runtime managed by this app.',
-      kindRemoteDesc: 'A Kunomax gateway reachable over HTTP(S) — LAN, Tailscale, or the internet.',
-      kindCloudDesc: 'A Kunomax Cloud machine, saved automatically once you sign in.',
-      kindSshDesc: 'A Kunomax install reached over SSH.',
+      kindLocalDesc: 'The Max runtime managed by this app.',
+      kindRemoteDesc: 'A Max gateway reachable over HTTP(S) — LAN, Tailscale, or the internet.',
+      kindCloudDesc: 'A Max Cloud machine, saved automatically once you sign in.',
+      kindSshDesc: 'A Max install reached over SSH.',
       labelTitle: 'Name',
       labelDesc: 'Required. Shown everywhere this instance appears; must be unique (e.g. “Homelab”, “Work laptop”).',
       labelPlaceholder: 'Homelab',
@@ -1460,7 +1460,7 @@ export const en: Translations = {
       sshHostTitle: 'SSH host',
       headersTitle: 'Extra gateway headers',
       headersDesc:
-        'Sent with every HTTP and WebSocket request to this gateway — for access proxies such as Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Values are stored encrypted. Headers Kunomax manages (Authorization, Cookie, Host…) are ignored.',
+        'Sent with every HTTP and WebSocket request to this gateway — for access proxies such as Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Values are stored encrypted. Headers Max manages (Authorization, Cookie, Host…) are ignored.',
       headerValuePlaceholder: 'Value',
       headerValueSaved: 'Saved — leave blank to keep',
       headerAdd: 'Add header',
@@ -1471,7 +1471,7 @@ export const en: Translations = {
       sameBackendHint: (label: string) => `Same backend as “${label}”`,
       localAddHint: 'Local is unavailable: the managed local connection already exists (there is only ever one).',
       cloudAddHint:
-        'Tip: signing in under Kunomax Cloud above adds your machines automatically — use this form only to register a known machine URL by hand.',
+        'Tip: signing in under Max Cloud above adds your machines automatically — use this form only to register a known machine URL by hand.',
       save: 'Save connection',
       saving: 'Saving…',
       cancel: 'Cancel',
@@ -1501,26 +1501,26 @@ export const en: Translations = {
       title: 'Gateway Connection',
       envOverride: 'env override',
       intro:
-        'Local by default. Use remote when this app should drive a Kunomax backend elsewhere. Gateway connections are machine-level; profiles are discovered from the gateways you connect.',
-      envOverrideTitle: 'This connection was fixed by the way Kunomax was launched.',
+        'Local by default. Use remote when this app should drive a Max backend elsewhere. Gateway connections are machine-level; profiles are discovered from the gateways you connect.',
+      envOverrideTitle: 'This connection was fixed by the way Max was launched.',
       envOverrideDesc:
-        'A startup setting outside the app chose this connection, so the options below are read-only. Restart Kunomax without that setting — or ask whoever set it up — to change it here.',
+        'A startup setting outside the app chose this connection, so the options below are read-only. Restart Max without that setting — or ask whoever set it up — to change it here.',
       modeTitle: 'Connection mode',
       localTitle: 'Local gateway',
-      localDesc: 'Start a private Kunomax backend on localhost. This is the default and works offline.',
+      localDesc: 'Start a private Max backend on localhost. This is the default and works offline.',
       remoteTitle: 'Remote gateway',
-      remoteDesc: 'Connect this desktop shell to a remote Kunomax backend.',
+      remoteDesc: 'Connect this desktop shell to a remote Max backend.',
       remoteAuthHint: 'Hosted gateways use OAuth or a username and password; self-hosted ones may use a session token.',
-      cloudTitle: 'Kunomax Cloud',
-      cloudDesc: 'Sign in once to Kunomax Cloud and pick from the agents on your account — no URL to paste.',
+      cloudTitle: 'Max Cloud',
+      cloudDesc: 'Sign in once to Max Cloud and pick from the agents on your account — no URL to paste.',
       ...enCloudSignIn,
       cloudConnectFailed: 'Could not connect to that agent',
-      cloudSignInFailed: 'Kunomax Cloud sign-in failed',
+      cloudSignInFailed: 'Max Cloud sign-in failed',
       remoteUrlTitle: 'Remote URL',
-      remoteUrlDesc: 'Base URL for the remote dashboard backend. Path prefixes are supported, for example /kunomax.',
+      remoteUrlDesc: 'Base URL for the remote dashboard backend. Path prefixes are supported, for example /max.',
       probing: 'Checking how this gateway authenticates…',
       probeError:
-        "Kunomax can't reach that address. Check the URL and that the other computer is running Kunomax — sign-in options appear once it answers.",
+        "Max can't reach that address. Check the URL and that the other computer is running Max — sign-in options appear once it answers.",
       signedIn: 'Signed in',
       signIn: 'Sign in',
       signOut: 'Sign out',
@@ -1561,9 +1561,9 @@ export const en: Translations = {
       enterUrlFirst: 'Enter a remote URL first.',
       restartingTitle: 'Gateway connection restarting',
       savedTitle: 'Gateway settings saved',
-      restartingMessage: 'Kunomax Desktop will reconnect using the saved settings — the shell stays open.',
+      restartingMessage: 'Max Desktop will reconnect using the saved settings — the shell stays open.',
       savedMessage: 'Saved for the next restart.',
-      connectedTo: (baseUrl, version) => `Connected to ${baseUrl}${version ? ` · Kunomax ${version}` : ''}`,
+      connectedTo: (baseUrl, version) => `Connected to ${baseUrl}${version ? ` · Max ${version}` : ''}`,
       reachableTitle: 'Remote gateway reachable',
       signedOutTitle: 'Signed out',
       signOutUnconfirmed: 'Signed out locally. Remote sign-out was not confirmed.',
@@ -1576,7 +1576,7 @@ export const en: Translations = {
       saveFailed: 'Could not save gateway settings',
       sshTitle: 'Connect via SSH',
       sshDesc:
-        'Kunomax is launched on the remote over SSH and tunneled to this app — nothing to start or expose yourself. Requires working key-based SSH access to the host.',
+        'Max is launched on the remote over SSH and tunneled to this app — nothing to start or expose yourself. Requires working key-based SSH access to the host.',
       sshTrustHint: 'The first presented host key is trusted and pinned; later changes fail closed.',
       sshHostTitle: 'Host',
       sshHostDesc: 'user@host, or a Host alias from ~/.ssh/config.',
@@ -1591,28 +1591,28 @@ export const en: Translations = {
       sshPortDesc: 'Blank = 22 or the ~/.ssh/config port.',
       sshKeyTitle: 'Identity file',
       sshKeyDesc: 'Private key path. Blank = ssh-agent or ~/.ssh/config.',
-      sshKunomaxPathTitle: 'Kunomax path (optional)',
-      sshKunomaxPathDesc: 'Full path to the remote kunomax binary. Blank = auto-detect.',
-      sshKunomaxPathPlaceholder: 'auto-detect',
+      sshMaxPathTitle: 'Max path (optional)',
+      sshMaxPathDesc: 'Full path to the remote max binary. Blank = auto-detect.',
+      sshMaxPathPlaceholder: 'auto-detect',
       sshTestConnection: 'Test SSH',
       sshConnect: 'Connect',
       sshButtonsHint: 'Save applies on the next launch. Connect reconnects now.',
-      sshReachable: (host, platform) => `Reachable: ${host} (${platform}) — Kunomax found`,
+      sshReachable: (host, platform) => `Reachable: ${host} (${platform}) — Max found`,
       sshIncompleteHost: 'Enter an SSH host before connecting.',
       sshErrUnreachable: 'Could not reach that host over SSH. Check the host, port, and your network.',
       sshErrAuth:
-        'SSH authentication failed. Load your key into the ssh-agent (ssh-add) or set an IdentityFile in ~/.ssh/config — Kunomax runs ssh non-interactively.',
+        'SSH authentication failed. Load your key into the ssh-agent (ssh-add) or set an IdentityFile in ~/.ssh/config — Max runs ssh non-interactively.',
       sshErrHostKey:
         'The host key has CHANGED since you last connected. Verify this is expected, then run ssh-keygen -R <host> and reconnect.',
       sshErrNotInstalled:
-        'Kunomax is not installed on the remote host. Install it there (curl -fsSL https://kunomax.cc.cd/install.sh | sh) or set the Kunomax path.',
+        'Max is not installed on the remote host. Install it there (curl -fsSL https://max.cc.cd/install.sh | sh) or set the Max path.',
       sshErrPlatform:
-        'Unsupported remote platform. Kunomax Desktop SSH mode supports Linux, macOS, and Windows remote hosts.',
+        'Unsupported remote platform. Max Desktop SSH mode supports Linux, macOS, and Windows remote hosts.',
       sshRetryPaused: (seconds: number) => `Retry paused for ${seconds} s.`,
       sshErrTimeout: 'SSH connection timed out. The host may be unreachable or asleep.',
-      sshErrUpdateRequired: 'Update Kunomax on the remote host before connecting with Desktop SSH.',
+      sshErrUpdateRequired: 'Update Max on the remote host before connecting with Desktop SSH.',
       sshErrInteractiveAuth:
-        'Tailscale SSH requires an interactive browser check. In Terminal, run `ssh <host> true`, complete the check, then retry — Kunomax runs SSH non-interactively.',
+        'Tailscale SSH requires an interactive browser check. In Terminal, run `ssh <host> true`, complete the check, then retry — Max runs SSH non-interactively.',
       sshErrUnknown: 'SSH connection failed.'
     },
     keys: {
@@ -1621,7 +1621,7 @@ export const en: Translations = {
       empty: 'Nothing configured in this category yet.',
       customTitle: 'Custom Keys',
       customHint:
-        'Environment variables in .env that Kunomax doesn\'t define itself. Use them for skills, scripts, MCP servers or your own tools.',
+        'Environment variables in .env that Max doesn\'t define itself. Use them for skills, scripts, MCP servers or your own tools.',
       addCustomKey: 'Add a custom key',
       customKeyName: 'Variable name',
       customKeyNamePlaceholder: 'e.g. MY_SERVICE_API_KEY',
@@ -1672,7 +1672,7 @@ export const en: Translations = {
       noOutput: 'No output yet.',
       deepLinkTitle: 'Add MCP server?',
       deepLinkDescription:
-        'A link asked to add this MCP server to Kunomax. Review the exact configuration below — it comes from the link, not from Kunomax.',
+        'A link asked to add this MCP server to Max. Review the exact configuration below — it comes from the link, not from Max.',
       deepLinkStdioWarning:
         'This server runs a local process on your machine with the command shown below. Only continue if you trust its source.',
       deepLinkConfirm: 'Add server',
@@ -1693,13 +1693,13 @@ export const en: Translations = {
       usageLabel: label => `${label} usage`,
       freeTier: {
         signIn: 'Sign in',
-        title: "You're on the Kunomax free tier",
-        message: 'Sign in with a Kunomax account to unlock more models and tools.',
+        title: "You're on the Max free tier",
+        message: 'Sign in with a Max account to unlock more models and tools.',
         caption:
           'Runs on nous/welcome with connectors included. Signing in keeps your connectors and adds the tools that need an account and every other model.',
-        name: 'Kunomax · free tier',
+        name: 'Max · free tier',
         footnote:
-          'The free tier has no balance and nothing to pay. Payment and usage appear when you sign in with a Kunomax account.',
+          'The free tier has no balance and nothing to pay. Payment and usage appear when you sign in with a Max account.',
         plan: 'Free tier',
         model: 'Model',
         connectors: 'Connectors',
@@ -1792,7 +1792,7 @@ export const en: Translations = {
       },
       keepGoingOnCredits: {
         title: 'Keep going on credits',
-        description: 'Use your credits when included usage runs out. Off: Kunomax waits for the reset.',
+        description: 'Use your credits when included usage runs out. Off: Max waits for the reset.',
         approveInBrowser: 'Approve Remote Spending in your browser to change this. It applies as soon as you approve.',
         openAgain: 'Open again',
         cancel: 'Cancel',
@@ -1817,8 +1817,8 @@ export const en: Translations = {
       state: {
         notice: {
           loggedOut: {
-            title: 'Connect your Kunomax account',
-            message: 'Sign in with your Kunomax account to see your balance, plan and usage here.',
+            title: 'Connect your Max account',
+            message: 'Sign in with your Max account to see your balance, plan and usage here.',
             action: 'Sign in'
           },
           openPortal: 'Open portal ↗',
@@ -1927,7 +1927,7 @@ export const en: Translations = {
         cliBillingDisabled: {
           title: 'Remote spending is off',
           message:
-            "Remote spending is off for this account — a billing admin can turn it on from the portal's Kunomax Agent page."
+            "Remote spending is off for this account — a billing admin can turn it on from the portal's Max Agent page."
         },
         roleRequired: {
           title: 'Admin role required',
@@ -1992,7 +1992,7 @@ export const en: Translations = {
       connectAccount: 'Connect an account',
       haveApiKey: 'Have an API key instead?',
       intro:
-        'Sign in with a subscription — no API key to copy. Kunomax runs the browser sign-in for you, right here in the app.',
+        'Sign in with a subscription — no API key to copy. Max runs the browser sign-in for you, right here in the app.',
       connected: 'Connected',
       collapse: 'Collapse',
       connectAnother: 'Connect another provider',
@@ -2014,14 +2014,14 @@ export const en: Translations = {
       signOutLocal: 'Sign out on this device',
       disconnectAccount: 'Disconnect account',
       signOutConfirm: 'Other devices signed in to this account stay connected.',
-      disconnectConfirm: 'This revokes Kunomax\' access with the provider and removes credentials on this device.',
+      disconnectConfirm: 'This revokes Max\' access with the provider and removes credentials on this device.',
       failedRemove: provider => `Could not remove ${provider}`,
       noProviderKeys: 'No provider API keys available.',
       searchKeys: 'Search providers…',
       noKeysMatch: 'No providers match your search.',
       localEndpoint: {
         title: 'Local / custom endpoint',
-        description: 'Point Kunomax at any OpenAI-compatible endpoint (Zyphra, vLLM, llama.cpp, Ollama, etc).'
+        description: 'Point Max at any OpenAI-compatible endpoint (Zyphra, vLLM, llama.cpp, Ollama, etc).'
       },
       loading: 'Loading providers...'
     },
@@ -2083,14 +2083,14 @@ export const en: Translations = {
       activeBackend: 'Active',
       activeBackendHint: 'This is your active backend',
       useBackend: 'Use this backend',
-      nousIncluded: 'Included with a Kunomax subscription — sign in with your Kunomax account to activate.',
-      nousAuthNeededTitle: 'Sign in with your Kunomax account',
+      nousIncluded: 'Included with a Max subscription — sign in with your Max account to activate.',
+      nousAuthNeededTitle: 'Sign in with your Max account',
       nousAuthNeededMessage: provider =>
-        `${provider} is saved but will only work once you sign in with your Kunomax account.`,
+        `${provider} is saved but will only work once you sign in with your Max account.`,
       nousAuthSignIn: 'Sign in',
-      nousAuthDoneTitle: 'Kunomax account connected',
+      nousAuthDoneTitle: 'Max account connected',
       nousAuthDoneMessage: 'Your subscription backends are now active.',
-      nousAuthFailed: 'Kunomax sign-in did not complete',
+      nousAuthFailed: 'Max sign-in did not complete',
       nousAuthFailedMessage: 'Try again.',
       nousAuthTryAgain: 'Try again',
       oauthAuthDoneTitle: provider => `${provider} connected`,
@@ -2152,16 +2152,16 @@ export const en: Translations = {
         needsSetupConfirmAction: 'Select anyway',
         unavailableTitle: 'Terminal commands are unavailable',
         unavailableMessage: backend =>
-          `Kunomax can't run shell commands right now: ${backend} isn't ready. Switch to Local, or finish setting up ${backend} and try again.`,
+          `Max can't run shell commands right now: ${backend} isn't ready. Switch to Local, or finish setting up ${backend} and try again.`,
         openBackendSettings: 'Open terminal settings',
         useLocal: 'Use Local',
         switchedToLocal: 'Terminal commands now run locally. Applies to new sessions.'
       },
       browserRealProfile: {
         unavailable:
-          'Not available: the machine running Kunomax has no Chrome, Edge, Brave or Chromium set as its default browser, so there is no profile to copy. Cloud agents never have one.',
+          'Not available: the machine running Max has no Chrome, Edge, Brave or Chromium set as its default browser, so there is no profile to copy. Cloud agents never have one.',
         unavailableNoProfile:
-          'Not available yet: the default browser on the machine running Kunomax has never been opened, so it has no profile to copy. Open it once to create one, then come back.',
+          'Not available yet: the default browser on the machine running Max has never been opened, so it has no profile to copy. Open it once to create one, then come back.',
         label: 'Use My Real Browser Profile',
         description:
           "Copies your default browser's logins and cookies into a managed snapshot the agent browses with, and signs the in-app Browser tab in with them too. Your live profile is never opened directly. Applies to new sessions.",
@@ -2180,7 +2180,7 @@ export const en: Translations = {
         signinsFailed: 'Could not import sign-ins into the in-app browser',
         prompt: {
           title: 'Stay signed in to your sites',
-          body: 'Let Kunomax browse with a snapshot of your default browser profile, so sites open already signed in, both for the agent and in the in-app Browser tab.',
+          body: 'Let Max browse with a snapshot of your default browser profile, so sites open already signed in, both for the agent and in the in-app Browser tab.',
           bulletSnapshot: 'Cookies and logins are copied into a managed snapshot.',
           bulletLiveProfile: 'Your live browser profile is never opened directly.',
           bulletLocal: 'Nothing leaves this computer.',
@@ -2195,10 +2195,10 @@ export const en: Translations = {
   skillDeepLink: enSkillDeepLink,
   skills: {
     inventoryScopeHint:
-      'Installations are scoped to the selected agent and machine. Agent-specific tool enablement and overrides live in Agent settings. Hosted connector accounts are shared by agents using the same Kunomax account.',
+      'Installations are scoped to the selected agent and machine. Agent-specific tool enablement and overrides live in Agent settings. Hosted connector accounts are shared by agents using the same Max account.',
     agentScopeHint: 'Changes apply only to this agent. Existing conversations keep their current tools.',
     toolSecretsHint:
-      'API keys, endpoints and providers used by this agent. Provider sign-ins can be shared across agents; hosted connector accounts are shared by agents using the same Kunomax account.',
+      'API keys, endpoints and providers used by this agent. Provider sign-ins can be shared across agents; hosted connector accounts are shared by agents using the same Max account.',
     openAgentSettings: 'Profile settings',
     openToolLibrary: 'Browse the tool library',
     remotePluginHint:
@@ -2261,7 +2261,7 @@ export const en: Translations = {
     locked: 'Locked',
     lockHint: "The agent can't change this skill while it's locked. You can still edit it yourself.",
     unlockedHint: 'Lock to stop the agent from changing this skill. You can still edit it yourself.',
-    skillArchivedMessage: 'Restorable via kunomax curator restore.',
+    skillArchivedMessage: 'Restorable via max curator restore.',
     tabPlugins: 'Plugins',
     plugins: {
       agentTitle: 'Agent plugins',
@@ -2272,7 +2272,7 @@ export const en: Translations = {
       halfDesktopHint: 'this app, same for every profile',
       halfAgent: 'Agent',
       halfAgentIn: (profile: string) => `Agent in ${profile}`,
-      defaultProfile: 'Kunomax (default)',
+      defaultProfile: 'Max (default)',
       pluginOptions: 'Plugin options',
       updatesSection: 'Updates',
       autoUpdateHint: 'Updates automatically on launch',
@@ -2299,22 +2299,22 @@ export const en: Translations = {
       loadFailed: 'Could not load agent plugins',
       toggleFailed: (name: string) => `Could not toggle ${name}`,
       restartRequired: 'Restart required',
-      restartRequiredTip: 'Restart Kunomax for this plugin to take effect.',
-      restartRequiredToast: (name: string) => `${name} is on. Restart Kunomax for it to take effect.`,
+      restartRequiredTip: 'Restart Max for this plugin to take effect.',
+      restartRequiredToast: (name: string) => `${name} is on. Restart Max for it to take effect.`,
       restartRequiredBanner: (count: number, names: string) =>
         count === 1
-          ? `${names} needs a Kunomax restart to take effect.`
-          : `${count} plugins need a Kunomax restart to take effect: ${names}.`,
+          ? `${names} needs a Max restart to take effect.`
+          : `${count} plugins need a Max restart to take effect: ${names}.`,
       toolsetOn: (name: string, profile: string) => `${name} agent tools enabled for ${profile}`,
       toolsetOff: (name: string, profile: string) => `${name} agent tools disabled for ${profile}`,
       toolsetToggleFailed: (name: string) =>
         `Could not toggle the ${name} agent tools; the Desktop panel was left unchanged`,
-      legacyBackend: 'This backend predates key-addressed plugin toggles — update Kunomax to manage it here.',
+      legacyBackend: 'This backend predates key-addressed plugin toggles — update Max to manage it here.',
       portableBadge: 'portable',
       serverStates: {
         connected: 'connected',
         app_not_running: 'app not running',
-        kunomax_not_connected: 'MCP connection missing',
+        max_not_connected: 'MCP connection missing',
         endpoint_unavailable: 'endpoint unavailable',
         no_interactive_session: 'no interactive session',
         version_too_old: 'version too old',
@@ -2323,7 +2323,7 @@ export const en: Translations = {
         unknown: 'status unknown'
       },
       alreadyInstalled: (name: string) => `${name} is already installed in this profile.`,
-      catalogProvenance: (sha: string) => `Installed from the Kunomax catalog${sha ? ` at pin ${sha}` : ''}.`,
+      catalogProvenance: (sha: string) => `Installed from the Max catalog${sha ? ` at pin ${sha}` : ''}.`,
       pinnedProvenance: (sha: string) =>
         `Pinned to commit ${sha}. Updates are refused until it is reinstalled with a new pin.`,
       pinnedBadge: (sha: string) => `pinned @ ${sha}`,
@@ -2345,9 +2345,9 @@ export const en: Translations = {
       deepLinkErrorTitle: 'Plugin install link rejected',
       deepLinkCatalogInvalidName: 'The link\u2019s catalog name is missing or invalid.',
       deepLinkCatalogUnknown: (name: string) =>
-        `\u201C${name}\u201D is not in the Kunomax plugin catalog. Nothing was installed.`,
+        `\u201C${name}\u201D is not in the Max plugin catalog. Nothing was installed.`,
       deepLinkCatalogUnavailable:
-        'Could not load the Kunomax plugin catalog. Check your connection and open the link again.',
+        'Could not load the Max plugin catalog. Check your connection and open the link again.',
       settingsToggle: (name: string) => `Settings: ${name}`,
       settingsForm: {
         save: 'Save settings',
@@ -2431,7 +2431,7 @@ export const en: Translations = {
     loadFailed: 'Could not load memory graph',
     loading: 'Loading…',
     emptyTitle: 'Nothing learned yet',
-    emptyDesc: 'As Kunomax builds skills and memories for your work, they appear here.',
+    emptyDesc: 'As Max builds skills and memories for your work, they appear here.',
     share: 'Share map',
     shareHint:
       'Copy the code to share this map, or paste one to load. It only includes the layout, not your memory or skill text.',
@@ -2523,7 +2523,7 @@ export const en: Translations = {
       placeholder: 'Search pets…',
       loading: 'Loading petdex gallery…',
       error: 'Could not reach the petdex gallery.',
-      staleBackend: 'Restart Kunomax to use pets — the backend predates this feature.',
+      staleBackend: 'Restart Max to use pets — the backend predates this feature.',
       empty: 'No matching pets.',
       turnOff: 'Turn off',
       turnOn: 'Turn on',
@@ -2550,8 +2550,8 @@ export const en: Translations = {
       hatchComposing: 'Piecing it together…',
       hatchSaving: 'Almost there…',
       namePlaceholder: 'Name your pet',
-      staleBackend: 'Update Kunomax to generate pets.',
-      backgroundHint: 'You can close this — Kunomax will notify you when it’s done.',
+      staleBackend: 'Update Max to generate pets.',
+      backgroundHint: 'You can close this — Max will notify you when it’s done.',
       slowProviderHint: 'This can take several minutes',
       remix: 'Remix',
       remixConfirmTitle: 'Remix this look?',
@@ -2581,7 +2581,7 @@ export const en: Translations = {
     sections: { maintenance: 'Maintenance', sessions: 'Sessions', system: 'System', usage: 'Usage' },
     nav: {
       newChat: { title: 'New session', detail: 'Start a fresh session' },
-      settings: { title: 'Settings', detail: 'Configure Kunomax desktop' },
+      settings: { title: 'Settings', detail: 'Configure Max desktop' },
       capabilities: { title: 'Capabilities', detail: 'Skills, tools, MCP servers, and plugins' },
       messaging: { title: 'Messaging', detail: 'Set up Telegram, Slack, Discord, and more' },
       artifacts: { title: 'Artifacts', detail: 'Browse generated outputs' }
@@ -2603,7 +2603,7 @@ export const en: Translations = {
     noSessions: 'No sessions yet.',
     gatewayRunning: 'Messaging gateway running',
     gatewayStopped: 'Messaging gateway stopped',
-    kunomaxActiveSessions: (version, count) => `Kunomax ${version} · Active sessions ${count}`,
+    maxActiveSessions: (version, count) => `Max ${version} · Active sessions ${count}`,
     restartGateway: 'Restart gateway',
     openBrowser: 'Toggle browser',
     toggleBrowser: 'Toggle browser',
@@ -2612,7 +2612,7 @@ export const en: Translations = {
     sharedGatewayRestartDescription: bots => `All bots on this device reconnect: ${bots}`,
     sharedGatewayRestartConfirm: 'Restart all',
     sharedGatewayRestarted: count => `Shared gateway restarted (${count} ${count === 1 ? 'bot' : 'bots'})`,
-    updateKunomax: 'Update Kunomax',
+    updateMax: 'Update Max',
     reloadWindow: 'Reload window',
     actionRunning: 'running',
     actionDone: 'done',
@@ -2652,20 +2652,20 @@ export const en: Translations = {
       backupDesc: 'Zip config, memories, skills, and sessions',
       debugShare: 'Debug share',
       debugShareDesc:
-        'Send a debug bundle with full logs privately to the Kunomax team (not a public paste; auto-deletes after 14 days)',
-      debugShareConfirm: 'Send debug report privately to the Kunomax team?',
+        'Send a debug bundle with full logs privately to the Max team (not a public paste; auto-deletes after 14 days)',
+      debugShareConfirm: 'Send debug report privately to the Max team?',
       debugShareConfirmDesc:
-        'Uploads a debug bundle to Kunomax-internal storage, not a public paste. It includes system info (OS, Python and Kunomax versions, provider, which API keys are configured, never the keys themselves) and the full agent, Kunomax service and desktop logs (up to 512 KB each, plus update logs when present), which likely contain conversation content, tool outputs and file paths. Secrets are redacted before upload. Only Kunomax staff and allowlisted Discord moderators can view it, and it auto-deletes after 14 days.',
-      debugShareSend: 'Send to Kunomax',
-      debugShareRunning: 'Sending to Kunomax...',
-      debugShareSent: 'Sent privately to the Kunomax team',
+        'Uploads a debug bundle to Max-internal storage, not a public paste. It includes system info (OS, Python and Max versions, provider, which API keys are configured, never the keys themselves) and the full agent, Max service and desktop logs (up to 512 KB each, plus update logs when present), which likely contain conversation content, tool outputs and file paths. Secrets are redacted before upload. Only Max staff and allowlisted Discord moderators can view it, and it auto-deletes after 14 days.',
+      debugShareSend: 'Send to Max',
+      debugShareRunning: 'Sending to Max...',
+      debugShareSent: 'Sent privately to the Max team',
       debugShareSentDesc:
-        'Only Kunomax staff can open this link. Share it, or the reference ID, in your support thread. The bundle auto-deletes after 14 days.',
+        'Only Max staff can open this link. Share it, or the reference ID, in your support thread. The bundle auto-deletes after 14 days.',
       debugShareViewLink: 'Staff link',
       debugShareReference: 'Reference ID',
       debugShareFailed: 'Debug share failed',
       debugShareBackendTooOld:
-        'Not sent: the Kunomax this app is connected to is too old for private debug sharing. Update Kunomax where it runs, then try again.',
+        'Not sent: the Max this app is connected to is too old for private debug sharing. Update Max where it runs, then try again.',
       copyLink: 'Copy link',
       linkCopied: 'Link copied',
       copyId: 'Copy ID',
@@ -2715,14 +2715,14 @@ export const en: Translations = {
       sectionTitle: 'Available to install',
       badges: { official: 'Official', verified: 'Verified' },
       notInstalled: 'Not installed',
-      intro: (name: string) => `${name} is a plugin from the Kunomax catalog. Install turns it on, then you can enter its credentials here.`,
+      intro: (name: string) => `${name} is a plugin from the Max catalog. Install turns it on, then you can enter its credentials here.`,
       disclosure: 'Disclosure:',
       install: 'Install',
       installing: 'Installing…',
       installed: (name: string) => `${name} installed`,
       installedDetail: 'Enter its credentials to connect it.',
       installFailed: (name: string) => `Could not install ${name}`,
-      lazyOff: 'Automatic plugin installs are off (security.allow_lazy_installs), so Kunomax does not install it from here.',
+      lazyOff: 'Automatic plugin installs are off (security.allow_lazy_installs), so Max does not install it from here.',
       runCommand: 'Install it from a terminal:',
     },
     search: 'Search messaging...',
@@ -2807,7 +2807,7 @@ export const en: Translations = {
     restartNeeded: 'Saved. Restart the messaging gateway so the new settings take effect.',
     restartNow: 'Restart now',
     restarting: 'Restarting…',
-    restartFailedManual: "Kunomax couldn't restart to apply your messaging settings",
+    restartFailedManual: "Max couldn't restart to apply your messaging settings",
     restartFailedManualDetail: 'Try Restart again; if it still fails, open the logs and send diagnostics.',
     restartAgain: 'Restart again',
     openLogs: 'Open logs',
@@ -2815,7 +2815,7 @@ export const en: Translations = {
       title: 'Team Gateway',
       badge: 'No bot token needed',
       intro: (platform: string) =>
-        `${platform} reaches this agent through the shared Kunomax bot. Link your ${platform} account to it and message the bot to talk to your agent.`,
+        `${platform} reaches this agent through the shared Max bot. Link your ${platform} account to it and message the bot to talk to your agent.`,
       link: (platform: string) => `Link ${platform}`,
       linkAnother: (platform: string) => `Link another ${platform} account`,
       linkedAccounts: 'Linked accounts',
@@ -2823,7 +2823,7 @@ export const en: Translations = {
       unlinkFailed: 'Couldn’t unlink that account',
       unlinkConfirmTitle: 'Unlink this account?',
       unlinkConfirmDesc: (account, platform) =>
-        `${account} can no longer message Kunomax on ${platform} until it links again.`,
+        `${account} can no longer message Max on ${platform} until it links again.`,
       stepOpen: (platform: string) => `1. Scan the code with your phone, or open the bot in ${platform}.`,
       stepSend: '2. Send the bot this message from the account you want to link:',
       open: (platform: string) => `Open ${platform}`,
@@ -2837,18 +2837,18 @@ export const en: Translations = {
       qrAlt: (platform: string) => `QR code for the shared ${platform} bot`,
       managed: 'Managed by Team Gateway',
       managedNote: (platform: string) => `Team Gateway carries messaging on this deployment, so the gateway turns the direct ${platform} connection off at every start. To run it alongside the relay, set GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true in the gateway's environment (a direct connection keeps the instance from scaling to zero and can deliver messages twice).`,
-      managedIntro: "This agent's accounts are linked from Kunomax Portal.",
-      openPortal: 'Link accounts in Kunomax Portal',
+      managedIntro: "This agent's accounts are linked from Max Portal.",
+      openPortal: 'Link accounts in Max Portal',
       noNewAccount: (platform: string) =>
         `The code is no longer active and no new account appeared. If your ${platform} account isn't listed, get a new code and try again.`
     },
     telegramQr: {
       title: 'Choose how to connect your Telegram bot',
-      subtitle: 'Both options connect a bot you control and save its credentials only to this Kunomax installation.',
+      subtitle: 'Both options connect a bot you control and save its credentials only to this Max installation.',
       quickSetup: 'Quick setup',
       recommended: 'Recommended',
       quickHelp:
-        'Scan a QR code and confirm in Telegram. Kunomax creates the bot and detects your Telegram user ID automatically.',
+        'Scan a QR code and confirm in Telegram. Max creates the bot and detects your Telegram user ID automatically.',
       createWithQr: 'Create with QR',
       starting: 'Starting…',
       replaceWarning:
@@ -2932,7 +2932,7 @@ export const en: Translations = {
       },
       MATRIX_HOMESERVER: { label: 'Homeserver URL', placeholder: 'https://matrix.org' },
       MATRIX_ACCESS_TOKEN: { label: 'Access token' },
-      MATRIX_USER_ID: { label: 'Bot user ID', placeholder: '@kunomax:example.org' },
+      MATRIX_USER_ID: { label: 'Bot user ID', placeholder: '@max:example.org' },
       MATRIX_ALLOWED_USERS: {
         label: 'Allowed Matrix user IDs',
         help: 'Recommended. User IDs in @user:server format, one per box.'
@@ -3046,7 +3046,7 @@ export const en: Translations = {
     failedImport: 'Failed to import profile',
     failedExport: 'Failed to export profile',
     exportNeedsHost: name =>
-      `The browser can't save a profile archive. On the Kunomax host, run: kunomax profile export ${name}`,
+      `The browser can't save a profile archive. On the Max host, run: max profile export ${name}`,
     allProfiles: 'All profiles',
     showAllProfiles: 'Show all profiles',
     notServedHere: 'Not served here',
@@ -3062,10 +3062,10 @@ export const en: Translations = {
       onGateway: (name, gateway) => `${name} · ${gateway}`,
       switchTo: (name, gateway) => `Open ${name} on ${gateway}`,
       deleteOn: gateway => ` on ${gateway}`,
-      localDevice: 'This device (local backend — installs Kunomax if missing, otherwise opens a fresh session)',
-      installDeviceTitle: 'Install Kunomax on This device?',
+      localDevice: 'This device (local backend — installs Max if missing, otherwise opens a fresh session)',
+      installDeviceTitle: 'Install Max on This device?',
       installDeviceDesc:
-        'This will install Kunomax locally, then open a fresh session on this computer. Nothing is installed until you confirm.',
+        'This will install Max locally, then open a fresh session on this computer. Nothing is installed until you confirm.',
       installDeviceConfirm: 'Install locally',
       connectExistingInstead: 'Connect to existing instead'
     },
@@ -3081,9 +3081,9 @@ export const en: Translations = {
       runHere: 'Run on this computer…',
       sandboxed: 'Sandboxed',
       title: (profile: string) => `Connect ${profile} to a remote host`,
-      description: 'Sessions in this profile will run on the remote Kunomax you point it at, instead of this computer.',
+      description: 'Sessions in this profile will run on the remote Max you point it at, instead of this computer.',
       urlLabel: 'Remote address',
-      urlPlaceholder: 'https://kunomax.example.com',
+      urlPlaceholder: 'https://max.example.com',
       urlInvalid: 'Enter a full address starting with http:// or https://',
       tokenLabel: 'Access token',
       tokenPlaceholder: 'Paste the remote session token',
@@ -3116,7 +3116,7 @@ export const en: Translations = {
     setAsDefault: 'Set as default',
     defaultProfile: 'Default profile',
     defaultSet: name => `${name} is now the default`,
-    defaultDescription: 'Used when Kunomax opens and for new chats. Existing sessions stay in their profiles.',
+    defaultDescription: 'Used when Max opens and for new chats. Existing sessions stay in their profiles.',
     failedSetDefault: 'Could not set the default profile',
     setColor: color => `Set color ${color}`,
     autoColor: 'Auto',
@@ -3154,7 +3154,7 @@ export const en: Translations = {
     deleteDescMid: ' and remove its ',
     deleteDescSuffix: ' directory. This cannot be undone.',
     deleting: 'Deleting...',
-    createDesc: 'Profiles are independent Kunomax environments: separate config, skills, and SOUL.md.',
+    createDesc: 'Profiles are independent Max environments: separate config, skills, and SOUL.md.',
     nameLabel: 'Name',
     cloneFrom: 'Clone from',
     cloneFromNone: 'None (blank)',
@@ -3189,7 +3189,7 @@ export const en: Translations = {
   },
 
   modelAssignment: {
-    saveFailed: 'Kunomax did not save that model change.',
+    saveFailed: 'Max did not save that model change.',
     confirmTitle: 'Model Selection Warning',
     confirmDetail: 'Confirm only if you accept this trade-off.',
     confirmAction: 'Confirm',
@@ -3259,7 +3259,7 @@ export const en: Translations = {
     everyHourAt: minute => `Every hour at :${minute}`,
     newCron: 'New cron',
     emptyDescNew:
-      'Schedule a prompt to run on a cron expression. Kunomax will run it and deliver results to the destination you pick.',
+      'Schedule a prompt to run on a cron expression. Max will run it and deliver results to the destination you pick.',
     emptyDescSearch: 'Try a broader search query.',
     emptyTitleNew: 'No scheduled jobs yet',
     emptyTitleSearch: 'No matches',
@@ -3481,8 +3481,8 @@ export const en: Translations = {
     storageCorrupt: {
       title: 'Session database is damaged',
       body: (profiles: string) =>
-        `Kunomax can't read all of the session history for ${profiles}. Chats missing from this list were not deleted; the file they are stored in is damaged.`,
-      action: 'Quit Kunomax on this profile, then inspect the file without changing it, or restore a snapshot:',
+        `Max can't read all of the session history for ${profiles}. Chats missing from this list were not deleted; the file they are stored in is damaged.`,
+      action: 'Quit Max on this profile, then inspect the file without changing it, or restore a snapshot:',
       guide: 'Recovery guide'
     },
     noFilterMatches: 'No sessions match these filters',
@@ -3581,14 +3581,14 @@ export const en: Translations = {
     switchingProfileSlow: 'Still connecting. Messages you send now will wait and go to this agent.',
     switchProfileFailed: profile => `Couldn’t switch to ${profile}`,
     willSendTo: profile => `Will send to ${profile}`,
-    placeholderStarting: 'Starting Kunomax...',
-    placeholderReconnecting: 'Reconnecting to Kunomax…',
+    placeholderStarting: 'Starting Max...',
+    placeholderReconnecting: 'Reconnecting to Max…',
     placeholderFollowUp: 'Send follow-up',
     useSuggestion: 'Use suggestion',
     browseAllSessions: 'Browse all sessions…',
     newSessionPlaceholders: [
       'What are we building?',
-      'Give Kunomax a task',
+      'Give Max a task',
       "What's on your mind?",
       'Describe what you need',
       'What should we tackle?',
@@ -3627,36 +3627,36 @@ export const en: Translations = {
     voiceControls: 'Voice',
     sessionControls: 'Session controls',
     voiceEngine: 'Voice chat engine',
-    voiceEngineChained: 'Speech-to-text + Kunomax voice',
-    voiceEngineLive: 'GPT-Live (full-duplex, delegates to Kunomax)',
-    voiceEngineLiveNeedsKey: 'GPT-Live: sign in to Kunomax or ChatGPT, or add an OpenAI API key',
-    voiceEngineGeminiLive: 'Gemini Live (full-duplex, delegates to Kunomax)',
+    voiceEngineChained: 'Speech-to-text + Max voice',
+    voiceEngineLive: 'GPT-Live (full-duplex, delegates to Max)',
+    voiceEngineLiveNeedsKey: 'GPT-Live: sign in to Max or ChatGPT, or add an OpenAI API key',
+    voiceEngineGeminiLive: 'Gemini Live (full-duplex, delegates to Max)',
     voiceEngineGeminiLiveNeedsKey: 'Gemini Live: add a Gemini API key',
-    voiceEngineNotInNous: 'GPT-Live runs on your Kunomax account (paid access), your ChatGPT sign-in or an OpenAI key; the other live voices run on your own xAI, Google or ElevenLabs account. Speech-to-text + Kunomax voice works with Kunomax.',
-    voiceAccessDescription: 'Live voices run on your subscription sign-in, your own API key or (GPT-Live) your Kunomax account. Under Auto your own sign-in goes first, then your API key, then Kunomax credits, each used when the one before can\'t take the call.',
+    voiceEngineNotInNous: 'GPT-Live runs on your Max account (paid access), your ChatGPT sign-in or an OpenAI key; the other live voices run on your own xAI, Google or ElevenLabs account. Speech-to-text + Max voice works with Max.',
+    voiceAccessDescription: 'Live voices run on your subscription sign-in, your own API key or (GPT-Live) your Max account. Under Auto your own sign-in goes first, then your API key, then Max credits, each used when the one before can\'t take the call.',
     voiceAccessUse: engine => `${engine} runs on`,
     voiceAccessAuto: 'Subscription first, then API key',
-    voiceAccessAutoNous: 'Subscription first, then API key, then Kunomax',
+    voiceAccessAutoNous: 'Subscription first, then API key, then Max',
     voiceAccessSubscriptionOnly: 'Subscription only',
     voiceAccessApiKeyOnly: vendor => `${vendor} API key only`,
-    voiceAccessNousOnly: 'Kunomax credits only',
+    voiceAccessNousOnly: 'Max credits only',
     voiceAccessSignedIn: account => `${account} sign-in: connected`,
     voiceAccessNotSignedIn: account => `${account} sign-in: not connected`,
     voiceAccessNoSubscription: (engine, vendor) =>
       `${engine} has no sign-in option: it runs on your ${vendor} API key.`,
     voiceAccessKeyAdded: vendor => `${vendor} API key: added`,
     voiceAccessKeyMissing: vendor => `${vendor} API key: not added`,
-    voiceAccessNous: held => (held ? 'Kunomax credits: available (paid Kunomax account)' : 'Kunomax credits: not available (needs a paid Kunomax account)'),
-    voiceAccessNousRefresh: 'Kunomax credits: your Kunomax login refreshes when a call starts',
+    voiceAccessNous: held => (held ? 'Max credits: available (paid Max account)' : 'Max credits: not available (needs a paid Max account)'),
+    voiceAccessNousRefresh: 'Max credits: your Max login refreshes when a call starts',
     voiceAccessAddKey: 'Add API key',
     voiceAccessNextSubscription: account => `Next call: your ${account} plan`,
     voiceAccessNextChain: steps => `Next call: ${steps}, each used when the one before can't take the call`,
     voiceAccessThen: (before, after) => `${before}, then ${after}`,
     voiceAccessStepPlan: account => `your ${account} plan`,
     voiceAccessStepApiKey: vendor => `your ${vendor} API key`,
-    voiceAccessStepNous: 'your Kunomax credits',
+    voiceAccessStepNous: 'your Max credits',
     voiceAccessNextApiKey: vendor => `Next call: your ${vendor} API key (billed per minute)`,
-    voiceAccessNextNous: 'Next call: your Kunomax credits (billed per second)',
+    voiceAccessNextNous: 'Next call: your Max credits (billed per second)',
     voiceAccessNextNone: 'Next call: not available yet.',
     voiceAccessNextPinned: 'Next call: not available with this choice. Sign in, or pick another option above.',
     voiceEngineChangeFailed: 'Could not change the voice chat engine',
@@ -3665,9 +3665,9 @@ export const en: Translations = {
     voiceEngineGeminiLiveShort: 'Gemini Live',
     voiceEngineAuto: 'Auto (best live voice with a key)',
     voiceEngineAutoPicked: name => `Auto — ${name}`,
-    voiceEngineGrokLive: 'Grok Voice (full-duplex, delegates to Kunomax)',
+    voiceEngineGrokLive: 'Grok Voice (full-duplex, delegates to Max)',
     voiceEngineGrokLiveNeedsKey: 'Grok Voice: sign in or add an xAI API key',
-    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (full-duplex, delegates to Kunomax)',
+    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (full-duplex, delegates to Max)',
     voiceEngineElevenLabsLiveNeedsKey: 'ElevenLabs Realtime: add an ElevenLabs API key',
     voiceEngineElevenLabsLiveShort: 'ElevenLabs',
     voiceEngineGrokLiveShort: 'Grok Voice',
@@ -3697,7 +3697,7 @@ export const en: Translations = {
       '/resume': 'Resume a saved session',
       '/details': 'control transcript detail level',
       '/copy': 'copy selection or last assistant message',
-      '/quit': 'exit kunomax',
+      '/quit': 'exit max',
       '/start': 'Acknowledge platform start pings without a reply',
       '/new': 'Start a new desktop chat',
       '/topic': 'Enable or inspect Telegram DM topic sessions',
@@ -3721,17 +3721,17 @@ export const en: Translations = {
       '/journey': 'Open the memory graph — skills + memories over time',
       '/queue': 'Queue a prompt for the next turn, or list/edit/rm/move/clear queued prompts',
       '/steer': 'Inject a message after the next tool call without interrupting',
-      '/goal': 'Set a standing goal Kunomax works on across turns until achieved',
+      '/goal': 'Set a standing goal Max works on across turns until achieved',
       '/refine': 'Review this conversation now and save lessons to memory/skills',
       '/review': 'Spawn an independent subagent to review the work just discussed (PR, code, docs)',
       '/loop': 'Re-run a prompt on a recurring interval in this session',
-      '/plan': 'Write a markdown implementation plan to .kunomax/plans/ without executing anything',
+      '/plan': 'Write a markdown implementation plan to .max/plans/ without executing anything',
       '/moa': 'Run one prompt through the default Mixture of Agents preset, then restore your model',
       '/status': 'Show current session status',
       '/context':
         'Show detailed context window view with usage gauge, category breakdown, compression stats, and throughput',
       '/whoami': 'Show your slash command access (admin / user)',
-      '/profile': 'Switch the active Kunomax profile',
+      '/profile': 'Switch the active Max profile',
       '/personality': 'Set a predefined personality',
       '/timestamps': 'Toggle [HH:MM] timestamps on messages and /history',
       '/diff': 'Show git changes in the working directory',
@@ -3753,7 +3753,7 @@ export const en: Translations = {
       '/palette': 'Open the fuzzy command palette (also Ctrl+P)',
       '/usage': 'Show token usage and rate limits; `reset` redeems a banked Codex limit reset',
       '/platform': 'Pause, resume, or list a failing gateway platform',
-      '/version': 'Show Kunomax Agent version',
+      '/version': 'Show Max Agent version',
       '/debug': 'Debug report (versions, config keys, error counts; no log text): shows the privacy notice; /debug upload shares links',
       '/model': 'Switch the model for this session'
     },
@@ -3768,7 +3768,7 @@ export const en: Translations = {
       'composer.history': 'cycle popover / history'
     },
     attachUrlTitle: 'Attach a URL',
-    attachUrlDesc: 'Kunomax will fetch the page and include it as context for this turn.',
+    attachUrlDesc: 'Max will fetch the page and include it as context for this turn.',
     urlPlaceholder: 'https://example.com/post',
     urlHintPre: 'Include the full URL, e.g. ',
     attach: 'Attach',
@@ -3802,15 +3802,15 @@ export const en: Translations = {
     restoreImageDraft: 'Restore image draft',
     queueCancelFailed: "Couldn't remove the queued turn",
     steerAnsweredTitle: 'Correction reached the agent',
-    steerAnsweredBody: 'The connection dropped, but Kunomax shows the agent received your correction and replied after it before the turn ended. It was not sent again — check the reply to see whether it took effect.',
+    steerAnsweredBody: 'The connection dropped, but Max shows the agent received your correction and replied after it before the turn ended. It was not sent again — check the reply to see whether it took effect.',
     steerUnansweredTitle: 'Correction sent, no reply',
     steerUnansweredBody: 'Your correction was sent, but the turn ended before the agent replied to it. It was not sent again — check whether it took effect before repeating it.',
     steerUnknownTitle: 'Couldn\'t confirm the correction',
-    steerUnknownBody: 'The connection dropped before Kunomax confirmed your correction, and its delivery can\'t be verified. It was not sent again — check the chat before repeating it.',
+    steerUnknownBody: 'The connection dropped before Max confirmed your correction, and its delivery can\'t be verified. It was not sent again — check the chat before repeating it.',
     steerRanSeparatelyTitle: 'Sent as its own message',
-    steerRanSeparatelyBody: 'The connection dropped before Kunomax steered your correction into the running turn, so the queue ran it as its own turn instead. It was delivered and is not sent again — its reply is in the chat.',
+    steerRanSeparatelyBody: 'The connection dropped before Max steered your correction into the running turn, so the queue ran it as its own turn instead. It was delivered and is not sent again — its reply is in the chat.',
     steerRanSeparatelyFailedTitle: 'Sent as its own message, which failed',
-    steerRanSeparatelyFailedBody: 'The connection dropped before Kunomax steered your correction into the running turn, so the queue ran it as its own turn instead, and that turn ended with an error. It was delivered and is not sent again — see the error in the chat.',
+    steerRanSeparatelyFailedBody: 'The connection dropped before Max steered your correction into the running turn, so the queue ran it as its own turn instead, and that turn ended with an error. It was delivered and is not sent again — see the error in the chat.',
     queueLostDiscard: 'Discard',
     queueLostDiscardTip:
       'The gateway restarted mid-turn and cannot finish this one. Discard it so the queued turns behind it run.',
@@ -3851,13 +3851,13 @@ export const en: Translations = {
     snippetsDesc: 'Pick a starter prompt to drop into the composer.',
     dropFiles: 'Drop files to attach',
     dropSession: 'Drop to link this chat',
-    messageKunomax: 'Message Kunomax',
+    messageMax: 'Message Max',
     portalPlaceholders: [
       agent => `Ask ${agent} anything`,
       agent => `Give ${agent} a task`,
       agent => `Automate something with ${agent}`
     ],
-    talkToKunomax: 'Talk to Kunomax',
+    talkToMax: 'Talk to Max',
     dictate: 'Dictate',
     turnOffDictation: 'Turn off dictation',
     cancelDictation: 'Cancel dictation',
@@ -3865,13 +3865,13 @@ export const en: Translations = {
     dictationStarted: 'Dictation started',
     dictationAdded: 'Dictation added to your message',
     dictationCanceled: 'Dictation canceled',
-    kunomaxWorking: 'Kunomax is working',
+    maxWorking: 'Max is working',
     stopAnnouncement: 'Stopped',
-    kunomaxListening: agent => `${agent} is listening…`,
-    kunomaxTalking: agent => `${agent} is talking…`,
+    maxListening: agent => `${agent} is listening…`,
+    maxTalking: agent => `${agent} is talking…`,
     announceListening: agent => `${agent} is listening`,
     announceTalking: agent => `${agent} is talking`,
-    kunomaxMuted: agent => `${agent} is muted`,
+    maxMuted: agent => `${agent} is muted`,
     voiceConversationEnded: 'Voice conversation ended',
     fileAdded: name => `${name} added`,
     voiceOptions: 'Voice options',
@@ -4060,7 +4060,7 @@ export const en: Translations = {
       createPr: 'Create PR',
       openPr: 'Open PR',
       ghMissing: 'Install the GitHub CLI (gh) and sign in to open PRs',
-      agentShip: 'Ask Kunomax to open PR',
+      agentShip: 'Ask Max to open PR',
       agentShipUnavailable: "The chat that owns these changes isn't on screen.",
       agentShipPrompt:
         'Review the current changes, commit them with a clear conventional-commit message, push the branch, and open a pull request.',
@@ -4077,23 +4077,23 @@ export const en: Translations = {
   },
 
   updates: {
-    discontinuedTitle: 'This build of Kunomax is no longer supported',
+    discontinuedTitle: 'This build of Max is no longer supported',
     discontinuedBody:
-      'This build of Kunomax is no longer supported and may break — uninstall it. Your data stays on disk.',
+      'This build of Max is no longer supported and may break — uninstall it. Your data stays on disk.',
     channels: { stable: 'Stable', canary: 'Canary' },
     bundleSwapPending: 'Restart to finish the update',
     bundleSwapPendingDesc:
-      'The updated app is already installed — Kunomax only needs to restart to load it. Chats and settings are untouched.',
-    bundleSwapPendingAction: 'Restart Kunomax',
+      'The updated app is already installed — Max only needs to restart to load it. Chats and settings are untouched.',
+    bundleSwapPendingAction: 'Restart Max',
     stages: {
       idle: 'Getting ready…',
       prepare: 'Getting ready…',
       fetch: 'Downloading…',
       pull: 'Almost there…',
       pydeps: 'Finishing up…',
-      update: 'Updating Kunomax…',
+      update: 'Updating Max…',
       rebuild: 'Rebuilding the desktop app…',
-      restart: 'Restarting Kunomax…',
+      restart: 'Restarting Max…',
       done: 'Update complete',
       manual: 'Update from your terminal',
       guiSkew: 'Update the desktop app',
@@ -4103,10 +4103,10 @@ export const en: Translations = {
     checkFailedTitle: 'Couldn’t check for updates',
     tryAgain: 'Try again',
     notAvailableTitle: 'Update not available',
-    unsupportedMessage: 'This version of Kunomax can’t update itself from inside the app.',
+    unsupportedMessage: 'This version of Max can’t update itself from inside the app.',
     connectionRetry:
-      "Kunomax couldn't reach the update server. Check your internet connection and try again. If you use a remote Kunomax, make sure it is online.",
-    gitUnusable: 'Kunomax could not run Git on this computer, so it could not check for updates.',
+      "Max couldn't reach the update server. Check your internet connection and try again. If you use a remote Max, make sure it is online.",
+    gitUnusable: 'Max could not run Git on this computer, so it could not check for updates.',
     connectionSettings: 'Connection settings',
     openDownloadPage: 'Open download page',
     latestBody: 'You’re running the latest version.',
@@ -4115,12 +4115,12 @@ export const en: Translations = {
     latestBodyBackendAhead: track => `The backend is ahead of the latest release (${track}).`,
     allSetTitle: 'You’re all set',
     availableTitle: 'New update available',
-    availableBody: 'A new version of Kunomax is ready to install.',
+    availableBody: 'A new version of Max is ready to install.',
     availableTitleBackend: 'Backend update available',
-    availableBodyBackend: 'A newer version of the connected Kunomax backend is ready to install.',
+    availableBodyBackend: 'A newer version of the connected Max backend is ready to install.',
     availableBodyNoChangelog: 'A newer version is ready. Release notes aren’t available for this install type.',
     availableBodyAppInstaller:
-      'A new version of Kunomax is ready. Kunomax will close, Windows will finish the update, and Kunomax will reopen on its own.',
+      'A new version of Max is ready. Max will close, Windows will finish the update, and Max will reopen on its own.',
     updateNow: 'Update now',
     restartToUpdate: 'Restart to update',
     updateStagedReady: 'Update ready — restart to apply',
@@ -4130,37 +4130,37 @@ export const en: Translations = {
     copyFullLog: 'Copy full changelog',
     manualTitle: 'Update from your terminal',
     manualUnavailableTitle: "Can't update from here",
-    manualBody: 'You installed Kunomax from the command line, so updates run there too. Paste this into your terminal:',
-    manualBodyBackend: 'The Kunomax backend is managed outside this app. Run this on the server that hosts it:',
-    manualPickedUp: 'Kunomax will pick up the new version next time you launch it.',
+    manualBody: 'You installed Max from the command line, so updates run there too. Paste this into your terminal:',
+    manualBodyBackend: 'The Max backend is managed outside this app. Run this on the server that hosts it:',
+    manualPickedUp: 'Max will pick up the new version next time you launch it.',
     manualPickedUpBackend: 'The backend picks up the new version after the update completes.',
     guiSkewTitle: 'Update the desktop app',
     guiSkewBody:
-      'The backend was updated, but this desktop app package wasn’t changed. Update or reinstall the Kunomax desktop app (your AppImage / .deb / .rpm) to match.',
+      'The backend was updated, but this desktop app package wasn’t changed. Update or reinstall the Max desktop app (your AppImage / .deb / .rpm) to match.',
     copy: 'Copy',
     copied: 'Copied',
     done: 'Done',
     applyingBody:
-      'The Kunomax updater takes over in its own window and reopens Kunomax automatically when it’s done. Please don’t reopen Kunomax yourself while it’s updating.',
+      'The Max updater takes over in its own window and reopens Max automatically when it’s done. Please don’t reopen Max yourself while it’s updating.',
     applyingBodyBackend:
-      'The remote backend is applying the update and will restart. Kunomax reconnects automatically when it’s back.',
-    applyingClose: 'This window will close while the update runs, then Kunomax reopens on its own.',
+      'The remote backend is applying the update and will restart. Max reconnects automatically when it’s back.',
+    applyingClose: 'This window will close while the update runs, then Max reopens on its own.',
     applyingBodyAppInstaller:
-      'Kunomax will close and Windows will finish the update. Kunomax will reopen when it’s done — you don’t need to do anything.',
-    applyingCloseAppInstaller: 'This window will close, Windows finishes the update, and Kunomax reopens on its own.',
+      'Max will close and Windows will finish the update. Max will reopen when it’s done — you don’t need to do anything.',
+    applyingCloseAppInstaller: 'This window will close, Windows finishes the update, and Max reopens on its own.',
     checkUnknownTitleAppInstaller: 'Couldn’t check for updates',
     checkUnknownBodyAppInstaller:
-      'Windows couldn’t check for updates right now. Updates also install automatically when you restart Kunomax.',
+      'Windows couldn’t check for updates right now. Updates also install automatically when you restart Max.',
     errorTitle: 'Update didn’t finish',
     errorBody: 'No worries — nothing was lost. You can try again now.',
-    blockerTitle: 'Close local previews to update Kunomax?',
+    blockerTitle: 'Close local previews to update Max?',
     blockerBody:
-      'Kunomax needs to stop these local previews before updating. This will not modify or delete your files.',
-    foreignBlockerTitle: 'Close other processes to update Kunomax',
+      'Max needs to stop these local previews before updating. This will not modify or delete your files.',
+    foreignBlockerTitle: 'Close other processes to update Max',
     foreignBlockerBody:
-      'Kunomax can’t safely close these processes automatically. Close the app, terminal, or service that owns each one, then try the update again.',
+      'Max can’t safely close these processes automatically. Close the app, terminal, or service that owns each one, then try the update again.',
     mixedBlockerBody:
-      'Kunomax can close the local previews listed below. Other processes must be closed manually before the update can continue.',
+      'Max can close the local previews listed below. Other processes must be closed manually before the update can continue.',
     closePreviewsAndUpdate: 'Close previews and update',
     closePreviewsAndCheckAgain: 'Close previews and check again',
     localPreview: 'Local preview',
@@ -4191,9 +4191,9 @@ export const en: Translations = {
       notAvailable: 'Update not available for this backend.',
       failed: 'Backend update failed.',
       noReturn: 'Backend didn’t come back online. The update may not have completed — check the backend host.',
-      owed: steps => `Backend updated, but still owed: ${steps}. Re-run \`kunomax update\` to finish them.`
+      owed: steps => `Backend updated, but still owed: ${steps}. Re-run \`max update\` to finish them.`
     },
-    appName: 'Kunomax', // Update-status overlay + version-details (mechanism-aware update UI).
+    appName: 'Max', // Update-status overlay + version-details (mechanism-aware update UI).
     version: (value: string) => `Version ${value}`,
     versionUnavailable: 'Version unavailable',
     checkNow: 'Check now',
@@ -4215,7 +4215,7 @@ export const en: Translations = {
     justNowSuffix: ' · just now',
     bundleOutOfSync: 'App build out of date',
     bundleOutOfSyncDesc:
-      'The Kunomax runtime was updated, but the desktop app itself is still an older build. Update it to pick up the latest fixes.',
+      'The Max runtime was updated, but the desktop app itself is still an older build. Update it to pick up the latest fixes.',
     bundleOutOfSyncAction: 'Get the installer',
     checkingShort: 'Checking…',
     releaseAvailable: tag => `Version ${tag} is available.`,
@@ -4231,9 +4231,9 @@ export const en: Translations = {
     versionDetailsDistributionDesktopMsix: 'Desktop app (MSIX)',
     versionDetailsDistributionDesktopInstaller: 'Desktop app (installer)',
     versionDetailsDistributionSourceInstaller: 'Source (install script)',
-    versionDetailsDistributionSourceInstallerDesktop: 'Source (install script) + kunomax desktop',
+    versionDetailsDistributionSourceInstallerDesktop: 'Source (install script) + max desktop',
     versionDetailsDistributionSource: 'Source',
-    versionDetailsDistributionSourceDesktop: 'Source + kunomax desktop',
+    versionDetailsDistributionSourceDesktop: 'Source + max desktop',
     versionDetailsDistributionStore: 'Microsoft Store',
     versionDetailsRuntime: 'Runtime',
     versionDetailsRuntimeEmbedded: 'Embedded runtime',
@@ -4250,7 +4250,7 @@ export const en: Translations = {
       skipped: 'Skipped',
       failed: 'Failed'
     },
-    oneTimeTitle: 'Kunomax needs a one-time install',
+    oneTimeTitle: 'Max needs a one-time install',
     unsupportedDesc: platform =>
       `Automated first-launch install isn’t available on ${platform} yet. Open Terminal and run the command below, then relaunch this app. Subsequent launches will skip this step.`,
     installCommand: 'Install command',
@@ -4258,27 +4258,27 @@ export const en: Translations = {
     viewDocs: 'View install docs',
     installTo: 'Will install to',
     retryAfterRun: 'I’ve run it -- retry',
-    setupChoiceTitle: 'Set up Kunomax Desktop',
+    setupChoiceTitle: 'Set up Max Desktop',
     setupChoiceDesc:
-      'Connect this app to a Kunomax gateway you already run, or install Kunomax locally on this computer.',
-    setupChoiceDescLocal: 'Install Kunomax on this computer, or connect to a Kunomax gateway you already run.',
-    connectExistingTitle: 'Connect to existing Kunomax',
+      'Connect this app to a Max gateway you already run, or install Max locally on this computer.',
+    setupChoiceDescLocal: 'Install Max on this computer, or connect to a Max gateway you already run.',
+    connectExistingTitle: 'Connect to existing Max',
     connectExistingShort: 'Connect existing',
     connectExistingDesc: 'Use a remote backend with a session token or browser sign-in. No local install will start.',
-    installLocalTitle: 'Install Kunomax locally',
-    installLocalDesc: 'Download Kunomax, create its Python environment, and run the backend on this computer.',
-    useLocalTitle: 'Use Kunomax on this computer',
-    useLocalDesc: 'A Kunomax runtime is already installed here — start it with one click. Nothing downloads.',
-    bundledLocalDesc: 'Use the Kunomax runtime included with this app — the bundled backend is the local install.',
-    localStartUnavailable: 'Local installation could not start. Restart Kunomax Desktop and try again.',
-    remoteSetupTitle: 'Connect to existing Kunomax',
-    remoteSetupDesc: 'Enter your gateway URL. Kunomax Desktop will detect whether it needs a token or browser sign-in.',
+    installLocalTitle: 'Install Max locally',
+    installLocalDesc: 'Download Max, create its Python environment, and run the backend on this computer.',
+    useLocalTitle: 'Use Max on this computer',
+    useLocalDesc: 'A Max runtime is already installed here — start it with one click. Nothing downloads.',
+    bundledLocalDesc: 'Use the Max runtime included with this app — the bundled backend is the local install.',
+    localStartUnavailable: 'Local installation could not start. Restart Max Desktop and try again.',
+    remoteSetupTitle: 'Connect to existing Max',
+    remoteSetupDesc: 'Enter your gateway URL. Max Desktop will detect whether it needs a token or browser sign-in.',
     remoteUrlTitle: 'Gateway URL',
-    remoteUrlDesc: 'Use the base URL of the Kunomax gateway, including https:// when remote.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/kunomax',
+    remoteUrlDesc: 'Use the base URL of the Max gateway, including https:// when remote.',
+    remoteUrlPlaceholder: 'https://gateway.example.com/max',
     probing: 'Detecting gateway authentication...',
     probeError:
-      "Kunomax can't reach that address. Check the URL and that the other computer is running Kunomax — sign-in options appear once it answers.",
+      "Max can't reach that address. Check the URL and that the other computer is running Max — sign-in options appear once it answers.",
     probeErrorDetails: 'Details',
     identityProvider: 'your identity provider',
     authTitle: 'Authentication',
@@ -4299,12 +4299,12 @@ export const en: Translations = {
     applyRemote: 'Apply and reconnect',
     backToSetup: 'Back',
     failedTitle: 'Installation failed',
-    settingUpTitle: 'Setting up Kunomax Agent',
+    settingUpTitle: 'Setting up Max Agent',
     finishingTitle: 'Finishing up',
     failedDesc:
-      'One of the setup steps did not finish. This can happen when another copy of Kunomax is running, the internet connection dropped, or antivirus blocked the installer. Close other Kunomax windows, then choose Reload and retry. If it fails again, open the logs and send them to support.',
+      'One of the setup steps did not finish. This can happen when another copy of Max is running, the internet connection dropped, or antivirus blocked the installer. Close other Max windows, then choose Reload and retry. If it fails again, open the logs and send them to support.',
     activeDesc:
-      'This is a one-time setup. The Kunomax installer is downloading dependencies and configuring your machine. Subsequent launches will skip this step.',
+      'This is a one-time setup. The Max installer is downloading dependencies and configuring your machine. Subsequent launches will skip this step.',
     progress: (completed, total) => `${completed} of ${total} steps complete`,
     currentStage: stage => ` -- now: ${stage}`,
     fetchingManifest: 'Fetching installer manifest...',
@@ -4325,21 +4325,21 @@ export const en: Translations = {
   onboarding: enOnboarding,
 
   freeTier: {
-    providerRowTitle: 'Kunomax · free tier',
-    providerRowPitch: 'Sign in with a Kunomax account to unlock more models and tools.',
-    readyTitle: 'Kunomax is ready.',
+    providerRowTitle: 'Max · free tier',
+    providerRowPitch: 'Sign in with a Max account to unlock more models and tools.',
+    readyTitle: 'Max is ready.',
     readyCaption: 'Free · connectors included',
     begin: 'Begin',
-    signInInstead: 'Sign in with a Kunomax account instead',
+    signInInstead: 'Sign in with a Max account instead',
     otherProviders: 'Other providers',
-    stripTitle: 'Free Kunomax inference and connectors are now available.',
-    stripBody: 'Open the model picker to try them, or sign in with a Kunomax account.',
+    stripTitle: 'Free Max inference and connectors are now available.',
+    stripBody: 'Open the model picker to try them, or sign in with a Max account.',
     openModelPicker: 'Open model picker',
     dismiss: 'Dismiss',
-    providerName: 'Kunomax',
-    statusLabel: model => `Kunomax · ${model}`,
+    providerName: 'Max',
+    statusLabel: model => `Max · ${model}`,
     signIn: 'Sign in',
-    signInHeading: 'Sign in with a Kunomax account to unlock more models and tools.',
+    signInHeading: 'Sign in with a Max account to unlock more models and tools.',
     settingUp: 'Setting up free inference…',
     finishInBrowser: 'Finish in your browser',
     doNotShare: 'Do not share it.',
@@ -4359,37 +4359,37 @@ export const en: Translations = {
     tryAgain: 'Try again',
     didNotComplete: "Sign-in didn't finish",
     timedOutHeading: 'That sign-in link has expired',
-    timedOutBody: "Start again whenever you're ready. You're still on the free Kunomax service.",
+    timedOutBody: "Start again whenever you're ready. You're still on the free Max service.",
     errorBody: "Sign-in didn't finish. Try again whenever you're ready.",
     busyHeading: 'Almost there',
     busyBody: wait =>
-      `Kunomax couldn't finish signing you in because the Kunomax service is busy. Try again in ${wait}. Your session is still here in the meantime.`,
+      `Max couldn't finish signing you in because the Max service is busy. Try again in ${wait}. Your session is still here in the meantime.`,
     unreachableBody:
-      "Kunomax couldn't reach the Kunomax service to finish signing you in. Check your internet connection and try again. Your session is still here.",
+      "Max couldn't reach the Max service to finish signing you in. Check your internet connection and try again. Your session is still here.",
     alreadySignedInHeading: 'Already signed in.',
-    alreadySignedInBody: 'This Kunomax is already signed in to a Kunomax account.',
+    alreadySignedInBody: 'This Max is already signed in to a Max account.',
     offer: {
-      heading: 'Keep going with Kunomax',
-      body: "You're on the free allowance. If you keep using Kunomax, you'll start running into limits. Sign in with a free Kunomax account for a bigger allowance.",
+      heading: 'Keep going with Max',
+      body: "You're on the free allowance. If you keep using Max, you'll start running into limits. Sign in with a free Max account for a bigger allowance.",
       signIn: 'Sign in',
       notNow: 'Not now'
     },
     setupFailed: {
       gateClosed:
-        "This version of Kunomax can't start without a Kunomax account. Sign in or create one, it's free and only takes a minute.",
+        "This version of Max can't start without a Max account. Sign in or create one, it's free and only takes a minute.",
       paused:
-        'Using Kunomax without signing in is paused for a moment. Kunomax will keep checking. Signing in is free and gets you going right now.',
+        'Using Max without signing in is paused for a moment. Max will keep checking. Signing in is free and gets you going right now.',
       rateLimited: wait =>
-        `Lots of people are getting started right now, so Kunomax will try again in ${wait}. Signing in is free and skips the wait.`,
+        `Lots of people are getting started right now, so Max will try again in ${wait}. Signing in is free and skips the wait.`,
       unreachable:
-        "Kunomax couldn't reach the Kunomax service. Check your internet connection, then tap Try again. Or connect another provider for now.",
-      serverError: 'The Kunomax service had a hiccup. Tap Try again in a moment, or connect another provider for now.',
+        "Max couldn't reach the Max service. Check your internet connection, then tap Try again. Or connect another provider for now.",
+      serverError: 'The Max service had a hiccup. Tap Try again in a moment, or connect another provider for now.',
       powRequired:
-        "The Kunomax server asked for a proof of work, but that isn't implemented in your Agent yet. Sign in or create a free Kunomax account to continue.",
-      locked: "This session can't continue without signing in. Sign in or create a free Kunomax account to keep going.",
+        "The Max server asked for a proof of work, but that isn't implemented in your Agent yet. Sign in or create a free Max account to continue.",
+      locked: "This session can't continue without signing in. Sign in or create a free Max account to keep going.",
       generic:
-        "Kunomax couldn't set up free access without signing in. Signing in is free, or connect another provider.",
-      signInBelow: 'Signing in is free. Pick Kunomax below.',
+        "Max couldn't set up free access without signing in. Signing in is free, or connect another provider.",
+      signInBelow: 'Signing in is free. Pick Max below.',
       tryAgain: 'Try again',
       retrying: 'Trying again…'
     }
@@ -4408,7 +4408,7 @@ export const en: Translations = {
     localDownloadsHeading: 'Local',
     noAuthenticatedProviders: 'No authenticated providers.',
     pro: 'Pro',
-    proNeedsSubscription: 'Pro models need a paid Kunomax subscription.',
+    proNeedsSubscription: 'Pro models need a paid Max subscription.',
     free: 'Free',
     freeTier: 'Free tier',
     priceTitle: 'Input / Output price per million tokens',
@@ -4504,7 +4504,7 @@ export const en: Translations = {
       machineStatus: (machine, status) => `${machine} status: ${status}`,
 
       address: 'Address',
-      cloudMachine: 'Kunomax Cloud Machine',
+      cloudMachine: 'Max Cloud Machine',
       deviceActions: device => `Device details and actions: ${device}`,
       expandAgentsFor: device => `Expand agents for ${device}`,
       collapseAgentsFor: device => `Collapse agents for ${device}`,
@@ -4540,13 +4540,13 @@ export const en: Translations = {
       updateInProgress: 'Update in progress',
       commitsBehind: (count, branch) => `${count} commit${count === 1 ? '' : 's'} behind ${branch}`,
       releaseAvailable: (tag: string) => `Version ${tag} is available.`,
-      desktopVersion: version => `Kunomax Desktop v${version}`,
+      desktopVersion: version => `Max Desktop v${version}`,
       backendVersion: version => `Backend v${version}`,
       clientLabel: version => `client v${version}`,
       connectionSsh: host => `SSH: ${host}`,
       connectionRemote: host => `Remote: ${host}`,
       connectionCloud: host => `Cloud: ${host}`,
-      connectionCloudTooltip: host => `Kunomax Cloud · ${host}`,
+      connectionCloudTooltip: host => `Max Cloud · ${host}`,
       connectionSshTooltip: host => `SSH · ${host}`,
       connectionRemoteTooltip: host => `Remote · ${host}`,
       backendLabel: version => `backend v${version}`,
@@ -4718,7 +4718,7 @@ export const en: Translations = {
     terminalGatewayRemoved: 'Removed gateway',
     terminalGatewayRemovedBody: 'The gateway this terminal ran on was removed, so it can\'t reopen. Close this tab.',
     terminalGatewayNoShellBody: 'This gateway has no shell access, so this terminal can\'t reopen. Close this tab.',
-    terminalGatewayTooOldBody: 'This gateway\'s Kunomax is too old for remote terminals. Update Kunomax there, then open a new terminal.',
+    terminalGatewayTooOldBody: 'This gateway\'s Max is too old for remote terminals. Update Max there, then open a new terminal.',
     terminalGatewayUnresolvedBody: "Desktop couldn't load its saved gateways, so this terminal can't open yet. It opens once they load.",
     terminalDisconnectedBody: 'Terminal disconnected. Press Enter to start a new shell; scrollback is preserved.',
     terminalDropUploadFailed: name => `Could not upload ${name}`,
@@ -4798,11 +4798,11 @@ export const en: Translations = {
 
   interfaceMode: {
     title: 'Interface mode',
-    hint: 'Changes what is shown, not what Kunomax can do.',
+    hint: 'Changes what is shown, not what Max can do.',
     sessionNote: 'Set by Simple mode. A change here lasts for this session; switch to Advanced to make it yours.',
     simple: {
       label: 'Simple',
-      description: 'For talking to Kunomax. Sidebar and chat; no terminal, file or diff panes.'
+      description: 'For talking to Max. Sidebar and chat; no terminal, file or diff panes.'
     },
     advanced: {
       label: 'Advanced',
@@ -4898,7 +4898,7 @@ export const en: Translations = {
       loadingSession: 'Loading session',
       showEarlier: 'Show earlier messages',
       showNewer: 'Show newer messages',
-      loadingResponse: 'Kunomax is loading a response',
+      loadingResponse: 'Max is loading a response',
       loadingLocalModel: model => `Loading ${model} into memory`,
       processingPrompt: 'Processing prompt',
       waitingForModel: model => `Waiting for ${model}`,
@@ -4951,7 +4951,7 @@ export const en: Translations = {
       reply: 'Reply',
       replyingTo: author => `Replying to ${author}`,
       replyTargetUser: 'You',
-      replyTargetAgent: 'Kunomax',
+      replyTargetAgent: 'Max',
       cancelReply: 'Cancel reply',
       dismissError: 'Dismiss error',
       responseContinuing: 'Continuing…',
@@ -4991,7 +4991,7 @@ export const en: Translations = {
         `Your ${provider} usage limit has reset. Retry to send it again.`,
       errorResolvedNote: title => `${title} · Resolved, a later reply went through.`,
       errorGenericProvider: 'The AI service',
-      errorToastTitle: "Kunomax couldn't finish the reply",
+      errorToastTitle: "Max couldn't finish the reply",
       errorRetry: 'Retry',
       errorRetryScheduled: (time, wait) => `Retrying at ${time} — in ${wait}`,
       errorRetryScheduledCancel: 'Cancel',
@@ -5006,11 +5006,11 @@ export const en: Translations = {
       errorOpenBillingSettings: 'Open billing settings',
       errorCompressConversation: 'Compress conversation',
       errorCompressFailed: 'Could not compress the conversation',
-      errorOpenKunomaxFolder: 'Open Kunomax folder',
-      errorOpenKunomaxFolderFailed: 'Could not open the Kunomax folder',
+      errorOpenMaxFolder: 'Open Max folder',
+      errorOpenMaxFolderFailed: 'Could not open the Max folder',
       errorUpdateApiKey: 'Update API key',
       errorSignInAgain: provider => `Sign in to ${provider} again`,
-      errorSignInFreeTier: 'Sign in or sign up for Kunomax Portal',
+      errorSignInFreeTier: 'Sign in or sign up for Max Portal',
       errorConnectProvider: 'Use a different provider',
       errorOauthExpired: provider => `Your ${provider} sign-in expired or was revoked. Sign in again to keep chatting.`,
       errorOpenLogs: 'Open logs',
@@ -5078,7 +5078,7 @@ export const en: Translations = {
       envRequired: 'Fill in the required credentials first',
       sendFailed: 'Could not send MCP setup response',
       reloadFailed: 'Server saved, but reloading MCP tools failed — they load next session',
-      gatewayDisconnected: 'Kunomax is offline right now. Reconnect, then send it again.'
+      gatewayDisconnected: 'Max is offline right now. Reconnect, then send it again.'
     },
     tool: {
       copyCode: 'Copy code',
@@ -5195,21 +5195,21 @@ export const en: Translations = {
   },
 
   prompts: {
-    gatewayDisconnected: 'Kunomax is offline right now. Reconnect, then send it again.',
+    gatewayDisconnected: 'Max is offline right now. Reconnect, then send it again.',
     reconnect: 'Reconnect',
     sudoSendFailed: 'Could not send sudo password',
     sudoRequestClosed: 'The command stopped waiting for the password. Run it again.',
     secretSendFailed: 'Could not send secret',
     sudoTitle: 'Administrator password',
     sudoDesc:
-      'Review the command before entering your sudo password. Kunomax keeps it in memory and passes it to sudo, not to the model, for this command and any later sudo command in this session. The command output still goes to the model.',
+      'Review the command before entering your sudo password. Max keeps it in memory and passes it to sudo, not to the model, for this command and any later sudo command in this session. The command output still goes to the model.',
     sudoCommandUnavailable:
       'This agent did not provide the command. Cancel if you cannot verify it in the conversation.',
     sudoInstallDesc:
-      'Kunomax needs your sudo password to install the Bot Screen packages (TigerVNC + Xfce) on the gateway host. It is sent only to that host.',
+      'Max needs your sudo password to install the Bot Screen packages (TigerVNC + Xfce) on the gateway host. It is sent only to that host.',
     sudoPlaceholder: 'sudo password',
     secretTitle: 'Secret required',
-    secretDesc: 'Kunomax needs a credential to continue.',
+    secretDesc: 'Max needs a credential to continue.',
     secretPlaceholder: 'secret value',
     vaultUnlockSendFailed: 'Could not send master password',
     vaultUnlockTitle: name => `Unlock ${name}`,
@@ -5221,7 +5221,7 @@ export const en: Translations = {
     vaultSaveSendFailed: 'Could not save the login',
     vaultSaveTitle: site => `Save your ${site} login?`,
     vaultSaveDesc: origin =>
-      `Kunomax reached a sign-in page at ${origin} and has no login for it. Enter it once here; it is encrypted on this machine and filled into the page without the model ever seeing the password.`,
+      `Max reached a sign-in page at ${origin} and has no login for it. Enter it once here; it is encrypted on this machine and filled into the page without the model ever seeing the password.`,
     vaultSaveIdentifierLabel: 'Email or username',
     vaultSaveIdentifierPlaceholder: 'you@example.com',
     vaultSavePasswordPlaceholder: 'Password',
@@ -5231,10 +5231,10 @@ export const en: Translations = {
     vaultCodeSendFailed: 'Could not send the code',
     vaultCodeTitle: site => `Verification code for ${site}`,
     vaultCodeDesc: site =>
-      `${site} is asking for a one-time code (text message, email or authenticator app). Enter it here and Kunomax types it into the page; the model never sees it.`,
+      `${site} is asking for a one-time code (text message, email or authenticator app). Enter it here and Max types it into the page; the model never sees it.`,
     vaultCodeLabel: 'Code',
     vaultCodeFootnote:
-      'Tip: save the authenticator key with this login in Settings → Passwords & Logins and Kunomax enters codes for you.',
+      'Tip: save the authenticator key with this login in Settings → Passwords & Logins and Max enters codes for you.',
     vaultCodeSkip: 'Skip',
     vaultCodeConfirm: 'Enter code'
   },
@@ -5270,7 +5270,7 @@ export const en: Translations = {
     sttCheckFailed: "Couldn't check whether speech-to-text is on for this agent. Try again.",
     stopFailed: 'Stop failed',
     stopRetry: 'Retry',
-    stopHoldNotStored: "Stopped, but the queue's pause could not be saved: restarting Kunomax would run the queued messages.",
+    stopHoldNotStored: "Stopped, but the queue's pause could not be saved: restarting Max would run the queued messages.",
     regenerateFailed: 'Regenerate failed',
     editFailed: 'Edit failed',
     editTurnUnavailable: 'This turn is no longer in server history (it may have been compressed away).',
@@ -5320,8 +5320,8 @@ export const en: Translations = {
     sessionExportFailed: 'Could not export session',
     imageSaved: 'Image saved',
     downloadStarted: 'Download started',
-    restartToUseSaveImage: 'Restart Kunomax Desktop to use Save Image.',
-    restartToSaveImages: 'Restart Kunomax Desktop to save images',
+    restartToUseSaveImage: 'Restart Max Desktop to use Save Image.',
+    restartToSaveImages: 'Restart Max Desktop to save images',
     imageDownloadFailed: 'Image download failed',
     openImage: 'Open image',
     downloadImage: 'Download image',
@@ -5350,7 +5350,7 @@ export const en: Translations = {
       systemNote: platform => `↻ Handed off to ${platform} — resume here anytime.`,
       failed: error => `Handoff failed: ${error}`,
       timedOut:
-        "Kunomax couldn't reach your messaging connection. Start it from Settings → Messaging, then try the handoff again.",
+        "Max couldn't reach your messaging connection. Start it from Settings → Messaging, then try the handoff again.",
       startMessaging: 'Start messaging'
     }
   },
@@ -5364,14 +5364,14 @@ export const en: Translations = {
       },
       skills: {
         title: 'Teach it once',
-        text: 'Skills are folders of instructions Kunomax loads when the work calls for them.'
+        text: 'Skills are folders of instructions Max loads when the work calls for them.'
       },
       messaging: {
-        title: 'Kunomax away from your desk',
+        title: 'Max away from your desk',
         text: 'Connect Telegram, Discord, Slack and more — same agent, same memory.'
       },
       artifacts: {
-        title: 'Everything Kunomax made',
+        title: 'Everything Max made',
         text: 'Images, files and links from every session, indexed in one place.'
       },
       cron: {
@@ -5384,7 +5384,7 @@ export const en: Translations = {
       },
       profiles: {
         title: 'Profiles are separate',
-        text: 'Each one is its own Kunomax — own keys, own memory, own sessions.'
+        text: 'Each one is its own Max — own keys, own memory, own sessions.'
       },
       'composer-mentions': {
         title: 'Attach and command',
@@ -5410,7 +5410,7 @@ export const en: Translations = {
     mainModel: 'The model new chats start with, backup models if it fails, and how hard it thinks.',
     behavior: 'How your agents talk to you and what they show in a chat.',
     projectsDiscovery:
-      'Where your agents work on this computer, and which folders Kunomax checks for projects.'
+      'Where your agents work on this computer, and which folders Max checks for projects.'
   },
 
   errors: {

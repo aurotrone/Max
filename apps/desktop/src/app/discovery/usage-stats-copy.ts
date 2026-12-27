@@ -37,14 +37,14 @@ export interface UsageStatsCopy {
 const en: UsageStatsCopy = {
   card: {
     title: 'Share usage stats?',
-    body: 'Help improve your experience by sharing Kunomax usage.',
+    body: 'Help improve your experience by sharing Max usage.',
     details: 'Details',
-    share: 'Share with Kunomax',
+    share: 'Share with Max',
     decline: 'No thanks',
     later: 'Move to notifications'
   },
   dialog: {
-    title: 'Help improve Kunomax',
+    title: 'Help improve Max',
     intro: 'Share usage stats so we can find bugs and see what works. Your chats and files are never shared.',
     sending:
       'Includes your Desktop layout, sidebar style and spacing, even at defaults. Sent once a day with a random ID. Turn it off anytime in Settings.',
@@ -54,7 +54,7 @@ const en: UsageStatsCopy = {
   },
   tray: {
     title: 'Share usage stats?',
-    description: 'Help improve Kunomax. Your chats and files are never shared.',
+    description: 'Help improve Max. Your chats and files are never shared.',
     action: 'Review',
     clear: 'Clear'
   }
@@ -63,14 +63,14 @@ const en: UsageStatsCopy = {
 const fr: UsageStatsCopy = {
   card: {
     title: 'Partager les statistiques d’utilisation ?',
-    body: 'Aidez à améliorer votre expérience en partageant votre utilisation de Kunomax.',
+    body: 'Aidez à améliorer votre expérience en partageant votre utilisation de Max.',
     details: 'Détails',
-    share: 'Partager avec Kunomax',
+    share: 'Partager avec Max',
     decline: 'Non merci',
     later: 'Déplacer vers les notifications'
   },
   dialog: {
-    title: 'Aidez à améliorer Kunomax',
+    title: 'Aidez à améliorer Max',
     intro:
       'Partagez les statistiques d’utilisation pour nous aider à trouver les bugs et voir ce qui fonctionne. Vos discussions et vos fichiers ne sont jamais partagés.',
     sending:
@@ -81,7 +81,7 @@ const fr: UsageStatsCopy = {
   },
   tray: {
     title: 'Partager les statistiques d’utilisation ?',
-    description: 'Aidez à améliorer Kunomax. Vos discussions et vos fichiers ne sont jamais partagés.',
+    description: 'Aidez à améliorer Max. Vos discussions et vos fichiers ne sont jamais partagés.',
     action: 'Examiner',
     clear: 'Effacer'
   }
@@ -90,14 +90,14 @@ const fr: UsageStatsCopy = {
 const de: UsageStatsCopy = {
   card: {
     title: 'Nutzungsstatistiken teilen?',
-    body: 'Helfen Sie, Ihr Erlebnis zu verbessern, indem Sie Ihre Kunomax-Nutzung teilen.',
+    body: 'Helfen Sie, Ihr Erlebnis zu verbessern, indem Sie Ihre Max-Nutzung teilen.',
     details: 'Details',
-    share: 'Mit Kunomax teilen',
+    share: 'Mit Max teilen',
     decline: 'Nein, danke',
     later: 'In die Benachrichtigungen verschieben'
   },
   dialog: {
-    title: 'Kunomax verbessern',
+    title: 'Max verbessern',
     intro:
       'Teilen Sie Nutzungsstatistiken, damit wir Fehler finden und sehen, was funktioniert. Ihre Chats und Dateien werden nie geteilt.',
     sending:
@@ -108,7 +108,7 @@ const de: UsageStatsCopy = {
   },
   tray: {
     title: 'Nutzungsstatistiken teilen?',
-    description: 'Helfen Sie, Kunomax zu verbessern. Ihre Chats und Dateien werden nie geteilt.',
+    description: 'Helfen Sie, Max zu verbessern. Ihre Chats und Dateien werden nie geteilt.',
     action: 'Ansehen',
     clear: 'Entfernen'
   }
@@ -117,14 +117,14 @@ const de: UsageStatsCopy = {
 const es: UsageStatsCopy = {
   card: {
     title: '¿Compartir estadísticas de uso?',
-    body: 'Ayuda a mejorar tu experiencia compartiendo el uso de Kunomax.',
+    body: 'Ayuda a mejorar tu experiencia compartiendo el uso de Max.',
     details: 'Detalles',
-    share: 'Compartir con Kunomax',
+    share: 'Compartir con Max',
     decline: 'No, gracias',
     later: 'Mover a notificaciones'
   },
   dialog: {
-    title: 'Ayuda a mejorar Kunomax',
+    title: 'Ayuda a mejorar Max',
     intro:
       'Comparte estadísticas de uso para que podamos encontrar errores y ver qué funciona. Tus chats y archivos nunca se comparten.',
     sending:
@@ -135,7 +135,7 @@ const es: UsageStatsCopy = {
   },
   tray: {
     title: '¿Compartir estadísticas de uso?',
-    description: 'Ayuda a mejorar Kunomax. Tus chats y archivos nunca se comparten.',
+    description: 'Ayuda a mejorar Max. Tus chats y archivos nunca se comparten.',
     action: 'Revisar',
     clear: 'Quitar'
   }
@@ -144,14 +144,14 @@ const es: UsageStatsCopy = {
 const ja: UsageStatsCopy = {
   card: {
     title: '利用統計を共有しますか？',
-    body: 'Kunomax の利用状況を共有して、使い心地の改善にご協力ください。',
+    body: 'Max の利用状況を共有して、使い心地の改善にご協力ください。',
     details: '詳細',
-    share: 'Kunomax と共有する',
+    share: 'Max と共有する',
     decline: '共有しない',
     later: '通知に移動'
   },
   dialog: {
-    title: 'Kunomax の改善にご協力ください',
+    title: 'Max の改善にご協力ください',
     intro:
       '利用統計を共有いただくと、不具合の発見や効果の確認に役立ちます。チャットやファイルが共有されることはありません。',
     sending:
@@ -162,7 +162,7 @@ const ja: UsageStatsCopy = {
   },
   tray: {
     title: '利用統計を共有しますか？',
-    description: 'Kunomax の改善にご協力ください。チャットやファイルが共有されることはありません。',
+    description: 'Max の改善にご協力ください。チャットやファイルが共有されることはありません。',
     action: '確認する',
     clear: '消去'
   }
@@ -171,14 +171,14 @@ const ja: UsageStatsCopy = {
 const zh: UsageStatsCopy = {
   card: {
     title: '分享使用统计？',
-    body: '分享 Kunomax 的使用情况，帮助改进你的体验。',
+    body: '分享 Max 的使用情况，帮助改进你的体验。',
     details: '详情',
-    share: '分享给 Kunomax',
+    share: '分享给 Max',
     decline: '不用了',
     later: '移到通知'
   },
   dialog: {
-    title: '帮助改进 Kunomax',
+    title: '帮助改进 Max',
     intro: '分享使用统计，帮助我们发现问题、了解哪些功能有效。你的对话和文件绝不会被分享。',
     sending:
       '包括桌面布局、侧边栏样式和间距，即使使用默认设置。每天发送一次，使用随机 ID。可随时在设置中关闭。',
@@ -188,7 +188,7 @@ const zh: UsageStatsCopy = {
   },
   tray: {
     title: '分享使用统计？',
-    description: '帮助改进 Kunomax。你的对话和文件绝不会被分享。',
+    description: '帮助改进 Max。你的对话和文件绝不会被分享。',
     action: '查看',
     clear: '清除'
   }
@@ -197,14 +197,14 @@ const zh: UsageStatsCopy = {
 const zhHant: UsageStatsCopy = {
   card: {
     title: '分享使用統計？',
-    body: '分享 Kunomax 的使用情況，協助改善你的體驗。',
+    body: '分享 Max 的使用情況，協助改善你的體驗。',
     details: '詳情',
-    share: '分享給 Kunomax',
+    share: '分享給 Max',
     decline: '不用了',
     later: '移到通知'
   },
   dialog: {
-    title: '協助改善 Kunomax',
+    title: '協助改善 Max',
     intro: '分享使用統計，協助我們找出問題、了解哪些功能有效。你的對話和檔案絕不會被分享。',
     sending:
       '包括桌面配置、側邊欄樣式及間距，即使使用預設值。每天傳送一次，使用隨機 ID。可隨時在設定中關閉。',
@@ -214,7 +214,7 @@ const zhHant: UsageStatsCopy = {
   },
   tray: {
     title: '分享使用統計？',
-    description: '協助改善 Kunomax。你的對話和檔案絕不會被分享。',
+    description: '協助改善 Max。你的對話和檔案絕不會被分享。',
     action: '查看',
     clear: '清除'
   }
@@ -223,14 +223,14 @@ const zhHant: UsageStatsCopy = {
 const ru: UsageStatsCopy = {
   card: {
     title: 'Делиться статистикой использования?',
-    body: 'Помогите сделать работу удобнее, поделившись статистикой использования Kunomax.',
+    body: 'Помогите сделать работу удобнее, поделившись статистикой использования Max.',
     details: 'Подробнее',
-    share: 'Делиться с Kunomax',
+    share: 'Делиться с Max',
     decline: 'Нет, спасибо',
     later: 'Перенести в уведомления'
   },
   dialog: {
-    title: 'Помогите улучшить Kunomax',
+    title: 'Помогите улучшить Max',
     intro:
       'Делитесь статистикой использования, чтобы мы находили ошибки и видели, что работает. Ваши чаты и файлы никогда не передаются.',
     sending:
@@ -241,7 +241,7 @@ const ru: UsageStatsCopy = {
   },
   tray: {
     title: 'Делиться статистикой использования?',
-    description: 'Помогите улучшить Kunomax. Ваши чаты и файлы никогда не передаются.',
+    description: 'Помогите улучшить Max. Ваши чаты и файлы никогда не передаются.',
     action: 'Посмотреть',
     clear: 'Убрать'
   }
@@ -250,14 +250,14 @@ const ru: UsageStatsCopy = {
 const ar: UsageStatsCopy = {
   card: {
     title: 'مشاركة إحصاءات الاستخدام؟',
-    body: 'ساعد في تحسين تجربتك بمشاركة استخدامك لـ Kunomax.',
+    body: 'ساعد في تحسين تجربتك بمشاركة استخدامك لـ Max.',
     details: 'التفاصيل',
-    share: 'المشاركة مع Kunomax',
+    share: 'المشاركة مع Max',
     decline: 'لا، شكرًا',
     later: 'نقل إلى الإشعارات'
   },
   dialog: {
-    title: 'ساعد في تحسين Kunomax',
+    title: 'ساعد في تحسين Max',
     intro: 'شارك إحصاءات الاستخدام لنكتشف الأخطاء ونعرف ما الذي ينجح. لا تتم مشاركة محادثاتك وملفاتك أبدًا.',
     sending:
       'تشمل تخطيط سطح المكتب ونمط الشريط الجانبي والتباعد، حتى مع الإعدادات الافتراضية. تُرسل مرة يوميًا مع معرّف عشوائي. يمكنك إيقافها في أي وقت من الإعدادات.',
@@ -267,7 +267,7 @@ const ar: UsageStatsCopy = {
   },
   tray: {
     title: 'مشاركة إحصاءات الاستخدام؟',
-    description: 'ساعد في تحسين Kunomax. لا تتم مشاركة محادثاتك وملفاتك أبدًا.',
+    description: 'ساعد في تحسين Max. لا تتم مشاركة محادثاتك وملفاتك أبدًا.',
     action: 'مراجعة',
     clear: 'مسح'
   }

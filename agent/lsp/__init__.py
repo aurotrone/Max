@@ -1,4 +1,4 @@
-"""Language Server Protocol (LSP) integration for Kunomax Agent.
+"""Language Server Protocol (LSP) integration for Max Agent.
 
 Real language servers (pyright, gopls, ...) run as subprocesses and their
 ``publishDiagnostics`` feed the post-write check of ``write_file`` / ``patch``
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger("agent.lsp")
 
 _service: Optional[LSPService] = None
-# Routed multiplex profiles (KUNOMAX_HOME override) each get their own service: ``lsp.*`` config
+# Routed multiplex profiles (MAX_HOME override) each get their own service: ``lsp.*`` config
 # (enabled, servers, idle timeout) is per profile, so one process-wide singleton would let the first
 # profile's settings decide whether every other profile gets diagnostics.
 _services_by_home: dict = {}
@@ -43,16 +43,16 @@ def get_service() -> Optional[LSPService]:
     profile override is bound), or None when disabled.
 
     Also registers an :mod:`atexit` hook so a clean exit tears down spawned servers through
-    the LSP ``shutdown``/``exit`` handshake: without it every ``kunomax chat`` exit leaks
+    the LSP ``shutdown``/``exit`` handshake: without it every ``max chat`` exit leaks
     pyright processes for a few seconds while their stdout buffers drain.  SIGKILL/os._exit
     skip atexit; the owner-death supervisor (``LSPClient._spawn`` hands it each server's
     process group) kills whatever is left then.
     """
     global _service
     from agent.lsp.manager import LSPService
-    from kunomax_constants import get_kunomax_home_override, kunomax_home_key
-    if get_kunomax_home_override() is not None:
-        home_key = kunomax_home_key()
+    from max_constants import get_max_home_override, max_home_key
+    if get_max_home_override() is not None:
+        home_key = max_home_key()
         with _service_lock:
             if home_key not in _services_by_home:
                 _services_by_home[home_key] = LSPService.create_from_config()

@@ -2,7 +2,7 @@ import type {
   ProfileSessionsChangePayload,
   ProjectsChangedPayload,
   SessionsChangedPayload
-} from '@kunomax/shared'
+} from '@max/shared'
 import { atom } from 'nanostores'
 
 import {

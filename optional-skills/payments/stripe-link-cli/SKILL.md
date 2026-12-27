@@ -2,18 +2,18 @@
 name: stripe-link-cli
 description: Agent payments via Stripe Link — cards, SPT, approvals.
 version: 0.1.0
-author: Teknium (teknium1), Kunomax Agent
+author: Teknium (teknium1), Max Agent
 license: MIT
 platforms: [linux, macos]
 metadata:
-  kunomax:
+  max:
     tags: [Payments, Stripe, Link, Checkout, MPP]
     related_skills: [stripe-projects]
 ---
 
 # Stripe Link CLI Skill
 
-Wraps [@stripe/link-cli](https://github.com/stripe/link-cli) so Kunomax can complete purchases on the user's behalf using one-time-use virtual cards or Shared Payment Tokens (SPT). Every spend is gated by an in-app approval in the Link mobile/web app — Kunomax cannot self-approve.
+Wraps [@stripe/link-cli](https://github.com/stripe/link-cli) so Max can complete purchases on the user's behalf using one-time-use virtual cards or Shared Payment Tokens (SPT). Every spend is gated by an in-app approval in the Link mobile/web app — Max cannot self-approve.
 
 US-only at the moment (Link account requirement). Windows is not supported by the upstream CLI — this skill is gated `[linux, macos]`.
 
@@ -26,14 +26,14 @@ Trigger phrases:
 - "log in to Link", "connect my Link wallet"
 - HTTP 402 response from a merchant API with `www-authenticate: ... method="stripe"`
 
-If the user wants a paid API call (HTTP 402, no checkout form), the `card` path is wrong — use SPT via this same skill, or install the `pay` plugin (`kunomax plugins install pay`) for x402/MPP payments.
+If the user wants a paid API call (HTTP 402, no checkout form), the `card` path is wrong — use SPT via this same skill, or install the `pay` plugin (`max plugins install pay`) for x402/MPP payments.
 
 ## Prerequisites
 
 - Node.js 20+ available on `PATH` (`node --version`)
 - US-based (Link account requirement)
 
-The Link account, payment method, and spend-approval app do NOT need to be set up before Kunomax attempts to pay — the CLI walks the user through them on first run:
+The Link account, payment method, and spend-approval app do NOT need to be set up before Max attempts to pay — the CLI walks the user through them on first run:
 
 - A Link account at https://app.link.com — created/linked during first `link-cli` auth
 - At least one payment method — added during first run at https://app.link.com/wallet
@@ -69,7 +69,7 @@ link-cli auth status
 If not authenticated, log in with a clear client name (this label shows in the user's Link app):
 
 ```
-link-cli auth login --client-name "Kunomax" --interval 5 --timeout 300
+link-cli auth login --client-name "Max" --interval 5 --timeout 300
 ```
 
 The `--interval`/`--timeout` form polls inline so the agent doesn't need to manage a `_next` step. Print the verification URL + phrase to the user and wait for the CLI to return.
@@ -130,7 +130,7 @@ For MPP merchants add `--credential-type shared_payment_token`.
 ```
 link-cli spend-request retrieve <lsrq_id> \
   --include card \
-  --output-file ~/.kunomax/cache/scratch/link-card.json \
+  --output-file ~/.max/cache/scratch/link-card.json \
   --format json
 ```
 
@@ -153,18 +153,18 @@ The file is written with `0600` perms; stdout shows only redacted fields (brand,
 Delete the card file as soon as the purchase is done:
 
 ```
-rm -f ~/.kunomax/cache/scratch/link-card.json
+rm -f ~/.max/cache/scratch/link-card.json
 ```
 
 ## Optional: run as an MCP server instead
 
-`@stripe/link-cli --mcp` exposes the same commands as MCP tools over stdio. To register it with Kunomax' native MCP:
+`@stripe/link-cli --mcp` exposes the same commands as MCP tools over stdio. To register it with Max' native MCP:
 
 ```
-kunomax mcp add stripe-link --command "npx" --args "@stripe/link-cli --mcp"
+max mcp add stripe-link --command "npx" --args "@stripe/link-cli --mcp"
 ```
 
-Then `kunomax mcp list` should show `stripe-link`. The same approval rules apply — MCP doesn't bypass the Link app approval step.
+Then `max mcp list` should show `stripe-link`. The same approval rules apply — MCP doesn't bypass the Link app approval step.
 
 ## Pitfalls
 

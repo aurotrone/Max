@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import type { DelegationRouting } from '@/api/delegation'
 import { Button } from '@/components/ui/button'
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import { useI18n } from '@/i18n'
 import type { DelegationRoutingTranslations } from '@/i18n/types_delegation_routing'
 import { Info } from '@/lib/icons'

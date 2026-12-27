@@ -1429,9 +1429,9 @@ export default function SessionsPage() {
         const res = await fetch(api.exportSessionUrl(id, rowProfile(id)), {
           credentials: "include",
           headers: {
-            "X-Kunomax-Session-Token":
-              (window as unknown as { __KUNOMAX_SESSION_TOKEN__?: string })
-                .__KUNOMAX_SESSION_TOKEN__ ?? "",
+            "X-Max-Session-Token":
+              (window as unknown as { __MAX_SESSION_TOKEN__?: string })
+                .__MAX_SESSION_TOKEN__ ?? "",
           },
         });
         if (!res.ok) {
@@ -1713,7 +1713,7 @@ export default function SessionsPage() {
               <span className="text-xs font-mondwest tracking-[0.12em] truncate">
                 {activeAction === "restart"
                   ? t.status.restartGateway
-                  : t.status.updateKunomax}
+                  : t.status.updateMax}
               </span>
 
               <Badge

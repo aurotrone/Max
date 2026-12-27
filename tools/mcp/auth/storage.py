@@ -28,8 +28,8 @@ try:
 except ImportError:
     msvcrt = None
 
-from kunomax_cli.auth_store_read import read_store_text
-from kunomax_constants import secure_parent_dir
+from max_cli.auth_store_read import read_store_text
+from max_constants import secure_parent_dir
 from utils.files import atomic_json_write, atomic_write_bytes
 
 if TYPE_CHECKING:
@@ -43,15 +43,15 @@ _SDK_CLASSES: dict[str, Any] = {}
 _REFRESH_FENCE_TIMEOUT_SECONDS = 60.0
 _FENCE_CONTENTION_ERRNOS = frozenset({errno.EWOULDBLOCK, errno.EAGAIN, errno.EACCES, errno.EDEADLK})
 _TOKEN_DIR_NAME = "mcp-tokens"
-# Marks a client record Kunomax wrote from ``oauth.client_id``. A registration response cannot carry it:
+# Marks a client record Max wrote from ``oauth.client_id``. A registration response cannot carry it:
 # the SDK validates it into its model, which drops unknown keys, and ``set_client_info`` writes that.
-_CONFIGURED_CLIENT_MARK = "kunomax_configured"
+_CONFIGURED_CLIENT_MARK = "max_configured"
 # The authorization server a saved metadata document was fetched for (the PRM-advertised server). Its
 # ``issuer`` cannot stand in: path-scoped servers on one host may all name that host as their issuer.
-_METADATA_SERVER_KEY = "kunomax_server"
+_METADATA_SERVER_KEY = "max_server"
 # The MCP server URL a token file was granted for. The file is keyed by the server's name, which
 # survives a ``url`` edit, so without this a grant made at one URL would be sent to the next one.
-_RESOURCE_KEY = "kunomax_resource"
+_RESOURCE_KEY = "max_resource"
 _BINDING_LOCK_TIMEOUT_SECONDS = 30.0
 _binding_lock_holders: dict[str, threading.local] = {}
 _binding_lock_holders_guard = threading.Lock()
@@ -102,9 +102,9 @@ async def acquire_refresh_fence(path: Path, *, timeout: float = _REFRESH_FENCE_T
     """
     lock_path = _refresh_lock_path(path)
     try:
-        from kunomax_constants import mkdir_under_kunomax_home
+        from max_constants import mkdir_under_max_home
 
-        mkdir_under_kunomax_home(lock_path.parent)
+        mkdir_under_max_home(lock_path.parent)
         secure_parent_dir(lock_path)
         fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
     except OSError as exc:
@@ -173,18 +173,18 @@ def _sdk_class(name: str) -> Any:
             logger.debug("MCP OAuth types not available -- OAuth MCP auth disabled")
     return _SDK_CLASSES.get(name)
 
-def _get_token_dir(kunomax_home: str | Path | None = None) -> Path:
-    """``KUNOMAX_HOME/mcp-tokens/`` — per-profile token directory."""
-    from kunomax_constants import get_kunomax_home
+def _get_token_dir(max_home: str | Path | None = None) -> Path:
+    """``MAX_HOME/mcp-tokens/`` — per-profile token directory."""
+    from max_constants import get_max_home
 
-    return Path(kunomax_home if kunomax_home is not None else get_kunomax_home()) / "mcp-tokens"
+    return Path(max_home if max_home is not None else get_max_home()) / "mcp-tokens"
 
 
 def _safe_filename(name: str) -> str:
     """Sanitize a server name for use as a filename (no path separators)."""
     return re.sub(r"[^\w\-]", "_", name).strip("_")[:128] or "default"
 
-def _cached_client_info(storage: KunomaxTokenStorage | None) -> dict | None:
+def _cached_client_info(storage: MaxTokenStorage | None) -> dict | None:
     """The on-disk client registration for *storage*, or None."""
     try:
         info = _read_json(storage._client_info_path()) if storage is not None else None
@@ -193,7 +193,7 @@ def _cached_client_info(storage: KunomaxTokenStorage | None) -> dict | None:
     return info if isinstance(info, dict) else None
 
 
-def _cached_redirect(storage: KunomaxTokenStorage | None) -> tuple[str | None, int | None]:
+def _cached_redirect(storage: MaxTokenStorage | None) -> tuple[str | None, int | None]:
     """``(https proxy URI, loopback callback port)`` from the cached client registration (None when
     absent): a DCR ``client_id`` is bound to its registered redirect URI, so a new random port under
     it gets ``redirect_uri does not match any registered URIs``."""
@@ -231,9 +231,9 @@ def _read_json(path: Path) -> dict | None:
 def _write_json(path: Path, data: dict) -> None:
     """OAuth tokens/client info at 0600 from creation, parent tightened to 0700 (``secure_parent_dir``
     refuses ``/``, top-level dirs and the install tree — #25821, #93050)."""
-    from kunomax_constants import mkdir_under_kunomax_home
+    from max_constants import mkdir_under_max_home
 
-    mkdir_under_kunomax_home(path.parent)
+    mkdir_under_max_home(path.parent)
     secure_parent_dir(path)
     atomic_json_write(path, data, mode=0o600, default=str)
 
@@ -274,15 +274,15 @@ def _model_json(model: Any) -> dict:
     return model.model_dump(mode="json", exclude_none=True)
 
 
-class KunomaxTokenStorage:
-    """Persist OAuth state as ``KUNOMAX_HOME/mcp-tokens/<server_name>`` + ``.json`` (tokens),
+class MaxTokenStorage:
+    """Persist OAuth state as ``MAX_HOME/mcp-tokens/<server_name>`` + ``.json`` (tokens),
     ``.client.json`` (client info), ``.meta.json`` (server metadata), ``.cimd-off`` (CIMD refused),
     ``.client-binding.json`` (the authorization server a configured ``oauth.client_id`` is bound to).
     With *server_url*, tokens are stamped with it and tokens stamped with another URL read as absent."""
 
-    def __init__(self, server_name: str, *, kunomax_home: str | Path | None = None, server_url: str | None = None):
+    def __init__(self, server_name: str, *, max_home: str | Path | None = None, server_url: str | None = None):
         self._server_name = _safe_filename(server_name)
-        self._kunomax_home = Path(kunomax_home) if kunomax_home is not None else None
+        self._max_home = Path(max_home) if max_home is not None else None
         self._resource = _resource_key(server_url)
         self._loaded_resource: str | None = None
         self.loaded_issuer: str | None = None
@@ -296,7 +296,7 @@ class KunomaxTokenStorage:
         self._bound_issuer: str | None = None
 
     def _path(self, suffix: str) -> Path:
-        return _get_token_dir(self._kunomax_home) / f"{self._server_name}{suffix}"
+        return _get_token_dir(self._max_home) / f"{self._server_name}{suffix}"
 
     _tokens_path = partialmethod(_path, ".json")
     _client_info_path = partialmethod(_path, ".client.json")
@@ -310,7 +310,7 @@ class KunomaxTokenStorage:
         """Serialize token adoption, saves and removal with client binding updates. Re-read the binding
         so a provider build recording evidence never replaces a binding another process's sign-in just
         completed, and two first sign-ins cannot both bind."""
-        from kunomax_cli.auth import _file_lock  # health: allow PLC0415 -- kunomax_cli.auth is heavy; only binding writes need it
+        from max_cli.auth import _file_lock  # health: allow PLC0415 -- max_cli.auth is heavy; only binding writes need it
 
         lock_path = self._client_binding_lock_path()
         with _binding_lock_holders_guard:
@@ -366,8 +366,8 @@ class KunomaxTokenStorage:
                 data["expires_in"] = _remaining_seconds(self._tokens_path().stat().st_mtime + int(data["expires_in"]))
 
     def _fixup_loaded_tokens(self, data: dict) -> None:
-        # ``kunomax_issuer`` is Kunomax bookkeeping, not an SDK OAuthToken field: pop before validation.
-        self.loaded_issuer = data.pop("kunomax_issuer", None)
+        # ``max_issuer`` is Max bookkeeping, not an SDK OAuthToken field: pop before validation.
+        self.loaded_issuer = data.pop("max_issuer", None)
         self._loaded_resource = _resource_key(data.pop(_RESOURCE_KEY, None))
         self._rebase_expires_in(data)
 
@@ -414,7 +414,7 @@ class KunomaxTokenStorage:
             with contextlib.suppress(TypeError, ValueError, OverflowError):
                 record["expires_at"] = time.time() + int(record["expires_in"])
         if self._bound_issuer:
-            record["kunomax_issuer"] = self._bound_issuer
+            record["max_issuer"] = self._bound_issuer
             self.loaded_issuer = self._bound_issuer
         if self._resource:
             record[_RESOURCE_KEY] = self._resource
@@ -427,13 +427,13 @@ class KunomaxTokenStorage:
         self._bound_issuer = str(issuer) if issuer else None
 
     def stamp_issuer(self, issuer: str) -> None:
-        """Backfill ``kunomax_issuer`` onto a pre-binding token file: adopt the currently discovered
+        """Backfill ``max_issuer`` onto a pre-binding token file: adopt the currently discovered
         issuer once instead of forcing a re-login, so the *next* read is protected."""
         try:
             data = _read_json(self._tokens_path())
-            if data is None or data.get("kunomax_issuer"):
+            if data is None or data.get("max_issuer"):
                 return
-            data["kunomax_issuer"] = str(issuer)
+            data["max_issuer"] = str(issuer)
             _write_json(self._tokens_path(), data)
         except OSError as exc:
             logger.debug("Could not stamp issuer on tokens for %s: %s", self._server_name, exc)
@@ -449,7 +449,7 @@ class KunomaxTokenStorage:
             if data is None or not data.get("refresh_token"):
                 return
             data.pop("refresh_token", None)
-            data.pop("kunomax_issuer", None)
+            data.pop("max_issuer", None)
             self.loaded_issuer = None
             _write_json(self._tokens_path(), data)
         except OSError as exc:
@@ -525,9 +525,9 @@ class KunomaxTokenStorage:
         the refused client_id. Cleared by ``remove()`` so a fixed document gets a retry."""
         path = self._cimd_rejected_path()
         try:
-            from kunomax_constants import mkdir_under_kunomax_home
+            from max_constants import mkdir_under_max_home
 
-            mkdir_under_kunomax_home(path.parent)
+            mkdir_under_max_home(path.parent)
             path.touch()
         except OSError as exc:
             logger.debug("Could not record CIMD rejection at %s: %s", path, exc)
@@ -554,9 +554,9 @@ class KunomaxTokenStorage:
                 _write_json(self._client_binding_path(), {"client_id": client_id, "issuer": issuer})
 
     def record_configured_client_evidence(self) -> None:
-        """A client signed in by a Kunomax from before bindings existed has no binding, but its sign-in left a
-        record of the server: its tokens' ``kunomax_issuer``, else the metadata saved with them (a device
-        sign-in from back then stamped no ``kunomax_issuer``). That holds whether or not the client record
+        """A client signed in by a Max from before bindings existed has no binding, but its sign-in left a
+        record of the server: its tokens' ``max_issuer``, else the metadata saved with them (a device
+        sign-in from back then stamped no ``max_issuer``). That holds whether or not the client record
         still carries the ``issuer`` a device login stamped on it. Keep that as evidence
         (``configured_client_evidence``) before a wipe or a rewrite loses it. Never touches an existing
         binding file: the check and the write happen under the binding lock."""
@@ -574,7 +574,7 @@ class KunomaxTokenStorage:
         client_id = client.get("client_id")
         if not (isinstance(client_id, str) and client_id):
             return
-        recorded = tokens.get("kunomax_issuer")
+        recorded = tokens.get("max_issuer")
         if not recorded:
             meta = self.load_oauth_metadata()  # an unreadable cache reads as absent
             recorded = str(meta.issuer) if meta is not None else None
@@ -628,10 +628,10 @@ class KunomaxTokenStorage:
         self.remove()
         if not snapshot:
             return
-        token_dir = _get_token_dir(self._kunomax_home)
-        from kunomax_constants import mkdir_under_kunomax_home
+        token_dir = _get_token_dir(self._max_home)
+        from max_constants import mkdir_under_max_home
 
-        mkdir_under_kunomax_home(token_dir)
+        mkdir_under_max_home(token_dir)
         for fname, data in snapshot.items():
             try:
                 fd = os.open(str(token_dir / fname), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, stat.S_IRUSR | stat.S_IWUSR)
@@ -687,7 +687,7 @@ class KunomaxTokenStorage:
                 stamp.append((st.st_mtime_ns, st.st_size, st.st_ino))
         return tuple(stamp)
 
-def remove_oauth_tokens(server_name: str, *, kunomax_home: str | Path | None = None) -> None:
+def remove_oauth_tokens(server_name: str, *, max_home: str | Path | None = None) -> None:
     """Delete stored OAuth tokens and client info for a server."""
-    KunomaxTokenStorage(server_name, kunomax_home=kunomax_home).remove()
+    MaxTokenStorage(server_name, max_home=max_home).remove()
     logger.info("OAuth tokens removed for '%s'", server_name)

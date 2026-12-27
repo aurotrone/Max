@@ -1,4 +1,4 @@
-import type { GatewayEvent, ModelOptionsResult } from '@kunomax/shared'
+import type { GatewayEvent, ModelOptionsResult } from '@max/shared'
 import { act, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

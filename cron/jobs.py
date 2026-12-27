@@ -1,6 +1,6 @@
 # health: allow FILE_LINES -- security fix for #82010: distinguish an explicitly-empty toolset allowlist (fail closed, nothing allowed) from an absent one (no restriction); the added lines are minimal fail-closed branches at this existing chokepoint
-"""Cron job storage: ~/.kunomax/cron/jobs.json; output in
-~/.kunomax/cron/output/{job_id}/{timestamp}.md"""
+"""Cron job storage: ~/.max/cron/jobs.json; output in
+~/.max/cron/output/{job_id}/{timestamp}.md"""
 
 import contextlib
 import copy
@@ -31,7 +31,7 @@ except ImportError:  # pragma: no cover - non-Windows
 from datetime import datetime, timedelta, UTC
 from pathlib import Path
 from agent.deadline import poll_until
-from kunomax_constants import get_kunomax_home
+from max_constants import get_max_home
 from cron.constants import CLAIM_TTL_INACTIVITY_HEADROOM, FIRE_CLAIM_SKEW_SECONDS, FIRE_CLAIM_TTL_SECONDS
 from cron.env_settings import cron_env_setting
 from cron.jobs_invariants import _validate_job_mode_invariants, validate_pause_options, validate_schedule_knobs
@@ -47,9 +47,9 @@ from typing import Optional, Dict, List, Any, Callable, Set, Tuple, Union, Colle
 
 logger = logging.getLogger(__name__)
 
-from kunomax_time import now as _kunomax_now
-from kunomax_time import get_timezone
-from kunomax_cli.observability.shared_metrics_gateway import record_cron_missed
+from max_time import now as _max_now
+from max_time import get_timezone
+from max_cli.observability.shared_metrics_gateway import record_cron_missed
 from utils import atomic_replace, atomic_write_text, fsync_directory, mkstemp_beside
 
 # croniter is imported lazily (slow import, only needed for cron exprs). HAS_CRONITER stays a
@@ -84,18 +84,18 @@ def _ensure_croniter() -> bool:
 
 # --- Configuration ---
 
-# Cron is per-profile by design: anchor at get_kunomax_home() (active profile home), NOT
-# get_default_kunomax_root() — the shared root would funnel every profile's jobs into one jobs.json
-# and run them under the ticker's KUNOMAX_HOME, leaking config/credentials/skills across profiles.
-# Each profile owns its own cron store under its own KUNOMAX_HOME, and a profile-scoped gateway runs that
-# profile's jobs under that same KUNOMAX_HOME — so a job authored in profile `coder` lives in
-# `~/.kunomax/profiles/coder/cron/jobs.json` and executes with `coder`'s `.env`, `config.yaml`, and skills.
+# Cron is per-profile by design: anchor at get_max_home() (active profile home), NOT
+# get_default_max_root() — the shared root would funnel every profile's jobs into one jobs.json
+# and run them under the ticker's MAX_HOME, leaking config/credentials/skills across profiles.
+# Each profile owns its own cron store under its own MAX_HOME, and a profile-scoped gateway runs that
+# profile's jobs under that same MAX_HOME — so a job authored in profile `coder` lives in
+# `~/.max/profiles/coder/cron/jobs.json` and executes with `coder`'s `.env`, `config.yaml`, and skills.
 # Do NOT change this to the default root: that re-breaks per-profile isolation. See also the dynamic
-# `_get_kunomax_home()` / `_get_lock_paths()` resolution in cron/scheduler.py. See #4707.
-KUNOMAX_DIR = get_kunomax_home().resolve()
+# `_get_max_home()` / `_get_lock_paths()` resolution in cron/scheduler.py. See #4707.
+MAX_DIR = get_max_home().resolve()
 # Default-profile fallback and compatibility surface for callers/tests. Cross-profile callers must
 # scope paths with use_cron_store() instead of mutating these process-wide.
-CRON_DIR = KUNOMAX_DIR / "cron"
+CRON_DIR = MAX_DIR / "cron"
 JOBS_FILE = CRON_DIR / "jobs.json"
 TICKER_INTERVAL_SECONDS = 60
 
@@ -175,7 +175,7 @@ _IMPORT_STORE = _CronStorePaths(CRON_DIR, JOBS_FILE, OUTPUT_DIR)
 def _current_cron_store() -> _CronStorePaths:
     """Paths pinned to this execution context's profile. Precedence: (1) active use_cron_store()
     override; (2) deliberately re-pointed module constants; (3) the ACTIVE profile home via
-    get_kunomax_home(), so re-pointing KUNOMAX_HOME after import uses ITS OWN store rather than the
+    get_max_home(), so re-pointing MAX_HOME after import uses ITS OWN store rather than the
     user's real jobs.json frozen at import; (4) import-time constants."""
     override = _cron_store_override.get()
     if override is not None:
@@ -183,8 +183,8 @@ def _current_cron_store() -> _CronStorePaths:
     live_constants = _CronStorePaths(CRON_DIR, JOBS_FILE, OUTPUT_DIR)
     if live_constants != _IMPORT_STORE:
         return live_constants
-    home = get_kunomax_home().resolve()
-    if home == KUNOMAX_DIR:
+    home = get_max_home().resolve()
+    if home == MAX_DIR:
         return live_constants
     return _CronStorePaths.for_dir(home / "cron")
 
@@ -205,7 +205,7 @@ def get_cron_output_dir() -> Path:
     return _current_cron_store().output_dir
 
 
-# Fallback stale-recovery window for a one-shot's running-claim when KUNOMAX_CRON_TIMEOUT=0
+# Fallback stale-recovery window for a one-shot's running-claim when MAX_CRON_TIMEOUT=0
 # (unlimited, no bound to derive from); also the floor so a tiny timeout can't expire a claim
 # mid-run.
 ONESHOT_RUN_CLAIM_TTL_SECONDS = 1800
@@ -217,9 +217,9 @@ _DEFAULT_CRON_INACTIVITY_TIMEOUT = 600.0
 
 
 def _oneshot_run_claim_ttl_seconds() -> float:
-    """One-shot running-claim TTL from ``KUNOMAX_CRON_TIMEOUT``: unset/invalid → 600s → 1800s;
+    """One-shot running-claim TTL from ``MAX_CRON_TIMEOUT``: unset/invalid → 600s → 1800s;
     ``0`` (unlimited) → the fixed floor; positive N → ``max(N * headroom, floor)``."""
-    raw = cron_env_setting("KUNOMAX_CRON_TIMEOUT").strip()
+    raw = cron_env_setting("MAX_CRON_TIMEOUT").strip()
     try:
         timeout = float(raw) if raw else _DEFAULT_CRON_INACTIVITY_TIMEOUT
     except (ValueError, TypeError):
@@ -580,14 +580,14 @@ def _is_recoverable_error_job(job: dict[str, Any]) -> bool:
 
 def _secure_dir(path: Path):
     """Owner-only (0700) via the shared helper, so cron/ and cron/output honor the same managed/
-    container/KUNOMAX_HOME_MODE rules as the rest of KUNOMAX_HOME (#10757)."""
-    from kunomax_cli.config import _secure_dir as _shared_secure_dir
+    container/MAX_HOME_MODE rules as the rest of MAX_HOME (#10757)."""
+    from max_cli.config import _secure_dir as _shared_secure_dir
     _shared_secure_dir(path)
 
 
 def _secure_file(path: Path):
     """Owner-only (0600) via the shared helper (managed/container skip included)."""
-    from kunomax_cli.config import _secure_file as _shared_secure_file
+    from max_cli.config import _secure_file as _shared_secure_file
     _shared_secure_file(path)
 
 
@@ -615,7 +615,7 @@ def _preserve_file_ownership(path: Path, before: Optional[os.stat_result]) -> No
 
 
 def _is_named_profile_path(path: Path) -> bool:
-    """True if *path* is under ``<kunomax_home>/profiles/<name>/`` (default/custom homes are not).
+    """True if *path* is under ``<max_home>/profiles/<name>/`` (default/custom homes are not).
     Checks the resolved path (symlinked parents) and the raw path (symlinked profile homes)."""
     with contextlib.suppress(OSError, RuntimeError):
         if "profiles" in path.resolve().parts:
@@ -820,15 +820,15 @@ def parse_schedule(schedule: str, *, timezone: Any = None) -> dict[str, Any]:
     if 'T' in schedule or re.match(r'^\d{4}-\d{2}-\d{2}', schedule):
         try:
             dt = datetime.fromisoformat(schedule)
-            # Naive timestamps become aware in the job's pinned zone, else the CONFIGURED Kunomax
-            # timezone (not server-local): the due-check compares against kunomax_time.now().
+            # Naive timestamps become aware in the job's pinned zone, else the CONFIGURED Max
+            # timezone (not server-local): the due-check compares against max_time.now().
             # Make naive timestamps timezone-aware at parse time so the stored value doesn't depend on the
             # system timezone matching at check time. UTC) while now() runs in Asia/Kolkata, the stored
             # instant would land hours off from the user's wall-clock intent — far enough that one-shots
             # never become due and recurring jobs fire at the wrong time. Using the configured zone makes
             # "20:07" mean 20:07 on the same clock the scheduler checks against (#51021).
             if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=jobs_time.zone_for_job(timezone) or _kunomax_now().tzinfo)
+                dt = dt.replace(tzinfo=jobs_time.zone_for_job(timezone) or _max_now().tzinfo)
             return {
                 "kind": "once",
                 "run_at": dt.isoformat(),
@@ -846,7 +846,7 @@ def parse_schedule(schedule: str, *, timezone: Any = None) -> dict[str, Any]:
         except ValueError:
             raise ValueError(
                 f"Invalid duration '{duration_str}' after 'in '. Use e.g. 'in 30m', 'in 2h'.")
-        now = _kunomax_now()
+        now = _max_now()
         # Durations measure elapsed time, not wall-clock hours across a DST transition.
         run_at = (now.astimezone(UTC) + timedelta(minutes=minutes)).astimezone(now.tzinfo)
         return {"kind": "once", "run_at": run_at.isoformat(), "display": f"once in {duration_str}"}
@@ -864,14 +864,14 @@ def parse_schedule(schedule: str, *, timezone: Any = None) -> dict[str, Any]:
 
 
 def _ensure_aware(dt: datetime, target_tz: Optional[Any] = None) -> datetime:
-    """Aware datetime in *target_tz*, defaulting to the configured Kunomax timezone. Legacy naive
+    """Aware datetime in *target_tz*, defaulting to the configured Max timezone. Legacy naive
     values are read as *system-local* wall time (what created them) then converted, preserving
     ordering across timezone changes and avoiding false not-due results.
 
     The due scan passes the JOB's pinned zone here: every downstream cron predicate compares wall
     clocks, so normalizing a pinned job's instant into the profile zone makes a due occurrence
     look still-in-the-future and the repair path re-anchors past it (job lost, never fired)."""
-    target_tz = target_tz or _kunomax_now().tzinfo
+    target_tz = target_tz or _max_now().tzinfo
     if dt.tzinfo is None:
         return dt.replace(tzinfo=datetime.now().astimezone().tzinfo).astimezone(target_tz)
     return dt.astimezone(target_tz)
@@ -1056,7 +1056,7 @@ def _schedule_cadence_seconds(schedule: dict[str, Any]) -> Optional[float]:
     if expr in _cron_cadence_cache:
         return _cron_cadence_cache[expr]
     try:
-        it = croniter(expr, _kunomax_now())
+        it = croniter(expr, _max_now())
         first = it.get_next(datetime)
         gap = (it.get_next(datetime) - first).total_seconds()
         result = gap if gap > 0 else None
@@ -1091,7 +1091,7 @@ def _record_persisted_error_recovery(job: dict[str, Any], previous_next_run: str
         "job_id": job.get("id"),
         "name": job.get("name") or job.get("id"),
         "previous_next_run_at": previous_next_run,
-        "rearmed_at": _kunomax_now().isoformat(),
+        "rearmed_at": _max_now().isoformat(),
     }
     _persisted_error_recoveries += 1
     _append_telemetry_record(
@@ -1181,7 +1181,7 @@ def _record_timezone_migration_catchup(
         "expr": (job.get("schedule") or {}).get("expr"),
         "stored_next_run_at": raw_next_run_dt.isoformat(),
         "normalized_next_run_at": next_run_dt.isoformat(),
-        "fired_at": _kunomax_now().isoformat(),
+        "fired_at": _max_now().isoformat(),
     }
     _timezone_migration_catchups += 1
     _append_telemetry_record(
@@ -1204,7 +1204,7 @@ def compute_next_run(
     *timezone* is the job's pinned IANA zone (a job record or a bare zone name); None inherits
     the profile's configured zone. Every caller that advances a job's ``next_run_at`` must pass
     it, or a pinned job is computed in the wrong zone and jumps a slot."""
-    now = _kunomax_now()
+    now = _max_now()
     if not isinstance(schedule, dict):
         return None
     kind = schedule.get("kind")
@@ -1229,7 +1229,7 @@ def compute_next_run(
             logger.warning(
                 "Cannot compute next run for cron schedule %r: 'croniter' is "
                 "not installed. croniter is a core dependency as of v0.9.x; "
-                "reinstall kunomax-agent or run 'pip install croniter' in your runtime env "
+                "reinstall max-agent or run 'pip install croniter' in your runtime env "
                 "(interpreter: %s).",
                 expr, sys.executable)
             return None
@@ -1268,7 +1268,7 @@ def compute_next_run(
     return None
 
 
-# --- Ticker heartbeat (liveness signal for `kunomax cron status`) ---
+# --- Ticker heartbeat (liveness signal for `max cron status`) ---
 
 def _write_marker(name: str, text: str, tmp_prefix: str) -> None:
     """Atomic (never torn) best-effort marker write; failures swallowed so markers never break the
@@ -1285,7 +1285,7 @@ def record_ticker_heartbeat(success: bool = False) -> None:
     "alive but failing" from "firing"; scoped per profile store.
 
     The ticker calls this once per loop iteration. ``success=True`` additionally bumps the *last successful
-    tick* marker. We track two distinct signals so `kunomax cron status` can tell a thread that is merely
+    tick* marker. We track two distinct signals so `max cron status` can tell a thread that is merely
     *alive and looping* (heartbeat fresh, success stale) from one that is actually *firing jobs* (both
     fresh) — a ticker stuck failing every tick would otherwise keep the plain heartbeat fresh and falsely
     report healthy (#32612, #32895).
@@ -1319,7 +1319,7 @@ def ticker_heartbeat_writer_alive() -> bool:
     bare-epoch stamp names no writer and is NOT proof of a live scheduler by itself."""
     fields = _read_marker_fields("ticker_heartbeat")
     try:
-        from kunomax_cli._subprocess_compat import pid_exists_stdlib
+        from max_cli._subprocess_compat import pid_exists_stdlib
         return len(fields) >= 2 and pid_exists_stdlib(int(fields[1]))
     except Exception:
         return False
@@ -1330,7 +1330,7 @@ def get_ticker_heartbeat_age() -> Optional[float]:
     not "dead").
 
     Resolution uses ``_current_cron_store()`` so the heartbeat is correctly scoped to the active profile —
-    critical under multiplex_profiles where ``kunomax cron status`` must report per-profile liveness
+    critical under multiplex_profiles where ``max cron status`` must report per-profile liveness
     (#69377).
     """
     return _epoch_file_age("ticker_heartbeat")
@@ -1340,7 +1340,7 @@ def get_ticker_success_age() -> Optional[float]:
     """Seconds since the ticker last completed a tick WITHOUT raising, or None.
 
     Resolution uses ``_current_cron_store()`` so the heartbeat is correctly scoped to the active profile —
-    critical under multiplex_profiles where ``kunomax cron status`` must report per-profile liveness
+    critical under multiplex_profiles where ``max cron status`` must report per-profile liveness
     (#69377).
     """
     return _epoch_file_age("ticker_last_success")
@@ -1569,7 +1569,7 @@ def _stage_jobs_payload(jobs_file: Path, jobs: list[dict[str, Any]]) -> str:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(
-                {"jobs": jobs, "updated_at": _kunomax_now().isoformat()},
+                {"jobs": jobs, "updated_at": _max_now().isoformat()},
                 f, indent=2, ensure_ascii=False)
             f.flush()
             os.fsync(f.fileno())
@@ -1711,7 +1711,7 @@ def _normalize_reasoning_effort(value: Any) -> Optional[str]:
     text = str(value).strip().lower()
     if not text:
         return None
-    from kunomax_constants import parse_reasoning_effort
+    from max_constants import parse_reasoning_effort
 
     if parse_reasoning_effort(text) is None:
         raise ValueError(
@@ -1843,7 +1843,7 @@ def create_job(
     if deliver is None:
         deliver = "origin" if origin else "local"
     job_id = uuid.uuid4().hex[:12]
-    now = _kunomax_now().isoformat()
+    now = _max_now().isoformat()
 
     raw = locals()
     f = {key: norm(raw[key]) for key, norm in _CREATE_FIELD_NORMALIZERS.items()}
@@ -2175,7 +2175,7 @@ def pause_job(job_id: str, reason: Optional[str] = None, *,
     return update_job(job["id"], {
         "enabled": False,
         "state": "paused",
-        "paused_at": _kunomax_now().isoformat(),
+        "paused_at": _max_now().isoformat(),
         "paused_reason": reason,
         **({SKIP_MISSED_ON_RESUME: True} if skip_missed else {}),
     })
@@ -2200,7 +2200,7 @@ def resume_job(job_id: str) -> Optional[dict[str, Any]]:
         job["schedule"].get("kind") in {"cron", "interval"}
         and not skip_missed
         and stored_dt is not None
-        and _instant_at_or_before(stored_dt, _kunomax_now())
+        and _instant_at_or_before(stored_dt, _max_now())
     ):
         next_run_at = stored_next
         logger.info(
@@ -2211,7 +2211,7 @@ def resume_job(job_id: str) -> Optional[dict[str, Any]]:
         next_run_at = compute_next_run(job["schedule"], timezone=job.get("timezone"))
     next_dt = _parse_aware(next_run_at) if next_run_at else None
     if job["schedule"].get("kind") == "once" and (next_run_at is None or (
-            skip_missed and next_dt is not None and _instant_at_or_before(next_dt, _kunomax_now()))):
+            skip_missed and next_dt is not None and _instant_at_or_before(next_dt, _max_now()))):
         run_at = job["schedule"].get("run_at", "unknown")
         raise ValueError(
             f"Cannot resume: one-shot time {run_at} is in the past "
@@ -2222,7 +2222,7 @@ def resume_job(job_id: str) -> Optional[dict[str, Any]]:
         "paused_at": None,
         "paused_reason": None,
         "next_run_at": next_run_at,
-        **({SKIP_MISSED_ON_RESUME: None, SKIP_MISSED_RESUMED_AT: _kunomax_now().isoformat()}
+        **({SKIP_MISSED_ON_RESUME: None, SKIP_MISSED_RESUMED_AT: _max_now().isoformat()}
            if skip_missed else {}),
     })
 
@@ -2237,9 +2237,9 @@ def trigger_job(job_id: str, extra_prompt: Optional[str] = None) -> Optional[dic
         name = job.get("name", job_id)
         raise ValueError(
             f"Cannot run: job '{name}' is {job.get('state')} (terminal). "
-            f"Create a new occurrence with 'kunomax cron resume {name} "
+            f"Create a new occurrence with 'max cron resume {name} "
             "--run-now' or '--at <ISO-8601>'.")
-    manual_run_at = _kunomax_now().isoformat()
+    manual_run_at = _max_now().isoformat()
     return update_job(job["id"], {
         "enabled": True,
         "state": "scheduled",
@@ -2258,7 +2258,7 @@ def _claim_is_live(claim: Any, now: datetime, ttl_seconds: float) -> bool:
     """True for a well-formed claim aged within ``[0, ttl)`` whose owner is not provably dead:
     future-dated (clock/TZ skew) or malformed claims count as stale so they can never wedge a
     job, and a same-host owner pid that has exited releases the claim immediately instead of
-    after the TTL (a killed ``kunomax cron run`` otherwise blocks the next manual run for the
+    after the TTL (a killed ``max cron run`` otherwise blocks the next manual run for the
     full window with "already being fired")."""
     if not isinstance(claim, dict) or not claim.get("at"):
         return False
@@ -2288,7 +2288,7 @@ def rearm_oneshot(job_id: str, run_at: Any) -> Optional[dict[str, Any]]:
         raise _oneshot_past_grace_error(parsed_schedule.get("run_at") or run_at)
 
     def apply(jobs, _i, job):
-        now = _kunomax_now()
+        now = _max_now()
         if _claim_is_live(job.get("run_claim"), now, _oneshot_run_claim_ttl_seconds()):
             raise ValueError("Cannot re-arm one-shot over a live run claim.")
         if _claim_is_live(job.get("fire_claim"), now, FIRE_CLAIM_TTL_SECONDS):
@@ -2387,7 +2387,7 @@ def note_fire_forward_failure(job_id: str, detail: str) -> bool:
     clears it."""
     def apply(jobs, _i, job):
         job["last_fire_error"] = {
-            "at": _kunomax_now().isoformat(), "detail": (jobs_error_text.sanitize_persisted_error(str(detail or "")) or "")[:500]}
+            "at": _max_now().isoformat(), "detail": (jobs_error_text.sanitize_persisted_error(str(detail or "")) or "")[:500]}
         save_jobs(jobs)
         return True
 
@@ -2539,7 +2539,7 @@ def mark_job_run(
                     "mark_job_run: job_id %s fire claim owner changed; discarding stale completion",
                     job_id)
                 return False
-        now = _kunomax_now().isoformat()
+        now = _max_now().isoformat()
         extra = extra_fire.is_extra(job)  # read before the outcome clears the claim
         held = extra_fire.held_markers(job) if extra else {}
         _record_run_outcome(job, success, error, delivery_error, status, now, silent=silent)
@@ -2641,7 +2641,7 @@ def _refresh_claim(jobs: list[dict[str, Any]], claim: Any, expected_owner: str) 
     """Compare-and-refresh a claim's ``at`` stamp; False unless *expected_owner* still holds it."""
     if not isinstance(claim, dict) or claim.get("by") != expected_owner:
         return False
-    claim["at"] = _kunomax_now().isoformat()
+    claim["at"] = _max_now().isoformat()
     save_jobs(jobs)
     return True
 
@@ -2693,7 +2693,7 @@ def advance_next_runs(job_ids) -> int:
         return 0
     with _jobs_lock():
         jobs = load_jobs()
-        now = _kunomax_now().isoformat()
+        now = _max_now().isoformat()
         advanced = 0
         for job in jobs:
             if (
@@ -2723,8 +2723,8 @@ def advance_next_run(job_id: str) -> bool:
 
 def _machine_id() -> str:
     """Claim attribution/debugging id (NOT correctness — that comes from the file lock and the
-    fresh-claim check): ``KUNOMAX_MACHINE_ID`` if set, else hostname:pid."""
-    explicit = os.getenv("KUNOMAX_MACHINE_ID", "").strip()
+    fresh-claim check): ``MAX_MACHINE_ID`` if set, else hostname:pid."""
+    explicit = os.getenv("MAX_MACHINE_ID", "").strip()
     if explicit:
         return explicit
     try:
@@ -2755,7 +2755,7 @@ def claim_job_for_fire(
         # (Trigger-now on a paused job) bypasses the gate and atomically resumes the job below.
         if not force and not is_job_runnable(job):
             return False
-        now = _kunomax_now()
+        now = _max_now()
         if _claim_is_live(job.get("fire_claim"), now, claim_ttl_seconds):
             return False  # someone holds a fresh claim
         from cron.occurrences import completed_occurrence, redelivered_occurrence_taken, scheduled_instant
@@ -2822,7 +2822,7 @@ COMPLETED_ONESHOT_RETENTION_DAYS = 7
 def _cron_config_number(key: str, default: Any, cast: Callable[[Any], Any]) -> Any:
     """Read ``cron.<key>`` from config as *cast*, falling back to *default* on any failure."""
     try:
-        from kunomax_cli.config import load_config
+        from max_cli.config import load_config
         cfg = load_config() or {}
         cron_cfg = cfg.get("cron", {}) if isinstance(cfg, dict) else {}
         return cast(cron_cfg.get(key, default))
@@ -3147,7 +3147,7 @@ def _oneshot_dispatch_limit_reached(job: dict[str, Any], scan: _DueScan) -> bool
             "Job '%s': one-shot dispatch limit reached (%d/%d) on a record that already completed "
             "a run (last_run_at=%s) — removing it WITHOUT firing. This record was re-armed "
             "without a budget reset (pre-#93615 store or hand edit); re-run it with "
-            "'kunomax cron resume <job> --run-now' (#93524).",
+            "'max cron resume <job> --run-now' (#93524).",
             name, completed, times, job.get("last_run_at"))
     else:
         logger.info(
@@ -3245,7 +3245,7 @@ def _evaluate_due_job(job: dict[str, Any], scan: _DueScan, run_claim_ttl: float)
         if retire_expired_oneshot(d) or _oneshot_dispatch_limit_reached(job, scan):
             return False
         # Durably claim the one-shot for the DURATION of its run: a second scheduler process on the
-        # same KUNOMAX_HOME must not re-dispatch it while in flight, and advancing next_run_at by a
+        # same MAX_HOME must not re-dispatch it while in flight, and advancing next_run_at by a
         # fixed window is not enough for a run that outlives a tick. The other process sees the
         # fresh claim and skips; mark_job_run() clears it. The TTL only covers a tick that DIES.
         claim = {"at": now.isoformat(), "by": _machine_id()}
@@ -3280,7 +3280,7 @@ def _evaluate_due_job(job: dict[str, Any], scan: _DueScan, run_claim_ttl: float)
 def _get_due_jobs_locked() -> list[dict[str, Any]]:
     """Inner implementation of get_due_jobs(); must be called with _jobs_lock held."""
     raw_jobs = load_jobs()
-    scan = _DueScan(raw_jobs, _kunomax_now())
+    scan = _DueScan(raw_jobs, _max_now())
     scan.needs_save = _normalize_due_scan_records(raw_jobs)
     jobs = [_apply_skill_fields(j) for j in copy.deepcopy(raw_jobs)]
     # One-shot run-claim TTL, resolved once per scan (see _oneshot_run_claim_ttl_seconds).
@@ -3328,7 +3328,7 @@ def _get_due_jobs_locked() -> list[dict[str, Any]]:
 
 # Per-run output files (`cron/output/<job>/<timestamp>.md`) are capped so a frequent job can't fill
 # the disk.
-# Unlike the quick-snapshot store (`kunomax_cli.backup`, capped at 20) it had no retention, so a
+# Unlike the quick-snapshot store (`max_cli.backup`, capped at 20) it had no retention, so a
 # frequently-scheduled job on a long-running deploy accumulated one file per run forever and could fill the
 # disk (#52383). Keep the most recent N files per job; a non-positive value disables pruning (opt-out).
 _CRON_OUTPUT_DEFAULT_KEEP = 50
@@ -3367,7 +3367,7 @@ def save_job_output(job_id: str, output: str):
     job_output_dir = _job_output_dir(job_id)
     _ensure_cron_dir(job_output_dir)
     _secure_dir(job_output_dir)
-    output_file = job_output_dir / f"{_kunomax_now().strftime('%Y-%m-%d_%H-%M-%S')}.md"
+    output_file = job_output_dir / f"{_max_now().strftime('%Y-%m-%d_%H-%M-%S')}.md"
     atomic_write_text(output_file, output, tmp_prefix=".output_", mode=0o600)
     _secure_file(output_file)
     # Bound per-job output growth so long-running deploys don't fill the disk (#52383).

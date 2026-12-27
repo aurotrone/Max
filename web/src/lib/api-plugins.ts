@@ -57,7 +57,7 @@ export interface CatalogEntry {
   sha_short: string;
   tier: "official" | "verified" | "community";
   maintainer: string;
-  requires_kunomax: string;
+  requires_max: string;
   platforms: string[];
   capabilities: CatalogCapabilities;
   docs_url: string;

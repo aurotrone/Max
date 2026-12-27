@@ -1,4 +1,4 @@
-import { kunomaxApi } from '@/api/client'
+import { maxApi } from '@/api/client'
 import { $profileRemoteOverrides } from '@/store/profile-remote-override'
 
 import {
@@ -41,7 +41,7 @@ export function launcherPluginFor(profile: null | string | undefined): null | st
 
 export async function readLauncherStatus(profile: string, plugin: string): Promise<LauncherStatus | null> {
   try {
-    const status = await kunomaxApi<LauncherStatus>({
+    const status = await maxApi<LauncherStatus>({
       path: `/api/plugins/${encodeURIComponent(plugin)}/status`,
       profile,
       timeoutMs: LAUNCHER_STATUS_TIMEOUT_MS

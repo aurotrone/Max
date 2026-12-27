@@ -15,7 +15,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Tip } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { useI18n } from '@/i18n'
 import { hostHas } from '@/lib/host-capabilities'
 import { ChevronRight, MoreVertical, Pencil, Plus, Trash2 } from '@/lib/icons'
@@ -87,7 +87,7 @@ import { usePortalProjectsCopy } from './portal-projects-copy'
 import { agentsOnMachine, backendProfileOf, isSharedProject, ShareAgentsDialog } from './portal-share-agents'
 
 /** Custom MIME type keeps project reorders from claiming agent, machine, or session drags. */
-const PROJECT_DRAG_TYPE = 'application/x-kunomax-portal-project'
+const PROJECT_DRAG_TYPE = 'application/x-max-portal-project'
 
 /** The drop affordance, painted with the sidebar's own focus ring token. */
 const DROP_TARGET = [

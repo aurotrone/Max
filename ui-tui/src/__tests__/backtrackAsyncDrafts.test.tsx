@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 
-import { renderSync, Text } from '@kunomax/ink'
-import { JsonRpcGatewayError } from '@kunomax/shared/json-rpc-channel'
+import { renderSync, Text } from '@max/ink'
+import { JsonRpcGatewayError } from '@max/shared/json-rpc-channel'
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -43,7 +43,7 @@ let unmount = () => {}
 
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), 'backtrack-async-'))
-  vi.stubEnv('KUNOMAX_HOME', home)
+  vi.stubEnv('MAX_HOME', home)
   resetUiState()
   resetOverlayState()
   $pendingRewind.set(null)

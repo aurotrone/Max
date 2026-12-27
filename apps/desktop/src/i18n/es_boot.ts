@@ -3,57 +3,57 @@ import type { TranslationOverrides } from './define-locale'
 // The boot screen's copy (including the update-hold screen), composed by es.ts.
 export const esBoot = {
   boot: {
-    ready: 'Kunomax Desktop está listo',
+    ready: 'Max Desktop está listo',
     loadingDesktopHeadline: 'Cargando la app de escritorio…',
     loadingSubtitle: 'Se abrirá aquí en cuanto tu agente esté listo. Esto puede tardar un momento.',
     desktopBootFailedWithMessage: message => `Falló el arranque del escritorio: ${message}`,
     steps: {
       connectingGateway: 'Conectando el gateway de escritorio en vivo',
-      loadingSettings: 'Cargando la configuración de Kunomax',
+      loadingSettings: 'Cargando la configuración de Max',
       loadingSessions: 'Cargando sesiones recientes',
-      retryingRemoteBackend: 'Reconectando al backend remoto de Kunomax…',
+      retryingRemoteBackend: 'Reconectando al backend remoto de Max…',
       startingDesktopConnection: 'Iniciando la conexión de escritorio',
-      startingKunomaxDesktop: 'Iniciando Kunomax Desktop…'
+      startingMaxDesktop: 'Iniciando Max Desktop…'
     },
     // Los textos de arranque de la Webapp: una pestaña del navegador no nombra la app de escritorio (lib/boot-copy).
     webapp: {
-      ready: 'Kunomax está listo',
+      ready: 'Max está listo',
       loadingHeadline: 'Cargando la app web…',
       steps: {
         startingConnection: 'Iniciando la conexión',
-        startingKunomax: 'Iniciando Kunomax…'
+        startingMax: 'Iniciando Max…'
       }
     },
     errors: {
       backgroundExited:
         'El servicio que ejecuta tus chats se cerró de forma inesperada. Reinícialo para continuar; tus chats y ajustes están a salvo.',
-      backgroundExitedDuringStartup: 'Kunomax se detuvo justo después de iniciarse.',
-      backendStopped: 'Kunomax dejó de funcionar en segundo plano',
-      restartKunomax: 'Reiniciar Kunomax',
+      backgroundExitedDuringStartup: 'Max se detuvo justo después de iniciarse.',
+      backendStopped: 'Max dejó de funcionar en segundo plano',
+      restartMax: 'Reiniciar Max',
       openLogs: 'Abrir registros',
-      desktopBootFailed: 'Kunomax no pudo iniciarse',
-      gatewayConnectionLost: 'Kunomax perdió la conexión',
+      desktopBootFailed: 'Max no pudo iniciarse',
+      gatewayConnectionLost: 'Max perdió la conexión',
       gatewayConnectionLostDetail:
         'Seguimos intentando reconectar. Puedes seguir leyendo y escribiendo borradores. Si continúa, reconecta ahora o revisa los ajustes de conexión.',
       reconnectNow: 'Reconectar ahora',
       connectionSettings: 'Configuración de conexión',
-      gatewaySignInRequired: 'Tu Kunomax remoto cerró tu sesión',
+      gatewaySignInRequired: 'Tu Max remoto cerró tu sesión',
       gatewaySignInRequiredDetail: 'Vuelve a iniciar sesión para reconectar. Tus chats y ajustes están a salvo.',
       signInAgain: 'Volver a iniciar sesión',
-      ipcBridgeUnavailable: 'Kunomax Desktop no pudo comunicarse con su propia capa en segundo plano. Reinicia la app.'
+      ipcBridgeUnavailable: 'Max Desktop no pudo comunicarse con su propia capa en segundo plano. Reinicia la app.'
     },
     causes: {
-      exitedEarly: 'El servicio en segundo plano de Kunomax se detuvo justo después de iniciarse.',
-      timedOut: 'El servicio en segundo plano de Kunomax no respondió a tiempo.',
-      permission: 'Kunomax no pudo escribir en su carpeta de datos (problema de permisos).',
-      diskFull: 'El disco está lleno, así que Kunomax no pudo iniciarse.',
-      portInUse: 'Otro programa está usando el puerto de red que necesita Kunomax.',
-      installMissing: 'Falta parte de la instalación de Kunomax. Elige Reparar instalación para restaurarla.'
+      exitedEarly: 'El servicio en segundo plano de Max se detuvo justo después de iniciarse.',
+      timedOut: 'El servicio en segundo plano de Max no respondió a tiempo.',
+      permission: 'Max no pudo escribir en su carpeta de datos (problema de permisos).',
+      diskFull: 'El disco está lleno, así que Max no pudo iniciarse.',
+      portInUse: 'Otro programa está usando el puerto de red que necesita Max.',
+      installMissing: 'Falta parte de la instalación de Max. Elige Reparar instalación para restaurarla.'
     },
     failure: {
-      title: 'Kunomax no pudo iniciarse',
+      title: 'Max no pudo iniciarse',
       description:
-        'El servicio en segundo plano de Kunomax no arrancó. Prueba uno de los pasos de recuperación de abajo. Nada de esto elimina tus chats ni tus ajustes.',
+        'El servicio en segundo plano de Max no arrancó. Prueba uno de los pasos de recuperación de abajo. Nada de esto elimina tus chats ni tus ajustes.',
       details: 'Detalles',
       remoteTitle: 'Se requiere iniciar sesión en el gateway remoto',
       remoteDescription:
@@ -69,11 +69,11 @@ export const esBoot = {
         `Cierra la sesión guardada del navegador remoto y abre ${signInLabel}. Usa el gateway local para cambiar al backend incluido.`,
       signOutAndSignIn: 'Cerrar sesión e iniciar sesión',
       remoteFailureHint: 'Revisa la URL e inicia sesión en Configuración del gateway, o cambia al gateway local.',
-      cloudDownTitle: 'El agente de Kunomax Cloud no está disponible',
+      cloudDownTitle: 'El agente de Max Cloud no está disponible',
       cloudDownDescription:
-        'El agente en la nube administrado por Kunomax al que se conecta este gateway devuelve un error de servidor. No se puede reiniciar desde aquí: revisa su estado, cambia al gateway local o pide ayuda.',
+        'El agente en la nube administrado por Max al que se conecta este gateway devuelve un error de servidor. No se puede reiniciar desde aquí: revisa su estado, cambia al gateway local o pide ayuda.',
       cloudDownHint:
-        'Los botones de abajo abren el Kunomax Portal (estado y controles de la instancia) y nuestro Discord para obtener ayuda.',
+        'Los botones de abajo abren el Max Portal (estado y controles de la instancia) y nuestro Discord para obtener ayuda.',
       cloudDownCheckPortal: 'Ver el estado en el Portal',
       cloudDownDiscord: 'Pedir ayuda en Discord',
       hideRecentLogs: 'Ocultar registros recientes',
@@ -89,30 +89,30 @@ export const esBoot = {
       identityProvider: 'tu proveedor de identidad'
     },
     updateHold: {
-      title: 'Una actualización anterior todavía retiene Kunomax',
-      titleUnverified: 'Kunomax no puede confirmar que la última actualización terminó',
+      title: 'Una actualización anterior todavía retiene Max',
+      titleUnverified: 'Max no puede confirmar que la última actualización terminó',
       description:
-        'Kunomax espera antes de iniciar para no cargar archivos que una actualización quizá todavía esté cambiando. Se inicia solo en cuanto termine la retención.',
+        'Max espera antes de iniciar para no cargar archivos que una actualización quizá todavía esté cambiando. Se inicia solo en cuanto termine la retención.',
       heldByProcess: pid =>
-        `La actualización (proceso ${pid}) terminó, pero un proceso que inició todavía retiene la instalación de Kunomax.`,
-      heldUnknown: 'Una actualización terminó, pero un proceso que inició todavía retiene la instalación de Kunomax.',
+        `La actualización (proceso ${pid}) terminó, pero un proceso que inició todavía retiene la instalación de Max.`,
+      heldUnknown: 'Una actualización terminó, pero un proceso que inició todavía retiene la instalación de Max.',
       unverified:
-        'El asistente de actualización no pudo comprobar quién tiene la instalación de Kunomax. Kunomax sigue comprobando.',
+        'El asistente de actualización no pudo comprobar quién tiene la instalación de Max. Max sigue comprobando.',
       since: time => `Esperando desde ${time}`,
       lastChecked: time => `Última comprobación ${time}`,
       recoveryHint:
-        'Esto suele resolverse en unos minutos. Si no: cierra Kunomax, termina los procesos git o kunomax que queden (o reinicia el equipo) y vuelve a abrir Kunomax.',
+        'Esto suele resolverse en unos minutos. Si no: cierra Max, termina los procesos git o max que queden (o reinicia el equipo) y vuelve a abrir Max.',
       checkAgain: 'Comprobar de nuevo',
-      quit: 'Salir de Kunomax',
+      quit: 'Salir de Max',
       openLogs: 'Abrir registros',
       startAnyway: 'Iniciar de todos modos…',
-      confirmTitle: '¿Iniciar Kunomax mientras la actualización todavía lo retiene?',
+      confirmTitle: '¿Iniciar Max mientras la actualización todavía lo retiene?',
       confirmBody:
-        'El proceso de actualización restante quizá siga cambiando archivos de Kunomax. Iniciar ahora puede cargar una instalación a medio actualizar, que puede no funcionar hasta que vuelvas a ejecutar la actualización. Kunomax registra esta decisión y deja el marcador de actualización en su lugar.',
+        'El proceso de actualización restante quizá siga cambiando archivos de Max. Iniciar ahora puede cargar una instalación a medio actualizar, que puede no funcionar hasta que vuelvas a ejecutar la actualización. Max registra esta decisión y deja el marcador de actualización en su lugar.',
       confirmKeepWaiting: 'Seguir esperando',
       confirmStart: 'Iniciar de todos modos',
       startAnywayRefused:
-        'Lo que retiene la instalación cambió antes de que Kunomax pudiera iniciar. Revísalo e inténtalo de nuevo.'
+        'Lo que retiene la instalación cambió antes de que Max pudiera iniciar. Revísalo e inténtalo de nuevo.'
     }
   }
 } satisfies Pick<TranslationOverrides, 'boot'>

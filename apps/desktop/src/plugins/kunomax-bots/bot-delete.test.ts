@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Deleting a bot deletes its Kunomax profile, then everything plugin-local
+ * Deleting a bot deletes its Max profile, then everything plugin-local
  * that would otherwise leave stale appearance/unread data behind.
  *
  * `host.deleteProfile` is preferred whenever the Desktop build ships it: it
@@ -8,13 +8,13 @@
  * pool backend down FIRST. The older `cli.exec` path bypasses that
  * interception, so a backend the roster's hover pre-warm just woke (a
  * right-click hovers the row!) holds the profile dir open and the CLI's rmtree
- * races it — that is the "can't delete a bot" error (kunomax-agent#52279).
+ * races it — that is the "can't delete a bot" error (max-agent#52279).
  *
  * Ported from tests/bot-delete.test.mjs, which ran the whole plugin.js bundle
  * under `vm`.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ProfileRoute, RosterRow } from './types'
@@ -51,8 +51,8 @@ const { forgetSessionUnread, invalidateQueries, newChat, overrides, request, sta
   }
 })
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   overrides.newChat = newChat
   overrides.request = request

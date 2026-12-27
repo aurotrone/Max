@@ -21,9 +21,9 @@ _ITEM_KEYS = frozenset({"kind", "id"})
 SEARCH_LIMIT = 10
 
 NOT_HERE = (
-    "manage_catalog is available only in the Kunomax desktop app, where the approval card can be drawn. "
-    "Tell the user to install from a terminal instead: `kunomax plugins install <id>` for a plugin, "
-    "`kunomax skills install <id>` for a skill."
+    "manage_catalog is available only in the Max desktop app, where the approval card can be drawn. "
+    "Tell the user to install from a terminal instead: `max plugins install <id>` for a plugin, "
+    "`max skills install <id>` for a skill."
 )
 
 GUIDANCE = (
@@ -48,7 +48,7 @@ NOTE = (
 MANAGE_CATALOG_SCHEMA = {
     "name": "manage_catalog",
     "description": (
-        "Find and install Kunomax catalog plugins and hub skills for the user. " + GUIDANCE + " "
+        "Find and install Max catalog plugins and hub skills for the user. " + GUIDANCE + " "
         "'search' lists matches "
         "(id, kind, display, tier, platforms, installed) and changes nothing. 'install' shows the user "
         "one approval card with a row per item and blocks until every row is installed, skipped or "
@@ -161,19 +161,19 @@ def install(items: list[dict[str, str]], *, session_id: Optional[str], tool_call
 def search(query: str, kind: Optional[str], *, installer: Any = None) -> dict[str, Any]:
     """Runs on the tool call's thread, in this chat's profile scope, so ``installed`` is this
     chat's profile's."""
-    from kunomax_constants import get_kunomax_home, profile_name_for_home
+    from max_constants import get_max_home, profile_name_for_home
 
     rows: list[dict[str, Any]] = []
     if kind in (None, "plugin"):
         rows += _plugin_rows(query)
     if kind in (None, "skill") and query.strip():
         rows += _skill_rows(query)
-    return {"results": rows, "installed_in": profile_name_for_home(get_kunomax_home())}
+    return {"results": rows, "installed_in": profile_name_for_home(get_max_home())}
 
 
 def _plugin_rows(query: str) -> list[dict[str, Any]]:
-    from kunomax_cli.plugin_catalog import filter_entries, load_catalog_live
-    from kunomax_cli.plugins_cmd import PluginOperationError, _read_install_metadata
+    from max_cli.plugin_catalog import filter_entries, load_catalog_live
+    from max_cli.plugins_cmd import PluginOperationError, _read_install_metadata
     from tools.connectors.catalog import _display
 
     try:

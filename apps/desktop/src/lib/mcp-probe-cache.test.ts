@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { McpTestResult } from '@/kunomax'
+import type { McpTestResult } from '@/max'
 
 import { freshProbe, PROBE_TTL_MS, probeCache, probeKey } from './mcp-probe-cache'
 

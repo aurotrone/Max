@@ -62,7 +62,7 @@ export function useConnectionsRegistry(): void {
       }
     }
 
-    const off = window.kunomaxDesktop?.connections?.onChanged?.(() => void refresh())
+    const off = window.maxDesktop?.connections?.onChanged?.(() => void refresh())
     window.addEventListener('focus', onFocus)
     void refresh()
 

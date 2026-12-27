@@ -123,10 +123,10 @@ test('the composer keeps the model name visible from wide down to a 320px card, 
   test.setTimeout(180_000)
 
   await withWebapp('webapp-narrow-composer-model', async (sandbox, provider, browser) => {
-    seedUiPreferences(sandbox.kunomaxHome, {
-      'kunomax.desktop.agentShell.v1': 'true',
-      'kunomax.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'kunomax.desktop.interfaceMode.v1': 'advanced'
+    seedUiPreferences(sandbox.maxHome, {
+      'max.desktop.agentShell.v1': 'true',
+      'max.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'max.desktop.interfaceMode.v1': 'advanced'
     })
 
     // Touch: 44px targets, the tightest lane.

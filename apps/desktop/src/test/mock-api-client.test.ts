@@ -8,12 +8,12 @@ describe('MockApiClient', () => {
   it('rejects unregistered routes and clears routes on resetDesktopTestState', async () => {
     installMockApiClient()
     MockApiClient.addMockResponse({ body: { ok: true }, path: '/api/status' })
-    await expect(window.kunomaxDesktop.api({ path: '/api/status' })).resolves.toEqual({ ok: true })
+    await expect(window.maxDesktop.api({ path: '/api/status' })).resolves.toEqual({ ok: true })
 
     resetDesktopTestState()
     installMockApiClient()
 
-    await expect(window.kunomaxDesktop.api({ path: '/api/status' })).rejects.toThrow(
+    await expect(window.maxDesktop.api({ path: '/api/status' })).rejects.toThrow(
       'MockApiClient: unexpected GET /api/status'
     )
     expect(MockApiClient.getRequests()).toHaveLength(1)
@@ -23,31 +23,31 @@ describe('MockApiClient', () => {
 describe('resetDesktopTestState and resetDesktopFileState', () => {
   it('preserves file-level root dataset in per-test reset and restores globals, listeners, and storage on file reset', () => {
     const listener = vi.fn()
-    const hmrKey = Symbol.for('kunomax.desktop.testResetProbe')
+    const hmrKey = Symbol.for('max.desktop.testResetProbe')
 
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    document.documentElement.dataset.maxDesktopHost = 'browser'
     document.body.setAttribute('data-scroll-locked', '1')
     document.body.style.pointerEvents = 'none'
     Object.defineProperty(navigator, 'platform', { configurable: true, value: 'Win32' })
     window.localStorage.setItem('probe-key', 'value')
-    window.addEventListener('kunomax-reset-probe', listener)
+    window.addEventListener('max-reset-probe', listener)
     ;(globalThis as Record<symbol, unknown>)[hmrKey] = { dirty: true }
-    ;(window as unknown as Record<string, unknown>).__KUNOMAX_PROBE__ = 'dirty'
+    ;(window as unknown as Record<string, unknown>).__MAX_PROBE__ = 'dirty'
 
     resetDesktopTestState()
-    expect(document.documentElement.dataset.kunomaxDesktopHost).toBe('browser')
+    expect(document.documentElement.dataset.maxDesktopHost).toBe('browser')
     expect(document.body.hasAttribute('data-scroll-locked')).toBe(false)
     expect(document.body.style.pointerEvents).toBe('')
 
     resetDesktopFileState()
-    window.dispatchEvent(new Event('kunomax-reset-probe'))
+    window.dispatchEvent(new Event('max-reset-probe'))
 
     expect(listener).not.toHaveBeenCalled()
-    expect(document.documentElement.dataset.kunomaxDesktopHost).toBeUndefined()
+    expect(document.documentElement.dataset.maxDesktopHost).toBeUndefined()
     expect(navigator.platform).not.toBe('Win32')
     expect(window.localStorage.getItem('probe-key')).toBeNull()
     expect(hmrKey in globalThis).toBe(false)
-    expect('__KUNOMAX_PROBE__' in window).toBe(false)
+    expect('__MAX_PROBE__' in window).toBe(false)
   })
 
   it('skips a requestAnimationFrame callback canceled by an earlier callback in the same frame', async () => {

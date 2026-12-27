@@ -140,14 +140,14 @@ class GatewayPluginInjectionMixin:
     def _install_plugin_message_injector(self) -> None:
         """Publish this live gateway's plugin message scheduler process-wide. Runs on the gateway
         loop at startup: its context is the one every plugin-triggered turn starts from."""
-        from kunomax_cli.plugins import publish_gateway_message_host
+        from max_cli.plugins import publish_gateway_message_host
 
         self._plugin_injection_context = contextvars.copy_context()
         publish_gateway_message_host(self, self._schedule_plugin_message_injection)
 
     def _clear_plugin_message_injector(self) -> None:
         """Remove this runner's scheduler without clobbering a newer owner."""
-        from kunomax_cli.plugins import clear_published_gateway_message_host
+        from max_cli.plugins import clear_published_gateway_message_host
 
         clear_published_gateway_message_host(self)
 
@@ -337,7 +337,7 @@ class GatewayPluginInjectionMixin:
             text=content, message_type=MessageType.TEXT, source=source, internal=True,
             allow_gateway_control=False,
             metadata={
-                "kunomax_plugin_id": plugin_id, "kunomax_plugin_injection": True,
+                "max_plugin_id": plugin_id, "max_plugin_injection": True,
                 "gateway_session_key": session_key, "gateway_session_id": entry.session_id,
                 "gateway_session_strict": True,
             },
@@ -376,8 +376,8 @@ class GatewayPluginInjectionMixin:
         ``None`` when this gateway does not serve it."""
         if home is None:
             return None
-        from kunomax_constants import get_routing_process_kunomax_home, kunomax_home_key
-        key = kunomax_home_key(home)
+        from max_constants import get_routing_process_max_home, max_home_key
+        key = max_home_key(home)
         if getattr(getattr(self, "config", None), "multiplex_profiles", False):
             from gateway.run import _multiplex_profile_homes
             try:
@@ -385,8 +385,8 @@ class GatewayPluginInjectionMixin:
             except Exception:
                 logger.warning("Plugin message injection: served-profile set unavailable", exc_info=True)
                 return None
-            return next((name for name, served_home in served if kunomax_home_key(served_home) == key), None)
-        if kunomax_home_key(get_routing_process_kunomax_home()) != key:
+            return next((name for name, served_home in served if max_home_key(served_home) == key), None)
+        if max_home_key(get_routing_process_max_home()) != key:
             return None
         return getattr(self, "_primary_profile_name", None) or self._active_profile_name()
 
@@ -481,7 +481,7 @@ class GatewayPluginInjectionMixin:
                 allow_gateway_control=False,
                 # Non-strict: the key is pinned against topic recovery, the session may not exist yet.
                 metadata={
-                    "kunomax_plugin_id": plugin_id, "kunomax_plugin_injection": True,
+                    "max_plugin_id": plugin_id, "max_plugin_injection": True,
                     "gateway_session_key": session_key,
                 },
             ))

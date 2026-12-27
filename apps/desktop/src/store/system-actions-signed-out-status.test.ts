@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
+import type * as MaxApi from '@/max'
 
 const getStatus = vi.fn()
-const kunomaxApi = vi.fn()
+const maxApi = vi.fn()
 const confirm = vi.fn()
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getStatus: () => getStatus(),
-  kunomaxApi: (request: unknown) => kunomaxApi(request)
+  maxApi: (request: unknown) => maxApi(request)
 }))
 
 vi.mock('@/store/confirm', () => ({ confirm: (request: unknown) => confirm(request) }))
@@ -29,11 +29,11 @@ describe('confirmSharedGatewayRestart on a signed-out status read', () => {
     getStatus
       .mockResolvedValueOnce(SIGNED_OUT_STATUS)
       .mockResolvedValueOnce({ active_sessions: 0, gateway_shared_with: ['default', 'alpha'], install_id: 'i' })
-    kunomaxApi.mockResolvedValue({})
+    maxApi.mockResolvedValue({})
     confirm.mockResolvedValue(true)
 
     await expect(confirmSharedGatewayRestart()).resolves.toEqual(['default', 'alpha'])
-    expect(kunomaxApi).toHaveBeenCalledWith({ path: '/api/auth/me' })
+    expect(maxApi).toHaveBeenCalledWith({ path: '/api/auth/me' })
     expect(confirm).toHaveBeenCalledTimes(1)
   })
 
@@ -42,6 +42,6 @@ describe('confirmSharedGatewayRestart on a signed-out status read', () => {
 
     await expect(confirmSharedGatewayRestart()).resolves.toBeNull()
     expect(getStatus).toHaveBeenCalledTimes(1)
-    expect(kunomaxApi).not.toHaveBeenCalled()
+    expect(maxApi).not.toHaveBeenCalled()
   })
 })

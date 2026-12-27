@@ -2,16 +2,16 @@
 export function LaunchLinkRequired() {
   return (
     <main style={{ fontFamily: "system-ui, sans-serif", lineHeight: 1.5, margin: "15vh auto", maxWidth: "36rem", padding: "0 1rem" }}>
-      <h1>Open Kunomax from your terminal</h1>
+      <h1>Open Max from your terminal</h1>
       {import.meta.env.DEV ? (
-        // `kunomax dashboard` signs in the backend's origin, not this dev server's.
+        // `max dashboard` signs in the backend's origin, not this dev server's.
         <p>
           Restart the dev server and open the one-use dev link printed in its terminal. That link
           signs this browser tab in.
         </p>
       ) : (
         <p>
-          Run <code>kunomax dashboard</code> on this computer. It prints a one-use link that signs this
+          Run <code>max dashboard</code> on this computer. It prints a one-use link that signs this
           browser tab in.
         </p>
       )}

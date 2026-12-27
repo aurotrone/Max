@@ -52,9 +52,9 @@ vi.mock('@/i18n', () => ({
           gatewayUnreachable: (gateway: string) => `${gateway} · unreachable`,
           installDeviceConfirm: 'Install locally',
           installDeviceDesc:
-            'This will install Kunomax locally, then open a fresh session on this computer. Nothing is installed until you confirm.',
-          installDeviceTitle: 'Install Kunomax on This device?',
-          localDevice: 'This device (local backend — installs Kunomax if missing, otherwise opens a fresh session)',
+            'This will install Max locally, then open a fresh session on this computer. Nothing is installed until you confirm.',
+          installDeviceTitle: 'Install Max on This device?',
+          localDevice: 'This device (local backend — installs Max if missing, otherwise opens a fresh session)',
           onGateway: (name: string, gateway: string) => `${name} · ${gateway}`,
           switchTo: (name: string, gateway: string) => `Open ${name} on ${gateway}`
         },
@@ -129,10 +129,10 @@ vi.mock('./use-profile-rail-refresh-on-active', () => ({
 }))
 
 vi.mock('@/components/remote-setup/first-run', () => ({
-  FirstRunRemoteSetup: () => 'Connect to existing Kunomax'
+  FirstRunRemoteSetup: () => 'Connect to existing Max'
 }))
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getProfileSoul: vi.fn().mockResolvedValue({ content: '' }),
   updateProfileSoul: vi.fn()
 }))
@@ -176,7 +176,7 @@ const roster: DesktopAgentRoster = {
       connectionKind: 'remote',
       connectionLabel: 'Gateway A',
       profile: 'default',
-      handle: 'kunomax-gateway-a'
+      handle: 'max-gateway-a'
     },
     {
       connectionId: 'gateway-a',
@@ -190,7 +190,7 @@ const roster: DesktopAgentRoster = {
       connectionKind: 'local',
       connectionLabel: 'This device',
       profile: 'default',
-      handle: 'kunomax'
+      handle: 'max'
     },
     {
       connectionId: 'local',
@@ -242,7 +242,7 @@ beforeEach(() => {
   probeLocalBackend.mockResolvedValue({ bootstrapNeeded: false })
   selectConnection.mockResolvedValue(undefined)
   openWindow.mockResolvedValue({ ok: true })
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { getAgentRoster, openWindow, probeLocalBackend }
+  ;(window as { maxDesktop?: unknown }).maxDesktop = { getAgentRoster, openWindow, probeLocalBackend }
 })
 
 afterEach(() => {
@@ -260,7 +260,7 @@ afterEach(() => {
   activeGatewayProfile.set('default')
   profileScope.set('default')
   profiles.set([{ is_default: true, name: 'default' }])
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('ProfileRail overflow', () => {
@@ -500,7 +500,7 @@ describe('ProfileRail fleet mode', () => {
     const local = screen.getByRole('group', { name: 'Profiles on This device' })
 
     const localDevice = within(local).getByRole('button', {
-      name: 'This device (local backend — installs Kunomax if missing, otherwise opens a fresh session)'
+      name: 'This device (local backend — installs Max if missing, otherwise opens a fresh session)'
     })
 
     expect(within(local).getByRole('button', { name: 'builder · This device' })).toBeTruthy()
@@ -596,7 +596,7 @@ describe('ProfileRail fleet mode', () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'This device (local backend — installs Kunomax if missing, otherwise opens a fresh session)'
+        name: 'This device (local backend — installs Max if missing, otherwise opens a fresh session)'
       })
     )
 
@@ -627,13 +627,13 @@ describe('ProfileRail fleet mode', () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'This device (local backend — installs Kunomax if missing, otherwise opens a fresh session)'
+        name: 'This device (local backend — installs Max if missing, otherwise opens a fresh session)'
       })
     )
 
     expect(
       await screen.findByText(
-        'This will install Kunomax locally, then open a fresh session on this computer. Nothing is installed until you confirm.'
+        'This will install Max locally, then open a fresh session on this computer. Nothing is installed until you confirm.'
       )
     ).toBeTruthy()
 
@@ -649,7 +649,7 @@ describe('ProfileRail fleet mode', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Connect to existing instead' }))
 
     expect(selectConnection).not.toHaveBeenCalled()
-    expect(await screen.findByText('Connect to existing Kunomax')).toBeTruthy()
+    expect(await screen.findByText('Connect to existing Max')).toBeTruthy()
   })
 
   it('keeps the active gateway click on the plain profile path', async () => {
@@ -709,7 +709,7 @@ describe('ProfileRail fleet mode', () => {
     fireEvent.pointerDown(screen.getByRole('button', { name: 'Profiles' }), { button: 0, ctrlKey: false })
 
     const localDevice = await screen.findByRole('menuitem', {
-      name: 'This device (local backend — installs Kunomax if missing, otherwise opens a fresh session)'
+      name: 'This device (local backend — installs Max if missing, otherwise opens a fresh session)'
     })
 
     expect(localDevice.querySelector('.codicon-device-desktop')).toBeTruthy()

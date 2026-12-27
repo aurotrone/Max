@@ -19,7 +19,7 @@ import {
 const tempDirs: string[] = []
 
 function makeTempUserData(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-mac-apps-guard-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-mac-apps-guard-'))
 
   tempDirs.push(dir)
 
@@ -32,7 +32,7 @@ function makeDeps(overrides: Partial<MacApplicationsGuardDeps> = {}) {
 
   const getPath = vi.fn((name: string) => {
     if (name === 'exe') {
-      return '/Volumes/Kunomax Agent/Kunomax Agent.app/Contents/MacOS/Kunomax Agent'
+      return '/Volumes/Max Agent/Max Agent.app/Contents/MacOS/Max Agent'
     }
 
     if (name === 'userData') {
@@ -60,12 +60,12 @@ function makeDeps(overrides: Partial<MacApplicationsGuardDeps> = {}) {
   const deps: MacApplicationsGuardDeps = {
     app,
     dialog,
-    appName: 'Kunomax Agent',
+    appName: 'Max Agent',
     isPackaged: true,
     installStamp: { payload: 'bundled', updateMechanism: 'electron-updater' },
     platform: 'darwin',
     env: {},
-    argv: ['/Volumes/Kunomax Agent/Kunomax Agent.app/Contents/MacOS/Kunomax Agent'],
+    argv: ['/Volumes/Max Agent/Max Agent.app/Contents/MacOS/Max Agent'],
     homeDir: '/Users/alice',
     access,
     exists: () => false,
@@ -116,7 +116,7 @@ describe('classifyMacBundleLocation', () => {
 
   it('detects App Translocation and read-only volumes while ignoring EACCES', () => {
     expect(
-      classifyMacBundleLocation('/private/var/folders/x/T/AppTranslocation/9A8B/d/Kunomax Agent.app', {
+      classifyMacBundleLocation('/private/var/folders/x/T/AppTranslocation/9A8B/d/Max Agent.app', {
         homeDir: '/Users/alice',
         access: writable
       })
@@ -127,7 +127,7 @@ describe('classifyMacBundleLocation', () => {
     }
 
     expect(
-      classifyMacBundleLocation('/Volumes/Kunomax Agent/Kunomax Agent.app', {
+      classifyMacBundleLocation('/Volumes/Max Agent/Max Agent.app', {
         homeDir: '/Users/alice',
         access: erofs
       })
@@ -140,7 +140,7 @@ describe('classifyMacBundleLocation', () => {
     }
 
     expect(
-      classifyMacBundleLocation('/Volumes/Kunomax Agent/Kunomax Agent.app', {
+      classifyMacBundleLocation('/Volumes/Max Agent/Max Agent.app', {
         homeDir: '/Users/alice',
         access: erofsBundleOnly
       })
@@ -151,7 +151,7 @@ describe('classifyMacBundleLocation', () => {
     }
 
     expect(
-      classifyMacBundleLocation('/opt/kunomax/Kunomax Agent.app', {
+      classifyMacBundleLocation('/opt/max/Max Agent.app', {
         homeDir: '/Users/alice',
         access: eacces
       })
@@ -160,31 +160,31 @@ describe('classifyMacBundleLocation', () => {
 
   it('detects Downloads and Desktop folders without matching sibling prefixes or CI runner temp dirs', () => {
     expect(
-      classifyMacBundleLocation('/Users/alice/Downloads/Kunomax Agent.app', {
+      classifyMacBundleLocation('/Users/alice/Downloads/Max Agent.app', {
         homeDir: '/Users/alice',
         access: writable
       })
     ).toBe('downloads-folder')
     expect(
-      classifyMacBundleLocation('/Users/alice/Downloads/unzipped/Kunomax Agent.app', {
+      classifyMacBundleLocation('/Users/alice/Downloads/unzipped/Max Agent.app', {
         homeDir: '/Users/alice',
         access: writable
       })
     ).toBe('downloads-folder')
     expect(
-      classifyMacBundleLocation('/Users/alice/Desktop/Kunomax Agent.app', {
+      classifyMacBundleLocation('/Users/alice/Desktop/Max Agent.app', {
         homeDir: '/Users/alice',
         access: writable
       })
     ).toBe('desktop-folder')
     expect(
-      classifyMacBundleLocation('/Users/alice/Downloads-keep/Kunomax Agent.app', {
+      classifyMacBundleLocation('/Users/alice/Downloads-keep/Max Agent.app', {
         homeDir: '/Users/alice',
         access: writable
       })
     ).toBeNull()
     expect(
-      classifyMacBundleLocation('/Users/runner/work/_temp/kunomax-bundled-e2e/apps/Kunomax.app', {
+      classifyMacBundleLocation('/Users/runner/work/_temp/max-bundled-e2e/apps/Max.app', {
         homeDir: '/Users/runner',
         access: writable
       })
@@ -212,7 +212,7 @@ describe('guardMacApplicationsLaunch', () => {
 
     const inApps = makeDeps()
     inApps.app.getPath = vi.fn((name: string) =>
-      name === 'exe' ? '/Applications/Kunomax Agent.app/Contents/MacOS/Kunomax Agent' : inApps.userDataDir
+      name === 'exe' ? '/Applications/Max Agent.app/Contents/MacOS/Max Agent' : inApps.userDataDir
     ) as unknown as MacApplicationsGuardDeps['app']['getPath']
     inApps.app.isInApplicationsFolder.mockReturnValue(true)
 
@@ -226,11 +226,11 @@ describe('guardMacApplicationsLaunch', () => {
   it.each([
     ['CI=true', { env: { CI: 'true' } }],
     ['GITHUB_ACTIONS=true', { env: { GITHUB_ACTIONS: 'true' } }],
-    ['KUNOMAX_DESKTOP_SKIP_QUIT_CONFIRM=1', { env: { KUNOMAX_DESKTOP_SKIP_QUIT_CONFIRM: '1' } }],
-    ['KUNOMAX_DESKTOP_USER_DATA_DIR', { env: { KUNOMAX_DESKTOP_USER_DATA_DIR: '/tmp/smoke-ud' } }],
+    ['MAX_DESKTOP_SKIP_QUIT_CONFIRM=1', { env: { MAX_DESKTOP_SKIP_QUIT_CONFIRM: '1' } }],
+    ['MAX_DESKTOP_USER_DATA_DIR', { env: { MAX_DESKTOP_USER_DATA_DIR: '/tmp/smoke-ud' } }],
     [
       'Playwright --remote-debugging-port',
-      { argv: ['/Volumes/Kunomax/Kunomax.app/Contents/MacOS/Kunomax', '--remote-debugging-port=0'] }
+      { argv: ['/Volumes/Max/Max.app/Contents/MacOS/Max', '--remote-debugging-port=0'] }
     ]
   ])('never prompts in automated or smoke environments (%s)', async (_label, overrides) => {
     const { deps, dialog, app } = makeDeps(overrides)
@@ -244,14 +244,14 @@ describe('guardMacApplicationsLaunch', () => {
   it('never prompts when ShipIt relaunches the macOS E2E upgrade app in a writable temp dir with empty env', async () => {
     const { deps, app, dialog } = makeDeps({
       env: {},
-      argv: ['/Users/runner/work/_temp/kunomax-bundled-e2e/apps/Kunomax.app/Contents/MacOS/Kunomax Agent'],
+      argv: ['/Users/runner/work/_temp/max-bundled-e2e/apps/Max.app/Contents/MacOS/Max Agent'],
       homeDir: '/Users/runner',
       access: () => undefined
     })
 
     app.getPath = vi.fn((name: string) =>
       name === 'exe'
-        ? '/Users/runner/work/_temp/kunomax-bundled-e2e/apps/Kunomax.app/Contents/MacOS/Kunomax Agent'
+        ? '/Users/runner/work/_temp/max-bundled-e2e/apps/Max.app/Contents/MacOS/Max Agent'
         : makeTempUserData()
     ) as unknown as MacApplicationsGuardDeps['app']['getPath']
 
@@ -266,7 +266,7 @@ describe('guardMacApplicationsLaunch', () => {
   it.each([
     [
       'mounted DMG',
-      '/Volumes/Kunomax Agent/Kunomax Agent.app/Contents/MacOS/Kunomax Agent',
+      '/Volumes/Max Agent/Max Agent.app/Contents/MacOS/Max Agent',
       () => {
         throw Object.assign(new Error('read-only file system'), { code: 'EROFS' })
       },
@@ -274,19 +274,19 @@ describe('guardMacApplicationsLaunch', () => {
     ],
     [
       'App Translocation',
-      '/private/var/folders/aa/bb/T/AppTranslocation/1111-2222/d/Kunomax Agent.app/Contents/MacOS/Kunomax Agent',
+      '/private/var/folders/aa/bb/T/AppTranslocation/1111-2222/d/Max Agent.app/Contents/MacOS/Max Agent',
       () => undefined,
       'app-translocation'
     ],
     [
       'Downloads folder',
-      '/Users/alice/Downloads/Kunomax Agent.app/Contents/MacOS/Kunomax Agent',
+      '/Users/alice/Downloads/Max Agent.app/Contents/MacOS/Max Agent',
       () => undefined,
       'downloads-folder'
     ],
     [
       'Desktop folder',
-      '/Users/alice/Desktop/Kunomax Agent.app/Contents/MacOS/Kunomax Agent',
+      '/Users/alice/Desktop/Max Agent.app/Contents/MacOS/Max Agent',
       () => undefined,
       'desktop-folder'
     ]
@@ -335,9 +335,9 @@ describe('guardMacApplicationsLaunch', () => {
     'promises automatic updates after the move only for a build with %s',
     async (_label, updateMechanism, promised) => {
       for (const exe of [
-        '/Volumes/Kunomax Agent/Kunomax Agent.app/Contents/MacOS/Kunomax Agent',
-        '/private/var/folders/aa/bb/T/AppTranslocation/1111/d/Kunomax Agent.app/Contents/MacOS/Kunomax Agent',
-        '/Users/alice/Downloads/Kunomax Agent.app/Contents/MacOS/Kunomax Agent'
+        '/Volumes/Max Agent/Max Agent.app/Contents/MacOS/Max Agent',
+        '/private/var/folders/aa/bb/T/AppTranslocation/1111/d/Max Agent.app/Contents/MacOS/Max Agent',
+        '/Users/alice/Downloads/Max Agent.app/Contents/MacOS/Max Agent'
       ]) {
         const { deps, app, dialog, userDataDir } = makeDeps({
           installStamp: { payload: 'bundled', updateMechanism },
@@ -371,7 +371,7 @@ describe('guardMacApplicationsLaunch', () => {
     app.moveToApplicationsFolder.mockImplementation(() => app.isInApplicationsFolder())
     app.getPath = vi.fn((name: string) =>
       name === 'exe'
-        ? '/private/var/folders/aa/bb/T/AppTranslocation/DEAD-BEEF/d/Kunomax Agent.app/Contents/MacOS/Kunomax Agent'
+        ? '/private/var/folders/aa/bb/T/AppTranslocation/DEAD-BEEF/d/Max Agent.app/Contents/MacOS/Max Agent'
         : userDataDir
     ) as unknown as MacApplicationsGuardDeps['app']['getPath']
 
@@ -408,7 +408,7 @@ describe('guardMacApplicationsLaunch', () => {
   it('remembers dismissal across launches including fresh App Translocation UUIDs', async () => {
     const { deps, app, dialog, userDataDir } = makeDeps({ access: () => undefined })
 
-    let exe = '/private/var/folders/aa/bb/T/AppTranslocation/UUID-FIRST/d/Kunomax Agent.app/Contents/MacOS/Kunomax Agent'
+    let exe = '/private/var/folders/aa/bb/T/AppTranslocation/UUID-FIRST/d/Max Agent.app/Contents/MacOS/Max Agent'
 
     app.getPath = vi.fn((name: string) =>
       name === 'exe' ? exe : userDataDir
@@ -426,7 +426,7 @@ describe('guardMacApplicationsLaunch', () => {
       dismissed: true
     })
 
-    exe = '/private/var/folders/aa/bb/T/AppTranslocation/UUID-SECOND/d/Kunomax Agent.app/Contents/MacOS/Kunomax Agent'
+    exe = '/private/var/folders/aa/bb/T/AppTranslocation/UUID-SECOND/d/Max Agent.app/Contents/MacOS/Max Agent'
 
     await expect(guardMacApplicationsLaunch(deps)).resolves.toEqual({
       action: 'continue',
@@ -453,7 +453,7 @@ describe('guardMacApplicationsLaunch', () => {
     expect(conflictCase.dialog.showMessageBox).toHaveBeenCalledTimes(2)
     expect(conflictCase.dialog.showMessageBox).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        message: 'Another copy of Kunomax Agent is already running in Applications',
+        message: 'Another copy of Max Agent is already running in Applications',
         buttons: ['Continue']
       })
     )
@@ -490,7 +490,7 @@ describe('guardMacApplicationsLaunch', () => {
     expect(errorCase.dialog.showMessageBox).toHaveBeenCalledTimes(2)
     expect(errorCase.dialog.showMessageBox).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        message: 'Kunomax Agent could not move itself to Applications',
+        message: 'Max Agent could not move itself to Applications',
         detail: expect.stringContaining('ENOSPC: no space left on device')
       })
     )
@@ -500,8 +500,8 @@ describe('guardMacApplicationsLaunch', () => {
   it('refuses silent downgrade when /Applications holds a newer version, and allows equal or newer versions', async () => {
     const downgrade = makeDeps(
       installedCopies({
-        '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.22.0',
-        '/Applications/Kunomax Agent.app': '0.24.0'
+        '/Volumes/Max Agent/Max Agent.app': '0.22.0',
+        '/Applications/Max Agent.app': '0.24.0'
       })
     )
 
@@ -514,7 +514,7 @@ describe('guardMacApplicationsLaunch', () => {
     expect(downgrade.dialog.showMessageBox).toHaveBeenCalledTimes(2)
     expect(downgrade.dialog.showMessageBox).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        message: 'A newer version of Kunomax Agent is already in Applications',
+        message: 'A newer version of Max Agent is already in Applications',
         detail: expect.stringContaining('0.22.0')
       })
     )
@@ -523,8 +523,8 @@ describe('guardMacApplicationsLaunch', () => {
 
     const canary = makeDeps(
       installedCopies({
-        '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.24.0+canary.20261120T090000Z',
-        '/Applications/Kunomax Agent.app': '0.24.0+canary.20261124T090000Z'
+        '/Volumes/Max Agent/Max Agent.app': '0.24.0+canary.20261120T090000Z',
+        '/Applications/Max Agent.app': '0.24.0+canary.20261124T090000Z'
       })
     )
 
@@ -538,15 +538,15 @@ describe('guardMacApplicationsLaunch', () => {
       ['0.24.0', '0.24.0'],
       ['0.25.0', '0.24.0']
     ] as const) {
-      const translocated = '/private/var/folders/aa/bb/T/AppTranslocation/DITTO-COPY/d/Kunomax Agent.app'
+      const translocated = '/private/var/folders/aa/bb/T/AppTranslocation/DITTO-COPY/d/Max Agent.app'
 
       const allowed = makeDeps({
         access: () => undefined,
-        ...installedCopies({ [translocated]: runningVersion, '/Applications/Kunomax Agent.app': existingVersion })
+        ...installedCopies({ [translocated]: runningVersion, '/Applications/Max Agent.app': existingVersion })
       })
 
       allowed.app.getPath = vi.fn((name: string) =>
-        name === 'exe' ? `${translocated}/Contents/MacOS/Kunomax Agent` : allowed.userDataDir
+        name === 'exe' ? `${translocated}/Contents/MacOS/Max Agent` : allowed.userDataDir
       ) as unknown as MacApplicationsGuardDeps['app']['getPath']
 
       const decision = captureExistsDecision(allowed.app)
@@ -567,10 +567,10 @@ describe('guardMacApplicationsLaunch', () => {
     async (_label, installedVersion, reason) => {
       const { deps, app, dialog } = makeDeps({
         ...installedCopies({
-          '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.24.0',
-          '/Applications/Kunomax Agent.app': installedVersion
+          '/Volumes/Max Agent/Max Agent.app': '0.24.0',
+          '/Applications/Max Agent.app': installedVersion
         }),
-        writable: target => target !== '/Applications/Kunomax Agent.app'
+        writable: target => target !== '/Applications/Max Agent.app'
       })
 
       await expect(guardMacApplicationsLaunch(deps)).resolves.toEqual({
@@ -587,12 +587,12 @@ describe('guardMacApplicationsLaunch', () => {
     ['/Applications is not writable (a standard account)', {}, (target: string) => target !== '/Applications'],
     [
       'the installed copy is not writable (another account owns it)',
-      { '/Applications/Kunomax Agent.app': '0.20.0' },
-      (target: string) => target !== '/Applications/Kunomax Agent.app'
+      { '/Applications/Max Agent.app': '0.20.0' },
+      (target: string) => target !== '/Applications/Max Agent.app'
     ]
   ] as const)('sends the move to Finder when %s', async (_label, installed, writable) => {
     const { deps, app, dialog, userDataDir } = makeDeps({
-      ...installedCopies({ '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.24.0', ...installed }),
+      ...installedCopies({ '/Volumes/Max Agent/Max Agent.app': '0.24.0', ...installed }),
       writable
     })
 
@@ -609,7 +609,7 @@ describe('guardMacApplicationsLaunch', () => {
     expect(dialog.showMessageBox).toHaveBeenCalledTimes(2)
     expect(dialog.showMessageBox).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        message: 'Moving Kunomax Agent to Applications needs an administrator password',
+        message: 'Moving Max Agent to Applications needs an administrator password',
         detail: expect.stringContaining('Finder')
       })
     )
@@ -617,7 +617,7 @@ describe('guardMacApplicationsLaunch', () => {
   })
 
   it('moves when only a copy that is not there reads as unwritable', async () => {
-    const { deps, app } = makeDeps({ writable: target => target !== '/Applications/Kunomax Agent.app' })
+    const { deps, app } = makeDeps({ writable: target => target !== '/Applications/Max Agent.app' })
 
     app.moveToApplicationsFolder.mockReturnValue(true)
 
@@ -629,7 +629,7 @@ describe('guardMacApplicationsLaunch', () => {
 
   it.each([
     ['the Finder notice', { writable: (target: string) => target !== '/Applications' }, false],
-    ['the newer-copy notice', installedCopies({ '/Applications/Kunomax Agent.app': '0.30.0' }), false],
+    ['the newer-copy notice', installedCopies({ '/Applications/Max Agent.app': '0.30.0' }), false],
     ['the running-copy notice', {}, true]
   ] as const)('does not report a move failure when %s fails to open', async (_label, overrides, running) => {
     const { deps, app, dialog, logs } = makeDeps(overrides)
@@ -655,18 +655,18 @@ describe('guardMacApplicationsLaunch', () => {
   })
 
   it.each([
-    ['a newer copy only in ~/Applications', { '/Users/alice/Applications/Kunomax Agent.app': '0.30.0' }],
+    ['a newer copy only in ~/Applications', { '/Users/alice/Applications/Max Agent.app': '0.30.0' }],
     [
       'a newer ~/Applications copy beside an older /Applications one',
-      { '/Applications/Kunomax Agent.app': '0.20.0', '/Users/alice/Applications/Kunomax Agent.app': '0.30.0' }
+      { '/Applications/Max Agent.app': '0.20.0', '/Users/alice/Applications/Max Agent.app': '0.30.0' }
     ],
     [
       'an unreadable ~/Applications copy beside an older /Applications one',
-      { '/Applications/Kunomax Agent.app': '0.20.0', '/Users/alice/Applications/Kunomax Agent.app': null }
+      { '/Applications/Max Agent.app': '0.20.0', '/Users/alice/Applications/Max Agent.app': null }
     ]
   ] as const)('moves with %s, since Electron only ever replaces /Applications', async (_label, installed) => {
     const { deps, app } = makeDeps(
-      installedCopies({ '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.24.0', ...installed })
+      installedCopies({ '/Volumes/Max Agent/Max Agent.app': '0.24.0', ...installed })
     )
 
     const decision = captureExistsDecision(app)
@@ -680,8 +680,8 @@ describe('guardMacApplicationsLaunch', () => {
 
   it('checks again from conflictHandler when a copy appears after the first check', async () => {
     const copies = installedCopies({
-      '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.24.0',
-      '/Applications/Kunomax Agent.app': '0.30.0'
+      '/Volumes/Max Agent/Max Agent.app': '0.24.0',
+      '/Applications/Max Agent.app': '0.30.0'
     })
 
     let checks = 0
@@ -693,12 +693,12 @@ describe('guardMacApplicationsLaunch', () => {
   })
 
   it.each([
-    ['an unreadable Info.plist', { '/Applications/Kunomax Agent.app': null }],
-    ['a version it cannot compare', { '/Applications/Kunomax Agent.app': 'banana' }],
-    ['a two-part version', { '/Applications/Kunomax Agent.app': '0.23' }]
+    ['an unreadable Info.plist', { '/Applications/Max Agent.app': null }],
+    ['a version it cannot compare', { '/Applications/Max Agent.app': 'banana' }],
+    ['a two-part version', { '/Applications/Max Agent.app': '0.23' }]
   ] as const)('refuses to replace an installed copy with %s', async (_label, installed) => {
     const { deps, app, dialog, logs, userDataDir } = makeDeps(
-      installedCopies({ '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.24.0', ...installed })
+      installedCopies({ '/Volumes/Max Agent/Max Agent.app': '0.24.0', ...installed })
     )
 
     await expect(guardMacApplicationsLaunch(deps)).resolves.toEqual({
@@ -709,7 +709,7 @@ describe('guardMacApplicationsLaunch', () => {
     expect(app.moveToApplicationsFolder).not.toHaveBeenCalled()
     expect(dialog.showMessageBox).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        message: 'Kunomax Agent is already in Applications',
+        message: 'Max Agent is already in Applications',
         detail: expect.stringContaining('could not be confirmed')
       })
     )
@@ -724,7 +724,7 @@ describe('guardMacApplicationsLaunch', () => {
 
     fs.writeFileSync(blocked, '', 'utf8')
     app.getPath = vi.fn((name: string) =>
-      name === 'exe' ? '/Volumes/Kunomax Agent/Kunomax Agent.app/Contents/MacOS/Kunomax Agent' : path.join(blocked, 'ud')
+      name === 'exe' ? '/Volumes/Max Agent/Max Agent.app/Contents/MacOS/Max Agent' : path.join(blocked, 'ud')
     ) as unknown as MacApplicationsGuardDeps['app']['getPath']
     dialog.showMessageBox.mockResolvedValueOnce({ response: 1, checkboxChecked: true })
 
@@ -792,7 +792,7 @@ describe('bundle version parsing and comparison', () => {
     expect(parseBundleShortVersionFromPlist('<plist><dict></dict></plist>')).toBeNull()
 
     const root = makeTempUserData()
-    const bundleDir = path.join(root, 'Kunomax Agent.app')
+    const bundleDir = path.join(root, 'Max Agent.app')
 
     fs.mkdirSync(path.join(bundleDir, 'Contents'), { recursive: true })
     fs.writeFileSync(path.join(bundleDir, 'Contents', 'Info.plist'), xml, 'utf8')
@@ -855,8 +855,8 @@ describe('Stable bundled macOS upgrade-in-place and upfront downgrade refusal', 
     const { deps, app, dialog } = makeDeps({
       installStamp: STABLE_STAMP,
       ...installedCopies({
-        '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.25.0',
-        '/Applications/Kunomax Agent.app': '0.24.0'
+        '/Volumes/Max Agent/Max Agent.app': '0.25.0',
+        '/Applications/Max Agent.app': '0.24.0'
       }),
       stopInstalledApp: async dest => {
         order.push(`stop:${dest}`)
@@ -883,20 +883,20 @@ describe('Stable bundled macOS upgrade-in-place and upfront downgrade refusal', 
     expect(dialog.showMessageBox).toHaveBeenCalledTimes(1)
     expect(dialog.showMessageBox).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Update Kunomax Agent',
-        message: 'Update installed Kunomax Agent from 0.24.0 to 0.25.0?',
+        title: 'Update Max Agent',
+        message: 'Update installed Max Agent from 0.24.0 to 0.25.0?',
         buttons: ['Update installed app', 'Keep running here']
       })
     )
-    expect(order).toEqual(['stop:/Applications/Kunomax Agent.app', 'move', 'after:/Applications/Kunomax Agent.app'])
+    expect(order).toEqual(['stop:/Applications/Max Agent.app', 'move', 'after:/Applications/Max Agent.app'])
   })
 
   it('pauses Stable upgrade cleanly if the running /Applications copy cannot stop', async () => {
     const { deps, app, dialog } = makeDeps({
       installStamp: STABLE_STAMP,
       ...installedCopies({
-        '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.25.0',
-        '/Applications/Kunomax Agent.app': '0.24.0'
+        '/Volumes/Max Agent/Max Agent.app': '0.25.0',
+        '/Applications/Max Agent.app': '0.24.0'
       }),
       stopInstalledApp: async () => ({ stopped: false, busy: true })
     })
@@ -914,8 +914,8 @@ describe('Stable bundled macOS upgrade-in-place and upfront downgrade refusal', 
     const { deps, app, dialog } = makeDeps({
       installStamp: { ...STABLE_STAMP, tag: 'v0.22.0' },
       ...installedCopies({
-        '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.22.0',
-        '/Applications/Kunomax Agent.app': '0.24.0'
+        '/Volumes/Max Agent/Max Agent.app': '0.22.0',
+        '/Applications/Max Agent.app': '0.24.0'
       })
     })
 
@@ -928,7 +928,7 @@ describe('Stable bundled macOS upgrade-in-place and upfront downgrade refusal', 
     expect(dialog.showMessageBox).toHaveBeenCalledTimes(1)
     expect(dialog.showMessageBox).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: 'A newer version of Kunomax Agent is already in Applications'
+        message: 'A newer version of Max Agent is already in Applications'
       })
     )
   })
@@ -937,8 +937,8 @@ describe('Stable bundled macOS upgrade-in-place and upfront downgrade refusal', 
     const upgradeHarness = makeDeps({
       installStamp: STABLE_STAMP,
       ...installedCopies({
-        '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.25.0',
-        '/Applications/Kunomax Agent.app': '0.24.0'
+        '/Volumes/Max Agent/Max Agent.app': '0.25.0',
+        '/Applications/Max Agent.app': '0.24.0'
       }),
       stopInstalledApp: async () => ({ stopped: true })
     })
@@ -960,8 +960,8 @@ describe('Stable bundled macOS upgrade-in-place and upfront downgrade refusal', 
     const downgradeHarness = makeDeps({
       installStamp: { ...STABLE_STAMP, tag: 'v0.22.0' },
       ...installedCopies({
-        '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.22.0',
-        '/Applications/Kunomax Agent.app': '0.24.0'
+        '/Volumes/Max Agent/Max Agent.app': '0.22.0',
+        '/Applications/Max Agent.app': '0.24.0'
       })
     })
 
@@ -981,8 +981,8 @@ describe('Stable bundled macOS upgrade-in-place and upfront downgrade refusal', 
     const sameVersionHarness = makeDeps({
       installStamp: STABLE_STAMP,
       ...installedCopies({
-        '/Volumes/Kunomax Agent/Kunomax Agent.app': '0.24.0',
-        '/Applications/Kunomax Agent.app': '0.24.0'
+        '/Volumes/Max Agent/Max Agent.app': '0.24.0',
+        '/Applications/Max Agent.app': '0.24.0'
       })
     })
 

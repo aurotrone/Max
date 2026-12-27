@@ -27,19 +27,19 @@ logger = logging.getLogger("tools.code_execution_tool")
 _IS_WINDOWS = platform.system() == "Windows"
 
 # Scrub order: secret-substring block first; whatever is left must match a safe
-# prefix, the exact-name KUNOMAX_ allowlist, or (Windows) an OS-essential name.
-# The broad "KUNOMAX_" prefix is deliberately NOT safe — it leaked config vars
-# without a secret substring (KUNOMAX_BASE_URL, KUNOMAX_KANBAN_DB, *_WEBHOOK).
-# KUNOMAX_RPC_SOCKET / KUNOMAX_RPC_DIR / TZ / HOME are injected after scrubbing.
+# prefix, the exact-name MAX_ allowlist, or (Windows) an OS-essential name.
+# The broad "MAX_" prefix is deliberately NOT safe — it leaked config vars
+# without a secret substring (MAX_BASE_URL, MAX_KANBAN_DB, *_WEBHOOK).
+# MAX_RPC_SOCKET / MAX_RPC_DIR / TZ / HOME are injected after scrubbing.
 _SAFE_ENV_PREFIXES = ("PATH", "HOME", "USER", "LANG", "LC_", "TERM", "TMPDIR", "TMP", "TEMP", "SHELL",
                       "LOGNAME", "XDG_", "PYTHONPATH", "VIRTUAL_ENV", "CONDA")
 
 # Non-secret runtime-location flags that repo-root modules a sandbox script
-# imports may read at import time. KUNOMAX_DELEGATED_CHILD_CONTEXT must ride
-# along or a child that imports Kunomax code loses the Kanban mutation guard
-# while still inheriting KUNOMAX_HOME.
-_KUNOMAX_CHILD_ALLOWED = frozenset({
-    "KUNOMAX_HOME", "KUNOMAX_PROFILE", "KUNOMAX_CONFIG", "KUNOMAX_ENV", "KUNOMAX_DELEGATED_CHILD_CONTEXT",
+# imports may read at import time. MAX_DELEGATED_CHILD_CONTEXT must ride
+# along or a child that imports Max code loses the Kanban mutation guard
+# while still inheriting MAX_HOME.
+_MAX_CHILD_ALLOWED = frozenset({
+    "MAX_HOME", "MAX_PROFILE", "MAX_CONFIG", "MAX_ENV", "MAX_DELEGATED_CHILD_CONTEXT",
 })
 
 # Windows-only: without these the CRT itself fails — socket.socket() raises
@@ -61,7 +61,7 @@ def _scrub_child_env(source_env, is_passthrough=None, is_windows=None, toolchain
     through the active profile secret scope — an absent scoped value is
     omitted; (2) secret-substring names and Tier-1 names (``_is_always_strip``) are blocked; (3) safe prefixes pass,
     as do a local session's client ``toolchain`` names (NVM_DIR, GOPATH...);
-    (4) operational KUNOMAX_* pass by exact name; (5) on Windows the
+    (4) operational MAX_* pass by exact name; (5) on Windows the
     OS-essential allowlist passes by exact name.
     """
     try:
@@ -81,9 +81,9 @@ def _scrub_child_env(source_env, is_passthrough=None, is_windows=None, toolchain
     # Secret-source bootstrap tokens by the name the bound profile's config gives them
     # (``VAULT_SESSION``): the frozen Tier-1 set knows only the default names.
     bootstrap = _bootstrap_token_env_now()
-    # Non-secret KUNOMAX_* vars no allowlist admits are dropped on purpose; a script importing a
+    # Non-secret MAX_* vars no allowlist admits are dropped on purpose; a script importing a
     # repo module that reads one would see it silently unset — log the drop, point at the opt-in.
-    _dropped_kunomax = []
+    _dropped_max = []
     for k, v in source_env.items():
         if k.upper() in strip:
             continue
@@ -97,22 +97,22 @@ def _scrub_child_env(source_env, is_passthrough=None, is_windows=None, toolchain
         if is_secret_env_name(k) or _is_always_strip(k) or k.upper() in bootstrap:
             continue
         if (any(k.startswith(p) for p in _SAFE_ENV_PREFIXES) or k in toolchain
-                or k in _KUNOMAX_CHILD_ALLOWED
+                or k in _MAX_CHILD_ALLOWED
                 or (is_windows and k.upper() in _WINDOWS_ESSENTIAL_ENV_VARS)):
             scrubbed[k] = v
-        elif k.startswith("KUNOMAX_"):
-            _dropped_kunomax.append(k)
+        elif k.startswith("MAX_"):
+            _dropped_max.append(k)
     # Declared names only the bound profile scope holds (a routed profile's own .env / sources
     # never enter the process env) — the loop above sees only names ``source_env`` carries.
     scrubbed.update((k, v) for k, v in scoped_passthrough_additions(scrubbed).items()
                     if is_passthrough(k) and k.upper() not in strip)
-    if _dropped_kunomax:
+    if _dropped_max:
         logger.debug(
-            "execute_code: dropped %d non-allowlisted KUNOMAX_* var(s) from the "
+            "execute_code: dropped %d non-allowlisted MAX_* var(s) from the "
             "sandbox child env (%s). This is intentional hardening (#27303); if "
             "a sandbox script legitimately needs one, declare it via "
             "env_passthrough in the skill/config so it passes by explicit opt-in.",
-            len(_dropped_kunomax), ", ".join(sorted(_dropped_kunomax)),
+            len(_dropped_max), ", ".join(sorted(_dropped_max)),
         )
     # delegate_task children are marked by a ContextVar, not os.environ, and the sandbox crosses
     # a process boundary: strip dispatcher-owned Kanban vars AFTER the scrub so an explicit
@@ -122,9 +122,9 @@ def _scrub_child_env(source_env, is_passthrough=None, is_windows=None, toolchain
     )
     scoped = delegated_child_subprocess_env(source_env)
     # Preserve location only when carrying the descendant fence, not for arbitrary
-    # non-allowlisted KUNOMAX_* values in otherwise ordinary execution environments.
+    # non-allowlisted MAX_* values in otherwise ordinary execution environments.
     if scoped.get(DELEGATED_CHILD_ENV_MARKER):
-        for key in (DELEGATED_CHILD_ENV_MARKER, "KUNOMAX_KANBAN_DB", "KUNOMAX_KANBAN_BOARD"):
+        for key in (DELEGATED_CHILD_ENV_MARKER, "MAX_KANBAN_DB", "MAX_KANBAN_BOARD"):
             if key in scoped:
                 scrubbed[key] = scoped[key]
     return delegated_child_subprocess_env(scrubbed)
@@ -133,7 +133,7 @@ def _scrub_child_env(source_env, is_passthrough=None, is_windows=None, toolchain
 def _build_child_env(*, rpc_endpoint: str, rpc_token: str, tmpdir: str,
                      child_python: str) -> dict[str, str]:
     """Build the scrubbed child environment both execution paths share."""
-    from kunomax_constants import apply_scratch_tmp_env, apply_subprocess_home_env, get_kunomax_home_override
+    from max_constants import apply_scratch_tmp_env, apply_subprocess_home_env, get_max_home_override
     from agent.session_client_env import tool_env, toolchain_environ
     # A local session's client toolchain replaces the daemon's PATH / venv, then the whole scrub (secret
     # names, delegated-child restrictions) runs over the merged environment.
@@ -142,43 +142,43 @@ def _build_child_env(*, rpc_endpoint: str, rpc_token: str, tmpdir: str,
         child_env["PATH"] = git_path_for_children(child_env["PATH"])
     # Its subprocesses are this turn's, like a terminal command's (agent.turn_lineage).
     mark_turn_child_env(child_env)
-    child_env["KUNOMAX_RPC_SOCKET"] = rpc_endpoint
-    child_env["KUNOMAX_RPC_TOKEN"] = rpc_token
+    child_env["MAX_RPC_SOCKET"] = rpc_endpoint
+    child_env["MAX_RPC_TOKEN"] = rpc_token
     child_env["PYTHONDONTWRITEBYTECODE"] = "1"
     # Force UTF-8 stdio and default file encoding: on Windows sys.stdout is bound to the console
     # code page (cp1252) and print("→") raises; harmless under a C/POSIX locale (containers).
     child_env["PYTHONIOENCODING"] = "utf-8"
     child_env["PYTHONUTF8"] = "1"
-    # Only TZ reaches the child; KUNOMAX_TIMEZONE is an internal setting (and under the multiplexed
-    # gateway holds only the default profile's value — kunomax_time resolves the routed profile's).
-    from kunomax_time import get_timezone_name
+    # Only TZ reaches the child; MAX_TIMEZONE is an internal setting (and under the multiplexed
+    # gateway holds only the default profile's value — max_time resolves the routed profile's).
+    from max_time import get_timezone_name
 
     _tz_name = get_timezone_name()
     # Windows CPython does not support IANA names in TZ.  Leaving TZ unset
     # preserves the OS-configured local timezone for the child process.
     if _tz_name and not _IS_WINDOWS:
         child_env["TZ"] = _tz_name
-    child_env.pop("KUNOMAX_TIMEZONE", None)
+    child_env.pop("MAX_TIMEZONE", None)
     apply_subprocess_home_env(child_env)
     # Multiplexed gateway/Desktop (#110303): the server process env carries the machine-default
-    # KUNOMAX_HOME, but this turn runs under a per-profile override (ContextVar bound per turn).
+    # MAX_HOME, but this turn runs under a per-profile override (ContextVar bound per turn).
     # The scrub above passed the stale default through; rewrite it so skill scripts see the
     # active profile's home — the same per-turn rewrite apply_subprocess_home_env does for HOME.
     # No override (dedicated per-profile process) → leave the inherited value untouched.
-    _home_override = get_kunomax_home_override()
+    _home_override = get_max_home_override()
     if _home_override:
-        child_env["KUNOMAX_HOME"] = _home_override
+        child_env["MAX_HOME"] = _home_override
         apply_scratch_tmp_env(child_env)  # TMPDIR follows the routed home, like HOME does
-    # PYTHONPATH: the staging dir (kunomax_tools.py) must always be importable even when project
-    # mode changes CWD. Kunomax's root is added ONLY when the child runs in Kunomax's Python env —
-    # exposing Kunomax's site-packages to an external interpreter can mix incompatible compiled
-    # extensions (3.12 NumPy under a 3.9 venv). Inherited Kunomax-owned entries are stripped first.
-    # Before re-injecting PYTHONPATH, strip Kunomax-owned entries that leaked through _scrub_child_env
+    # PYTHONPATH: the staging dir (max_tools.py) must always be importable even when project
+    # mode changes CWD. Max's root is added ONLY when the child runs in Max's Python env —
+    # exposing Max's site-packages to an external interpreter can mix incompatible compiled
+    # extensions (3.12 NumPy under a 3.9 venv). Inherited Max-owned entries are stripped first.
+    # Before re-injecting PYTHONPATH, strip Max-owned entries that leaked through _scrub_child_env
     # (PYTHONPATH is in _SAFE_ENV_PREFIXES so it passes the scrub). External project interpreters
-    # must not inherit Kunomax dependencies (#74817). PM's own interpreter, however, can be a
+    # must not inherit Max dependencies (#74817). PM's own interpreter, however, can be a
     # bare bundled Python whose dependencies live in the selected generation, not sys.prefix.
     from terminal_backends.local_pythonpath import (
-        _strip_kunomax_owned_pythonpath, _validated_runtime_venv, _same_path,
+        _strip_max_owned_pythonpath, _validated_runtime_venv, _same_path,
     )
     _runtime_path = None
     if child_python == sys.executable:
@@ -192,19 +192,19 @@ def _build_child_env(*, rpc_endpoint: str, rpc_token: str, tmpdir: str,
             if any(_same_path(Path(entry), candidate)
                    for entry in child_env.get("PYTHONPATH", "").split(os.pathsep) if entry):
                 _runtime_path = str(candidate)
-    _strip_kunomax_owned_pythonpath(child_env)
+    _strip_max_owned_pythonpath(child_env)
     _existing_pp = child_env.get("PYTHONPATH", "")
     _pp_parts = [tmpdir]
     if _runtime_path is not None:
         _pp_parts.append(_runtime_path)
-    if _uses_kunomax_python_environment(child_python):
-        from kunomax_cli._startup_fast import project_root_str
+    if _uses_max_python_environment(child_python):
+        from max_cli._startup_fast import project_root_str
         _pp_parts.append(project_root_str())
     elif child_python not in _external_env_logged:
-        # Surface once per interpreter so "import kunomax_constants fails" is diagnosable.
+        # Surface once per interpreter so "import max_constants fails" is diagnosable.
         _external_env_logged.add(child_python)
-        logger.info("execute_code: child interpreter %s is outside the Kunomax "
-                    "environment; kunomax root omitted from PYTHONPATH", child_python)
+        logger.info("execute_code: child interpreter %s is outside the Max "
+                    "environment; max root omitted from PYTHONPATH", child_python)
     if _existing_pp:
         _pp_parts.append(_existing_pp)
     child_env["PYTHONPATH"] = os.pathsep.join(_pp_parts)
@@ -217,7 +217,7 @@ _PROBE_CACHE_MAX = 32
 _usable_python_cache: dict = {}
 _python_prefix_cache: dict = {}
 
-# Interpreter paths already reported as outside the Kunomax environment.
+# Interpreter paths already reported as outside the Max environment.
 _external_env_logged: set = set()
 
 
@@ -272,10 +272,10 @@ def _python_environment_prefix(python_path: str) -> str:
     return ""
 
 
-def _uses_kunomax_python_environment(python_path: str) -> bool:
-    """Whether *python_path* belongs to Kunomax's active Python environment. Short-circuits when
+def _uses_max_python_environment(python_path: str) -> bool:
+    """Whether *python_path* belongs to Max's active Python environment. Short-circuits when
     it IS the running interpreter (by path or realpath — covers ``uv run`` venvs) so no probe
-    runs on the default strict path and a flaky probe can never drop the kunomax root."""
+    runs on the default strict path and a flaky probe can never drop the max root."""
     if python_path == sys.executable or os.path.realpath(python_path) == os.path.realpath(sys.executable):
         return True
     return _python_environment_prefix(python_path) == os.path.realpath(sys.prefix)
@@ -307,7 +307,7 @@ def _resolve_child_python(mode: str, child_cwd: str = "") -> str:
 
 
 # What the fallback notice calls the launch directory when nothing names it (getcwd() cannot).
-_LAUNCH_DIR_LABEL = "of the Kunomax process (the directory it was started in)"
+_LAUNCH_DIR_LABEL = "of the Max process (the directory it was started in)"
 
 
 def _child_cwd_ladder(mode: str, staging_dir: str, task_id: str = "") -> tuple[str, str]:

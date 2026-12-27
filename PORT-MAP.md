@@ -4,10 +4,10 @@ Rule (Aarav, 2026-12-27): har feature source agents ke code se aayega, scratch n
 Har row ka status: TODO -> PORTED (source path ke saath) -> TESTED.
 Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD neeche note).
 
-## 1) kunomax (github.com/aurotrone/kunomax @ 5b6a99a7, Python, MIT) — CORE donor
+## 1) max (github.com/aurotrone/max @ 5b6a99a7, Python, MIT) — CORE donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
-| Agent runtime (chat loop, agent init, memory-provider hooks) | kunomax_agent/agent/* | max/agent/ | COPIED |
+| Agent runtime (chat loop, agent init, memory-provider hooks) | max_agent/agent/* | max/agent/ | COPIED |
 | 38 model-providers (multi-API support) | plugins/model-providers/* | max/plugins/model-providers/ | COPIED |
 | Provider profile registry (get_provider_profile) | providers/*.py | max/providers/ | COPIED |
 | 35 skills (14 core + 23 optional) | skills/ + optional-skills/ | max/skills/ | COPIED |
@@ -17,11 +17,11 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 | Browser engine (18 modules) | browser/* | max/browser/ | COPIED |
 | Cron / scheduled work | cron/* | max/cron/ | COPIED |
 | Approval (risky work pe permission) | approval/* | max/approval/ | COPIED |
-| SDK + CLI | kunomax_sdk/, kunomax_cli/ | max/sdk/, max/cli.py | COPIED |
+| SDK + CLI | max_sdk/, max_cli/ | max/sdk/, max/cli.py | COPIED |
 | ACP adapter | acp_adapter/ | max/acp_adapter/ | COPIED |
 | Persistence / sessions | persistence/ | max/persistence/ | COPIED |
 | Speech | speech/ | max/speech/ | COPIED |
-| Secrets port | kunomax_secret_port/ | max/secret_port/ | COPIED |
+| Secrets port | max_secret_port/ | max/secret_port/ | COPIED |
 
 ## 2) aurotrone (github.com/aurotrone/aurotrone @ b5b74627d, Node/TS, MIT) — EXTENSIONS donor
 | Feature | Source path | Max target | Status |
@@ -52,19 +52,19 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 | MCP server | run_mcp_server.py, protocol/ | max/mcp/ | COPIED |
 
 ## Port order
-1. kunomax core (agent runtime + providers + gateways) — Max ki neenv
+1. max core (agent runtime + providers + gateways) — Max ki neenv
 2. kun-zero plugins + auro-mind flows + use-me browser
 3. aurotrone extensions/skills bridge
 Har batch ka report Aarav ko source ke naam ke saath.
 
 
 Round 2 (consolidation, one-pethi rules) started 2026-12-27 evening:
-- common core dedupe: agent loop/tools/providers/approval stay as the single kunomax-based core at repo root
-- browser engine: use_me is the single engine (kunomax browser session files keep only what the core runtime needs)
+- common core dedupe: agent loop/tools/providers/approval stay as the single max-based core at repo root
+- browser engine: use_me is the single engine (max browser session files keep only what the core runtime needs)
 - Max's own brain/memory/telegram gateway (max/) wires into the core runtime; NVIDIA provider stays the live-tested one
 - subtrees delete feature-by-feature once their unique features land and tests pass
 - license audit recorded in SOURCE-RECORD.md; attributions in THIRD_PARTY_NOTICES.md
-- round 2a: max/core/brain.py wired to kunomax AIAgent (one shared agent loop); NVIDIA direct call demoted to fallback; real-test pending on studio
-- round 2a TEST PASS 2026-12-27 18:18 IST: studio pe kunomax AIAgent + NVIDIA core loop ne real jawab diya (2+2 -> '4', AGENT_ERR None); gateway restart ho gaya naye brain ke sath (pid 37971). Optional plugin deps (web tools) agli rounds me.
-- round 2b TEST PASS 18:25 IST: tools live through core loop (bash date -> real output), fastapi dep lagaya, 0 load failures; round 2c: Max skeleton tool/skill stubs retire, kunomax toolset hi ek registry
-- round 2c 18:26 IST: ONE tool registry = kunomax core toolsets (Max skeleton max/tools + max/skills deleted, max/core/tools.py ab sirf /help catalog jo cached agent ke real tools list karta hai). Browser decision: ONE browser subsystem = kunomax browser/ (CDP sessions, supervisor, real profile, lightpanda). use_me engine optional choice ke roop me rakha jayega (browser.engine=use_me wiring 2d), use_me ka automation code as-is available.
+- round 2a: max/core/brain.py wired to max AIAgent (one shared agent loop); NVIDIA direct call demoted to fallback; real-test pending on studio
+- round 2a TEST PASS 2026-12-27 18:18 IST: studio pe max AIAgent + NVIDIA core loop ne real jawab diya (2+2 -> '4', AGENT_ERR None); gateway restart ho gaya naye brain ke sath (pid 37971). Optional plugin deps (web tools) agli rounds me.
+- round 2b TEST PASS 18:25 IST: tools live through core loop (bash date -> real output), fastapi dep lagaya, 0 load failures; round 2c: Max skeleton tool/skill stubs retire, max toolset hi ek registry
+- round 2c 18:26 IST: ONE tool registry = max core toolsets (Max skeleton max/tools + max/skills deleted, max/core/tools.py ab sirf /help catalog jo cached agent ke real tools list karta hai). Browser decision: ONE browser subsystem = max browser/ (CDP sessions, supervisor, real profile, lightpanda). use_me engine optional choice ke roop me rakha jayega (browser.engine=use_me wiring 2d), use_me ka automation code as-is available.

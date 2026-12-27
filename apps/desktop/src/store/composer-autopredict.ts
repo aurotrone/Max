@@ -10,7 +10,7 @@
 
 import { Codecs, persistentAtom } from '@/lib/persisted'
 
-const KEY = 'kunomax.desktop.composerAutopredict.v1'
+const KEY = 'max.desktop.composerAutopredict.v1'
 
 export const $composerAutopredict = persistentAtom(KEY, true, Codecs.bool)
 

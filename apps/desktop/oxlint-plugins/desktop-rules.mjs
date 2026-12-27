@@ -266,7 +266,7 @@ const noBareTargetBlank = {
 }
 
 export default {
-  meta: { name: 'kunomax-desktop' },
+  meta: { name: 'max-desktop' },
   rules: {
     'no-portal-arbitrary': noPortalArbitrary,
     'no-atom-mirrored-ref': noAtomMirroredRef,

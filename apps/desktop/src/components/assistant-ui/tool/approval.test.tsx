@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished,
 
 import { canonicalPromptParams } from '@/api/canonical-protocol'
 import { RICH_INPUT_SLOT } from '@/app/chat/composer/rich-editor'
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import { handleApprovalKey, releaseApprovalKey } from '@/lib/keybinds/approval-keys'
 import { $gateway } from '@/store/gateway'
 import {
@@ -58,7 +58,7 @@ function liveApproval(id = 'srq-approval') {
 
 function mockGateway() {
   const request = vi.fn().mockResolvedValue({ resolved: true })
-  $gateway.set({ request } as unknown as KunomaxGateway)
+  $gateway.set({ request } as unknown as MaxGateway)
 
   return request
 }
@@ -690,7 +690,7 @@ describe('folder and site approval cards', () => {
     expect(respond).not.toHaveBeenCalled()
     const field = reasonField()
     expect(document.activeElement).toBe(field)
-    expect(field.placeholder).toBe('Tell Kunomax why (optional)')
+    expect(field.placeholder).toBe('Tell Max why (optional)')
     expect(field.maxLength).toBe(500)
     // While the field is open the card offers Cancel and Deny only.
     expect(screen.getAllByRole('button').map(button => button.textContent?.replace('↵', '').trim())).toEqual([
@@ -969,7 +969,7 @@ describe('connector effect on a command card', () => {
     expect(effect.textContent).toContain('Sends to')
     expect(effect.textContent).toContain('ana@client.example, ben@client.example')
     expect(effect.textContent).toContain('work (sam@studio.example)')
-    expect(effect.textContent).toContain('Not read by Kunomax')
+    expect(effect.textContent).toContain('Not read by Max')
     expect(effect.textContent).toContain('q3-report.pdf')
     expect(effect.textContent).toContain('Can’t be undone.')
   })

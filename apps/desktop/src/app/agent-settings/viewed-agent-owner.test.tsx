@@ -12,7 +12,7 @@ import { $activeGatewayProfile, $profiles } from '@/store/profile'
 import { setGatewayState } from '@/store/session'
 import { $settingsScopeOverride } from '@/store/settings-scope'
 import { $shellChoice } from '@/store/shell-variant'
-import type { ProfileInfo } from '@/types/kunomax'
+import type { ProfileInfo } from '@/types/max'
 
 import { $routineSheet, closeRoutineSheet } from '../routines/routines-store'
 
@@ -160,7 +160,7 @@ function answer({ path, method = 'GET' }: Request): unknown {
 
 const api = vi.fn(async (request: Request) => answer(request))
 
-const originalDesktop = window.kunomaxDesktop
+const originalDesktop = window.maxDesktop
 
 beforeAll(async () => {
   await import('./index')
@@ -168,7 +168,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   queryClient.clear()
-  window.kunomaxDesktop = { api } as unknown as typeof window.kunomaxDesktop
+  window.maxDesktop = { api } as unknown as typeof window.maxDesktop
   $profiles.set(
     ['default', 'research'].map(name => ({ name, is_default: name === 'default', path: `/t/${name}` })) as ProfileInfo[]
   )
@@ -183,7 +183,7 @@ afterEach(() => {
   cleanup()
   queryClient.clear()
   vi.clearAllMocks()
-  window.kunomaxDesktop = originalDesktop
+  window.maxDesktop = originalDesktop
   $apiRequestScope.set({ profile: null, connectionId: null })
   $activeGatewayProfile.set('default')
   $settingsScopeOverride.set(null)

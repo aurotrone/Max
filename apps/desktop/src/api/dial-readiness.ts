@@ -1,12 +1,12 @@
-// Session-wire readiness for KunomaxGateway's dials. A native dial is canonical by provenance and
+// Session-wire readiness for MaxGateway's dials. A native dial is canonical by provenance and
 // ready at once; a public dial is ready at the first `gateway.ready` its own socket delivers. The
 // gate owns each dial's settle, its timeout, the `open` it holds back from state subscribers, and
-// a request's cancellable wait; KunomaxGateway connects it to its transport events.
-import { type ConnectionState, GatewayTransportError } from '@kunomax/shared'
+// a request's cancellable wait; MaxGateway connects it to its transport events.
+import { type ConnectionState, GatewayTransportError } from '@max/shared'
 
 import { TimeoutError } from '@/lib/with-timeout'
 
-export const GATEWAY_NOT_CONNECTED_MESSAGE = 'Kunomax gateway is not connected'
+export const GATEWAY_NOT_CONNECTED_MESSAGE = 'Max gateway is not connected'
 
 // A public dial counts its readiness wait inside the shared client's 15 s connect budget, so a
 // peer that opens but never sends `gateway.ready` fails as fast as one that never opens.
@@ -53,7 +53,7 @@ export function remainingRequestBudget(deadline: number, signal?: AbortSignal): 
   if (deadline === Number.POSITIVE_INFINITY) { return 0 }
   const remaining = deadline - Date.now()
 
-  if (remaining <= 0) { throw new GatewayTransportError('no_reply', 'Kunomax gateway request timed out') }
+  if (remaining <= 0) { throw new GatewayTransportError('no_reply', 'Max gateway request timed out') }
 
   return remaining
 }
@@ -81,7 +81,7 @@ export class DialReadiness {
     this.dial = dial
 
     if (!dial.settled) {
-      dial.timer = setTimeout(() => this.settle(dial, new TimeoutError('Kunomax gateway protocol readiness timed out')), GATEWAY_READINESS_TIMEOUT_MS)
+      dial.timer = setTimeout(() => this.settle(dial, new TimeoutError('Max gateway protocol readiness timed out')), GATEWAY_READINESS_TIMEOUT_MS)
     }
 
     return dial.promise
@@ -111,7 +111,7 @@ export class DialReadiness {
     const dial = this.dial
 
     const [kind, base] = dial.opened
-      ? (['unreachable', 'Kunomax gateway connection closed before protocol readiness'] as const)
+      ? (['unreachable', 'Max gateway connection closed before protocol readiness'] as const)
       : (['not_connected', GATEWAY_NOT_CONNECTED_MESSAGE] as const)
 
     this.settle(dial, new GatewayTransportError(kind, closeDetail ? `${base} (${closeDetail})` : base))

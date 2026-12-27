@@ -32,10 +32,10 @@ export function hasValidBootstrapMarker(
   return true
 }
 
-// The active install at ~/.kunomax/kunomax-agent can be real and runnable even if
-// Desktop never wrote its first-run bootstrap marker (for example when Kunomax
+// The active install at ~/.max/max-agent can be real and runnable even if
+// Desktop never wrote its first-run bootstrap marker (for example when Max
 // was installed by the CLI first, or when a past desktop build forgot the
-// marker). Runtime usability is authoritative for "can we launch local Kunomax
+// marker). Runtime usability is authoritative for "can we launch local Max
 // right now?"; the marker is only provenance about how that install was
 // created. A missing/stale marker must never force a healthy local install into
 // the first-run bootstrap UI.

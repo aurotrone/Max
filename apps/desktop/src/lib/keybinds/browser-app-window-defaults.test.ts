@@ -48,11 +48,11 @@ beforeEach(() => {
   vi.resetModules()
   setUserAgent(CHROME_UA)
   localStorage.clear()
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
 })
 
 afterEach(() => {
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
   setPlatform('')
   Reflect.deleteProperty(navigator, 'userAgent')
   vi.unstubAllGlobals()

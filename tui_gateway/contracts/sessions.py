@@ -479,7 +479,7 @@ class SessionSaveResult(Result):
 
 
 method("session.save", params=SessionSaveParams, result=SessionSaveResult,
-       doc="Export the transcript to ~/.kunomax/sessions/saved (classic /save).")
+       doc="Export the transcript to ~/.max/sessions/saved (classic /save).")
 
 
 class SessionStatusParams(SessionParams):

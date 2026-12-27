@@ -4,10 +4,10 @@ The Desktop drives Grok Voice from the renderer (``apps/desktop/src/lib/grok-liv
 that own their audio in Python (``/voice on`` in the interactive CLI, a Discord voice channel)
 use this client instead. Both sides speak to the same engine, ``speech.voice.grok_live``: it
 resolves the profile's xAI credential, mints the short-lived client secret and builds the
-``session.update`` (shared persona, the ``ask_kunomax`` / ``steer_kunomax`` / ``cancel_kunomax``
+``session.update`` (shared persona, the ``ask_max`` / ``steer_max`` / ``cancel_max``
 hand-off tools, VAD, audio formats), so the persona and the delegation contract are the same on
 every surface. This module owns the transport: the WebSocket, 16 kHz PCM16 microphone frames, 24 kHz
-PCM16 playback with barge-in flush, reconnects, the idle pause, and Kunomax' replies spoken with
+PCM16 playback with barge-in flush, reconnects, the idle pause, and Max' replies spoken with
 ``force_message`` (exact text, queued so one never cuts off another).
 
 The microphone and the speaker are injected per surface (``mic_factory``,
@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Literal, Optional
 
 from agent.memory_provider import spawn_context_thread
-from kunomax_cli.version_info import kunomax_user_agent
+from max_cli.version_info import max_user_agent
 from speech.voice import grok_live
 from speech.voice.live_engines import normalize_voice_chat_mode
 from speech.voice.live_policy import MissingLiveCredential, greeting_text
@@ -140,7 +140,7 @@ def check_requirements(voice_cfg: Any, *, require_local_audio: bool = True,
             from tools.tts_tool import _import_sounddevice
             _import_sounddevice()
     except ImportError:
-        return False, "websockets/sounddevice/numpy not installed (pip install 'kunomax-agent[voice]')"
+        return False, "websockets/sounddevice/numpy not installed (pip install 'max-agent[voice]')"
     except OSError as exc:  # PortAudio missing, or installed with no reachable audio backend
         return False, f"no local audio: {exc}"
     if not check_credential:
@@ -176,7 +176,7 @@ def _default_connect(url: str, token: str) -> Any:
 
     try:
         return connect(url, subprotocols=[Subprotocol(f"xai-client-secret.{token}")],
-                       additional_headers={"User-Agent": kunomax_user_agent("Kunomax-Agent")},
+                       additional_headers={"User-Agent": max_user_agent("Max-Agent")},
                        open_timeout=10, max_size=2**22)
     except InvalidStatus as exc:
         status = exc.response.status_code
@@ -630,7 +630,7 @@ class GrokVoiceSession:
         return True
 
     def system_note(self, text: str) -> bool:
-        """Context for the voice model that starts no response (status of Kunomax' work)."""
+        """Context for the voice model that starts no response (status of Max' work)."""
         return self._send_event({
             "type": "conversation.item.create",
             "item": {"type": "message", "role": "system", "content": [{"type": "input_text", "text": text}]},

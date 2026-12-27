@@ -20,8 +20,8 @@ const nonce = Math.random().toString(36).slice(2, 8).padEnd(4, 'q')
 const U = (n: number) => `U${n}-sendrefresh${nonce}`
 const A = (n: number) => `A${n}-sendrefresh${nonce}`
 
-function storedPrompts(kunomaxHome: string, marker: string): number {
-  const db = new DatabaseSync(path.join(kunomaxHome, 'state.db'), { readOnly: true })
+function storedPrompts(maxHome: string, marker: string): number {
+  const db = new DatabaseSync(path.join(maxHome, 'state.db'), { readOnly: true })
 
   try {
     const row = db
@@ -85,7 +85,7 @@ test('a prompt sent while the chat refreshes is drawn once while its turn runs',
 
       await send(page, `${U(2)} second`, 'Enter', ws)
       await expect(viewport).toContainText(A(2), { timeout: 60_000 })
-      await expect.poll(() => storedPrompts(sandbox.kunomaxHome, U(2)), { timeout: 30_000 }).toBe(1)
+      await expect.poll(() => storedPrompts(sandbox.maxHome, U(2)), { timeout: 30_000 }).toBe(1)
       expect(await promptBubbles()).toBe(1)
 
       historyRead.open()

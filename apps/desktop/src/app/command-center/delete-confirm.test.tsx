@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
-import type { SessionInfo } from '@/kunomax'
+import type * as MaxApi from '@/max'
+import type { SessionInfo } from '@/max'
 import { $sessions } from '@/store/session'
 
 import { CommandCenterView } from './index'
@@ -15,14 +15,14 @@ import { CommandCenterView } from './index'
 // gated behind the shared ConfirmDialog: no onDeleteSession call on the trash
 // click alone, the call only after an explicit confirm, and never on cancel.
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getActionStatus: vi.fn(() => Promise.resolve({ running: false })),
   getLogs: vi.fn(() => Promise.resolve({ lines: [] })),
   getStatus: vi.fn(() => Promise.resolve({})),
   getUsageAnalytics: vi.fn(() => Promise.resolve({})),
   restartGateway: vi.fn(),
-  updateKunomax: vi.fn()
+  updateMax: vi.fn()
 }))
 vi.mock('@/lib/session-export', () => ({ exportSession: vi.fn() }))
 vi.mock('./maintenance', () => ({ MaintenancePanel: () => null }))

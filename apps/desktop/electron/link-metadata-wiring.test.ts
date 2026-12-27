@@ -79,7 +79,7 @@ vi.mock('electron', () => {
   }
 
   return {
-    app: { getPath: () => '/nonexistent-kunomax-test', isReady: () => true },
+    app: { getPath: () => '/nonexistent-max-test', isReady: () => true },
     BrowserWindow: FakeWindow,
     net: {},
     session: {
@@ -96,7 +96,7 @@ vi.mock('electron', () => {
 const { fetchLinkTitle } = await import('./link-metadata')
 
 const curlReply = (status: number, location: string) =>
-  `\nkunomax-content-type:text/html\nkunomax-url-effective:x\nkunomax-url-redirect:${location}\nkunomax-http-code:${status}`
+  `\nmax-content-type:text/html\nmax-url-effective:x\nmax-url-redirect:${location}\nmax-http-code:${status}`
 
 const hookVerdict = (url: string) =>
   new Promise<boolean>(resolve => h.hook!({ resourceType: 'mainFrame', url }, ({ cancel }) => resolve(cancel)))

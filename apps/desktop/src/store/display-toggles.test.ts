@@ -22,7 +22,7 @@ vi.mock('@/store/gateway', () => ({
 
 const { mirrorDisplayToggle } = await import('./display-toggles')
 
-const STORAGE_KEY = 'kunomax.desktop.test-toggle.v1'
+const STORAGE_KEY = 'max.desktop.test-toggle.v1'
 
 const $enabled = atom(true)
 

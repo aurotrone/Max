@@ -1,25 +1,25 @@
-import { kunomaxApiAs } from '@/api/client'
+import { maxApiAs } from '@/api/client'
 import type {
-  KunomaxGitBaseBranch,
-  KunomaxGitBranch,
-  KunomaxGitWorktree,
-  KunomaxRepoPullRequests,
-  KunomaxRepoStatus,
-  KunomaxReviewList,
-  KunomaxReviewShipInfo
+  MaxGitBaseBranch,
+  MaxGitBranch,
+  MaxGitWorktree,
+  MaxRepoPullRequests,
+  MaxRepoStatus,
+  MaxReviewList,
+  MaxReviewShipInfo
 } from '@/global'
-import { kunomaxApi } from '@/kunomax'
+import { maxApi } from '@/max'
 import { cleanPath, comparisonPath, isUnderPath } from '@/lib/path-compare'
 
 import { desktopFsProfile, isDesktopFsRemoteMode } from './desktop-fs'
 
 // Remote-aware git facade. Locally the desktop runs git through Electron
-// (window.kunomaxDesktop.git); on a remote gateway that's the wrong filesystem,
+// (window.maxDesktop.git); on a remote gateway that's the wrong filesystem,
 // so we mirror the same surface over the dashboard REST API (/api/git/*) — the
 // coding rail, worktree lanes, review pane, and branch ops then act on the
 // BACKEND repo where sessions actually run. Mirrors desktop-fs.ts.
 
-type GitBridge = NonNullable<NonNullable<Window['kunomaxDesktop']>['git']>
+type GitBridge = NonNullable<NonNullable<Window['maxDesktop']>['git']>
 
 type GitApi = <T>(path: string, body?: Record<string, unknown>) => Promise<T>
 
@@ -30,11 +30,11 @@ export interface GitOwnerRoute {
 }
 
 const windowApi: GitApi = <T>(path: string, body?: Record<string, unknown>) => {
-  if (!window.kunomaxDesktop) {
-    throw new Error('Kunomax Desktop bridge is unavailable')
+  if (!window.maxDesktop) {
+    throw new Error('Max Desktop bridge is unavailable')
   }
 
-  return kunomaxApi<T>(
+  return maxApi<T>(
     body ? { body, method: 'POST', path, profile: desktopFsProfile() } : { path, profile: desktopFsProfile() }
   )
 }
@@ -42,7 +42,7 @@ const windowApi: GitApi = <T>(path: string, body?: Record<string, unknown>) => {
 const ownerApi =
   (owner: GitOwnerRoute): GitApi =>
   <T>(path: string, body?: Record<string, unknown>) =>
-    kunomaxApiAs<T>(owner, body ? { body, method: 'POST', path } : { path })
+    maxApiAs<T>(owner, body ? { body, method: 'POST', path } : { path })
 
 const CHAT_WORKSPACES_SCAN_PATH = '/api/chat/workspaces?scan=1'
 
@@ -146,7 +146,7 @@ export function scanRemoteWorkspaceRepos(owner?: {
   const api: GitApi = owner?.connectionId
     ? ownerApi({ connectionId: owner.connectionId, profile: owner.profile || 'default' })
     : <T>(path: string, body?: Record<string, unknown>) =>
-        kunomaxApi<T>(
+        maxApi<T>(
           body
             ? { body, method: 'POST', path, ...(owner?.profile ? { profile: owner.profile } : {}) }
             : { path, ...(owner?.profile ? { profile: owner.profile } : {}) }
@@ -172,7 +172,7 @@ function remoteGitVia(api: GitApi): GitBridge {
 
   return {
     worktreeList: async repoPath =>
-      (await gitGet<{ worktrees: KunomaxGitWorktree[] }>('worktrees', { path: repoPath })).worktrees,
+      (await gitGet<{ worktrees: MaxGitWorktree[] }>('worktrees', { path: repoPath })).worktrees,
 
     worktreeAdd: (repoPath, options) => gitPost('worktree/add', { path: repoPath, ...options }),
 
@@ -182,19 +182,19 @@ function remoteGitVia(api: GitApi): GitBridge {
     branchSwitch: (repoPath, branch) => gitPost('branch/switch', { branch, path: repoPath }),
 
     branchList: async repoPath =>
-      (await gitGet<{ branches: KunomaxGitBranch[] }>('branches', { path: repoPath })).branches,
+      (await gitGet<{ branches: MaxGitBranch[] }>('branches', { path: repoPath })).branches,
 
     baseBranchList: async repoPath =>
-      (await gitGet<{ branches: KunomaxGitBaseBranch[] }>('base-branches', { path: repoPath })).branches,
+      (await gitGet<{ branches: MaxGitBaseBranch[] }>('base-branches', { path: repoPath })).branches,
 
-    repoStatus: repoPath => gitGet<KunomaxRepoStatus | null>('status', { path: repoPath }),
+    repoStatus: repoPath => gitGet<MaxRepoStatus | null>('status', { path: repoPath }),
 
     fileDiff: async (repoPath, filePath) =>
       (await gitGet<{ diff: string }>('file-diff', { file: filePath, path: repoPath })).diff,
 
     review: {
       list: (repoPath, scope, baseRef) =>
-        gitGet<KunomaxReviewList>('review/list', { base: baseRef, path: repoPath, scope }),
+        gitGet<MaxReviewList>('review/list', { base: baseRef, path: repoPath, scope }),
 
       diff: async (repoPath, filePath, scope, baseRef, staged) =>
         (
@@ -222,10 +222,10 @@ function remoteGitVia(api: GitApi): GitBridge {
 
       push: repoPath => gitPost('review/push', { path: repoPath }),
 
-      shipInfo: repoPath => gitGet<KunomaxReviewShipInfo>('review/ship-info', { path: repoPath }),
+      shipInfo: repoPath => gitGet<MaxReviewShipInfo>('review/ship-info', { path: repoPath }),
 
       prList: (repoPath, branches, numbers) =>
-        gitPost<KunomaxRepoPullRequests>('review/pr-list', { branches, numbers: numbers ?? [], path: repoPath }),
+        gitPost<MaxRepoPullRequests>('review/pr-list', { branches, numbers: numbers ?? [], path: repoPath }),
 
       createPr: repoPath => gitPost('review/create-pr', { path: repoPath })
     },
@@ -256,7 +256,7 @@ export function desktopGit(): GitBridge | undefined {
     return undefined
   }
 
-  return isDesktopFsRemoteMode() ? remoteGit : window.kunomaxDesktop?.git
+  return isDesktopFsRemoteMode() ? remoteGit : window.maxDesktop?.git
 }
 
 /** Git for a repo another gateway owns: that gateway's /api/git, so worktrees and branch switches

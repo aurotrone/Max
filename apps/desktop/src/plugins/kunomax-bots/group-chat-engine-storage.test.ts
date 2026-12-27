@@ -8,7 +8,7 @@ import type { DurableGroupChat } from './types'
 
 const { host } = vi.hoisted(() => ({ host: {} as Record<string, unknown> }))
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { pluginSdkMock } = await import('./group-test-utils')
 
   return pluginSdkMock(host)
@@ -74,7 +74,7 @@ describe('the durable room record reaches plugin storage', () => {
   it('through the rewrite after a gateway sync pull', async () => {
     const room = await loadRoom()
     seed(room)
-    room.gateway.uiMeta['kunomax-bots-groups'] = room.chat.groupChatSyncSnapshot()
+    room.gateway.uiMeta['max-bots-groups'] = room.chat.groupChatSyncSnapshot()
     room.gateway.storage.delete('group-chats')
 
     expect(await room.chat.pullGroupChatServerState('')).toBe(true)

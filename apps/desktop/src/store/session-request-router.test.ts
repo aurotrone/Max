@@ -23,8 +23,8 @@ const secondaryGateways: Array<{
 
 let promptAckStatus: null | string = null
 
-vi.mock('@/kunomax', () => ({
-  KunomaxGateway: class {
+vi.mock('@/max', () => ({
+  MaxGateway: class {
     connectionState = 'closed'
     eventHandler: ((event: { payload?: Record<string, unknown>; session_id?: string; type: string }) => void) | null =
       null
@@ -85,7 +85,7 @@ const { requestForSessionProfile, sessionRpcNeedsProfileRoute } = await import('
 const { $connectionsRegistry } = await import('./connection-registry-state')
 
 function installDesktop(): void {
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {
     getConnection: vi.fn(async (profile: null | string) =>
       profile ? { port: 5151, profile, token: 'secondary-token' } : { port: 4242, token: 'primary-token' }
     ),
@@ -117,7 +117,7 @@ afterEach(() => {
   closeSecondaryGateways()
   vi.clearAllMocks()
   resetBackgroundPollingGuard()
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('$activeGatewayRoute (registry-owned active profile)', () => {
@@ -238,7 +238,7 @@ describe('requestForSessionProfile', () => {
     await expect(
       requestForSessionProfile('loki', ambient as never, 'session.resume', { session_id: 'stored-a' })
     ).resolves.toEqual({ method: 'session.resume', params: { session_id: 'stored-a' } })
-    expect(window.kunomaxDesktop!.getConnection).toHaveBeenCalledWith('loki')
+    expect(window.maxDesktop!.getConnection).toHaveBeenCalledWith('loki')
     expect(secondaryGateways).toHaveLength(1)
     expect(primary.request).not.toHaveBeenCalled()
     expect(ambient).not.toHaveBeenCalled()
@@ -252,9 +252,9 @@ describe('requestForSessionProfile', () => {
 
     const desktop = (
       window as unknown as {
-        kunomaxDesktop: { getConnectionFor: ReturnType<typeof vi.fn> }
+        maxDesktop: { getConnectionFor: ReturnType<typeof vi.fn> }
       }
-    ).kunomaxDesktop
+    ).maxDesktop
 
     const ambient = vi.fn(async () => ({ ambient: true }))
 

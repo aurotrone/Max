@@ -1,11 +1,11 @@
-"""Live: build a real child through agent/subagents/spawn.py's spawn path (real imports, temp KUNOMAX_HOME) and read the
+"""Live: build a real child through agent/subagents/spawn.py's spawn path (real imports, temp MAX_HOME) and read the
 trigger it resolves on a 1M-window model. Run against main and the branch."""
 import os, sys, tempfile, shutil
 root = sys.argv[1]
 sys.path.insert(0, root)
 home = tempfile.mkdtemp(prefix="hh-")
-os.environ["KUNOMAX_HOME"] = home
-os.environ["KUNOMAX_STREAM_RETRIES"] = "0"
+os.environ["MAX_HOME"] = home
+os.environ["MAX_STREAM_RETRIES"] = "0"
 try:
     from run_agent import AIAgent
     import agent.subagents.spawn as dt

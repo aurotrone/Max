@@ -322,7 +322,7 @@ describe('ErrorBoundary portal teardown recovery', () => {
 })
 
 describe('RootErrorFallback classic recovery', () => {
-  const SHELL_KEY = 'kunomax.desktop.agentShell.v1'
+  const SHELL_KEY = 'max.desktop.agentShell.v1'
   let stopSync: (() => void) | undefined
   let resetChoice: (() => void) | undefined
 
@@ -412,16 +412,16 @@ describe('RootErrorFallback classic recovery', () => {
 
   it('keeps self-drawn window controls reachable on crash when custom window controls are enabled', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-    const originalDesktop = desktopWindow.kunomaxDesktop
+    const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+    const originalDesktop = desktopWindow.maxDesktop
     const close = vi.fn()
     const minimize = vi.fn()
     const toggleMaximize = vi.fn()
 
     try {
-      desktopWindow.kunomaxDesktop = {
+      desktopWindow.maxDesktop = {
         windowControls: { close, custom: true, minimize, toggleMaximize }
-      } as unknown as Window['kunomaxDesktop']
+      } as unknown as Window['maxDesktop']
 
       const Bomb = makeBomb({ error: new Error('fatal render crash') })
 
@@ -435,9 +435,9 @@ describe('RootErrorFallback classic recovery', () => {
       expect(close).toHaveBeenCalledExactlyOnceWith()
       first.unmount()
 
-      desktopWindow.kunomaxDesktop = {
+      desktopWindow.maxDesktop = {
         windowControls: { close, custom: false, minimize, toggleMaximize }
-      } as unknown as Window['kunomaxDesktop']
+      } as unknown as Window['maxDesktop']
 
       render(
         <RootErrorBoundary>
@@ -448,9 +448,9 @@ describe('RootErrorFallback classic recovery', () => {
       expect(screen.queryByRole('button', { name: 'Close window' })).toBeNull()
     } finally {
       if (originalDesktop) {
-        desktopWindow.kunomaxDesktop = originalDesktop
+        desktopWindow.maxDesktop = originalDesktop
       } else {
-        delete desktopWindow.kunomaxDesktop
+        delete desktopWindow.maxDesktop
       }
     }
   })

@@ -4,7 +4,7 @@ export const esNotifications = {
   intro: 'Notificaciones del sistema operativo (no avisos dentro de la app). Por dispositivo.',
   enableAll: 'Activar notificaciones',
   enableAllDesc: 'Desactivado silencia todas las notificaciones siguientes.',
-  focusedHint: 'Los avisos de finalización solo se activan cuando Kunomax está en segundo plano.',
+  focusedHint: 'Los avisos de finalización solo se activan cuando Max está en segundo plano.',
   kinds: {
     approval: {
       label: 'Se necesita aprobación',
@@ -12,11 +12,11 @@ export const esNotifications = {
     },
     input: {
       label: 'Se necesita información',
-      description: 'Kunomax hizo una pregunta o necesita una contraseña o un secreto.'
+      description: 'Max hizo una pregunta o necesita una contraseña o un secreto.'
     },
     turnDone: {
       label: 'Respuesta lista',
-      description: 'Terminó un turno mientras Kunomax estaba en segundo plano.'
+      description: 'Terminó un turno mientras Max estaba en segundo plano.'
     },
     turnError: {
       label: 'El turno falló',
@@ -36,7 +36,7 @@ export const esNotifications = {
     },
     plugin: {
       label: 'Notificaciones de complementos',
-      description: 'Un complemento de escritorio envió una notificación mientras Kunomax estaba en segundo plano.'
+      description: 'Un complemento de escritorio envió una notificación mientras Max estaba en segundo plano.'
     }
   },
   browserPermission: {
@@ -54,15 +54,15 @@ export const esNotifications = {
   },
   phonePresence: {
     title: 'Este equipo para notificaciones del teléfono',
-    description: 'Lo que esta ventana le dice a Kunomax sobre si estás aquí. Un plugin de notificaciones del teléfono decide qué hacer con ello.',
+    description: 'Lo que esta ventana le dice a Max sobre si estás aquí. Un plugin de notificaciones del teléfono decide qué hacer con ello.',
     unsupported: 'En este backend, las notificaciones del teléfono no dependen de tu actividad.',
     disconnected: 'Sin conexión.',
-    watchingComputer: (time: string) => `Mientras haya una conversación abierta en esta ventana, Kunomax sabe cuándo usaste este equipo por última vez. Última entrada hace ${time}.`,
-    watchingWindow: (time: string) => `Mientras haya una conversación abierta en esta ventana, Kunomax sabe cuándo usaste esta ventana por última vez. Última entrada hace ${time}.`,
-    watchingWindowNoInput: 'Mientras haya una conversación abierta en esta ventana, Kunomax sabe cuándo usaste esta ventana por última vez. Aún no se ha detectado ninguna entrada.'
+    watchingComputer: (time: string) => `Mientras haya una conversación abierta en esta ventana, Max sabe cuándo usaste este equipo por última vez. Última entrada hace ${time}.`,
+    watchingWindow: (time: string) => `Mientras haya una conversación abierta en esta ventana, Max sabe cuándo usaste esta ventana por última vez. Última entrada hace ${time}.`,
+    watchingWindowNoInput: 'Mientras haya una conversación abierta en esta ventana, Max sabe cuándo usaste esta ventana por última vez. Aún no se ha detectado ninguna entrada.'
   },
   test: 'Enviar notificación de prueba',
-  testTitle: 'Kunomax',
+  testTitle: 'Max',
   testBody: 'Las notificaciones funcionan.',
   testSent:
     'Prueba enviada. Si no aparece nada, revisa los permisos de notificaciones del sistema operativo y el modo Concentración o No molestar.',

@@ -1,4 +1,4 @@
-import type { PersistedTurn } from '@kunomax/shared'
+import type { PersistedTurn } from '@max/shared'
 import { describe, expect, it } from 'vitest'
 
 import { graftRefreshedTailOntoBackfill } from '@/app/chat/transcript-backfill'
@@ -10,7 +10,7 @@ import {
   preserveLocalSystemNotices,
   toChatMessages
 } from '@/lib/chat-messages'
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
 /**
  * Rows the renderer draws and never stores (a /btw echo and its answer, a

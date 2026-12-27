@@ -1,8 +1,8 @@
 /**
  * portal-oauth.ts
  *
- * Pure, electron-free wire helpers for Kunomax Desktop as the portal's public
- * OAuth client `kunomax-desktop` (RFC 8252 loopback + PKCE S256). Every literal
+ * Pure, electron-free wire helpers for Max Desktop as the portal's public
+ * OAuth client `max-desktop` (RFC 8252 loopback + PKCE S256). Every literal
  * here is fixed by the desktop ⇄ portal wire contract:
  *
  *   §1 GET  {portal}/oauth/authorize          (system browser)
@@ -18,19 +18,19 @@
 import { readJsonErrorBody, readStatusCode } from './api-transport'
 import type { NativeTokenSet } from './native-oauth'
 
-export const PORTAL_CLIENT_ID = 'kunomax-desktop'
+export const PORTAL_CLIENT_ID = 'max-desktop'
 export const PORTAL_SCOPE = 'agents:read agents:connect'
 export const TOKEN_EXCHANGE_GRANT_TYPE = 'urn:ietf:params:oauth:grant-type:token-exchange'
 export const ACCESS_TOKEN_TYPE = 'urn:ietf:params:oauth:token-type:access_token'
 
 /** NativeTokenSet.provider marker for the stored portal (desktop) session. */
-export const PORTAL_TOKEN_PROVIDER = 'kunomax-desktop'
+export const PORTAL_TOKEN_PROVIDER = 'max-desktop'
 /**
  * NativeTokenSet.provider marker for an agent bearer minted by §5. Such a set
  * has no refresh token; its `userId` slot carries the AgentInstance id so a
  * re-exchange knows its audience after a restart.
  */
-export const CLOUD_AGENT_TOKEN_PROVIDER = 'kunomax-cloud-agent'
+export const CLOUD_AGENT_TOKEN_PROVIDER = 'max-cloud-agent'
 
 // When a token response omits expires_in and the token is not a readable JWT,
 // assume a short life rather than "already expired" (which would refresh on
@@ -86,7 +86,7 @@ export function refreshTokenGrant(refreshToken: string) {
   }
 }
 
-/** §5 audience for a Kunomax Cloud AgentInstance. */
+/** §5 audience for a Max Cloud AgentInstance. */
 export function agentAudience(agentId: string): string {
   return `agent:${agentId}`
 }
@@ -137,11 +137,11 @@ export function parsePortalTokenResponse(body: any, nowSeconds: number): NativeT
   const refreshToken = String(body?.refresh_token || '')
 
   if (!accessToken) {
-    throw new Error('Kunomax Cloud token response missing access_token')
+    throw new Error('Max Cloud token response missing access_token')
   }
 
   if (!refreshToken) {
-    throw new Error('Kunomax Cloud token response missing refresh_token')
+    throw new Error('Max Cloud token response missing refresh_token')
   }
 
   return {
@@ -158,7 +158,7 @@ export function parseAgentTokenResponse(body: any, agentId: string, nowSeconds: 
   const accessToken = String(body?.access_token || '')
 
   if (!accessToken) {
-    throw new Error('Kunomax Cloud token exchange response missing access_token')
+    throw new Error('Max Cloud token exchange response missing access_token')
   }
 
   return {

@@ -8,7 +8,7 @@ import {
   normalizeConnectionRequest,
   setConnectionRequest
 } from '@/store/connection-request'
-import type { SessionResumeResult } from '@/types/kunomax'
+import type { SessionResumeResult } from '@/types/max'
 
 export interface PendingConnectionResumeState {
   authoritativeAbsent: boolean

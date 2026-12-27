@@ -1,8 +1,8 @@
 # Shared bundle builds
 
-Kunomax separates dependency preparation, product builds, and distribution
+Max separates dependency preparation, product builds, and distribution
 packaging. The compiler and agent-assembly interfaces live in
-[`scripts/build/README.md`](https://github.com/aurotrone/kunomax/blob/main/scripts/build/README.md). These are current
+[`scripts/build/README.md`](https://github.com/aurotrone/max/blob/main/scripts/build/README.md). These are current
 interfaces, not proof that every distribution passed native acceptance.
 
 ## Providers, products, and distributions
@@ -34,7 +34,7 @@ select an agent payload.
 ## Build and packaging entrypoints
 
 Source updates and source UI launches use the same dependency provider and
-product builders. `kunomax_cli/source_build.py` selects the workspace union,
+product builders. `max_cli/source_build.py` selects the workspace union,
 prepares it once, then invokes the shared recipes. An update builds TUI and
 web, plus the local desktop app when one was present before the update.
 Desktop packaging still belongs to the local desktop adapter.
@@ -89,7 +89,7 @@ the clean checkout and prepared inputs, then fails on stale or missing inputs
 instead of installing them. Bundled and Store builds may consume the same
 preparation for a stable tag; light and commit builds cannot switch to Store.
 Product builds still run each time. Native staging exposes `prepare_native` and
-`finish_native` to this composition; `kunomax pm bundle` remains a complete
+`finish_native` to this composition; `max pm bundle` remains a complete
 native staging command, not the desktop preparation interface.
 
 Windows and macOS release jobs use **restore → prepare → save → build**. The
@@ -129,7 +129,7 @@ explicit input/output contracts in the builder README.
 a temporary snapshot of that same revision. Explicit frontend products must
 come from the selected revision.
 
-`kunomax pm bundle --out /work/agent-payload --ref HEAD` stages native tools,
+`max pm bundle --out /work/agent-payload --ref HEAD` stages native tools,
 the application environment, and the agent. That PM command does not build
 frontends. `pnpm --dir apps/desktop run payload` uses the stage driver
 that includes them. Neither command creates an Electron installer.
@@ -154,7 +154,7 @@ separate; preparation claims a previously absent work directory. Without
 or path arguments and validates the native receipt before assembly; it never
 bootstraps or repairs dependencies. The receipt and lock are output siblings
 (`agent-payload.prepared.json`, `agent-payload.prepare.lock`), not shipped files.
-Assembly deliberately supplies no frontend products, as with `kunomax pm bundle`.
+Assembly deliberately supplies no frontend products, as with `max pm bundle`.
 
 The `payload-test` producer on the existing cache action selects only `tools`,
 `python/runtime` and `native`. It excludes source `node_modules`, pnpm stores,
@@ -239,18 +239,18 @@ admission, generation selection, and transaction state. Both paths use
 |---|---|---|
 | Desktop bundled/Store | Icons, TUI, web, Webapp, agent, desktop UI | Products: `apps/desktop/build/products/`. Agent: `apps/desktop/build/agent-payload/`. UI: `apps/desktop/dist/`. Packages: `apps/desktop/release/` |
 | Desktop light | Icons and desktop UI | `apps/desktop/dist/` and `apps/desktop/release/`, without an agent payload |
-| Docker | Icons, TUI, web, agent | Agent at `/opt/kunomax`, dependencies at `.venv`, PM at `pm-runtime`, generated commands at `libexec` |
-| Nix TUI | TUI | `$out/lib/kunomax-tui/{dist/entry.js,package.json}` |
+| Docker | Icons, TUI, web, agent | Agent at `/opt/max`, dependencies at `.venv`, PM at `pm-runtime`, generated commands at `libexec` |
+| Nix TUI | TUI | `$out/lib/max-tui/{dist/entry.js,package.json}` |
 | Nix web | Web | `$out/index.html` and assets |
-| Nix agent | Agent with TUI/web references | `$out/bin`, `$out/share/kunomax-agent`, `$out/ui-tui`, `manifest.json`, and `command-map.json` |
-| Nix desktop | Icons and desktop UI, with the Nix agent | `$out/share/kunomax-desktop` and `$out/bin/kunomax-desktop` |
-| Termux | TUI and agent | `OUT/kunomax-agent_<version>_aarch64.deb`, installed at `$PREFIX/lib/kunomax-agent/` |
+| Nix agent | Agent with TUI/web references | `$out/bin`, `$out/share/max-agent`, `$out/ui-tui`, `manifest.json`, and `command-map.json` |
+| Nix desktop | Icons and desktop UI, with the Nix agent | `$out/share/max-desktop` and `$out/bin/max-desktop` |
+| Termux | TUI and agent | `OUT/max-agent_<version>_aarch64.deb`, installed at `$PREFIX/lib/max-agent/` |
 
-Native payloads contain `kunomax-agent`, `tools`, `venv`, `pm-runtime`, `bin`,
+Native payloads contain `max-agent`, `tools`, `venv`, `pm-runtime`, `bin`,
 `uv-cache`, and their manifests/facts. Copied frontend assets live at
-`kunomax-agent/kunomax_cli/tui_dist/` and `kunomax-agent/kunomax_cli/web_dist/`;
-desktop bundles also carry the Webapp at `kunomax-agent/apps/desktop/dist-webapp/`,
-which `kunomax webapp` serves as shipped and never rebuilds.
+`max-agent/max_cli/tui_dist/` and `max-agent/max_cli/web_dist/`;
+desktop bundles also carry the Webapp at `max-agent/apps/desktop/dist-webapp/`,
+which `max webapp` serves as shipped and never rebuilds.
 The TUI asset directory contains `entry.js` and module-mode package metadata.
 The `tools` store ships a user install's pinned PM tools, except:
 
@@ -269,9 +269,9 @@ The `tools` store ships a user install's pinned PM tools, except:
   bundle's signing pass (`batch-sign-binaries.mjs`) signs every `.exe` and
   `.dll` with the app's certificate.
 
-Docker keeps its existing TUI product at `/opt/kunomax/ui-tui` and web output
-at `/opt/kunomax/kunomax_cli/web_dist`. The assembler also plants its shared TUI
-asset layout beneath `kunomax_cli/tui_dist`. Venv command symlinks preserve the
+Docker keeps its existing TUI product at `/opt/max/ui-tui` and web output
+at `/opt/max/max_cli/web_dist`. The assembler also plants its shared TUI
+asset layout beneath `max_cli/tui_dist`. Venv command symlinks preserve the
 paths used by s6 and the privilege-drop shim.
 
 The Docker frontend stage owns pnpm workspace dependencies and compilation. The
@@ -286,10 +286,10 @@ filters keep frontend, Python, and resource inputs separate. Nix wrappers
 consume the assembler's command map and retain their PATH and extra-Python
 collision policies.
 
-**Nix wheel policy:** `nix/python.nix:128–135` sets `KUNOMAX_NIX_BUILD=1` only
-for the Kunomax derivation. `setup.py:34–72` rejects general Kunomax wheel/sdist
+**Nix wheel policy:** `nix/python.nix:128–135` sets `MAX_NIX_BUILD=1` only
+for the Max derivation. `setup.py:34–72` rejects general Max wheel/sdist
 builds. The shared assembler uses the installed Nix code without another copy.
-Other providers use source-layout code and metadata, not a public Kunomax wheel.
+Other providers use source-layout code and metadata, not a public Max wheel.
 
 Termux retains bionic wheel compilation, offline installation, native library
 paths, and its fixed prefix. Its installed root contains `app`, `tools`,
@@ -298,7 +298,7 @@ hooks manage the declared CLI symlinks under `$PREFIX/bin` and refuse foreign
 conflicts. They do not compile dependencies during installation.
 
 `stage_apt_repo.py` owns repository metadata and signatures. Stable and canary
-suites are `kunomax-stable` and `kunomax-canary`. Package files publish before
+suites are `max-stable` and `max-canary`. Package files publish before
 signed metadata. [Stable release admission](stable-releases.md) coordinates
 acceptance and publication across distributions.
 
@@ -309,7 +309,7 @@ format on a fresh native runner, then runs the same composer/provider/reply
 check as install-e2e. Windows universal assembly stages bytes before the smoke;
 its canary feed is published separately only after both native smoke matrices
 pass. macOS feed publication and stable candidate acceptance are likewise gated.
-See [install and chat acceptance](https://github.com/aurotrone/kunomax/blob/main/tests/install/README.md#post-build-artifact-smoke)
+See [install and chat acceptance](https://github.com/aurotrone/max/blob/main/tests/install/README.md#post-build-artifact-smoke)
 for covered formats, checkpoint evidence and the Store/Linux/no-upload limits.
 
 `scripts.releases.handoff fetch --public-base URL` downloads a staged artifact

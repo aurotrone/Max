@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { type PluginRestOptions, type PluginStorage, queryClient } from '@kunomax/plugin-sdk'
+import { type PluginRestOptions, type PluginStorage, queryClient } from '@max/plugin-sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // Opening /events with no since replayed the board's whole task_events history.

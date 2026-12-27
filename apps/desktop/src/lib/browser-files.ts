@@ -1,6 +1,6 @@
-import { fileUrlToNativePath } from '@kunomax/shared'
+import { fileUrlToNativePath } from '@max/shared'
 
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 import { translateNow } from '@/i18n'
 import { requireBrowserConnection } from '@/lib/browser-connection'
 import { fetchBrowserImage } from '@/lib/browser-image-download'
@@ -51,7 +51,7 @@ async function saveExplicitDownload(
 }
 
 interface BrowserFilesOptions {
-  api: <T>(request: KunomaxApiRequest) => Promise<T>
+  api: <T>(request: MaxApiRequest) => Promise<T>
   bootstrap: BrowserBootstrap
   currentProfile: () => string | null
   /** The bootstrap a file of *connectionId* is read through: a relayed gateway's, when the serving
@@ -66,7 +66,7 @@ export function createBrowserFilesBridge({
   currentProfile,
   bootstrapFor
 }: BrowserFilesOptions): Pick<
-  Window['kunomaxDesktop'],
+  Window['maxDesktop'],
   | 'getGatewayFileStreamUrl'
   | 'readDir'
   | 'readFileDataUrl'
@@ -91,14 +91,14 @@ export function createBrowserFilesBridge({
 
     const target = bootstrapFor(connectionId)
 
-    return { api: <T>(request: KunomaxApiRequest) => browserApi<T>(target, request), bootstrap: target }
+    return { api: <T>(request: MaxApiRequest) => browserApi<T>(target, request), bootstrap: target }
   }
 
   const downloadUrl = async (url: string, filename = '') => {
     const target = new URL(url, window.location.href)
 
     // Cross-origin anchors ignore download and navigate the current tab.
-    // Fetch without Kunomax credentials; CORS denial must not fall back to navigation.
+    // Fetch without Max credentials; CORS denial must not fall back to navigation.
     if (target.origin !== window.location.origin && !['blob:', 'data:'].includes(target.protocol)) {
       const image = await fetchBrowserImage(target)
 
@@ -131,11 +131,11 @@ export function createBrowserFilesBridge({
       ).href
     },
     readDir: (path: string) =>
-      fsGet<Awaited<ReturnType<Window['kunomaxDesktop']['readDir']>>>('list', path),
+      fsGet<Awaited<ReturnType<Window['maxDesktop']['readDir']>>>('list', path),
     readFileDataUrl: readDataUrl,
     readFileDataUrlForAttach: readDataUrl,
     readFileText: (path: string, options?: { full?: boolean }) =>
-      fsGet<Awaited<ReturnType<Window['kunomaxDesktop']['readFileText']>>>(
+      fsGet<Awaited<ReturnType<Window['maxDesktop']['readFileText']>>>(
         'read-text',
         path,
         options?.full ? { full: '1' } : undefined

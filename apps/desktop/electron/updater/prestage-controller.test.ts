@@ -17,7 +17,7 @@ import type { UpdaterStatusWire, UpdaterStrategy } from './index'
 const tempDirs: string[] = []
 
 function makeConfigPath(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-prestage-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-prestage-'))
   tempDirs.push(dir)
 
   return path.join(dir, 'updates.json')
@@ -242,8 +242,8 @@ describe('PrestageController', () => {
     const strategy = makeStrategy()
     registerPrestageIpc(ipc, controller, async () => strategy)
 
-    expect(await handlers.get('kunomax:updates:prestage:get')!(null)).toEqual({ enabled: true, supported: true })
-    expect(await handlers.get('kunomax:updates:prestage:set')!(null, false)).toEqual({
+    expect(await handlers.get('max:updates:prestage:get')!(null)).toEqual({ enabled: true, supported: true })
+    expect(await handlers.get('max:updates:prestage:set')!(null, false)).toEqual({
       enabled: false,
       supported: true
     })

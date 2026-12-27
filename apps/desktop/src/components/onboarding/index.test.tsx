@@ -1,13 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { GatewayServiceStatus, KunomaxConnection } from '@/global'
+import type { GatewayServiceStatus, MaxConnection } from '@/global'
 import { en } from '@/i18n/en'
 import { resetGatewayAutostartOffer } from '@/store/gateway-autostart'
 import { $desktopOnboarding, type DesktopOnboardingState, type OnboardingContext } from '@/store/onboarding'
 import { $connection } from '@/store/session'
 import { makeOAuthProvider } from '@/test/oauth-provider'
-import type { OAuthProvider } from '@/types/kunomax'
+import type { OAuthProvider } from '@/types/max'
 
 import { ApiKeyForm, FreeTierReadyPanel, Picker } from '.'
 
@@ -52,14 +52,14 @@ afterEach(() => {
 })
 
 describe('onboarding Picker', () => {
-  it('features Kunomax Portal and hides other providers behind a disclosure', () => {
-    setProviders([makeOAuthProvider('anthropic', 'Anthropic Claude'), makeOAuthProvider('nous', 'Kunomax Portal')])
+  it('features Max Portal and hides other providers behind a disclosure', () => {
+    setProviders([makeOAuthProvider('anthropic', 'Anthropic Claude'), makeOAuthProvider('nous', 'Max Portal')])
     render(<Picker ctx={ctx} />)
 
-    expect(screen.getByText('Kunomax Portal')).toBeTruthy()
+    expect(screen.getByText('Max Portal')).toBeTruthy()
     expect(screen.getByText('Recommended')).toBeTruthy()
     // Fireworks stays behind the disclosure with the other alternatives; only
-    // Kunomax Portal is visible before the user expands the list.
+    // Max Portal is visible before the user expands the list.
     expect(screen.queryByText('Fireworks AI')).toBeNull()
     expect(screen.queryByText('Anthropic Account')).toBeNull()
 
@@ -70,7 +70,7 @@ describe('onboarding Picker', () => {
     expect(screen.getByRole('button', { name: 'Collapse' })).toBeTruthy()
   })
 
-  it('shows every provider directly when Kunomax Portal is absent', () => {
+  it('shows every provider directly when Max Portal is absent', () => {
     setProviders([
       makeOAuthProvider('anthropic', 'Anthropic Claude'),
       makeOAuthProvider('openai-codex', 'OpenAI Codex / ChatGPT')
@@ -85,7 +85,7 @@ describe('onboarding Picker', () => {
   })
 
   it('offers "choose later" on first run and persists the skip', () => {
-    setProviders([makeOAuthProvider('nous', 'Kunomax Portal')])
+    setProviders([makeOAuthProvider('nous', 'Max Portal')])
     render(<Picker ctx={ctx} />)
 
     const skip = screen.getByRole('button', { name: "I'll choose a provider later" })
@@ -93,28 +93,28 @@ describe('onboarding Picker', () => {
     fireEvent.click(skip)
 
     expect($desktopOnboarding.get().firstRunSkipped).toBe(true)
-    expect(window.localStorage.getItem('kunomax-onboarding-skipped-v1')).toBe('1')
+    expect(window.localStorage.getItem('max-onboarding-skipped-v1')).toBe('1')
   })
 
-  it('keeps Kunomax Portal on top of the key form when the provider list failed to load', () => {
+  it('keeps Max Portal on top of the key form when the provider list failed to load', () => {
     // A failed/empty OAuth list drops the picker onto the key form with no way back.
     setProviders([])
     $desktopOnboarding.set({ ...$desktopOnboarding.get(), mode: 'apikey' })
     render(<Picker ctx={ctx} />)
 
-    expect(screen.getByText('Kunomax Portal')).toBeTruthy()
+    expect(screen.getByText('Max Portal')).toBeTruthy()
     expect(screen.getByText('Recommended')).toBeTruthy()
     expect(screen.getByText('Fireworks AI')).toBeTruthy()
     cleanup()
 
-    // The custom-endpoint form is a deliberate destination: no Kunomax row there.
+    // The custom-endpoint form is a deliberate destination: no Max row there.
     $desktopOnboarding.set({ ...$desktopOnboarding.get(), localEndpoint: true })
     render(<Picker ctx={ctx} />)
-    expect(screen.queryByText('Kunomax Portal')).toBeNull()
+    expect(screen.queryByText('Max Portal')).toBeNull()
   })
 
   it('hides "choose later" in manual (add-provider) mode', () => {
-    setProviders([makeOAuthProvider('nous', 'Kunomax Portal')])
+    setProviders([makeOAuthProvider('nous', 'Max Portal')])
     $desktopOnboarding.set({ ...$desktopOnboarding.get(), manual: true })
     render(<Picker ctx={ctx} />)
 
@@ -178,7 +178,7 @@ describe('ApiKeyForm manual local-model fallback', () => {
 })
 
 describe('FreeTierReadyPanel gateway autostart', () => {
-  const originalDesktop = window.kunomaxDesktop
+  const originalDesktop = window.maxDesktop
   const baseStatus: GatewayServiceStatus = {
     available: true,
     backend: 'launchd',
@@ -190,13 +190,13 @@ describe('FreeTierReadyPanel gateway autostart', () => {
   }
 
   afterEach(() => {
-    window.kunomaxDesktop = originalDesktop
+    window.maxDesktop = originalDesktop
     $connection.set(null)
     resetGatewayAutostartOffer()
   })
 
   it('installs nothing when Begin is clicked before the offer renders, even after the slow read resolves', async () => {
-    $connection.set({ connectionId: 'local', mode: 'local' } as KunomaxConnection)
+    $connection.set({ connectionId: 'local', mode: 'local' } as MaxConnection)
     let settleRead!: (status: GatewayServiceStatus) => void
     const api = {
       get: vi.fn(() => new Promise<GatewayServiceStatus>(resolve => (settleRead = resolve))),
@@ -208,7 +208,7 @@ describe('FreeTierReadyPanel gateway autostart', () => {
       })),
       onChanged: vi.fn(() => () => undefined)
     }
-    window.kunomaxDesktop = { ...originalDesktop, gatewayService: api }
+    window.maxDesktop = { ...originalDesktop, gatewayService: api }
 
     const onDismiss = vi.fn(async (after?: () => void) => {
       after?.()
@@ -226,7 +226,7 @@ describe('FreeTierReadyPanel gateway autostart', () => {
   })
 
   it('offers the pre-checked autostart checkbox on local gateways and applies it on Begin', async () => {
-    $connection.set({ connectionId: 'local', mode: 'local' } as KunomaxConnection)
+    $connection.set({ connectionId: 'local', mode: 'local' } as MaxConnection)
     const api = {
       get: vi.fn(async () => baseStatus),
       set: vi.fn(async (enabled: boolean) => ({
@@ -237,7 +237,7 @@ describe('FreeTierReadyPanel gateway autostart', () => {
       })),
       onChanged: vi.fn(() => () => undefined)
     }
-    window.kunomaxDesktop = { ...originalDesktop, gatewayService: api }
+    window.maxDesktop = { ...originalDesktop, gatewayService: api }
 
     const onDismiss = vi.fn(async (after?: () => void) => {
       after?.()

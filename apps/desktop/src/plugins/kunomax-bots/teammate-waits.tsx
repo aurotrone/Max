@@ -21,7 +21,7 @@ import {
   useComposerSession,
   useQuery,
   useValue
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 
 import { avatarColor, botAppearance, BotBadge } from './avatar'
 import { $botMeta, botRosterKey, useRoster } from './data'
@@ -48,7 +48,7 @@ export interface TeammateDelivery {
   error?: null | string
 }
 
-const DISMISSED_KEY = 'kunomax.plugin.kunomax-bots.teammate-waits-dismissed'
+const DISMISSED_KEY = 'max.plugin.max-bots.teammate-waits-dismissed'
 
 const readDismissed = (): Record<string, true> => {
   try {
@@ -217,7 +217,7 @@ export function TeammateWaits() {
   const dismissed = useValue($dismissedDeliveries)
 
   const deliveries = useQuery({
-    queryKey: ['kunomax-bots', 'teammate-waits', sender ? botRosterKey(sender) : ''],
+    queryKey: ['max-bots', 'teammate-waits', sender ? botRosterKey(sender) : ''],
     queryFn: () => (sender ? listDeliveries(sender) : Promise.resolve([])),
     enabled: Boolean(sender) && typeof host.requestProfile === 'function',
     refetchInterval: 5000,

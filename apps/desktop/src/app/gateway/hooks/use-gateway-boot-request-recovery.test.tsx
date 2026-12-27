@@ -1,8 +1,8 @@
-import { GatewayReauthRequiredError, isGatewayReauthRequired } from '@kunomax/shared'
+import { GatewayReauthRequiredError, isGatewayReauthRequired } from '@max/shared'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { KunomaxGateway } from '@/kunomax'
+import { MaxGateway } from '@/max'
 import { WEBAPP_LAUNCH_REQUIRED } from '@/lib/browser-launch-session'
 import { $desktopBoot, $webappSignedOut } from '@/store/boot'
 import { $gateway, closeSecondaryGateways, setPrimaryGateway } from '@/store/gateway'
@@ -58,7 +58,7 @@ async function flushAsync() {
 
 interface MountFixtureOptions {
   onMint?: (callNumber: number) => Promise<string>
-  refreshKunomaxConfig?: (force?: boolean, shouldPublish?: () => boolean) => Promise<void>
+  refreshMaxConfig?: (force?: boolean, shouldPublish?: () => boolean) => Promise<void>
   refreshSessions?: (shouldPublish?: () => boolean) => Promise<void>
 }
 
@@ -99,7 +99,7 @@ function mountBootWithRequesters(options: MountFixtureOptions = {}) {
     profile: { get: vi.fn(async () => ({ profile: 'default' })) }
   }
 
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = desktop
+  ;(window as { maxDesktop?: unknown }).maxDesktop = desktop
 
   let requestA!: ReturnType<typeof useGatewayRequest>['requestGateway']
   let requestB!: ReturnType<typeof useGatewayRequest>['requestGateway']
@@ -111,7 +111,7 @@ function mountBootWithRequesters(options: MountFixtureOptions = {}) {
       handleServerRequest: () => false,
       onConnectionReady: () => undefined,
       onGatewayReady: () => undefined,
-      refreshKunomaxConfig: options.refreshKunomaxConfig ?? (async () => undefined),
+      refreshMaxConfig: options.refreshMaxConfig ?? (async () => undefined),
       refreshSessions: options.refreshSessions ?? (async () => undefined)
     })
 
@@ -189,7 +189,7 @@ beforeEach(() => {
     timestamp: Date.now(),
     visible: true
   })
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
 })
 
 afterEach(() => {
@@ -203,7 +203,7 @@ afterEach(() => {
     delete (globalThis.document as { visibilityState?: string }).visibilityState
   }
 
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
@@ -213,7 +213,7 @@ describe('useGatewayBoot primary request recovery', () => {
     let login = 'primary'
     const fixture = mountBootWithRequesters({ onMint: async () => `${oauthConn.wsUrl}&desktop_login=${login}` })
     let end!: (id: string) => void
-    Object.assign(window.kunomaxDesktop, { onRemoteLogout: (callback: typeof end) => { end = callback } })
+    Object.assign(window.maxDesktop, { onRemoteLogout: (callback: typeof end) => { end = callback } })
     await flushAsync()
     expect($gatewayState.get()).toBe('open')
     await act(async () => {
@@ -242,7 +242,7 @@ describe('useGatewayBoot primary request recovery', () => {
 
     const fixture = mountBootWithRequesters({
       onMint: callNumber => (callNumber === 2 ? attempt1Mint.promise : Promise.resolve(oauthConn.wsUrl)),
-      refreshKunomaxConfig: async () => {
+      refreshMaxConfig: async () => {
         configCalls += 1
 
         if (configCalls === 2) {
@@ -258,12 +258,12 @@ describe('useGatewayBoot primary request recovery', () => {
     expect($gatewayState.get()).toBe('open')
     expect(fixture.getMintCalls()).toBe(1)
 
-    const originalRequest = KunomaxGateway.prototype.request
+    const originalRequest = MaxGateway.prototype.request
     const inFlightA = deferred<unknown>()
     const inFlightB = deferred<unknown>()
 
-    vi.spyOn(KunomaxGateway.prototype, 'request').mockImplementation(function (
-      this: KunomaxGateway,
+    vi.spyOn(MaxGateway.prototype, 'request').mockImplementation(function (
+      this: MaxGateway,
       method: string,
       params?: Record<string, unknown>,
       timeoutMs?: number
@@ -284,8 +284,8 @@ describe('useGatewayBoot primary request recovery', () => {
 
     act(() => {
       FakeWebSocket.instances[0].drop()
-      inFlightA.reject(new Error('Kunomax gateway connection closed'))
-      inFlightB.reject(new Error('Kunomax gateway connection closed'))
+      inFlightA.reject(new Error('Max gateway connection closed'))
+      inFlightB.reject(new Error('Max gateway connection closed'))
     })
     await flushAsync()
 
@@ -322,7 +322,7 @@ describe('useGatewayBoot primary request recovery', () => {
 
     const fixture = mountBootWithRequesters({
       onMint: callNumber => (callNumber === 2 ? attempt1Mint.promise : Promise.resolve(oauthConn.wsUrl)),
-      refreshKunomaxConfig: async () => {
+      refreshMaxConfig: async () => {
         configCalls += 1
 
         if (configCalls === 2) {
@@ -334,10 +334,10 @@ describe('useGatewayBoot primary request recovery', () => {
     await flushAsync()
     expect(fixture.getMintCalls()).toBe(1)
 
-    const originalRequest = KunomaxGateway.prototype.request
+    const originalRequest = MaxGateway.prototype.request
 
-    vi.spyOn(KunomaxGateway.prototype, 'request').mockImplementation(function (
-      this: KunomaxGateway,
+    vi.spyOn(MaxGateway.prototype, 'request').mockImplementation(function (
+      this: MaxGateway,
       method: string,
       params?: Record<string, unknown>,
       timeoutMs?: number
@@ -423,7 +423,7 @@ describe('useGatewayBoot primary request recovery', () => {
     const sessionPublishPredicates: Array<(() => boolean) | undefined> = []
 
     const fixture = mountBootWithRequesters({
-      refreshKunomaxConfig: async (_force, shouldPublish) => {
+      refreshMaxConfig: async (_force, shouldPublish) => {
         configCalls += 1
         configPublishPredicates.push(shouldPublish)
 
@@ -439,10 +439,10 @@ describe('useGatewayBoot primary request recovery', () => {
     await flushAsync()
     expect(fixture.getMintCalls()).toBe(1)
 
-    const originalRequest = KunomaxGateway.prototype.request
+    const originalRequest = MaxGateway.prototype.request
 
-    vi.spyOn(KunomaxGateway.prototype, 'request').mockImplementation(function (
-      this: KunomaxGateway,
+    vi.spyOn(MaxGateway.prototype, 'request').mockImplementation(function (
+      this: MaxGateway,
       method: string,
       params?: Record<string, unknown>,
       timeoutMs?: number
@@ -496,7 +496,7 @@ describe('useGatewayBoot primary request recovery', () => {
 
     const fixture = mountBootWithRequesters({
       onMint: callNumber => (callNumber === 1 ? initialBootMint.promise : Promise.resolve(oauthConn.wsUrl)),
-      refreshKunomaxConfig: async () => {
+      refreshMaxConfig: async () => {
         configCalls += 1
 
         if (configCalls === 1) {
@@ -513,10 +513,10 @@ describe('useGatewayBoot primary request recovery', () => {
     await expect(preConnectCall).resolves.toBeInstanceOf(Error)
     expect(fixture.getMintCalls()).toBe(1)
 
-    const originalRequest = KunomaxGateway.prototype.request
+    const originalRequest = MaxGateway.prototype.request
 
-    vi.spyOn(KunomaxGateway.prototype, 'request').mockImplementation(function (
-      this: KunomaxGateway,
+    vi.spyOn(MaxGateway.prototype, 'request').mockImplementation(function (
+      this: MaxGateway,
       method: string,
       params?: Record<string, unknown>,
       timeoutMs?: number
@@ -561,7 +561,7 @@ describe('useGatewayBoot primary request recovery', () => {
 
     const fixture = mountBootWithRequesters({
       onMint: callNumber => (callNumber === 1 ? Promise.resolve(oauthConn.wsUrl) : Promise.reject(reauthErr)),
-      refreshKunomaxConfig: async () => {
+      refreshMaxConfig: async () => {
         configCalls += 1
 
         if (configCalls === 1) {
@@ -617,7 +617,7 @@ describe('useGatewayBoot primary request recovery', () => {
 
         return Promise.resolve(callNumber === 3 ? gatewayBWsUrl : oauthConn.wsUrl)
       },
-      refreshKunomaxConfig: async () => {
+      refreshMaxConfig: async () => {
         configCalls += 1
 
         if (configCalls === 2) {

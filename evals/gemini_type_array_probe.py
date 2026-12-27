@@ -94,10 +94,10 @@ def main():
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
     for name in list(sys.modules):
-        if name == "agent" or name.startswith(("agent.", "tools", "kunomax")):
+        if name == "agent" or name.startswith(("agent.", "tools", "max")):
             del sys.modules[name]
     with tempfile.TemporaryDirectory(prefix="gemini-schema-home-") as home:
-        os.environ["KUNOMAX_HOME"] = home
+        os.environ["MAX_HOME"] = home
         import providers
 
         providers.get_provider_profile("gemini")

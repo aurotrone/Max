@@ -1,22 +1,22 @@
-// Unit tests for the pure Windows `kunomax` resolution helpers extracted from
+// Unit tests for the pure Windows `max` resolution helpers extracted from
 // main.ts's findOnPath(), handOffWindowsBootstrapRecovery(), and
-// unwrapWindowsVenvKunomaxCommand(). These pin the two Windows resolution bugs
+// unwrapWindowsVenvMaxCommand(). These pin the two Windows resolution bugs
 // that caused desktop reinstall loops:
 //   1. buildPathExtCandidates() — PATHEXT extensions must be tried BEFORE the
-//      empty extension, or an extensionless Git-Bash `kunomax` shim shadows
-//      the real kunomax.cmd/kunomax.exe.
+//      empty extension, or an extensionless Git-Bash `max` shim shadows
+//      the real max.cmd/max.exe.
 //   2. chooseUpdaterArgs() — must distinguish a runnable updater from stale
 //      install provenance. The bootstrap marker can outlive the venv, and a
 //      partial venv cannot run the updater; those states require --repair.
-//   3. resolveVenvKunomaxCommand() — must probe the venv python via
-//      canImportKunomaxCli() before trusting it, or a broken venv gets
+//   3. resolveVenvMaxCommand() — must probe the venv python via
+//      canImportMaxCli() before trusting it, or a broken venv gets
 //      re-selected forever instead of falling through to bootstrap.
 
 import assert from 'node:assert/strict'
 
 import { test } from 'vitest'
 
-import { buildPathExtCandidates, chooseUpdaterArgs, resolveVenvKunomaxCommand } from './windows-kunomax-path'
+import { buildPathExtCandidates, chooseUpdaterArgs, resolveVenvMaxCommand } from './windows-max-path'
 
 test('buildPathExtCandidates: Windows tries PATHEXT extensions before the empty extension', () => {
   const extensions = buildPathExtCandidates('.COM;.EXE;.BAT;.CMD', true)
@@ -44,13 +44,13 @@ test('chooseUpdaterArgs preserves the target and requires a usable runtime, not 
   assert.deepEqual(chooseUpdaterArgs({ runtimeUsable: false }, 'release/1.2'), ['--repair', '--branch', 'release/1.2'])
 })
 
-function makeDeps(overrides: Partial<Parameters<typeof resolveVenvKunomaxCommand>[2]> = {}) {
+function makeDeps(overrides: Partial<Parameters<typeof resolveVenvMaxCommand>[2]> = {}) {
   return {
     isWindows: true,
     isCommandScript: () => false,
     fileExists: () => true,
     directoryExists: () => false,
-    canImportKunomaxCli: async () => true,
+    canImportMaxCli: async () => true,
     getVenvPython: (venvRoot: string) => `${venvRoot}/Scripts/python.exe`,
     buildDesktopBackendEnv: () => ({ FAKE_ENV: '1' }),
     resolvePath: (...segments: string[]) => segments.join('/').replace(/\/+/g, '/'),
@@ -61,41 +61,41 @@ function makeDeps(overrides: Partial<Parameters<typeof resolveVenvKunomaxCommand
   }
 }
 
-test('resolveVenvKunomaxCommand: returns null off Windows', async () => {
+test('resolveVenvMaxCommand: returns null off Windows', async () => {
   const deps = makeDeps({ isWindows: false })
 
-  assert.equal(await resolveVenvKunomaxCommand('/root/venv/Scripts/kunomax.exe', [], deps), null)
+  assert.equal(await resolveVenvMaxCommand('/root/venv/Scripts/max.exe', [], deps), null)
 })
 
-test('resolveVenvKunomaxCommand: returns null for a .cmd/.bat script command', async () => {
+test('resolveVenvMaxCommand: returns null for a .cmd/.bat script command', async () => {
   const deps = makeDeps({ isCommandScript: () => true })
 
-  assert.equal(await resolveVenvKunomaxCommand('/root/venv/Scripts/kunomax.cmd', [], deps), null)
+  assert.equal(await resolveVenvMaxCommand('/root/venv/Scripts/max.cmd', [], deps), null)
 })
 
-test('resolveVenvKunomaxCommand: returns null when the basename is not kunomax/kunomax.exe', async () => {
+test('resolveVenvMaxCommand: returns null when the basename is not max/max.exe', async () => {
   const deps = makeDeps()
 
-  assert.equal(await resolveVenvKunomaxCommand('/root/venv/Scripts/python.exe', [], deps), null)
+  assert.equal(await resolveVenvMaxCommand('/root/venv/Scripts/python.exe', [], deps), null)
 })
 
-test('resolveVenvKunomaxCommand: returns null when the parent dir is not Scripts', async () => {
+test('resolveVenvMaxCommand: returns null when the parent dir is not Scripts', async () => {
   const deps = makeDeps()
 
-  assert.equal(await resolveVenvKunomaxCommand('/root/venv/bin/kunomax.exe', [], deps), null)
+  assert.equal(await resolveVenvMaxCommand('/root/venv/bin/max.exe', [], deps), null)
 })
 
-test('resolveVenvKunomaxCommand: returns null when the venv python does not exist on disk', async () => {
+test('resolveVenvMaxCommand: returns null when the venv python does not exist on disk', async () => {
   const deps = makeDeps({ fileExists: () => false })
 
-  assert.equal(await resolveVenvKunomaxCommand('/root/venv/Scripts/kunomax.exe', [], deps), null)
+  assert.equal(await resolveVenvMaxCommand('/root/venv/Scripts/max.exe', [], deps), null)
 })
 
-test('resolveVenvKunomaxCommand: probes the venv python before trusting it (returns null on failed probe)', async () => {
+test('resolveVenvMaxCommand: probes the venv python before trusting it (returns null on failed probe)', async () => {
   let probed = false
 
   const deps = makeDeps({
-    canImportKunomaxCli: async (python: string) => {
+    canImportMaxCli: async (python: string) => {
       probed = true
       assert.equal(python, '/root/venv/Scripts/python.exe')
 
@@ -103,28 +103,28 @@ test('resolveVenvKunomaxCommand: probes the venv python before trusting it (retu
     }
   })
 
-  const result = await resolveVenvKunomaxCommand('/root/venv/Scripts/kunomax.exe', ['serve'], deps)
+  const result = await resolveVenvMaxCommand('/root/venv/Scripts/max.exe', ['serve'], deps)
 
   assert.equal(probed, true, 'must probe the venv interpreter; a broken venv must not be re-selected forever')
   assert.equal(result, null, 'a failed probe must fall through (return null) so the resolver reaches bootstrap')
 })
 
-test('resolveVenvKunomaxCommand: returns the resolved python backend descriptor when the probe passes', async () => {
+test('resolveVenvMaxCommand: returns the resolved python backend descriptor when the probe passes', async () => {
   const deps = makeDeps()
-  const result = await resolveVenvKunomaxCommand('/root/venv/Scripts/kunomax.exe', ['serve', '--port', '0'], deps)
+  const result = await resolveVenvMaxCommand('/root/venv/Scripts/max.exe', ['serve', '--port', '0'], deps)
 
   assert.ok(result, 'a passing probe must return a backend descriptor, not null')
   assert.equal(result.command, '/root/venv/Scripts/python.exe')
-  assert.deepEqual(result.args, ['-m', 'kunomax_cli.main', 'serve', '--port', '0'])
+  assert.deepEqual(result.args, ['-m', 'max_cli.main', 'serve', '--port', '0'])
   assert.equal(result.bootstrap, false)
   assert.equal(result.kind, 'python')
   assert.equal(result.shell, false)
   assert.deepEqual(result.env, { FAKE_ENV: '1' })
 })
 
-test('resolveVenvKunomaxCommand: is case-insensitive on kunomax.exe and the Scripts dir name', async () => {
+test('resolveVenvMaxCommand: is case-insensitive on max.exe and the Scripts dir name', async () => {
   const deps = makeDeps()
 
-  assert.ok(await resolveVenvKunomaxCommand('/root/venv/Scripts/KUNOMAX.EXE', [], deps))
-  assert.ok(await resolveVenvKunomaxCommand('/root/venv/SCRIPTS/kunomax.exe', [], deps))
+  assert.ok(await resolveVenvMaxCommand('/root/venv/Scripts/MAX.EXE', [], deps))
+  assert.ok(await resolveVenvMaxCommand('/root/venv/SCRIPTS/max.exe', [], deps))
 })

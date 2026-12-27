@@ -173,7 +173,7 @@ describe('voice status per chat owner (#137801)', () => {
     const reads = (profile: string) =>
       sent.filter(request => request.profile === profile && request.path?.endsWith('/status'))
     const previousWindow = (globalThis as { window?: unknown }).window
-    ;(globalThis as { window?: unknown }).window = { kunomaxDesktop: { api } }
+    ;(globalThis as { window?: unknown }).window = { maxDesktop: { api } }
     viaTransport.on = true
     const release = [retainVoiceLiveOwner(alpha), retainVoiceLiveOwner(bot)]
 
@@ -391,7 +391,7 @@ describe('autoFallbackMode', () => {
     voice: ''
   }
 
-  it('moves Auto onto the next engine that can start, GPT-Live on Kunomax credits included', () => {
+  it('moves Auto onto the next engine that can start, GPT-Live on Max credits included', () => {
     expect(
       autoFallbackMode(
         status('grok-live', {
@@ -404,14 +404,14 @@ describe('autoFallbackMode', () => {
 })
 
 describe('liveEngineToStart', () => {
-  it('starts a chosen GPT-Live on an expired Kunomax login the call will refresh', () => {
+  it('starts a chosen GPT-Live on an expired Max login the call will refresh', () => {
     const refreshable = {
       available: true,
       credentials: { apiKey: false, nous: true, subscription: false },
       model: 'gpt-live-1.1',
       nousLogin: 'refresh' as const,
       reason: null,
-      source: 'Kunomax subscription',
+      source: 'Max subscription',
       voice: 'cedar'
     }
 

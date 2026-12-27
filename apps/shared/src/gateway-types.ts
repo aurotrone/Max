@@ -9,7 +9,7 @@ import type {
   TranscriptMessage,
   Usage
 } from './gateway-events.js'
-import type { KunomaxSkin } from './skin.js'
+import type { MaxSkin } from './skin.js'
 
 /** The gateway's `session.info` / resume `info` block — generated from `tui_gateway/contracts`,
  *  plus the canonical-authority fields the legacy contract does not carry yet
@@ -36,9 +36,9 @@ export interface SlashCategory {
   pairs: [string, string][]
 }
 
-/** The cross-surface skin contract (canonical shape in `@kunomax/shared`).
+/** The cross-surface skin contract (canonical shape in `@max/shared`).
  *  Includes the paired light_colors/dark_colors overlays from #20379. */
-export type GatewaySkin = KunomaxSkin
+export type GatewaySkin = MaxSkin
 
 /** Generation-bound shared control published by a canonical gateway
  *  (`gateway/session_pending_controls.py::register` / `register_clarify`). Answered through
@@ -124,7 +124,7 @@ export interface SlashExecResponse {
 
 // ── Remote Spending (Phase 2b) ───────────────────────────────────────
 
-// Wire shapes now live in @kunomax/shared for reuse by TypeScript clients.
+// Wire shapes now live in @max/shared for reuse by TypeScript clients.
 export type {
   BillingAutoReload,
   BillingBlock,
@@ -360,7 +360,7 @@ export interface SessionUsageResponse {
   credits_usage_window?: boolean
   input?: number
   model?: string
-  // The route is Kunomax inference: the /topup CTA applies (the balance shows whenever Kunomax is signed in).
+  // The route is Max inference: the /topup CTA applies (the balance shows whenever Max is signed in).
   nous_route?: boolean
   output?: number
   total?: number

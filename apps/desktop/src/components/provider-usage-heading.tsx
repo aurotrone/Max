@@ -1,4 +1,4 @@
-import type { ModelOptionProvider, ProviderUsage, ProviderUsageShare } from '@kunomax/shared'
+import type { ModelOptionProvider, ProviderUsage, ProviderUsageShare } from '@max/shared'
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 
 import { useI18n } from '@/i18n'

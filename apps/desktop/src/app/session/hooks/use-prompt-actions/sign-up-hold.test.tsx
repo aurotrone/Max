@@ -8,7 +8,7 @@ import { $visitorAccess } from '@/store/visitor-access'
 
 import { actRender, Harness, type HarnessHandle } from './index-test-utils'
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: 'session' })),
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   getSession: vi.fn(),

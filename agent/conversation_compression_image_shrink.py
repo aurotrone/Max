@@ -375,7 +375,7 @@ def _shrink_data_url(
         import base64 as _b64
         raw = _b64.b64decode(data)
         tmp = tempfile.NamedTemporaryFile(
-            prefix="kunomax_shrink_", suffix=_IMAGE_SUFFIX_BY_MIME.get(mime, ".jpg"), delete=False
+            prefix="max_shrink_", suffix=_IMAGE_SUFFIX_BY_MIME.get(mime, ".jpg"), delete=False
         )
         try:
             tmp.write(raw)

@@ -1,4 +1,4 @@
-import type { SessionWorktree, SessionWorktreesResult } from '@kunomax/shared'
+import type { SessionWorktree, SessionWorktreesResult } from '@max/shared'
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useRef } from 'react'
 

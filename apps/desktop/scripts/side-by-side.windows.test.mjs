@@ -39,7 +39,7 @@ async function nativeProof() {
   const sdk = fs.readdirSync(sdkRoot).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
     .map(version => path.join(sdkRoot, version, sdkArch, 'makeappx.exe')).find(file => fs.existsSync(file))
   assert.ok(sdk, `Windows SDK makeappx.exe (${sdkArch}) is required`)
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-sxs-sdk-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'max-sxs-sdk-'))
   // Retain failed runs for native diagnostics. Successful SDK-only runs leave
   // a small receipt too; neither branch touches the source checkout's build/.
   console.log(`Native Windows fixture proof: ${root}`)
@@ -52,10 +52,10 @@ async function nativeProof() {
     ...['before-build', 'gen-msix-manifest', 'mac-sign', 'payload-digests', 'write-build-stamp', 'utils']
       .map(name => `apps/desktop/scripts/${name}.mjs`),
     'scripts/msix-shared.mjs', 'scripts/release-content-types.json', 'scripts/build/python.mjs',
-    'scripts/bundles/desktop_prepare.py', 'kunomax_cli/release_channels.py', 'kunomax_cli/__init__.py',
-    // desktop_prepare -> scripts.releases.versioning -> semver + kunomax_cli.update_channel -> pm:
+    'scripts/bundles/desktop_prepare.py', 'max_cli/release_channels.py', 'max_cli/__init__.py',
+    // desktop_prepare -> scripts.releases.versioning -> semver + max_cli.update_channel -> pm:
     // copy whole package trees so a new intra-package import cannot break the fixture.
-    'kunomax_cli/update_channel.py', 'kunomax_constants.py', 'scripts/releases', 'pm',
+    'max_cli/update_channel.py', 'max_constants.py', 'scripts/releases', 'pm',
   ]
   for (const file of copied) {
     fs.mkdirSync(path.dirname(path.join(work, file)), { recursive: true })
@@ -83,8 +83,8 @@ foreach ($asset in @(@('Square44x44Logo.png',44,44), @('Square150x150Logo.png',1
       fs.symlinkSync(path.join(repo, dir, 'node_modules'), path.join(work, dir, 'node_modules'), 'junction')
     }
   }
-  const env = { ...process.env, KUNOMAX_HOME: path.join(root, 'home'), KUNOMAX_RUNTIME_DIR: path.join(root, 'runtime') }
-  for (const key of ['_KUNOMAX_CHANNEL_REQUEST_JSON', 'KUNOMAX_BUILD_COMMIT', 'KUNOMAX_PAYLOAD_TAG', 'KUNOMAX_PAYLOAD_VERSION', 'KUNOMAX_DESKTOP_VARIANT', 'BUILD_NUMBER']) delete env[key]
+  const env = { ...process.env, MAX_HOME: path.join(root, 'home'), MAX_RUNTIME_DIR: path.join(root, 'runtime') }
+  for (const key of ['_MAX_CHANNEL_REQUEST_JSON', 'MAX_BUILD_COMMIT', 'MAX_PAYLOAD_TAG', 'MAX_PAYLOAD_VERSION', 'MAX_DESKTOP_VARIANT', 'BUILD_NUMBER']) delete env[key]
   const gitEnv = { ...env, GIT_AUTHOR_NAME: 'Native fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid', GIT_COMMITTER_NAME: 'Native fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid', GIT_AUTHOR_DATE: '2026-09-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-09-01T00:00:00Z' }
   const git = (...args) => checked('git', args, { cwd: work, env: gitEnv })
   git('init', '-q')
@@ -98,36 +98,36 @@ foreach ($asset in @(@('Square44x44Logo.png',44,44), @('Square150x150Logo.png',1
     schema: 1, buildId: 'a'.repeat(32), channel: 'sdk-preview', sequence,
     repository: 'fixture/project', commit: commitB, sourceVersion: '1.2.4', version: `0.0.${sequence}`,
     windowsVersion: `0.${Math.floor(sequence / 65536)}.${sequence % 65536}.0`,
-    identity: { token: 'ab12cd34ef56ab78', displayName: 'Kunomax sdk-preview',
-      appId: 'ai.kunomax.channel.hab12cd34ef56ab78', appNamePascal: 'KunomaxChannelab12cd34ef56ab78',
-      artifactNamePascal: 'KunomaxChannelab12cd34ef56ab78', cliName: 'kunomax-sdk-preview',
-      windowsExecutableName: 'KunomaxChannelab12cd34ef56ab78', msixAppIdWithOrg: 'NousResearch.KunomaxChannelab12cd34ef56ab78' },
+    identity: { token: 'ab12cd34ef56ab78', displayName: 'Max sdk-preview',
+      appId: 'ai.max.channel.hab12cd34ef56ab78', appNamePascal: 'MaxChannelab12cd34ef56ab78',
+      artifactNamePascal: 'MaxChannelab12cd34ef56ab78', cliName: 'max-sdk-preview',
+      windowsExecutableName: 'MaxChannelab12cd34ef56ab78', msixAppIdWithOrg: 'NousResearch.MaxChannelab12cd34ef56ab78' },
     bundleEnv: {}, publicBase: 'https://example.invalid'
   })
   const cases = [
-    ['stable', { KUNOMAX_PAYLOAD_TAG: 'v1.2.3' }],
-    ['canary', { KUNOMAX_PAYLOAD_TAG: 'canary.20260902T000000Z-v1.2.3' }],
-    ['canary-update', { KUNOMAX_PAYLOAD_TAG: 'canary.20260903T000000Z-v1.2.3' }],
-    ['commit-a', { KUNOMAX_BUILD_COMMIT: commitA, KUNOMAX_PAYLOAD_VERSION: '1.2.4' }],
-    ['commit-b', { KUNOMAX_BUILD_COMMIT: commitB, KUNOMAX_PAYLOAD_VERSION: '1.2.4' }],
-    ...[65535, 65536, 0xffffffff].map(sequence => [`channel-${sequence}`, { _KUNOMAX_CHANNEL_REQUEST_JSON: JSON.stringify(channelRequest(sequence)) }]),
+    ['stable', { MAX_PAYLOAD_TAG: 'v1.2.3' }],
+    ['canary', { MAX_PAYLOAD_TAG: 'canary.20260902T000000Z-v1.2.3' }],
+    ['canary-update', { MAX_PAYLOAD_TAG: 'canary.20260903T000000Z-v1.2.3' }],
+    ['commit-a', { MAX_BUILD_COMMIT: commitA, MAX_PAYLOAD_VERSION: '1.2.4' }],
+    ['commit-b', { MAX_BUILD_COMMIT: commitB, MAX_PAYLOAD_VERSION: '1.2.4' }],
+    ...[65535, 65536, 0xffffffff].map(sequence => [`channel-${sequence}`, { _MAX_CHANNEL_REQUEST_JSON: JSON.stringify(channelRequest(sequence)) }]),
   ]
   const rows = []
   const failures = []
   const check = (value, message) => { if (!value) failures.push(message) }
   for (const [label, flavorEnv] of cases) {
-    const childEnv = { ...env, KUNOMAX_DESKTOP_VARIANT: 'bundled', ...flavorEnv }
+    const childEnv = { ...env, MAX_DESKTOP_VARIANT: 'bundled', ...flavorEnv }
     const node = args => checked(process.execPath, args, { cwd: work, env: childEnv })
     const packageDir = path.join(root, label)
     fs.mkdirSync(packageDir)
     const manifestDir = path.join(desktop, 'build/agent-payload')
     fs.rmSync(manifestDir, { recursive: true, force: true })
     fs.mkdirSync(path.join(manifestDir, 'bin'), { recursive: true })
-    fs.copyFileSync(path.join(process.env.SystemRoot, 'System32/where.exe'), path.join(manifestDir, 'bin/kunomax.exe'))
-    fs.copyFileSync(path.join(process.env.SystemRoot, 'System32/where.exe'), path.join(manifestDir, 'bin/kunomax-acp.exe'))
+    fs.copyFileSync(path.join(process.env.SystemRoot, 'System32/where.exe'), path.join(manifestDir, 'bin/max.exe'))
+    fs.copyFileSync(path.join(process.env.SystemRoot, 'System32/where.exe'), path.join(manifestDir, 'bin/max-acp.exe'))
     fs.writeFileSync(path.join(manifestDir, 'manifest.json'), JSON.stringify({
-      target: `win32-${process.arch}`, launchers: ['kunomax', 'kunomax-acp'],
-      runtime: { commands: { kunomax: 'bin/kunomax.exe', 'kunomax-acp': 'bin/kunomax-acp.exe' } },
+      target: `win32-${process.arch}`, launchers: ['max', 'max-acp'],
+      runtime: { commands: { max: 'bin/max.exe', 'max-acp': 'bin/max-acp.exe' } },
     }))
     // Fresh processes match the per-build module cache boundary. No fabricated
     // product identity/config; these are the production hook and generators.
@@ -153,7 +153,7 @@ foreach ($asset in @(@('Square44x44Logo.png',44,44), @('Square150x150Logo.png',1
     fs.mkdirSync(path.join(packageDir, 'Public'))
     fs.cpSync(manifestDir, path.join(packageDir, 'app/resources/agent-payload'), { recursive: true })
     fs.copyFileSync(path.join(process.env.SystemRoot, 'System32/where.exe'), path.join(packageDir, 'app', facts.executable))
-    const expectedExecutable = path.win32.join('app/resources/agent-payload', facts.payload.runtime.commands.kunomax)
+    const expectedExecutable = path.win32.join('app/resources/agent-payload', facts.payload.runtime.commands.max)
     check(attribute(xml, 'Application', 'Executable') === path.win32.join('app', facts.executable), `${label}: application does not launch its GUI executable`)
     const aliasExtension = /<uap5:Extension\b[^>]*Category="windows.appExecutionAlias"[^>]*>/.exec(xml)?.[0]
     check(aliasExtension && attribute(aliasExtension, 'uap5:Extension', 'Executable') === expectedExecutable, `${label}: CLI alias does not launch its payload executable`)
@@ -176,17 +176,17 @@ foreach ($asset in @(@('Square44x44Logo.png',44,44), @('Square150x150Logo.png',1
     check(aliases.length === 2 && aliases.includes(`${facts.identity.cliName}.exe`) && aliases.includes(`${facts.identity.cliName}-acp.exe`), `${label}: aliases ${aliases} do not match ${facts.identity.cliName}`)
     if (label !== 'stable') {
       for (const [command, payloadFile] of Object.entries(facts.payload.runtime.commands)) {
-        const alias = command.replace(/^kunomax/, facts.identity.cliName) + '.exe'
+        const alias = command.replace(/^max/, facts.identity.cliName) + '.exe'
         const extension = [...roundtrip.matchAll(/<uap5:Extension\b[\s\S]*?<\/uap5:Extension>/g)].map(match => match[0]).find(value => value.includes(`Alias="${alias}"`))
         check(extension && attribute(extension, 'uap5:Extension', 'Executable') === path.win32.join('app/resources/agent-payload', payloadFile), `${label}: ${alias} invokes the wrong entrypoint`)
       }
     }
     const descriptor = path.join(root, `${label}.appinstaller`)
-    if (facts.identity.channel && !flavorEnv._KUNOMAX_CHANNEL_REQUEST_JSON) {
+    if (facts.identity.channel && !flavorEnv._MAX_CHANNEL_REQUEST_JSON) {
       const publisher = attribute(roundtrip, 'Identity', 'Publisher')
       const selfUri = `https://example.invalid/fixture/${facts.identity.channel}.appinstaller`
       const artifactUri = `https://example.invalid/fixture/${facts.app.name}-${version}-win.msixbundle`
-      checked(process.env.KUNOMAX_PYTHON || 'python', [
+      checked(process.env.MAX_PYTHON || 'python', [
         '-m', 'scripts.bundles.release_artifacts', 'appinstaller', '--root', root, '--out', descriptor,
         '--identity', name, '--publisher', publisher, '--version', version,
         '--self-uri', selfUri, '--artifact-uri', artifactUri,
@@ -201,7 +201,7 @@ foreach ($asset in @(@('Square44x44Logo.png',44,44), @('Square150x150Logo.png',1
       check(!fs.existsSync(descriptor), `${label}: commit build emitted App Installer feed`)
       check(facts.config.publish === null, `${label}: commit build config still publishes`)
     }
-    const row = { label, name, version, aliases, packageDir, cliName: facts.identity.cliName, commit: flavorEnv.KUNOMAX_BUILD_COMMIT || null }
+    const row = { label, name, version, aliases, packageDir, cliName: facts.identity.cliName, commit: flavorEnv.MAX_BUILD_COMMIT || null }
     rows.push(row)
     console.log(`SDK pack/unpack PASS ${label}: ${name} ${version}; aliases=${aliases.join(',')}`)
   }

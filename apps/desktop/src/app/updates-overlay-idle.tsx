@@ -126,7 +126,7 @@ function UpdateChangeList({
           href={notes.url}
           onClick={event => {
             event.preventDefault()
-            void window.kunomaxDesktop?.openExternal?.(event.currentTarget.href)
+            void window.maxDesktop?.openExternal?.(event.currentTarget.href)
           }}
           rel="noreferrer"
           target="_blank"

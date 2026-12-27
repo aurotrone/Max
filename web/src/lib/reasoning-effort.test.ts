@@ -8,7 +8,7 @@ import {
 } from "./reasoning-effort";
 
 describe("normalizeEffort", () => {
-  it("treats empty/unset as the Kunomax default (medium)", () => {
+  it("treats empty/unset as the Max default (medium)", () => {
     expect(normalizeEffort("")).toBe("medium");
     expect(normalizeEffort(null)).toBe("medium");
     expect(normalizeEffort(undefined)).toBe("medium");

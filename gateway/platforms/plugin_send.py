@@ -41,7 +41,7 @@ class StandaloneSender:
         if not texts:
             return {"error": "Nothing to send"}
         settings = platform_settings(pconfig)
-        origin = get_session_env("KUNOMAX_SESSION_PLATFORM") or None
+        origin = get_session_env("MAX_SESSION_PLATFORM") or None
         facts = {key: value for key, value in (("notify", notify), ("job_id", job_id)) if value is not None}
         outcome, message_id = DeliveryOutcome(), None
         for text, media in texts:

@@ -293,13 +293,13 @@ describe('PluginsTab', () => {
 
   it('renders a unified package as ONE row with a Desktop switch and an Agent switch', () => {
     $pluginRecords.set({
-      media: { id: 'media', name: 'Media Studio', kind: 'disk', status: 'loaded', packageName: 'kunomax-media-studio' }
+      media: { id: 'media', name: 'Media Studio', kind: 'disk', status: 'loaded', packageName: 'max-media-studio' }
     })
     $agentPlugins.set([
       {
         description: '',
-        key: 'kunomax-media-studio',
-        name: 'kunomax-media-studio',
+        key: 'max-media-studio',
+        name: 'max-media-studio',
         source: 'git',
         status: 'disabled',
         version: '1'
@@ -321,8 +321,8 @@ describe('PluginsTab', () => {
         name: 'Media Studio',
         kind: 'disk',
         status: 'loaded',
-        packageName: 'kunomax-media-studio',
-        packageOrigin: { repo: 'https://github.com/aurotrone/kunomax-media-studio.git', sha: 'abc' }
+        packageName: 'max-media-studio',
+        packageOrigin: { repo: 'https://github.com/aurotrone/max-media-studio.git', sha: 'abc' }
       }
     })
 
@@ -335,24 +335,24 @@ describe('PluginsTab', () => {
       expect($pluginInstallRequest.get()).toMatchObject({
         legacyHint: 'agent',
         profile: 'workbot',
-        repo: 'https://github.com/aurotrone/kunomax-media-studio.git',
+        repo: 'https://github.com/aurotrone/max-media-studio.git',
         sha: 'abc'
       })
     })
   })
 
   it('badges "Install here" with the catalog tier of the package it came from', async () => {
-    seedCatalog([{ ...weatherEntry, name: 'kunomax-media-studio', tier: 'official' }])
+    seedCatalog([{ ...weatherEntry, name: 'max-media-studio', tier: 'official' }])
     $pluginRecords.set({
       media: {
         id: 'media',
         name: 'Media Studio',
         kind: 'disk',
         status: 'loaded',
-        packageName: 'kunomax-media-studio',
+        packageName: 'max-media-studio',
         packageOrigin: {
-          catalogName: 'kunomax-media-studio',
-          repo: 'https://github.com/aurotrone/kunomax-media-studio.git',
+          catalogName: 'max-media-studio',
+          repo: 'https://github.com/aurotrone/max-media-studio.git',
           sha: 'abc'
         }
       }
@@ -362,13 +362,13 @@ describe('PluginsTab', () => {
     screen.getByRole('button', { name: 'Install here' }).click()
 
     await waitFor(() => {
-      expect($pluginInstallRequest.get()).toMatchObject({ catalogName: 'kunomax-media-studio', tier: 'official' })
+      expect($pluginInstallRequest.get()).toMatchObject({ catalogName: 'max-media-studio', tier: 'official' })
     })
   })
 
   it('disables "Install here" when the package has no known origin (hand-copied folder)', () => {
     $pluginRecords.set({
-      media: { id: 'media', name: 'Media Studio', kind: 'disk', status: 'loaded', packageName: 'kunomax-media-studio' }
+      media: { id: 'media', name: 'Media Studio', kind: 'disk', status: 'loaded', packageName: 'max-media-studio' }
     })
 
     renderPlugins({ profile: 'workbot', scopeLabel: 'workbot' })
@@ -986,7 +986,7 @@ describe('PluginsTab catalog UX', () => {
         '/capabilities?tab=plugins&agentProfile=workbot&connection=local'
       )
       // An installed list advertises nothing above itself.
-      expect(screen.queryByText('Extend Kunomax with plugins')).toBeNull()
+      expect(screen.queryByText('Extend Max with plugins')).toBeNull()
     })
 
     it('does not show the library\'s failure: it never asked for the library', async () => {
@@ -1156,7 +1156,7 @@ describe('PluginsTab catalog UX', () => {
     it('uninstalls a standalone desktop plugin from the agent page through its own action', async () => {
       $pluginRecords.set({
         'accent-picker': {
-          file: '/home/u/.kunomax/desktop-plugins/accent-picker/plugin.js',
+          file: '/home/u/.max/desktop-plugins/accent-picker/plugin.js',
           id: 'accent-picker',
           kind: 'disk',
           name: 'Accent Picker',
@@ -1292,7 +1292,7 @@ describe('PluginsTab catalog UX', () => {
   it('offers no desktop Uninstall for a bundled plugin or a unified package half', () => {
     $pluginRecords.set({
       bots: { id: 'bots', name: 'Bot Mode', kind: 'bundled', status: 'loaded' },
-      media: { id: 'media', name: 'Media Studio', kind: 'disk', status: 'loaded', packageName: 'kunomax-media-studio' }
+      media: { id: 'media', name: 'Media Studio', kind: 'disk', status: 'loaded', packageName: 'max-media-studio' }
     })
 
     renderPlugins({ profile: null })
@@ -1479,8 +1479,8 @@ describe('PluginsTab restart-required state (HADESK-215)', () => {
   }
 
   it.each([
-    { label: 'Portal Agent Settings', redesigned: true, agentLayout: true, installedOnly: true, restartBtn: 'Restart Kunomax' },
-    { label: 'Portal Capabilities cards', redesigned: true, agentLayout: false, installedOnly: false, restartBtn: 'Restart Kunomax' },
+    { label: 'Portal Agent Settings', redesigned: true, agentLayout: true, installedOnly: true, restartBtn: 'Restart Max' },
+    { label: 'Portal Capabilities cards', redesigned: true, agentLayout: false, installedOnly: false, restartBtn: 'Restart Max' },
     { label: 'Classic List detail', redesigned: false, agentLayout: false, installedOnly: false, restartBtn: 'Restart gateway' }
   ])(
     'surfaces restart-required badge and banner in $label, clears on toggle-off, and stays scoped to its profile',
@@ -1825,7 +1825,7 @@ describe('PluginsTab restart-required state (HADESK-215)', () => {
       </I18nProvider>
     )
 
-    await restartFromBanner(rendered.container, 'Restart Kunomax')
+    await restartFromBanner(rendered.container, 'Restart Max')
 
     expect(runGatewayRestart).toHaveBeenCalledWith(owner)
   })

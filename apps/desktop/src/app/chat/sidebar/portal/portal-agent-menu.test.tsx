@@ -1,14 +1,14 @@
-import { host } from '@kunomax/plugin-sdk'
+import { host } from '@max/plugin-sdk'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { RootTooltipProvider } from '@/components/ui/tooltip'
 import { TOUCH_POINTER_QUERY } from '@/lib/touch-interaction'
-import { $botMeta, botMetaKey } from '@/plugins/kunomax-bots/data'
-import { botsText } from '@/plugins/kunomax-bots/i18n'
-import type * as ScreenOpen from '@/plugins/kunomax-bots/screen-open'
-import type { RosterRow } from '@/plugins/kunomax-bots/types'
-import { $botSections } from '@/plugins/kunomax-bots/user-sections'
+import { $botMeta, botMetaKey } from '@/plugins/max-bots/data'
+import { botsText } from '@/plugins/max-bots/i18n'
+import type * as ScreenOpen from '@/plugins/max-bots/screen-open'
+import type { RosterRow } from '@/plugins/max-bots/types'
+import { $botSections } from '@/plugins/max-bots/user-sections'
 import * as profileStore from '@/store/profile'
 import { stubMenuDomApis } from '@/test/jsdom'
 
@@ -19,16 +19,16 @@ import { PortalAgentMenu } from './portal-agent-menu'
 const plugin = vi.hoisted(() => ({ bots: [] as unknown[], loaded: true, open: vi.fn(), toggle: vi.fn() }))
 
 vi.mock('../simplified-bot-chat-row', () => ({ useBotModeLoaded: () => plugin.loaded }))
-vi.mock('@/plugins/kunomax-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
-vi.mock('@/plugins/kunomax-bots/screen-portal', async original =>
+vi.mock('@/plugins/max-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
+vi.mock('@/plugins/max-bots/screen-portal', async original =>
   (await import('@/test/bots-screen-mocks')).screenPortalMock(original, plugin)
 )
-vi.mock('@/plugins/kunomax-bots/screen-open', async original => ({
+vi.mock('@/plugins/max-bots/screen-open', async original => ({
   ...(await original<typeof ScreenOpen>()),
   openBotScreen: plugin.open,
   toggleBotScreenAutoOpen: plugin.toggle
 }))
-vi.mock('@/plugins/kunomax-bots/screen-hero', () => ({ ScreenHero: () => null }))
+vi.mock('@/plugins/max-bots/screen-hero', () => ({ ScreenHero: () => null }))
 
 const copy = botsText().screen
 const LAB_OPS = { connectionId: 'lab', connectionKind: 'remote', name: 'ops', sourceScoped: true } as RosterRow

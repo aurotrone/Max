@@ -28,7 +28,7 @@ export function useKeychainEncryption(): KeychainEncryption {
   useEffect(() => {
     let cancelled = false
 
-    void window.kunomaxDesktop
+    void window.maxDesktop
       ?.getSecretStorageEncryption?.()
       .then(res => {
         if (!cancelled && res) {
@@ -43,7 +43,7 @@ export function useKeychainEncryption(): KeychainEncryption {
   }, [])
 
   const setKeychainEncryption = async (on: boolean) => {
-    const setEncryption = window.kunomaxDesktop?.setSecretStorageEncryption
+    const setEncryption = window.maxDesktop?.setSecretStorageEncryption
 
     if (!setEncryption) {
       return
@@ -70,8 +70,8 @@ export function useKeychainEncryption(): KeychainEncryption {
     on: keychainEncryption,
     set: setKeychainEncryption,
     supported:
-      typeof window.kunomaxDesktop?.getSecretStorageEncryption === 'function' &&
-      typeof window.kunomaxDesktop?.setSecretStorageEncryption === 'function'
+      typeof window.maxDesktop?.getSecretStorageEncryption === 'function' &&
+      typeof window.maxDesktop?.setSecretStorageEncryption === 'function'
   }
 }
 

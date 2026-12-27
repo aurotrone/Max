@@ -25,12 +25,12 @@ beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date('2026-12-02T00:00:00Z'))
   logLine.mockReset()
-  ;(window as unknown as { kunomaxDesktop: { logLine: typeof logLine } }).kunomaxDesktop = { logLine }
+  ;(window as unknown as { maxDesktop: { logLine: typeof logLine } }).maxDesktop = { logLine }
 })
 
 afterEach(() => {
   vi.useRealTimers()
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 describe('boot stage timings in desktop.log', () => {
@@ -105,7 +105,7 @@ describe('boot stage timings in desktop.log', () => {
   })
 
   it('does nothing without the desktop log bridge', async () => {
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
     const boot = await loadBoot()
 
     expect(() => {

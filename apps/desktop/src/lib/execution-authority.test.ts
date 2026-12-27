@@ -1,5 +1,5 @@
-import { JsonRpcGatewayClient } from '@kunomax/shared'
-import type { GatewayEvent } from '@kunomax/shared'
+import { JsonRpcGatewayClient } from '@max/shared'
+import type { GatewayEvent } from '@max/shared'
 import { describe, expect, it } from 'vitest'
 
 import { acceptExecutionEvent, executionAdmission } from './execution-authority'

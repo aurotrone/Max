@@ -1,4 +1,4 @@
-import type { GatewayEvent } from '@kunomax/shared'
+import type { GatewayEvent } from '@max/shared'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -78,7 +78,7 @@ describe('preview routing', () => {
     closeRightRail()
     window.localStorage.clear()
 
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       value: { normalizePreviewTarget: vi.fn(async (target: string) => fileTarget(target)) }
     })
@@ -173,7 +173,7 @@ describe('preview routing', () => {
       })
 
       expect($previewTabs.get()).toHaveLength(0)
-      expect(window.kunomaxDesktop.normalizePreviewTarget).not.toHaveBeenCalled()
+      expect(window.maxDesktop.normalizePreviewTarget).not.toHaveBeenCalled()
     })
 
     it('does not open a preview off the back of a tool result', async () => {
@@ -236,7 +236,7 @@ describe('preview routing', () => {
       await emitPreviewClose('https://example.com/dashboard')
 
       expect($previewTabs.get()).toHaveLength(0)
-      expect(window.localStorage.getItem('kunomax.desktop.previewTabs.v2')).toBeNull()
+      expect(window.localStorage.getItem('max.desktop.previewTabs.v2')).toBeNull()
     })
 
     it('does not remove a popped Browser tab through the persisted-url fallback', async () => {

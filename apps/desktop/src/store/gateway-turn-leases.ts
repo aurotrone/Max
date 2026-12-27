@@ -1,4 +1,4 @@
-import { registryBackendScopeKey } from '@kunomax/shared'
+import { registryBackendScopeKey } from '@max/shared'
 
 import { gatewayState } from './gateway-registry-state'
 import { isPrimaryRegistryRoute } from './gateway-shared-route'

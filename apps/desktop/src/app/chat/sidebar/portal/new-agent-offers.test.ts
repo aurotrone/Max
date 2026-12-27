@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 
 import { machineState } from '@/store/machine-status'
 
-it('reads a sleeping (deferred) Kunomax Cloud machine as available, like any reachable source, and leaves other sources as the roster found them', () => {
+it('reads a sleeping (deferred) Max Cloud machine as available, like any reachable source, and leaves other sources as the roster found them', () => {
   const roster = {
     sources: [
       { connectionId: 'night-owl', kind: 'cloud', reachable: true, error: 'connect-on-demand' },
@@ -20,9 +20,9 @@ it('reads a sleeping (deferred) Kunomax Cloud machine as available, like any rea
   expect(machineState('night-owl', true, 'connecting', roster)).toBe('connecting')
 })
 
-// A Cloud machine as the window's own (primary) whose pass this Kunomax login is refused: parked on the
+// A Cloud machine as the window's own (primary) whose pass this Max login is refused: parked on the
 // Sign in again prompt, it reads available like any waiting Cloud machine, never "Loading…" forever.
-it("the window's Cloud machine waiting on a Kunomax sign-in reads available, not loading", () => {
+it("the window's Cloud machine waiting on a Max sign-in reads available, not loading", () => {
   const roster = { sources: [{ connectionId: 'night-owl', kind: 'remote', needsSignIn: true, reachable: true }] }
 
   expect(machineState('night-owl', true, 'idle', roster)).toBe('open')

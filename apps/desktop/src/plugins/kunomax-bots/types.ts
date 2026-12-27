@@ -9,7 +9,7 @@
  * required is a claim that every one of those paths supplies it.
  */
 
-import type { ProfileSessionPreview } from '@kunomax/plugin-sdk'
+import type { ProfileSessionPreview } from '@max/plugin-sdk'
 
 import type { GroupEngine } from './group-engine'
 
@@ -109,10 +109,10 @@ export interface RosterRow {
   /** An offline twin of a selected bot, kept visible so the row doesn't vanish. */
   ghost?: boolean
   handle?: string
-  /** A default row whose source also has a real (pre-reservation) `kunomax`
-   *  profile: that profile keeps @kunomax and this row answers to @default.
+  /** A default row whose source also has a real (pre-reservation) `max`
+   *  profile: that profile keeps @max and this row answers to @default.
    *  Set by `claimDefaultHandles`. */
-  kunomaxHandleTaken?: boolean
+  maxHandleTaken?: boolean
   has_avatar?: boolean
   /** The connection's backend identity (/api/status `install_id`) when the
    *  roster source has seen it — stable across Desktops, unlike `connectionId`
@@ -139,12 +139,12 @@ export interface RosterRow {
   /** Nullable: the gateway sends `null` for a profile with no configured role,
    *  and the create form threads its own optional title through the same shape. */
   title?: null | string
-  /** Canonical ids this profile was previously known by (`kunomax profile
+  /** Canonical ids this profile was previously known by (`max profile
    *  rename` records them in profile.yaml; the gateway surfaces them on
    *  profiles.list). Lets group chats re-link persisted member descriptors
    *  after a rename (#110200). */
   previous_names?: string[]
-  ui_meta?: Record<string, unknown> & { 'kunomax-bots'?: BotMeta }
+  ui_meta?: Record<string, unknown> & { 'max-bots'?: BotMeta }
   /** Compare-and-swap revisions, per ui_meta key. */
   ui_meta_revisions?: Record<string, number>
   worker_session?: { last_active?: number } | null
@@ -159,7 +159,7 @@ export type GroupMember = Pick<
   | 'display_name'
   | 'ghost'
   | 'handle'
-  | 'kunomaxHandleTaken'
+  | 'maxHandleTaken'
   | 'installId'
   | 'name'
   | 'previous_names'

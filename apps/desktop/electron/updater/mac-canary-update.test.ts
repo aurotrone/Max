@@ -95,7 +95,7 @@ let servedFeedYaml: string
 let activeUpdaters: CanaryAwareMacUpdater[]
 
 function feedYaml(version: string): string {
-  const filename = `KunomaxBundled-${version.replace(/\+/g, '_')}-mac-arm64.zip`
+  const filename = `MaxBundled-${version.replace(/\+/g, '_')}-mac-arm64.zip`
 
   return [
     `version: ${version}`,
@@ -113,7 +113,7 @@ function feedYaml(version: string): string {
 function makeUpdater(currentVersion: string): CanaryAwareMacUpdater {
   const app: AppAdapter = {
     version: currentVersion,
-    name: 'Kunomax',
+    name: 'Max',
     isPackaged: true,
     appUpdateConfigPath: path.join(dir, 'app-update.yml'),
     userDataPath: dir,

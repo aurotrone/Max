@@ -1,13 +1,13 @@
 import { PassThrough } from 'node:stream'
 
-import { renderSync } from '@kunomax/ink'
+import { renderSync } from '@max/ink'
 import chalk from 'chalk'
 import React from 'react'
 import stripAnsi from 'strip-ansi'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 
-import { renderToScreen } from '../../packages/kunomax-ink/src/ink/render-to-screen.js'
-import { cellAtIndex } from '../../packages/kunomax-ink/src/ink/screen.js'
+import { renderToScreen } from '../../packages/max-ink/src/ink/render-to-screen.js'
+import { cellAtIndex } from '../../packages/max-ink/src/ink/screen.js'
 import { AgentsPanelView } from '../components/agentsPanel.js'
 import { buildAgentRows, dockRowLimit } from '../lib/agentRows.js'
 import { DARK_THEME, DEFAULT_THEME, LIGHT_THEME } from '../theme.js'

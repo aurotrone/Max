@@ -1,4 +1,4 @@
-import type { GoalSnapshot } from '@kunomax/shared/gateway-events'
+import type { GoalSnapshot } from '@max/shared/gateway-events'
 import { useStore } from '@nanostores/react'
 import { atom } from 'nanostores'
 
@@ -17,7 +17,7 @@ export function applyGoalSnapshot(sid: string | null, goal: GoalSnapshot | null 
   }
 }
 
-// Mirror `kunomax_cli/goals/manager.py::GOAL_RESUME_HINT` / `BUDGET_PAUSE_PREFIX` / `NEEDS_USER_PAUSE_PREFIX` / `NEEDS_USER_HINT`.
+// Mirror `max_cli/goals/manager.py::GOAL_RESUME_HINT` / `BUDGET_PAUSE_PREFIX` / `NEEDS_USER_PAUSE_PREFIX` / `NEEDS_USER_HINT`.
 const GOAL_RESUME_HINT = '/goal resume to continue'
 const BUDGET_PAUSE_PREFIX = 'turn budget exhausted'
 const NEEDS_USER_PAUSE_PREFIX = 'waiting on you: '

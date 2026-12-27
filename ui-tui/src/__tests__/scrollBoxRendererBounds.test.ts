@@ -1,16 +1,16 @@
 import { PassThrough } from 'stream'
 
-import { Box, renderSync, ScrollBox, type ScrollBoxHandle, Text } from '@kunomax/ink'
+import { Box, renderSync, ScrollBox, type ScrollBoxHandle, Text } from '@max/ink'
 import React, { useLayoutEffect, useRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import SourceBox from '../../packages/kunomax-ink/src/ink/components/Box.js'
-import SourceScrollBox, { type ScrollBoxHandle as SourceScrollBoxHandle } from '../../packages/kunomax-ink/src/ink/components/ScrollBox.js'
-import SourceText from '../../packages/kunomax-ink/src/ink/components/Text.js'
-import type { DOMElement } from '../../packages/kunomax-ink/src/ink/dom.js'
-import Output from '../../packages/kunomax-ink/src/ink/output.js'
-import { scrollFastPathStats as sourceScrollFastPathStats } from '../../packages/kunomax-ink/src/ink/render-node-to-output.js'
-import { renderSync as renderSourceSync } from '../../packages/kunomax-ink/src/ink/root.js'
+import SourceBox from '../../packages/max-ink/src/ink/components/Box.js'
+import SourceScrollBox, { type ScrollBoxHandle as SourceScrollBoxHandle } from '../../packages/max-ink/src/ink/components/ScrollBox.js'
+import SourceText from '../../packages/max-ink/src/ink/components/Text.js'
+import type { DOMElement } from '../../packages/max-ink/src/ink/dom.js'
+import Output from '../../packages/max-ink/src/ink/output.js'
+import { scrollFastPathStats as sourceScrollFastPathStats } from '../../packages/max-ink/src/ink/render-node-to-output.js'
+import { renderSync as renderSourceSync } from '../../packages/max-ink/src/ink/root.js'
 import { useVirtualHistory } from '../hooks/useVirtualHistory.js'
 
 interface Item {

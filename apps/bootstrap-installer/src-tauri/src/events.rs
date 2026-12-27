@@ -209,8 +209,8 @@ mod tests {
             ("\u{1b}[2K\u{1b}[1GCloning repository…", "Cloning repository…"),
             ("down\u{1b}[?25lloading\u{1b}[K", "downloading"),
             // OSC title commands, BEL- and ST-terminated.
-            ("\u{1b}]0;kunomax\u{07}Installing Kunomax", "Installing Kunomax"),
-            ("\u{1b}]2;kunomax\u{1b}\\Installing Kunomax", "Installing Kunomax"),
+            ("\u{1b}]0;max\u{07}Installing Max", "Installing Max"),
+            ("\u{1b}]2;max\u{1b}\\Installing Max", "Installing Max"),
             // \r in-place redraws collapse to the last visible frame.
             ("\r 12%\r 67%\r100%", "100%"),
             ("Resolving dependencies…\r", "Resolving dependencies…"),

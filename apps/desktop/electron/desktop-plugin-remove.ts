@@ -1,9 +1,9 @@
 // Uninstall of a STANDALONE desktop plugin: delete one folder directly under
-// the app-level `<KUNOMAX_HOME>/desktop-plugins` root. The renderer names the
+// the app-level `<MAX_HOME>/desktop-plugins` root. The renderer names the
 // folder, never a path — containment is by construction (single segment) and
 // re-checked after resolution so nothing outside the root can be addressed.
 //
-// A unified package's desktop half (folder carrying `.kunomax-package.json`) is
+// A unified package's desktop half (folder carrying `.max-package.json`) is
 // refused here: the reconcile re-copies it from `plugins/<name>/desktop` on
 // the next pass while the agent package exists, so deleting the copy would
 // only make it flicker. That half goes away with `plugins.manage remove`.

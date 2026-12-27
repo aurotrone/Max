@@ -2,21 +2,21 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxReadDirResult } from '@/global'
+import type { MaxReadDirResult } from '@/global'
 import { $connection } from '@/store/session'
 import { notifyWorkspaceChanged } from '@/store/workspace-events'
 
 import { $showIgnoredRoots } from './prefs'
 import { resetProjectTreeState, useProjectTree } from './use-project-tree'
 
-const readDir = vi.fn<(path: string) => Promise<KunomaxReadDirResult>>()
+const readDir = vi.fn<(path: string) => Promise<MaxReadDirResult>>()
 
 beforeEach(() => {
   $connection.set(null)
   resetProjectTreeState()
   $showIgnoredRoots.set([])
   readDir.mockReset()
-  ;(window as unknown as { kunomaxDesktop: { readDir: typeof readDir } }).kunomaxDesktop = { readDir }
+  ;(window as unknown as { maxDesktop: { readDir: typeof readDir } }).maxDesktop = { readDir }
 })
 
 afterEach(() => {
@@ -24,10 +24,10 @@ afterEach(() => {
   $connection.set(null)
   resetProjectTreeState()
   $showIgnoredRoots.set([])
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
-function ok(entries: { name: string; path: string; isDirectory: boolean }[]): KunomaxReadDirResult {
+function ok(entries: { name: string; path: string; isDirectory: boolean }[]): MaxReadDirResult {
   return { entries }
 }
 
@@ -64,16 +64,16 @@ describe('useProjectTree', () => {
   })
 
   it('does not fall back after a failed root read from a superseded connection', async () => {
-    let resolveRootFromA: ((result: KunomaxReadDirResult) => void) | undefined
+    let resolveRootFromA: ((result: MaxReadDirResult) => void) | undefined
     const sanitizeWorkspaceCwd = vi.fn(async () => ({ cwd: '/fallback', sanitized: true }))
     readDir.mockImplementationOnce(
       () =>
-        new Promise<KunomaxReadDirResult>(resolve => {
+        new Promise<MaxReadDirResult>(resolve => {
           resolveRootFromA = resolve
         })
     )
     readDir.mockResolvedValueOnce(ok([{ name: 'from-b', path: '/shared/from-b', isDirectory: false }]))
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = { readDir, sanitizeWorkspaceCwd }
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = { readDir, sanitizeWorkspaceCwd }
     $connection.set({ baseUrl: 'local-a', connectionId: 'connection-a', mode: 'local', profile: 'default' } as never)
 
     const { result } = renderHook(() => useProjectTree('/shared'))
@@ -204,10 +204,10 @@ describe('useProjectTree', () => {
   it('dedupes concurrent loadChildren calls for the same id', async () => {
     readDir.mockResolvedValueOnce(ok([{ name: 'src', path: '/p/src', isDirectory: true }]))
 
-    let resolveChildren: ((value: KunomaxReadDirResult) => void) | undefined
+    let resolveChildren: ((value: MaxReadDirResult) => void) | undefined
     readDir.mockImplementationOnce(
       () =>
-        new Promise<KunomaxReadDirResult>(resolve => {
+        new Promise<MaxReadDirResult>(resolve => {
           resolveChildren = resolve
         })
     )
@@ -233,9 +233,9 @@ describe('useProjectTree', () => {
     async ({ read, refresh }) => {
       const src = { name: 'src', path: '/p/src', isDirectory: true }
       const fresh = { name: 'fresh.txt', path: '/p/fresh.txt', isDirectory: false }
-      let resolveOld!: (value: KunomaxReadDirResult) => void
+      let resolveOld!: (value: MaxReadDirResult) => void
 
-      const oldRead = new Promise<KunomaxReadDirResult>(resolve => {
+      const oldRead = new Promise<MaxReadDirResult>(resolve => {
         resolveOld = resolve
       })
 
@@ -291,14 +291,14 @@ describe('useProjectTree', () => {
 
   it('keeps a refreshed folder read in flight when its predecessor finishes', async () => {
     const src = { name: 'src', path: '/p/src', isDirectory: true }
-    let finishOld!: (value: KunomaxReadDirResult) => void
-    let finishNew!: (value: KunomaxReadDirResult) => void
+    let finishOld!: (value: MaxReadDirResult) => void
+    let finishNew!: (value: MaxReadDirResult) => void
 
-    const oldRead = new Promise<KunomaxReadDirResult>(resolve => {
+    const oldRead = new Promise<MaxReadDirResult>(resolve => {
       finishOld = resolve
     })
 
-    const newRead = new Promise<KunomaxReadDirResult>(resolve => {
+    const newRead = new Promise<MaxReadDirResult>(resolve => {
       finishNew = resolve
     })
 
@@ -334,11 +334,11 @@ describe('useProjectTree', () => {
   })
 
   it('discards a stale live refresh after the active registered connection changes', async () => {
-    let resolveRefreshFromA: ((result: KunomaxReadDirResult) => void) | undefined
+    let resolveRefreshFromA: ((result: MaxReadDirResult) => void) | undefined
     readDir.mockResolvedValueOnce(ok([{ name: 'from-a', path: '/shared/from-a', isDirectory: false }]))
     readDir.mockImplementationOnce(
       () =>
-        new Promise<KunomaxReadDirResult>(resolve => {
+        new Promise<MaxReadDirResult>(resolve => {
           resolveRefreshFromA = resolve
         })
     )
@@ -377,11 +377,11 @@ describe('useProjectTree', () => {
   })
 
   it('discards a stale child read after the active registered connection changes', async () => {
-    let resolveChildFromA: ((result: KunomaxReadDirResult) => void) | undefined
+    let resolveChildFromA: ((result: MaxReadDirResult) => void) | undefined
     readDir.mockResolvedValueOnce(ok([{ name: 'src', path: '/shared/src', isDirectory: true }]))
     readDir.mockImplementationOnce(
       () =>
-        new Promise<KunomaxReadDirResult>(resolve => {
+        new Promise<MaxReadDirResult>(resolve => {
           resolveChildFromA = resolve
         })
     )
@@ -420,10 +420,10 @@ describe('useProjectTree', () => {
   })
 
   it('discards a stale root read after the active registered connection changes', async () => {
-    let resolveFirst: ((result: KunomaxReadDirResult) => void) | undefined
+    let resolveFirst: ((result: MaxReadDirResult) => void) | undefined
     readDir.mockImplementationOnce(
       () =>
-        new Promise<KunomaxReadDirResult>(resolve => {
+        new Promise<MaxReadDirResult>(resolve => {
           resolveFirst = resolve
         })
     )
@@ -480,7 +480,7 @@ describe('useProjectTree', () => {
 
       throw new Error(`unexpected path ${path}`)
     })
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = { readDir, sanitizeWorkspaceCwd }
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = { readDir, sanitizeWorkspaceCwd }
 
     const { result } = renderHook(() => useProjectTree('/deleted/worktree'))
 
@@ -495,7 +495,7 @@ describe('useProjectTree', () => {
   it('keeps the root error when sanitize offers no usable fallback', async () => {
     const sanitizeWorkspaceCwd = vi.fn(async () => ({ cwd: '/deleted/worktree', sanitized: false }))
     readDir.mockResolvedValue({ entries: [], error: 'ENOENT' })
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = { readDir, sanitizeWorkspaceCwd }
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = { readDir, sanitizeWorkspaceCwd }
 
     const { result } = renderHook(() => useProjectTree('/deleted/worktree'))
 
@@ -503,8 +503,8 @@ describe('useProjectTree', () => {
     expect(result.current.effectiveCwd).toBe('/deleted/worktree')
   })
 
-  it('returns no-bridge gracefully when window.kunomaxDesktop is missing', async () => {
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  it('returns no-bridge gracefully when window.maxDesktop is missing', async () => {
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 
     const { result } = renderHook(() => useProjectTree('/p'))
 
@@ -522,11 +522,11 @@ describe('useProjectTree', () => {
 
     await waitFor(() => expect(result.current.rootError).toBe('ENOENT'))
 
-    let releaseProbe: ((value: KunomaxReadDirResult) => void) | undefined
+    let releaseProbe: ((value: MaxReadDirResult) => void) | undefined
 
     readDir.mockImplementationOnce(
       () =>
-        new Promise<KunomaxReadDirResult>(resolve => {
+        new Promise<MaxReadDirResult>(resolve => {
           releaseProbe = resolve
         })
     )
@@ -552,11 +552,11 @@ describe('useProjectTree', () => {
 
     await waitFor(() => expect(result.current.data.length).toBe(1))
 
-    let releaseRefresh: ((value: KunomaxReadDirResult) => void) | undefined
+    let releaseRefresh: ((value: MaxReadDirResult) => void) | undefined
 
     readDir.mockImplementationOnce(
       () =>
-        new Promise<KunomaxReadDirResult>(resolve => {
+        new Promise<MaxReadDirResult>(resolve => {
           releaseRefresh = resolve
         })
     )
@@ -581,11 +581,11 @@ describe('useProjectTree', () => {
 
     await waitFor(() => expect(result.current.data.map(node => node.name)).toEqual(['from-a']))
 
-    let releaseFromB: ((value: KunomaxReadDirResult) => void) | undefined
+    let releaseFromB: ((value: MaxReadDirResult) => void) | undefined
 
     readDir.mockImplementationOnce(
       () =>
-        new Promise<KunomaxReadDirResult>(resolve => {
+        new Promise<MaxReadDirResult>(resolve => {
           releaseFromB = resolve
         })
     )
@@ -631,7 +631,7 @@ describe('useProjectTree', () => {
 
       return ok([])
     })
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = { gitRoot, readDir, readFileDataUrl }
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = { gitRoot, readDir, readFileDataUrl }
 
     const { result } = renderHook(() => useProjectTree('/p'))
 
@@ -678,7 +678,7 @@ describe('useProjectTree', () => {
   it('drops a child listing that was read before the preference flipped', async () => {
     const gitRoot = vi.fn(async () => '/p')
     const readFileDataUrl = vi.fn(async () => `data:text/plain;base64,${btoa('*.log\n')}`)
-    let releaseChild: ((value: KunomaxReadDirResult) => void) | undefined
+    let releaseChild: ((value: MaxReadDirResult) => void) | undefined
 
     readDir.mockImplementation(async path => {
       if (path === '/p') {
@@ -689,14 +689,14 @@ describe('useProjectTree', () => {
       }
 
       if (path === '/p/src') {
-        return new Promise<KunomaxReadDirResult>(resolve => {
+        return new Promise<MaxReadDirResult>(resolve => {
           releaseChild = resolve
         })
       }
 
       return ok([])
     })
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = { gitRoot, readDir, readFileDataUrl }
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = { gitRoot, readDir, readFileDataUrl }
 
     const { result } = renderHook(() => useProjectTree('/p'))
 

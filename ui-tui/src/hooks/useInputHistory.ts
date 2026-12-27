@@ -1,4 +1,4 @@
-import * as inputHistory from '@kunomax/shared/prompt-history'
+import * as inputHistory from '@max/shared/prompt-history'
 import { useRef, useState } from 'react'
 
 export function useInputHistory() {

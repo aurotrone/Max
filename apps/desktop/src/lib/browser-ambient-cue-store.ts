@@ -1,4 +1,4 @@
-import { normalizeBasePath, randomUuid } from '@kunomax/shared'
+import { normalizeBasePath, randomUuid } from '@max/shared'
 
 /**
  * Storage backends for browser ambient cue deduplication.
@@ -8,11 +8,11 @@ import { normalizeBasePath, randomUuid } from '@kunomax/shared'
  * interface so `browser-ambient-cue.ts` owns only cross-tab coordination.
  */
 
-const IDB_NAME = 'kunomax-browser-ambient-cues'
+const IDB_NAME = 'max-browser-ambient-cues'
 const IDB_STORE_NAME = 'ledgers'
 const IDB_VERSION = 1
-const STORAGE_ENTRY_PREFIX = 'kunomax:browser:ambient-cue:'
-const STORAGE_KEY_PREFIX = 'kunomax:browser:ambient-cues:'
+const STORAGE_ENTRY_PREFIX = 'max:browser:ambient-cue:'
+const STORAGE_KEY_PREFIX = 'max:browser:ambient-cues:'
 
 export type IdBClaimResult = { at: number; outcome: 'claimed' } | { outcome: 'duplicate' } | null
 

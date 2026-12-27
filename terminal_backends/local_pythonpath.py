@@ -1,9 +1,9 @@
-"""Kunomax-owned PYTHONPATH stripping for child processes. Launchers prepend the repo
-root and the Kunomax venv's site-packages so the backend can ``import tools``; leaked
+"""Max-owned PYTHONPATH stripping for child processes. Launchers prepend the repo
+root and the Max venv's site-packages so the backend can ``import tools``; leaked
 into a child Python of a DIFFERENT version they load the backend's C extensions and
-crash. Only entries proven Kunomax-owned by *path provenance* are removed — never by a
-cross-version heuristic. Module state (``_kunomax_repo_root_aliases``, ``_in_venv``,
-``_kunomax_site_packages``) lives in ``terminal_backends.local`` (via :func:`_state`)
+crash. Only entries proven Max-owned by *path provenance* are removed — never by a
+cross-version heuristic. Module state (``_max_repo_root_aliases``, ``_in_venv``,
+``_max_site_packages``) lives in ``terminal_backends.local`` (via :func:`_state`)
 so tests monkeypatching it there keep working."""
 
 import logging
@@ -12,7 +12,7 @@ import platform
 import sys
 from pathlib import Path
 
-from kunomax_constants import profile_layout_root
+from max_constants import profile_layout_root
 from terminal_backends.local_env_policy import _ACTIVE_VENV_MARKER_VARS
 
 _IS_WINDOWS = platform.system() == "Windows"
@@ -32,18 +32,18 @@ def _same_path(left: Path, right: Path) -> bool:
     return [os.path.normcase(p) for p in left.parts] == [os.path.normcase(p) for p in right.parts]
 
 
-def _build_kunomax_repo_root_aliases(
+def _build_max_repo_root_aliases(
     resolved_root: Path, lexical_root: Path, configured_home: Path,
 ) -> tuple[Path, ...]:
-    """Exact repo-root spellings emitted by Kunomax launchers. Mirrors
-    ``gateway_windows._preserve_kunomax_home_path`` (physical path under the resolved
-    KUNOMAX_HOME -> configured spelling) so a junction-backed install matches without
-    treating arbitrary KUNOMAX_HOME descendants as Kunomax-owned. A repo-level junction
+    """Exact repo-root spellings emitted by Max launchers. Mirrors
+    ``gateway_windows._preserve_max_home_path`` (physical path under the resolved
+    MAX_HOME -> configured spelling) so a junction-backed install matches without
+    treating arbitrary MAX_HOME descendants as Max-owned. A repo-level junction
     (possibly cross-drive) is accepted only when a strict resolve proves
     <root>/<repo dirname> is the physical root (fail-closed)."""
     candidates = [resolved_root, lexical_root]
     # Profile re-home: with --profile the configured home is <root>/profiles/<name>
-    # and the repo lives beside the profiles dir (as get_default_kunomax_root() does).
+    # and the repo lives beside the profiles dir (as get_default_max_root() does).
     home_candidates = [configured_home]
     if (root := profile_layout_root(configured_home)) != configured_home:
         home_candidates.append(root)
@@ -79,7 +79,7 @@ def _validated_runtime_venv(env: dict) -> Path | None:
     layout AND a real ``pyvenv.cfg``."""
     from pm.environments import payload_venv, runtime_facts_path, selected_venv
 
-    from kunomax_cli._startup_fast import project_root_str
+    from max_cli._startup_fast import project_root_str
     root = Path(project_root_str())
     if runtime_facts_path(root).is_file():
         return selected_venv(root)
@@ -93,7 +93,7 @@ def _validated_runtime_venv(env: dict) -> Path | None:
         return shipped
     candidate = Path(env.get("VIRTUAL_ENV") or "")
     if not env.get("VIRTUAL_ENV") or not any(
-            _same_path(candidate, root / "venv") for root in _state()._kunomax_repo_root_aliases):
+            _same_path(candidate, root / "venv") for root in _state()._max_repo_root_aliases):
         return None
     try:
         return candidate if (candidate / "pyvenv.cfg").is_file() else None
@@ -101,12 +101,12 @@ def _validated_runtime_venv(env: dict) -> Path | None:
         return None
 
 
-def _get_kunomax_site_packages(env: dict) -> list[Path]:
-    """Exact site-packages dirs owned by the Kunomax runtime (cached):
+def _get_max_site_packages(env: dict) -> list[Path]:
+    """Exact site-packages dirs owned by the Max runtime (cached):
     ``site.getsitepackages()`` with a ``sys.prefix`` fallback, plus a validated
     Windows base-interpreter launch's ``VIRTUAL_ENV/Lib/site-packages``."""
     local = _state()
-    if local._kunomax_site_packages is None:
+    if local._max_site_packages is None:
         result: list[Path] = []
         if local._in_venv:
             try:
@@ -118,8 +118,8 @@ def _get_kunomax_site_packages(env: dict) -> list[Path]:
                 pyver = f"python{sys.version_info[0]}.{sys.version_info[1]}"
                 result.append(Path(sys.prefix) / "Lib" / "site-packages" if _IS_WINDOWS
                               else Path(sys.prefix) / "lib" / pyver / "site-packages")
-        local._kunomax_site_packages = list(result)
-    result = list(local._kunomax_site_packages)
+        local._max_site_packages = list(result)
+    result = list(local._max_site_packages)
 
     runtime_venv = _validated_runtime_venv(env)
     if runtime_venv is not None:
@@ -130,17 +130,17 @@ def _get_kunomax_site_packages(env: dict) -> list[Path]:
     return result
 
 
-def _strip_kunomax_owned_pythonpath_and_runtime_markers(env: dict) -> None:
-    """Strip Kunomax-owned PYTHONPATH entries, then the runtime marker vars. Order is
+def _strip_max_owned_pythonpath_and_runtime_markers(env: dict) -> None:
+    """Strip Max-owned PYTHONPATH entries, then the runtime marker vars. Order is
     load-bearing: PYTHONPATH filtering runs BEFORE the markers go so a validated Windows
     base-interpreter launch (VIRTUAL_ENV -> <repo>/venv) can still prove ownership."""
-    _strip_kunomax_owned_pythonpath(env)
+    _strip_max_owned_pythonpath(env)
     for _marker in _ACTIVE_VENV_MARKER_VARS:
         env.pop(_marker, None)
 
 
-def _strip_kunomax_owned_pythonpath(env: dict) -> None:
-    """Remove Kunomax-owned PYTHONPATH entries: only exact matches of the repo root
+def _strip_max_owned_pythonpath(env: dict) -> None:
+    """Remove Max-owned PYTHONPATH entries: only exact matches of the repo root
     (any launcher spelling) and runtime site-packages — never descendants, which are
     user paths. Empty components (= cwd) and everything else are preserved.
 
@@ -151,7 +151,7 @@ def _strip_kunomax_owned_pythonpath(env: dict) -> None:
     pp = env.get("PYTHONPATH")
     if not pp:
         return
-    owned_paths = [*_get_kunomax_site_packages(env), *_state()._kunomax_repo_root_aliases]
+    owned_paths = [*_get_max_site_packages(env), *_state()._max_repo_root_aliases]
     entries = pp.split(os.pathsep)
     stripped = [e for e in entries if e and any(_same_path(Path(e), p) for p in owned_paths)]
     kept = [e for e in entries if e not in stripped]
@@ -160,4 +160,4 @@ def _strip_kunomax_owned_pythonpath(env: dict) -> None:
     else:
         env.pop("PYTHONPATH", None)
     if stripped:
-        logger.debug("Stripped Kunomax-owned entries from PYTHONPATH: %s", stripped)
+        logger.debug("Stripped Max-owned entries from PYTHONPATH: %s", stripped)

@@ -175,8 +175,8 @@ export const hubsEn = {
       loading: 'loading plugins…',
       updating: 'updating…',
       empty: 'no plugins installed',
-      // `kunomax plugins install owner/repo` is a CLI command: keep it verbatim.
-      installHint: 'install: kunomax plugins install owner/repo',
+      // `max plugins install owner/repo` is a CLI command: keep it verbatim.
+      installHint: 'install: max plugins install owner/repo',
       status: {
         disabled: 'disabled',
         notEnabled: 'not enabled'

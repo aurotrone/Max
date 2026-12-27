@@ -17,16 +17,16 @@ import queue
 import sys
 import threading
 import time
-from kunomax_dir_acl import make_user_dir
+from max_dir_acl import make_user_dir
 from persistence.workers.vocabulary import RECEIPT_PAYLOAD_MAX_BYTES
 
-# The owner listener's WebSocket frame cap (kunomax_cli/web_server_boundary.py).
+# The owner listener's WebSocket frame cap (max_cli/web_server_boundary.py).
 _OWNER_REPLY_MAX_BYTES = 384 * 1024 * 1024
 
 logger = logging.getLogger(__name__)
 
 # How long, from its first attempt, a journal entry may keep being resent while the owner stays
-# silent. Same value as ``OWNER_WAIT_S`` in ``kunomax_cli.kanban_worker_client`` (the submitter's
+# silent. Same value as ``OWNER_WAIT_S`` in ``max_cli.kanban_worker_client`` (the submitter's
 # silence threshold), repeated because that module is a bootstrap entry point the agent
 # package must not import; the two clocks start at different moments.
 RECEIPT_RECOVERY_S = 180.0
@@ -221,11 +221,11 @@ class WorkerRPC:
                 return self.link
             # The link closed while idle or control confirmed a new attachment. Use a fresh ticket.
             self._drop()
-        from kunomax_cli.gateway_client import GatewayControlInterrupted, _session_ticket, gateway_ws_target
-        from kunomax_cli.gateway_runtime_discovery import DiscoveryError, query_identify
+        from max_cli.gateway_client import GatewayControlInterrupted, _session_ticket, gateway_ws_target
+        from max_cli.gateway_runtime_discovery import DiscoveryError, query_identify
         from websockets.sync.client import connect
         # A served secondary has no socket; its multiplexer's descriptor names it.
-        from kunomax_cli.gateway_runtime import discover_gateway_endpoint
+        from max_cli.gateway_runtime import discover_gateway_endpoint
         discovery = discover_gateway_endpoint(self.home, timeout=5)
         if discovery.state == 'ready' and discovery.endpoint is not None:
             self.endpoint = discovery.endpoint
@@ -233,7 +233,7 @@ class WorkerRPC:
             raise WorkerOwnerStarting('owner_unavailable')
         elif discovery.state != 'draining' or self.endpoint is None:
             raise WorkerOwnerUnavailable('owner_unavailable')
-        from kunomax_cli.gateway_runtime import control_home_for
+        from max_cli.gateway_runtime import control_home_for
         endpoint = self.endpoint
         try:
             descriptor = query_identify(control_home_for(self.home, endpoint), timeout=5)

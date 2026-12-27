@@ -171,11 +171,11 @@ export function PortalPrimaryActions({
         <Tip
           delayDuration={PORTAL_TIP_DELAY}
           hoverable
-          label={<TipKeybindLabel actionId="composer.voice" text={c.talkToKunomax} />}
+          label={<TipKeybindLabel actionId="composer.voice" text={c.talkToMax} />}
           placement="control"
         >
           <Button
-            aria-label={c.talkToKunomax}
+            aria-label={c.talkToMax}
             className={cn(PRIMARY_ICON_BTN, 'portal-composer-talk')}
             disabled={disabled}
             onClick={event =>

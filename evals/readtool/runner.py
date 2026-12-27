@@ -1,6 +1,6 @@
-"""Run the read-tool eval through the REAL Kunomax AIAgent.
+"""Run the read-tool eval through the REAL Max AIAgent.
 
-For each task: fresh temp KUNOMAX_HOME, fresh fixture workspace, real
+For each task: fresh temp MAX_HOME, fresh fixture workspace, real
 AIAgent with the file+terminal+search toolsets, real provider API. Collects
 accuracy plus efficiency metrics (API turns, tool calls, read_file calls,
 prompt/completion tokens, wall time).
@@ -74,12 +74,12 @@ def _count_metrics(messages: list) -> dict:
 def run_task(task, model: str, provider: str, timeout_mult: float,
              toolsets: list[str]) -> dict:
     ws = Path(tempfile.mkdtemp(prefix=f"readtool-{task.task_id}-"))
-    kunomax_home = Path(tempfile.mkdtemp(prefix="readtool-home-")) / ".kunomax"
-    kunomax_home.mkdir(parents=True)
+    max_home = Path(tempfile.mkdtemp(prefix="readtool-home-")) / ".max"
+    max_home.mkdir(parents=True)
     build_workspace(ws)
 
     old_env = dict(os.environ)
-    os.environ["KUNOMAX_HOME"] = str(kunomax_home)
+    os.environ["MAX_HOME"] = str(max_home)
     os.environ["TERMINAL_CWD"] = str(ws)
     # Keep only the API key the run needs; hide the rest so provider
     # auto-detection can't wander (mirrors run_tests.sh hermeticity).
@@ -136,7 +136,7 @@ def run_task(task, model: str, provider: str, timeout_mult: float,
         os.environ.clear()
         os.environ.update(old_env)
         shutil.rmtree(ws, ignore_errors=True)
-        shutil.rmtree(kunomax_home.parent, ignore_errors=True)
+        shutil.rmtree(max_home.parent, ignore_errors=True)
     return result
 
 
@@ -162,7 +162,7 @@ def main() -> int:
     if not os.environ.get("OPENROUTER_API_KEY"):
         raise SystemExit(
             "OPENROUTER_API_KEY not in environment. Run: set -a; "
-            "source ~/.kunomax/.env; set +a  — then relaunch."
+            "source ~/.max/.env; set +a  — then relaunch."
         )
 
     slate = (

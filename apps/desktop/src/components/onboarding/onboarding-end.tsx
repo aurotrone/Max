@@ -21,7 +21,7 @@ import { $onboardingSettleFrom } from '@/store/onboarding-run'
 import { requestRoute } from '@/store/recovery-requests'
 import { $guideSettleFrom } from '@/store/setup-guide'
 import { $setupGuideOnboarding } from '@/store/shell-policy'
-import type { LocalCatalogModel } from '@/types/kunomax'
+import type { LocalCatalogModel } from '@/types/max'
 
 function settleStart(settleFrom: null | number): null | number {
   if (settleFrom !== null) {

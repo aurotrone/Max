@@ -1,13 +1,13 @@
 ---
 sidebar_position: 12
 title: "Pipe Script Output to Messaging Platforms"
-description: "Send text from any shell script, cron job, CI hook, or monitoring daemon to Telegram, Discord, Slack, Signal, and other platforms using `kunomax send`."
+description: "Send text from any shell script, cron job, CI hook, or monitoring daemon to Telegram, Discord, Slack, Signal, and other platforms using `max send`."
 ---
 
 # Pipe Script Output to Messaging Platforms
 
-`kunomax send` is a small, scriptable CLI that pushes a message to any
-messaging platform Kunomax is already configured for. Think of it as a
+`max send` is a small, scriptable CLI that pushes a message to any
+messaging platform Max is already configured for. Think of it as a
 cross-platform `curl` for notifications — you don't need a running
 gateway, you don't need an LLM, and you don't need to re-paste bot tokens
 into each of your scripts.
@@ -18,9 +18,9 @@ Use it for:
 - CI/CD notifications (deploy done, test failure)
 - Cron scripts that need to ping you with results
 - Quick one-shot messages from a terminal
-- Piping any tool's output anywhere (`make | kunomax send --to slack:#builds`)
+- Piping any tool's output anywhere (`make | max send --to slack:#builds`)
 
-The command reuses the same credentials and platform adapters that `kunomax
+The command reuses the same credentials and platform adapters that `max
 gateway` already uses, so there's no second configuration surface to
 maintain.
 
@@ -30,25 +30,25 @@ maintain.
 
 ```bash
 # Plain text to the home channel for a platform
-kunomax send --to telegram "deploy finished"
+max send --to telegram "deploy finished"
 
 # Pipe in stdout from anything
-echo "RAM 92%" | kunomax send --to telegram:-1001234567890
+echo "RAM 92%" | max send --to telegram:-1001234567890
 
 # Send a file
-kunomax send --to discord:#ops --file ~/.kunomax/cache/scratch/report.md
+max send --to discord:#ops --file ~/.max/cache/scratch/report.md
 
 # Attach a subject/header line
-kunomax send --to slack:#eng --subject "[CI] build.log" --file build.log
+max send --to slack:#eng --subject "[CI] build.log" --file build.log
 
 # Thread target (Telegram topic, Discord thread)
-kunomax send --to telegram:-1001234567890:17585 "threaded reply"
+max send --to telegram:-1001234567890:17585 "threaded reply"
 
 # List every configured target
-kunomax send --list
+max send --list
 
 # Filter by platform
-kunomax send --list telegram
+max send --list telegram
 ```
 
 ---
@@ -56,7 +56,7 @@ kunomax send --list telegram
 For a native WhatsApp group mention, pass `--mention` once per person and include the matching `@number` in the text. Plain text alone does not notify them. This flag is WhatsApp-only.
 
 ```bash
-kunomax send --to whatsapp:GROUP@g.us --mention 15551234567 "@15551234567 hello"
+max send --to whatsapp:GROUP@g.us --mention 15551234567 "@15551234567 hello"
 ```
 
 ## Argument Reference
@@ -82,7 +82,7 @@ kunomax send --to whatsapp:GROUP@g.us --mention 15551234567 "@15551234567 hello"
 | `platform:#channel` | `discord:#ops` | Human-friendly channel name (resolved against the channel directory) |
 | `platform:+E164` | `signal:+15551234567` | Phone-addressed platforms: Signal, SMS, WhatsApp |
 
-Any platform Kunomax ships adapters for works as a target:
+Any platform Max ships adapters for works as a target:
 `telegram`, `discord`, `slack`, `signal`, `sms`, `whatsapp`, `matrix`,
 `mattermost`, `feishu`, `dingtalk`, `wecom`, `weixin`, `email`, and
 others.
@@ -102,13 +102,13 @@ branch on them the same way they would on `curl` or `grep`.
 
 ## Message Body Resolution
 
-`kunomax send` resolves the message body in this order:
+`max send` resolves the message body in this order:
 
-1. **Positional argument** — `kunomax send --to telegram "hi"`
-2. **`--file PATH`** — `kunomax send --to telegram --file msg.txt`
-3. **Piped stdin** — `echo hi | kunomax send --to telegram`
+1. **Positional argument** — `max send --to telegram "hi"`
+2. **`--file PATH`** — `max send --to telegram --file msg.txt`
+3. **Piped stdin** — `echo hi | max send --to telegram`
 
-When stdin is a TTY (no pipe), Kunomax does **not** wait for input — you'll
+When stdin is a TTY (no pipe), Max does **not** wait for input — you'll
 get a clear usage error instead. This keeps scripts from hanging if they
 accidentally omit the body.
 
@@ -125,19 +125,19 @@ with a single portable line:
 #!/usr/bin/env bash
 ram_pct=$(free | awk '/^Mem:/ {printf "%d", $3 * 100 / $2}')
 if [ "$ram_pct" -ge 85 ]; then
-  kunomax send --to telegram --subject "⚠ MEMORY WARNING" \
+  max send --to telegram --subject "⚠ MEMORY WARNING" \
     "RAM ${ram_pct}% on $(hostname)"
 fi
 ```
 
-Because `kunomax send` reuses your Kunomax config, the same script works on
-any host where Kunomax is installed — no need to export bot tokens into
+Because `max send` reuses your Max config, the same script works on
+any host where Max is installed — no need to export bot tokens into
 each machine's environment manually.
 
 :::tip[Don't alert the gateway about itself]
 For watchdogs that might fire when the gateway itself is struggling (OOM
 alerts, disk-full alerts), keep using a minimal `curl` call instead of
-`kunomax send`. If the Python interpreter can't load because the box is
+`max send`. If the Python interpreter can't load because the box is
 thrashing, you still want that alert to go out.
 :::
 
@@ -146,9 +146,9 @@ thrashing, you still want that alert to go out.
 ```bash
 # In .github/workflows/deploy.yml or any CI script
 if ./scripts/deploy.sh; then
-  kunomax send --to slack:#deploys "✅ ${CI_COMMIT_SHA:0:7} deployed"
+  max send --to slack:#deploys "✅ ${CI_COMMIT_SHA:0:7} deployed"
 else
-  tail -n 100 deploy.log | kunomax send \
+  tail -n 100 deploy.log | max send \
     --to slack:#deploys --subject "❌ deploy failed"
   exit 1
 fi
@@ -159,7 +159,7 @@ fi
 ```bash
 # Crontab entry
 0 9 * * * /usr/local/bin/generate-metrics.sh \
-  | /home/me/.kunomax/bin/kunomax send \
+  | /home/me/.max/bin/max send \
       --to telegram --subject "Daily metrics $(date +%Y-%m-%d)"
 ```
 
@@ -167,52 +167,52 @@ fi
 
 ```bash
 ./train.py --epochs 200 && \
-  kunomax send --to telegram "training done" || \
-  kunomax send --to telegram "training failed (exit $?)"
+  max send --to telegram "training done" || \
+  max send --to telegram "training failed (exit $?)"
 ```
 
 ### Scripting with `--json` and `--quiet`
 
 ```bash
 # Hard-fail a script if delivery fails; don't clutter logs on success
-kunomax send --to telegram --quiet "keepalive" || {
+max send --to telegram --quiet "keepalive" || {
   echo "Telegram delivery failed" >&2
   exit 1
 }
 
 # Capture the message ID for later editing / threading
-msg_id=$(kunomax send --to discord:#ops --json "build started" \
+msg_id=$(max send --to discord:#ops --json "build started" \
   | jq -r .message_id)
 ```
 
 ---
 
-## Does `kunomax send` Need the Gateway Running?
+## Does `max send` Need the Gateway Running?
 
 **Usually no.** For any bot-token platform — Telegram, Discord, Slack,
-Signal, SMS, WhatsApp Cloud API, and most others — `kunomax send` calls
+Signal, SMS, WhatsApp Cloud API, and most others — `max send` calls
 the platform's REST endpoint directly using credentials from
-`~/.kunomax/.env` and `~/.kunomax/config.yaml` (or the equivalent files under
-your resolved Kunomax home — `%LOCALAPPDATA%\kunomax` on Windows, or the agent
-directory when `KUNOMAX_HOME` / `-p` is set). It's a standalone subprocess
+`~/.max/.env` and `~/.max/config.yaml` (or the equivalent files under
+your resolved Max home — `%LOCALAPPDATA%\max` on Windows, or the agent
+directory when `MAX_HOME` / `-p` is set). It's a standalone subprocess
 that exits as soon as the message is delivered.
 
 If a platform reports `not configured`, the error lists the exact files it
 read and what each one held, e.g.
-`Looked in: C:\Users\me\AppData\Local\kunomax\.env (no DISCORD_BOT_TOKEN),
-C:\Users\me\AppData\Local\kunomax\config.yaml (no platforms.discord block),
+`Looked in: C:\Users\me\AppData\Local\max\.env (no DISCORD_BOT_TOKEN),
+C:\Users\me\AppData\Local\max\config.yaml (no platforms.discord block),
 environment (DISCORD_BOT_TOKEN unset), external secret sources (none configured)`.
 When a gateway started from the same home has that platform connected, the
 token only exists in the gateway's process environment — add it to that home's
-`.env` so `kunomax send` can use it. When your shell is scoped to an agent home
-(`KUNOMAX_HOME=<root>/profiles/<name>`) but the connected gateway runs from the
+`.env` so `max send` can use it. When your shell is scoped to an agent home
+(`MAX_HOME=<root>/profiles/<name>`) but the connected gateway runs from the
 default root, the error says so — the gateway never read the agent's `.env`,
-and `kunomax send --list` points at the root's `channel_directory.json`.
+and `max send --list` points at the root's `channel_directory.json`.
 
 A live gateway is only required for **plugin platforms** that rely on a
 persistent adapter connection (for example, a custom plugin that keeps
 a long-lived WebSocket open). In that case you'll get a clear error
-pointing at the gateway; start it with `kunomax gateway start` and retry.
+pointing at the gateway; start it with `max gateway start` and retry.
 
 ---
 
@@ -222,18 +222,18 @@ Before sending to a specific channel, you can inspect what's available:
 
 ```bash
 # Every target across every configured platform
-kunomax send --list
+max send --list
 
 # Just Telegram targets
-kunomax send --list telegram
+max send --list telegram
 
 # Machine-readable
-kunomax send --list --json
+max send --list --json
 ```
 
-The listing is built from `~/.kunomax/channel_directory.json`, which the
+The listing is built from `~/.max/channel_directory.json`, which the
 gateway refreshes every few minutes while it's running. If you see
-"no channels discovered yet", start the gateway once (`kunomax gateway
+"no channels discovered yet", start the gateway once (`max gateway
 start`) so it can populate the cache.
 
 Human-friendly names (`discord:#ops`, `slack:#engineering`) are resolved
@@ -244,18 +244,18 @@ IDs.
 
 ## Comparison with Other Approaches
 
-| Approach | Multi-platform | Reuses Kunomax creds | Needs gateway | Best for |
+| Approach | Multi-platform | Reuses Max creds | Needs gateway | Best for |
 |----------|----------------|---------------------|---------------|----------|
-| `kunomax send` | ✅ | ✅ | No (bot-token) | Everything below |
+| `max send` | ✅ | ✅ | No (bot-token) | Everything below |
 | Raw `curl` to each platform | Each scripted separately | Manual | No | Critical watchdogs |
 | `cron` job with `--deliver` | ✅ | ✅ | No | Scheduled agent tasks |
 
-`kunomax send` is intentionally the simplest possible surface. If you need
+`max send` is intentionally the simplest possible surface. If you need
 an agent to decide what to say, schedule a cron job — the agent's final
 response is auto-delivered to the configured `deliver:` target (the agent
 no longer fires messages itself). If you need a scheduled run with LLM-generated content,
 use `cronjob_manage(action='create', prompt=...)` with `deliver='telegram:...'`.
-If you just need to pipe a raw string, reach for `kunomax send`.
+If you just need to pipe a raw string, reach for `max send`.
 
 ---
 
@@ -264,6 +264,6 @@ If you just need to pipe a raw string, reach for `kunomax send`.
 - [Automate Anything with Cron](./automate-with-cron.md) —
   scheduled jobs whose output auto-delivers to any platform.
 - [Gateway Internals](../developer-guide/gateway-internals.md) —
-  the delivery router that `kunomax send` shares with cron delivery.
+  the delivery router that `max send` shares with cron delivery.
 - [Messaging Platform Setup](../user-guide/messaging/index.md) —
   one-time configuration for each platform.

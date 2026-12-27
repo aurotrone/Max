@@ -2,7 +2,7 @@
 import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 
 import { deferred } from '../test/deferred'
 
@@ -38,7 +38,7 @@ vi.mock('@/store/gateway', () => ({
   ensureGatewayForProfile,
   openGatewayForProfile
 }))
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   setApiRequestProfile: vi.fn()
 }))
@@ -58,16 +58,16 @@ const {
   setCurrentProvider
 } = await import('./session')
 
-const agentConn = (over: Partial<KunomaxConnection> = {}): KunomaxConnection =>
-  ({ baseUrl: 'https://homelab.invalid', mode: 'remote', profile: 'research', ...over }) as KunomaxConnection
+const agentConn = (over: Partial<MaxConnection> = {}): MaxConnection =>
+  ({ baseUrl: 'https://homelab.invalid', mode: 'remote', profile: 'research', ...over }) as MaxConnection
 
-const localConn = (over: Partial<KunomaxConnection> = {}): KunomaxConnection =>
-  ({ baseUrl: '', mode: 'local', profile: 'default', ...over }) as KunomaxConnection
+const localConn = (over: Partial<MaxConnection> = {}): MaxConnection =>
+  ({ baseUrl: '', mode: 'local', profile: 'default', ...over }) as MaxConnection
 
-const getConnection = vi.fn<(profile?: string | null) => Promise<KunomaxConnection>>()
+const getConnection = vi.fn<(profile?: string | null) => Promise<MaxConnection>>()
 
 const getConnectionFor =
-  vi.fn<(payload: { connectionId?: null | string; profile?: null | string }) => Promise<KunomaxConnection>>()
+  vi.fn<(payload: { connectionId?: null | string; profile?: null | string }) => Promise<MaxConnection>>()
 
 beforeEach(() => {
   const localStorage = window.localStorage
@@ -80,7 +80,7 @@ beforeEach(() => {
   $gateway.set({ id: 'live-socket' })
   $activeGatewayProfile.set('default')
   $connection.set(localConn())
-  vi.stubGlobal('window', { kunomaxDesktop: { getConnection, getConnectionFor }, localStorage })
+  vi.stubGlobal('window', { maxDesktop: { getConnection, getConnectionFor }, localStorage })
   setComposerSelectionOwner('homelab', 'default')
 })
 
@@ -394,7 +394,7 @@ describe('ensureGatewayAgent commit hook (beforeActivate) — the Sessions switc
     vi.useFakeTimers()
 
     try {
-      getConnectionFor.mockImplementationOnce(() => new Promise<KunomaxConnection>(() => undefined))
+      getConnectionFor.mockImplementationOnce(() => new Promise<MaxConnection>(() => undefined))
 
       const activation = ensureGatewayAgent('homelab', 'research')
       await vi.advanceTimersByTimeAsync(20_000)

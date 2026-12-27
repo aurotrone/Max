@@ -180,8 +180,8 @@ export async function resolveAgentAvatar(handle: string): Promise<null | string>
       const profiles = res?.profiles ?? []
       let profile = profiles.find(p => p.name.toLowerCase() === key)
 
-      // 'kunomax' is the conventional alias for the primary profile.
-      if (!profile && key === 'kunomax') {
+      // 'max' is the conventional alias for the primary profile.
+      if (!profile && key === 'max') {
         profile = profiles.find(p => p.name === 'default')
       }
 

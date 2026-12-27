@@ -1,18 +1,18 @@
-"""Persistent slash-command worker — one KunomaxCLI per TUI session.
+"""Persistent slash-command worker — one MaxCLI per TUI session.
 
 Protocol: reads JSON lines from stdin {id, command}, writes {id, ok, output|error} to stdout.
 """
 
-# Stop a ``utils/`` (or ``proxy/``, ``ui/``) package in the launch directory from shadowing Kunomax's own
+# Stop a ``utils/`` (or ``proxy/``, ``ui/``) package in the launch directory from shadowing Max's own
 # top-level modules: this worker is spawned as ``-m tui_gateway.slash_worker`` with the user's CWD, so
 # ``import cli`` would otherwise resolve ``utils`` to a colliding local package and crash the child in a
-# retry loop. ``kunomax_bootstrap`` lives at the repo root (no collision risk), so importing it first is safe.
-# ``kunomax_bootstrap`` lives at the repo root, so importing it is safe before the guard runs (its name won't
+# retry loop. ``max_bootstrap`` lives at the repo root (no collision risk), so importing it first is safe.
+# ``max_bootstrap`` lives at the repo root, so importing it is safe before the guard runs (its name won't
 # collide with a user package), and it owns the canonical path-hardening logic shared with the other entry
 # points — #51693 added the guard to ``entry.py``/``acp_adapter/entry.py`` but missed this child.
-import kunomax_bootstrap
+import max_bootstrap
 
-kunomax_bootstrap.harden_import_path()
+max_bootstrap.harden_import_path()
 
 import argparse
 import contextlib
@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING
 from tui_gateway._stdin_recovery import handle_spurious_eof
 
 if TYPE_CHECKING:
-    from cli import KunomaxCLI
+    from cli import MaxCLI
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ def _start_legacy_parent_watchdog(parent_pid: int, *, poll_s: float = 2.0, grace
         deadline = time.monotonic() + grace_s
         while _in_flight.is_set() and time.monotonic() < deadline:
             time.sleep(0.05)
-        from kunomax_cli.observability.shared_metrics_process import flush_before_hard_exit
+        from max_cli.observability.shared_metrics_process import flush_before_hard_exit
         flush_before_hard_exit()  # os._exit skips the opt-in metrics runtimes' atexit flush (bounded)
         os._exit(0)
 
@@ -66,12 +66,12 @@ def _start_legacy_parent_watchdog(parent_pid: int, *, poll_s: float = 2.0, grace
 
 
 def _prepare_slash_worker_runtime() -> None:
-    """Start bounded MCP discovery before KunomaxCLI snapshots tools: each slash_worker child is its
-    own process — the parent ``kunomax serve`` discovery thread does not populate this registry.
+    """Start bounded MCP discovery before MaxCLI snapshots tools: each slash_worker child is its
+    own process — the parent ``max serve`` discovery thread does not populate this registry.
 
     See #61891.
     """
-    from kunomax_cli.mcp_startup import start_background_mcp_discovery, wait_for_mcp_discovery
+    from max_cli.mcp_startup import start_background_mcp_discovery, wait_for_mcp_discovery
     start_background_mcp_discovery(logger=logger, thread_name="slash-worker-mcp-discovery")
     wait_for_mcp_discovery()
 
@@ -108,7 +108,7 @@ def _refuse_skill_slash(command: str) -> None:
         raise SkillSlashRefused(base)
 
 
-def _run(cli: "KunomaxCLI", command: str) -> str:
+def _run(cli: "MaxCLI", command: str) -> str:
     """Run one command; return its captured, ANSI-stripped output.
 
     A command like /prompt or /blueprint parks the composed text on the one-shot
@@ -164,22 +164,22 @@ def main():
     # Passed only by a gateway started before the owned-child update (see the legacy watchdog).
     p.add_argument("--parent-pid", type=int, default=0, help=argparse.SUPPRESS)
     args = p.parse_args()
-    os.environ["KUNOMAX_SESSION_KEY"] = args.session_key
-    os.environ["KUNOMAX_INTERACTIVE"] = "1"
+    os.environ["MAX_SESSION_KEY"] = args.session_key
+    os.environ["MAX_INTERACTIVE"] = "1"
     # Before the heavy cli import, so a legacy parent dying during startup is still noticed.
     _start_legacy_parent_watchdog(args.parent_pid)
-    # Import cli ahead of MCP discovery: importing it loads ~/.kunomax/.env and sets KUNOMAX_QUIET,
+    # Import cli ahead of MCP discovery: importing it loads ~/.max/.env and sets MAX_QUIET,
     # which MCP ``${VAR}`` interpolation in the runtime prep depends on.
-    from cli import KunomaxCLI
+    from cli import MaxCLI
     _prepare_slash_worker_runtime()
 
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         # --provider pins the CLI to the parent agent's resolved provider (a MoA session's virtual
-        # "moa" provider included). Without it KunomaxCLI re-resolves from config and dispatches the
+        # "moa" provider included). Without it MaxCLI re-resolves from config and dispatches the
         # MoA preset NAME to the configured real provider (#57283).
-        cli = KunomaxCLI(model=args.model or None, provider=args.provider or None,
+        cli = MaxCLI(model=args.model or None, provider=args.provider or None,
                         compact=True, resume=args.session_key, verbose=False)
-    if args.base_url:  # a seed, not launch policy: KunomaxCLI seeds the default provider's model.base_url (#141953)
+    if args.base_url:  # a seed, not launch policy: MaxCLI seeds the default provider's model.base_url (#141953)
         cli.base_url = args.base_url
     cli._slash_metrics_surface = None  # the TUI/Desktop client already counted the typed command
     cli.is_slash_worker = True
@@ -209,7 +209,7 @@ def main():
             # Workers persist for the TUI session: release allocator pages at the command boundary like
             # other long-lived gateway processes (trim_memory's shared cooldown coalesces nearby activity).
             try:
-                from kunomax_cli.mem_trim import trim_memory
+                from max_cli.mem_trim import trim_memory
                 trim_memory(reason="slash worker command completion")
             except Exception as exc:
                 # debug, not warning — a persistent failure would repeat every command.

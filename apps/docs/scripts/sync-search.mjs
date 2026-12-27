@@ -52,8 +52,8 @@ export async function searchIndex(source) {
 function publisher() {
   const { GITHUB_EVENT_NAME, GITHUB_REF, GITHUB_REPOSITORY } = process.env;
   if (GITHUB_EVENT_NAME !== 'push' || GITHUB_REF !== 'refs/heads/main'
-    || GITHUB_REPOSITORY !== 'aurotrone/kunomax') {
-    throw new Error('Search publishing requires a push to main in aurotrone/kunomax');
+    || GITHUB_REPOSITORY !== 'aurotrone/max') {
+    throw new Error('Search publishing requires a push to main in aurotrone/max');
   }
   const appId = process.env.NEXT_PUBLIC_ALGOLIA_APP_ID?.trim();
   const key = process.env.ALGOLIA_WRITE_KEY?.trim();

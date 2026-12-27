@@ -50,7 +50,7 @@ export function openDemoLayout(): void {
   startChatOnboardingSolo()
 
   if ($chatOnboardingSolo.get()) {
-    window.kunomaxDesktop?.chatOnboarding?.size('onboarding')
+    window.maxDesktop?.chatOnboarding?.size('onboarding')
   }
 }
 
@@ -73,7 +73,7 @@ function startChatOnboardingSolo(): void {
 /** Leave the demo for the user's own layout at the normal window size. */
 export function endChatOnboardingSolo(): void {
   if ($chatOnboardingSolo.get()) {
-    window.kunomaxDesktop?.chatOnboarding?.size('normal')
+    window.maxDesktop?.chatOnboarding?.size('normal')
   }
 
   $chatOnboardingSolo.set(false)
@@ -85,7 +85,7 @@ export function keepChatOnboardingLayout(): void {
   previousLayout = null
 
   if ($chatOnboardingSolo.get()) {
-    window.kunomaxDesktop?.chatOnboarding?.size('normal')
+    window.maxDesktop?.chatOnboarding?.size('normal')
   }
 
   $chatOnboardingSolo.set(false)
@@ -145,7 +145,7 @@ export function assembleChatOnboarding(id: string, tree: LayoutNode, mode?: Inte
 
   previousLayout = null
 
-  window.kunomaxDesktop?.chatOnboarding?.size('normal')
+  window.maxDesktop?.chatOnboarding?.size('normal')
 
   reconcileLayout(id, tree)
 }

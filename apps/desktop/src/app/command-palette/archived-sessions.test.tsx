@@ -3,16 +3,16 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
-import { listAllProfileSessions, type SessionInfo } from '@/kunomax'
+import type * as MaxApi from '@/max'
+import { listAllProfileSessions, type SessionInfo } from '@/max'
 import { $commandPaletteOpen, closeCommandPalette } from '@/store/command-palette'
 import { stubMenuDomApis } from '@/test/jsdom'
 
 import { CommandPalette } from './index'
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
-  getKunomaxConfigRecord: vi.fn(async () => ({})),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
+  getMaxConfigRecord: vi.fn(async () => ({})),
   listAllProfileSessions: vi.fn()
 }))
 vi.mock('@/themes/context', () => ({

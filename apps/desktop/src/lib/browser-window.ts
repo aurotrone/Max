@@ -1,10 +1,10 @@
-import { LOCAL_CONNECTION_ID, randomUuid } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID, randomUuid } from '@max/shared'
 
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 import { dismissNotification } from '@/store/notifications'
 
 interface BrowserWindowOptions {
-  api: <T>(request: KunomaxApiRequest) => Promise<T>
+  api: <T>(request: MaxApiRequest) => Promise<T>
   basePath: string
   privateSession: boolean
 }
@@ -43,9 +43,9 @@ const HELLO_PARAM = 'hello'
 
 // The pop-out's channels, each named by a randomUuid() (crypto.randomUUID exists only in secure
 // contexts, and a gated host may be served over plain HTTP from another machine). The handoff page
-// (kunomax_cli/web_routers/webapp.py) opens the window channel by the same name.
-const HELLO_CHANNEL_PREFIX = 'kunomax.webapp.hello:'
-const WINDOW_CHANNEL_PREFIX = 'kunomax.webapp.window:'
+// (max_cli/web_routers/webapp.py) opens the window channel by the same name.
+const HELLO_CHANNEL_PREFIX = 'max.webapp.hello:'
+const WINDOW_CHANNEL_PREFIX = 'max.webapp.window:'
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 

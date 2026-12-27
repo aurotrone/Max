@@ -1,4 +1,4 @@
-import { Box, Text, useInput } from '@kunomax/ink'
+import { Box, Text, useInput } from '@max/ink'
 import type {
   ConnectionOperationTarget,
   ConnectionRespondParams,
@@ -7,7 +7,7 @@ import type {
   ConnectionTargetEnvField,
   ConnectionTargetState,
   ConnectorsConnectResult
-} from '@kunomax/shared/gateway-events'
+} from '@max/shared/gateway-events'
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 

@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import {
   $realProfilePromptClaim,
   $realProfilePromptDismissed,
@@ -21,13 +21,13 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn()
 }))
 
-vi.mock('@/kunomax', () => ({
-  saveKunomaxConfigRecord: (config: Record<string, unknown>, profile?: unknown) => mocks.save(config, profile)
+vi.mock('@/max', () => ({
+  saveMaxConfigRecord: (config: Record<string, unknown>, profile?: unknown) => mocks.save(config, profile)
 }))
 
 const promptCopy = {
   title: 'Stay signed in to your sites',
-  body: 'Let Kunomax browse with a snapshot of your default browser profile.',
+  body: 'Let Max browse with a snapshot of your default browser profile.',
   bulletSnapshot: 'Cookies and logins are copied into a managed snapshot.',
   bulletLiveProfile: 'Your live browser profile is never opened directly.',
   bulletLocal: 'Nothing leaves this computer.',
@@ -64,12 +64,12 @@ vi.mock('../../hooks/use-host-support', () => ({
 }))
 
 vi.mock('../../hooks/use-config-record', () => ({
-  kunomaxConfigCacheWriter: () => (config: Record<string, unknown>) => mocks.cache(config),
-  useKunomaxConfigRecord: () => ({ data: mocks.loadedConfig })
+  maxConfigCacheWriter: () => (config: Record<string, unknown>) => mocks.cache(config),
+  useMaxConfigRecord: () => ({ data: mocks.loadedConfig })
 }))
 
-const localConnection = { mode: 'local' } as KunomaxConnection
-const remoteConnection = { mode: 'remote', remoteKind: 'ssh' } as KunomaxConnection
+const localConnection = { mode: 'local' } as MaxConnection
+const remoteConnection = { mode: 'remote', remoteKind: 'ssh' } as MaxConnection
 
 const openGate = {
   claim: 'tab-1',
@@ -89,14 +89,14 @@ describe('shouldOfferRealProfilePrompt', () => {
   it('never offers it for a remote backend (#119398)', () => {
     for (const remoteKind of ['ssh', 'url', 'cloud'] as const) {
       expect(
-        shouldOfferRealProfilePrompt({ ...openGate, connection: { mode: 'remote', remoteKind } as KunomaxConnection })
+        shouldOfferRealProfilePrompt({ ...openGate, connection: { mode: 'remote', remoteKind } as MaxConnection })
       ).toBe(false)
     }
   })
 
   it('fails closed while the connection is unresolved', () => {
     expect(shouldOfferRealProfilePrompt({ ...openGate, connection: null })).toBe(false)
-    expect(shouldOfferRealProfilePrompt({ ...openGate, connection: {} as KunomaxConnection })).toBe(false)
+    expect(shouldOfferRealProfilePrompt({ ...openGate, connection: {} as MaxConnection })).toBe(false)
   })
 
   it('keeps the existing gates', () => {

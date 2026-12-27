@@ -14,8 +14,8 @@ _OS = {"darwin": "macos", "win32": "windows"}
 
 def read_facts(*, facts_source: str = "local", locale: str | None = None) -> Facts:
     """``locale``: the desktop's UI language, preferred over the backend OS locale for wording."""
-    from kunomax_cli.plugin_catalog_presence import onboarding_names
-    from kunomax_platform.host.summary import summary
+    from max_cli.plugin_catalog_presence import onboarding_names
+    from max_platform.host.summary import summary
     from tools.tour_tool import check_tours_enabled
 
     host = summary()
@@ -30,6 +30,6 @@ def read_facts(*, facts_source: str = "local", locale: str | None = None) -> Fac
 def suggested_name() -> str | None:
     """The OS account's real name for the name card. It goes to the card only: the model sees it
     when the user picks it."""
-    from kunomax_platform.host.summary import summary
+    from max_platform.host.summary import summary
 
     return summary()["full_name"]

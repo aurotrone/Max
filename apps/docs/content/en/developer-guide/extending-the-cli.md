@@ -1,12 +1,12 @@
 ---
 sidebar_position: 8
 title: "Extending the CLI"
-description: "Build wrapper CLIs that extend the Kunomax TUI with custom widgets, keybindings, and layout changes"
+description: "Build wrapper CLIs that extend the Max TUI with custom widgets, keybindings, and layout changes"
 ---
 
 # Extending the CLI
 
-Kunomax exposes protected extension hooks on `KunomaxCLI` so wrapper CLIs can add widgets, keybindings, and layout customizations without overriding the `run()` method or the TUI construction in `kunomax_cli/cli_tui_mixin.py` (where these hooks are defined; `KunomaxCLI` in `cli.py` mixes it in). This keeps your extension decoupled from internal changes.
+Max exposes protected extension hooks on `MaxCLI` so wrapper CLIs can add widgets, keybindings, and layout customizations without overriding the `run()` method or the TUI construction in `max_cli/cli_tui_mixin.py` (where these hooks are defined; `MaxCLI` in `cli.py` mixes it in). This keeps your extension decoupled from internal changes.
 
 ## Extension points
 
@@ -26,14 +26,14 @@ The first three are new protected hooks. The last two already existed.
 
 ```python
 #!/usr/bin/env python3
-"""my_cli.py — Example wrapper CLI that extends Kunomax."""
+"""my_cli.py — Example wrapper CLI that extends Max."""
 
-from cli import KunomaxCLI
+from cli import MaxCLI
 from prompt_toolkit.layout import FormattedTextControl, Window
 from prompt_toolkit.filters import Condition
 
 
-class MyCLI(KunomaxCLI):
+class MyCLI(MaxCLI):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -109,7 +109,7 @@ def _get_extra_tui_widgets(self):
 
 ### `_register_extra_tui_keybindings(kb, *, input_area)`
 
-Called after Kunomax registers its own keybindings and before the layout is built. Add your keybindings to `kb`.
+Called after Max registers its own keybindings and before the layout is built. Add your keybindings to `kb`.
 
 ```python
 def _register_extra_tui_keybindings(self, kb, *, input_area):

@@ -1,6 +1,6 @@
-import type { GatewayEvent } from '@kunomax/shared'
+import type { GatewayEvent } from '@max/shared'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import type { ScopedServerRequest } from '@/store/gateway'
 
 /** Hooks the gateway registry (store/gateway.ts) calls into its host. */
@@ -15,11 +15,11 @@ export interface RegistryConfig {
    *  `connectionId` tag the source the same way events are tagged. */
   onServerRequest?: (request: ScopedServerRequest) => void
   onActiveConnectionInvalidated?: (fallbackProfile: string, activationEpoch: number) => void
-  onActiveConnectionChanged?: (connection: KunomaxConnection) => void
+  onActiveConnectionChanged?: (connection: MaxConnection) => void
   /** The descriptor the window primary socket was last published with (the
    *  boot hook's record). The registry hands it back to onActiveConnectionChanged
    *  when the primary is shown again after another descriptor replaced it. */
-  primaryConnection?: () => KunomaxConnection | null
+  primaryConnection?: () => MaxConnection | null
   /**
    * Fires whenever applyActive() moves the active route to a (possibly
    * different) profile — including registry-internal eviction fallbacks

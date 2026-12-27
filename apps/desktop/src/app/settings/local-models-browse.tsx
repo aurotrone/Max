@@ -12,7 +12,7 @@ import {
   listHFRepoFiles,
   searchHFModels,
   sideloadLocalModel
-} from '@/kunomax'
+} from '@/max'
 import { useI18n } from '@/i18n'
 import { Cpu, Download, FolderOpen, Loader2, Search } from '@/lib/icons'
 import {
@@ -26,7 +26,7 @@ import {
   watchLocalRuntimeJobs
 } from '@/store/local-runtime-jobs'
 import { notify, notifyError } from '@/store/notifications'
-import type { LocalRuntimeJob } from '@/types/kunomax'
+import type { LocalRuntimeJob } from '@/types/max'
 
 import { downloadStatusText, gbLabel, LocalModelDownloadActions, ProgressBar } from './local-model-download-progress'
 import { useScopedLocalModelsOwner } from './local-models-owner'
@@ -166,7 +166,7 @@ export function LocalModelsBrowseSection(): ReactElement {
   )
 
   const sideload = useCallback((): void => {
-    window.kunomaxDesktop
+    window.maxDesktop
       .selectPaths({ filters: [{ extensions: ['gguf'], name: 'GGUF models' }], title: copy.sideloadTitle })
       .then((paths: string[]): Promise<void> | undefined => {
         if (!paths.length) {

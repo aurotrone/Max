@@ -8,12 +8,12 @@ import { $activeGatewayProfile } from '@/store/profile'
 // Electron's preload installs the bridge before any renderer module evaluates, so native Desktop
 // starts on `default` even if a page global names another profile.
 vi.hoisted(() => {
-  Object.assign(window, { __KUNOMAX_DASHBOARD_PROFILE__: 'solo', kunomaxDesktop: {} })
+  Object.assign(window, { __MAX_DASHBOARD_PROFILE__: 'solo', maxDesktop: {} })
 })
 
 afterAll(() => {
-  Reflect.deleteProperty(window, '__KUNOMAX_DASHBOARD_PROFILE__')
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
+  Reflect.deleteProperty(window, '__MAX_DASHBOARD_PROFILE__')
+  Reflect.deleteProperty(window, 'maxDesktop')
 })
 
 it('native Desktop starts on default', () => {

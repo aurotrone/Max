@@ -6,8 +6,8 @@
  * on routing.ts, for the owner descriptors it dispatches through.
  */
 
-import * as sdk from '@kunomax/plugin-sdk'
-import { atom, host, queryClient, useQuery, useValue } from '@kunomax/plugin-sdk'
+import * as sdk from '@max/plugin-sdk'
+import { atom, host, queryClient, useQuery, useValue } from '@max/plugin-sdk'
 import type { QueryFunctionContext } from '@tanstack/react-query'
 
 import { isBackfilledFacePng } from './avatar-image'
@@ -329,7 +329,7 @@ interface ProfilesConfigureResult {
   }
 }
 
-/** The bot's `kunomax-bots` namespace as its OWN backend holds it right now. */
+/** The bot's `max-bots` namespace as its OWN backend holds it right now. */
 interface ServerBotMeta {
   meta: StoredBotMeta
   /** Per-key CAS revision; null on gateways that predate `ui_meta_revisions`. */
@@ -360,12 +360,12 @@ async function readServerBotMeta(
     return null
   }
 
-  const meta = row.ui_meta?.['kunomax-bots']
+  const meta = row.ui_meta?.['max-bots']
   const revisions = row.ui_meta_revisions
 
   return {
     meta: meta && typeof meta === 'object' && !Array.isArray(meta) ? (meta as StoredBotMeta) : {},
-    revision: revisions && typeof revisions === 'object' ? Math.max(0, Number(revisions['kunomax-bots'] || 0)) : null
+    revision: revisions && typeof revisions === 'object' ? Math.max(0, Number(revisions['max-bots'] || 0)) : null
   }
 }
 
@@ -396,7 +396,7 @@ async function persistBotMetaPatch(
     const params: Record<string, unknown> = {
       name,
       ui_meta: {
-        'kunomax-bots': {
+        'max-bots': {
           ...base,
           ...fields
         }
@@ -405,7 +405,7 @@ async function persistBotMetaPatch(
 
     if (server.revision !== null) {
       params.ui_meta_expected_revisions = {
-        'kunomax-bots': server.revision
+        'max-bots': server.revision
       }
     }
 
@@ -490,7 +490,7 @@ export function setLocalBotMeta(owner: RosterRow | string, patch: StoredBotMeta)
   return writeLocalBotMeta(key, route, patch)
 }
 
-/** The bot's `kunomax-bots` metadata as its own backend holds it now; null when it does not answer. */
+/** The bot's `max-bots` metadata as its own backend holds it now; null when it does not answer. */
 export async function readBotMetaFromServer(owner: RosterRow | string): Promise<null | StoredBotMeta> {
   const { bot, name, route } = botOwner(owner)
 
@@ -837,7 +837,7 @@ export async function migrateBotMeta(storage: BotMetaStorage | undefined = getPl
 // ── data ─────────────────────────────────────────────────────────────────────
 
 /** True once profiles.list reports the backend injects the bot-to-bot
- *  protocol into the system prompt itself (kunomax-agent bot_mode_probe).
+ *  protocol into the system prompt itself (max-agent bot_mode_probe).
  *  Gates every SOUL.md protocol append below. */
 export let serverInjectsProtocol = false
 
@@ -1048,7 +1048,7 @@ async function fetchRosterSnapshot(
     publish({ ...early, fetchedAt: issuedAt, fleetPending: true })
   }
 
-  // Multi-source desktops (kunomax-agent #86875) also expose the union
+  // Multi-source desktops (max-agent #86875) also expose the union
   // agent roster across every registered connection. Merge agents from
   // OTHER sources in as additional rows. Feature-detected + best-effort:
   // an older Desktop build (no host.agents) or a roster hiccup leaves
@@ -1388,7 +1388,7 @@ export function mergeMultiSourceRoster(
     profiles.push({
       name: profile,
       // A remote row's title/display_name ride the union enumeration; without
-      // them a remote default titled "CoS Bot" only ever tags as @kunomax(-device)
+      // them a remote default titled "CoS Bot" only ever tags as @max(-device)
       // and its title slug is unknown to the composer (#103731).
       ...(agent.profileMetadata || {}),
       handle: agent.handle,
@@ -1462,46 +1462,46 @@ export function mergeMultiSourceRoster(
 /** The @handle users tag a bot with. Multi-source rosters precompute the
  *  handle (bare name, or name-device when the profile exists on several
  *  registered sources) — prefer it when present. The primary profile's
- *  callable alias is 'kunomax' — the mention middleware resolves it back to
+ *  callable alias is 'max' — the mention middleware resolves it back to
  *  'default' — so the word 'default' never surfaces in the UI, unless a real
- *  `kunomax` profile on the same source holds that handle (`claimDefaultHandles`). */
+ *  `max` profile on the same source holds that handle (`claimDefaultHandles`). */
 export function botHandle(name: string, bot?: Partial<RosterRow> | null): string {
-  if (bot?.handle && bot.handle !== name && !(bot.kunomaxHandleTaken && bot.handle === 'kunomax')) {
+  if (bot?.handle && bot.handle !== name && !(bot.maxHandleTaken && bot.handle === 'max')) {
     return bot.handle
   }
 
-  return (name || '').trim().toLowerCase() === 'default' && !bot?.kunomaxHandleTaken ? 'kunomax' : name
+  return (name || '').trim().toLowerCase() === 'default' && !bot?.maxHandleTaken ? 'max' : name
 }
 
-/** The row's own `handle` as a mention form, lowercased. A stale 'kunomax'
- *  handle on a default row whose source has a real 'kunomax' profile is that
+/** The row's own `handle` as a mention form, lowercased. A stale 'max'
+ *  handle on a default row whose source has a real 'max' profile is that
  *  profile's tag, not this row's (same rule as `botHandle`). */
 function claimableRowHandle(bot: Partial<RosterRow>): string {
-  return bot.handle && !(bot.kunomaxHandleTaken && bot.handle === 'kunomax') ? String(bot.handle).toLowerCase() : ''
+  return bot.handle && !(bot.maxHandleTaken && bot.handle === 'max') ? String(bot.handle).toLowerCase() : ''
 }
 
-/** Mark each default row whose source also lists a real `kunomax` profile, so
- *  that profile keeps @kunomax and the roster never shows two (the backend's
+/** Mark each default row whose source also lists a real `max` profile, so
+ *  that profile keeps @max and the roster never shows two (the backend's
  *  `bots/roster_probe._handle` applies the same rule). Rows group by
  *  connection; rows without one are the active source. */
 export function claimDefaultHandles<T extends Partial<RosterRow>>(rows: T[]): T[] {
   const taken = new Set(
-    rows.filter(row => String(row?.name || '').trim() === 'kunomax').map(row => String(row?.connectionId || ''))
+    rows.filter(row => String(row?.name || '').trim() === 'max').map(row => String(row?.connectionId || ''))
   )
 
   return rows.map(row =>
     String(row?.name || '').trim() === 'default' && taken.has(String(row?.connectionId || ''))
-      ? { ...row, kunomaxHandleTaken: true }
+      ? { ...row, maxHandleTaken: true }
       : row
   )
 }
 
 /** Taggable @-forms derived from a bot's friendly names — the core profile
- *  display name (`kunomax profile rename`) and the Bot Mode title. Free text
+ *  display name (`max profile rename`) and the Bot Mode title. Free text
  *  reduces to the mention charset two ways: slugified ("Research Buddy" →
  *  research-buddy, the form autocomplete inserts) and collapsed
- *  (researchbuddy). Reserved tokens are dropped so a bot renamed "Kunomax"
- *  can never hijack the primary profile's @kunomax alias. */
+ *  (researchbuddy). Reserved tokens are dropped so a bot renamed "Max"
+ *  can never hijack the primary profile's @max alias. */
 export function mentionNameForms(value: null | string | undefined): string[] {
   const name = String(value || '')
     .trim()
@@ -1515,7 +1515,7 @@ export function mentionNameForms(value: null | string | undefined): string[] {
   const collapsed = name.replace(/[^a-z0-9_-]+/g, '')
 
   return [...new Set([slug, collapsed])].filter(
-    form => /^[a-z0-9][a-z0-9_-]*$/.test(form) && !['all', 'everyone', 'user', 'default', 'kunomax'].includes(form)
+    form => /^[a-z0-9][a-z0-9_-]*$/.test(form) && !['all', 'everyone', 'user', 'default', 'max'].includes(form)
   )
 }
 
@@ -1545,7 +1545,7 @@ export function botFriendlyNames(bot: Partial<RosterRow> | null | undefined): Ar
 
   const explicitDisplayName = !(bot?.display_name_from_machine && bot?.remoteSource) ? bot?.display_name : null
 
-  return [bot?.ui_meta?.['kunomax-bots']?.title, localTitle, aliasTitle, bot?.title, explicitDisplayName, machineName]
+  return [bot?.ui_meta?.['max-bots']?.title, localTitle, aliasTitle, bot?.title, explicitDisplayName, machineName]
 }
 
 /** The tag autocomplete inserts for a bot: the renamed (friendly) slug when
@@ -1623,7 +1623,7 @@ export function newBotChat(bot: RosterRow) {
     host.notify?.({
       kind: 'error',
       message:
-        getPluginCtx()?.i18n?.t('bot.openAnotherChatUnsupported') ?? 'Update Kunomax Desktop to open another bot chat.'
+        getPluginCtx()?.i18n?.t('bot.openAnotherChatUnsupported') ?? 'Update Max Desktop to open another bot chat.'
     })
 
     return
@@ -1635,7 +1635,7 @@ export function newBotChat(bot: RosterRow) {
     host.notify?.({
       kind: 'error',
       message:
-        getPluginCtx()?.i18n?.t('bot.openAnotherChatUnsupported') ?? 'Update Kunomax Desktop to open another bot chat.'
+        getPluginCtx()?.i18n?.t('bot.openAnotherChatUnsupported') ?? 'Update Max Desktop to open another bot chat.'
     })
 
     return
@@ -1740,8 +1740,8 @@ export function resolveRosterMentions(
     let token = match[2].toLowerCase()
     const connection = (match[3] || '').toLowerCase()
 
-    if (token === 'kunomax') {
-      token = byForm.has('kunomax') ? 'kunomax' : token
+    if (token === 'max') {
+      token = byForm.has('max') ? 'max' : token
     }
 
     const bot = connection

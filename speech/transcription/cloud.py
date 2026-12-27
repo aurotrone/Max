@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 from urllib.parse import urljoin
 
-from kunomax_cli.version_info import kunomax_user_agent
+from max_cli.version_info import max_user_agent
 from utils import is_truthy_value
 from speech.elevenlabs_error import elevenlabs_error_detail
 from speech.transcription.audio import _transcode_audio_for_stt
@@ -38,7 +38,7 @@ _ASR_TEXT_RE = re.compile(
 
 
 def _has_xai_stt_credentials() -> bool:
-    from kunomax_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
+    from max_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
     return bool(resolve_xai_http_credentials().get("api_key"))
 
 
@@ -192,7 +192,7 @@ def _transcribe_openai(
                 create_kwargs["prompt"] = prompt
             with open(path, "rb") as audio_file:
                 return client.audio.transcriptions.create(file=audio_file, **create_kwargs)
-        with tempfile.TemporaryDirectory(prefix="kunomax-stt-") as work_dir:
+        with tempfile.TemporaryDirectory(prefix="max-stt-") as work_dir:
             try:
                 transcription = _create_transcription(file_path)
             except APIStatusError as exc:
@@ -284,24 +284,24 @@ def _transcribe_xai(
     file_path: str, model_name: str, *, language: Optional[str] = None, prompt: Optional[str] = None
 ) -> dict[str, Any]:
     """Transcribe via xAI ``POST /v1/stt`` (multipart). Supports ITN, diarization, word timestamps."""
-    from kunomax_cli.config import get_env_value
+    from max_cli.config import get_env_value
     from speech.transcription.transcriber import _load_stt_config, _resolve_stt_language
-    from kunomax_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
-    from kunomax_cli.auth import _xai_validate_inference_base_url  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
+    from max_cli.auth_xai import resolve_xai_http_credentials  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
+    from max_cli.auth import _xai_validate_inference_base_url  # health: allow PLC0415 -- call-time import keeps the auth stack off this module's import path
     if prompt:
         _log_prompt_unsupported("STT provider 'xai'")
     # STT is API-billed: prefer the explicit XAI_API_KEY over the xAI OAuth/Grok-subscription
     # credential, which may be valid for Grok yet hit spending-limit errors on /v1/stt.
-    # The shared KUNOMAX_XAI_BASE_URL/XAI_BASE_URL pair stays origin-pinned for the key;
+    # The shared MAX_XAI_BASE_URL/XAI_BASE_URL pair stays origin-pinned for the key;
     # stt.xai.base_url / XAI_STT_BASE_URL remain the deliberate per-endpoint overrides below.
     direct_api_key = str(get_env_value("XAI_API_KEY") or "").strip()
-    shared_override = str(get_env_value("KUNOMAX_XAI_BASE_URL") or get_env_value("XAI_BASE_URL") or "")
+    shared_override = str(get_env_value("MAX_XAI_BASE_URL") or get_env_value("XAI_BASE_URL") or "")
     creds = {"provider": "xai", "api_key": direct_api_key,
              "base_url": _xai_validate_inference_base_url(shared_override, fallback=XAI_STT_BASE_URL, allow_grok_proxy=False)
              } if direct_api_key else resolve_xai_http_credentials()
     api_key = str(creds.get("api_key") or "").strip()
     if not api_key:
-        return _error_result("No xAI credentials found. Configure xAI OAuth in `kunomax model` or set XAI_API_KEY")
+        return _error_result("No xAI credentials found. Configure xAI OAuth in `max model` or set XAI_API_KEY")
     stt_config = _load_stt_config()
     xai_config = stt_config.get("xai") or {}
 
@@ -318,7 +318,7 @@ def _transcribe_xai(
 
     def _post() -> Any:
         # Always name the model: xAI moved the server default from 1.0 to 2.0 mid-September and
-        # will retire 1.0, so an omitted field silently changes what Kunomax runs.
+        # will retire 1.0, so an omitted field silently changes what Max runs.
         resolved_model = normalize_xai_stt_model(model_name)
         data: dict[str, str] = {"model": resolved_model}
         if language:
@@ -330,7 +330,7 @@ def _transcribe_xai(
         data.update({flag: "true" for flag, default in flags if is_truthy_value(xai_config.get(flag, default))})
 
         def _post_transcription(bearer: str, endpoint_base_url: str):
-            headers = {"Authorization": f"Bearer {bearer}", "User-Agent": kunomax_user_agent("Kunomax-Agent")}
+            headers = {"Authorization": f"Bearer {bearer}", "User-Agent": max_user_agent("Max-Agent")}
             return _post_audio_multipart(f"{endpoint_base_url}/stt", headers, file_path, data)
 
         response = _post_transcription(api_key, _resolve_base_url(creds))
@@ -358,7 +358,7 @@ def _transcribe_elevenlabs(
     file_path: str, model_name: str, *, language: Optional[str] = None, prompt: Optional[str] = None
 ) -> dict[str, Any]:
     """Transcribe using ElevenLabs Scribe STT API."""
-    from kunomax_cli.config import get_env_value
+    from max_cli.config import get_env_value
     from speech.transcription.transcriber import _load_stt_config, _resolve_provider_key, _resolve_stt_language
     if prompt:
         _log_prompt_unsupported("STT provider 'elevenlabs'")
@@ -392,12 +392,12 @@ def _transcribe_elevenlabs(
 def _transcribe_deepinfra(
     file_path: str, model_name: str, *, language: Optional[str] = None, prompt: Optional[str] = None
 ) -> dict[str, Any]:
-    """Resolve DeepInfra credentials/model (shared ``kunomax_cli.models`` helpers), then delegate to :func:`_transcribe_openai`."""
+    """Resolve DeepInfra credentials/model (shared ``max_cli.models`` helpers), then delegate to :func:`_transcribe_openai`."""
     from speech.transcription.transcriber import _load_stt_config, _resolve_provider_key
     api_key = _resolve_provider_key("DEEPINFRA_API_KEY", "deepinfra")
     if not api_key:
         return _error_result("DEEPINFRA_API_KEY not set")
-    from kunomax_cli.models import deepinfra_base_url, deepinfra_model_ids
+    from max_cli.models import deepinfra_base_url, deepinfra_model_ids
     # ``stt.deepinfra: null`` in YAML yields None, not {} — coalesce.
     base_url = deepinfra_base_url(_get_stt_section(_load_stt_config(), "deepinfra"))
     resolved_model = model_name or next(iter(deepinfra_model_ids("stt")), None)
@@ -409,7 +409,7 @@ def _transcribe_deepinfra(
                               provider_label="deepinfra", language=language, prompt=prompt)
 
 
-# Gemini Transcribe takes the container's own MIME type; extensions Kunomax accepts map onto it.
+# Gemini Transcribe takes the container's own MIME type; extensions Max accepts map onto it.
 _GEMINI_AUDIO_MIME = {".mp3": "audio/mp3", ".mpga": "audio/mpeg", ".mpeg": "audio/mpeg", ".wav": "audio/wav",
                       ".m4a": "audio/m4a", ".mp4": "audio/m4a", ".aac": "audio/aac", ".flac": "audio/flac",
                       ".ogg": "audio/ogg", ".oga": "audio/ogg", ".opus": "audio/opus", ".webm": "audio/webm",

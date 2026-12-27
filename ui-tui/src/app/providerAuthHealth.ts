@@ -1,7 +1,7 @@
 /**
  * Ink TUI projection of the gateway's `provider.auth.changed` event stream.
  *
- * Uses `@kunomax/shared/provider-auth-health` to track per-(profile, provider) state and
+ * Uses `@max/shared/provider-auth-health` to track per-(profile, provider) state and
  * renders stale/restored transitions through the TUI's keyed status-bar notice spine.
  */
 
@@ -12,7 +12,7 @@ import {
   providerAuthBannerKey,
   type ProviderAuthHealthEntry,
   type ProviderAuthHealthState
-} from '@kunomax/shared/provider-auth-health'
+} from '@max/shared/provider-auth-health'
 
 export interface TuiNoticeSink {
   clearNotice: (key: string | undefined) => void

@@ -2,7 +2,7 @@
 import { expect, test } from 'vitest'
 
 import { CanonicalDesktopProtocol } from './canonical-protocol'
-import { KunomaxGateway } from './client'
+import { MaxGateway } from './client'
 
 // The desktop's model-option pill (Effort / Fast) writes `config.set key=reasoning`, which the
 // canonical protocol sends as `session.mutate operation=reasoning` fenced by the session's
@@ -74,7 +74,7 @@ test('a lost session.updated broadcast leaves the next option edit acceptable to
   await new Promise<void>(resolve => server.once('listening', resolve))
 
   // The owner's real fence: a mutation whose expected_generation is behind is refused
-  // `stale_generation` (kunomax_state_runtime.py::mutate_runtime_session), and the accepted
+  // `stale_generation` (max_state_runtime.py::mutate_runtime_session), and the accepted
   // mutation raises both counters. Nothing here broadcasts `session.updated`.
   const state = { revision: 0, generation: 0 }
 
@@ -122,7 +122,7 @@ test('a lost session.updated broadcast leaves the next option edit acceptable to
     })
   })
 
-  const client = new KunomaxGateway()
+  const client = new MaxGateway()
 
   try {
     const address = server.address() as { port: number }

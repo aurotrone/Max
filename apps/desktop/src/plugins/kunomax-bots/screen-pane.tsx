@@ -21,8 +21,8 @@ import {
   onBrowserZoomSettled,
   Tip,
   useValue
-} from '@kunomax/plugin-sdk'
-import type { RpcEvent } from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
+import type { RpcEvent } from '@max/plugin-sdk'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useBots } from './i18n'
@@ -345,7 +345,7 @@ export function BotScreenPane({ bot }: { bot: RosterRow }) {
           closeCode = event.code
         })
         const priorBodyChildren =
-          document.documentElement.dataset.kunomaxDesktopHost === 'browser' ? new Set(document.body.children) : null
+          document.documentElement.dataset.maxDesktopHost === 'browser' ? new Set(document.body.children) : null
         const client = new Rfb(canvasHost.current, ws, { shared: true })
         client.scaleViewport = true
         client.resizeSession = false
@@ -515,7 +515,7 @@ export function BotScreenPane({ bot }: { bot: RosterRow }) {
   )
 
   if (state?.unavailable) {
-    // A managed (Kunomax Cloud) backend cannot be self-updated: its release is the platform's
+    // A managed (Max Cloud) backend cannot be self-updated: its release is the platform's
     // choice, so say Screen has not reached it yet instead of an update instruction (#120852).
     const description = isManagedBackend(bot) ? t.screen.portalUnavailableManaged : t.screen.portalUnavailable
 

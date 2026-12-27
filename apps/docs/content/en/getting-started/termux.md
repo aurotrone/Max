@@ -1,10 +1,10 @@
 ---
 sidebar_position: 3
 title: "Android / Termux"
-description: "Install Kunomax Agent on Android from its signed Termux APT repository"
+description: "Install Max Agent on Android from its signed Termux APT repository"
 ---
 
-# Kunomax on Android with Termux
+# Max on Android with Termux
 
 :::danger[Termux is currently broken]
 The Termux package does not work reliably right now. A fix is in progress and
@@ -13,21 +13,21 @@ does not run. No stable Termux release has been published yet, so the steps
 use the `canary` channel; the `stable` URLs return 404.
 :::
 
-The Termux package runs Kunomax on **aarch64 (arm64-v8a)** Android devices.
+The Termux package runs Max on **aarch64 (arm64-v8a)** Android devices.
 APT packages are published under
-`https://assets.kunomax.cc.cd/releases/termux/<channel>`.
+`https://assets.max.cc.cd/releases/termux/<channel>`.
 Only the `canary` channel is published right now:
 
 | Channel | APT suite | Contents |
 | --- | --- | --- |
-| `canary` | `kunomax-canary` | Prerelease builds from canary tags; versions carry `~canary.<timestamp>` |
+| `canary` | `max-canary` | Prerelease builds from canary tags; versions carry `~canary.<timestamp>` |
 
-The steps below use `canary`. The `stable` channel (`kunomax-stable` suite
+The steps below use `canary`. The `stable` channel (`max-stable` suite
 with tagged `vMAJOR.MINOR.PATCH` releases) is not published yet. Both
 channels are signed with the same key.
 
 The package includes Python, Node.js, npm, uv, ripgrep, ffmpeg, and their runtime libraries.
-The first `kunomax dashboard` downloads pnpm and installs the web UI's JavaScript dependencies.
+The first `max dashboard` downloads pnpm and installs the web UI's JavaScript dependencies.
 CI builds the native Python wheels and the TUI before it creates the package.
 The device does not compile core dependencies or assemble its base Python
 environment during installation. The package uses Python 3.14 with the bionic
@@ -53,14 +53,14 @@ Do not use the desktop/server `install.sh` or a glibc Linux archive on this targ
    ```bash
    mkdir -p "$PREFIX/etc/apt/keyrings"
    curl -fsSL \
-     https://assets.kunomax.cc.cd/releases/termux/canary/key.asc \
-     -o "$PREFIX/etc/apt/keyrings/kunomax-agent.asc"
+     https://assets.max.cc.cd/releases/termux/canary/key.asc \
+     -o "$PREFIX/etc/apt/keyrings/max-agent.asc"
    ```
 
 3. Verify its primary fingerprint:
 
    ```bash
-   gpg --show-keys --with-fingerprint "$PREFIX/etc/apt/keyrings/kunomax-agent.asc"
+   gpg --show-keys --with-fingerprint "$PREFIX/etc/apt/keyrings/max-agent.asc"
    ```
 
    The repository key fingerprint is:
@@ -75,48 +75,48 @@ Do not use the desktop/server `install.sh` or a glibc Linux archive on this targ
 
    ```bash
    printf '%s\n' \
-     "deb [signed-by=$PREFIX/etc/apt/keyrings/kunomax-agent.asc] https://assets.kunomax.cc.cd/releases/termux/canary kunomax-canary main" \
-     > "$PREFIX/etc/apt/sources.list.d/kunomax-agent.list"
+     "deb [signed-by=$PREFIX/etc/apt/keyrings/max-agent.asc] https://assets.max.cc.cd/releases/termux/canary max-canary main" \
+     > "$PREFIX/etc/apt/sources.list.d/max-agent.list"
    ```
 
-5. Install Kunomax:
+5. Install Max:
 
    ```bash
    pkg update
-   pkg install kunomax-agent
+   pkg install max-agent
    ```
 
 6. Configure a provider, then start the TUI:
 
    ```bash
-   kunomax setup
-   kunomax --tui
+   max setup
+   max --tui
    ```
 
-The `kunomax`, `kunomax-agent`, and `kunomax-acp` commands use the packaged runtimes.
+The `max`, `max-agent`, and `max-acp` commands use the packaged runtimes.
 They do not require Termux's `python` or `nodejs` packages.
 
 ## Files and updates
 
 | Contents | Location |
 | --- | --- |
-| Package files | `$PREFIX/lib/kunomax-agent/` |
-| Command symlinks | `$PREFIX/bin/kunomax`, `$PREFIX/bin/kunomax-agent`, `$PREFIX/bin/kunomax-acp` |
-| Configuration and user data | `~/.kunomax/`, or the selected `KUNOMAX_HOME` |
+| Package files | `$PREFIX/lib/max-agent/` |
+| Command symlinks | `$PREFIX/bin/max`, `$PREFIX/bin/max-agent`, `$PREFIX/bin/max-acp` |
+| Configuration and user data | `~/.max/`, or the selected `MAX_HOME` |
 
 Update through APT:
 
 ```bash
 pkg update
-pkg upgrade kunomax-agent
+pkg upgrade max-agent
 ```
 
-`kunomax update` refuses to modify an APT-owned installation.
+`max update` refuses to modify an APT-owned installation.
 It prints the package-manager command instead.
 Canary versions contain `~canary.<timestamp>` and sort before the corresponding
 stable version. Each suite only lists its own channel's packages; to move
-between channels (once stable is published), edit the channel path and suite in `kunomax-agent.list`, then
-`pkg update && pkg upgrade kunomax-agent`.
+between channels (once stable is published), edit the channel path and suite in `max-agent.list`, then
+`pkg update && pkg upgrade max-agent`.
 
 ## Gateway
 
@@ -124,14 +124,14 @@ This APT installation does not use systemd, launchd, or Windows Scheduled Tasks.
 Run the gateway in a Termux session:
 
 ```bash
-kunomax gateway run
+max gateway run
 ```
 
 For a background process:
 
 ```bash
-mkdir -p "${KUNOMAX_HOME:-$HOME/.kunomax}/logs"
-nohup kunomax gateway run >> "${KUNOMAX_HOME:-$HOME/.kunomax}/logs/gateway.log" 2>&1 &
+mkdir -p "${MAX_HOME:-$HOME/.max}/logs"
+nohup max gateway run >> "${MAX_HOME:-$HOME/.max}/logs/gateway.log" 2>&1 &
 ```
 
 :::warning[Android process limits]
@@ -161,7 +161,7 @@ or skill gated only to `linux` is not automatically available on Android.
 ## Uninstall
 
 ```bash
-pkg uninstall kunomax-agent
+pkg uninstall max-agent
 ```
 
 APT removes the package and its command symlinks. It preserves your configuration, sessions, skills, and memories.
@@ -171,7 +171,7 @@ APT removes the package and its command symlinks. It preserves your configuratio
 - **Package not found:** verify the repository entry, then run `pkg update`.
 - **Signature error:** verify the public key fingerprint. Do not use an unsigned repository or bypass the error.
 - **Missing command:** verify that `$PREFIX/bin` is on `PATH`, or reinstall the package.
-- **Missing library or TUI bundle:** report `kunomax --version` and the complete error. The core package must not require a local rebuild.
+- **Missing library or TUI bundle:** report `max --version` and the complete error. The core package must not require a local rebuild.
 - **Gateway stops with the screen off:** review Android's battery and background-process limits.
 
-For general diagnostics, run `kunomax doctor`.
+For general diagnostics, run `max doctor`.

@@ -20,7 +20,7 @@ import {
   userDeviceDeclaration,
   type UserDeviceMode,
   type UserDeviceState
-} from '@kunomax/shared'
+} from '@max/shared'
 import { atom } from 'nanostores'
 
 import { hostHas } from '@/lib/host-capabilities'
@@ -33,7 +33,7 @@ import { respondToServerRequest } from './server-requests'
 export const $userDevice = atom<UserDeviceState | null>(null)
 
 export function userDeviceBridge(): UserDeviceBridge | undefined {
-  return hostHas('userDeviceExecution') ? window.kunomaxDesktop?.userDevice : undefined
+  return hostHas('userDeviceExecution') ? window.maxDesktop?.userDevice : undefined
 }
 
 interface DeviceDeclarer {

@@ -84,7 +84,7 @@ describe('useComposerDraft — attachment scope stays coherent with the committe
     }
 
     rotateFreshDraftKey()
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
     vi.unstubAllGlobals()
     $connection.set(null)
   })
@@ -179,11 +179,11 @@ describe('useComposerDraft — attachment scope stays coherent with the committe
       id: 'file:new',
       kind: 'file',
       label: 'new.txt',
-      path: '/srv/kunomax/profiles/owner/uploads/new.txt',
+      path: '/srv/max/profiles/owner/uploads/new.txt',
       stagedUpload: {
         install_id: '11111111111111111111111111111111',
-        path: '/srv/kunomax/profiles/owner/uploads/new.txt',
-        profile_home: '/srv/kunomax/profiles/owner'
+        path: '/srv/max/profiles/owner/uploads/new.txt',
+        profile_home: '/srv/max/profiles/owner'
       },
       titlePreview: 'Pasted text used to title the new session'
     }
@@ -386,7 +386,7 @@ describe('useComposerDraft — attachment scope stays coherent with the committe
       finishFirst = resolve
     })
     Object.assign(window, {
-      kunomaxDesktop: {
+      maxDesktop: {
         saveClipboardImage: vi.fn().mockReturnValueOnce(first).mockResolvedValue('B.png'),
         readFileDataUrl: async () => ''
       }
@@ -415,9 +415,9 @@ describe('useComposerDraft — attachment scope stays coherent with the committe
 
     ;(
       window as unknown as {
-        kunomaxDesktop: { readFileDataUrl: typeof readFileDataUrl }
+        maxDesktop: { readFileDataUrl: typeof readFileDataUrl }
       }
-    ).kunomaxDesktop = { readFileDataUrl }
+    ).maxDesktop = { readFileDataUrl }
 
     let resolveBitmap!: (bitmap: { close: () => void; height: number; width: number }) => void
 
@@ -947,7 +947,7 @@ describe('useComposerDraft — touch never re-enters the editor on its own', () 
 
   beforeEach(() => {
     // Touch handling is the browser-hosted Desktop's.
-    window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    window.document.documentElement.dataset.maxDesktopHost = 'browser'
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
   })
 
@@ -957,7 +957,7 @@ describe('useComposerDraft — touch never re-enters the editor on its own', () 
     clearSessionDraft('touch-clear')
     mainComposerScope.clear()
     markActiveComposer('main')
-    delete window.document.documentElement.dataset.kunomaxDesktopHost
+    delete window.document.documentElement.dataset.maxDesktopHost
     vi.unstubAllGlobals()
   })
 

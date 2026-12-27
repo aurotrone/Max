@@ -34,13 +34,13 @@ describe('displayName inherits a real machine name for the default bot', () => {
     expect(displayName(row({ connectionLabel: 'Spark', remoteSource: true }), null)).toBe('Spark')
   })
 
-  it('leaves the untouched default as Kunomax on a generic or address/host-derived label', () => {
-    expect(displayName(row({ connectionLabel: 'This device' }), null)).toBe('Kunomax')
-    expect(displayName(row({ connectionLabel: '10.0.0.5:9119', remoteSource: true }), null)).toBe('Kunomax')
-    expect(displayName(row({ connectionLabel: 'box.example.com' }), null)).toBe('Kunomax')
-    expect(displayName(row({ connectionLabel: 'spark.tailnet-1234.ts.net' }), null)).toBe('Kunomax')
-    expect(displayName(row({ connectionLabel: 'teknium@vps' }), null)).toBe('Kunomax')
-    expect(displayName(row({}))).toBe('Kunomax')
+  it('leaves the untouched default as Max on a generic or address/host-derived label', () => {
+    expect(displayName(row({ connectionLabel: 'This device' }), null)).toBe('Max')
+    expect(displayName(row({ connectionLabel: '10.0.0.5:9119', remoteSource: true }), null)).toBe('Max')
+    expect(displayName(row({ connectionLabel: 'box.example.com' }), null)).toBe('Max')
+    expect(displayName(row({ connectionLabel: 'spark.tailnet-1234.ts.net' }), null)).toBe('Max')
+    expect(displayName(row({ connectionLabel: 'teknium@vps' }), null)).toBe('Max')
+    expect(displayName(row({}))).toBe('Max')
   })
   it('never lets a machine name replace an explicit title, display name, or alias', () => {
     expect(displayName(row({ connectionLabel: 'Spark' }), { title: 'Concierge' })).toBe('Concierge')

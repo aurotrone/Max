@@ -20,12 +20,12 @@ import { createConditionalGet } from "./api-conditional";
 
 beforeEach(() => {
   __resetConditionalCacheForTests();
-  Object.defineProperty(window, "__KUNOMAX_SESSION_TOKEN__", {
+  Object.defineProperty(window, "__MAX_SESSION_TOKEN__", {
     configurable: true,
     value: "test-token",
     writable: true,
   });
-  Object.defineProperty(window, "__KUNOMAX_AUTH_REQUIRED__", {
+  Object.defineProperty(window, "__MAX_AUTH_REQUIRED__", {
     configurable: true,
     value: false,
     writable: true,

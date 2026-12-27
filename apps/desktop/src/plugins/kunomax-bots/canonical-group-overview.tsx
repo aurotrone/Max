@@ -1,4 +1,4 @@
-import * as sdk from '@kunomax/plugin-sdk'
+import * as sdk from '@max/plugin-sdk'
 import {
   $artifactRegistry,
   AgentOrb,
@@ -15,7 +15,7 @@ import {
   Tip,
   useChatItemsCopy,
   useValue
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 import { useMemo, useState } from 'react'
 
 import { downloadCanonicalAttachment } from './canonical-attachment-download'

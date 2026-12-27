@@ -11,8 +11,8 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import type { KunomaxConnection } from '@/global'
-import { saveKunomaxConfigRecord } from '@/kunomax'
+import type { MaxConnection } from '@/global'
+import { saveMaxConfigRecord } from '@/max'
 import { useI18n } from '@/i18n'
 import { Check, Globe } from '@/lib/icons'
 import { claimPreviewSigninsSync, syncPreviewSignins } from '@/lib/preview-signins'
@@ -26,7 +26,7 @@ import {
 } from '@/store/real-profile-consent'
 import { $connection } from '@/store/session'
 
-import { kunomaxConfigCacheWriter, useKunomaxConfigRecord } from '../../hooks/use-config-record'
+import { maxConfigCacheWriter, useMaxConfigRecord } from '../../hooks/use-config-record'
 import { useHostSupport } from '../../hooks/use-host-support'
 
 interface RealProfileConsentDialogProps {
@@ -38,7 +38,7 @@ interface RealProfileConsentDialogProps {
 interface RealProfilePromptGate {
   claim: null | string
   configLoaded: boolean
-  connection: KunomaxConnection | null
+  connection: MaxConnection | null
   dismissed: boolean
   enabled: boolean
   muted: boolean
@@ -94,9 +94,9 @@ export function RealProfileConsentDialog({ tabId }: RealProfileConsentDialogProp
   const muted = useStore($realProfilePromptMuted)
   const claim = useStore($realProfilePromptClaim)
   const connection = useStore($connection)
-  const { data: config, writeScope } = useKunomaxConfigRecord()
+  const { data: config, writeScope } = useMaxConfigRecord()
   const hostSupport = useHostSupport()
-  const setConfig = kunomaxConfigCacheWriter()
+  const setConfig = maxConfigCacheWriter()
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -127,7 +127,7 @@ export function RealProfileConsentDialog({ tabId }: RealProfileConsentDialogProp
     try {
       // Sparse patch: PUT /api/config deep-merges, and echoing the cached
       // snapshot would overwrite keys other surfaces changed since it loaded.
-      await saveKunomaxConfigRecord({ browser: { use_real_profile: true } }, writeScope)
+      await saveMaxConfigRecord({ browser: { use_real_profile: true } }, writeScope)
 
       notify({ kind: 'info', title: copy.enabledTitle, message: copy.enabledMessage })
       // After the save, so the backend's own consent check sees it: signs this Browser tab in too.

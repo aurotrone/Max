@@ -7,7 +7,7 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } 
 import { AppContextMenu } from './app-context-menu'
 import { $contextMenu } from './store'
 
-const desktopDescriptor = Object.getOwnPropertyDescriptor(window, 'kunomaxDesktop')
+const desktopDescriptor = Object.getOwnPropertyDescriptor(window, 'maxDesktop')
 const editableDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'isContentEditable')
 
 function setup() {
@@ -20,7 +20,7 @@ function setup() {
       return !!host && host.getAttribute('contenteditable') !== 'false'
     }
   })
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: { writeClipboard: vi.fn().mockResolvedValue(true) }
   })
@@ -77,9 +77,9 @@ function reset() {
   vi.restoreAllMocks()
 
   if (desktopDescriptor) {
-    Object.defineProperty(window, 'kunomaxDesktop', desktopDescriptor)
+    Object.defineProperty(window, 'maxDesktop', desktopDescriptor)
   } else {
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
   }
 
   if (editableDescriptor) {
@@ -127,7 +127,7 @@ it('the pane fallback serves clicked content without taking explicit or unrelate
 
     if (copy && item) {
       fireEvent.click(item)
-      expect.soft(window.kunomaxDesktop.writeClipboard, context).toHaveBeenCalledWith('transcript words')
+      expect.soft(window.maxDesktop.writeClipboard, context).toHaveBeenCalledWith('transcript words')
     }
 
     reset()

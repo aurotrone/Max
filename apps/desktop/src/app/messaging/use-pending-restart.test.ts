@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 
 const runGatewayRestart = vi.fn(async (..._args: unknown[]) => true)
 

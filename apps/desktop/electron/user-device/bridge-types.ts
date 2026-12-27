@@ -1,4 +1,4 @@
-// window.kunomaxDesktop.userDevice: the preload surface over kunomax:user-device:*.
+// window.maxDesktop.userDevice: the preload surface over max:user-device:*.
 import type {
   DeviceAuthorizeRequestParams,
   DeviceCancelRequestParams,

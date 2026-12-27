@@ -2,14 +2,14 @@ name: muster
 repo: https://github.com/jollyroger1480/muster
 sha: d02a2d4775ff6cee77b686101f0778d8e13e15eb
 description: >-
-  See what your AI helpers are actually doing. Every worker kunomax starts shows
+  See what your AI helpers are actually doing. Every worker max starts shows
   up live in one pane: working, stuck (silent too long), failing on repeat, or
-  gone (kunomax crashed). Stop a stuck one or send it a message with one click.
+  gone (max crashed). Stop a stuck one or send it a message with one click.
   Start your own helpers with muster_fanout. /muster-digest reports status,
   spend and the decisions you need; scheduled Fleet watch + Morning report
   blueprints speak up only when something needs you. No network, no setup.
 maintainer: jollyroger1480
-requires_kunomax: ">=0.22.5"
+requires_max: ">=0.22.5"
 tier: community
 category: tools
 docs_url: https://github.com/jollyroger1480/muster#readme

@@ -11,17 +11,17 @@ test('a first-run bootstrap-needed remote apply connects without ensuring or boo
   const gate = createFirstRunSetupGate({ stuckAfterMs: 0 })
 
   const bootstrapBackend = {
-    activeRoot: '/tmp/kunomax-home/kunomax-agent',
+    activeRoot: '/tmp/max-home/max-agent',
     kind: 'bootstrap-needed',
     platform: 'linux'
   }
 
   const candidateRemote = {
     authMode: 'token',
-    baseUrl: 'https://gateway.example.com/kunomax',
+    baseUrl: 'https://gateway.example.com/max',
     source: 'settings',
     token: 'secret',
-    wsUrl: 'wss://gateway.example.com/kunomax/api/ws?token=secret'
+    wsUrl: 'wss://gateway.example.com/max/api/ws?token=secret'
   }
 
   let savedRemote: typeof candidateRemote | null = null
@@ -33,7 +33,7 @@ test('a first-run bootstrap-needed remote apply connects without ensuring or boo
   const ensureLocalRuntime = vi.fn(async backend => {
     await runBootstrap()
 
-    return { ...backend, command: 'kunomax' }
+    return { ...backend, command: 'max' }
   })
 
   const teardownPrimaryBackend = vi.fn(async () => {})

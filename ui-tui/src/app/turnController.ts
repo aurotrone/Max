@@ -1,5 +1,5 @@
-import type { MessageCompletePayload, SubagentEventPayload, ToolLabel } from '@kunomax/shared/gateway-events'
-import type { SessionInterruptResponse } from '@kunomax/shared/gateway-types'
+import type { MessageCompletePayload, SubagentEventPayload, ToolLabel } from '@max/shared/gateway-events'
+import type { SessionInterruptResponse } from '@max/shared/gateway-types'
 
 import {
   REASONING_PULSE_MS,

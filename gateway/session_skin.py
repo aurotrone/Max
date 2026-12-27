@@ -16,10 +16,10 @@ def resolved_skin() -> dict:
     """``resolve_skin()``'s dict for the profile in scope (the dispatcher's ``owner_scope``); ``{}``
     when the skin engine fails, which the client treats as the default theme, as main did."""
     try:
-        from kunomax_cli.config_effective import load_user_config_effective
-        from kunomax_cli.skin_engine import get_active_skin, init_skin_from_config
-        from kunomax_constants import get_kunomax_home
-        init_skin_from_config(load_user_config_effective(get_kunomax_home() / "config.yaml"))
+        from max_cli.config_effective import load_user_config_effective
+        from max_cli.skin_engine import get_active_skin, init_skin_from_config
+        from max_constants import get_max_home
+        init_skin_from_config(load_user_config_effective(get_max_home() / "config.yaml"))
         skin = get_active_skin()
         return {
             "name": skin.name, "colors": skin.colors,

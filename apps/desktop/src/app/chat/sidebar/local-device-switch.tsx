@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 
 import { $firstRunRemoteSetupOpen } from '@/components/shell-modal-hosts'
 import { useI18n } from '@/i18n'
@@ -13,7 +13,7 @@ export interface LocalDeviceTarget {
 }
 
 /**
- * Gate picking This device on Kunomax actually being installed here. Only a
+ * Gate picking This device on Max actually being installed here. Only a
  * click that would start the installer confirms, and it offers Connect to
  * existing inline so the click cannot fall through into runBootstrap. An
  * installed runtime is just another connected gateway: no prompt.

@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const request = vi.hoisted(() => vi.fn())
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { pluginSdkMock, createGroupGateway } = await import('./group-test-utils')
   const gateway = createGroupGateway()
   const { en } = await import('@/i18n/en')
@@ -23,9 +23,9 @@ vi.mock('@kunomax/plugin-sdk', async () => {
 
 import { CanonicalGroupWorkspace } from './canonical-group-workspace'
 
-const originalDesktop = window.kunomaxDesktop
-beforeEach(() => { Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, writable: true, value: undefined }) })
-afterEach(() => { cleanup(); request.mockReset(); localStorage.clear(); window.kunomaxDesktop = originalDesktop })
+const originalDesktop = window.maxDesktop
+beforeEach(() => { Object.defineProperty(window, 'maxDesktop', { configurable: true, writable: true, value: undefined }) })
+afterEach(() => { cleanup(); request.mockReset(); localStorage.clear(); window.maxDesktop = originalDesktop })
 
 it('badges the room lead on its header chip when the room routes through a lead', async () => {
   const binding = { connectionId: 'local', profile: 'team', roomId: 'lead-room' }

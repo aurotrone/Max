@@ -1,4 +1,4 @@
-import { Button, cn, Codicon, GHOST_ICON_BTN, randomUuid, Tip } from '@kunomax/plugin-sdk'
+import { Button, cn, Codicon, GHOST_ICON_BTN, randomUuid, Tip } from '@max/plugin-sdk'
 import { type Ref, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 
 import { downloadCanonicalAttachment } from './canonical-attachment-download'

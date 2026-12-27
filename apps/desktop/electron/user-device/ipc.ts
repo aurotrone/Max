@@ -1,4 +1,4 @@
-// The kunomax:user-device:* IPC surface: an agent's settings page reads/sets
+// The max:user-device:* IPC surface: an agent's settings page reads/sets
 // that agent's mode and the renderer relays the four `device.*` server requests
 // (with the agent each came from). Main owns the authority (see authority.ts); a mode change is broadcast
 // so every window re-declares on its remote connections.
@@ -24,11 +24,11 @@ import { type DescriptorHost, detectDeviceFacts, type DeviceFacts, realDescripto
 import { runDeviceExec } from './executor'
 import { readUserDeviceSettings, USER_DEVICE_SETTINGS_FILE, writeUserDeviceSettings } from './settings'
 
-export const USER_DEVICE_CHANGED_CHANNEL = 'kunomax:user-device:changed'
+export const USER_DEVICE_CHANGED_CHANNEL = 'max:user-device:changed'
 
 /**
  * Never hand the agent the app's secrets or the package manager's dev env: anything named like a
- * credential (tokens, secrets, passwords, keys), the app's own KUNOMAX_* settings (the remote
+ * credential (tokens, secrets, passwords, keys), the app's own MAX_* settings (the remote
  * connection token among them), and npm/pnpm/Electron launch state. PATH, HOME, locale stay.
  */
 const STRIPPED_ENV = [
@@ -38,7 +38,7 @@ const STRIPPED_ENV = [
   /PASSWD/i,
   /CREDENTIAL/i,
   /_KEY$/i,
-  /^KUNOMAX_/i,
+  /^MAX_/i,
   /^npm_config_/i,
   /^npm_package_/i,
   /^pnpm_config_/i,
@@ -69,7 +69,7 @@ export function deviceExecEnv(
 }
 
 export interface UserDeviceIpcDeps {
-  kunomaxHome: string
+  maxHome: string
   findOnPath: (command: string) => null | string
   /** A bundled (Store/MSIX) payload's tools dir, whose Git is a Git Bash candidate. */
   bundledToolsDir?: null | string
@@ -96,7 +96,7 @@ export function registerUserDeviceIpc(deps: UserDeviceIpcDeps): UserDeviceIpcApi
         appVersion: app.getVersion(),
         bundledToolsDir: deps.bundledToolsDir,
         findOnPath: deps.findOnPath,
-        kunomaxToolsDirs: kunomaxToolsDirs(deps.kunomaxHome, process.env, isWindows)
+        maxToolsDirs: maxToolsDirs(deps.maxHome, process.env, isWindows)
       }))
 
   // Detection spawns sw_vers and walks tool dirs: once, on first use.
@@ -116,7 +116,7 @@ export function registerUserDeviceIpc(deps: UserDeviceIpcDeps): UserDeviceIpcApi
 
   const state = (): UserDeviceState => ({ agents: authority.agents, descriptor: currentFacts().descriptor })
 
-  ipcMain.handle('kunomax:user-device:state', () => state())
+  ipcMain.handle('max:user-device:state', () => state())
 
   // Saved first: a failed save rejects with nothing changed here either, as the renderer shows it.
   const save = (agents: Record<string, UserDeviceMode>, apply: () => void) => {
@@ -133,7 +133,7 @@ export function registerUserDeviceIpc(deps: UserDeviceIpcDeps): UserDeviceIpcApi
     }
   }
 
-  ipcMain.handle('kunomax:user-device:set-mode', (_event, rawAgent: unknown, mode: unknown) => {
+  ipcMain.handle('max:user-device:set-mode', (_event, rawAgent: unknown, mode: unknown) => {
     const target = namedAgent(rawAgent)
 
     if (isUserDeviceMode(mode) && target && mode !== authority.modeFor(target)) {
@@ -145,7 +145,7 @@ export function registerUserDeviceIpc(deps: UserDeviceIpcDeps): UserDeviceIpcApi
   })
 
   // Deleted: a later agent under the same name starts on the default. Renamed: the setting follows it.
-  ipcMain.handle('kunomax:user-device:forget-agent', (_event, rawAgent: unknown, rawRenamed: unknown) => {
+  ipcMain.handle('max:user-device:forget-agent', (_event, rawAgent: unknown, rawRenamed: unknown) => {
     const target = namedAgent(rawAgent)
 
     if (!target) {
@@ -166,16 +166,16 @@ export function registerUserDeviceIpc(deps: UserDeviceIpcDeps): UserDeviceIpcApi
   // The owner is the profile the backend named on the request, never the agent on screen (requestUserDeviceAgent).
   const owner = (rawAgent: unknown, params: unknown) => requestUserDeviceAgent(connectionOf(rawAgent), params)
 
-  ipcMain.handle('kunomax:user-device:authorize', (_event, params, rawAgent: unknown, consented: unknown) =>
+  ipcMain.handle('max:user-device:authorize', (_event, params, rawAgent: unknown, consented: unknown) =>
     authority.authorize(params, owner(rawAgent, params), consented === true)
   )
-  ipcMain.handle('kunomax:user-device:exec', (_event, params, rawAgent: unknown) =>
+  ipcMain.handle('max:user-device:exec', (_event, params, rawAgent: unknown) =>
     authority.exec(params, owner(rawAgent, params))
   )
-  ipcMain.handle('kunomax:user-device:cancel', (_event, params, rawAgent: unknown) =>
+  ipcMain.handle('max:user-device:cancel', (_event, params, rawAgent: unknown) =>
     authority.cancel(params, owner(rawAgent, params))
   )
-  ipcMain.handle('kunomax:user-device:release', (_event, params, rawAgent: unknown) =>
+  ipcMain.handle('max:user-device:release', (_event, params, rawAgent: unknown) =>
     authority.release(params, owner(rawAgent, params))
   )
 
@@ -220,12 +220,12 @@ function namedAgent(raw: unknown): null | UserDeviceAgent {
   return profile ? { connectionId: connectionOf(raw), profile } : null
 }
 
-/** Where PM installs tools for this user: `<kunomax home>/tools`, plus `%LOCALAPPDATA%\kunomax\tools` on Windows. */
-export function kunomaxToolsDirs(kunomaxHome: string, env: NodeJS.ProcessEnv, isWindows: boolean): string[] {
-  const dirs = [path.join(kunomaxHome, 'tools')]
+/** Where PM installs tools for this user: `<max home>/tools`, plus `%LOCALAPPDATA%\max\tools` on Windows. */
+export function maxToolsDirs(maxHome: string, env: NodeJS.ProcessEnv, isWindows: boolean): string[] {
+  const dirs = [path.join(maxHome, 'tools')]
 
   if (isWindows && env.LOCALAPPDATA) {
-    dirs.push(path.join(env.LOCALAPPDATA, 'kunomax', 'tools'))
+    dirs.push(path.join(env.LOCALAPPDATA, 'max', 'tools'))
   }
 
   return dirs.filter((dir, index) => dirs.indexOf(dir) === index && fs.existsSync(dir))

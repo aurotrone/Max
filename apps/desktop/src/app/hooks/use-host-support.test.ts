@@ -4,14 +4,14 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { createElement, type ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
-import { getStatus } from '@/kunomax'
-import type { StatusResponse } from '@/types/kunomax'
+import type * as MaxApi from '@/max'
+import { getStatus } from '@/max'
+import type { StatusResponse } from '@/types/max'
 
 import { hostSupportFromStatus, useHostSupport } from './use-host-support'
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getStatus: vi.fn()
 }))
 
@@ -51,7 +51,7 @@ describe('useHostSupport', () => {
     const { result } = renderHook(() => useHostSupport(), { wrapper })
     await waitFor(() => expect(result.current.realBrowserProfile).toBe(false))
 
-    // Opened the browser once (its profile now exists), then switched back to Kunomax within a minute.
+    // Opened the browser once (its profile now exists), then switched back to Max within a minute.
     vi.mocked(getStatus).mockResolvedValue(statusWith({ real_browser_profile: true }))
     act(() => {
       focusManager.setFocused(false)

@@ -53,7 +53,7 @@ it('keeps plugin pages reachable and respects visibility, preferences, and unloa
         </RootTooltipProvider>
       </MemoryRouter>
     )
-    const capabilities = screen.getByRole('button', { name: 'Kunomax Market' })
+    const capabilities = screen.getByRole('button', { name: 'Max Market' })
     expect(capabilities.hasAttribute('aria-current')).toBe(false)
     expect(screen.queryByRole('button', { name: 'Advanced page' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Hidden page' })).toBeNull()
@@ -92,13 +92,13 @@ it('right-clicking a rail destination opens no menu, not even the app-wide one',
     data: { label: 'Plain', path: '/plain' }
   })
 
-  const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
-  const previousBridge = desktopWindow.kunomaxDesktop
+  const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
+  const previousBridge = desktopWindow.maxDesktop
 
-  desktopWindow.kunomaxDesktop = {
+  desktopWindow.maxDesktop = {
     openExternal: vi.fn().mockResolvedValue(undefined),
     writeClipboard: vi.fn().mockResolvedValue(true)
-  } as unknown as Window['kunomaxDesktop']
+  } as unknown as Window['maxDesktop']
 
   try {
     render(
@@ -122,7 +122,7 @@ it('right-clicking a rail destination opens no menu, not even the app-wide one',
   } finally {
     cleanup()
     dispose()
-    desktopWindow.kunomaxDesktop = previousBridge
+    desktopWindow.maxDesktop = previousBridge
   }
 })
 
@@ -156,9 +156,9 @@ it('applies nav preferences to the rail’s core destinations as classic does to
       en.profiles.title,
       'Board',
       en.simplifiedAgents.library,
-      // Connections and Kunomax Market both host setup surfaces; Kunomax Market is never hidden.
+      // Connections and Max Market both host setup surfaces; Max Market is never hidden.
       'Connections',
-      'Kunomax Market',
+      'Max Market',
       en.commandCenter.settings
     ])
     act(dispose)
@@ -166,7 +166,7 @@ it('applies nav preferences to the rail’s core destinations as classic does to
       en.simplifiedAgents.chats,
       en.profiles.title,
       'Connections',
-      'Kunomax Market',
+      'Max Market',
       en.simplifiedAgents.library,
       en.cron.title,
       en.commandCenter.settings

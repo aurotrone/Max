@@ -58,8 +58,8 @@ export function handSavedCloudRows(
 }
 
 /**
- * The Machines page's Kunomax Cloud view, one implementation for native Desktop and the Webapp:
- * Saved Cloud machines (rows saved by hand), then this Kunomax's own Kunomax account with its machines
+ * The Machines page's Max Cloud view, one implementation for native Desktop and the Webapp:
+ * Saved Cloud machines (rows saved by hand), then this Max's own Max account with its machines
  * (status, Use machine, Start, This device), or how to sign in with no account yet.
  */
 export function CloudModePanel({ activeConnectionId, connectingId, connections, onUse, pending }: CloudModePanelProps) {
@@ -68,7 +68,7 @@ export function CloudModePanel({ activeConnectionId, connectingId, connections, 
   const machines = useCloudMachines(bridge)
   const [disconnectTarget, setDisconnectTarget] = useState<CloudDisconnectTarget | null>(null)
   const [disconnectingId, setDisconnectingId] = useState<null | string>(null)
-  const canRemove = Boolean(window.kunomaxDesktop?.connections?.remove)
+  const canRemove = Boolean(window.maxDesktop?.connections?.remove)
 
   const load = useMemo(
     () =>

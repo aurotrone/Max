@@ -8,15 +8,15 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 _SEEN_CAP = 500  # per-channel de-dupe set bound (events)
-_CURSOR_STATE_SUBDIR = "buzz"  # per-channel cursors survive a restart under KUNOMAX_HOME
+_CURSOR_STATE_SUBDIR = "buzz"  # per-channel cursors survive a restart under MAX_HOME
 _CURSOR_STATE_FILENAME = "channel-cursors.json"
 
 
 class BuzzCursorMixin:
     @staticmethod
     def _cursor_path() -> Path:
-        from kunomax_constants import get_kunomax_home
-        return get_kunomax_home() / _CURSOR_STATE_SUBDIR / _CURSOR_STATE_FILENAME
+        from max_constants import get_max_home
+        return get_max_home() / _CURSOR_STATE_SUBDIR / _CURSOR_STATE_FILENAME
 
     def _load_cursors(self) -> None:
         """Read persisted cursors; another identity/relay's file is ignored (ids collide), failures seed from history."""

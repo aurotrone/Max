@@ -1,4 +1,4 @@
-import { useStdout } from '@kunomax/ink'
+import { useStdout } from '@max/ink'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { CellGrid } from '../components/cellImage.js'
@@ -104,7 +104,7 @@ export interface PetRender {
  * - **cells** (everywhere else): truecolor half-block grids painted by Ink.
  *
  * A steady poll keeps it reactive to config changes made elsewhere (`/pet`, the
- * picker, `kunomax pets select`) so adopting/switching/disabling takes effect
+ * picker, `max pets select`) so adopting/switching/disabling takes effect
  * live. Disabled/cached pets use the cheap inline `pet.info.meta` probe; only
  * uncached enabled states request `pet.cells` from the long-handler pool.
  */

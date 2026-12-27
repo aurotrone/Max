@@ -1,5 +1,5 @@
-import type * as BotsI18n from '@/plugins/kunomax-bots/i18n'
-import type * as ScreenPortal from '@/plugins/kunomax-bots/screen-portal'
+import type * as BotsI18n from '@/plugins/max-bots/i18n'
+import type * as ScreenPortal from '@/plugins/max-bots/screen-portal'
 
 /** What a test steers and reads of Bot Mode's Screen: the tone the state hook reports and the rows
  *  it was asked about. */
@@ -8,14 +8,14 @@ export interface ScreenPluginSpy {
   tone?: string
 }
 
-/** `@/plugins/kunomax-bots/i18n` with the copy hook reading the bundles directly (no plugin runtime). */
+/** `@/plugins/max-bots/i18n` with the copy hook reading the bundles directly (no plugin runtime). */
 export async function botsI18nMock(original: () => Promise<unknown>) {
   const module = (await original()) as typeof BotsI18n
 
   return { ...module, useBots: () => module.botsText() }
 }
 
-/** `@/plugins/kunomax-bots/screen-portal` with its state hook in the test's hands. */
+/** `@/plugins/max-bots/screen-portal` with its state hook in the test's hands. */
 export async function screenPortalMock(original: () => Promise<unknown>, plugin: ScreenPluginSpy) {
   return {
     ...((await original()) as typeof ScreenPortal),

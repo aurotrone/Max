@@ -138,7 +138,7 @@ export interface ApprovalAccessTarget {
 
 export interface ApprovalNetworkTarget {
   host: string
-  /** A display name for the site, e.g. the Kunomax tool that uses it. */
+  /** A display name for the site, e.g. the Max tool that uses it. */
   label?: string
 }
 
@@ -655,7 +655,7 @@ export async function answerApproval(
   }
 
   if (!gateway) {
-    throw new Error('Kunomax gateway is not connected')
+    throw new Error('Max gateway is not connected')
   }
 
   const params = {

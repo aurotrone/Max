@@ -1,7 +1,7 @@
 import { PassThrough } from 'stream'
 
-import { Box, renderSync } from '@kunomax/ink'
-import { stripAnsi } from '@kunomax/shared/ansi'
+import { Box, renderSync } from '@max/ink'
+import { stripAnsi } from '@max/shared/ansi'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

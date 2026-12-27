@@ -45,7 +45,7 @@ export async function downloadItem(item: ArtifactRecord, chat: IndexedChat | und
   }
 
   try {
-    await window.kunomaxDesktop?.saveImageFromUrl?.(item.href)
+    await window.maxDesktop?.saveImageFromUrl?.(item.href)
   } catch (error) {
     notifyError(error, translateNow('fileMenu.downloadFailed'))
   }

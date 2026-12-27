@@ -3,19 +3,19 @@ import { act, renderHook } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
+import type * as MaxApi from '@/max'
 import { $confirmRequest, settleConfirm } from '@/store/confirm'
 import { $settingsScopeOverride } from '@/store/settings-scope'
 
-const getKunomaxConfigRecord = vi.fn(async (..._args: unknown[]) => ({ model: { default: 'gpt-5' } }))
-const getKunomaxConfigDefaults = vi.fn(async (..._args: unknown[]) => ({ model: { default: '' } }))
-const saveKunomaxConfig = vi.fn(async (..._args: unknown[]) => ({ ok: true }))
+const getMaxConfigRecord = vi.fn(async (..._args: unknown[]) => ({ model: { default: 'gpt-5' } }))
+const getMaxConfigDefaults = vi.fn(async (..._args: unknown[]) => ({ model: { default: '' } }))
+const saveMaxConfig = vi.fn(async (..._args: unknown[]) => ({ ok: true }))
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
-  getKunomaxConfigDefaults: (...args: unknown[]) => getKunomaxConfigDefaults(...args),
-  getKunomaxConfigRecord: (...args: unknown[]) => getKunomaxConfigRecord(...args),
-  saveKunomaxConfig: (...args: unknown[]) => saveKunomaxConfig(...args)
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
+  getMaxConfigDefaults: (...args: unknown[]) => getMaxConfigDefaults(...args),
+  getMaxConfigRecord: (...args: unknown[]) => getMaxConfigRecord(...args),
+  saveMaxConfig: (...args: unknown[]) => saveMaxConfig(...args)
 }))
 
 import { useConfigTransfer } from './config-transfer'
@@ -36,7 +36,7 @@ it('exports and resets the Applies-to profile, not the active one', async () => 
   const { result } = renderHook(() => useConfigTransfer(createRef<HTMLInputElement>()))
 
   await act(() => result.current.exportConfig())
-  expect(getKunomaxConfigRecord).toHaveBeenCalledExactlyOnceWith('worker')
+  expect(getMaxConfigRecord).toHaveBeenCalledExactlyOnceWith('worker')
 
   let reset: Promise<void> | undefined
   act(() => {
@@ -44,11 +44,11 @@ it('exports and resets the Applies-to profile, not the active one', async () => 
   })
   await vi.waitFor(() => expect($confirmRequest.get()).not.toBeNull())
   expect($confirmRequest.get()?.details).toEqual([{ label: 'Applies to', value: 'worker' }])
-  expect(saveKunomaxConfig).not.toHaveBeenCalled()
+  expect(saveMaxConfig).not.toHaveBeenCalled()
   await act(async () => {
     settleConfirm(true)
     await reset
   })
-  expect(getKunomaxConfigDefaults).toHaveBeenCalledExactlyOnceWith('worker')
-  expect(saveKunomaxConfig).toHaveBeenCalledExactlyOnceWith({ model: { default: '' } }, 'worker')
+  expect(getMaxConfigDefaults).toHaveBeenCalledExactlyOnceWith('worker')
+  expect(saveMaxConfig).toHaveBeenCalledExactlyOnceWith({ model: { default: '' } }, 'worker')
 })

@@ -2,7 +2,7 @@ import { session } from 'electron'
 
 import { allowOnlyPermissions, installSessionPermissionPolicy } from './session-permission-policy'
 
-const EMBED_SESSION_PARTITION = 'persist:kunomax-embed'
+const EMBED_SESSION_PARTITION = 'persist:max-embed'
 const EMBED_REFERER = 'https://www.youtube.com/'
 
 const YOUTUBE_REFERER_HOST_RE =

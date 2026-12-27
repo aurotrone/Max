@@ -1,4 +1,4 @@
-import type { SkillInfo } from '@/types/kunomax'
+import type { SkillInfo } from '@/types/max'
 
 /**
  * #108032: an external mount is not a managed hub/bundled source — it is the user's

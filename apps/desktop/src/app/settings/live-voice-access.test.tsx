@@ -87,7 +87,7 @@ describe('LiveVoiceAccess', () => {
     expect(gpt.getByText('OpenAI API key: added')).toBeTruthy()
     expect(gpt.getByText(`Next call: your ChatGPT plan, then your OpenAI API key, ${EACH}`)).toBeTruthy()
     expect(
-      screen.getByText(/Under Auto your own sign-in goes first, then your API key, then Kunomax credits/)
+      screen.getByText(/Under Auto your own sign-in goes first, then your API key, then Max credits/)
     ).toBeTruthy()
 
     fireEvent.click(gpt.getByRole('combobox', { name: 'GPT-Live runs on' }))
@@ -243,7 +243,7 @@ describe('LiveVoiceAccess: live voice vs Voice Chat', () => {
   })
 })
 
-describe('LiveVoiceAccess: GPT-Live on Kunomax credits', () => {
+describe('LiveVoiceAccess: GPT-Live on Max credits', () => {
   const nousOnly: VoiceLiveStatus = {
     ...status,
     engines: {
@@ -254,7 +254,7 @@ describe('LiveVoiceAccess: GPT-Live on Kunomax credits', () => {
         credentials: { apiKey: false, nous: true, subscription: false },
         model: 'gpt-live-1.1',
         reason: null,
-        source: 'Kunomax subscription',
+        source: 'Max subscription',
         voice: 'cedar'
       }
     }
@@ -264,7 +264,7 @@ describe('LiveVoiceAccess: GPT-Live on Kunomax credits', () => {
     vi.mocked(fetchVoiceLiveStatus).mockImplementation(async () => status)
   })
 
-  it('marks GPT-Live ready on the Kunomax sign-in alone, and Auto calls on it', async () => {
+  it('marks GPT-Live ready on the Max sign-in alone, and Auto calls on it', async () => {
     vi.mocked(fetchVoiceLiveStatus).mockResolvedValue({ ...nousOnly, mode: 'gpt-live', selected: 'auto' })
     renderPanel({})
     const gpt = await row('gpt-live')
@@ -272,11 +272,11 @@ describe('LiveVoiceAccess: GPT-Live on Kunomax credits', () => {
     expect((await screen.findByTestId('voice-call-summary')).textContent).toBe(
       'The call button starts live voice with GPT-Live.'
     )
-    expect(gpt.getByText('Ready: signed in to Kunomax')).toBeTruthy()
-    expect(gpt.getByText('Next call: your Kunomax credits (billed per second)')).toBeTruthy()
+    expect(gpt.getByText('Ready: signed in to Max')).toBeTruthy()
+    expect(gpt.getByText('Next call: your Max credits (billed per second)')).toBeTruthy()
   })
 
-  it('says GPT-Live needs a Kunomax sign-in, a ChatGPT sign-in or a key when it has none', async () => {
+  it('says GPT-Live needs a Max sign-in, a ChatGPT sign-in or a key when it has none', async () => {
     vi.mocked(fetchVoiceLiveStatus).mockResolvedValue({
       ...nousOnly,
       engines: {
@@ -291,33 +291,33 @@ describe('LiveVoiceAccess: GPT-Live on Kunomax credits', () => {
     })
     renderPanel({})
 
-    expect((await row('gpt-live')).getByText('Needs: Kunomax sign-in, ChatGPT sign-in or OpenAI API key')).toBeTruthy()
+    expect((await row('gpt-live')).getByText('Needs: Max sign-in, ChatGPT sign-in or OpenAI API key')).toBeTruthy()
   })
 
-  it('says an expired Kunomax login refreshes when a call starts', async () => {
+  it('says an expired Max login refreshes when a call starts', async () => {
     vi.mocked(fetchVoiceLiveStatus).mockResolvedValue({
       ...nousOnly,
       engines: { ...nousOnly.engines, 'gpt-live': { ...nousOnly.engines['gpt-live']!, nousLogin: 'refresh' } }
     })
     renderPanel({})
 
-    expect((await row('gpt-live')).getByText('Kunomax credits: your Kunomax login refreshes when a call starts')).toBeTruthy()
+    expect((await row('gpt-live')).getByText('Max credits: your Max login refreshes when a call starts')).toBeTruthy()
   })
 
-  it('runs the next call on Kunomax credits when the user holds no sign-in or key of their own', async () => {
+  it('runs the next call on Max credits when the user holds no sign-in or key of their own', async () => {
     vi.mocked(fetchVoiceLiveStatus).mockResolvedValue({ ...nousOnly, selected: 'gpt-live' })
     const onAuthChange = renderPanel({})
     const gpt = await row('gpt-live')
 
-    expect(gpt.getByText('Kunomax credits: available (paid Kunomax account)')).toBeTruthy()
-    expect(gpt.getByText('Next call: your Kunomax credits (billed per second)')).toBeTruthy()
+    expect(gpt.getByText('Max credits: available (paid Max account)')).toBeTruthy()
+    expect(gpt.getByText('Next call: your Max credits (billed per second)')).toBeTruthy()
 
     fireEvent.click(gpt.getByRole('combobox', { name: 'GPT-Live runs on' }))
-    fireEvent.click(await screen.findByRole('option', { name: 'Kunomax credits only' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'Max credits only' }))
     expect(onAuthChange).toHaveBeenCalledWith('voice.gpt_live.auth', 'nous')
   })
 
-  it("puts the user's own sign-in and key before Kunomax under Auto, and keeps a pinned pick", async () => {
+  it("puts the user's own sign-in and key before Max under Auto, and keeps a pinned pick", async () => {
     const withCredentials = (held: { apiKey: boolean; subscription: boolean }): VoiceLiveStatus => ({
       ...nousOnly,
       engines: {
@@ -329,15 +329,15 @@ describe('LiveVoiceAccess: GPT-Live on Kunomax credits', () => {
     vi.mocked(fetchVoiceLiveStatus).mockResolvedValue(withCredentials({ apiKey: false, subscription: true }))
     renderPanel({})
     expect(
-      (await row('gpt-live')).getByText(`Next call: your ChatGPT plan, then your Kunomax credits, ${EACH}`)
+      (await row('gpt-live')).getByText(`Next call: your ChatGPT plan, then your Max credits, ${EACH}`)
     ).toBeTruthy()
-    expect((await row('gpt-live')).getByText('Subscription first, then API key, then Kunomax')).toBeTruthy()
+    expect((await row('gpt-live')).getByText('Subscription first, then API key, then Max')).toBeTruthy()
     cleanup()
 
     vi.mocked(fetchVoiceLiveStatus).mockResolvedValue(withCredentials({ apiKey: true, subscription: false }))
     renderPanel({})
     expect(
-      (await row('gpt-live')).getByText(`Next call: your OpenAI API key, then your Kunomax credits, ${EACH}`)
+      (await row('gpt-live')).getByText(`Next call: your OpenAI API key, then your Max credits, ${EACH}`)
     ).toBeTruthy()
     cleanup()
 
@@ -346,13 +346,13 @@ describe('LiveVoiceAccess: GPT-Live on Kunomax credits', () => {
     renderPanel({})
     expect(
       (await row('gpt-live')).getByText(
-        `Next call: your ChatGPT plan, then your OpenAI API key, then your Kunomax credits, ${EACH}`
+        `Next call: your ChatGPT plan, then your OpenAI API key, then your Max credits, ${EACH}`
       )
     ).toBeTruthy()
     cleanup()
 
     renderPanel({ 'voice.gpt_live.auth': 'nous' })
-    expect((await row('gpt-live')).getByText('Next call: your Kunomax credits (billed per second)')).toBeTruthy()
+    expect((await row('gpt-live')).getByText('Next call: your Max credits (billed per second)')).toBeTruthy()
     cleanup()
 
     renderPanel({ 'voice.gpt_live.auth': 'subscription' })
@@ -364,22 +364,22 @@ describe('LiveVoiceAccess: GPT-Live on Kunomax credits', () => {
     expect((await row('gpt-live')).getByText('Next call: your OpenAI API key (billed per minute)')).toBeTruthy()
   })
 
-  it('offers no Kunomax choice against a backend that does not report Kunomax credits', async () => {
+  it('offers no Max choice against a backend that does not report Max credits', async () => {
     renderPanel({})
     const gpt = await row('gpt-live')
 
-    expect(gpt.queryByText(/Kunomax credits/)).toBeNull()
+    expect(gpt.queryByText(/Max credits/)).toBeNull()
     fireEvent.click(gpt.getByRole('combobox', { name: 'GPT-Live runs on' }))
-    expect(screen.queryByRole('option', { name: 'Kunomax credits only' })).toBeNull()
+    expect(screen.queryByRole('option', { name: 'Max credits only' })).toBeNull()
   })
 
-  it('offers Kunomax credits only to the engine the Kunomax gateway serves', async () => {
+  it('offers Max credits only to the engine the Max gateway serves', async () => {
     vi.mocked(fetchVoiceLiveStatus).mockResolvedValue(nousOnly)
     renderPanel({})
     const grok = await row('grok-live')
 
-    expect(grok.queryByText(/Kunomax credits/)).toBeNull()
+    expect(grok.queryByText(/Max credits/)).toBeNull()
     fireEvent.click(grok.getByRole('combobox', { name: 'Grok Voice runs on' }))
-    expect(screen.queryByRole('option', { name: 'Kunomax credits only' })).toBeNull()
+    expect(screen.queryByRole('option', { name: 'Max credits only' })).toBeNull()
   })
 })

@@ -9,7 +9,7 @@ import { normalizeRepoScanPath, repoScanPathIsWithin, scanGitRepos } from './git
 const tempDirs: string[] = []
 
 function tempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-repo-scan-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-repo-scan-'))
   tempDirs.push(dir)
 
   return dir

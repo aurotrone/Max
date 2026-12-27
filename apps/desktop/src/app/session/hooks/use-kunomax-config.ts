@@ -2,7 +2,7 @@ import { type MutableRefObject, useCallback, useRef, useState } from 'react'
 
 import { resolveOwnerNow } from '@/api/client'
 import { setTerminalFontFamilyFromConfig } from '@/app/right-sidebar/terminal/terminal-font'
-import { getKunomaxConfig, getKunomaxConfigDefaults } from '@/kunomax'
+import { getMaxConfig, getMaxConfigDefaults } from '@/max'
 import { BUILTIN_PERSONALITIES, normalizePersonalityValue, personalityNamesFromConfig } from '@/lib/chat-runtime'
 import { composerServiceTier } from '@/lib/model-status-label'
 import { normalize } from '@/lib/text'
@@ -54,15 +54,15 @@ function normalizeConfigEffort(value: unknown): string {
   return effort === 'false' || effort === 'disabled' ? 'none' : effort
 }
 
-interface KunomaxConfigOptions {
+interface MaxConfigOptions {
   activeSessionIdRef: MutableRefObject<string | null>
 }
 
-export function useKunomaxConfig({ activeSessionIdRef }: KunomaxConfigOptions) {
+export function useMaxConfig({ activeSessionIdRef }: MaxConfigOptions) {
   const [sttEnabled, setSttEnabled] = useState(true)
   const profileRefreshEpochRef = useRef(0)
 
-  const refreshKunomaxConfig = useCallback(
+  const refreshMaxConfig = useCallback(
     async (force = false, shouldPublish: () => boolean = () => true) => {
       if (force) {
         profileRefreshEpochRef.current += 1
@@ -77,7 +77,7 @@ export function useKunomaxConfig({ activeSessionIdRef }: KunomaxConfigOptions) {
       const owner = resolveOwnerNow()
 
       try {
-        const [config, defaults] = await Promise.all([getKunomaxConfig(), getKunomaxConfigDefaults().catch(() => ({}))])
+        const [config, defaults] = await Promise.all([getMaxConfig(), getMaxConfigDefaults().catch(() => ({}))])
 
         const canPublish = () => profileRefreshEpochRef.current === profileRefreshEpoch && shouldPublish()
 
@@ -115,7 +115,7 @@ export function useKunomaxConfig({ activeSessionIdRef }: KunomaxConfigOptions) {
         // Publish the profile default regardless of whether the composer is
         // reseeded below: picker rows and preset application resolve "the
         // default" from here, so a manual model pick must not leave them
-        // rendering/applying Kunomax' built-in medium over the user's config.
+        // rendering/applying Max' built-in medium over the user's config.
         if (!canPublish()) {
           return
         }
@@ -186,5 +186,5 @@ export function useKunomaxConfig({ activeSessionIdRef }: KunomaxConfigOptions) {
     [activeSessionIdRef]
   )
 
-  return { refreshKunomaxConfig, sttEnabled }
+  return { refreshMaxConfig, sttEnabled }
 }

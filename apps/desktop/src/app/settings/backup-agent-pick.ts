@@ -11,7 +11,7 @@ import {
   localAgents,
   planAgentNames
 } from '@/lib/agent-transfer-profiles'
-import { connectCloudAgent, transferRequest } from '@/lib/kunomax-cloud-agents'
+import { connectCloudAgent, transferRequest } from '@/lib/max-cloud-agents'
 
 import type { AgentPickRow } from './backup-transfer-views'
 

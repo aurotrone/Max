@@ -1,1 +1,1 @@
-# Kunomax plugins package
+# Max plugins package

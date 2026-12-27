@@ -1,5 +1,5 @@
 /**
- * Two remote hosts can share the same `~/.kunomax` path, so a `display.*` event
+ * Two remote hosts can share the same `~/.max` path, so a `display.*` event
  * matched on `profile_key` alone would let host B's take-over repaint host A's
  * screen pane. The event must also have arrived on the bot's own connection.
  */
@@ -11,8 +11,8 @@ import type { RosterRow } from './types'
 
 const routeMock = vi.fn<() => { connectionId: string; profile: string; targetProfile?: string } | null>(() => null)
 
-vi.mock('@kunomax/plugin-sdk', () => ({
-  host: { requestProfile: vi.fn(), retainProfile: vi.fn(), servedByKunomaxCloud: vi.fn(() => false) },
+vi.mock('@max/plugin-sdk', () => ({
+  host: { requestProfile: vi.fn(), retainProfile: vi.fn(), servedByMaxCloud: vi.fn(() => false) },
   resolveSiblingWsUrl: vi.fn()
 }))
 
@@ -44,7 +44,7 @@ vi.mock('./routing', async importOriginal => {
   }
 })
 
-import { host, resolveSiblingWsUrl } from '@kunomax/plugin-sdk'
+import { host, resolveSiblingWsUrl } from '@max/plugin-sdk'
 
 import {
   displayRequest,
@@ -58,7 +58,7 @@ import {
 
 const bot = { name: 'ops' } as RosterRow
 const orphan = { name: 'ops', remoteSource: true } as RosterRow
-const key = '/home/kunomax/.kunomax'
+const key = '/home/max/.max'
 
 describe('isEventForBotScreen', () => {
   it('ignores a same-profile-path event that arrived from another host', () => {
@@ -197,9 +197,9 @@ describe('resolveScreenWsUrl', () => {
 })
 
 describe('isManagedBackend', () => {
-  const servedByCloud = (value: boolean) => vi.mocked(host.servedByKunomaxCloud).mockReturnValue(value)
+  const servedByCloud = (value: boolean) => vi.mocked(host.servedByMaxCloud).mockReturnValue(value)
 
-  it('a relayed Kunomax Cloud connection is managed wherever it is viewed from', () => {
+  it('a relayed Max Cloud connection is managed wherever it is viewed from', () => {
     const cloud = { name: 'ops', connectionId: 'cloud-a', connectionKind: 'cloud' } as RosterRow
 
     servedByCloud(false)
@@ -208,7 +208,7 @@ describe('isManagedBackend', () => {
     expect(isManagedBackend(cloud)).toBe(true)
   })
 
-  it("the Webapp's own bots are managed when a Kunomax Cloud agent serves the tab", () => {
+  it("the Webapp's own bots are managed when a Max Cloud agent serves the tab", () => {
     servedByCloud(true)
 
     expect(isManagedBackend({ name: 'ops', connectionId: 'local', connectionKind: 'local' } as RosterRow)).toBe(true)
@@ -223,7 +223,7 @@ describe('isManagedBackend', () => {
     expect(isManagedBackend({ name: 'ops', connectionId: 'host-a' } as RosterRow)).toBe(false)
   })
 
-  it('local bots are self-managed off Kunomax Cloud (native Desktop, self-hosted Webapp)', () => {
+  it('local bots are self-managed off Max Cloud (native Desktop, self-hosted Webapp)', () => {
     servedByCloud(false)
 
     expect(isManagedBackend({ name: 'ops', connectionId: 'local', connectionKind: 'local' } as RosterRow)).toBe(false)

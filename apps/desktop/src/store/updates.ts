@@ -3,7 +3,7 @@
  * surfaces it as an ambient pill, and orchestrates the apply flow.
  */
 
-import { updateDebt } from '@kunomax/shared'
+import { updateDebt } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { CANONICAL_GATEWAY_PROTOCOL } from '@/api/canonical-protocol'
@@ -17,9 +17,9 @@ import type {
   DesktopUpdateStatus,
   DesktopUpdateStatusPatch,
   DesktopVersionInfo,
-  KunomaxConnection
+  MaxConnection
 } from '@/global'
-import { checkKunomaxUpdate, getActionStatus, setKunomaxUpdateChannel, updateKunomax } from '@/kunomax'
+import { checkMaxUpdate, getActionStatus, setMaxUpdateChannel, updateMax } from '@/max'
 import { translateNow } from '@/i18n'
 import { persistString, storedString } from '@/lib/storage'
 import {
@@ -56,11 +56,11 @@ import { $connection } from '@/store/session'
 import { createUpdateCheckLane, mapBackendCheck } from '@/store/updates-backend-check'
 import type { SourceUpdateChannel } from '@/store/updates-channel'
 import { runEverythingFanOut } from '@/store/updates-everything-fanout'
-import type { BackendUpdateCheckResponse, UpdateReceiptSummary } from '@/types/kunomax'
+import type { BackendUpdateCheckResponse, UpdateReceiptSummary } from '@/types/max'
 
 /** Keyed per retired-channel revision: a new retirement (or a revision bump on
  *  the same channel) re-shows the notice, a plain re-check never does. */
-const DISCONTINUED_DISMISS_KEY = 'kunomax:discontinued-notice-dismissed-for'
+const DISCONTINUED_DISMISS_KEY = 'max:discontinued-notice-dismissed-for'
 const DISCONTINUED_TOAST_ID = 'desktop-build-discontinued'
 
 export interface UpdateApplyState {
@@ -96,7 +96,7 @@ export const $updateStatus = atom<DesktopUpdateStatus | null>(null)
 export const $prestageUpdates = atom<DesktopUpdatePrestagePreference | null>(null)
 
 export async function refreshPrestagePreference(): Promise<DesktopUpdatePrestagePreference | null> {
-  const getPrestage = typeof window === 'undefined' ? undefined : window.kunomaxDesktop?.updates?.getPrestage
+  const getPrestage = typeof window === 'undefined' ? undefined : window.maxDesktop?.updates?.getPrestage
 
   if (!getPrestage) {
     return null
@@ -113,7 +113,7 @@ export async function refreshPrestagePreference(): Promise<DesktopUpdatePrestage
 }
 
 export async function setPrestagePreference(enabled: boolean): Promise<DesktopUpdatePrestagePreference | null> {
-  const setPrestage = typeof window === 'undefined' ? undefined : window.kunomaxDesktop?.updates?.setPrestage
+  const setPrestage = typeof window === 'undefined' ? undefined : window.maxDesktop?.updates?.setPrestage
 
   if (!setPrestage) {
     return null
@@ -143,7 +143,7 @@ export function ingestUpdateStatusPatch(patch: DesktopUpdateStatusPatch): void {
 // Client and backend are independently updatable; each keeps its own state.
 export const $backendUpdateStatus = atom<DesktopUpdateStatus | null>(null)
 export const backendStatusScopeKey = (
-  conn: KunomaxConnection | null = $connection.get(),
+  conn: MaxConnection | null = $connection.get(),
   scope: { connectionId: null | string; profile: null | string } = $apiRequestScope.get()
 ): string => `${connectionKey(conn)}|${conn?.connectionId ?? scope.connectionId ?? ''}`
 export const $backendUpdateStatusScope = atom<string | null>(null)
@@ -197,7 +197,7 @@ const UPDATE_TOAST_ID = 'desktop-update-available'
 // a day, so a "don't show this exact sha again" guard re-popped the toast on
 // every new commit. We instead suppress the toast for a cooldown window that
 // (re)starts whenever the user closes it.
-const UPDATE_TOAST_SNOOZE_KEY = 'kunomax:update-toast-snooze-until'
+const UPDATE_TOAST_SNOOZE_KEY = 'max:update-toast-snooze-until'
 const UPDATE_TOAST_COOLDOWN_MS = 24 * 60 * 60 * 1000
 
 function snoozeUpdateToast(): void {
@@ -236,8 +236,8 @@ const GUI_SKEW_TOAST_ID = 'gui-contract-skew'
 // right after they closed it. Mirror the update toast: persist a cooldown when
 // the user dismisses it. It still reminds again after the window if the skew
 // persists, and clears immediately once the two sides align.
-const SKEW_TOAST_SNOOZE_KEY = 'kunomax:backend-skew-toast-snooze-until'
-const GUI_SKEW_TOAST_SNOOZE_KEY = 'kunomax:gui-skew-toast-snooze-until'
+const SKEW_TOAST_SNOOZE_KEY = 'max:backend-skew-toast-snooze-until'
+const GUI_SKEW_TOAST_SNOOZE_KEY = 'max:gui-skew-toast-snooze-until'
 const SKEW_TOAST_COOLDOWN_MS = 24 * 60 * 60 * 1000
 
 function snoozeSkewToast(): void {
@@ -265,7 +265,7 @@ const INSTALL_METHOD_TOAST_ID = 'install-method-not-supported'
 // re-derived from every session.info (session.create/resume/activate all
 // route through applyRuntimeInfo), so without a snooze it would re-pop on
 // every session switch even right after the user dismissed it.
-const INSTALL_METHOD_TOAST_SNOOZE_KEY = 'kunomax:install-method-toast-snooze-until'
+const INSTALL_METHOD_TOAST_SNOOZE_KEY = 'max:install-method-toast-snooze-until'
 const INSTALL_METHOD_TOAST_COOLDOWN_MS = 24 * 60 * 60 * 1000
 
 function snoozeInstallMethodToast(): void {
@@ -318,11 +318,11 @@ export function reportBackendContract(contract: number | undefined, protocol?: s
     }
 
     notify({
-      // Kunomax Cloud updates its agents itself: name the skew, offer no update.
+      // Max Cloud updates its agents itself: name the skew, offer no update.
       action: cloudOwnsUpdates('backend')
         ? undefined
         : {
-            label: translateNow('notifications.updateKunomax'),
+            label: translateNow('notifications.updateMax'),
             onClick: () => {
               snoozeSkewToast()
               void applyBackendUpdate()
@@ -345,7 +345,7 @@ export function reportBackendContract(contract: number | undefined, protocol?: s
     }
 
     notify({
-      // A Webapp served by Kunomax Cloud: Cloud replaced the image under this tab, and a reload loads it.
+      // A Webapp served by Max Cloud: Cloud replaced the image under this tab, and a reload loads it.
       action: cloudOwnsUpdates('client')
         ? { label: translateNow('commandCenter.reloadWindow'), onClick: () => window.location.reload() }
         : {
@@ -665,7 +665,7 @@ export function requestActiveUpdate(): void {
 let versionRequestSeq = 0
 
 export function versionScopeKey(
-  conn: KunomaxConnection | null = $connection.get(),
+  conn: MaxConnection | null = $connection.get(),
   scope: { connectionId: null | string; profile: null | string } = $apiRequestScope.get()
 ): string {
   return `${connectionKey(conn)}|${scope.connectionId ?? ''}|${scope.profile ?? ''}`
@@ -685,7 +685,7 @@ export async function refreshDesktopVersion(): Promise<DesktopVersionInfo | null
   try {
     const seq = ++versionRequestSeq
     const scope = versionScopeKey()
-    const next = await window.kunomaxDesktop?.getVersion?.({ ...connectionScoped(), ...profileScoped() })
+    const next = await window.maxDesktop?.getVersion?.({ ...connectionScoped(), ...profileScoped() })
 
     // Superseded, or the scope moved while in flight: the scope listener has
     // already asked again for the new target.
@@ -767,7 +767,7 @@ export function checkBackendUpdates({
   return backendCheckLane.runCheck({
     key: requestKey,
     stillOnKey: () => backendStatusScopeKey() === requestKey,
-    execute: async () => mapBackendCheck(await checkKunomaxUpdate(force)),
+    execute: async () => mapBackendCheck(await checkMaxUpdate(force)),
     commit: status => {
       $backendUpdateStatus.set(status)
       maybeNotifyUpdateAvailable(status, 'backend')
@@ -789,7 +789,7 @@ export function checkBackendUpdates({
 }
 
 export function checkUpdates({ force = false }: UpdateCheckOptions = {}): Promise<DesktopUpdateStatus | null> {
-  const bridge = window.kunomaxDesktop?.updates
+  const bridge = window.maxDesktop?.updates
 
   if (!bridge || cloudOwnsUpdates('client')) {
     return Promise.resolve($updateStatus.get())
@@ -837,7 +837,7 @@ export function checkUpdates({ force = false }: UpdateCheckOptions = {}): Promis
  * An unreachable release still returns a status naming the saved channel.
  */
 export function setUpdateChannel(channel: SourceUpdateChannel): Promise<DesktopUpdateStatus> {
-  const setChannel = window.kunomaxDesktop?.updates?.setChannel
+  const setChannel = window.maxDesktop?.updates?.setChannel
 
   if (!setChannel) {
     return Promise.reject(new Error('This installation cannot change its update channel.'))
@@ -864,7 +864,7 @@ export function setUpdateChannel(channel: SourceUpdateChannel): Promise<DesktopU
 
 /**
  * Persist the connected remote/Webapp source backend's channel via
- * `POST /api/kunomax/update/channel`; the reply is a fresh forced check against it.
+ * `POST /api/max/update/channel`; the reply is a fresh forced check against it.
  */
 export function setBackendUpdateChannel(
   channel: SourceUpdateChannel,
@@ -880,7 +880,7 @@ export function setBackendUpdateChannel(
   return backendCheckLane.runSave(
     requestKey,
     async isCurrent => {
-      const status = mapBackendCheck(await setKunomaxUpdateChannel(channel, owner))
+      const status = mapBackendCheck(await setMaxUpdateChannel(channel, owner))
 
       if (backendStatusScopeKey() === requestKey && isCurrent()) {
         $backendUpdateStatus.set(status)
@@ -910,7 +910,7 @@ export async function applyUpdates(opts: DesktopUpdateApplyOptions = {}): Promis
     return { ok: false, error: 'retirement-blocked' }
   }
 
-  const bridge = window.kunomaxDesktop?.updates
+  const bridge = window.maxDesktop?.updates
 
   if (!bridge) {
     return { ok: false, error: 'unavailable', message: 'Desktop bridge unavailable.' }
@@ -923,15 +923,15 @@ export async function applyUpdates(opts: DesktopUpdateApplyOptions = {}): Promis
     const result = await bridge.apply(opts)
 
     // CLI install with no staged updater: not an error — the user just runs
-    // `kunomax update` themselves. Land on a dedicated manual state so the
+    // `max update` themselves. Land on a dedicated manual state so the
     // overlay shows the command + copy button instead of a dead retry loop.
     if (result?.manual) {
       $updateApply.set({
         ...IDLE,
         applying: false,
         stage: 'manual',
-        message: result.message ?? result.command ?? 'kunomax update',
-        command: result.command ?? 'kunomax update'
+        message: result.message ?? result.command ?? 'max update',
+        command: result.command ?? 'max update'
       })
 
       return result
@@ -1130,7 +1130,7 @@ function completedAfterRestart(
   status: Awaited<ReturnType<typeof getActionStatus>>,
   actionId: string | undefined
 ): boolean {
-  return !!actionId && status.lines.some(line => line === `=== kunomax-update completed ${actionId} ===`)
+  return !!actionId && status.lines.some(line => line === `=== max-update completed ${actionId} ===`)
 }
 
 /** Whether the durable update receipt attached to the status proves the
@@ -1252,7 +1252,7 @@ async function resolveFinishedBackendPoll(
   if (!ctx.actionId && last.exit_code === null) {
     try {
       const pinned = explicitOwner(ctx.owner)
-      const status = pinned ? await checkKunomaxUpdate(true, pinned) : await checkKunomaxUpdate(true)
+      const status = pinned ? await checkMaxUpdate(true, pinned) : await checkMaxUpdate(true)
 
       if (isBackendFollowCancelled(cancelGen)) {
         return CANCELLED_RESULT
@@ -1401,7 +1401,7 @@ async function runBackendUpdate(
       ? previousStatus.targetSha.slice('backend:'.length)
       : undefined
 
-    const started = await updateKunomax({ ...(options?.force ? { force: true } : {}), owner })
+    const started = await updateMax({ ...(options?.force ? { force: true } : {}), owner })
 
     if (isBackendFollowCancelled(cancelGen)) {
       return CANCELLED_RESULT
@@ -1414,7 +1414,7 @@ async function runBackendUpdate(
       // An empty update_command is the backend saying "there is no command to
       // run here" (managed container, commit build) — render the message-only
       // view. Only a field absent from an older backend falls back.
-      const command = ((started as { update_command?: string | null }).update_command ?? 'kunomax update') || null
+      const command = ((started as { update_command?: string | null }).update_command ?? 'max update') || null
       $backendUpdateApply.set({ ...IDLE, applying: false, stage: 'manual', message, command })
       resetBackendUpdateWait()
 
@@ -1547,7 +1547,7 @@ export async function forceBackendUpdate(): Promise<DesktopUpdateApplyResult> {
     setBackendUpdateWaitError(null)
 
     try {
-      const response = await updateKunomax({
+      const response = await updateMax({
         force: true,
         escalate: true,
         ...(actionId ? { actionId } : {}),
@@ -1587,7 +1587,7 @@ export async function reattachRunningBackendUpdate(): Promise<boolean> {
   const ownerMode = $connection.get()?.mode ?? null
 
   try {
-    const status = await getActionStatus('kunomax-update', 200, undefined, owner)
+    const status = await getActionStatus('max-update', 200, undefined, owner)
 
     if (!status.running || backendUpdateInFlight || backendStatusScopeKey() !== requestKey) {
       return false
@@ -1609,7 +1609,7 @@ export async function reattachRunningBackendUpdate(): Promise<boolean> {
     const run = followBackendUpdate({
       actionId: status.action_id,
       applyStartedAtMs: Date.now(),
-      name: status.name || 'kunomax-update',
+      name: status.name || 'max-update',
       owner
     }).finally(() => {
       releaseBackendUpdateInFlight(run)
@@ -1707,7 +1707,7 @@ export function applyEverythingUpdate(options?: ApplyEverythingOptions): Promise
   return updateEverythingInFlight
 }
 
-/** The everything-flow's backend leg: a remote backend, unless Kunomax Cloud updates it itself. */
+/** The everything-flow's backend leg: a remote backend, unless Max Cloud updates it itself. */
 function backendLegApplies(): boolean {
   return isRemoteMode() && !cloudOwnsUpdates('backend')
 }
@@ -1845,7 +1845,7 @@ let lastVersionScopeKey: string | undefined
 // the mode doesn't. Pooled profiles share a baseUrl, so the profile joins
 // the key: backend requests carry the active profile for gateway routing
 // and its own update-check cache.
-function connectionKey(conn: KunomaxConnection | null): string {
+function connectionKey(conn: MaxConnection | null): string {
   if (conn?.mode !== 'remote') {
     return String(conn?.mode)
   }
@@ -1854,7 +1854,7 @@ function connectionKey(conn: KunomaxConnection | null): string {
 }
 
 export const BACKGROUND_UPDATE_CHECK_MS = 24 * 60 * 60 * 1000
-const FOCUS_RECHECK_KEY = 'kunomax.updates.last-passive-check'
+const FOCUS_RECHECK_KEY = 'max.updates.last-passive-check'
 
 function passiveCheckDue(now: number): boolean {
   const last = Number(storedString(FOCUS_RECHECK_KEY) ?? 0)
@@ -1875,7 +1875,7 @@ export function startUpdatePoller(): void {
     return
   }
 
-  const bridge = window.kunomaxDesktop?.updates
+  const bridge = window.maxDesktop?.updates
 
   if (!bridge) {
     return
@@ -1893,7 +1893,7 @@ export function startUpdatePoller(): void {
   // backend check above sees mode≠remote and no-ops. Re-check once the
   // connection resolves to remote, and again whenever the remote target
   // itself changes (switching between two remote profiles).
-  connectionUnsub = $connection.subscribe((conn: KunomaxConnection | null): void => {
+  connectionUnsub = $connection.subscribe((conn: MaxConnection | null): void => {
     const key = backendStatusScopeKey(conn)
 
     if (key === lastConnectionKey) {

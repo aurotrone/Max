@@ -5,13 +5,13 @@ import { BROWSER_UPLOAD_MAX_BYTES } from '@/lib/browser-uploads'
 import { triggerHaptic } from '@/lib/haptics'
 import { notify, notifyError } from '@/store/notifications'
 
-const KUNOMAX_PATHS_MIME = 'application/x-kunomax-paths'
+const MAX_PATHS_MIME = 'application/x-max-paths'
 
 /** A host path, or an OS file with no path the browser must upload to get one. */
 type DroppedEntry = File | string
 
 function transferHasDropCandidates(t: DataTransfer): boolean {
-  if (t.types?.includes(KUNOMAX_PATHS_MIME)) {
+  if (t.types?.includes(MAX_PATHS_MIME)) {
     return true
   }
 
@@ -46,7 +46,7 @@ function collectDroppedEntries(t: DataTransfer): DroppedEntry[] {
   }
 
   try {
-    const raw = t.getData(KUNOMAX_PATHS_MIME)
+    const raw = t.getData(MAX_PATHS_MIME)
 
     if (raw) {
       for (const entry of JSON.parse(raw) as { path?: unknown }[]) {
@@ -57,9 +57,9 @@ function collectDroppedEntries(t: DataTransfer): DroppedEntry[] {
     // Malformed in-app drag payload — fall through to OS files.
   }
 
-  const getPath = window.kunomaxDesktop?.getPathForFile
+  const getPath = window.maxDesktop?.getPathForFile
   // Only the browser-hosted Desktop stages bytes; Electron resolves an OS file to its own path.
-  const canStage = Boolean(window.kunomaxDesktop?.stageFileForAttach)
+  const canStage = Boolean(window.maxDesktop?.stageFileForAttach)
   const fileCount = t.files?.length ?? 0
 
   // `items` repeats `files` with fresh File objects, so it supplies files to stage only when
@@ -102,7 +102,7 @@ function collectDroppedEntries(t: DataTransfer): DroppedEntry[] {
 // The browser uploads each dropped file to the host (the composer's staged upload) and types the
 // host path it gets back. A file over the upload limit is never sent; a warning names it.
 async function stageDroppedEntries(entries: DroppedEntry[]): Promise<string[]> {
-  const stage = window.kunomaxDesktop?.stageFileForAttach
+  const stage = window.maxDesktop?.stageFileForAttach
   const tooLarge: string[] = []
 
   const paths = await Promise.all(

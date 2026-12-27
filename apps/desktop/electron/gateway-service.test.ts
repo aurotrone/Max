@@ -39,8 +39,8 @@ const status = (overrides: Partial<GatewayServiceStatus> = {}): GatewayServiceSt
   ...overrides
 })
 
-// Exactly what a Kunomax CLI without `service-status` prints (exit 2) for `gateway service-status --json`.
-const OLDER_CLI_STDERR = "usage: kunomax gateway [-h] ...\nkunomax gateway: 'service-status' is not a `kunomax gateway` command.\n"
+// Exactly what a Max CLI without `service-status` prints (exit 2) for `gateway service-status --json`.
+const OLDER_CLI_STDERR = "usage: max gateway [-h] ...\nmax gateway: 'service-status' is not a `max gateway` command.\n"
 
 const ok = (stdout = '') => ({ code: 0, stdout, stderr: '' })
 
@@ -87,7 +87,7 @@ test('parses the service-status contract and rejects malformed output', () => {
   expect(parseGatewayServiceStatus('{"available":"yes","installed":false}')).toBeNull()
 })
 
-test('get reads status read-only and fails closed for an older CLI or a missing Kunomax', async () => {
+test('get reads status read-only and fails closed for an older CLI or a missing Max', async () => {
   const log = vi.fn()
   const cli = fakeCli(status({ choice: 'decline' }))
 
@@ -103,7 +103,7 @@ test('get reads status read-only and fails closed for an older CLI or a missing 
 
   const missing = createGatewayService({
     run: async () => {
-      throw new Error('Kunomax is not installed on this computer')
+      throw new Error('Max is not installed on this computer')
     },
     log
   })
@@ -118,8 +118,8 @@ test('the real older-CLI stderr reads as unsupported while other exit-2 errors s
 
   await expect(read(2, OLDER_CLI_STDERR)).resolves.toEqual(UNSUPPORTED_GATEWAY_SERVICE_STATUS)
   await expect(read(1, OLDER_CLI_STDERR)).rejects.toThrow('exit 1')
-  await expect(read(2, "kunomax: 'gateway' is not a `kunomax` command.\n")).rejects.toThrow('exit 2')
-  await expect(read(2, 'kunomax gateway: error: the following arguments are required: --json\n')).rejects.toThrow(
+  await expect(read(2, "max: 'gateway' is not a `max` command.\n")).rejects.toThrow('exit 2')
+  await expect(read(2, 'max gateway: error: the following arguments are required: --json\n')).rejects.toThrow(
     'exit 2'
   )
 })
@@ -171,7 +171,7 @@ test('a failed change rejects with the CLI reason, broadcasts nothing, and does 
 
   const service = createGatewayService({ run, log: vi.fn(), broadcast })
 
-  await expect(service.set(true)).rejects.toThrow('kunomax gateway install failed (exit 1): App execution alias is turned off')
+  await expect(service.set(true)).rejects.toThrow('max gateway install failed (exit 1): App execution alias is turned off')
   expect(broadcast).not.toHaveBeenCalled()
   await expect(service.set(true)).resolves.toEqual(status({ installed: true, enabled: true }))
   expect(broadcast).toHaveBeenCalledTimes(1)
@@ -218,9 +218,9 @@ test('IPC handlers delegate to the service and coerce the enabled flag to a bool
   registerGatewayServiceIpc(service, () => true)
   const event = { sender: { id: 1 } }
 
-  await native.ipc.get('kunomax:gateway-service:get')!(event)
-  await native.ipc.get('kunomax:gateway-service:set')!(event, 'yes')
-  await native.ipc.get('kunomax:gateway-service:set')!(event, true)
+  await native.ipc.get('max:gateway-service:get')!(event)
+  await native.ipc.get('max:gateway-service:set')!(event, 'yes')
+  await native.ipc.get('max:gateway-service:set')!(event, true)
 
   expect(service.get).toHaveBeenCalledTimes(1)
   expect(service.set.mock.calls).toEqual([[false], [true]])
@@ -233,29 +233,29 @@ test('the default broadcast reaches every live window', async () => {
   await createGatewayService({ run: fakeCli().run, log: vi.fn() }).set(true)
 
   expect(send).toHaveBeenCalledTimes(1)
-  expect(send).toHaveBeenCalledWith('kunomax:gateway-service:changed', status({ installed: true, enabled: true, choice: 'install' }))
+  expect(send).toHaveBeenCalledWith('max:gateway-service:changed', status({ installed: true, enabled: true, choice: 'install' }))
 })
 
-test('the runner resolves the local backend per command and refuses when Kunomax is absent', async () => {
-  const backend = { command: '/opt/kunomax/bin/kunomax', args: ['--profile', 'default'], env: {}, shell: false }
+test('the runner resolves the local backend per command and refuses when Max is absent', async () => {
+  const backend = { command: '/opt/max/bin/max', args: ['--profile', 'default'], env: {}, shell: false }
   const resolveBackend = vi.fn(async () => backend)
   native.ensure.mockResolvedValue(ok('{}'))
 
   const run = gatewayServiceRunner({
     resolveBackend,
     cwd: () => '/work',
-    home: '/home/u/.kunomax',
+    home: '/home/u/.max',
     parentEnv: () => ({ PATH: '/bin' })
   })
 
   await expect(run(STATUS, { label: 'status', timeoutMs: 5 })).resolves.toEqual(ok('{}'))
   expect(resolveBackend).toHaveBeenCalledWith(STATUS)
-  expect(native.ensure).toHaveBeenCalledWith(backend, '/work', '/home/u/.kunomax', { PATH: '/bin' }, { label: 'status', timeoutMs: 5 })
+  expect(native.ensure).toHaveBeenCalledWith(backend, '/work', '/home/u/.max', { PATH: '/bin' }, { label: 'status', timeoutMs: 5 })
 
   const absent = gatewayServiceRunner({
     resolveBackend: async () => null,
     cwd: () => '/work',
-    home: '/home/u/.kunomax',
+    home: '/home/u/.max',
     parentEnv: () => ({})
   })
 
@@ -302,7 +302,7 @@ test('get throws operational failures so Settings can retry, and keeps the unsup
 
   await expect(
     failing(async () => {
-      throw new Error('kunomax gateway service-status timed out after 20000ms')
+      throw new Error('max gateway service-status timed out after 20000ms')
     })
   ).rejects.toThrow('timed out')
   await expect(
@@ -311,14 +311,14 @@ test('get throws operational failures so Settings can retry, and keeps the unsup
     })
   ).rejects.toThrow('spawn EACCES')
   await expect(failing(async () => ({ code: 1, stdout: '', stderr: 'Traceback: boom\n' }))).rejects.toThrow(
-    'kunomax gateway service-status failed (exit 1): Traceback: boom'
+    'max gateway service-status failed (exit 1): Traceback: boom'
   )
   await expect(failing(async () => ({ code: 2, stdout: '', stderr: 'error: config is unreadable\n' }))).rejects.toThrow(
     'exit 2'
   )
   await expect(failing(async () => ok('{not json'))).rejects.toThrow('unreadable status')
   await expect(
-    failing(async () => ({ code: 2, stdout: '', stderr: 'kunomax: error: unrecognized arguments: --json' }))
+    failing(async () => ({ code: 2, stdout: '', stderr: 'max: error: unrecognized arguments: --json' }))
   ).resolves.toEqual(UNSUPPORTED_GATEWAY_SERVICE_STATUS)
 })
 
@@ -359,16 +359,16 @@ test('IPC refuses a window that is not on the local gateway before any command r
 
   const remote = { sender: { id: 2 } }
 
-  await expect(async () => native.ipc.get('kunomax:gateway-service:set')!(remote, true)).rejects.toThrow(
+  await expect(async () => native.ipc.get('max:gateway-service:set')!(remote, true)).rejects.toThrow(
     "not connected to this computer's gateway"
   )
-  await expect(async () => native.ipc.get('kunomax:gateway-service:get')!(remote)).rejects.toThrow(
+  await expect(async () => native.ipc.get('max:gateway-service:get')!(remote)).rejects.toThrow(
     "not connected to this computer's gateway"
   )
-  await expect(async () => native.ipc.get('kunomax:gateway-service:set')!({}, true)).rejects.toThrow('Refused')
+  await expect(async () => native.ipc.get('max:gateway-service:set')!({}, true)).rejects.toThrow('Refused')
   expect(cli.calls).toEqual([])
 
-  await native.ipc.get('kunomax:gateway-service:set')!({ sender: { id: 1 } }, true)
+  await native.ipc.get('max:gateway-service:set')!({ sender: { id: 1 } }, true)
   expect(cli.calls).toEqual([ENABLE, STATUS])
 })
 

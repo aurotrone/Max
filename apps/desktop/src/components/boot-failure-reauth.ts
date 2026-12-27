@@ -69,7 +69,7 @@ export function isRemoteReauthError(error: string | null | undefined): boolean {
 
 /**
  * After a healthy cold boot, main may still re-emit boot-progress errors when a
- * post-boot startKunomax()/ticket mint fails (liveness reset → rebuild, wake
+ * post-boot startMax()/ticket mint fails (liveness reset → rebuild, wake
  * recovery, etc.). Only CONFIRMED reauth should take over the full-screen
  * recovery overlay then — transient "could not reach … WebSocket ticket"
  * blips must stay in the reconnect loop so reading/drafting is not locked out
@@ -84,11 +84,11 @@ export function shouldApplyPostBootProgressError(error: string | null | undefine
 // relay's 4513/4514 close (which carries the host gateway's reason) or the mint failed. They name the
 // gateway, so no SSH reachability or generic SSH sentence may replace them.
 const GATEWAY_SOCKET_FAILURES = [
-  'kunomax gateway protocol readiness',
-  'kunomax gateway connection closed',
-  'kunomax gateway is not connected',
-  'kunomax gateway request timed out',
-  'could not connect to kunomax gateway',
+  'max gateway protocol readiness',
+  'max gateway connection closed',
+  'max gateway is not connected',
+  'max gateway request timed out',
+  'could not connect to max gateway',
   'minting the gateway websocket url'
 ] as const
 
@@ -154,7 +154,7 @@ export function sshBootFailureHeadline(
 
 // True when the boot error is the app's own timeout or unreachable-gateway
 // report (the renderer's "Timed out minting…" deadlines, the ticket mint's
-// "Could not reach the remote Kunomax gateway…"). Signing in again fixes none
+// "Could not reach the remote Max gateway…"). Signing in again fixes none
 // of these, so they keep the remote Retry path.
 function isRemoteTransportFailure(error: string | null | undefined): boolean {
   const text = String(error || '').toLowerCase()

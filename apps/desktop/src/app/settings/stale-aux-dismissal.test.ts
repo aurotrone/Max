@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import type { StaleAuxAssignment } from '@/kunomax'
+import type { StaleAuxAssignment } from '@/max'
 
 import { dismissStaleAux, readStaleAuxDismissal, staleAuxFingerprint } from './stale-aux-dismissal'
 
@@ -55,7 +55,7 @@ describe('staleAuxFingerprint', () => {
   })
 
   it('normalizes the main provider casing and surrounding whitespace', () => {
-    expect(staleAuxFingerprint('  Kunomax ', slots([]))).toBe(staleAuxFingerprint('nous', slots([])))
+    expect(staleAuxFingerprint('  Max ', slots([]))).toBe(staleAuxFingerprint('nous', slots([])))
   })
 })
 

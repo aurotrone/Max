@@ -1,4 +1,4 @@
-import { compactNumber } from '@kunomax/shared'
+import { compactNumber } from '@max/shared'
 import { useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'

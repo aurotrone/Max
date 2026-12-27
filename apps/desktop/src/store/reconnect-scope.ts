@@ -1,4 +1,4 @@
-import { backendScopePrefix } from '@kunomax/shared'
+import { backendScopePrefix } from '@max/shared'
 
 export type ReconcileBusyReconnectScope =
   | string

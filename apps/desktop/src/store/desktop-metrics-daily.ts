@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError, type SharedMetricsDesktopDailyParams } from '@kunomax/shared'
+import { JsonRpcGatewayError, type SharedMetricsDesktopDailyParams } from '@max/shared'
 
 import type { SharedMetricsRequester } from './shared-metrics'
 

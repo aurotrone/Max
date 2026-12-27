@@ -20,14 +20,14 @@ function stubGateway(
 }
 
 function stubDesktopLogs(lines: null | string[]) {
-  const original = window.kunomaxDesktop
+  const original = window.maxDesktop
 
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: lines ? { getRecentLogs: async () => ({ lines, path: '/tmp/desktop.log' }) } : undefined
   })
 
-  return () => Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: original })
+  return () => Object.defineProperty(window, 'maxDesktop', { configurable: true, value: original })
 }
 
 describe('send-diagnostics store', () => {
@@ -91,7 +91,7 @@ describe('send-diagnostics store', () => {
 
     const restoreGateway = stubGateway(request)
     const restoreDesktop = stubDesktopLogs(['2026-12-06 01:02:03,004 [browser error] ws failed'])
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    document.documentElement.dataset.maxDesktopHost = 'browser'
 
     try {
       requestSendDiagnostics('layer: gateway')
@@ -105,7 +105,7 @@ describe('send-diagnostics store', () => {
       expect(params.extra_files['browser-client.log']).toContain('[browser error] ws failed')
       expect(params.extra_files['desktop.log']).toBeUndefined()
     } finally {
-      document.documentElement.removeAttribute('data-kunomax-desktop-host')
+      document.documentElement.removeAttribute('data-max-desktop-host')
       restoreDesktop()
       restoreGateway()
     }

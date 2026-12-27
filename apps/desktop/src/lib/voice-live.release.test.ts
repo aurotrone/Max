@@ -5,8 +5,8 @@ import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
 
 import { VoiceLiveSession } from './voice-live'
 
-// A GPT-Live call on Kunomax credits is billed by the Kunomax tool gateway until the session is closed
-// there. Hanging up (or the call dropping) must ask the backend, which holds the Kunomax token, to
+// A GPT-Live call on Max credits is billed by the Max tool gateway until the session is closed
+// there. Hanging up (or the call dropping) must ask the backend, which holds the Max token, to
 // release it, exactly once; a call on the user's own credentials has nothing to release.
 
 const RELEASE = '/api/audio/voice-live/release'
@@ -62,7 +62,7 @@ function install(answer: Record<string, unknown>) {
 
     return next
   })
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: { api }
   })
@@ -79,12 +79,12 @@ function install(answer: Record<string, unknown>) {
 }
 
 afterEach(() => {
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
+  Reflect.deleteProperty(window, 'maxDesktop')
   Reflect.deleteProperty(globalThis, 'RTCPeerConnection')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
 })
 
-describe('GPT-Live release on Kunomax credits', () => {
+describe('GPT-Live release on Max credits', () => {
   it('releases the gateway session once when the user hangs up', async () => {
     const rig = install({ release_id: 'olg_1', session: { id: 'olg_1' } })
     const onClosed = vi.fn()

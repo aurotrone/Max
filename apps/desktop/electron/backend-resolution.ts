@@ -5,13 +5,13 @@ export type InstalledRuntimeGate = ReturnType<typeof createInstalledRuntimeGate>
 
 interface PublishedLauncherRungOptions {
   activeRoot: string
-  kunomaxHome: string
+  maxHome: string
   isWindows: boolean
   log: (message: string) => void
 }
 
 /**
- * A source install outside ACTIVE_KUNOMAX_ROOT (install.sh --dir, a setup-kunomax.sh
+ * A source install outside ACTIVE_MAX_ROOT (install.sh --dir, a setup-max.sh
  * clone), found through the launcher it published at a fixed user-bin location: a
  * Finder/Dock launch inherits a PATH without ~/.local/bin. The reported root is
  * resolved and probed like any installed runtime; a probe that times out anywhere
@@ -20,53 +20,53 @@ interface PublishedLauncherRungOptions {
 export async function resolvePublishedLauncherInstall(
   gate: InstalledRuntimeGate,
   backendArgs: string[],
-  { activeRoot, kunomaxHome, isWindows, log }: PublishedLauncherRungOptions
+  { activeRoot, maxHome, isWindows, log }: PublishedLauncherRungOptions
 ): Promise<SourceBackend | null> {
-  const discovery: UserLauncherDiscovery = discoverUserLauncherInstall(isWindows, kunomaxHome)
+  const discovery: UserLauncherDiscovery = discoverUserLauncherInstall(isWindows, maxHome)
   const userInstall: UserLauncherDiscovery['found'] = discovery.found
 
   if (!userInstall) {
     gate.refuseUnconfirmed(discovery.timedOut)
-    log(`[bootstrap] no usable Kunomax install at ${activeRoot} and no published user-bin launcher`)
+    log(`[bootstrap] no usable Max install at ${activeRoot} and no published user-bin launcher`)
 
     return null
   }
 
   const userBackend: SourceBackend | null = await gate.resolve(userInstall.root, () =>
-    resolveSourceInstallationBackend(userInstall.root, backendArgs, { kunomaxHome, onProbeTimeout: 'accept', log })
+    resolveSourceInstallationBackend(userInstall.root, backendArgs, { maxHome, onProbeTimeout: 'accept', log })
   )
 
   log(
     userBackend
-      ? `[boot] Using Kunomax install at ${userInstall.root} (published launcher ${userInstall.launcher})`
-      : `[bootstrap] Kunomax install at ${userInstall.root} (from ${userInstall.launcher}) is not usable`
+      ? `[boot] Using Max install at ${userInstall.root} (published launcher ${userInstall.launcher})`
+      : `[bootstrap] Max install at ${userInstall.root} (from ${userInstall.launcher}) is not usable`
   )
 
   return userBackend
 }
 
 /**
- * KUNOMAX_DESKTOP_IGNORE_EXISTING=1 (`kunomax desktop --ignore-existing`) keeps
- * Desktop off installed runtimes (ACTIVE_KUNOMAX_ROOT, or the install a
+ * MAX_DESKTOP_IGNORE_EXISTING=1 (`max desktop --ignore-existing`) keeps
+ * Desktop off installed runtimes (ACTIVE_MAX_ROOT, or the install a
  * published user-bin launcher reports). Backend resolution
  * then falls through to bootstrap-needed, which shows the first-run choice
  * (connect a remote, or install) instead of starting a local serve.
  *
- * The bundled payload, KUNOMAX_DESKTOP_KUNOMAX_ROOT, an unpackaged checkout and
- * KUNOMAX_DESKTOP_KUNOMAX resolve before this rung and are not affected.
+ * The bundled payload, MAX_DESKTOP_MAX_ROOT, an unpackaged checkout and
+ * MAX_DESKTOP_MAX resolve before this rung and are not affected.
  *
  * A runtime this launch installed is always used. Skipping it would send the
  * post-install re-resolve (and every later resolve) back to the installer.
  */
 export function createInstalledRuntimeGate(env: NodeJS.ProcessEnv, log: (message: string) => void) {
   let installedThisLaunch = false
-  const skipsInstalled = () => env.KUNOMAX_DESKTOP_IGNORE_EXISTING === '1' && !installedThisLaunch
+  const skipsInstalled = () => env.MAX_DESKTOP_IGNORE_EXISTING === '1' && !installedThisLaunch
 
   return {
-    /** The ACTIVE_KUNOMAX_ROOT rung: probe the installed runtime unless the flag skips it. */
+    /** The ACTIVE_MAX_ROOT rung: probe the installed runtime unless the flag skips it. */
     async resolve<T>(root: string, probe: () => Promise<T | null>): Promise<T | null> {
       if (skipsInstalled()) {
-        log(`[bootstrap] KUNOMAX_DESKTOP_IGNORE_EXISTING=1; skipping the installed runtime at ${root}`)
+        log(`[bootstrap] MAX_DESKTOP_IGNORE_EXISTING=1; skipping the installed runtime at ${root}`)
 
         return null
       }
@@ -81,7 +81,7 @@ export function createInstalledRuntimeGate(env: NodeJS.ProcessEnv, log: (message
      */
     refuseUnconfirmed(launcher: string | null): void {
       if (launcher && !skipsInstalled()) {
-        throw new Error(`Kunomax at ${launcher} did not answer in time. Retry the gateway connection.`)
+        throw new Error(`Max at ${launcher} did not answer in time. Retry the gateway connection.`)
       }
     },
 

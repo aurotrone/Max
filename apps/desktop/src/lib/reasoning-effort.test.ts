@@ -1,4 +1,4 @@
-import { DEFAULT_REASONING_EFFORT } from '@kunomax/shared'
+import { DEFAULT_REASONING_EFFORT } from '@max/shared'
 import { describe, expect, it } from 'vitest'
 
 import {

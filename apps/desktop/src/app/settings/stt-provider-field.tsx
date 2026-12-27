@@ -8,7 +8,7 @@ import {
   profileScopeKey,
   selectToolsetProvider,
   type SelectToolsetProviderResponse
-} from '@/kunomax'
+} from '@/max'
 import { useI18n } from '@/i18n'
 import { Loader2 } from '@/lib/icons'
 import { asText } from '@/lib/text'
@@ -16,11 +16,11 @@ import { notifyError } from '@/store/notifications'
 import { requestRoute } from '@/store/recovery-requests'
 import type {
   ConfigFieldSchema,
-  KunomaxConfigRecord,
+  MaxConfigRecord,
   ToolEnvVar,
   ToolProvider,
   ToolProviderStatus
-} from '@/types/kunomax'
+} from '@/types/max'
 
 import { useAgentSettingsEditorCopy } from '../agent-settings/settings-copy'
 
@@ -116,12 +116,12 @@ function sttPicker({ rows, value, auto, commands, statusLabel, notInPlanLabel, a
 }
 
 interface SttProviderFieldProps {
-  config: KunomaxConfigRecord
+  config: MaxConfigRecord
   schema: ConfigFieldSchema
   profile: ProfileScope
   labelOverride?: string
   descriptionOverride?: string
-  /** Run *write* (the backend's own `stt.provider` selection, as `kunomax tools` makes it) in the
+  /** Run *write* (the backend's own `stt.provider` selection, as `max tools` makes it) in the
    *  page's save order; the page shows what the backend reports it wrote. */
   onSelect: (value: string, write: () => Promise<SelectToolsetProviderResponse>) => Promise<unknown>
   /** A config.yaml command provider has no picker row: the page writes it as an owned-key edit. */

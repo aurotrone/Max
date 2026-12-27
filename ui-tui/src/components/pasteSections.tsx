@@ -1,4 +1,4 @@
-import { Box, Text } from '@kunomax/ink'
+import { Box, Text } from '@max/ink'
 import { useStore } from '@nanostores/react'
 import { memo, useEffect, useState } from 'react'
 

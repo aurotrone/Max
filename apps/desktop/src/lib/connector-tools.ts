@@ -1,6 +1,6 @@
 import { isRecord } from '@assistant-ui/core/internal'
 import type { ToolCallMessagePart } from '@assistant-ui/react'
-import type { ToolLabel } from '@kunomax/shared'
+import type { ToolLabel } from '@max/shared'
 
 export interface McpTarget {
   name: string
@@ -118,7 +118,7 @@ const TOOL_LABEL_KINDS: readonly ToolLabel['kind'][] = ['connector', 'mcp', 'too
 
 /** Where the labels ride on a tool row's args. A real tool takes a `labels` argument
  *  (GitHub, Linear and Jira issue tools all do), so the key is one that cannot be one. */
-export const TOOL_LABELS_ARG = 'kunomax_tool_labels'
+export const TOOL_LABELS_ARG = 'max_tool_labels'
 
 /** The gateway's own words for each inner call of a bridged `tool_call`, in call order.
  *  Rides beside `context` and `preview` on the tool row's args; empty for an ordinary tool. */

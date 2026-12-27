@@ -1,13 +1,13 @@
 name: junie-acp
 repo: https://github.com/JetBrains/junie
 sha: 296ea839b354956fbd22544687a88b944c18dc22
-subdir: kunomax-plugin
-description: JetBrains Junie coding agent as a Kunomax model provider over ACP.
+subdir: max-plugin
+description: JetBrains Junie coding agent as a Max model provider over ACP.
 maintainer: JetBrains
 tier: community
 category: models
-requires_kunomax: ">=0.21.1"
-docs_url: https://github.com/JetBrains/junie/tree/main/kunomax-plugin
+requires_max: ">=0.21.1"
+docs_url: https://github.com/JetBrains/junie/tree/main/max-plugin
 platforms: []
 capabilities:
   provides_tools: []

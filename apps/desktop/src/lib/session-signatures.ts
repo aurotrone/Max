@@ -3,7 +3,7 @@
  * only when the rows/transcript actually changed.
  */
 
-import type { SessionInfo, SessionMessage } from '@/kunomax'
+import type { SessionInfo, SessionMessage } from '@/max'
 
 export function sameCronSignature(a: SessionInfo[], b: SessionInfo[]): boolean {
   if (a.length !== b.length) {

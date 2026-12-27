@@ -3,7 +3,7 @@ import './agent-config-fields.css'
 import type { ReactNode } from 'react'
 
 import { useI18n } from '@/i18n'
-import type { ConfigFieldSchema } from '@/types/kunomax'
+import type { ConfigFieldSchema } from '@/types/max'
 
 import { useAgentSettingsEditorCopy } from '../agent-settings/settings-copy'
 import { type AgentSettingsLayoutCopy, useAgentSettingsLayoutCopy } from '../agent-settings/settings-layout-copy'

@@ -48,7 +48,7 @@ import {
   useBackgroundSync
 } from './use-background-sync'
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal()),
   getLatestSessionMessages: vi.fn(),
   getOlderSessionMessages: vi.fn()
@@ -60,7 +60,7 @@ vi.mock('@/store/projects', async importOriginal => ({
   refreshProjects: vi.fn(async () => undefined)
 }))
 
-const { getLatestSessionMessages, getOlderSessionMessages } = await import('@/kunomax')
+const { getLatestSessionMessages, getOlderSessionMessages } = await import('@/max')
 const { refreshProjectTree, refreshProjects } = await import('@/store/projects')
 
 const ACTIVE_RUNTIME_ID = 'runtime-active'
@@ -152,7 +152,7 @@ function useSyncHarness({
     refreshActiveTranscript,
     refreshCronJobs,
     refreshCurrentModel: vi.fn(),
-    refreshKunomaxConfig: vi.fn(),
+    refreshMaxConfig: vi.fn(),
     refreshMessagingSessions: vi.fn(),
     refreshSessions: vi.fn(),
     updateSessionState,
@@ -1171,7 +1171,7 @@ describe('typing-aware sessions.changed deferral', () => {
       refreshActiveTranscript: async () => undefined,
       refreshCronJobs: vi.fn(),
       refreshCurrentModel: vi.fn(),
-      refreshKunomaxConfig: vi.fn(),
+      refreshMaxConfig: vi.fn(),
       refreshMessagingSessions: vi.fn(),
       requestGateway: vi.fn(async () => ({ sessions: [] })) as never,
       // Required by the hook's params. This harness never drives the

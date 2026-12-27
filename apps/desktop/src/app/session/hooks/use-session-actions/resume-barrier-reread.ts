@@ -3,7 +3,7 @@ import {
   graftRefreshedTailOntoBackfill,
   olderPageReader
 } from '@/app/chat/transcript-backfill'
-import { getLatestSessionMessages, type ProfileScope } from '@/kunomax'
+import { getLatestSessionMessages, type ProfileScope } from '@/max'
 import { type ChatMessage, toChatMessages } from '@/lib/chat-messages'
 import {
   type InFlightRecoveryResult,
@@ -12,7 +12,7 @@ import {
   ownerPendingTurns,
   runningAdmission
 } from '@/lib/inflight-turn-journal'
-import type { SessionMessage, SessionMessagesResponse, SessionResumeResult } from '@/types/kunomax'
+import type { SessionMessage, SessionMessagesResponse, SessionResumeResult } from '@/types/max'
 
 import type { ClientSessionState } from '../../../types'
 

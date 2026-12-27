@@ -3,7 +3,7 @@
  *
  * 1. Profile scope (#37). cron.manage is scoped to the bot's OWN cron store
  *    through the core RPC's optional `profile` param: a bot's profile can run
- *    a separate gateway, or keep cron in ~/.kunomax/profiles/<name>/cron/.
+ *    a separate gateway, or keep cron in ~/.max/profiles/<name>/cron/.
  *    Older gateways ignore the unknown param, so the `[bot:]` tag filter in
  *    selectRoutineJobs stays the fallback.
  * 2. Legacy delegated routines are paused inline before the list returns —
@@ -18,15 +18,15 @@
  * routing layer (route resolution, error coercion) runs.
  */
 
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RoutineJob } from './types'
 
 const request = vi.fn()
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   return { ...sdk, host: { ...sdk.host, request } }
 })

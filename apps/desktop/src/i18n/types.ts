@@ -461,7 +461,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     desktopOutOfDateMessage: string
     updateDesktopApp: string
     installMethodUnsupportedTitle: string
-    updateKunomax: string
+    updateMax: string
     updateReadyTitle: string
     updateReadyMessage: (count: number) => string
     updateReadyMessageUnknown: string
@@ -503,10 +503,10 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       gatewayNotConnected: string
       gatewayUnreachable: string
       gatewayRestarting: string
-      restartKunomaxFailed: string
+      restartMaxFailed: string
     }
     actions: {
-      restartKunomax: string
+      restartMax: string
       openKeys: string
       openGateways: string
       openMaintenance: string
@@ -521,7 +521,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       authFallbackQuota: (engine: string, account: string, vendor: string) => string
       authFallbackRefused: (engine: string, account: string, vendor: string) => string
       /** The plan (`fromKey` false) or the API key could not take the call (refused it, ran out, or
-       *  was unavailable or unreachable; the notice detail says which) and Auto moved it to Kunomax. */
+       *  was unavailable or unreachable; the notice detail says which) and Auto moved it to Max. */
       authFallbackToNous: (engine: string, account: string, vendor: string, fromKey: boolean) => string
       /** A chosen engine's subscription call was refused and nothing took over. */
       subscriptionRefused: (engine: string, account: string, vendor: string, hasKey: boolean) => string
@@ -1367,9 +1367,9 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       sshPortDesc: string
       sshKeyTitle: string
       sshKeyDesc: string
-      sshKunomaxPathTitle: string
-      sshKunomaxPathDesc: string
-      sshKunomaxPathPlaceholder: string
+      sshMaxPathTitle: string
+      sshMaxPathDesc: string
+      sshMaxPathPlaceholder: string
       sshTestConnection: string
       sshConnect: string
       sshButtonsHint: string
@@ -1975,7 +1975,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
         disabledTitle: string
         disabledMessage: string
         failedSave: string
-        /** Shown, with the switch off, when the machine running Kunomax has no default Chromium. */
+        /** Shown, with the switch off, when the machine running Max has no default Chromium. */
         unavailable: string
         /** Shown instead when that machine's default Chromium has never been launched (no profile yet). */
         unavailableNoProfile: string
@@ -2106,7 +2106,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
         serverStates: {
           connected: string
           app_not_running: string
-          kunomax_not_connected: string
+          max_not_connected: string
           endpoint_unavailable: string
           no_interactive_session: string
           version_too_old: string
@@ -2366,7 +2366,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     noSessions: string
     gatewayRunning: string
     gatewayStopped: string
-    kunomaxActiveSessions: (version: string, count: number) => string
+    maxActiveSessions: (version: string, count: number) => string
     restartGateway: string
     openBrowser: string
     toggleBrowser: string
@@ -2375,7 +2375,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     sharedGatewayRestartDescription: (bots: string) => string
     sharedGatewayRestartConfirm: string
     sharedGatewayRestarted: (count: number) => string
-    updateKunomax: string
+    updateMax: string
     reloadWindow: string
     actionRunning: string
     actionDone: string
@@ -3205,26 +3205,26 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     voiceEngineLiveNeedsKey: string
     voiceEngineGeminiLive: string
     voiceEngineGeminiLiveNeedsKey: string
-    /** Under the missing-key rows: live engines are the vendor's, not a Kunomax subscription's. */
+    /** Under the missing-key rows: live engines are the vendor's, not a Max subscription's. */
     voiceEngineNotInNous: string
     /** Live voice accounts panel (Settings → Voice): subscription sign-in vs API key per engine. */
     voiceAccessDescription: string
     voiceAccessUse: (engine: string) => string
     voiceAccessAuto: string
-    /** Auto on an engine with a Kunomax route: the plan first, then the key, then the Kunomax account. */
+    /** Auto on an engine with a Max route: the plan first, then the key, then the Max account. */
     voiceAccessAutoNous: string
     voiceAccessSubscriptionOnly: string
     voiceAccessApiKeyOnly: (vendor: string) => string
-    /** GPT-Live on the user's paid Kunomax credits (the Kunomax tool gateway). */
+    /** GPT-Live on the user's paid Max credits (the Max tool gateway). */
     voiceAccessNousOnly: string
     voiceAccessSignedIn: (account: string) => string
     voiceAccessNotSignedIn: (account: string) => string
     voiceAccessNoSubscription: (engine: string, vendor: string) => string
     voiceAccessKeyAdded: (vendor: string) => string
     voiceAccessKeyMissing: (vendor: string) => string
-    /** `held`: a paid Kunomax account can run this engine on its credits. */
+    /** `held`: a paid Max account can run this engine on its credits. */
     voiceAccessNous: (held: boolean) => string
-    /** An expired Kunomax login the next call refreshes. */
+    /** An expired Max login the next call refreshes. */
     voiceAccessNousRefresh: string
     voiceAccessAddKey: string
     /** `fallsBack`: an API key will take over when the plan refuses or runs out. */
@@ -3743,7 +3743,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
   onboarding: OnboardingTranslations
 
   freeTier: {
-    /** Settings › Providers row title while the Kunomax identity is the free tier. */
+    /** Settings › Providers row title while the Max identity is the free tier. */
     providerRowTitle: string
     /** The featured row's pitch while the identity is the free tier: what signing in adds. */
     providerRowPitch: string
@@ -3802,8 +3802,8 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       notNow: string
     }
     // First-launch set-up failure notice: the free tier could not be created at boot.
-    // One sentence per backend code (`kunomax_cli/anon_auth.py::ANON_*`); the copy never says
-    // the free MODEL is off — what is unavailable is using Kunomax without signing in.
+    // One sentence per backend code (`max_cli/anon_auth.py::ANON_*`); the copy never says
+    // the free MODEL is off — what is unavailable is using Max without signing in.
     setupFailed: {
       gateClosed: string
       paused: string
@@ -3813,7 +3813,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       powRequired: string
       locked: string
       generic: string
-      /** The sign-in door, when the account service is reachable: the Kunomax row sits right below. */
+      /** The sign-in door, when the account service is reachable: the Max row sits right below. */
       signInBelow: string
       tryAgain: string
       retrying: string
@@ -3935,7 +3935,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       messagingPlatforms: string
       machineStatus: (machine: string, status: string) => string
       address: string
-      /** The machine name's tooltip on a Kunomax Cloud machine. */
+      /** The machine name's tooltip on a Max Cloud machine. */
       cloudMachine: string
       deviceActions: (device: string) => string
       expandAgentsFor: (device: string) => string
@@ -4492,11 +4492,11 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       errorAddCredits: string
       /** Error card button: opens Settings → Billing in-app (Keep going, buy credits). */
       errorOpenBillingSettings: string
-      /** Error card body when a Kunomax account is out of credits (its button opens Settings → Billing). */
+      /** Error card body when a Max account is out of credits (its button opens Settings → Billing). */
       errorCompressConversation: string
       errorCompressFailed: string
-      errorOpenKunomaxFolder: string
-      errorOpenKunomaxFolderFailed: string
+      errorOpenMaxFolder: string
+      errorOpenMaxFolderFailed: string
       errorUpdateApiKey: string
       /** One-click recovery for an expired/revoked OAuth grant: re-runs that
        *  provider's sign-in flow (auth layer, authKind 'oauth'). */

@@ -22,7 +22,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from gateway.dead_targets import classify_dead_error
-from kunomax_constants import get_process_kunomax_home
+from max_constants import get_process_max_home
 from persistence.authority.coordination import ClaimedObligation, OwnerStamp, RetryDue
 
 logger = logging.getLogger(__name__)
@@ -167,12 +167,12 @@ def retry_not_before(updated_at: Any, last_error: Any, attempts: Any) -> Optiona
 
 
 def _scope():
-    # Launch home, not get_kunomax_home(): a multiplexed gateway records a served profile's replies
+    # Launch home, not get_max_home(): a multiplexed gateway records a served profile's replies
     # under that profile's home override, but the boot sweep reads from the launch context, so both
-    # must open the one shared store (adapter_profile tells the bots apart). No get_kunomax_home()
-    # fallback for an unset KUNOMAX_HOME: a default gateway run in the foreground has none.
+    # must open the one shared store (adapter_profile tells the bots apart). No get_max_home()
+    # fallback for an unset MAX_HOME: a default gateway run in the foreground has none.
     from persistence_assembly import profile_scope
-    return profile_scope(home=get_process_kunomax_home())
+    return profile_scope(home=get_process_max_home())
 
 
 def _store():
@@ -210,7 +210,7 @@ def _owner_alive(pid: Any, started_at: Any) -> bool:
         try:
             from gateway.status import _pid_exists
         except Exception:
-            from kunomax_cli._subprocess_compat import pid_exists_stdlib as _pid_exists
+            from max_cli._subprocess_compat import pid_exists_stdlib as _pid_exists
         try:
             return bool(_pid_exists(pid))
         except Exception:
@@ -433,7 +433,7 @@ def ledger_enabled(config: Optional[dict[str, Any]] = None) -> bool:
     """Read the ``gateway.delivery_ledger`` config gate (default on)."""
     try:
         if config is None:
-            from kunomax_cli.config import load_config
+            from max_cli.config import load_config
             config = load_config()
         value = (config.get("gateway") or {}).get("delivery_ledger", True)
         return value.strip().lower() not in {"false", "0", "no", "off"} if isinstance(value, str) else bool(value)

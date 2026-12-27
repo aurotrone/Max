@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { $routineSelection } from '@/app/routines/routines-store'
 import { type BillingApi, BillingApiProvider } from '@/app/settings/billing/api'
 import type { SubscriptionStateResponse } from '@/app/settings/billing/types'
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import { $backendUpdateWait, resetBackendUpdateWait } from '@/store/backend-update-wait'
 import { $cronJobs } from '@/store/cron'
 import { $freeTierRoute, setFreeTierRoute } from '@/store/free-tier'
@@ -37,7 +37,7 @@ vi.mock('@/store/gateway', async importOriginal => ({
   activeGatewayRoute: () => mobileMocks.route
 }))
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   listOAuthProviders: async () => ({
     providers: [
@@ -193,7 +193,7 @@ describe('the routine result in the notifications tray', () => {
   })
 })
 
-describe('the Kunomax Mobile item in the notifications tray', () => {
+describe('the Max Mobile item in the notifications tray', () => {
   const subscription = (paid: boolean | null, loggedIn = true): SubscriptionStateResponse => ({
     can_change_plan: true,
     context: 'personal',
@@ -212,11 +212,11 @@ describe('the Kunomax Mobile item in the notifications tray', () => {
   type Fetch = BillingApi['fetchSubscriptionState']
   const paid: Fetch = async () => ({ data: subscription(true), ok: true })
   const free: Fetch = async () => ({ data: subscription(false), ok: true })
-  const local = { baseUrl: 'http://127.0.0.1:9119', isFullscreen: false, mode: 'local' } as KunomaxConnection
+  const local = { baseUrl: 'http://127.0.0.1:9119', isFullscreen: false, mode: 'local' } as MaxConnection
 
   function renderWithPlan(fetch: Fetch) {
     const openExternal = vi.fn()
-    vi.stubGlobal('kunomaxDesktop', { openExternal })
+    vi.stubGlobal('maxDesktop', { openExternal })
     $connection.set(local)
     $gatewayState.set('open')
 
@@ -252,7 +252,7 @@ describe('the Kunomax Mobile item in the notifications tray', () => {
       $connection.set({ ...local })
     })
 
-  it('offers a paid Kunomax Portal subscriber the app and a transfer to the Kunomax Cloud their plan includes', async () => {
+  it('offers a paid Max Portal subscriber the app and a transfer to the Max Cloud their plan includes', async () => {
     const openExternal = renderWithPlan(paid)
 
     expect(bell().getAttribute('aria-description')).toBe(copy.tray.unseen)
@@ -261,11 +261,11 @@ describe('the Kunomax Mobile item in the notifications tray', () => {
     expect(await within(row()).findByRole('button', { name: copy.mobileApp.cloudAction })).toBeTruthy()
     expect(within(row()).getByText(copy.mobileApp.cloudDescription)).toBeTruthy()
     fireEvent.click(within(row()).getByRole('button', { name: new RegExp(copy.mobileApp.action) }))
-    expect(openExternal).toHaveBeenCalledWith('https://kunomax.cc.cd/mobile')
+    expect(openExternal).toHaveBeenCalledWith('https://max.cc.cd/mobile')
 
     fireEvent.click(bell())
     fireEvent.click(within(row()).getByRole('button', { name: copy.mobileApp.cloudAction }))
-    // Lands on Settings ▸ Backup & Transfer at its Transfer to Kunomax Cloud section.
+    // Lands on Settings ▸ Backup & Transfer at its Transfer to Max Cloud section.
     expect(screen.getByText('Settings page ?tab=backup&section=transfer')).toBeTruthy()
   })
 
@@ -278,9 +278,9 @@ describe('the Kunomax Mobile item in the notifications tray', () => {
 
   it.each([
     ['on Free', free, null, 1],
-    ['not signed in to Kunomax Portal', paid, signedOut, 0],
+    ['not signed in to Max Portal', paid, signedOut, 0],
     ['on the free-tier route', paid, freeTierRoute, 0],
-    ['whose agent already runs on Kunomax Cloud', paid, cloud, 0],
+    ['whose agent already runs on Max Cloud', paid, cloud, 0],
     ['when the read is refused', refused, null, 2],
     ['when the Portal lookup failed', outage, null, 2],
     ['whose plan the Portal cannot identify', unidentified, null, 2]
@@ -392,7 +392,7 @@ describe('backend update waiting card in the notifications tray', () => {
 describe('a free-tier notice in the notifications tray (Figma 666:1406)', () => {
   const stubDesktop = () => {
     const spy = vi.fn()
-    vi.stubGlobal('kunomaxDesktop', { openExternal: spy })
+    vi.stubGlobal('maxDesktop', { openExternal: spy })
 
     return spy
   }

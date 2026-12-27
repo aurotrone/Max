@@ -8,9 +8,9 @@ import { test, type TestContext } from 'vitest'
 import { provisionCliLinks, removeBundleCliLinks, shouldProvisionBundledCliLinks } from './cli-provision'
 
 function fixture(): { root: string; binDir: string; source: string } {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-cli-links-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'max-cli-links-'))
   const binDir = path.join(root, 'bin')
-  const source = path.join(root, 'new', 'agent-payload', 'bin', 'kunomax')
+  const source = path.join(root, 'new', 'agent-payload', 'bin', 'max')
 
   fs.mkdirSync(path.dirname(source), { recursive: true })
   fs.mkdirSync(binDir)
@@ -24,10 +24,10 @@ test.runIf(process.platform !== 'win32')(
   (): void => {
     const { root, binDir, source }: ReturnType<typeof fixture> = fixture()
     const payload: string = path.dirname(path.dirname(source))
-    const target: string = path.join(binDir, 'kunomax')
+    const target: string = path.join(binDir, 'max')
 
     try {
-      provisionCliLinks({ kunomax: source }, binDir, (): void => {})
+      provisionCliLinks({ max: source }, binDir, (): void => {})
       fs.symlinkSync(path.join(root, 'other/agent-payload/bin/other'), path.join(binDir, 'other'))
       fs.symlinkSync(source, path.join(binDir, 'personal-alias'))
       fs.writeFileSync(path.join(binDir, 'custom'), 'keep')
@@ -46,10 +46,10 @@ test.runIf(process.platform !== 'win32')(
 test('repairs owned dangling CLI links without changing foreign or live entries', context => {
   const { root, binDir, source } = fixture()
   const messages: string[] = []
-  const target = path.join(binDir, 'kunomax')
+  const target = path.join(binDir, 'max')
 
   try {
-    const oldSource = path.join(root, 'old', 'agent-payload', 'bin', 'kunomax')
+    const oldSource = path.join(root, 'old', 'agent-payload', 'bin', 'max')
 
     try {
       fs.symlinkSync(oldSource, target)
@@ -61,30 +61,30 @@ test('repairs owned dangling CLI links without changing foreign or live entries'
       throw error
     }
 
-    provisionCliLinks({ kunomax: source }, binDir, message => messages.push(message))
+    provisionCliLinks({ max: source }, binDir, message => messages.push(message))
     assert.equal(fs.readlinkSync(target), source)
     assert.equal(fs.readFileSync(source, 'utf8'), 'payload command\n')
-    assert.deepEqual(fs.readdirSync(binDir), ['kunomax'])
+    assert.deepEqual(fs.readdirSync(binDir), ['max'])
 
-    const foreign = path.join(root, 'removed-other-tool', 'kunomax')
+    const foreign = path.join(root, 'removed-other-tool', 'max')
     const otherName = path.join(root, 'old', 'agent-payload', 'bin', 'other')
 
-    for (const destination of [source, foreign, otherName, 'agent-payload/bin/kunomax']) {
+    for (const destination of [source, foreign, otherName, 'agent-payload/bin/max']) {
       fs.unlinkSync(target)
       fs.symlinkSync(destination, target)
       const original = fs.readlinkSync(target)
 
-      provisionCliLinks({ kunomax: source }, binDir, message => messages.push(message))
+      provisionCliLinks({ max: source }, binDir, message => messages.push(message))
       assert.equal(fs.readlinkSync(target), original)
-      assert.deepEqual(fs.readdirSync(binDir), ['kunomax'])
+      assert.deepEqual(fs.readdirSync(binDir), ['max'])
     }
 
     fs.unlinkSync(target)
     fs.writeFileSync(target, 'user command\n')
-    provisionCliLinks({ kunomax: source }, binDir, message => messages.push(message))
+    provisionCliLinks({ max: source }, binDir, message => messages.push(message))
     assert.equal(fs.readFileSync(target, 'utf8'), 'user command\n')
     fs.unlinkSync(target)
-    provisionCliLinks({ kunomax: source }, binDir, message => messages.push(message))
+    provisionCliLinks({ max: source }, binDir, message => messages.push(message))
     assert.equal(fs.readlinkSync(target), source)
     assert.equal(messages.filter(message => message.includes('linked 1')).length, 2)
   } finally {
@@ -96,7 +96,7 @@ test('qualified CLI paths expose their filenames, not shared canonical command k
   const { root, binDir, source }: ReturnType<typeof fixture> = fixture()
 
   try {
-    const plain: string = path.join(binDir, 'kunomax')
+    const plain: string = path.join(binDir, 'max')
     fs.writeFileSync(plain, 'stable command')
 
     try {
@@ -110,18 +110,18 @@ test('qualified CLI paths expose their filenames, not shared canonical command k
       throw error
     }
 
-    for (const name of ['kunomax-canary', 'kunomax-abcdef1', 'kunomax-1234567']) {
+    for (const name of ['max-canary', 'max-abcdef1', 'max-1234567']) {
       const cli: string = path.join(path.dirname(source), name)
       const acp: string = `${cli}-acp`
       fs.writeFileSync(cli, name)
       fs.writeFileSync(acp, `${name}-acp`)
-      provisionCliLinks({ kunomax: cli, 'kunomax-acp': acp }, binDir, (): void => {})
+      provisionCliLinks({ max: cli, 'max-acp': acp }, binDir, (): void => {})
       assert.equal(fs.readlinkSync(path.join(binDir, name)), cli)
       assert.equal(fs.readlinkSync(path.join(binDir, `${name}-acp`)), acp)
     }
 
     assert.equal(fs.readFileSync(plain, 'utf8'), 'stable command')
-    assert.equal(fs.existsSync(path.join(binDir, 'kunomax-acp')), false)
+    assert.equal(fs.existsSync(path.join(binDir, 'max-acp')), false)
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
   }
@@ -130,29 +130,29 @@ test('qualified CLI paths expose their filenames, not shared canonical command k
 test.runIf(process.platform !== 'win32')(
   'a live link into an older build beside the payload moves forward; another install keeps its link',
   (): void => {
-    const root: string = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-cli-links-'))
+    const root: string = fs.mkdtempSync(path.join(os.tmpdir(), 'max-cli-links-'))
     const binDir: string = path.join(root, 'bin')
 
     const command = (store: string, build: string): string =>
-      path.join(root, store, build, 'agent-payload', 'bin', 'kunomax')
+      path.join(root, store, build, 'agent-payload', 'bin', 'max')
 
     const current: string = command('bundles', 'build-2')
 
     try {
-      for (const destination of [current, command('bundles', 'build-1'), command('opt', 'Kunomax')]) {
+      for (const destination of [current, command('bundles', 'build-1'), command('opt', 'Max')]) {
         fs.mkdirSync(path.dirname(destination), { recursive: true })
         fs.writeFileSync(destination, destination)
       }
 
       fs.mkdirSync(binDir)
-      fs.symlinkSync(command('bundles', 'build-1'), path.join(binDir, 'kunomax'))
-      provisionCliLinks({ kunomax: current }, binDir, (): void => {})
-      assert.equal(fs.readlinkSync(path.join(binDir, 'kunomax')), current)
+      fs.symlinkSync(command('bundles', 'build-1'), path.join(binDir, 'max'))
+      provisionCliLinks({ max: current }, binDir, (): void => {})
+      assert.equal(fs.readlinkSync(path.join(binDir, 'max')), current)
 
-      fs.unlinkSync(path.join(binDir, 'kunomax'))
-      fs.symlinkSync(command('opt', 'Kunomax'), path.join(binDir, 'kunomax'))
-      provisionCliLinks({ kunomax: current }, binDir, (): void => {})
-      assert.equal(fs.readlinkSync(path.join(binDir, 'kunomax')), command('opt', 'Kunomax'))
+      fs.unlinkSync(path.join(binDir, 'max'))
+      fs.symlinkSync(command('opt', 'Max'), path.join(binDir, 'max'))
+      provisionCliLinks({ max: current }, binDir, (): void => {})
+      assert.equal(fs.readlinkSync(path.join(binDir, 'max')), command('opt', 'Max'))
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
     }
@@ -161,9 +161,9 @@ test.runIf(process.platform !== 'win32')(
 
 test('a failed link swap preserves its source and target, then provisions later commands', context => {
   const { root, binDir, source } = fixture()
-  const target = path.join(binDir, 'kunomax')
-  const oldSource = path.join(root, 'old', 'agent-payload', 'bin', 'kunomax')
-  const acpSource = path.join(path.dirname(source), 'kunomax-acp')
+  const target = path.join(binDir, 'max')
+  const oldSource = path.join(root, 'old', 'agent-payload', 'bin', 'max')
+  const acpSource = path.join(path.dirname(source), 'max-acp')
   const messages: string[] = []
   let swaps = 0
 
@@ -179,7 +179,7 @@ test('a failed link swap preserves its source and target, then provisions later 
     }
 
     fs.writeFileSync(acpSource, 'ACP command\n')
-    provisionCliLinks({ kunomax: source, 'kunomax-acp': acpSource }, binDir, message => messages.push(message), {
+    provisionCliLinks({ max: source, 'max-acp': acpSource }, binDir, message => messages.push(message), {
       ...fs,
       renameSync: (from, to) => {
         swaps += 1
@@ -191,9 +191,9 @@ test('a failed link swap preserves its source and target, then provisions later 
     assert.equal(swaps, 1)
     assert.equal(fs.readlinkSync(target), oldSource)
     assert.equal(fs.readFileSync(source, 'utf8'), 'payload command\n')
-    assert.equal(fs.readlinkSync(path.join(binDir, 'kunomax-acp')), acpSource)
-    assert.deepEqual(fs.readdirSync(binDir).sort(), ['kunomax', 'kunomax-acp'])
-    assert.ok(messages.some(message => message.includes('kunomax') && message.includes('ENOENT')))
+    assert.equal(fs.readlinkSync(path.join(binDir, 'max-acp')), acpSource)
+    assert.deepEqual(fs.readdirSync(binDir).sort(), ['max', 'max-acp'])
+    assert.ok(messages.some(message => message.includes('max') && message.includes('ENOENT')))
     assert.ok(messages.some(message => message.includes('linked 1')))
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
@@ -208,9 +208,9 @@ const writable = (): void => undefined
 
 test('skips CLI links into a translocated or read-only macOS payload', (): void => {
   for (const [payloadRoot, access, location] of [
-    ['/Volumes/Kunomax Agent/Kunomax Agent.app/Contents/Resources/agent-payload', readOnly, 'read-only-volume'],
+    ['/Volumes/Max Agent/Max Agent.app/Contents/Resources/agent-payload', readOnly, 'read-only-volume'],
     [
-      '/private/var/folders/aa/bb/T/AppTranslocation/1111/d/Kunomax Agent.app/Contents/Resources/agent-payload',
+      '/private/var/folders/aa/bb/T/AppTranslocation/1111/d/Max Agent.app/Contents/Resources/agent-payload',
       writable,
       'app-translocation'
     ]
@@ -236,7 +236,7 @@ test('links a payload the move prompt flags or a root-owned one, keeps Linux as 
   // The prompt offers a move from Downloads, but links into it stay valid until the user moves the app.
   assert.equal(
     shouldProvisionBundledCliLinks(
-      '/Users/alice/Downloads/Kunomax Agent.app/Contents/Resources/agent-payload',
+      '/Users/alice/Downloads/Max Agent.app/Contents/Resources/agent-payload',
       log,
       'darwin',
       writable
@@ -245,7 +245,7 @@ test('links a payload the move prompt flags or a root-owned one, keeps Linux as 
   )
   assert.equal(
     shouldProvisionBundledCliLinks(
-      '/Applications/Kunomax Agent.app/Contents/Resources/agent-payload',
+      '/Applications/Max Agent.app/Contents/Resources/agent-payload',
       log,
       'darwin',
       permissionDenied
@@ -253,10 +253,10 @@ test('links a payload the move prompt flags or a root-owned one, keeps Linux as 
     true
   )
   assert.equal(
-    shouldProvisionBundledCliLinks('/tmp/.mount_kunomax/resources/agent-payload', log, 'linux', readOnly),
+    shouldProvisionBundledCliLinks('/tmp/.mount_max/resources/agent-payload', log, 'linux', readOnly),
     true
   )
-  assert.equal(shouldProvisionBundledCliLinks('C:\\Kunomax\\resources\\agent-payload', log, 'win32', writable), false)
+  assert.equal(shouldProvisionBundledCliLinks('C:\\Max\\resources\\agent-payload', log, 'win32', writable), false)
   assert.deepEqual(logs, [])
 })
 
@@ -264,13 +264,13 @@ test(
   'upgrade-only sibling CLI links: replaces an older bundle build, refuses to point backward at an older build',
   { skip: process.platform === 'win32' },
   (): void => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-cli-downgrade-'))
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'max-cli-downgrade-'))
     const binDir = path.join(root, 'bin')
     const bundles = path.join(root, 'bundles')
 
     const makeBuild = (key: string, tag: string): string => {
-      const cmd = path.join(bundles, key, 'agent-payload', 'bin', 'kunomax')
-      const repoDir = path.join(bundles, key, 'agent-payload', 'kunomax-agent')
+      const cmd = path.join(bundles, key, 'agent-payload', 'bin', 'max')
+      const repoDir = path.join(bundles, key, 'agent-payload', 'max-agent')
 
       fs.mkdirSync(path.dirname(cmd), { recursive: true })
       fs.mkdirSync(repoDir, { recursive: true })
@@ -298,16 +298,16 @@ test(
       const logs: string[] = []
 
       fs.mkdirSync(binDir, { recursive: true })
-      fs.symlinkSync(current, path.join(binDir, 'kunomax'))
+      fs.symlinkSync(current, path.join(binDir, 'max'))
 
       // Downgrade attempt (0.22.0 < 0.24.0) MUST be refused.
-      provisionCliLinks({ kunomax: older }, binDir, line => logs.push(line))
-      assert.equal(fs.readlinkSync(path.join(binDir, 'kunomax')), current)
+      provisionCliLinks({ max: older }, binDir, line => logs.push(line))
+      assert.equal(fs.readlinkSync(path.join(binDir, 'max')), current)
       assert.ok(logs.some(line => line.includes('refusing to downgrade CLI link')))
 
       // Upgrade (0.25.0 > 0.24.0) MUST succeed.
-      provisionCliLinks({ kunomax: newer }, binDir, line => logs.push(line))
-      assert.equal(fs.readlinkSync(path.join(binDir, 'kunomax')), newer)
+      provisionCliLinks({ max: newer }, binDir, line => logs.push(line))
+      assert.equal(fs.readlinkSync(path.join(binDir, 'max')), newer)
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
     }

@@ -1,5 +1,5 @@
 /**
- * HADESK-420 / #164243 & HADESK-380 / #164498: Kunomax Market → Skills detail
+ * HADESK-420 / #164243 & HADESK-380 / #164498: Max Market → Skills detail
  * dialog exposes a real working lock/unlock toggle (no inert lock glyph beside
  * Close) and opens the SKILL.md editor visibly inside the dialog viewport on
  * Edit click, even for a 250-line skill, across Dark/Light themes, Layer 2
@@ -39,8 +39,8 @@ function buildLongSkillMarkdown(): string {
   ].join('\n')
 }
 
-function seedLockedLongSkill(kunomaxHome: string): { skillMdPath: string; usagePath: string } {
-  const skillsDir = path.join(kunomaxHome, 'skills')
+function seedLockedLongSkill(maxHome: string): { skillMdPath: string; usagePath: string } {
+  const skillsDir = path.join(maxHome, 'skills')
   const skillDir = path.join(skillsDir, SKILL_NAME)
   fs.mkdirSync(skillDir, { recursive: true })
   const skillMdPath = path.join(skillDir, 'SKILL.md')
@@ -183,7 +183,7 @@ async function verifyMarketDialogLockAndEdit(page: Page, usagePath: string, skil
 
 async function verifyAgentSkillsAndClassicList(page: Page, configPath: string) {
   // Agent → Skills (HADESK-380 Layer 2): save-on-change switch collection + "Find more" hand-off
-  // into agent-scoped Kunomax Market for detail, lock toggle, and visible inline SKILL.md editor.
+  // into agent-scoped Max Market for detail, lock toggle, and visible inline SKILL.md editor.
   await page.evaluate(() => {
     window.location.hash = '#/settings?agentProfile=default&panel=capabilities&tab=skills'
   })
@@ -240,7 +240,7 @@ async function verifyAgentSkillsAndClassicList(page: Page, configPath: string) {
   classicUrl.searchParams.set('shell', 'classic')
   classicUrl.hash = '#/capabilities?tab=skills'
   await page.evaluate(() => {
-    localStorage.setItem('kunomax.desktop.capabilities.catalogCardView', 'false')
+    localStorage.setItem('max.desktop.capabilities.catalogCardView', 'false')
   })
   await page.goto(classicUrl.toString())
 
@@ -269,14 +269,14 @@ async function verifyAgentSkillsAndClassicList(page: Page, configPath: string) {
   expect(classicBox!.y + classicBox!.height).toBeLessThanOrEqual(860)
 }
 
-test('Kunomax Market skill detail toggles lock and opens SKILL.md editor visibly across themes, Agent Settings, and Classic', async () => {
+test('Max Market skill detail toggles lock and opens SKILL.md editor visibly across themes, Agent Settings, and Classic', async () => {
   test.setTimeout(180_000)
 
   await withWebapp('market-skill-lock-edit', async (sandbox, _provider, browser) => {
-    const { skillMdPath, usagePath } = seedLockedLongSkill(sandbox.kunomaxHome)
+    const { skillMdPath, usagePath } = seedLockedLongSkill(sandbox.maxHome)
     seedUiPreferences(
-      sandbox.kunomaxHome,
-      { ...DISCOVERY_SPLASHES_SEEN, 'kunomax-desktop-mode-v1': 'dark' },
+      sandbox.maxHome,
+      { ...DISCOVERY_SPLASHES_SEEN, 'max-desktop-mode-v1': 'dark' },
       { overwrite: true }
     )
 
@@ -287,9 +287,9 @@ test('Kunomax Market skill detail toggles lock and opens SKILL.md editor visibly
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
-    await context.route('https://nousresearch.github.io/kunomax-agent/docs/api/**', route =>
+    await context.route('https://nousresearch.github.io/max-agent/docs/api/**', route =>
       route.fulfill({ body: '[]', contentType: 'application/json', status: 200 })
     )
 
@@ -322,7 +322,7 @@ test('Kunomax Market skill detail toggles lock and opens SKILL.md editor visibly
       await page.keyboard.press('Escape')
       await expect(lightDialog).toHaveCount(0)
 
-      await verifyAgentSkillsAndClassicList(page, path.join(sandbox.kunomaxHome, 'config.yaml'))
+      await verifyAgentSkillsAndClassicList(page, path.join(sandbox.maxHome, 'config.yaml'))
     } finally {
       await context.close()
     }

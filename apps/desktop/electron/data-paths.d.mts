@@ -1,4 +1,4 @@
-export function platformDefaultKunomaxHome(
+export function platformDefaultMaxHome(
   home: string,
   env?: NodeJS.ProcessEnv,
   platform?: NodeJS.Platform,
@@ -6,7 +6,7 @@ export function platformDefaultKunomaxHome(
 
 export function resolveDesktopUserData(defaultPath: string, env?: NodeJS.ProcessEnv): string
 
-export interface KunomaxHomeOptions {
+export interface MaxHomeOptions {
   home: string
   env?: NodeJS.ProcessEnv
   platform?: NodeJS.Platform
@@ -14,4 +14,4 @@ export interface KunomaxHomeOptions {
   readWindowsHome?: () => string | null
 }
 
-export function resolveDesktopKunomaxHome(options: KunomaxHomeOptions): string
+export function resolveDesktopMaxHome(options: MaxHomeOptions): string

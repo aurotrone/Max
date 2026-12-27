@@ -5,7 +5,7 @@ import { useMediaImage } from './use-media-image'
 
 describe('inline image preview frame', () => {
   beforeEach(() => {
-    vi.stubGlobal('window', { kunomaxDesktop: {} })
+    vi.stubGlobal('window', { maxDesktop: {} })
   })
 
   afterEach(() => {

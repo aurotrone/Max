@@ -178,10 +178,10 @@ async function verifyClassicTabStripMenuPreserved(page: Page, origin: string) {
 test('HADESK-331: Portal full pages omit Toggle tabs, project rows open project menu, Classic keeps tab toggle', async () => {
   await withWebapp('page-project-context-menu', async (sandbox, _provider, browser) => {
     seedUiPreferences(
-      sandbox.kunomaxHome,
+      sandbox.maxHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'kunomax.desktop.guidance.v1': JSON.stringify({
+        'max.desktop.guidance.v1': JSON.stringify({
           firstTimeSplash: 'seen',
           renameSplash: 'not_applicable',
           usageStatsOffer: 'cleared'
@@ -197,7 +197,7 @@ test('HADESK-331: Portal full pages omit Toggle tabs, project rows open project 
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     try {
@@ -212,7 +212,7 @@ test('HADESK-331: Portal full pages omit Toggle tabs, project rows open project 
       await verifyPortalOverlayPage(page, 'Routines')
       await verifyPortalOverlayPage(page, 'Settings')
       await verifyPortalWorkspacePage(page, 'Connections')
-      await verifyPortalWorkspacePage(page, 'Kunomax Market')
+      await verifyPortalWorkspacePage(page, 'Max Market')
       await verifyPortalWorkspacePage(page, 'Library')
       await verifyPortalProjectRowContextMenu(page)
       await verifyClassicTabStripMenuPreserved(page, origin)

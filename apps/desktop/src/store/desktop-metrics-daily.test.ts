@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 import { expect, it, vi } from 'vitest'
 
 import { sendDesktopDaily } from './desktop-metrics-daily'

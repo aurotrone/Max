@@ -10,13 +10,13 @@ export const COMPOSER_PASTES_DIRNAME = 'composer-pastes'
  * path: the file lands in a Desktop-managed directory with a generated name,
  * mirroring how `writeComposerImage` handles pasted images.
  *
- * `kunomaxHome` must be the KUNOMAX_HOME root, not Electron's userData dir: the
+ * `maxHome` must be the MAX_HOME root, not Electron's userData dir: the
  * backend admits `@file:` attachments outside the chat's cwd only from
- * `<KUNOMAX_HOME>/composer-pastes` (agent/context_references.py::_resolve_path),
+ * `<MAX_HOME>/composer-pastes` (agent/context_references.py::_resolve_path),
  * and on Linux/macOS userData is a different tree (#117149).
  */
-export async function writeComposerPaste(kunomaxHome: string, text: string): Promise<string> {
-  const dir = path.join(kunomaxHome, COMPOSER_PASTES_DIRNAME)
+export async function writeComposerPaste(maxHome: string, text: string): Promise<string> {
+  const dir = path.join(maxHome, COMPOSER_PASTES_DIRNAME)
   await fs.promises.mkdir(dir, { recursive: true })
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').replace('Z', '')
   const random = crypto.randomBytes(3).toString('hex')

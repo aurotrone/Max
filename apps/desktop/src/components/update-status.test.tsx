@@ -380,8 +380,8 @@ describe('VersionHero bundle banners', () => {
 
   const stubRelaunch = () => {
     const relaunchApp = vi.fn().mockResolvedValue(undefined)
-    const original = window.kunomaxDesktop
-    Object.defineProperty(window, 'kunomaxDesktop', {
+    const original = window.maxDesktop
+    Object.defineProperty(window, 'maxDesktop', {
       configurable: true,
       value: { ...original, openExternal: vi.fn(), relaunchApp }
     })

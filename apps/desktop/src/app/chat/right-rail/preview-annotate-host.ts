@@ -63,7 +63,7 @@ export function createPreviewAnnotateGuest(webview: PreviewDriveGuest | null): n
         signal
       )) as { height: number; width: number }
       signal?.throwIfAborted()
-      const dataUrl = await window.kunomaxDesktop.capturePreview?.({ rect, viewport, webContentsId })
+      const dataUrl = await window.maxDesktop.capturePreview?.({ rect, viewport, webContentsId })
 
       if (!dataUrl) {
         throw new Error('preview capture is unavailable')
@@ -96,10 +96,10 @@ let nextOverlaySession = 0
 export function overlayInstallScript(source: string, session = ++nextOverlaySession): string {
   return (
     '(function(){' +
-    `if ((window.__kunomaxAnnotateSession || 0) >= ${session}) return;` +
-    `window.__kunomaxAnnotateSession = ${session};` +
-    'if (window.__kunomaxAnnotate) window.__kunomaxAnnotate.teardown();' +
-    'var api=' + source + ';window.__kunomaxAnnotate=api;api.install();})()'
+    `if ((window.__maxAnnotateSession || 0) >= ${session}) return;` +
+    `window.__maxAnnotateSession = ${session};` +
+    'if (window.__maxAnnotate) window.__maxAnnotate.teardown();' +
+    'var api=' + source + ';window.__maxAnnotate=api;api.install();})()'
   )
 }
 
@@ -127,21 +127,21 @@ export async function installAnnotateOverlay(guest: PreviewAnnotateGuest, signal
 async function teardownAnnotateOverlay(guest: PreviewAnnotateGuest, session: number): Promise<void> {
   await guest.executeJavaScript(`
     (function () {
-      if ((window.__kunomaxAnnotateSession || 0) > ${session}) return;
+      if ((window.__maxAnnotateSession || 0) > ${session}) return;
       // Retain ownership even before installation, so a cancelled queued
       // script cannot resurrect its overlay or replace a newer session.
-      window.__kunomaxAnnotateSession = ${session};
-      if (window.__kunomaxAnnotate && window.__kunomaxAnnotate.teardown) {
-        window.__kunomaxAnnotate.teardown();
+      window.__maxAnnotateSession = ${session};
+      if (window.__maxAnnotate && window.__maxAnnotate.teardown) {
+        window.__maxAnnotate.teardown();
       }
-      window.__kunomaxAnnotate = null;
+      window.__maxAnnotate = null;
     })()
   `)
 }
 
 export async function waitAnnotateEvent(guest: PreviewAnnotateGuest): Promise<AnnotatePageEvent> {
   const event = await guest.executeJavaScript(`
-    window.__kunomaxAnnotate ? window.__kunomaxAnnotate.wait() : Promise.resolve({ type: 'end' })
+    window.__maxAnnotate ? window.__maxAnnotate.wait() : Promise.resolve({ type: 'end' })
   `)
 
   return event as AnnotatePageEvent
@@ -149,7 +149,7 @@ export async function waitAnnotateEvent(guest: PreviewAnnotateGuest): Promise<An
 
 export async function syncAnnotatePins(guest: PreviewAnnotateGuest, pins: AnnotatePinChrome[]): Promise<void> {
   await guest.executeJavaScript(`
-    window.__kunomaxAnnotate && window.__kunomaxAnnotate.showPins(${JSON.stringify(pins)})
+    window.__maxAnnotate && window.__maxAnnotate.showPins(${JSON.stringify(pins)})
   `)
 }
 
@@ -159,13 +159,13 @@ export async function showAnnotateDraft(
   number: number
 ): Promise<void> {
   await guest.executeJavaScript(`
-    window.__kunomaxAnnotate && window.__kunomaxAnnotate.showDraft(${JSON.stringify(rect)}, ${number})
+    window.__maxAnnotate && window.__maxAnnotate.showDraft(${JSON.stringify(rect)}, ${number})
   `)
 }
 
 export async function hideAnnotateDraft(guest: PreviewAnnotateGuest): Promise<void> {
   await guest.executeJavaScript(`
-    window.__kunomaxAnnotate && window.__kunomaxAnnotate.hideDraft()
+    window.__maxAnnotate && window.__maxAnnotate.hideDraft()
   `)
 }
 
@@ -190,12 +190,12 @@ export async function captureAnnotateCrop(
   // Keep both paint frames, capturePage and cleanup inside one bounded lease.
   // Waiting for the next user pick must not hold this lease.
   return withPreviewDeadline(async signal => {
-    const cleanup = '(function () { if (window.__kunomaxAnnotate) window.__kunomaxAnnotate.endCapture(); })()'
+    const cleanup = '(function () { if (window.__maxAnnotate) window.__maxAnnotate.endCapture(); })()'
 
     try {
       return await guest.withActivity(async execute => {
         try {
-          await tryGuest(execute, 'window.__kunomaxAnnotate ? window.__kunomaxAnnotate.beginCapture() : null')
+          await tryGuest(execute, 'window.__maxAnnotate ? window.__maxAnnotate.beginCapture() : null')
           signal.throwIfAborted()
 
           return await guest.capture!(padRect(rect), signal)

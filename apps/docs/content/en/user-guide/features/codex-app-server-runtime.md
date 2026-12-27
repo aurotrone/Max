@@ -5,22 +5,22 @@ sidebar_label: Codex App-Server Runtime
 
 # Codex App-Server Runtime
 
-Kunomax can optionally hand `openai/*`, `openai-codex/*` and [named custom provider](#named-custom-providers) turns to the [Codex CLI app-server](https://github.com/openai/codex) instead of running its own tool loop. When enabled, terminal commands, file edits, sandboxing, and MCP tool calls all execute inside Codex's runtime — Kunomax becomes the shell around it (sessions DB, slash commands, gateway, memory and skill review).
+Max can optionally hand `openai/*`, `openai-codex/*` and [named custom provider](#named-custom-providers) turns to the [Codex CLI app-server](https://github.com/openai/codex) instead of running its own tool loop. When enabled, terminal commands, file edits, sandboxing, and MCP tool calls all execute inside Codex's runtime — Max becomes the shell around it (sessions DB, slash commands, gateway, memory and skill review).
 
-This is **opt-in only**. Default Kunomax behavior is unchanged unless you flip the flag. Kunomax never auto-routes you onto this runtime. Weighing the two? [Kunomax Agent vs Codex](https://kunomax.cc.cd/compare/codex) compares model choice, platforms and pricing with sources.
+This is **opt-in only**. Default Max behavior is unchanged unless you flip the flag. Max never auto-routes you onto this runtime. Weighing the two? [Max Agent vs Codex](https://max.cc.cd/compare/codex) compares model choice, platforms and pricing with sources.
 
 :::tip
-Not using OpenAI Codex? `kunomax setup --portal` configures a non-Codex backend with Claude/Gemini/etc. in one step. See [Nous Portal](../../integrations/nous-portal.md).
+Not using OpenAI Codex? `max setup --portal` configures a non-Codex backend with Claude/Gemini/etc. in one step. See [Nous Portal](../../integrations/nous-portal.md).
 :::
 
 ## Why
 
 - Run OpenAI agent turns against your **ChatGPT subscription** (no API key required) using the same auth flow Codex CLI uses.
 - Use **Codex's own toolset and sandbox** — `shell` for terminal/read/write/search, `apply_patch` for structured edits, `update_plan` for planning, all running inside seatbelt/landlock sandboxing.
-- **Native Codex plugins** — Linear, GitHub, Gmail, Calendar, Canva, etc. — installed via `codex plugin` are auto-migrated and active in your Kunomax session.
-- **Kunomax' richer tools come along** — web_search, web_extract, vision, image generation, skills, and TTS work via an MCP callback. Codex calls back into Kunomax for tools it doesn't have built in.
-- **Memory and skill nudges keep working** — Codex's events are projected into Kunomax' message shape so the self-improvement loop sees a normal-looking transcript.
-- **Your Kunomax persona rides along** — the composed system prompt (SOUL.md, MEMORY.md/USER.md, per-channel `system_prompt` overrides) is sent to the codex thread once as developer instructions when the thread starts, and Codex's built-in personality is disabled so it cannot compete with yours.
+- **Native Codex plugins** — Linear, GitHub, Gmail, Calendar, Canva, etc. — installed via `codex plugin` are auto-migrated and active in your Max session.
+- **Max' richer tools come along** — web_search, web_extract, vision, image generation, skills, and TTS work via an MCP callback. Codex calls back into Max for tools it doesn't have built in.
+- **Memory and skill nudges keep working** — Codex's events are projected into Max' message shape so the self-improvement loop sees a normal-looking transcript.
+- **Your Max persona rides along** — the composed system prompt (SOUL.md, MEMORY.md/USER.md, per-channel `system_prompt` overrides) is sent to the codex thread once as developer instructions when the thread starts, and Codex's built-in personality is disabled so it cannot compete with yours.
 
 ## What tools the model actually has
 
@@ -28,19 +28,19 @@ This is the part most users want to know up front. When this runtime is on, the 
 
 ### 1. Codex's built-in toolset (always on)
 
-These ship with `codex app-server` itself — no Kunomax involvement, no MCP, no plugins. All five are available the moment the runtime starts:
+These ship with `codex app-server` itself — no Max involvement, no MCP, no plugins. All five are available the moment the runtime starts:
 
 - **`shell`** — runs arbitrary shell commands inside the sandbox. This is how the model reads files (`cat`, `head`, `tail`), writes them (`echo > foo`, heredocs), searches them (`find`, `rg`, `grep`), navigates directories (`ls`, `cd`), runs builds, manages processes, and anything else you'd do in bash.
 - **`apply_patch`** — applies a structured multi-file diff in Codex's patch format. The model uses this for non-trivial code edits (adding a function, refactoring across files); shell heredocs are still available for one-off writes.
-- **`update_plan`** — codex's internal todo / plan tracker. Equivalent of Kunomax' `todo` tool, but managed entirely inside codex's runtime.
+- **`update_plan`** — codex's internal todo / plan tracker. Equivalent of Max' `todo` tool, but managed entirely inside codex's runtime.
 - **`view_image`** — load a local image file into the conversation so the model can see it.
-- **`web_search`** — codex has its own built-in web search when configured. Kunomax also exposes `web_search` (Firecrawl-backed) via the callback below; the model picks whichever it prefers.
+- **`web_search`** — codex has its own built-in web search when configured. Max also exposes `web_search` (Firecrawl-backed) via the callback below; the model picks whichever it prefers.
 
 So **anything you'd do via terminal — read/write/search/find/run — codex does natively**. The sandbox profile (`:workspace` by default when you enable the runtime) controls what's writable.
 
 ### 2. Native Codex plugins (auto-migrated from your `codex plugin` install)
 
-When you enable the runtime, Kunomax queries codex's `plugin/list` RPC and writes a `[plugins."<name>@openai-curated"]` entry for every plugin you have installed. The plugins themselves are managed by codex and authorized once via codex's own UI.
+When you enable the runtime, Max queries codex's `plugin/list` RPC and writes a `[plugins."<name>@openai-curated"]` entry for every plugin you have installed. The plugins themselves are managed by codex and authorized once via codex's own UI.
 
 Examples (the ones the OpenClaw thread highlighted as "YouTube-video-worthy"):
 
@@ -56,26 +56,26 @@ What's NOT migrated:
 - Plugins you haven't installed yet — install them in Codex first.
 - ChatGPT app marketplace entries (`app/list`) — these are already enabled inside codex by virtue of your account auth.
 
-### 3. Kunomax tool callback (MCP server, registered in `~/.codex/config.toml`)
+### 3. Max tool callback (MCP server, registered in `~/.codex/config.toml`)
 
-Kunomax registers itself as an MCP server so codex can call back for tools codex doesn't ship with. Available via the callback:
+Max registers itself as an MCP server so codex can call back for tools codex doesn't ship with. Available via the callback:
 
 - **`web_search`** / **`web_extract`** — Firecrawl-backed; tends to be cleaner than scraping for structured content.
 - **`vision_analyze`** — call a separate vision model to inspect an image (different from codex's `view_image` which loads it into the conversation).
-- **`image_generate`** — image generation through Kunomax' image_gen plugin chain.
-- **`skill_view` / `skills_list`** — read from Kunomax' skill library.
-- **`text_to_speech`** — TTS through Kunomax' configured provider.
+- **`image_generate`** — image generation through Max' image_gen plugin chain.
+- **`skill_view` / `skills_list`** — read from Max' skill library.
+- **`text_to_speech`** — TTS through Max' configured provider.
 
-When the model wants one of these, codex spawns the `kunomax_tools_mcp_server` subprocess via stdio MCP, the call is dispatched through `tools.calls.handle_function_call()` (same code path as Kunomax' default runtime), and the result is returned to codex like any other MCP response.
+When the model wants one of these, codex spawns the `max_tools_mcp_server` subprocess via stdio MCP, the call is dispatched through `tools.calls.handle_function_call()` (same code path as Max' default runtime), and the result is returned to codex like any other MCP response.
 
 ### What's NOT available on this runtime
 
-These four Kunomax tools require the running AIAgent context (mid-loop state) to dispatch, and a stateless MCP callback can't drive them. Switch back to the default runtime (`/model --runtime auto`) when you need any of them:
+These four Max tools require the running AIAgent context (mid-loop state) to dispatch, and a stateless MCP callback can't drive them. Switch back to the default runtime (`/model --runtime auto`) when you need any of them:
 
 - **`delegate_task`** — spawn subagents
-- **`memory`** — Kunomax' persistent memory store
+- **`memory`** — Max' persistent memory store
 - **`session_search`** — cross-session search
-- **`todo`** — Kunomax' todo store (codex's `update_plan` is the in-runtime equivalent)
+- **`todo`** — Max' todo store (codex's `update_plan` is the in-runtime equivalent)
 
 ## Workflow features (`/goal`, kanban, cron)
 
@@ -83,23 +83,23 @@ These four Kunomax tools require the running AIAgent context (mid-loop state) to
 
 **Works on this runtime.** Goals persist in `state_meta` keyed by session id, the continuation prompt feeds back as a normal user message through `run_conversation()`, and codex executes the next turn natively. The goal judge runs via the auxiliary client (configured via `auxiliary.goal_judge` in config.yaml), independent of which runtime is active. The judge's "blocked, needs user input" verdict is a clean escape if codex stalls on approvals.
 
-**One thing to be aware of:** each continuation prompt is a fresh codex turn, which means codex re-evaluates command approval policy from scratch. If you're doing a long-running goal with lots of writes, expect more approval prompts than you'd see on a single in-session task. Set `default_permissions = ":workspace"` (which Kunomax does automatically when you enable the runtime) so simple workspace writes don't require prompting.
+**One thing to be aware of:** each continuation prompt is a fresh codex turn, which means codex re-evaluates command approval policy from scratch. If you're doing a long-running goal with lots of writes, expect more approval prompts than you'd see on a single in-session task. Set `default_permissions = ":workspace"` (which Max does automatically when you enable the runtime) so simple workspace writes don't require prompting.
 
 ### Kanban (multi-agent worktree dispatch)
 
-**Works on this runtime, with one subtle dependency.** The kanban dispatcher spawns each worker as a separate `kunomax chat -q` subprocess that reads the user's config — which means if `model.openai_runtime: codex_app_server` is set globally, workers also come up on the codex runtime.
+**Works on this runtime, with one subtle dependency.** The kanban dispatcher spawns each worker as a separate `max chat -q` subprocess that reads the user's config — which means if `model.openai_runtime: codex_app_server` is set globally, workers also come up on the codex runtime.
 
 What works inside a codex-runtime worker:
 - Codex's full toolset (shell, apply_patch, update_plan, view_image, web_search) — the worker does its actual task work natively
 - The migrated codex plugins — Linear, GitHub, etc.
-- The Kunomax tool callback for web, vision, image_gen, skills, TTS
+- The Max tool callback for web, vision, image_gen, skills, TTS
 
 What also works because the MCP callback exposes them:
-- **`kanban_complete` / `kanban_request_review` / `kanban_request_changes` / `kanban_block` / `kanban_comment` / `kanban_heartbeat`** — the worker handoff tools. These read `KUNOMAX_KANBAN_TASK` from env (set by the dispatcher), gate access correctly, and write to the per-board SQLite DB pinned by `KUNOMAX_KANBAN_DB`. Without these in the callback, a worker on this runtime could do its task but couldn't report back, hanging until the dispatcher's timeout.
+- **`kanban_complete` / `kanban_request_review` / `kanban_request_changes` / `kanban_block` / `kanban_comment` / `kanban_heartbeat`** — the worker handoff tools. These read `MAX_KANBAN_TASK` from env (set by the dispatcher), gate access correctly, and write to the per-board SQLite DB pinned by `MAX_KANBAN_DB`. Without these in the callback, a worker on this runtime could do its task but couldn't report back, hanging until the dispatcher's timeout.
 - **`kanban_show` / `kanban_list`** — read-only board queries for the worker to check its own context.
 - **`kanban_create` / `kanban_unblock` / `kanban_link`** — orchestrator-only operations. Available for orchestrator agents running on the codex runtime that need to dispatch new tasks.
 
-The kanban tools are gated by `KUNOMAX_KANBAN_TASK` env var the dispatcher sets — that var is propagated to the codex subprocess (codex inherits env) and from there to the spawned `kunomax-tools` MCP server subprocess. So the tools see the right task id and gate correctly. For Codex app-server workers, Kunomax also passes narrow app-server sandbox overrides when `KUNOMAX_KANBAN_TASK` is present: keep `workspace-write` sandboxing, add the **board DB directory plus every Kanban path the dispatcher pinned** as extra writable roots (`KUNOMAX_KANBAN_WORKSPACES_ROOT`, `KUNOMAX_KANBAN_WORKSPACE`, legacy `KUNOMAX_KANBAN_ROOT` — deduplicated, DB-dir first), and keep network disabled by default. This avoids the brittle `:danger-no-sandbox` workaround while letting `kanban_complete` / `kanban_block` update the board DB **and** letting workers write reports/artifacts under workspace mounts that live outside the DB directory (e.g. `/media/.../kanban-workspaces/...` on a separate drive — [issue #27941](https://github.com/aurotrone/kunomax/issues/27941)).
+The kanban tools are gated by `MAX_KANBAN_TASK` env var the dispatcher sets — that var is propagated to the codex subprocess (codex inherits env) and from there to the spawned `max-tools` MCP server subprocess. So the tools see the right task id and gate correctly. For Codex app-server workers, Max also passes narrow app-server sandbox overrides when `MAX_KANBAN_TASK` is present: keep `workspace-write` sandboxing, add the **board DB directory plus every Kanban path the dispatcher pinned** as extra writable roots (`MAX_KANBAN_WORKSPACES_ROOT`, `MAX_KANBAN_WORKSPACE`, legacy `MAX_KANBAN_ROOT` — deduplicated, DB-dir first), and keep network disabled by default. This avoids the brittle `:danger-no-sandbox` workaround while letting `kanban_complete` / `kanban_block` update the board DB **and** letting workers write reports/artifacts under workspace mounts that live outside the DB directory (e.g. `/media/.../kanban-workspaces/...` on a separate drive — [issue #27941](https://github.com/aurotrone/max/issues/27941)).
 
 ### Cron jobs
 
@@ -107,7 +107,7 @@ The kanban tools are gated by `KUNOMAX_KANBAN_TASK` env var the dispatcher sets 
 
 ## Trade-offs
 
-|  | Kunomax default runtime | Codex app-server (opt-in) |
+|  | Max default runtime | Codex app-server (opt-in) |
 |---|---|---|
 | `delegate_task` subagents | yes | not available — needs agent loop context |
 | `memory`, `session_search`, `todo` | yes | not available — needs agent loop context |
@@ -124,7 +124,7 @@ The kanban tools are gated by `KUNOMAX_KANBAN_TASK` env var the dispatcher sets 
 | Codex sandbox (seatbelt/landlock, profiles) | — | yes (Codex built-in) |
 | ChatGPT subscription auth | — | yes (via `openai-codex` provider) |
 | Model selection (`model.default`, `/model`) | yes | yes — sent on `thread/start` and every `turn/start`, so a mid-session `/model` applies to the next turn; a `-900k` variant goes out as its base slug (codex applies the extended window itself), and on codex's own provider an `openai/` prefix is dropped |
-| Reasoning effort and `/fast` | yes | yes — an explicit `reasoning_effort` (clamped to what the model accepts; `ultra` goes out as codex's own Ultra mode on models whose ladder reaches `max`; disabled reasoning goes out as `none`) and `/fast` ride on `turn/start`; without a Kunomax setting, codex's own configured defaults apply |
+| Reasoning effort and `/fast` | yes | yes — an explicit `reasoning_effort` (clamped to what the model accepts; `ultra` goes out as codex's own Ultra mode on models whose ladder reaches `max`; disabled reasoning goes out as `none`) and `/fast` ride on `turn/start`; without a Max setting, codex's own configured defaults apply |
 | Native Codex plugins (Linear, GitHub, etc.) | — | yes (auto-migrated) |
 | User MCP servers | yes | yes (auto-migrated to codex) |
 | Memory + skill review (background) | yes | yes (via item projection) |
@@ -163,9 +163,9 @@ uses:
    ```bash
    codex login                  # writes tokens to ~/.codex/auth.json
    ```
-   Kunomax' own `kunomax auth add openai-codex` writes to `~/.kunomax/auth.json` — that's a separate session. **Run `codex login` separately** if you haven't.
+   Max' own `max auth add openai-codex` writes to `~/.max/auth.json` — that's a separate session. **Run `codex login` separately** if you haven't.
 
-   <a id="named-custom-providers"></a>**Or: a named custom provider.** A `providers.<name>` entry in Kunomax config can use this runtime when the **same name** is defined as a Codex provider. Kunomax config:
+   <a id="named-custom-providers"></a>**Or: a named custom provider.** A `providers.<name>` entry in Max config can use this runtime when the **same name** is defined as a Codex provider. Max config:
 
    ```yaml
    providers:
@@ -190,20 +190,20 @@ uses:
    wire_api = "responses"
    ```
 
-   Kunomax sends only `model` and `modelProvider = "my-gateway"` on `thread/start`; codex resolves `base_url` and reads the key from `env_key` in its own environment. **Kunomax never forwards the API key**, so `MY_GATEWAY_API_KEY` must be present in the process environment Kunomax runs in — `~/.kunomax/.env` is loaded at startup and provider credentials are inherited by the codex subprocess. Auxiliary calls (titles, compression, memory review) still use Kunomax' own `providers.my-gateway` entry.
+   Max sends only `model` and `modelProvider = "my-gateway"` on `thread/start`; codex resolves `base_url` and reads the key from `env_key` in its own environment. **Max never forwards the API key**, so `MY_GATEWAY_API_KEY` must be present in the process environment Max runs in — `~/.max/.env` is loaded at startup and provider credentials are inherited by the codex subprocess. Auxiliary calls (titles, compression, memory review) still use Max' own `providers.my-gateway` entry.
 
-   Caveats: the name after `custom:` is the `providers:` config key and must match the `[model_providers.<name>]` table name exactly — if it does not exist on the codex side, codex reports an unknown provider rather than silently using the Kunomax endpoint. Anonymous `provider: custom` (a bare `base_url`) is not eligible: it has no stable name to hand to codex, so it stays on Kunomax' standard runtime.
+   Caveats: the name after `custom:` is the `providers:` config key and must match the `[model_providers.<name>]` table name exactly — if it does not exist on the codex side, codex reports an unknown provider rather than silently using the Max endpoint. Anonymous `provider: custom` (a bare `base_url`) is not eligible: it has no stable name to hand to codex, so it stays on Max' standard runtime.
 
-3. **(Optional) Install the Codex plugins you want.** When you enable the runtime, Kunomax auto-migrates whichever curated plugins you've already installed via Codex CLI:
+3. **(Optional) Install the Codex plugins you want.** When you enable the runtime, Max auto-migrates whichever curated plugins you've already installed via Codex CLI:
    ```bash
    codex plugin marketplace add openai-curated
    # then via codex's TUI, install Linear / GitHub / Gmail / etc.
    ```
-   Kunomax will discover them and write `[plugins."<name>@openai-curated"]` entries to `~/.codex/config.toml` automatically.
+   Max will discover them and write `[plugins."<name>@openai-curated"]` entries to `~/.codex/config.toml` automatically.
 
 ## Enabling
 
-In a Kunomax session:
+In a Max session:
 
 ```
 /model --runtime codex_app_server
@@ -212,9 +212,9 @@ In a Kunomax session:
 That command:
 - Verifies the `codex` CLI is installed (blocks with an install hint if not).
 - Persists `model.openai_runtime: codex_app_server` to your config.yaml.
-- Migrates user MCP servers from `~/.kunomax/config.yaml` to `~/.codex/config.toml`.
+- Migrates user MCP servers from `~/.max/config.yaml` to `~/.codex/config.toml`.
 - **Discovers and migrates installed native Codex plugins** (Linear, GitHub, Gmail, Calendar, Canva, etc.) by querying Codex's `plugin/list` RPC.
-- **Registers Kunomax' own tools as an MCP server** so the codex subprocess can call back for tools codex doesn't ship with.
+- **Registers Max' own tools as an MCP server** so the codex subprocess can call back for tools codex doesn't ship with.
 - **Writes `default_permissions = ":workspace"`** so the sandbox allows writes within the workspace without prompting for every operation.
 - Tells you what was migrated. Takes effect on the **next** session — the current cached agent keeps the prior runtime so prompt caches stay valid.
 
@@ -225,13 +225,13 @@ To check current state without changing anything:
 /model --runtime
 ```
 
-You can also set it manually in `~/.kunomax/config.yaml`:
+You can also set it manually in `~/.max/config.yaml`:
 ```yaml
 model:
-  openai_runtime: codex_app_server   # default is "auto" (= Kunomax runtime)
+  openai_runtime: codex_app_server   # default is "auto" (= Max runtime)
 ```
 
-If the Kunomax process cannot resolve `codex` from `PATH` — typical for gateway services,
+If the Max process cannot resolve `codex` from `PATH` — typical for gateway services,
 cron and Kanban workers, or a desktop-bundled CLI — and the first turn fails with
 `No such file or directory: 'codex'`, point the runtime at the executable explicitly:
 
@@ -241,18 +241,18 @@ model:
   codex_bin: /Applications/Codex.app/Contents/Resources/codex   # default: "codex" from PATH
 ```
 
-`model.codex_bin` is used everywhere Kunomax spawns codex: the `/model --runtime` availability
+`model.codex_bin` is used everywhere Max spawns codex: the `/model --runtime` availability
 check, native plugin discovery during migration, and the long-lived app-server subprocess.
 The value is a single executable path, not a shell command — no quoting or extra arguments.
 
 ## Self-improvement loop (memory + skill nudges)
 
-Kunomax' background self-improvement fires on counter thresholds:
+Max' background self-improvement fires on counter thresholds:
 
 - Every 10 user prompts → a forked review agent looks at the conversation and decides whether anything should be saved to memory.
 - Every 10 tool iterations within a single turn → same idea but for skills (`skill_manage` writes).
 
-**Both keep working on the codex runtime.** The codex path projects each completed `commandExecution` / `fileChange` / `mcpToolCall` / `dynamicToolCall` item into a synthetic `assistant tool_call` + `tool` result message, so by the time the review runs it sees the same shape it sees on the default Kunomax runtime.
+**Both keep working on the codex runtime.** The codex path projects each completed `commandExecution` / `fileChange` / `mcpToolCall` / `dynamicToolCall` item into a synthetic `assistant tool_call` + `tool` result message, so by the time the review runs it sees the same shape it sees on the default Max runtime.
 
 How the wiring stays equivalent:
 
@@ -264,13 +264,13 @@ How the wiring stays equivalent:
 | Skill trigger (`_iters_since_skill >= _skill_nudge_interval`) | computed after the loop | computed after the codex turn |
 | `_spawn_background_review(messages_snapshot=..., review_memory=..., review_skills=...)` | called when either trigger fires | called identically when either trigger fires |
 
-One detail: the review fork itself needs to call Kunomax' agent-loop tools (`memory`, `skill_manage`), which require Kunomax' own dispatch. So when the parent agent is on `codex_app_server`, the review fork is **downgraded to `codex_responses`** — same OAuth credentials, same `openai-codex` provider, but talks to OpenAI's Responses API directly so Kunomax owns the loop and the agent-loop tools work. This is invisible to the user.
+One detail: the review fork itself needs to call Max' agent-loop tools (`memory`, `skill_manage`), which require Max' own dispatch. So when the parent agent is on `codex_app_server`, the review fork is **downgraded to `codex_responses`** — same OAuth credentials, same `openai-codex` provider, but talks to OpenAI's Responses API directly so Max owns the loop and the agent-loop tools work. This is invisible to the user.
 
 Net effect: enable the codex runtime and your memory + skill nudges keep firing exactly as they would otherwise.
 
 ## How approvals work
 
-Codex requests approval before executing commands or applying patches. These get translated into Kunomax' standard "Dangerous Command" prompt:
+Codex requests approval before executing commands or applying patches. These get translated into Max' standard "Dangerous Command" prompt:
 
 ```
 ╭───────────────────────────────────────╮
@@ -290,30 +290,30 @@ Codex requests approval before executing commands or applying patches. These get
 - **Allow for this session** → Codex won't re-prompt for similar commands.
 - **Deny** → command is rejected; Codex continues in read-only mode.
 
-For `apply_patch` (file edit) approvals, Kunomax shows a summary of what changed (`1 add, 1 update: src/new.py, src/old.py`) when codex provides the data via the corresponding `fileChange` item.
+For `apply_patch` (file edit) approvals, Max shows a summary of what changed (`1 add, 1 update: src/new.py, src/old.py`) when codex provides the data via the corresponding `fileChange` item.
 
 ## Permission profiles
 
 Codex has three built-in permission profiles:
 - `:read-only` — no writes; every shell command requires approval
-- `:workspace` — writes within the current workspace allowed without prompts (Kunomax' default when you enable the runtime)
+- `:workspace` — writes within the current workspace allowed without prompts (Max' default when you enable the runtime)
 - `:danger-no-sandbox` — no sandbox at all (don't use this unless you understand it)
 
-You can override the default in `~/.codex/config.toml` outside Kunomax' managed block:
+You can override the default in `~/.codex/config.toml` outside Max' managed block:
 
 ```toml
 default_permissions = ":read-only"
 ```
 
-(Kunomax will preserve your override on re-migration as long as it lives outside the `# managed by kunomax-agent` markers.)
+(Max will preserve your override on re-migration as long as it lives outside the `# managed by max-agent` markers.)
 
 ## Auxiliary tasks and ChatGPT subscription token cost
 
-When this runtime is on with the `openai-codex` provider, **auxiliary tasks (title generation, context compression, vision auto-detect, the background self-improvement review fork) also flow through your ChatGPT subscription by default**, because Kunomax' auxiliary client uses the main provider/model when no per-task override is set.
+When this runtime is on with the `openai-codex` provider, **auxiliary tasks (title generation, context compression, vision auto-detect, the background self-improvement review fork) also flow through your ChatGPT subscription by default**, because Max' auxiliary client uses the main provider/model when no per-task override is set.
 
 This isn't specific to `codex_app_server` — it's true for the existing `codex_responses` path too — but it's more visible here because you're explicitly opting in for the subscription billing.
 
-To route specific aux tasks to a cheaper / different model, set explicit overrides in `~/.kunomax/config.yaml`:
+To route specific aux tasks to a cheaper / different model, set explicit overrides in `~/.max/config.yaml`:
 
 ```yaml
 auxiliary:
@@ -331,62 +331,62 @@ auxiliary:
     model: google/gemini-3-flash-preview
 ```
 
-The self-improvement review fork inherits the main runtime via `_current_main_runtime()` and Kunomax downgrades it from `codex_app_server` to `codex_responses` automatically (so the fork can actually call `memory` and `skill_manage` — Kunomax' own agent-loop tools). That fork still uses your subscription auth unless you've routed aux tasks elsewhere.
+The self-improvement review fork inherits the main runtime via `_current_main_runtime()` and Max downgrades it from `codex_app_server` to `codex_responses` automatically (so the fork can actually call `memory` and `skill_manage` — Max' own agent-loop tools). That fork still uses your subscription auth unless you've routed aux tasks elsewhere.
 
 ## Editing `~/.codex/config.toml` safely
 
-Kunomax wraps everything it manages between two marker comments:
+Max wraps everything it manages between two marker comments:
 
 ```toml
-# managed by kunomax-agent — `kunomax codex-runtime migrate` regenerates this section
+# managed by max-agent — `max codex-runtime migrate` regenerates this section
 default_permissions = ":workspace"
 [mcp_servers.filesystem]
 ...
 [plugins."github@openai-curated"]
 ...
-# end kunomax-agent managed section
+# end max-agent managed section
 ```
 
-Anything **outside** that block is yours. Re-running migration (via `/model --runtime codex_app_server`, whenever you toggle the runtime on, or `kunomax codex-runtime migrate`) replaces the managed block in place but preserves user content above and below it verbatim. This means you can:
+Anything **outside** that block is yours. Re-running migration (via `/model --runtime codex_app_server`, whenever you toggle the runtime on, or `max codex-runtime migrate`) replaces the managed block in place but preserves user content above and below it verbatim. This means you can:
 
-- Add your own MCP servers Kunomax doesn't know about
+- Add your own MCP servers Max doesn't know about
 - Override `default_permissions` to `:read-only` if you prefer to be prompted
 - Configure codex-only options (model, providers, otel, etc.)
 - Add user-defined permission profiles in `[permissions.<name>]` tables
 
 Anything you add **inside** the managed block will get clobbered on the next migration. If you need a tweak that requires editing the managed block, file an issue and we'll add the knob.
 
-**Same-name servers.** If your own `[mcp_servers.<name>]` table (outside the block) uses the same name as a server in Kunomax' `mcp_servers`, your table wins: Kunomax skips its projection for that name instead of emitting a second `[mcp_servers.<name>]` header (which is invalid TOML and would stop codex from starting). The migration report lists such names under "Kept N user-owned MCP server(s)". To let Kunomax manage the server, delete your table and re-run the migration. The rendered file is parsed as TOML before it replaces `config.toml`; an unparsable result is reported and the existing file is left untouched.
+**Same-name servers.** If your own `[mcp_servers.<name>]` table (outside the block) uses the same name as a server in Max' `mcp_servers`, your table wins: Max skips its projection for that name instead of emitting a second `[mcp_servers.<name>]` header (which is invalid TOML and would stop codex from starting). The migration report lists such names under "Kept N user-owned MCP server(s)". To let Max manage the server, delete your table and re-run the migration. The rendered file is parsed as TOML before it replaces `config.toml`; an unparsable result is reported and the existing file is left untouched.
 
 ### Running the migration from a script
 
 ```bash
-kunomax codex-runtime migrate            # rewrite the managed block for the active profile
-kunomax codex-runtime migrate --dry-run  # report only, no write
-kunomax codex-runtime migrate --json     # machine-readable report (migrated, preserved_user_servers, errors, …)
-kunomax -p work codex-runtime migrate    # a named profile's mcp_servers
+max codex-runtime migrate            # rewrite the managed block for the active profile
+max codex-runtime migrate --dry-run  # report only, no write
+max codex-runtime migrate --json     # machine-readable report (migrated, preserved_user_servers, errors, …)
+max -p work codex-runtime migrate    # a named profile's mcp_servers
 ```
 
 This is the same migration `/model --runtime codex_app_server` runs; it is idempotent, writes atomically, and exits non-zero when the report contains errors. It writes `$CODEX_HOME/config.toml` when `CODEX_HOME` is set (see below), otherwise `~/.codex/config.toml`.
 
 ## Multi-agent / multi-tenant setups [#multi-profile--multi-tenant-setups]
 
-By default, Kunomax points the codex subprocess at `~/.codex/` regardless of which Kunomax agent is active. This means `kunomax -p work` and `kunomax -p personal` share the same Codex auth, plugins, and config. For most users this is the right behavior — it matches what running `codex` CLI directly would do.
+By default, Max points the codex subprocess at `~/.codex/` regardless of which Max agent is active. This means `max -p work` and `max -p personal` share the same Codex auth, plugins, and config. For most users this is the right behavior — it matches what running `codex` CLI directly would do.
 
-If you want per-agent Codex isolation (separate auth, separate installed plugins, separate config), set `CODEX_HOME` explicitly per agent. The cleanest way is to point at a directory under your `KUNOMAX_HOME`:
+If you want per-agent Codex isolation (separate auth, separate installed plugins, separate config), set `CODEX_HOME` explicitly per agent. The cleanest way is to point at a directory under your `MAX_HOME`:
 
 ```bash
-# Inside the work profile, you might wrap kunomax:
-CODEX_HOME=~/.kunomax/profiles/work/codex kunomax chat
+# Inside the work profile, you might wrap max:
+CODEX_HOME=~/.max/profiles/work/codex max chat
 ```
 
-You'll need to re-run `codex login` once with that `CODEX_HOME` set so the OAuth tokens land in the agent-scoped location. After that, `kunomax -p work` will operate on isolated Codex state.
+You'll need to re-run `codex login` once with that `CODEX_HOME` set so the OAuth tokens land in the agent-scoped location. After that, `max -p work` will operate on isolated Codex state.
 
 We don't auto-scope this because moving an existing user's `~/.codex/` would silently invalidate their Codex CLI auth — anyone who already ran `codex login` would have to re-authenticate. Opt-in feels safer than surprising users.
 
 ## HOME environment variable passthrough
 
-Kunomax does NOT rewrite `HOME` when spawning the codex app-server subprocess (we use `os.environ.copy()` and only overlay `CODEX_HOME` and `RUST_LOG`). This means:
+Max does NOT rewrite `HOME` when spawning the codex app-server subprocess (we use `os.environ.copy()` and only overlay `CODEX_HOME` and `RUST_LOG`). This means:
 
 - Commands codex runs via its `shell` tool see the real user `HOME` and find `~/.gitconfig`, `~/.gh/`, `~/.aws/`, `~/.npmrc`, etc. correctly.
 - Codex's internal state stays isolated through `CODEX_HOME` (which points at `~/.codex/` by default).
@@ -395,11 +395,11 @@ This matches the boundary OpenClaw arrived at after some early experimentation: 
 
 ## MCP server migration
 
-Kunomax' `mcp_servers` config is auto-translated to the TOML format Codex expects. The migration runs every time you enable the runtime and is idempotent — re-runs replace the managed section but preserve any user-edited Codex config.
+Max' `mcp_servers` config is auto-translated to the TOML format Codex expects. The migration runs every time you enable the runtime and is idempotent — re-runs replace the managed section but preserve any user-edited Codex config.
 
 What translates:
 
-| Kunomax (`config.yaml`) | Codex (`config.toml`) |
+| Max (`config.yaml`) | Codex (`config.toml`) |
 |---|---|
 | `command` + `args` + `env` | stdio transport |
 | `url` + `headers` | streamable_http transport |
@@ -408,38 +408,38 @@ What translates:
 | `enabled: false` | `enabled = false` |
 
 What's not migrated:
-- Kunomax-specific keys like `sampling` (Codex's MCP client has no equivalent — these are dropped with a per-server warning).
+- Max-specific keys like `sampling` (Codex's MCP client has no equivalent — these are dropped with a per-server warning).
 
 ## Native Codex plugin migration
 
-Plugins installed via `codex plugin` (Linear, GitHub, Gmail, Calendar, Canva, etc.) are discovered through Codex's `plugin/list` RPC. For each plugin where `installed: true`, Kunomax writes a `[plugins."<name>@openai-curated"]` block enabling it in your Kunomax session.
+Plugins installed via `codex plugin` (Linear, GitHub, Gmail, Calendar, Canva, etc.) are discovered through Codex's `plugin/list` RPC. For each plugin where `installed: true`, Max writes a `[plugins."<name>@openai-curated"]` block enabling it in your Max session.
 
-This means: when your friend says "I have Calendar and GitHub set up in my Codex CLI" and they enable Kunomax' codex runtime, Kunomax activates those automatically. No re-configuration needed.
+This means: when your friend says "I have Calendar and GitHub set up in my Codex CLI" and they enable Max' codex runtime, Max activates those automatically. No re-configuration needed.
 
 What's NOT migrated:
 - Plugins you haven't installed yet — install them in Codex first.
 - Plugins where codex reports `availability != AVAILABLE` (broken install, expired OAuth, removed from marketplace, etc.). These are skipped to avoid writing config that would fail at activation time.
 - ChatGPT app marketplace entries (the per-account `app/list` results — these are already enabled inside codex by virtue of your account auth).
-- Plugin OAuth — you authorize each plugin once in Codex itself; Kunomax doesn't touch credentials.
+- Plugin OAuth — you authorize each plugin once in Codex itself; Max doesn't touch credentials.
 
-## Kunomax tool callback (the new MCP server)
+## Max tool callback (the new MCP server)
 
-Codex's built-in toolset covers shell/file ops/patches but doesn't have web search, vision, image generation, etc. To keep those usable in a codex turn, Kunomax registers itself as an MCP server in `~/.codex/config.toml`:
+Codex's built-in toolset covers shell/file ops/patches but doesn't have web search, vision, image generation, etc. To keep those usable in a codex turn, Max registers itself as an MCP server in `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.kunomax-tools]
+[mcp_servers.max-tools]
 command = "/path/to/python"
-args = ["-m", "agent.transports.kunomax_tools_mcp_server"]
-env = { KUNOMAX_HOME = "/your/.kunomax", PYTHONPATH = "...", KUNOMAX_QUIET = "1" }
+args = ["-m", "agent.transports.max_tools_mcp_server"]
+env = { MAX_HOME = "/your/.max", PYTHONPATH = "...", MAX_QUIET = "1" }
 startup_timeout_sec = 30.0
 tool_timeout_sec = 600.0
 ```
 
-When the model calls `web_search` (or another exposed Kunomax tool), codex spawns the `kunomax_tools_mcp_server` subprocess via stdio, the request is dispatched through `tools.calls.handle_function_call()`, and the result is projected back to codex like any other MCP response.
+When the model calls `web_search` (or another exposed Max tool), codex spawns the `max_tools_mcp_server` subprocess via stdio, the request is dispatched through `tools.calls.handle_function_call()`, and the result is projected back to codex like any other MCP response.
 
 **Tools available via the callback:** `web_search`, `web_extract`, `vision_analyze`, `image_generate`, `skill_view`, `skills_list`, `text_to_speech`.
 
-**Tools NOT available:** `delegate_task`, `memory`, `session_search`, `todo`, and the browser tools. These need the running AIAgent context to dispatch (mid-loop state) and a stateless MCP callback can't drive them. Use the default Kunomax runtime (`/model --runtime auto`) when you need these.
+**Tools NOT available:** `delegate_task`, `memory`, `session_search`, `todo`, and the browser tools. These need the running AIAgent context to dispatch (mid-loop state) and a stateless MCP callback can't drive them. Use the default Max runtime (`/model --runtime auto`) when you need these.
 
 ## Disabling
 
@@ -453,33 +453,33 @@ Effective on the next session. The Codex managed block stays in `~/.codex/config
 
 ## Limitations
 
-This runtime is **opt-in beta**. Working as of Kunomax Agent 2026.5 + Codex CLI 0.130.0:
+This runtime is **opt-in beta**. Working as of Max Agent 2026.5 + Codex CLI 0.130.0:
 
 - Multi-turn conversations
-- `commandExecution` and `fileChange` (apply_patch) approvals via Kunomax UI
-- MCP tool calls (verified against `@modelcontextprotocol/server-filesystem` and the new `kunomax-tools` callback)
+- `commandExecution` and `fileChange` (apply_patch) approvals via Max UI
+- MCP tool calls (verified against `@modelcontextprotocol/server-filesystem` and the new `max-tools` callback)
 - Native Codex plugin migration (verified against Linear / GitHub / Calendar inventory)
 - Deny/cancel paths
 - Toggle on/off cycle
 - Memory and skill nudge counters (verified live via integration tests)
-- Kunomax web_search through codex (verified live: "OpenAI Codex CLI – Getting Started" returned end-to-end)
+- Max web_search through codex (verified live: "OpenAI Codex CLI – Getting Started" returned end-to-end)
 
 Known limitations:
 
-- **Kunomax auth and codex auth are separate sessions.** You need both `codex login` AND `kunomax auth add openai-codex` for the cleanest UX (the runtime uses codex's session for the LLM call). This is a deliberate design choice in Kunomax' `_import_codex_cli_tokens` — Kunomax won't share OAuth state with codex CLI to avoid clobbering each other on token refresh.
+- **Max auth and codex auth are separate sessions.** You need both `codex login` AND `max auth add openai-codex` for the cleanest UX (the runtime uses codex's session for the LLM call). This is a deliberate design choice in Max' `_import_codex_cli_tokens` — Max won't share OAuth state with codex CLI to avoid clobbering each other on token refresh.
 - **`delegate_task`, `memory`, `session_search`, `todo` are unavailable on this runtime.** They need the running AIAgent context which a stateless MCP callback can't provide. Use `/model --runtime auto` when you need these.
-- **No inline patch preview in approval prompts when codex doesn't track the changeset.** Codex's `fileChange` approval params don't always carry the changeset. Kunomax caches the data from the corresponding `item/started` notification when possible, but if approval arrives before the item has streamed, the prompt falls back to whatever `reason` codex provides.
-- **`fallback_providers` fail over only on quota and rate-limit failures.** When a codex app-server turn fails with a billing / usage-limit / rate-limit error, Kunomax switches to the configured [fallback provider](./fallback-providers.md) and retries the same turn on it; auth failures (`codex login` expired), turn timeouts and unknown-model errors do not fail over on this runtime and surface as the turn's error instead.
-- **Prior Kunomax history is seeded only into a thread codex starts from scratch.** A codex thread that codex hands back via `thread/resume` already holds the conversation. When no resumable thread exists — the session ran on another provider before `/model` switched to openai-codex, codex could not resume the stored thread, or the running thread was retired — the new thread's `developerInstructions` carry Kunomax' system prompt followed by the session's prior turns (user and assistant text, tool names, tool-result previews; the most recent ~32K characters). When the composed prompt changes mid-session (for example `/personality` in the TUI or Desktop), the next turn retires the running thread and starts a new one carrying the updated prompt plus that same history seed.
-- **The codex thread itself does survive a restart.** After each committed turn Kunomax stores the codex thread id on the session row (`codex_thread_id` in the session's `model_config`, `kunomax sessions` / `state.db`). The next agent built for that same Kunomax session — a later `/api/sessions/{id}/chat` request, or the first turn after the API server or gateway restarts — issues `thread/resume` for the stored id before `turn/start`, so the model keeps its own memory of the earlier turns (that is why no history seed is sent on resume). When codex cannot hand the thread back (its rollout was deleted, `CODEX_HOME` changed, the previous app-server was killed while still writing it), Kunomax fails closed: it drops the stored id, starts a fresh thread and shows one line — `Codex thread could not be resumed; starting a new one.` — on the status rail of the surface you are on (CLI, TUI/Desktop, messaging gateway). A `/new` session never resumes an older thread.
+- **No inline patch preview in approval prompts when codex doesn't track the changeset.** Codex's `fileChange` approval params don't always carry the changeset. Max caches the data from the corresponding `item/started` notification when possible, but if approval arrives before the item has streamed, the prompt falls back to whatever `reason` codex provides.
+- **`fallback_providers` fail over only on quota and rate-limit failures.** When a codex app-server turn fails with a billing / usage-limit / rate-limit error, Max switches to the configured [fallback provider](./fallback-providers.md) and retries the same turn on it; auth failures (`codex login` expired), turn timeouts and unknown-model errors do not fail over on this runtime and surface as the turn's error instead.
+- **Prior Max history is seeded only into a thread codex starts from scratch.** A codex thread that codex hands back via `thread/resume` already holds the conversation. When no resumable thread exists — the session ran on another provider before `/model` switched to openai-codex, codex could not resume the stored thread, or the running thread was retired — the new thread's `developerInstructions` carry Max' system prompt followed by the session's prior turns (user and assistant text, tool names, tool-result previews; the most recent ~32K characters). When the composed prompt changes mid-session (for example `/personality` in the TUI or Desktop), the next turn retires the running thread and starts a new one carrying the updated prompt plus that same history seed.
+- **The codex thread itself does survive a restart.** After each committed turn Max stores the codex thread id on the session row (`codex_thread_id` in the session's `model_config`, `max sessions` / `state.db`). The next agent built for that same Max session — a later `/api/sessions/{id}/chat` request, or the first turn after the API server or gateway restarts — issues `thread/resume` for the stored id before `turn/start`, so the model keeps its own memory of the earlier turns (that is why no history seed is sent on resume). When codex cannot hand the thread back (its rollout was deleted, `CODEX_HOME` changed, the previous app-server was killed while still writing it), Max fails closed: it drops the stored id, starts a fresh thread and shows one line — `Codex thread could not be resumed; starting a new one.` — on the status rail of the surface you are on (CLI, TUI/Desktop, messaging gateway). A `/new` session never resumes an older thread.
 - **Sub-second cancellation isn't guaranteed.** Mid-stream interrupts (Ctrl+C while codex is responding) are sent via `turn/interrupt`, but if codex has already flushed the final message, you get the response anyway.
 
-If you find a bug, [open an issue](https://github.com/aurotrone/kunomax/issues) with the output of `kunomax logs --since 5m`. Mention `codex-runtime` in the title so it's easy to triage.
+If you find a bug, [open an issue](https://github.com/aurotrone/max/issues) with the output of `max logs --since 5m`. Mention `codex-runtime` in the title so it's easy to triage.
 
 ## Architecture
 
 ```
-                ┌─── Kunomax shell (CLI / TUI / gateway) ───┐
+                ┌─── Max shell (CLI / TUI / gateway) ───┐
                 │  sessions DB · slash commands · memory   │
                 │  & skill review · cron · session pickers │
                 └──┬──────────────────────────────────────┬┘
@@ -506,19 +506,19 @@ If you find a bug, [open an issue](https://github.com/aurotrone/kunomax/issues) 
         │   │  │   (linear, github,   │     │
         │   │  │    gmail, calendar,  │     │
         │   │  │    canva, ...)       │     │
-        │   │  └─ kunomax-tools ───────┼─────────────────┐
+        │   │  └─ max-tools ───────┼─────────────────┐
         │   │       (callback to     │     │           │
-        │   │        Kunomax' richer  │     │           │
+        │   │        Max' richer  │     │           │
         │   │        tools)          │     │           │
         │   └─────────────────────────┘     │           │
         └──────────────────────────────────┘           │
                                                         │
                                                         ▼
         ┌──────────────────────────────────────────────────────────┐
-        │  kunomax_tools_mcp_server.py (subprocess on demand)        │
+        │  max_tools_mcp_server.py (subprocess on demand)        │
         │   web_search, web_extract, vision_analyze,               │
         │   image_generate, skill_view, skills_list, text_to_speech│
         └──────────────────────────────────────────────────────────┘
 ```
 
-For implementation details, see [PR #24182](https://github.com/aurotrone/kunomax/pull/24182) and the [Codex app-server protocol README](https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md).
+For implementation details, see [PR #24182](https://github.com/aurotrone/max/pull/24182) and the [Codex app-server protocol README](https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md).

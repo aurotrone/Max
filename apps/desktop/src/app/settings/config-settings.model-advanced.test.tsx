@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
 import type * as ConfigApi from '@/api/config'
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 import { queryClient } from '@/lib/query-client'
 import { $shellChoice } from '@/store/shell-variant'
 
@@ -15,17 +15,17 @@ import { SettingsOwnerContext } from './profile-scope'
 
 const config = { model_context_length: 0, delegation: { max_iterations: 50 } }
 
-vi.mock('@/kunomax', async () => ({
+vi.mock('@/max', async () => ({
   ...(await vi.importActual<typeof ConfigApi>('@/api/config')),
   profileScopeKey: (scope?: unknown) => (typeof scope === 'string' && scope.trim()) || 'default',
-  getKunomaxConfigRecord: async () => structuredClone(config),
-  getKunomaxConfigSchema: async () => ({
+  getMaxConfigRecord: async () => structuredClone(config),
+  getMaxConfigSchema: async () => ({
     fields: {
       model_context_length: { type: 'number', description: 'Context window' },
       'delegation.max_iterations': { type: 'number', description: 'Max iterations' }
     }
   }),
-  saveKunomaxConfig: async () => ({ ok: true }),
+  saveMaxConfig: async () => ({ ok: true }),
   getElevenLabsVoices: async () => ({ available: false }),
   setApiRequestProfile: () => {}
 }))
@@ -53,9 +53,9 @@ beforeAll(async () => {
 beforeEach(() => {
   queryClient.clear()
   $shellChoice.set(true)
-  window.kunomaxDesktop = {
-    ...window.kunomaxDesktop,
-    api: async (request: KunomaxApiRequest) => {
+  window.maxDesktop = {
+    ...window.maxDesktop,
+    api: async (request: MaxApiRequest) => {
       if (request.path === '/api/delegation/routing') {
         return {
           configured: 'default',
@@ -75,7 +75,7 @@ beforeEach(() => {
 
       throw new Error('404: Not Found')
     }
-  } as typeof window.kunomaxDesktop
+  } as typeof window.maxDesktop
 })
 
 afterEach(() => {

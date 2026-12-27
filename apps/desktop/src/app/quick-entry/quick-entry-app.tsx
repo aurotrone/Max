@@ -80,7 +80,7 @@ function QuickComposer() {
     const { send, state: next } = quickComposerReducer(current, event)
     stateRef.current = next
     setState(next)
-    const api = window.kunomaxDesktop?.quickEntry
+    const api = window.maxDesktop?.quickEntry
 
     if (send) {
       const submitId = submitIdRef.current
@@ -108,7 +108,7 @@ function QuickComposer() {
       return
     }
 
-    return () => void window.kunomaxDesktop?.quickEntry?.releaseWindow(windowId)
+    return () => void window.maxDesktop?.quickEntry?.releaseWindow(windowId)
   }, [windowId])
 
   useEffect(() => {
@@ -121,7 +121,7 @@ function QuickComposer() {
   // and take the keyboard back for a fresh capture. Also adopt gateway-state
   // pushes (connection + recent sessions) relayed from the primary renderer.
   useEffect(() => {
-    const api = window.kunomaxDesktop?.quickEntry
+    const api = window.maxDesktop?.quickEntry
 
     const blur = () => {
       setPicking(false)
@@ -347,7 +347,7 @@ function QuickComposer() {
                 ×
               </button>
             </span>
-          ) : window.kunomaxDesktop?.quickEntry?.listWindows ? (
+          ) : window.maxDesktop?.quickEntry?.listWindows ? (
             <button
               disabled={!state.connected || state.submitting || state.unknownSubmitId !== null}
               onClick={() => setPicking(true)}

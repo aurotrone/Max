@@ -22,7 +22,7 @@ const qqCard: MessagingPlatform = {
 };
 
 function listing(signature: string, platforms: MessagingPlatform[]): MessagingPlatformsResponse {
-  return { signature, env_path: "~/.kunomax/.env", gateway_start_command: "kunomax gateway start", platforms, available: [] };
+  return { signature, env_path: "~/.max/.env", gateway_start_command: "max gateway start", platforms, available: [] };
 }
 
 beforeEach(() => {

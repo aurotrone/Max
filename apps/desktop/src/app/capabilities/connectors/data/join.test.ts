@@ -1,4 +1,4 @@
-import type { ConnectorCatalogRow } from '@kunomax/shared'
+import type { ConnectorCatalogRow } from '@max/shared'
 import { describe, expect, it } from 'vitest'
 
 import type { AccountRow } from '../types'

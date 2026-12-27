@@ -64,7 +64,7 @@ test('an under-cap or absent active log is left alone', () => {
 })
 
 test('truncation really frees the file, and an append-mode writer restarts at 0', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-log-bound-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-log-bound-'))
   const file = path.join(dir, 'desktop-chromium.log')
 
   try {

@@ -18,26 +18,26 @@ import {
 } from './browser-settings'
 import { browserStartupProfileKey } from './browser-startup-profile'
 
-type BootstrapWindow = Window & { __KUNOMAX_BASE_PATH__?: string; __KUNOMAX_DASHBOARD_PROFILE__?: string }
+type BootstrapWindow = Window & { __MAX_BASE_PATH__?: string; __MAX_DASHBOARD_PROFILE__?: string }
 
 const win = window as BootstrapWindow
 
-function host(basePath = '/kunomax') {
-  document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-  win.__KUNOMAX_BASE_PATH__ = basePath
+function host(basePath = '/max') {
+  document.documentElement.dataset.maxDesktopHost = 'browser'
+  win.__MAX_BASE_PATH__ = basePath
 }
 
 function unhost() {
-  delete document.documentElement.dataset.kunomaxDesktopHost
-  delete win.__KUNOMAX_BASE_PATH__
-  delete win.__KUNOMAX_DASHBOARD_PROFILE__
+  delete document.documentElement.dataset.maxDesktopHost
+  delete win.__MAX_BASE_PATH__
+  delete win.__MAX_DASHBOARD_PROFILE__
 }
 
-function putFolder(profile: string, dir: string, basePath = '/kunomax') {
+function putFolder(profile: string, dir: string, basePath = '/max') {
   localStorage.setItem(browserDefaultProjectDirKey(basePath, profile), dir)
 }
 
-function putStartup(profile: string, basePath = '/kunomax', connectionId: null | string = null) {
+function putStartup(profile: string, basePath = '/max', connectionId: null | string = null) {
   localStorage.setItem(browserStartupProfileKey(basePath), JSON.stringify({ connectionId, profile }))
 }
 
@@ -63,7 +63,7 @@ afterEach(() => {
 
 describe('browser profile folder for a new chat', () => {
   it('starts a chat or tile in profile B in B folder, and stays detached when B never chose one', () => {
-    expect(browserDefaultProjectDirKey('/kunomax', 'beta')).toBe('kunomax:browser:default-project-dir:["/kunomax","beta"]')
+    expect(browserDefaultProjectDirKey('/max', 'beta')).toBe('max:browser:default-project-dir:["/max","beta"]')
     host()
     putFolder('alpha', '/srv/alpha')
     putFolder('beta', '/srv/beta')
@@ -72,7 +72,7 @@ describe('browser profile folder for a new chat', () => {
     expect(resolveNewSessionCwd()).toBe('/srv/alpha')
     expect(resolveNewSessionCwd('beta')).toBe('/srv/beta')
 
-    localStorage.removeItem(browserDefaultProjectDirKey('/kunomax', 'beta'))
+    localStorage.removeItem(browserDefaultProjectDirKey('/max', 'beta'))
 
     expect(resolveNewSessionCwd('beta')).toBe('')
     $newChatProfile.set('beta')
@@ -111,18 +111,18 @@ describe('browser profile prefs follow rename and delete', () => {
     putFolder('alpha', '/srv/alpha')
     putFolder('beta', '/srv/beta')
     putFolder('alpha', '/srv/other-alpha', '/other')
-    putStartup('alpha', '/kunomax', 'local')
+    putStartup('alpha', '/max', 'local')
     putStartup('alpha', '/other', 'remote-box')
     $defaultProfileRoute.set({ connectionId: 'local', profile: 'alpha' })
 
     await migrateTilesForProfile('alpha', 'renamed')
 
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'alpha'))).toBeNull()
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'renamed'))).toBe('/srv/alpha')
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'beta'))).toBe('/srv/beta')
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'alpha'))).toBeNull()
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'renamed'))).toBe('/srv/alpha')
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'beta'))).toBe('/srv/beta')
     expect(localStorage.getItem(browserDefaultProjectDirKey('/other', 'alpha'))).toBe('/srv/other-alpha')
     // Marked as a rename, so other tabs keep their own new-chat picks.
-    expect(JSON.parse(localStorage.getItem(browserStartupProfileKey('/kunomax'))!)).toEqual({
+    expect(JSON.parse(localStorage.getItem(browserStartupProfileKey('/max'))!)).toEqual({
       change: 'renamed',
       connectionId: 'local',
       profile: 'renamed'
@@ -146,7 +146,7 @@ describe('browser profile prefs follow rename and delete', () => {
     async ({ expected, research }) => {
       host()
       putFolder('work', '/srv/deleted-work')
-      putStartup('work', '/kunomax', 'local')
+      putStartup('work', '/max', 'local')
       $defaultProfileRoute.set({ connectionId: 'local', profile: 'work' })
 
       if (research) {
@@ -156,8 +156,8 @@ describe('browser profile prefs follow rename and delete', () => {
       await migrateTilesForProfile('research', 'work')
 
       expect(resolveNewSessionCwd('work')).toBe(expected)
-      expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'research'))).toBeNull()
-      expect(localStorage.getItem(browserStartupProfileKey('/kunomax'))).toBeNull()
+      expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'research'))).toBeNull()
+      expect(localStorage.getItem(browserStartupProfileKey('/max'))).toBeNull()
       expect($defaultProfileRoute.get()).toBeNull()
     }
   )
@@ -168,8 +168,8 @@ describe('browser profile prefs follow rename and delete', () => {
 
     await migrateTilesForProfile('alpha', 'renamed')
 
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'alpha'))).toBeNull()
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'renamed'))).toBeNull()
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'alpha'))).toBeNull()
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'renamed'))).toBeNull()
   })
 
   it('rewrites startup storage when this window is not currently mirroring it', async () => {
@@ -178,7 +178,7 @@ describe('browser profile prefs follow rename and delete', () => {
 
     await migrateTilesForProfile('alpha', 'renamed')
 
-    expect(JSON.parse(localStorage.getItem(browserStartupProfileKey('/kunomax'))!).profile).toBe('renamed')
+    expect(JSON.parse(localStorage.getItem(browserStartupProfileKey('/max'))!).profile).toBe('renamed')
     expect($defaultProfileRoute.get()).toBeNull()
   })
 
@@ -190,8 +190,8 @@ describe('browser profile prefs follow rename and delete', () => {
 
     await migrateTilesForProfile('alpha', 'renamed')
 
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'renamed'))).toBe('/srv/alpha')
-    expect(JSON.parse(localStorage.getItem(browserStartupProfileKey('/kunomax'))!).profile).toBe('renamed')
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'renamed'))).toBe('/srv/alpha')
+    expect(JSON.parse(localStorage.getItem(browserStartupProfileKey('/max'))!).profile).toBe('renamed')
     expect($defaultProfileRoute.get()).toEqual({ connectionId: null, profile: 'beta' })
   })
 
@@ -199,15 +199,15 @@ describe('browser profile prefs follow rename and delete', () => {
     host()
     putFolder('alpha', '/srv/alpha')
     putFolder('beta', '/srv/beta')
-    putStartup('alpha', '/kunomax', 'local')
+    putStartup('alpha', '/max', 'local')
     putStartup('alpha', '/other', 'remote-box')
     $defaultProfileRoute.set({ connectionId: 'local', profile: 'alpha' })
 
     dropTilesForProfile('alpha')
 
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'alpha'))).toBeNull()
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'beta'))).toBe('/srv/beta')
-    expect(localStorage.getItem(browserStartupProfileKey('/kunomax'))).toBeNull()
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'alpha'))).toBeNull()
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'beta'))).toBe('/srv/beta')
+    expect(localStorage.getItem(browserStartupProfileKey('/max'))).toBeNull()
     expect(JSON.parse(localStorage.getItem(browserStartupProfileKey('/other'))!).profile).toBe('alpha')
     expect($defaultProfileRoute.get()).toBeNull()
     expect(resolveNewSessionCwd('alpha')).toBe('')
@@ -215,34 +215,34 @@ describe('browser profile prefs follow rename and delete', () => {
 
   it('leaves a stored startup route the profile bridge does not read as one', async () => {
     host()
-    const bridge = createBrowserProfileBridge({ basePath: '/kunomax', currentProfile: () => null, openWindow: async () => ({ ok: true }) })
+    const bridge = createBrowserProfileBridge({ basePath: '/max', currentProfile: () => null, openWindow: async () => ({ ok: true }) })
 
     for (const stored of [
       { connectionId: 'remote-1', profile: 'work' },
       { connectionId: null, profile: ' work ' }
     ]) {
       const raw = JSON.stringify(stored)
-      localStorage.setItem(browserStartupProfileKey('/kunomax'), raw)
+      localStorage.setItem(browserStartupProfileKey('/max'), raw)
       await expect(bridge.profile.getDefault()).resolves.toBeNull()
 
       await migrateTilesForProfile('work', 'renamed')
-      expect(localStorage.getItem(browserStartupProfileKey('/kunomax'))).toBe(raw)
+      expect(localStorage.getItem(browserStartupProfileKey('/max'))).toBe(raw)
 
       dropTilesForProfile('work')
-      expect(localStorage.getItem(browserStartupProfileKey('/kunomax'))).toBe(raw)
+      expect(localStorage.getItem(browserStartupProfileKey('/max'))).toBe(raw)
     }
   })
 
   it('leaves a startup profile that names someone else', () => {
     host()
     putFolder('alpha', '/srv/alpha')
-    putStartup('beta', '/kunomax', 'local')
+    putStartup('beta', '/max', 'local')
     $defaultProfileRoute.set({ connectionId: 'local', profile: 'beta' })
 
     dropTilesForProfile('alpha')
 
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'alpha'))).toBeNull()
-    expect(JSON.parse(localStorage.getItem(browserStartupProfileKey('/kunomax'))!)).toEqual({
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'alpha'))).toBeNull()
+    expect(JSON.parse(localStorage.getItem(browserStartupProfileKey('/max'))!)).toEqual({
       connectionId: 'local',
       profile: 'beta'
     })
@@ -250,7 +250,7 @@ describe('browser profile prefs follow rename and delete', () => {
   })
 
   it('keeps folder and startup prefs when this page is not the browser host', async () => {
-    win.__KUNOMAX_BASE_PATH__ = '/kunomax'
+    win.__MAX_BASE_PATH__ = '/max'
     putFolder('alpha', '/srv/alpha')
     putStartup('alpha')
     $defaultProfileRoute.set({ connectionId: null, profile: 'alpha' })
@@ -258,9 +258,9 @@ describe('browser profile prefs follow rename and delete', () => {
     await migrateTilesForProfile('alpha', 'renamed')
     dropTilesForProfile('alpha')
 
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'alpha'))).toBe('/srv/alpha')
-    expect(localStorage.getItem(browserDefaultProjectDirKey('/kunomax', 'renamed'))).toBeNull()
-    expect(JSON.parse(localStorage.getItem(browserStartupProfileKey('/kunomax'))!).profile).toBe('alpha')
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'alpha'))).toBe('/srv/alpha')
+    expect(localStorage.getItem(browserDefaultProjectDirKey('/max', 'renamed'))).toBeNull()
+    expect(JSON.parse(localStorage.getItem(browserStartupProfileKey('/max'))!).profile).toBe('alpha')
     expect($defaultProfileRoute.get()).toEqual({ connectionId: null, profile: 'alpha' })
   })
 })
@@ -270,12 +270,12 @@ describe('browser profile prefs follow rename and delete', () => {
 // folder alpha's tab chose sits under 'default'. A tab that named
 // `?profile=default` saved there too, so whose folder it is stays unknown.
 describe('browser folder saved by an older build', () => {
-  const legacyKey = 'kunomax:browser:default-project-dir:["/kunomax","default"]'
-  const alphaKey = 'kunomax:browser:default-project-dir:["/kunomax","alpha"]'
+  const legacyKey = 'max:browser:default-project-dir:["/max","default"]'
+  const alphaKey = 'max:browser:default-project-dir:["/max","alpha"]'
 
   function serveAlphaWithLegacy(dir: string) {
     host()
-    win.__KUNOMAX_DASHBOARD_PROFILE__ = 'alpha'
+    win.__MAX_DASHBOARD_PROFILE__ = 'alpha'
     localStorage.setItem(legacyKey, dir)
   }
 
@@ -315,8 +315,8 @@ describe('browser folder saved by an older build', () => {
   it('shows the copied folder in Settings for a tab that names no profile, and for default', async () => {
     serveAlphaWithLegacy('/srv/legacy')
 
-    const unnamed = createBrowserSettings({ basePath: () => '/kunomax', currentProfile: () => null })
-    const named = createBrowserSettings({ basePath: () => '/kunomax', currentProfile: () => 'default' })
+    const unnamed = createBrowserSettings({ basePath: () => '/max', currentProfile: () => null })
+    const named = createBrowserSettings({ basePath: () => '/max', currentProfile: () => 'default' })
 
     await expect(unnamed.getDefaultProjectDir()).resolves.toMatchObject({ dir: '/srv/legacy' })
     await expect(named.getDefaultProjectDir()).resolves.toMatchObject({ dir: '/srv/legacy' })
@@ -336,7 +336,7 @@ describe('browser folder saved by an older build', () => {
 
     expect(resolveNewSessionCwd('default')).toBe('/srv/default')
 
-    win.__KUNOMAX_DASHBOARD_PROFILE__ = 'alpha'
+    win.__MAX_DASHBOARD_PROFILE__ = 'alpha'
 
     expect(resolveNewSessionCwd('alpha')).toBe('')
     expect(resolveNewSessionCwd('default')).toBe('/srv/default')
@@ -378,14 +378,14 @@ describe('browser folder saved by an older build', () => {
 
     expect(resolveNewSessionCwd('alpha')).toBe('/srv/legacy')
 
-    migrateBrowserFolderPref('/kunomax', 'alpha', 'beta')
+    migrateBrowserFolderPref('/max', 'alpha', 'beta')
 
     expect(resolveNewSessionCwd('beta')).toBe('/srv/legacy')
     expect(resolveNewSessionCwd('alpha')).toBe('')
     expect(resolveNewSessionCwd('default')).toBe('/srv/legacy')
 
-    migrateBrowserFolderPref('/kunomax', 'beta', 'alpha')
-    dropBrowserFolderPref('/kunomax', 'alpha')
+    migrateBrowserFolderPref('/max', 'beta', 'alpha')
+    dropBrowserFolderPref('/max', 'alpha')
 
     expect(resolveNewSessionCwd('alpha')).toBe('')
     expect(resolveNewSessionCwd('default')).toBe('/srv/legacy')

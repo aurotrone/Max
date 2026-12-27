@@ -37,8 +37,8 @@ function mount(target: string, surfaceId: string, key = 'draft-a') {
 }
 
 function bridge() {
-  window.kunomaxDesktop = {
-    ...window.kunomaxDesktop,
+  window.maxDesktop = {
+    ...window.maxDesktop,
     screenshot: {
       getSettings: vi.fn(),
       setEnabled: vi.fn(),
@@ -58,7 +58,7 @@ afterEach(() => {
   cleanup()
   listeners.clear()
   vi.clearAllMocks()
-  delete window.kunomaxDesktop.screenshot
+  delete window.maxDesktop.screenshot
   markActiveComposer('main')
 })
 

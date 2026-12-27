@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { type GatewayEvent, JsonRpcGatewayClient } from '@kunomax/shared'
+import { type GatewayEvent, JsonRpcGatewayClient } from '@max/shared'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { type GatewayEventPayload, upsertToolPart } from '@/lib/chat-messages'

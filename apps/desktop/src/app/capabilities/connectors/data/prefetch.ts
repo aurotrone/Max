@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import { queryClient } from '@/lib/query-client'
 
 import type { ConnectorCardModel } from '../types'

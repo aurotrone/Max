@@ -418,7 +418,7 @@ export function durableGroupChatMembers(bots: RosterRow[]): GroupMember[] {
     // connection switch the live roster row may be gone, and renamed-tag
     // mentions must still resolve against the persisted member.
     const title = String(
-      botRosterMeta(bot, $botMeta.get())?.title || bot.ui_meta?.['kunomax-bots']?.title || bot.title || ''
+      botRosterMeta(bot, $botMeta.get())?.title || bot.ui_meta?.['max-bots']?.title || bot.title || ''
     ).trim()
 
     const rawTag = botMentionTag(bot)
@@ -427,13 +427,13 @@ export function durableGroupChatMembers(bots: RosterRow[]): GroupMember[] {
     return {
       name: bot.name,
       handle: boundedTag || botHandle(bot.name, bot) || bot.handle || bot.name,
-      // The stored handle alone cannot say why a default is not @kunomax, and
-      // botHandle re-derives 'kunomax' for it: keep the claim, or a room whose
-      // live row is gone tells two bots they are both @kunomax. A live row
+      // The stored handle alone cannot say why a default is not @max, and
+      // botHandle re-derives 'max' for it: keep the claim, or a room whose
+      // live row is gone tells two bots they are both @max. A live row
       // (groupChatMemberBots prefers it) recomputes this from the roster.
-      ...(bot.kunomaxHandleTaken
+      ...(bot.maxHandleTaken
         ? {
-            kunomaxHandleTaken: true
+            maxHandleTaken: true
           }
         : {}),
       ...(title

@@ -1,13 +1,13 @@
 """Optional packages the default install carries, and the user's opt-outs.
 
 A ``default`` package (see ``Package.default``) joins the installers' PM stage,
-a bare ``kunomax pm install`` and ``kunomax update`` on every target it builds
+a bare ``max pm install`` and ``max update`` on every target it builds
 for. The user can decline one (``install.sh --skip-browser`` /
 ``--skip-computer-use``, ``install.ps1 -SkipBrowser`` / ``-SkipComputerUse``,
-``kunomax pm install --without NAME``). The choice
+``max pm install --without NAME``). The choice
 is recorded per installation beside PM's other install state, so a later
 update or bare install never re-adds it. An explicit
-``kunomax pm install NAME`` clears it.
+``max pm install NAME`` clears it.
 
 Stdlib-only apart from PM's own modules: the installers run this before any
 application dependency exists.

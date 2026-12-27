@@ -4,7 +4,7 @@
  *
  * Read once per page: the serving page's globals do not change under it, and signing up is a full
  * navigation away and back. Tests and the dev harness put the app in the signed-out state the way the
- * hosting will, by injecting `__KUNOMAX_SIGN_UP_URL__` before the app loads (or by setting
+ * hosting will, by injecting `__MAX_SIGN_UP_URL__` before the app loads (or by setting
  * `$visitorAccess` in a unit test).
  */
 
@@ -50,9 +50,9 @@ export function installVisitorAccess(): void {
   const pageUrl = window.location.href
 
   const access = visitorAccessFrom({
-    nativeApp: Boolean(window.kunomaxDesktop) && !isBrowserHostedDesktop(),
+    nativeApp: Boolean(window.maxDesktop) && !isBrowserHostedDesktop(),
     pageUrl,
-    signUpUrl: (window as Window & BrowserHostGlobals).__KUNOMAX_SIGN_UP_URL__
+    signUpUrl: (window as Window & BrowserHostGlobals).__MAX_SIGN_UP_URL__
   })
 
   $visitorAccess.set(access)

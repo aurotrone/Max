@@ -12,7 +12,7 @@ test('the Store bundler rejects non-release selectors before platform tools or s
   // A canary tag is a release selector: it assembles (never submits) a Store bundle like stable.
   for (const args of [['--commit', 'a'.repeat(40)], ['--tag', 'v0.28.0+canary.20260818T000000Z']]) {
     const result = spawnSync(process.execPath, [path.resolve(import.meta.dirname, '../../../scripts/bundle-store-msixbundle.mjs'), ...args], {
-      encoding: 'utf8', env: { ...process.env, KUNOMAX_BUILD_COMMIT: '', KUNOMAX_PAYLOAD_TAG: '' }
+      encoding: 'utf8', env: { ...process.env, MAX_BUILD_COMMIT: '', MAX_PAYLOAD_TAG: '' }
     })
     assert.notEqual(result.status, 0)
     assert.match(result.stderr, /Unknown option.*commit|requires a stable release tag/)
@@ -20,9 +20,9 @@ test('the Store bundler rejects non-release selectors before platform tools or s
 })
 
 test('nonstable MSIX CLI aliases each activate their own entrypoint, never the GUI', () => {
-  const launchers = ['kunomax-canary', 'kunomax-canary-acp']
+  const launchers = ['max-canary', 'max-canary-acp']
   const applications = msix.appExecutionAliasApplications(launchers, {
-    appNamePascal: 'KunomaxBundledCanary', displayName: 'Kunomax Agent Canary'
+    appNamePascal: 'MaxBundledCanary', displayName: 'Max Agent Canary'
   })
   const apps = applications.match(/<Application[\s\S]*?<\/Application>/g)
   assert.equal(apps.length, launchers.length)
@@ -37,10 +37,10 @@ test('nonstable MSIX CLI aliases each activate their own entrypoint, never the G
 test('desktop payload exposes only identity-qualified launchers while preserving canonical command keys', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-launchers-'))
   try {
-    for (const cliName of ['kunomax-canary', 'kunomax-abcdef1', 'kunomax-1234567']) {
+    for (const cliName of ['max-canary', 'max-abcdef1', 'max-1234567']) {
       const payload = path.join(root, cliName)
       fs.mkdirSync(path.join(payload, 'bin'), { recursive: true })
-      const commands = { kunomax: 'bin/kunomax.exe', 'kunomax-acp': 'bin/kunomax-acp.exe' }
+      const commands = { max: 'bin/max.exe', 'max-acp': 'bin/max-acp.exe' }
       for (const [name, file] of Object.entries(commands)) fs.writeFileSync(path.join(payload, file), `PE bytes for ${name}`)
       fs.writeFileSync(path.join(payload, 'manifest.json'), JSON.stringify({
         target: 'win32-x64', launchers: Object.keys(commands), runtime: { commands }
@@ -59,7 +59,7 @@ test('desktop payload exposes only identity-qualified launchers while preserving
       assert.deepEqual(stamps.stageDesktopLaunchers(payload, { cliName }), manifest)
       const xml = appExecutionAliasExtensions(manifest.launchers)
       assert.ok(xml.includes(`Alias="${cliName}.exe"`))
-      assert.ok(!xml.includes('Alias="kunomax.exe"'))
+      assert.ok(!xml.includes('Alias="max.exe"'))
     }
   } finally {
     fs.rmSync(root, { recursive: true, force: true })

@@ -41,9 +41,9 @@ export default async function beforeBuild() {
   const desktop = path.join(import.meta.dirname, '..')
   stageMsixAssets()
   writeMsixExtensions()
-  if (store) stageStoreManifest(desktop, process.env.KUNOMAX_PAYLOAD_TAG)
-  else if (process.env.KUNOMAX_PAYLOAD_TAG) {
-    stageReleaseManifest(desktop, process.env.KUNOMAX_PAYLOAD_TAG)
+  if (store) stageStoreManifest(desktop, process.env.MAX_PAYLOAD_TAG)
+  else if (process.env.MAX_PAYLOAD_TAG) {
+    stageReleaseManifest(desktop, process.env.MAX_PAYLOAD_TAG)
   } else {
     fs.rmSync(path.join(desktop, 'build/Update.appinstaller'), { force: true })
   }
@@ -95,9 +95,9 @@ export function stageReleaseManifest(desktop, tag, env = process.env) {
     tag,
     store: identity.store,
     light: identity.light,
-    channelRequest: env._KUNOMAX_CHANNEL_REQUEST_JSON ? channelBuildRequest(env) : null,
+    channelRequest: env._MAX_CHANNEL_REQUEST_JSON ? channelBuildRequest(env) : null,
     publicUrl: env.CLOUDFLARE_R2_PUBLIC_URL,
-    variant: env.KUNOMAX_DESKTOP_VARIANT || ''
+    variant: env.MAX_DESKTOP_VARIANT || ''
   })
   fs.mkdirSync(path.dirname(generated), { recursive: true })
   if (feed) {
@@ -105,7 +105,7 @@ export function stageReleaseManifest(desktop, tag, env = process.env) {
     // The archive the bundle is staged under, as the workflow's handoff stage resolves it.
     writeEmbeddedAppInstaller(embeddedAi, {
       tag,
-      archive: env.KUNOMAX_ARCHIVE_TAG || tag,
+      archive: env.MAX_ARCHIVE_TAG || tag,
       bundle: msixBundleName(name, version),
       identity: identity.msixAppIdWithOrg,
       publisher: OUT_OF_STORE_PUBLISHER,
@@ -124,7 +124,7 @@ function writeMsixExtensions() {
   const output = path.join('build', 'msix-extensions.xml')
   const file = path.join(desktop, output)
   const manifest = path.join(desktop, 'build', 'agent-payload', 'manifest.json')
-  const launchers = ['bundled', 'store'].includes(process.env.KUNOMAX_DESKTOP_VARIANT || '')
+  const launchers = ['bundled', 'store'].includes(process.env.MAX_DESKTOP_VARIANT || '')
     ? JSON.parse(fs.readFileSync(manifest, 'utf8')).launchers : []
   if (!Array.isArray(launchers)) throw new Error('Bundled payload has no declared launchers')
   const nonstable = appNamePascal !== artifactNamePascal
@@ -137,7 +137,7 @@ function writeMsixExtensions() {
       template.replace('</Applications>', `${applications}\n  </Applications>`))
   }
   // The uap3:AppExtension fragment that registers the app as a Windows
-  // Copilot hardware key provider. The press activates kunomax://copilot-key/start.
+  // Copilot hardware key provider. The press activates max://copilot-key/start.
   //
   // Content rules (violations are an opaque makeappx 0x80080204):
   //   * xmlns:uap3 rides on the fragment root — the stock manifest template
@@ -159,9 +159,9 @@ function writeMsixExtensions() {
       Description="Launch ${xmlAttribute(displayName)} with the Copilot key"
       PublicFolder="Public">
     <uap3:Properties>
-      <SingleTap>kunomax://copilot-key/start?state=Tap</SingleTap>
-      <PressAndHoldStart>kunomax://copilot-key/start?state=Down</PressAndHoldStart>
-      <PressAndHoldStop>kunomax://copilot-key/stop?state=Up</PressAndHoldStop>
+      <SingleTap>max://copilot-key/start?state=Tap</SingleTap>
+      <PressAndHoldStart>max://copilot-key/start?state=Down</PressAndHoldStart>
+      <PressAndHoldStop>max://copilot-key/stop?state=Up</PressAndHoldStop>
     </uap3:Properties>
   </uap3:AppExtension>
 </uap3:Extension>

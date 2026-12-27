@@ -1,12 +1,12 @@
-name: kunomax-ssh
-repo: https://github.com/Adolanium/kunomax-ssh
+name: max-ssh
+repo: https://github.com/Adolanium/max-ssh
 sha: 5d3c64781bca1090a8051ce31927c512c4265d2d
-description: Manage SSH connections and remote workspaces in Kunomax Desktop.
+description: Manage SSH connections and remote workspaces in Max Desktop.
 maintainer: Adolanium
 tier: community
 category: desktop
-docs_url: https://github.com/Adolanium/kunomax-ssh#readme
-image: https://raw.githubusercontent.com/Adolanium/kunomax-ssh/5d3c64781bca1090a8051ce31927c512c4265d2d/assets/catalog-banner.png
+docs_url: https://github.com/Adolanium/max-ssh#readme
+image: https://raw.githubusercontent.com/Adolanium/max-ssh/5d3c64781bca1090a8051ce31927c512c4265d2d/assets/catalog-banner.png
 capabilities:
   provides_tools: []
   provides_hooks: []

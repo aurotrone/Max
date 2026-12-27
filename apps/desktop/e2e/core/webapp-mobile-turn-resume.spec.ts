@@ -21,7 +21,7 @@ import {
   currentSessionId,
   DESKTOP_ROOT,
   freePort,
-  kunomaxCli,
+  maxCli,
   launchCoreChromium,
   recordWebSockets,
   renderedTranscript,
@@ -42,7 +42,7 @@ const nonce = Math.random()
 const U = (n: number) => `U${n}-mobresume${nonce}`
 const A = (n: number) => `A${n}-mobresume${nonce}`
 
-const PYTHON = process.env.KUNOMAX_E2E_PYTHON || 'python3'
+const PYTHON = process.env.MAX_E2E_PYTHON || 'python3'
 
 function signInGateYaml(port: number, publicUrl: string, user: string, passwordHash: string, secret: string): string {
   return (
@@ -97,7 +97,7 @@ test('390px mobile Webapp resumes an active turn across background suspension an
 
   const provider = await startScriptedProvider()
   const sandbox = createCoreSandbox('webapp-mobile-resume')
-  writeProviderHome(sandbox.kunomaxHome, provider.url)
+  writeProviderHome(sandbox.maxHome, provider.url)
   const port = await freePort()
   const proxy = await startTcpProxy(port)
   const origin = `http://127.0.0.1:${proxy.port}`
@@ -109,8 +109,8 @@ test('390px mobile Webapp resumes an active turn across background suspension an
   )
   const secret = python(sandbox, 'import secrets; print(secrets.token_hex(32))')
   fs.appendFileSync(
-    path.join(sandbox.kunomaxHome, 'config.yaml'),
-    signInGateYaml(port, `http://kunomax-webapp.test:${proxy.port}`, 'owner', hash, secret)
+    path.join(sandbox.maxHome, 'config.yaml'),
+    signInGateYaml(port, `http://max-webapp.test:${proxy.port}`, 'owner', hash, secret)
   )
 
   const holdBg = gate()
@@ -118,7 +118,7 @@ test('390px mobile Webapp resumes an active turn across background suspension an
   let browser: Browser | null = null
 
   try {
-    const started = kunomaxCli(sandbox, ['webapp', '--no-open', '--skip-build'])
+    const started = maxCli(sandbox, ['webapp', '--no-open', '--skip-build'])
     expect(started.code, started.output).toBe(0)
 
     browser = await launchCoreChromium()

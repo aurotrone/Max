@@ -238,8 +238,8 @@ _MEDIA_CACHE_SUBDIRS = (
 
 
 def _media_cache_roots() -> list:
-    from kunomax_constants import get_kunomax_home
-    home = get_kunomax_home()
+    from max_constants import get_max_home
+    home = get_max_home()
     return [home / sub for sub in _MEDIA_CACHE_SUBDIRS]
 
 

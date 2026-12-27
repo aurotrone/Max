@@ -6,7 +6,7 @@
 #   - Idempotent: detects already-running server and skips re-launch
 #   - Configurable port via --port=N (default 8188)
 #   - Configurable workspace via --workspace=PATH
-#   - Persistent log file in $TMPDIR/comfyui_setup.<pid>.log (Kunomax scratch dir) for debugging
+#   - Persistent log file in $TMPDIR/comfyui_setup.<pid>.log (Max scratch dir) for debugging
 #   - SIGINT trap cleans up partial state
 #   - Refuses local install when hardware_check.py verdict is "cloud"
 #   - Forwards extra flags to comfy-cli (e.g. --cuda-version=12.4)
@@ -30,7 +30,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HARDWARE_CHECK="$SCRIPT_DIR/hardware_check.py"
-LOG_DIR="${TMPDIR:-${KUNOMAX_HOME:-$HOME/.kunomax}/cache/scratch}"
+LOG_DIR="${TMPDIR:-${MAX_HOME:-$HOME/.max}/cache/scratch}"
 mkdir -p "$LOG_DIR"
 LOG_FILE="$LOG_DIR/comfyui_setup.$$.log"
 PORT=8188

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 type Owner = null | string | { connectionId?: null | string; profile?: null | string }
 
@@ -8,7 +8,7 @@ const patch = vi.fn<(id: string, unread: boolean, profile?: Owner) => Promise<{ 
   Promise.resolve({ ok: true })
 )
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   // The store only needs the REST mutation; keep the mock minimal.
   setApiRequestProfile: () => {},
   setSessionUnreadRemote: (id: string, unread: boolean, profile?: Owner) => patch(id, unread, profile)

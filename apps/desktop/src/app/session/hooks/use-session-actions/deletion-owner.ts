@@ -50,7 +50,7 @@ import { $archivedSessions } from '@/store/sidebar-archive'
 import { clearSessionSubagents } from '@/store/subagents'
 import { clearSessionTodos } from '@/store/todos'
 import { dropTranscriptTail, dropTranscriptTailEverywhere } from '@/store/transcript-tail-cache'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { resumeRouteStillCurrent } from '../session-context-drift'
 

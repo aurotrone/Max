@@ -32,8 +32,8 @@ const setModelAssignment = vi.fn()
 const getRecommendedDefaultModel = vi.fn()
 const saveMoaModels = vi.fn()
 const setEnvVar = vi.fn()
-const getKunomaxConfigRecord = vi.fn()
-const saveKunomaxConfig = vi.fn()
+const getMaxConfigRecord = vi.fn()
+const saveMaxConfig = vi.fn()
 const startManualLocalEndpoint = vi.fn()
 const startManualOnboarding = vi.fn()
 const startManualProviderOAuth = vi.fn()
@@ -41,7 +41,7 @@ let profileSwitchHandler: (() => void) | null = null
 
 // Keep the real read-origin helpers (WeakMap peek/bind) live: the shared
 // config hook reaches them through the barrel, and a bare mock would throw.
-vi.mock('@/kunomax', async () => ({
+vi.mock('@/max', async () => ({
   ...(await vi.importActual<typeof ConfigApi>('@/api/config')),
   getGlobalModelInfo: (profile?: null | string) => getGlobalModelInfo(profile),
   getGlobalModelOptions: (opts?: { includeUnconfigured?: boolean }, profile?: null | string) =>
@@ -55,8 +55,8 @@ vi.mock('@/kunomax', async () => ({
   getRecommendedDefaultModel: (slug: string) => getRecommendedDefaultModel(slug),
   saveMoaModels: (body: unknown) => saveMoaModels(body),
   setEnvVar: (key: string, value: string) => setEnvVar(key, value),
-  getKunomaxConfigRecord: () => getKunomaxConfigRecord(),
-  saveKunomaxConfig: (config: unknown) => saveKunomaxConfig(config),
+  getMaxConfigRecord: () => getMaxConfigRecord(),
+  saveMaxConfig: (config: unknown) => saveMaxConfig(config),
   setApiRequestProfile: () => {}
 }))
 
@@ -77,7 +77,7 @@ beforeEach(() => {
   getGlobalModelOptions.mockResolvedValue({
     providers: [
       {
-        name: 'Kunomax',
+        name: 'Max',
         slug: 'nous',
         models: ['hermes-4', 'hermes-4-mini'],
         authenticated: true,
@@ -94,8 +94,8 @@ beforeEach(() => {
   setModelAssignment.mockResolvedValue({ ok: true, provider: 'nous', model: 'hermes-4', gateway_tools: [] })
   getRecommendedDefaultModel.mockResolvedValue({ provider: 'nous', model: 'hermes-4', free_tier: null })
   setEnvVar.mockResolvedValue({ ok: true })
-  getKunomaxConfigRecord.mockResolvedValue({ agent: { reasoning_effort: 'medium', service_tier: 'normal' } })
-  saveKunomaxConfig.mockResolvedValue({ ok: true })
+  getMaxConfigRecord.mockResolvedValue({ agent: { reasoning_effort: 'medium', service_tier: 'normal' } })
+  saveMaxConfig.mockResolvedValue({ ok: true })
 })
 
 afterEach(() => {
@@ -299,7 +299,7 @@ describe('ModelSettings', () => {
       .mockResolvedValueOnce({
         providers: [
           {
-            name: 'Kunomax',
+            name: 'Max',
             slug: 'nous',
             models: ['hermes-4'],
             authenticated: true,
@@ -316,7 +316,7 @@ describe('ModelSettings', () => {
     })
 
     await waitFor(() => expect(getGlobalModelInfo).toHaveBeenCalledTimes(2))
-    await waitFor(() => expect(screen.getAllByRole('combobox')[0].textContent).toContain('Kunomax'))
+    await waitFor(() => expect(screen.getAllByRole('combobox')[0].textContent).toContain('Max'))
     expect(screen.queryByRole('button', { name: 'Set up provider' })).toBeNull()
   })
 
@@ -324,7 +324,7 @@ describe('ModelSettings', () => {
     getGlobalModelOptions.mockResolvedValueOnce({
       providers: [
         {
-          name: 'Kunomax',
+          name: 'Max',
           slug: 'nous',
           models: ['hermes-4'],
           authenticated: true
@@ -407,24 +407,24 @@ describe('ModelSettings', () => {
     // The cached record is a default-expanded snapshot; a CLI pin made after it
     // loaded is not in it. Echoing the whole record back would reset that
     // auxiliary slot to auto/'' (#95460) — only the edited key may be sent.
-    getKunomaxConfigRecord.mockResolvedValue({
+    getMaxConfigRecord.mockResolvedValue({
       agent: { reasoning_effort: 'medium', service_tier: 'normal' },
       auxiliary: { curator: { provider: 'auto', model: '', reasoning_effort: 'high' } }
     })
     renderModelSettings()
-    await waitFor(() => expect(getKunomaxConfigRecord).toHaveBeenCalled())
+    await waitFor(() => expect(getMaxConfigRecord).toHaveBeenCalled())
 
     const fastSwitch = await screen.findByRole('switch')
     fireEvent.click(fastSwitch)
 
-    await waitFor(() => expect(saveKunomaxConfig).toHaveBeenCalledWith({ agent: { service_tier: 'fast' } }))
+    await waitFor(() => expect(saveMaxConfig).toHaveBeenCalledWith({ agent: { service_tier: 'fast' } }))
   })
 
   it('hides the reasoning/speed defaults when the main model reports no capabilities', async () => {
     getGlobalModelOptions.mockResolvedValueOnce({
       providers: [
         {
-          name: 'Kunomax',
+          name: 'Max',
           slug: 'nous',
           models: ['hermes-4'],
           authenticated: true,
@@ -434,7 +434,7 @@ describe('ModelSettings', () => {
     })
 
     renderModelSettings()
-    await waitFor(() => expect(getKunomaxConfigRecord).toHaveBeenCalled())
+    await waitFor(() => expect(getMaxConfigRecord).toHaveBeenCalled())
 
     expect(screen.queryByRole('switch')).toBeNull()
   })
@@ -575,7 +575,7 @@ describe('ModelSettings', () => {
     await waitFor(() => expect(screen.getByText('Model metadata request timed out')).toBeTruthy())
     // The main-model selector still resolves from the config-backed auxiliary
     // read, so the page is interactive, not just an error shell.
-    await waitFor(() => expect(screen.getAllByRole('combobox')[0].textContent).toContain('Kunomax'))
+    await waitFor(() => expect(screen.getAllByRole('combobox')[0].textContent).toContain('Max'))
   })
 
   it('carries the user-defined endpoint when an aux slot is set to a local main model', async () => {
@@ -744,7 +744,7 @@ describe('ModelSettings provider switch', () => {
   it('clears the selected model when the user switches provider', async () => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [
-        { name: 'Kunomax', slug: 'nous', models: ['hermes-4'], authenticated: true },
+        { name: 'Max', slug: 'nous', models: ['hermes-4'], authenticated: true },
         {
           name: 'Custom endpoint',
           slug: 'custom:lab',
@@ -775,7 +775,7 @@ describe('ModelSettings provider switch', () => {
   it('probes an empty custom provider with a refresh-scoped options fetch on switch', async () => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [
-        { name: 'Kunomax', slug: 'nous', models: ['hermes-4'], authenticated: true },
+        { name: 'Max', slug: 'nous', models: ['hermes-4'], authenticated: true },
         {
           name: 'Lab',
           slug: 'custom:lab',
@@ -794,7 +794,7 @@ describe('ModelSettings provider switch', () => {
     // The refresh-scoped fetch repopulates the empty provider's models.
     getGlobalModelOptions.mockResolvedValueOnce({
       providers: [
-        { name: 'Kunomax', slug: 'nous', models: ['hermes-4'], authenticated: true },
+        { name: 'Max', slug: 'nous', models: ['hermes-4'], authenticated: true },
         {
           name: 'Lab',
           slug: 'custom:lab',
@@ -854,7 +854,7 @@ describe('ModelSettings MoA preset editor', () => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [
         {
-          name: 'Kunomax',
+          name: 'Max',
           slug: 'nous',
           models: ['hermes-4', 'hermes-4-mini'],
           authenticated: true,
@@ -994,7 +994,7 @@ describe('ModelSettings MoA slots on providers that are not set up', () => {
     enabled: true
   }
 
-  const nous = { name: 'Kunomax', slug: 'nous', models: ['hermes-4'], authenticated: true }
+  const nous = { name: 'Max', slug: 'nous', models: ['hermes-4'], authenticated: true }
   // The setup skeleton the backend lists for a provider that is not connected.
   const skeleton = (slug: string, name: string, auth_type = 'api_key') => ({
     name,
@@ -1354,11 +1354,11 @@ describe('ModelSettings agent layout', () => {
 
 describe('ModelSettings code-skew 503', () => {
   const skewError = new Error(
-    'Error invoking remote method \'kunomax:api\': Error: 503: {"detail":"Restart required: This process is running code from 08b4875f4a but the checkout on disk is now 48d2528066. The model picker would risk a stale-module crash — restart the Desktop-owned backend to load the new code (use Restart backend in Kunomax Desktop, or quit and reopen the app)"}'
+    'Error invoking remote method \'max:api\': Error: 503: {"detail":"Restart required: This process is running code from 08b4875f4a but the checkout on disk is now 48d2528066. The model picker would risk a stale-module crash — restart the Desktop-owned backend to load the new code (use Restart backend in Max Desktop, or quit and reopen the app)"}'
   )
 
   afterEach(() => {
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   })
 
   it('unwraps the stale-backend 503 instead of dumping IPC JSON', async () => {
@@ -1370,14 +1370,14 @@ describe('ModelSettings code-skew 503', () => {
       expect(screen.getByText(/running old code after an update/i)).toBeTruthy()
     })
     expect(screen.getByRole('button', { name: 'Restart backend' })).toBeTruthy()
-    expect(screen.queryByText(/kunomax:api/)).toBeNull()
+    expect(screen.queryByText(/max:api/)).toBeNull()
     expect(screen.queryByText(/systemctl/)).toBeNull()
   })
 
   it('recycles the Desktop-owned backend and reloads the catalog', async () => {
     const recycleBackend = vi.fn().mockResolvedValue({ ok: true })
 
-    ;(window as unknown as { kunomaxDesktop: { recycleBackend: typeof recycleBackend } }).kunomaxDesktop = {
+    ;(window as unknown as { maxDesktop: { recycleBackend: typeof recycleBackend } }).maxDesktop = {
       recycleBackend
     }
 

@@ -19,7 +19,7 @@
  * composes no CLI handoff and delivers nothing itself.
  */
 
-import { queryClient } from '@kunomax/plugin-sdk'
+import { queryClient } from '@max/plugin-sdk'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RosterRow } from './types'
@@ -88,7 +88,7 @@ const { hostMock, live } = vi.hoisted(() => {
   }
 })
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { atom } = await import('nanostores')
   const { QueryClient } = await import('@tanstack/react-query')
 
@@ -140,7 +140,7 @@ async function contributions({
   // null `profiles` leaves the cache COLD, as a launch that never mounted the
   // Bots pane does.
   if (profiles) {
-    queryClient.setQueryData(['kunomax-bots', 'roster', cacheKeyConnection], { profiles })
+    queryClient.setQueryData(['max-bots', 'roster', cacheKeyConnection], { profiles })
   }
 
   const plugin = (await import('./plugin')).default
@@ -249,7 +249,7 @@ describe('@-mention completions', () => {
     expect(provide('').map(item => item.insert)).toContain('@vera')
   })
 
-  it('surfaces default as @kunomax and prefix-filters on the handle', async () => {
+  it('surfaces default as @max and prefix-filters on the handle', async () => {
     const { provide } = await contributions({
       focused: 'researcher',
       profiles: [
@@ -259,7 +259,7 @@ describe('@-mention completions', () => {
       ]
     })
 
-    expect(provide('').map(item => item.insert)).toEqual(expect.arrayContaining(['@kunomax', '@writer-homelab']))
+    expect(provide('').map(item => item.insert)).toEqual(expect.arrayContaining(['@max', '@writer-homelab']))
     expect(provide('wri').map(item => item.insert)).toEqual(['@writer-homelab'])
   })
 
@@ -301,7 +301,7 @@ describe('@-mention completions', () => {
 
   /** Local default plus two remote defaults, each titled on its own host
    *  (#103731). Order-flipped so a Map-last-wins slip in the resolver or the
-   *  picker would surface as a retargeted local @kunomax. */
+   *  picker would surface as a retargeted local @max. */
   const REMOTE_DEFAULTS: Array<Record<string, unknown>> = [
     {
       connectionId: 'vps',
@@ -310,7 +310,7 @@ describe('@-mention completions', () => {
       name: 'default',
       remoteSource: true,
       sourceScoped: true,
-      ui_meta: { 'kunomax-bots': { title: 'CoS Bot' } }
+      ui_meta: { 'max-bots': { title: 'CoS Bot' } }
     },
     {
       connectionId: 'wsl',
@@ -319,7 +319,7 @@ describe('@-mention completions', () => {
       name: 'default',
       remoteSource: true,
       sourceScoped: true,
-      ui_meta: { 'kunomax-bots': { title: 'CoS Bot' } }
+      ui_meta: { 'max-bots': { title: 'CoS Bot' } }
     }
   ]
 
@@ -330,24 +330,24 @@ describe('@-mention completions', () => {
       profiles: [...REMOTE_DEFAULTS].reverse().concat([{ name: 'researcher' }, { name: 'default' }])
     }
   ])(
-    'lists titled remote defaults under their slug, qualified on collision, and keeps @kunomax local ($label)',
+    'lists titled remote defaults under their slug, qualified on collision, and keeps @max local ($label)',
     async ({ profiles }) => {
       const { handler, provide } = await contributions({ focused: 'researcher', profiles })
       const inserts = provide('').map(item => item.insert)
 
       // Both remote defaults tag as "CoS Bot" — the bare slug names neither, so
-      // the picker pins each to its connection; the local default stays @kunomax.
-      expect(inserts).toEqual(expect.arrayContaining(['@kunomax', '@cos-bot@vps', '@cos-bot@wsl']))
+      // the picker pins each to its connection; the local default stays @max.
+      expect(inserts).toEqual(expect.arrayContaining(['@max', '@cos-bot@vps', '@cos-bot@wsl']))
       expect(inserts).not.toContain('@cos-bot')
-      expect(inserts.filter(insert => insert === '@kunomax')).toHaveLength(1)
+      expect(inserts.filter(insert => insert === '@max')).toHaveLength(1)
 
       const qualified = await handler({ text: 'ask @cos-bot@wsl for the plan' })
       expect(qualified.text).toMatch(/message_agent target: "default@wsl"/)
       expect(qualified.text).not.toMatch(/default@vps/)
 
-      // A bare @kunomax is this machine's default in either roster order.
-      const local = await handler({ text: '@kunomax summarize' })
-      expect(local.text).toMatch(/@kunomax = agent profile "default"/)
+      // A bare @max is this machine's default in either roster order.
+      const local = await handler({ text: '@max summarize' })
+      expect(local.text).toMatch(/@max = agent profile "default"/)
       expect(local.text).not.toMatch(/message_agent target: "default@/)
     }
   )
@@ -369,8 +369,8 @@ describe('@-mention completions', () => {
       focused: 'default',
       profiles: [
         { name: 'default' },
-        { name: 'john-2', ui_meta: { 'kunomax-bots': { title: 'John ♥' } } },
-        { name: 'eva-2', ui_meta: { 'kunomax-bots': { title: 'Eva 🌥' } } }
+        { name: 'john-2', ui_meta: { 'max-bots': { title: 'John ♥' } } },
+        { name: 'eva-2', ui_meta: { 'max-bots': { title: 'Eva 🌥' } } }
       ]
     })
 
@@ -414,7 +414,7 @@ describe('the mention middleware', () => {
     expect(result.text).toMatch(/@default-vera/)
     // No CLI handoff is composed and the renderer performs NO delivery — the
     // agent owns messaging via its message_agent tool.
-    expect(result.text).not.toMatch(/kunomax -p '?default/)
+    expect(result.text).not.toMatch(/max -p '?default/)
     expect(hostMock.requestProfile).not.toHaveBeenCalled()
   })
 
@@ -433,7 +433,7 @@ describe('the mention middleware', () => {
   it('annotates the resolvable handle for a local row whose UI alias differs', async () => {
     // The reporter's shape (#97678 / Discord video): the LOCAL twin carries
     // the 'default-this-device' alias when the remote gateway is active.
-    // The local resolver only knows bare profile names / 'kunomax'.
+    // The local resolver only knows bare profile names / 'max'.
     const { handler } = await contributions({
       focused: 'ops',
       profiles: [
@@ -445,7 +445,7 @@ describe('the mention middleware', () => {
     const result = await handler({ text: 'ping @default-this-device' })
 
     expect(result.text).toMatch(/@default-this-device = agent profile "default"/)
-    expect(result.text).toMatch(/message_agent target: "kunomax"/)
+    expect(result.text).toMatch(/message_agent target: "max"/)
     expect(result.text).not.toMatch(/message_agent target: "default-this-device/)
   })
 
@@ -511,7 +511,7 @@ describe('the mention middleware', () => {
           connectionLabel: 'VPS',
           handle: 'default-vps',
           profile: 'default',
-          profileMetadata: { ui_meta: { 'kunomax-bots': { title: 'CoS Bot' } } }
+          profileMetadata: { ui_meta: { 'max-bots': { title: 'CoS Bot' } } }
         }
       ],
       sources: [
@@ -530,8 +530,8 @@ describe('the mention middleware', () => {
   })
 })
 
-describe('the local default when a real kunomax profile exists', () => {
-  const RAW = ['default', 'kunomax', 'researcher'].map(name => ({
+describe('the local default when a real max profile exists', () => {
+  const RAW = ['default', 'max', 'researcher'].map(name => ({
     connectionId: 'local',
     connectionKind: 'local',
     connectionLabel: 'This device',
@@ -563,13 +563,13 @@ describe('the local default when a real kunomax profile exists', () => {
     })
 
     const toDefault = (await handler({ text: 'please ask @default to review' })).text
-    const toKunomax = (await handler({ text: 'please ask @kunomax to review' })).text
+    const toMax = (await handler({ text: 'please ask @max to review' })).text
 
-    // message_agent maps 'kunomax' to the real kunomax profile, so the default must never be handed it.
+    // message_agent maps 'max' to the real max profile, so the default must never be handed it.
     expect(toDefault).toMatch(/@default = agent profile "default"/)
-    expect(toDefault).not.toMatch(/message_agent target: "kunomax"/)
-    expect(toKunomax).toMatch(/@kunomax = agent profile "kunomax"/)
-    expect(toKunomax).not.toMatch(/agent profile "default"/)
+    expect(toDefault).not.toMatch(/message_agent target: "max"/)
+    expect(toMax).toMatch(/@max = agent profile "max"/)
+    expect(toMax).not.toMatch(/agent profile "default"/)
   })
 })
 

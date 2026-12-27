@@ -13,7 +13,7 @@ shared API base URL, or `security.redact_secrets: true` across every user on a
 machine.
 
 When a managed scope is present, the values it specifies win over the user's
-`~/.kunomax/config.yaml`, `~/.kunomax/.env`, and even the shell environment — for
+`~/.max/config.yaml`, `~/.max/.env`, and even the shell environment — for
 exactly the keys it pins. Everything else stays fully user-controlled.
 
 :::note[Different from a package-manager–locked install]
@@ -25,13 +25,13 @@ rather than locking the whole config. The two are independent and can coexist.
 
 ## Where it lives
 
-Managed scope is read from a system-level directory, default `/etc/kunomax` on
+Managed scope is read from a system-level directory, default `/etc/max` on
 Linux and macOS (native Windows has no default; see below):
 
 ```text
-/etc/kunomax/
-├── config.yaml     # managed config layer (wins over ~/.kunomax/config.yaml)
-└── .env            # managed env layer (wins over ~/.kunomax/.env + shell)
+/etc/max/
+├── config.yaml     # managed config layer (wins over ~/.max/config.yaml)
+└── .env            # managed env layer (wins over ~/.max/.env + shell)
 ```
 
 The directory and files are owned by `root` (directory mode `0755`, files
@@ -45,52 +45,52 @@ the feature.
 
 ### Relocating the directory
 
-The location can be relocated with the `KUNOMAX_MANAGED_DIR` environment variable
+The location can be relocated with the `MAX_MANAGED_DIR` environment variable
 (for containers or non-`/etc` deployments). This is a deployment/bootstrap path
-knob — like `KUNOMAX_HOME` — set by the same administrator who owns the managed
-files. Kunomax ignores the variable (in any letter case) in every `.env`, secret
+knob — like `MAX_HOME` — set by the same administrator who owns the managed
+files. Max ignores the variable (in any letter case) in every `.env`, secret
 source and top-level `config.yaml` key, and logs a warning when it skips one: set
 it in the launch environment (service unit `Environment=`, container image), not
-in `~/.kunomax/.env`. On NixOS, `services.kunomax-agent.environment` is written to
-`$KUNOMAX_HOME/.env`, so it can't carry this variable: use
-`systemd.services.kunomax-agent.environment` (and
-`systemd.services.kunomax-backend.environment` when the backend runs),
+in `~/.max/.env`. On NixOS, `services.max-agent.environment` is written to
+`$MAX_HOME/.env`, so it can't carry this variable: use
+`systemd.services.max-agent.environment` (and
+`systemd.services.max-backend.environment` when the backend runs),
 `environment.variables` for interactive shells, or, in container mode, an `--env`
-entry in `services.kunomax-agent.container.extraOptions` with the directory mounted
+entry in `services.max-agent.container.extraOptions` with the directory mounted
 through `container.extraVolumes`. The Home Manager module writes
-`services.kunomax-agent.environment` to the same `.env`: set the variable on the
-user units instead, with `systemd.user.services.kunomax-agent.Service.Environment`
-(and `kunomax-backend`) on Linux, or
-`launchd.agents.kunomax-agent.config.EnvironmentVariables` (and `kunomax-backend`)
+`services.max-agent.environment` to the same `.env`: set the variable on the
+user units instead, with `systemd.user.services.max-agent.Service.Environment`
+(and `max-backend`) on Linux, or
+`launchd.agents.max-agent.config.EnvironmentVariables` (and `max-backend`)
 on macOS.
 
 ```bash
 # Point managed scope at a custom directory (set by IT / the deployment, not the user)
-export KUNOMAX_MANAGED_DIR=/opt/org/kunomax-policy
+export MAX_MANAGED_DIR=/opt/org/max-policy
 ```
 
-On native Windows, Kunomax does not probe a default directory. There `/etc/kunomax`
-is rooted but has no drive, so it would resolve to `\etc\kunomax` on the current
-drive (for example `C:\etc\kunomax`), a folder that a standard account can
+On native Windows, Max does not probe a default directory. There `/etc/max`
+is rooted but has no drive, so it would resolve to `\etc\max` on the current
+drive (for example `C:\etc\max`), a folder that a standard account can
 ordinarily create under the usual root-folder permissions. Set
-`KUNOMAX_MANAGED_DIR` to an absolute path in the environment of the
-administrator-controlled launcher or service that starts Kunomax, pointing at a
+`MAX_MANAGED_DIR` to an absolute path in the environment of the
+administrator-controlled launcher or service that starts Max, pointing at a
 folder where only administrators can create, change or replace the folder, its
 files and its parent folders. Check that folder's permissions instead of relying
 on inherited defaults: on a typical install, folders created under
 `C:\ProgramData` inherit an entry that lets standard users add files.
-A deployment that relied on `C:\etc\kunomax` being read implicitly should move its
+A deployment that relied on `C:\etc\max` being read implicitly should move its
 files to such a folder, or restrict the existing folder's permissions first, and
-then set the variable; an explicit `KUNOMAX_MANAGED_DIR` is read as before,
+then set the variable; an explicit `MAX_MANAGED_DIR` is read as before,
 whichever folder it names. A machine-wide environment variable alone does not
 pin the value for interactive sessions, because a per-user variable of the same
 name takes precedence when Windows builds that user's environment.
 
 :::warning
-A user who can set `KUNOMAX_MANAGED_DIR` can repoint managed scope at a directory
+A user who can set `MAX_MANAGED_DIR` can repoint managed scope at a directory
 they control, defeating it. In a real deployment this variable should be fixed
 by the administrator (e.g. baked into the service unit / container image), not
-left user-settable. `kunomax doctor` reports the *resolved* managed directory so
+left user-settable. `max doctor` reports the *resolved* managed directory so
 a redirect is visible.
 :::
 
@@ -101,7 +101,7 @@ For the keys a managed layer specifies, the order is (highest wins):
 | Tier | config.yaml | .env |
 |---|---|---|
 | 1 | `<managed directory>/config.yaml` (managed) | `<managed directory>/.env` (managed) |
-| 2 | `~/.kunomax/config.yaml` (user) | `~/.kunomax/.env` (user) |
+| 2 | `~/.max/config.yaml` (user) | `~/.max/.env` (user) |
 | 3 | built-in defaults | pre-existing shell environment |
 
 Merging is **leaf-level**: pinning `model.default` does not freeze the rest of
@@ -125,33 +125,33 @@ to the specific keys the managed layer specifies.
 When the managed `config.yaml` pins a non-empty `terminal.backend`, an agent
 `.env` or `.op.env` that exists but cannot be read (a sandbox launcher withholds
 them and passes the keys as environment) loads as absent with a warning; without
-that pin the read error still stops Kunomax.
+that pin the read error still stops Max.
 
 ## Seeing what's managed
 
 ```bash
-kunomax config        # shows a header naming the managed source + the pinned keys
-kunomax doctor        # reports the resolved managed dir + pinned key counts
+max config        # shows a header naming the managed source + the pinned keys
+max doctor        # reports the resolved managed dir + pinned key counts
 ```
 
-If you try to change a managed value, Kunomax refuses and names the source:
+If you try to change a managed value, Max refuses and names the source:
 
 ```bash
-$ kunomax config set model.default my/model
+$ max config set model.default my/model
 Cannot set 'model.default': it is managed by your administrator
-(/etc/kunomax/config.yaml) and cannot be changed.
+(/etc/max/config.yaml) and cannot be changed.
 ```
 
-The same applies to managed secrets — `kunomax config set` / setup will not write
+The same applies to managed secrets — `max config set` / setup will not write
 a user value for an env key pinned by the managed `.env`.
 
 ## Setting up a managed scope (administrators)
 
 ```bash
-sudo mkdir -p /etc/kunomax
+sudo mkdir -p /etc/max
 
 # Pin some config values for every user on this machine
-sudo tee /etc/kunomax/config.yaml >/dev/null <<'YAML'
+sudo tee /etc/max/config.yaml >/dev/null <<'YAML'
 model:
   provider: nous
 security:
@@ -159,22 +159,22 @@ security:
 YAML
 
 # Optionally pin a shared, non-sensitive env value
-sudo tee /etc/kunomax/.env >/dev/null <<'ENV'
+sudo tee /etc/max/.env >/dev/null <<'ENV'
 OPENAI_API_BASE=https://inference.example.com/v1
 ENV
 
-sudo chmod 0755 /etc/kunomax
-sudo chmod 0644 /etc/kunomax/config.yaml /etc/kunomax/.env
+sudo chmod 0755 /etc/max
+sudo chmod 0644 /etc/max/config.yaml /etc/max/.env
 ```
 
-Changes take effect on the next Kunomax start (a malformed managed file is logged
+Changes take effect on the next Max start (a malformed managed file is logged
 loudly and ignored — it never blocks startup, but the admin should check
-`kunomax doctor` to confirm the policy is being applied).
+`max doctor` to confirm the policy is being applied).
 
 ## Security model and limitations (v1)
 
 - **Enforcement is filesystem permissions only.** If a user has write access to
-  the managed directory (or runs Kunomax as `root`), managed scope is advisory.
+  the managed directory (or runs Max as `root`), managed scope is advisory.
 - **The managed `.env` is world-readable** (`0644`), so any local user can read
   secrets pushed through it. Use it for shared, non-sensitive values (an org API
   base URL, feature defaults) rather than high-sensitivity secrets.

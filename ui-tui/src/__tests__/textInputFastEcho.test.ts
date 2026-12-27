@@ -1,4 +1,4 @@
-import { colorize } from '@kunomax/ink'
+import { colorize } from '@max/ink'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -208,7 +208,7 @@ describe('supportsFastEchoTerminal', () => {
     expect(
       supportsFastEchoTerminal({
         TMUX: '/tmp/tmux-1000/default,1234,0',
-        KUNOMAX_TUI_TERMUX_FAST_ECHO: '1',
+        MAX_TUI_TERMUX_FAST_ECHO: '1',
         TERMUX_VERSION: '0.118.0'
       })
     ).toBe(false)
@@ -248,7 +248,7 @@ describe('supportsFastEchoTerminal', () => {
   it('allows explicit Termux fast-echo opt-in via env override', () => {
     expect(
       supportsFastEchoTerminal({
-        KUNOMAX_TUI_TERMUX_FAST_ECHO: '1',
+        MAX_TUI_TERMUX_FAST_ECHO: '1',
         TERMUX_VERSION: '0.118.0'
       })
     ).toBe(true)

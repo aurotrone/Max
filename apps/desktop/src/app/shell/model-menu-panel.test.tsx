@@ -18,7 +18,7 @@ beforeAll(() => {
 
 const getGlobalModelOptions = vi.fn()
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getGlobalModelOptions: (...args: unknown[]) => getGlobalModelOptions(...args),
   setApiRequestProfile: vi.fn()
 }))
@@ -206,18 +206,18 @@ describe('ModelMenuPanel search', () => {
     })
   })
 
-  it('lists Kunomax Portal first, then the rest alphabetically, whatever provider is current', async () => {
+  it('lists Max Portal first, then the rest alphabetically, whatever provider is current', async () => {
     $currentProvider.set('google')
     $currentModel.set('gemini-3.1-pro')
-    // The backend floats the current provider first; Kunomax is named to sort last alphabetically.
+    // The backend floats the current provider first; Max is named to sort last alphabetically.
     getGlobalModelOptions.mockResolvedValue({
-      providers: [GOOGLE_PROVIDER, DEEPSEEK_PROVIDER, { models: ['kunomax-5'], name: 'Zz Kunomax Portal', slug: 'nous' }]
+      providers: [GOOGLE_PROVIDER, DEEPSEEK_PROVIDER, { models: ['max-5'], name: 'Zz Max Portal', slug: 'nous' }]
     })
     const { content } = renderPanel()
 
-    await content.findByText('Zz Kunomax Portal')
+    await content.findByText('Zz Max Portal')
     const text = content.baseElement.textContent ?? ''
-    const order = ['Zz Kunomax Portal', 'DeepSeek', 'Google'].map(name => text.indexOf(name))
+    const order = ['Zz Max Portal', 'DeepSeek', 'Google'].map(name => text.indexOf(name))
 
     expect(order.every(index => index >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
@@ -432,7 +432,7 @@ describe('ModelMenuPanel provider collapse', () => {
   })
 
   // The collapsed-providers set is a global presentation preference
-  // (`kunomax.desktop.collapsed-providers`), but the catalog the picker renders
+  // (`max.desktop.collapsed-providers`), but the catalog the picker renders
   // is profile-scoped (`getGlobalModelOptions` routes through
   // `profileScoped()`). Pruning the global set against only the active catalog
   // would silently delete a user's collapse preference on every profile switch

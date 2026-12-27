@@ -21,9 +21,9 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { composer, recordWebSockets, send, storedSessionForMarker, webappLaunchLink, withWebapp } from './harness'
 
-const IDB_NAME = 'kunomax-browser-ambient-cues'
+const IDB_NAME = 'max-browser-ambient-cues'
 const IDB_STORE = 'ledgers'
-const SCOPE_KEY = 'kunomax:browser:ambient-cues:/'
+const SCOPE_KEY = 'max:browser:ambient-cues:/'
 
 interface RecordedClaim {
   hasBeenActive?: boolean
@@ -33,7 +33,7 @@ interface RecordedClaim {
 
 type DesktopBridgeWindow = Window & {
   __ambientClaims?: RecordedClaim[]
-  kunomaxDesktop?: { claimAmbientCue: (key: string) => Promise<boolean> }
+  maxDesktop?: { claimAmbientCue: (key: string) => Promise<boolean> }
 }
 
 async function installSuspendedAutoplayAndRecorderOnInit(page: Page): Promise<void> {
@@ -64,14 +64,14 @@ async function installSuspendedAutoplayAndRecorderOnInit(page: Page): Promise<vo
 
     const win = window as DesktopBridgeWindow
     win.__ambientClaims = []
-    let currentBridge: DesktopBridgeWindow['kunomaxDesktop']
+    let currentBridge: DesktopBridgeWindow['maxDesktop']
 
-    Object.defineProperty(win, 'kunomaxDesktop', {
+    Object.defineProperty(win, 'maxDesktop', {
       configurable: true,
       get() {
         return currentBridge
       },
-      set(value: DesktopBridgeWindow['kunomaxDesktop']) {
+      set(value: DesktopBridgeWindow['maxDesktop']) {
         if (value && typeof value.claimAmbientCue === 'function') {
           const original = value.claimAmbientCue.bind(value)
           value.claimAmbientCue = async (key: string) => {
@@ -141,13 +141,13 @@ function trackSessionResumes(page: Page): Set<string> {
 }
 
 async function claimCue(page: Page, key: string): Promise<boolean> {
-  return page.evaluate(cueKey => (window as DesktopBridgeWindow).kunomaxDesktop!.claimAmbientCue(cueKey), key)
+  return page.evaluate(cueKey => (window as DesktopBridgeWindow).maxDesktop!.claimAmbientCue(cueKey), key)
 }
 
 async function installClaimRecorder(page: Page): Promise<void> {
   await page.evaluate(() => {
     const win = window as DesktopBridgeWindow
-    const desktop = win.kunomaxDesktop!
+    const desktop = win.maxDesktop!
     const original = desktop.claimAmbientCue.bind(desktop)
     win.__ambientClaims = []
 
@@ -478,7 +478,7 @@ test('two Webapp tabs deduplicate turn-end sound and ambient cue claims across I
           }
         })
 
-        return (window as DesktopBridgeWindow).kunomaxDesktop!.claimAmbientCue(key)
+        return (window as DesktopBridgeWindow).maxDesktop!.claimAmbientCue(key)
       }, `sound:fail-open-${nonce}`)
       expect(failOpen).toBe(true)
     } finally {

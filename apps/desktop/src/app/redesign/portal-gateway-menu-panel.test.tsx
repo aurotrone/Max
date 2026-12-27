@@ -32,7 +32,7 @@ const renderPanel = (overrides: Partial<Parameters<typeof GatewayMenuPanel>[0]> 
     <GatewayMenuPanel
       gatewayState="open"
       inferenceStatus={null}
-      name="Kunomax host"
+      name="Max host"
       onClose={vi.fn()}
       onOpenSystem={vi.fn()}
       {...overrides}

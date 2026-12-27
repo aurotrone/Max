@@ -2,7 +2,7 @@
  * desktop-uninstall.ts
  *
  * Pure, electron-free helpers for the desktop Chat GUI uninstaller. These map
- * the three user-facing uninstall modes to the `kunomax uninstall` CLI flags,
+ * the three user-facing uninstall modes to the `max uninstall` CLI flags,
  * resolve the running app bundle/exe so a detached cleanup script can remove
  * it after the app quits, and build that cleanup script for each OS.
  *
@@ -11,14 +11,14 @@
  *
  * The three modes mirror the CLI's options exactly:
  *   - 'gui'  → remove ONLY the Chat GUI, keep the agent + all user data.
- *              `kunomax uninstall --gui --yes`
+ *              `max uninstall --gui --yes`
  *   - 'lite' → remove the GUI + agent code, KEEP user data (config / sessions
- *              / .env) for a future reinstall. `kunomax uninstall --yes`
+ *              / .env) for a future reinstall. `max uninstall --yes`
  *   - 'full' → remove everything: GUI + agent + all user data.
- *              `kunomax uninstall --full --yes`
+ *              `max uninstall --full --yes`
  *
  * Why a detached cleanup script: 'lite'/'full' delete the very venv the
- * `kunomax` command runs from, and every mode may need to delete the running
+ * `max` command runs from, and every mode may need to delete the running
  * app bundle (locked on macOS/Windows while the process is alive). So we hand
  * the work to a detached child that waits for this app's PID to exit, runs the
  * Python uninstall, then removes the app bundle — then the app quits. Same
@@ -31,7 +31,7 @@ import type { InstallStamp } from './install-stamp'
 import { ownAppImage } from './relaunch-target'
 
 export interface UninstallSummaryDetails {
-  kunomax_home: string
+  max_home: string
   agent_installed: boolean
   gui_installed: boolean
   source_built_artifacts: string[]
@@ -82,7 +82,7 @@ export function registerDesktopUninstallIpc({
   const kind: InstallKind = resolveInstallKind(stamp ?? {})
   const codeRemovalAllowed: boolean = installKindAllowsCodeRemoval(kind)
 
-  ipcMain.handle('kunomax:uninstall:summary', async (): Promise<DesktopUninstallSummary> => {
+  ipcMain.handle('max:uninstall:summary', async (): Promise<DesktopUninstallSummary> => {
     const summary: UninstallSummaryDetails = codeRemovalAllowed ? await probeSummary() : fallbackSummary()
 
     // The local artifact owns this decision, not the Python summary. When
@@ -96,7 +96,7 @@ export function registerDesktopUninstallIpc({
         : nativeRemovalInstructions(kind, summary.platform, removableAppPath())
     }
   })
-  ipcMain.handle('kunomax:uninstall:openAppsSettings', async (): Promise<void> => {
+  ipcMain.handle('max:uninstall:openAppsSettings', async (): Promise<void> => {
     // The generic openExternal bridge admits web schemes only; this one
     // deep link is fixed here so the renderer cannot pass a URL.
     if (!codeRemovalAllowed && process.platform === 'win32') {
@@ -104,7 +104,7 @@ export function registerDesktopUninstallIpc({
     }
   })
   ipcMain.handle(
-    'kunomax:uninstall:run',
+    'max:uninstall:run',
     async (_event: unknown, payload?: unknown): Promise<DesktopUninstallResult> => {
       // Every cleanup mode can remove the bundle, including a hidden data request.
       if (!codeRemovalAllowed) {
@@ -136,7 +136,7 @@ const UNINSTALL_MODES: string[] = ['gui', 'lite', 'full', 'data']
 //   'bundled'  — a bundled or light artifact. The OS owns app removal.
 //   'external' — another package manager owns updates and removal.
 //   'standard' — everything else: the git-clone install the desktop
-//                installer bootstraps, or a `kunomax desktop` source build.
+//                installer bootstraps, or a `max desktop` source build.
 //                The classic script flow (venv python + rm the bundle) works.
 //
 // Only 'standard' installs may use the desktop cleanup script.
@@ -197,15 +197,15 @@ function allowedUninstallModes(kind: InstallKind): string[] {
 function nativeRemovalInstructions(kind, platform, appPath: string | null = null) {
   if (kind === 'nix') {
     return (
-      'This Kunomax desktop app was installed by Nix. Uninstall it the same way you installed it: ' +
-      'remove kunomax-agent from your flake or profile, then rebuild.'
+      'This Max desktop app was installed by Nix. Uninstall it the same way you installed it: ' +
+      'remove max-agent from your flake or profile, then rebuild.'
     )
   }
 
   if (kind === 'external') {
     // Deleting a package manager's files by hand leaves the package registered with missing files.
     return (
-      'Another package manager installed this Kunomax desktop app. ' +
+      'Another package manager installed this Max desktop app. ' +
       'Uninstall it with that package manager, the same way you installed it.'
     )
   }
@@ -216,7 +216,7 @@ function nativeRemovalInstructions(kind, platform, appPath: string | null = null
 
   if (platform === 'darwin') {
     // Name the running bundle: channel builds ship under different .app names.
-    const bundle = appPath ? path.posix.basename(String(appPath)) : 'the Kunomax app'
+    const bundle = appPath ? path.posix.basename(String(appPath)) : 'the Max app'
     const folder = appPath ? path.posix.dirname(String(appPath)) : 'Applications'
 
     return `Quit the app and drag ${bundle} from ${folder} to the Trash.`
@@ -230,13 +230,13 @@ function nativeRemovalInstructions(kind, platform, appPath: string | null = null
     return `Delete the app directory at ${appPath}.`
   }
 
-  return 'Delete the Kunomax AppImage (or app directory) from wherever you saved it.'
+  return 'Delete the Max AppImage (or app directory) from wherever you saved it.'
 }
 
 /**
- * Map an uninstall mode to the `python -m kunomax_cli.uninstall` argv (after the
+ * Map an uninstall mode to the `python -m max_cli.uninstall` argv (after the
  * python executable). Uses the dedicated lightweight module entrypoint (not
- * `kunomax_cli.main`) so it can run under a system Python OUTSIDE the venv that
+ * `max_cli.main`) so it can run under a system Python OUTSIDE the venv that
  * lite/full delete — see the Finding-3 note in buildWindowsCleanupScript.
  * Throws on an unknown mode so a typo can't silently become a full wipe.
  */
@@ -245,7 +245,7 @@ function uninstallArgsForMode(mode: string) {
     throw new Error(`Unknown uninstall mode: ${mode}`)
   }
 
-  return ['-m', 'kunomax_cli.uninstall', '--mode', mode]
+  return ['-m', 'max_cli.uninstall', '--mode', mode]
 }
 
 /** True when `mode` removes the agent code (lite/full), false otherwise. */
@@ -262,8 +262,8 @@ function modeRemovesUserData(mode: string) {
  * Resolve the on-disk app bundle/dir to remove for the running desktop app,
  * given the path to the running executable (`process.execPath`) and platform.
  *
- *   macOS:   …/Kunomax.app/Contents/MacOS/Kunomax  → …/Kunomax.app
- *   Windows: …\Kunomax\Kunomax.exe                 → …\Kunomax  (install dir)
+ *   macOS:   …/Max.app/Contents/MacOS/Max  → …/Max.app
+ *   Windows: …\Max\Max.exe                 → …\Max  (install dir)
  *   Linux:   AppImage → APPIMAGE when we run from it; unpacked → the *-unpacked dir
  *
  * Returns null when we can't confidently identify a removable bundle (e.g.
@@ -282,10 +282,10 @@ function resolveRemovableAppPath(execPath, platform, env: any = {}) {
   const p = platform === 'win32' ? path.win32 : path.posix
 
   if (platform === 'darwin') {
-    // …/Kunomax.app/Contents/MacOS/Kunomax → strip 3 segments to the .app
+    // …/Max.app/Contents/MacOS/Max → strip 3 segments to the .app
     const macOsDir = p.dirname(exe) // …/Contents/MacOS
     const contents = p.dirname(macOsDir) // …/Contents
-    const appBundle = p.dirname(contents) // …/Kunomax.app
+    const appBundle = p.dirname(contents) // …/Max.app
 
     if (appBundle.endsWith('.app')) {
       return appBundle
@@ -295,10 +295,10 @@ function resolveRemovableAppPath(execPath, platform, env: any = {}) {
   }
 
   if (platform === 'win32') {
-    // NSIS per-user installs Kunomax.exe directly in the install dir.
+    // NSIS per-user installs Max.exe directly in the install dir.
     const dir = p.dirname(exe)
 
-    if (/[\\/]Kunomax$/i.test(dir) || /[\\/]kunomax-desktop$/i.test(dir)) {
+    if (/[\\/]Max$/i.test(dir) || /[\\/]max-desktop$/i.test(dir)) {
       return dir
     }
 
@@ -313,7 +313,7 @@ function resolveRemovableAppPath(execPath, platform, env: any = {}) {
     return appImage
   }
 
-  // Unpacked electron-builder tree: …/linux-unpacked/kunomax
+  // Unpacked electron-builder tree: …/linux-unpacked/max
   const dir = p.dirname(exe)
 
   if (/-unpacked$/.test(dir)) {
@@ -340,11 +340,11 @@ function shouldRemoveAppBundle(isPackaged, appPath) {
  *   3. removes the app bundle if one was resolved.
  *
  * `pythonExe` should be a Python OUTSIDE the venv for lite/full (the venv is
- * being deleted); `pythonPath` is prepended to PYTHONPATH so `import kunomax_cli`
+ * being deleted); `pythonPath` is prepended to PYTHONPATH so `import max_cli`
  * resolves from the agent source. `q()` single-quote-escapes for the shell
  * (closes-escapes-reopens any embedded apostrophe), defending against spaces.
  */
-function buildPosixCleanupScript({ desktopPid, pythonExe, pythonPath, agentRoot, uninstallArgs, appPath, kunomaxHome }) {
+function buildPosixCleanupScript({ desktopPid, pythonExe, pythonPath, agentRoot, uninstallArgs, appPath, maxHome }) {
   const q = s => `'${String(s).replace(/'/g, `'\\''`)}'`
 
   const lines = [
@@ -359,7 +359,7 @@ function buildPosixCleanupScript({ desktopPid, pythonExe, pythonPath, agentRoot,
     '    sleep 0.5',
     '  done',
     'fi',
-    `export KUNOMAX_HOME=${q(kunomaxHome)}`
+    `export MAX_HOME=${q(maxHome)}`
   ]
 
   if (pythonPath) {
@@ -386,7 +386,7 @@ function buildPosixCleanupScript({ desktopPid, pythonExe, pythonPath, agentRoot,
  * the venv that contains `python.exe`. A running .exe is mandatory-locked on
  * Windows, so running the uninstall from the venv's OWN python half-fails. The
  * desktop passes a system Python (findSystemPython) as `pythonExe` for those
- * modes + `pythonPath`=agentRoot so `import kunomax_cli` resolves from source
+ * modes + `pythonPath`=agentRoot so `import max_cli` resolves from source
  * while the venv is torn down. gui-only doesn't touch the venv, so it can use
  * either interpreter.
  *
@@ -404,18 +404,18 @@ function buildWindowsCleanupScript({
   agentRoot,
   uninstallArgs,
   appPath,
-  kunomaxHome
+  maxHome
 }) {
   const pid = Number(desktopPid) || 0
   // cmd.exe has no string escaping inside quotes; strip embedded quotes (paths
   // under %LOCALAPPDATA% never contain them). `&`/`^` in a path would still be
-  // a problem, but Kunomax install paths don't use them.
+  // a problem, but Max install paths don't use them.
   const q = s => `"${String(s).replace(/"/g, '')}"`
 
   const lines = [
     '@echo off',
     'setlocal enableextensions',
-    `set "KUNOMAX_HOME=${String(kunomaxHome).replace(/"/g, '')}"`,
+    `set "MAX_HOME=${String(maxHome).replace(/"/g, '')}"`,
     `set "PID=${pid}"`
   ]
 

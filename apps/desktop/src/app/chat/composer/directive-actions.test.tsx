@@ -8,7 +8,7 @@ import { $previewTabs, closeRightRail } from '@/store/preview'
 import { ComposerDirectiveActions } from './directive-actions'
 import { refChipElement } from './rich-editor'
 
-const desktopWindow = window as unknown as { kunomaxDesktop?: Window['kunomaxDesktop'] }
+const desktopWindow = window as unknown as { maxDesktop?: Window['maxDesktop'] }
 
 const openSession = vi.fn()
 
@@ -49,7 +49,7 @@ afterEach(() => {
   cleanup()
   document.body.replaceChildren()
   closeRightRail()
-  delete desktopWindow.kunomaxDesktop
+  delete desktopWindow.maxDesktop
   openSession.mockReset()
   vi.useRealTimers()
 })
@@ -58,7 +58,7 @@ describe('ComposerDirectiveActions', () => {
   it('opens a url in the in-app browser rather than navigating the app', async () => {
     const openExternal = vi.fn().mockResolvedValue(undefined)
 
-    desktopWindow.kunomaxDesktop = { openExternal } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { openExternal } as unknown as Window['maxDesktop']
 
     const editor = mountEditor([{ kind: 'url', value: 'https://example.com/docs' }])
 
@@ -75,7 +75,7 @@ describe('ComposerDirectiveActions', () => {
   it('sends the pill to the system browser on the platform open-elsewhere modifier', () => {
     const openExternal = vi.fn().mockResolvedValue(undefined)
 
-    desktopWindow.kunomaxDesktop = { openExternal } as unknown as Window['kunomaxDesktop']
+    desktopWindow.maxDesktop = { openExternal } as unknown as Window['maxDesktop']
 
     const editor = mountEditor([{ kind: 'url', value: 'https://example.com/docs' }])
 

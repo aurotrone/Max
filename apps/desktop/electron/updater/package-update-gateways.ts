@@ -8,7 +8,7 @@ import { runAppInstallerChecker } from '../appinstaller-checker'
 
 import { packageGatewayPauseRecord } from './relaunch-waiter'
 
-export const PACKAGE_UPDATE_GATEWAYS_MODULE = 'kunomax_cli.windows_package_update_gateways'
+export const PACKAGE_UPDATE_GATEWAYS_MODULE = 'max_cli.windows_package_update_gateways'
 // A Store update installs while the app still runs, so before the relaunch waiter can release the
 // package: the pause waits this long for the paused gateways to exit, else the update fails.
 export const STORE_GATEWAY_EXIT_WAIT_SECONDS = 60
@@ -25,7 +25,7 @@ export interface PackageUpdateGatewaysDeps {
   python: string
   pythonPath: string
   env: NodeJS.ProcessEnv
-  kunomaxHome: string
+  maxHome: string
   ownerPid: number
   log: (message: string) => void
   /** Stops this app's own backends before the swap. */
@@ -54,7 +54,7 @@ export function packageUpdateGateways(deps: PackageUpdateGatewaysDeps): PackageU
   const call = async (verb: 'pause' | 'cancel', args: string[], extraMs = 0): Promise<string> => {
     const result = await run(deps.python, PACKAGE_UPDATE_GATEWAYS_MODULE, {
       args: [verb, ...args, '--record', record],
-      env: { ...deps.env, PYTHONPATH: deps.pythonPath, KUNOMAX_HOME: deps.kunomaxHome },
+      env: { ...deps.env, PYTHONPATH: deps.pythonPath, MAX_HOME: deps.maxHome },
       timeoutMs: PACKAGE_UPDATE_GATEWAYS_TIMEOUT_MS[verb] + extraMs,
       waitForExit: true,
       onStderr: stderr => deps.log(`[updates] gateway ${verb} stderr: ${stderr.slice(0, 400)}`)
@@ -87,15 +87,15 @@ export function packageUpdateGateways(deps: PackageUpdateGatewaysDeps): PackageU
       }
 
       if (refusal === 'update_marker_unavailable') {
-        throw new Error('Another Kunomax update is in progress. Retry the update once it has finished.')
+        throw new Error('Another Max update is in progress. Retry the update once it has finished.')
       }
 
       if (released === false) {
-        throw new Error('Kunomax is still finishing background work. Retry the update once it is done.')
+        throw new Error('Max is still finishing background work. Retry the update once it is done.')
       }
 
       if (released !== true) {
-        throw new Error('Kunomax could not confirm its background work had stopped, so the update was not installed. Retry the update.')
+        throw new Error('Max could not confirm its background work had stopped, so the update was not installed. Retry the update.')
       }
     },
     restore: async () => {
@@ -119,11 +119,11 @@ export function packageUpdateGateways(deps: PackageUpdateGatewaysDeps): PackageU
       const gateways = result?.gateways
 
       if (result?.marker_withdrawn === false) {
-        throw new Error('Kunomax could not finish cancelling the update. Restart Kunomax to bring its gateways back.')
+        throw new Error('Max could not finish cancelling the update. Restart Max to bring its gateways back.')
       }
 
       if (!Array.isArray(gateways) || gateways.some(gateway => gateway?.restarted === false)) {
-        throw new Error('A paused Kunomax gateway could not be resumed. Restart Kunomax to bring it back.')
+        throw new Error('A paused Max gateway could not be resumed. Restart Max to bring it back.')
       }
     }
   }

@@ -23,13 +23,13 @@ beforeEach(() => {
   vi.clearAllMocks()
   $voicePlayback.set({ audioElement: null, messageId: null, sequence: 0, source: null, status: 'idle' })
   $wakeDetectedCount.set(0)
-  $wakeWord.set({ available: true, enabled: false, engineFailing: false, listening: false, notice: '', pending: false, phrase: 'hey kunomax', unheard: [], unsaved: '', unsavedIf: '' })
+  $wakeWord.set({ available: true, enabled: false, engineFailing: false, listening: false, notice: '', pending: false, phrase: 'hey max', unheard: [], unsaved: '', unsavedIf: '' })
 })
 
 afterEach(cleanup)
 
 describe('usePortalVoiceMetrics', () => {
-  it('does not count Talk-to-Kunomax playback as Read Aloud', () => {
+  it('does not count Talk-to-Max playback as Read Aloud', () => {
     renderHook(() => usePortalVoiceMetrics({ autoSpeak: false }))
 
     act(() => playback('voice-conversation', 'preparing', 8))
@@ -54,7 +54,7 @@ describe('usePortalVoiceMetrics', () => {
 
     expect(recordFeatureUse).toHaveBeenCalledWith('voice_wake_word_fired')
 
-    $wakeWord.set({ available: true, enabled: true, engineFailing: false, listening: false, notice: '', pending: false, phrase: 'hey kunomax', unheard: [], unsaved: '', unsavedIf: '' })
+    $wakeWord.set({ available: true, enabled: true, engineFailing: false, listening: false, notice: '', pending: false, phrase: 'hey max', unheard: [], unsaved: '', unsavedIf: '' })
 
     renderHook(() => usePortalVoiceMetrics({ autoSpeak: false }))
 

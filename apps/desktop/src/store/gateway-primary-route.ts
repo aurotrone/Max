@@ -5,13 +5,13 @@ export interface PrimaryGatewayRoute {
   /** Registry source the primary socket serves, when known. */
   connectionId: null | string
   /** Resolved mode of the primary's descriptor: a `local` primary is ONE
-   *  `kunomax serve --profile <primary>` child and can never stand in for a
+   *  `max serve --profile <primary>` child and can never stand in for a
    *  pooled profile's own backend. */
   mode: 'local' | 'remote' | null
 }
 
-const ROUTE_KEY = Symbol.for('kunomax.desktop.primaryGatewayRoute')
-const GENERATION_KEY = Symbol.for('kunomax.desktop.primaryGatewayGeneration')
+const ROUTE_KEY = Symbol.for('max.desktop.primaryGatewayRoute')
+const GENERATION_KEY = Symbol.for('max.desktop.primaryGatewayGeneration')
 
 // Same dev-HMR rule as the gateway registry state: a re-evaluated module must
 // hand back the SAME atom, or existing subscribers are orphaned. Production has

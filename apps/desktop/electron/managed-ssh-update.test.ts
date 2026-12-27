@@ -358,14 +358,14 @@ test('update-all deduplicates the same recovery scope and keeps primary preceden
 test.runIf(process.platform !== 'win32').each([0, 23])(
   'POSIX managed launcher executes the updater command and atomically publishes status %i',
   async (exitCode: number): Promise<void> => {
-    const home: string = await mkdtemp(path.join(os.tmpdir(), 'kunomax managed launch '))
+    const home: string = await mkdtemp(path.join(os.tmpdir(), 'max managed launch '))
     const shell: string = (await exec('command -v bash', { shell: 'bash' })).stdout.trim()
-    const launcher: string = path.join(home, 'kunomax launcher')
+    const launcher: string = path.join(home, 'max launcher')
 
     try {
       await writeFile(
         launcher,
-        `#!${shell}\nprintf '%s\\n' "$@" "$KUNOMAX_HOME" "$KUNOMAX_UPDATE_CORRELATION_ID" "$KUNOMAX_UPDATE_ORIGIN_PROFILE" "$KUNOMAX_UPDATE_ORIGIN_HOME" "$KUNOMAX_UPDATE_OUTPUT_PATH"\nexit ${exitCode}\n`,
+        `#!${shell}\nprintf '%s\\n' "$@" "$MAX_HOME" "$MAX_UPDATE_CORRELATION_ID" "$MAX_UPDATE_ORIGIN_PROFILE" "$MAX_UPDATE_ORIGIN_HOME" "$MAX_UPDATE_OUTPUT_PATH"\nexit ${exitCode}\n`,
         { encoding: 'utf8', mode: 0o700 }
       )
 
@@ -373,13 +373,13 @@ test.runIf(process.platform !== 'win32').each([0, 23])(
         {
           ssh: { exec: async (): Promise<string> => '' },
           platform: 'Linux',
-          kunomaxPath: launcher,
-          kunomaxHome: home
+          maxPath: launcher,
+          maxHome: home
         },
         CORRELATION
       )
 
-      const { stdout, stderr } = await exec(command, { shell, env: { ...process.env, HOME: home, KUNOMAX_HOME: home } })
+      const { stdout, stderr } = await exec(command, { shell, env: { ...process.env, HOME: home, MAX_HOME: home } })
       const statusPath: string = path.join(home, `.update_exit_code.${CORRELATION}`)
       const logPath: string = path.join(home, 'logs', `desktop-update-${CORRELATION}.log`)
       let status: string | undefined
@@ -422,9 +422,9 @@ test('Windows managed launcher starts a hidden child and leaves exit 75 to the e
     {
       ssh: { exec: async () => '' },
       platform: 'Windows',
-      kunomaxPath: 'C:\\Kunomax\\kunomax.exe',
-      kunomaxHome: 'C:\\Users\\alice\\.kunomax',
-      pythonPath: 'C:\\Kunomax\\python.exe'
+      maxPath: 'C:\\Max\\max.exe',
+      maxHome: 'C:\\Users\\alice\\.max',
+      pythonPath: 'C:\\Max\\python.exe'
     },
     CORRELATION
   )
@@ -439,9 +439,9 @@ test('Windows managed launcher starts a hidden child and leaves exit 75 to the e
 
   assert.match(wrapper, /update --yes/)
   assert.doesNotMatch(wrapper, /update --yes --gateway/)
-  assert.match(wrapper, /KUNOMAX_UPDATE_WINDOWS_DETACHED/)
-  assert.match(wrapper, /KUNOMAX_UPDATE_TAURI_READY_PATH/)
-  assert.match(wrapper, /KUNOMAX_UPDATE_TAURI_OUTCOME_PATH/)
+  assert.match(wrapper, /MAX_UPDATE_WINDOWS_DETACHED/)
+  assert.match(wrapper, /MAX_UPDATE_TAURI_READY_PATH/)
+  assert.match(wrapper, /MAX_UPDATE_TAURI_OUTCOME_PATH/)
   assert.match(wrapper, /\$rc -ne 75/)
   assert.match(wrapper, /\$handoffAccepted=/)
   assert.match(wrapper, new RegExp(`update_launch_intent\\.${CORRELATION}`))
@@ -466,7 +466,7 @@ test('remote observation rejects a receipt for another correlation', () => {
 test.runIf(process.platform !== 'win32')(
   'POSIX observer reads the exact correlation receipt and terminal marker from disk',
   async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), 'kunomax-managed-update-'))
+    const home = await mkdtemp(path.join(os.tmpdir(), 'max-managed-update-'))
 
     try {
       const receipts = path.join(home, 'logs', 'update_receipts')
@@ -488,8 +488,8 @@ test.runIf(process.platform !== 'win32')(
         {
           ssh: { exec: async () => '' },
           platform: 'Linux',
-          kunomaxPath: '/opt/kunomax/kunomax',
-          kunomaxHome: home
+          maxPath: '/opt/max/max',
+          maxHome: home
         },
         CORRELATION
       )
@@ -511,7 +511,7 @@ test.runIf(process.platform !== 'win32')(
 test.runIf(process.platform !== 'win32')(
   'a committed update that still owes a step stays a success but names the owed step',
   async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), 'kunomax-managed-owed-'))
+    const home = await mkdtemp(path.join(os.tmpdir(), 'max-managed-owed-'))
 
     const run = async (
       followups: unknown[],
@@ -533,7 +533,7 @@ test.runIf(process.platform !== 'win32')(
       )
 
       const command = buildRemoteUpdateObservationCommand(
-        { ssh: { exec: async () => '' }, platform: 'Linux', kunomaxPath: '/opt/kunomax/kunomax', kunomaxHome: home },
+        { ssh: { exec: async () => '' }, platform: 'Linux', maxPath: '/opt/max/max', maxHome: home },
         CORRELATION
       )
 
@@ -565,14 +565,14 @@ test.runIf(process.platform !== 'win32')(
       assert.equal(owed.restoreOk, true)
       assert.deepEqual(owed.owed, [{ step: 'dependencies', reason: 'sync failed' }])
       assert.match(owed.message || '', /still owed: dependencies \(sync failed\)/)
-      assert.match(owed.message || '', /kunomax update/)
+      assert.match(owed.message || '', /max update/)
       assert.match(managedSshUpdateAllRow({ id: 'home' }, owed).detail || '', /dependencies/)
 
       const clean = await run([])
 
       assert.equal(clean.ok, true)
       assert.equal(clean.owed, undefined)
-      assert.equal(clean.message, 'Remote Kunomax updated and every managed SSH profile is ready.')
+      assert.equal(clean.message, 'Remote Max updated and every managed SSH profile is ready.')
 
       // The debt survives a failed restoration: update and restore verdicts stay independent.
       const unrestored = await run([{ step: 'dependencies', reason: 'sync failed' }], { restoreFails: true })
@@ -587,7 +587,7 @@ test.runIf(process.platform !== 'win32')(
 
       // record_user_action turns a success into partial/exit 1: its exact manual instruction is shown,
       // and the rerun advice is never offered for a parked stash.
-      const instruction = 'Run `git stash apply stash@{0}` in /opt/kunomax to restore your local changes.'
+      const instruction = 'Run `git stash apply stash@{0}` in /opt/max to restore your local changes.'
 
       const partial = await run([], {
         exitCode: 1,
@@ -601,7 +601,7 @@ test.runIf(process.platform !== 'win32')(
       const detail = managedSshUpdateAllRow({ id: 'home' }, partial).detail || ''
       assert.ok(detail.includes(instruction), detail)
       assert.match(detail, /local_changes/)
-      assert.doesNotMatch(detail, /Re-run `kunomax update`/)
+      assert.doesNotMatch(detail, /Re-run `max update`/)
     } finally {
       await rm(home, { force: true, recursive: true })
     }
@@ -611,7 +611,7 @@ test.runIf(process.platform !== 'win32')(
 test.runIf(process.platform !== 'win32')(
   'managed observer unwraps a named profile home for the install-wide marker',
   async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), 'kunomax-managed-profile-marker-'))
+    const root = await mkdtemp(path.join(os.tmpdir(), 'max-managed-profile-marker-'))
     const profileHome = path.join(root, 'profiles', 'research')
 
     // A v2 claim whose owner is gone and whose delegate is alive at its creation time.
@@ -627,7 +627,7 @@ test.runIf(process.platform !== 'win32')(
       const now = Math.floor(Date.now() / 1000)
       await mkdir(profileHome, { recursive: true })
       await writeFile(
-        path.join(root, '.kunomax-update-in-progress'),
+        path.join(root, '.max-update-in-progress'),
         `0\n${now}\nct:${ct}\ndelegate:${delegate.pid} ct:${ct}\nrun:desk-1\n`
       )
 
@@ -635,8 +635,8 @@ test.runIf(process.platform !== 'win32')(
         {
           ssh: { exec: async () => '' },
           platform: 'Linux',
-          kunomaxPath: '/opt/kunomax/kunomax',
-          kunomaxHome: profileHome
+          maxPath: '/opt/max/max',
+          maxHome: profileHome
         },
         CORRELATION
       )
@@ -656,7 +656,7 @@ test.runIf(process.platform !== 'win32')(
 test.runIf(process.platform !== 'win32')(
   'managed observer reads a named profile update receipt from the root home the CLI writes',
   async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), 'kunomax-managed-profile-receipt-'))
+    const root = await mkdtemp(path.join(os.tmpdir(), 'max-managed-profile-receipt-'))
     const profileHome = path.join(root, 'profiles', 'research')
 
     const receipt = (outcome: string) =>
@@ -682,8 +682,8 @@ test.runIf(process.platform !== 'win32')(
         {
           ssh: { exec: async () => '' },
           platform: 'Linux',
-          kunomaxPath: '/opt/kunomax/kunomax',
-          kunomaxHome: profileHome
+          maxPath: '/opt/max/max',
+          maxHome: profileHome
         },
         CORRELATION
       )
@@ -724,9 +724,9 @@ test('Windows coordinator handoff is pending until its marker clears and correla
 
   const target = {
     platform: 'Windows' as const,
-    kunomaxPath: 'C:\\Kunomax\\kunomax.exe',
-    kunomaxHome: 'C:\\Users\\alice\\.kunomax',
-    pythonPath: 'C:\\Kunomax\\python.exe',
+    maxPath: 'C:\\Max\\max.exe',
+    maxHome: 'C:\\Users\\alice\\.max',
+    pythonPath: 'C:\\Max\\python.exe',
     ssh: {
       exec: async () => {
         const reply = replies[Math.min(calls, replies.length - 1)]
@@ -752,8 +752,8 @@ test('terminal status without its durable receipt fails instead of claiming succ
 
   const target = {
     platform: 'Linux' as const,
-    kunomaxPath: '~/.local/bin/kunomax',
-    kunomaxHome: '~/.kunomax',
+    maxPath: '~/.local/bin/max',
+    maxHome: '~/.max',
     ssh: { exec: async () => observation({ marker: 'absent', exitCode: 0 }) }
   }
 
@@ -775,8 +775,8 @@ test('live or malformed remote markers fail actionably at bounded update and rec
 
     const target = {
       platform: 'Linux' as const,
-      kunomaxPath: '~/.local/bin/kunomax',
-      kunomaxHome: '~/.kunomax',
+      maxPath: '~/.local/bin/max',
+      maxHome: '~/.max',
       ssh: { exec: async () => observation({ marker, ...(marker === 'live' ? { markerPid: 44 } : {}) }) }
     }
 
@@ -800,8 +800,8 @@ test('a journaled launch requires correlated terminal proof or an observed live-
 
   const target = {
     platform: 'Linux' as const,
-    kunomaxPath: '~/.local/bin/kunomax',
-    kunomaxHome: '~/.kunomax',
+    maxPath: '~/.local/bin/max',
+    maxHome: '~/.max',
     ssh: { exec: async () => observation({ marker: 'absent' }) }
   }
 
@@ -834,8 +834,8 @@ test('remote launch intent fences crash recovery even before the local journal r
 
   const target = {
     platform: 'Linux' as const,
-    kunomaxPath: '~/.local/bin/kunomax',
-    kunomaxHome: '~/.kunomax',
+    maxPath: '~/.local/bin/max',
+    maxHome: '~/.max',
     ssh: { exec: async () => observation({ marker: 'absent', launchIntent: 'present' }) }
   }
 
@@ -1232,7 +1232,7 @@ test('a connection attached to the remote host gateway is a per-row skip: Deskto
 
   assert.equal(blocker?.reason, 'remote-gateway-attached')
   assert.match(blocker?.message || '', /gateway running on the remote \(default, work\)/)
-  assert.match(blocker?.message || '', /Run `kunomax update` on the remote/)
+  assert.match(blocker?.message || '', /Run `max update` on the remote/)
 
   const row: any = managedSshUpdateAllRow({ connectionId: 'box' }, refusedManagedSshUpdate('box', CORRELATION, blocker!.message, blocker!.reason))
   assert.equal(row.skipped, true)
@@ -1308,8 +1308,8 @@ test('a local apply refuses, without spawning anything, while a managed operatio
   )
 })
 
-test('a blocked gateway migration names its own fix, not a rerun of kunomax update', async () => {
-  const reason = 'Two profiles share TELEGRAM_BOT_TOKEN. After fixing the above, run:  kunomax gateway migrate --multiplex'
+test('a blocked gateway migration names its own fix, not a rerun of max update', async () => {
+  const reason = 'Two profiles share TELEGRAM_BOT_TOKEN. After fixing the above, run:  max gateway migrate --multiplex'
 
   const result = await runManagedSshUpdate({
     connectionId: 'home',
@@ -1329,5 +1329,5 @@ test('a blocked gateway migration names its own fix, not a rerun of kunomax upda
 
   assert.equal(result.ok, true)
   assert.ok((result.message || '').includes(reason), result.message)
-  assert.doesNotMatch(result.message || '', /Re-run `kunomax update`/)
+  assert.doesNotMatch(result.message || '', /Re-run `max update`/)
 })

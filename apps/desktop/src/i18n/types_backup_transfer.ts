@@ -18,7 +18,7 @@ export interface BackupTransferTranslations {
   signInTitle: string
   signInHelp: string
   signIn: string
-  /** Signed in to Kunomax Portal, but the login predates the Kunomax Cloud scope: one re-consent. */
+  /** Signed in to Max Portal, but the login predates the Max Cloud scope: one re-consent. */
   allowAccessTitle: string
   allowAccessHelp: string
   allowAccess: string
@@ -35,7 +35,7 @@ export interface BackupTransferTranslations {
   newAgentTitle: string
   machinesNotListed: string
   newAgentHelp: string
-  /** The card above the transfer: why move to Kunomax Cloud. */
+  /** The card above the transfer: why move to Max Cloud. */
   pitchTitle: string
   pitchPoints: string[]
   /** The pick step: this computer's agents, each ticked, with a rename field on a collision. */

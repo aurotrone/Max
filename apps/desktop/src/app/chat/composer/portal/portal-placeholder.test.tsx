@@ -61,20 +61,20 @@ describe('useCyclingPlaceholder', () => {
   it('starts settled on the first phrase and only animates a real cycle', () => {
     vi.useFakeTimers()
 
-    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'Kunomax', scopeKey: 'a', stopped: false }), {
+    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'Max', scopeKey: 'a', stopped: false }), {
       wrapper
     })
 
-    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask Kunomax anything' })
+    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask Max anything' })
 
     act(() => void vi.advanceTimersByTime(9_599))
-    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask Kunomax anything' })
+    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask Max anything' })
 
     act(() => void vi.advanceTimersByTime(1))
 
     expect(result.current.animated).toBe(true)
-    expect(result.current.leaving).toBe('Ask Kunomax anything')
-    expect(result.current.phrase).toBe('Give Kunomax a task')
+    expect(result.current.leaving).toBe('Ask Max anything')
+    expect(result.current.phrase).toBe('Give Max a task')
 
     act(() => void vi.advanceTimersByTime(300))
     expect(result.current.leaving).toBeNull()
@@ -84,22 +84,22 @@ describe('useCyclingPlaceholder', () => {
     vi.useFakeTimers()
 
     const { result, rerender } = renderHook(
-      ({ scopeKey }: { scopeKey: string }) => useCyclingPlaceholder({ agent: 'Kunomax', scopeKey, stopped: false }),
+      ({ scopeKey }: { scopeKey: string }) => useCyclingPlaceholder({ agent: 'Max', scopeKey, stopped: false }),
       { initialProps: { scopeKey: 'a' }, wrapper }
     )
 
     act(() => void vi.advanceTimersByTime(9_600))
-    expect(result.current.phrase).toBe('Give Kunomax a task')
+    expect(result.current.phrase).toBe('Give Max a task')
 
     rerender({ scopeKey: 'b' })
-    expect(result.current).toMatchObject({ leaving: null, phrase: 'Ask Kunomax anything' })
+    expect(result.current).toMatchObject({ leaving: null, phrase: 'Ask Max anything' })
   })
 
   it('stays static under prefers-reduced-motion', () => {
     mockMotion(true)
     vi.useFakeTimers()
 
-    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'Kunomax', scopeKey: 'a', stopped: false }), {
+    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'Max', scopeKey: 'a', stopped: false }), {
       wrapper
     })
 
@@ -112,7 +112,7 @@ describe('useCyclingPlaceholder', () => {
     window.document.documentElement.setAttribute('data-renderer-animations-paused', '')
     vi.useFakeTimers()
 
-    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'Kunomax', scopeKey: 'a', stopped: false }), {
+    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'Max', scopeKey: 'a', stopped: false }), {
       wrapper
     })
 
@@ -139,12 +139,12 @@ describe('the chat agent’s name in the rotating placeholder', () => {
     expect(result.current.phrase).toBe('Make a routine with Research')
   })
 
-  it('uses “Kunomax” when the chat reports no agent name', () => {
+  it('uses “Max” when the chat reports no agent name', () => {
     const { result } = renderHook(() => useCyclingPlaceholder({ agent: '   ', scopeKey: 'a', stopped: false }), {
       wrapper
     })
 
-    expect(result.current.phrase).toBe('Ask Kunomax anything')
+    expect(result.current.phrase).toBe('Ask Max anything')
   })
 })
 
@@ -188,11 +188,11 @@ describe('placeholder copy from a language pack', () => {
 
 describe('PortalPlaceholder', () => {
   it('keeps word spaces and stays out of the accessibility tree', () => {
-    const view = render(<PortalPlaceholder animated={false} leaving={null} phrase="Ask Kunomax anything" />)
+    const view = render(<PortalPlaceholder animated={false} leaving={null} phrase="Ask Max anything" />)
     const overlay = view.container.querySelector('[data-slot="portal-composer-placeholder"]')
 
     expect(overlay?.getAttribute('aria-hidden')).toBe('true')
-    expect(overlay?.textContent).toBe('Ask Kunomax anything')
+    expect(overlay?.textContent).toBe('Ask Max anything')
     expect(overlay?.hasAttribute('data-animated')).toBe(false)
   })
 })
@@ -284,11 +284,11 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
     const view = render(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey={tileId} />)
 
     act(() => void vi.advanceTimersByTime(9_600))
-    expect(readPlaceholder(view.container).text).toContain('Give Kunomax a task')
+    expect(readPlaceholder(view.container).text).toContain('Give Max a task')
 
     act(() => $messagesEmpty.set(false))
     act(() => void vi.advanceTimersByTime(30_000))
-    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Kunomax anything' })
+    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Max anything' })
   })
 
   it('keeps the placeholder static on an existing chat with messages', () => {
@@ -297,7 +297,7 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
     const view = render(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey="session-42" />)
 
     act(() => void vi.advanceTimersByTime(30_000))
-    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Kunomax anything' })
+    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Max anything' })
   })
 
   it('keeps the placeholder static on an existing session even before history hydrates', () => {
@@ -306,7 +306,7 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
     const view = render(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey="session-42" />)
 
     act(() => void vi.advanceTimersByTime(30_000))
-    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Kunomax anything' })
+    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Max anything' })
   })
 
   it('stops rotation once a fresh chat receives messages and resumes on a new fresh chat', () => {
@@ -315,18 +315,18 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
     const view = render(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey={`${NEW_SESSION_DRAFT_KEY}:fresh-1`} />)
 
     act(() => void vi.advanceTimersByTime(9_600))
-    expect(readPlaceholder(view.container).text).toContain('Give Kunomax a task')
+    expect(readPlaceholder(view.container).text).toContain('Give Max a task')
 
     act(() => $messagesEmpty.set(false))
     act(() => void vi.advanceTimersByTime(30_000))
-    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Kunomax anything' })
+    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Max anything' })
 
     act(() => $messagesEmpty.set(true))
     view.rerender(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey={`${NEW_SESSION_DRAFT_KEY}:fresh-2`} />)
-    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Kunomax anything' })
+    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Max anything' })
 
     act(() => void vi.advanceTimersByTime(9_600))
-    expect(readPlaceholder(view.container).text).toContain('Give Kunomax a task')
+    expect(readPlaceholder(view.container).text).toContain('Give Max a task')
     expect(readPlaceholder(view.container).animated).toBe(true)
   })
 })

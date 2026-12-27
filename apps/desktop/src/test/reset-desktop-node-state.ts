@@ -2,7 +2,7 @@ import { vi } from 'vitest'
 
 import {
   captureDescriptors,
-  clearKunomaxGlobalKeys,
+  clearMaxGlobalKeys,
   clearTrackedTimers,
   createTrackedTimerState,
   flushNanostoresBatchQueue,
@@ -45,7 +45,7 @@ const GLOBAL_RESET_KEYS = [
 const URL_STATIC_KEYS = ['createObjectURL', 'revokeObjectURL'] as const
 const CRYPTO_RESET_KEYS = ['subtle'] as const
 
-// Stored on a non-`kunomax.` symbol so `vi.resetModules()` never discards the pristine
+// Stored on a non-`max.` symbol so `vi.resetModules()` never discards the pristine
 // per-worker Node baseline or stacks duplicate timer wrappers across files.
 const BASELINE_SYMBOL = Symbol.for('vitest.desktopNodeTestBaseline')
 
@@ -151,7 +151,7 @@ export function resetDesktopNodeFileState(): void {
     }
   }
 
-  clearKunomaxGlobalKeys(globalThis)
+  clearMaxGlobalKeys(globalThis)
   resetSharedDesktopTestCaches()
   flushNanostoresBatchQueue()
   vi.resetModules()

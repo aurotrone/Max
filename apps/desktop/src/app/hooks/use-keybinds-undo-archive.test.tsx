@@ -19,7 +19,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
-  Object.assign(window, { kunomaxDesktop: undefined })
+  Object.assign(window, { maxDesktop: undefined })
   window.document.body.replaceChildren()
 })
 
@@ -29,7 +29,7 @@ function installUndoBridge() {
   const active = vi.fn()
 
   Object.assign(window, {
-    kunomaxDesktop: {
+    maxDesktop: {
       onUndoShortcut: (callback: (source?: 'menu') => void) => {
         requested = callback
 

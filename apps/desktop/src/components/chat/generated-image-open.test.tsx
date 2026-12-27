@@ -1,13 +1,13 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import { I18nProvider } from '@/i18n'
 import { createBrowserFilesBridge } from '@/lib/browser-files'
 import type { BrowserBootstrap } from '@/lib/browser-transport'
 import { $notifications } from '@/store/notifications'
 import { $activeSessionId, $connection, $selectedStoredSessionId, $sessions } from '@/store/session'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { GeneratedImage } from './generated-image-result'
 
@@ -28,7 +28,7 @@ const saveGatewayFile = vi.fn().mockResolvedValue({ ok: true })
 
 beforeEach(() => {
   // A native Electron renderer: the preload's bridge, no browser-host marker.
-  ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = { openExternal, saveGatewayFile }
+  ;(window as unknown as { maxDesktop: unknown }).maxDesktop = { openExternal, saveGatewayFile }
 })
 
 afterEach(() => {
@@ -39,8 +39,8 @@ afterEach(() => {
   $selectedStoredSessionId.set(null)
   $activeSessionId.set(null)
   $notifications.set([])
-  window.document.documentElement.removeAttribute('data-kunomax-desktop-host')
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  window.document.documentElement.removeAttribute('data-max-desktop-host')
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
 })
 
 function openImageLink(image: string) {
@@ -62,7 +62,7 @@ function openImageLink(image: string) {
 const SESSION_CWDS: Record<string, string> = { 'work/origin-session': '/srv/project' }
 
 it.each([
-  ['electron', '/srv/kunomax/images/cat.png', 'cat.png', '/srv/kunomax/images/cat.png'],
+  ['electron', '/srv/max/images/cat.png', 'cat.png', '/srv/max/images/cat.png'],
   ['electron', 'renders/out.png', 'out.png', '/srv/project/renders/out.png'],
   ['browser', 'renders/out.png', 'out.png', '/srv/project/renders/out.png']
 ])('saves a gateway image through the %s bridge (%s), never opening its tokened URL', async (host, image, name, saved) => {
@@ -76,14 +76,14 @@ it.each([
 
     return { path: path.startsWith('/') ? path : `${cwd}/${path}`, saved: true }
   })
-  window.document.documentElement.dataset.kunomaxDesktopHost = host
+  window.document.documentElement.dataset.maxDesktopHost = host
   $connection.set({
     baseUrl: 'https://gateway.example',
     connectionId: 'remote-1',
     mode: 'remote',
     profile: 'default',
     token: 'secret-token'
-  } as unknown as KunomaxConnection)
+  } as unknown as MaxConnection)
   $sessions.set([{ id: 'origin-session', profile: 'work' } as SessionInfo])
   $selectedStoredSessionId.set('origin-session')
 
@@ -105,13 +105,13 @@ it.each([
 // A chat with no stored id yet names its live runtime session, as the chat's other file opens do.
 it('saves a relative gateway image from a chat not stored yet through its runtime session', async () => {
   saveGatewayFile.mockResolvedValue({ path: '/srv/project/renders/out.png', saved: true })
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
   $connection.set({
     baseUrl: 'https://gateway.example',
     connectionId: 'remote-1',
     mode: 'remote',
     token: 'secret-token'
-  } as unknown as KunomaxConnection)
+  } as unknown as MaxConnection)
   $activeSessionId.set('runtime-1')
 
   const link = openImageLink('renders/out.png')
@@ -131,7 +131,7 @@ it('saves a relative gateway image from a chat not stored yet through its runtim
 
 // Anything else opens as on main: a web image's own URL.
 it('opens a web image\'s URL with the system handler in native Desktop', async () => {
-  $connection.set({ baseUrl: 'https://gateway.example', mode: 'remote', token: 'secret-token' } as unknown as KunomaxConnection)
+  $connection.set({ baseUrl: 'https://gateway.example', mode: 'remote', token: 'secret-token' } as unknown as MaxConnection)
 
   const link = openImageLink('https://images.example/cat.png')
   await act(async () => {
@@ -160,9 +160,9 @@ it.each(['electron', 'browser'])('saves a data: image that will not decode in %s
         )
       : vi.fn().mockResolvedValue(true)
 
-  ;(window as unknown as { kunomaxDesktop: object }).kunomaxDesktop = { openExternal, saveGatewayFile, saveImageFromUrl }
-  window.document.documentElement.dataset.kunomaxDesktopHost = host
-  $connection.set({ baseUrl: 'https://gateway.example', mode: 'remote', token: 'secret-token' } as unknown as KunomaxConnection)
+  ;(window as unknown as { maxDesktop: object }).maxDesktop = { openExternal, saveGatewayFile, saveImageFromUrl }
+  window.document.documentElement.dataset.maxDesktopHost = host
+  $connection.set({ baseUrl: 'https://gateway.example', mode: 'remote', token: 'secret-token' } as unknown as MaxConnection)
 
   const link = openImageLink(image)
   await act(async () => {

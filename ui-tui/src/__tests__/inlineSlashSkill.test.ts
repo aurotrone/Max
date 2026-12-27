@@ -1,4 +1,4 @@
-import { inlineSlashTrigger } from '@kunomax/shared/slash-input'
+import { inlineSlashTrigger } from '@max/shared/slash-input'
 import { describe, expect, it } from 'vitest'
 
 import { completionRequestForInput } from '../hooks/useCompletion.js'

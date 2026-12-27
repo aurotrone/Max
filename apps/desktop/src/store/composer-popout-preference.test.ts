@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const GESTURES_KEY = 'kunomax.desktop.composerPopout.gesturesEnabled'
-const ZONES_KEY = 'kunomax.desktop.composerPopout.zones.v1'
+const GESTURES_KEY = 'max.desktop.composerPopout.gesturesEnabled'
+const ZONES_KEY = 'max.desktop.composerPopout.zones.v1'
 
 const loadStore = () => import('./composer-popout')
 

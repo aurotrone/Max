@@ -68,7 +68,7 @@ describe('who gets which splash', () => {
     expect($newcomer.get()).toBe(true)
   })
 
-  it('someone who used Kunomax before gets the rename splash, never the first-time splash', () => {
+  it('someone who used Max before gets the rename splash, never the first-time splash', () => {
     settle('existing')
 
     expect($renameSplash.get()).toBe('shown')

@@ -1,6 +1,6 @@
 /** The two fake backends (a source computer and a cloud machine) the agent-transfer tests drive:
  *  every ``/api/ops/*`` route of the transfer contract, in memory. */
-import type { KunomaxApiRequest } from '@/global'
+import type { MaxApiRequest } from '@/global'
 
 import { CHUNK_BYTES, cloudEndpoint, type TransferEndpoint, type TransferRequestFn } from './agent-transfer'
 
@@ -13,7 +13,7 @@ export const unb64 = (data: string) => Uint8Array.from(atob(data), c => c.charCo
 
 export interface Call {
   owner: TransferEndpoint
-  req: KunomaxApiRequest
+  req: MaxApiRequest
 }
 
 export interface FakeOptions {
@@ -46,7 +46,7 @@ export function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
   const uploads = new Map<string, Uint8Array>()
   let uploadSeq = 0
 
-  type Handler = (req: KunomaxApiRequest, params: URLSearchParams, side: string, path: string) => unknown
+  type Handler = (req: MaxApiRequest, params: URLSearchParams, side: string, path: string) => unknown
 
   const sourceChunk: Handler = (_req, params) => {
     if (sourceFailures > 0) {
@@ -90,7 +90,7 @@ export function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
       throw new Error('409: {"detail": "size mismatch"}')
     }
 
-    return { archive: '/home/u/.kunomax/backups/in.zip', keep_host: true, name: 'import', ok: true, pid: 1 }
+    return { archive: '/home/u/.max/backups/in.zip', keep_host: true, name: 'import', ok: true, pid: 1 }
   }
 
   const actionStatus: Handler = (_req, _params, side, path) => {
@@ -130,12 +130,12 @@ export function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
   }
 
   const routes: Record<string, Handler> = {
-    '/api/ops/transfer/pack': () => ({ archive: '/home/u/.kunomax/backups/b.zip', profiles: [{ name: 'coder', sign_ins: [] }] }),
+    '/api/ops/transfer/pack': () => ({ archive: '/home/u/.max/backups/b.zip', profiles: [{ name: 'coder', sign_ins: [] }] }),
     '/api/ops/transfer/pack/discard': () => ({ ok: true }),
     '/api/ops/transfer/profiles': req => (req.method === 'POST' ? restore(req, new URLSearchParams(), '', '') && { action_id: undoArchive ?? 'run-1', name: 'profiles', ok: true } : { host: 'box', names: ['default'] }),
     '/api/ops/transfer/profiles/status': runStatus,
     '/api/ops/transfer/profiles/undo': () => ({ failed: [], ok: true, removed: ['coder'] }),
-    '/api/ops/backup': () => ({ archive: '/home/u/.kunomax/backups/b.zip', name: 'backup' }),
+    '/api/ops/backup': () => ({ archive: '/home/u/.max/backups/b.zip', name: 'backup' }),
     '/api/ops/backup/chunk': sourceChunk,
     '/api/ops/import': () => ({ name: 'import', ok: true }),
     '/api/ops/transfer/chunk': targetChunk,
@@ -143,7 +143,7 @@ export function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
     '/api/status': () => ({ import_keep_host: 1, profile_import: 1, version: 'x' })
   }
 
-  const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: KunomaxApiRequest) => {
+  const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: MaxApiRequest) => {
     calls.push({ owner, req })
     const [path, query = ''] = req.path.split('?')
     const handler = routes[path] ?? (path.endsWith('/status') ? actionStatus : undefined)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Hyperliquid CLI Tool for Kunomax Agent
+Hyperliquid CLI Tool for Max Agent
 -------------------------------------
 Queries the Hyperliquid info endpoint for market and account data.
 Uses only Python standard library - no external packages required.
@@ -40,13 +40,13 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
 
-USER_AGENT = "KunomaxAgent/1.0"
+USER_AGENT = "MaxAgent/1.0"
 DEFAULT_USER_ENV = "HYPERLIQUID_USER_ADDRESS"
 DEFAULT_API_BASE = "https://api.hyperliquid.xyz"
 
 
-def _kunomax_home() -> Path:
-    return Path(os.environ.get("KUNOMAX_HOME", "~/.kunomax")).expanduser()
+def _max_home() -> Path:
+    return Path(os.environ.get("MAX_HOME", "~/.max")).expanduser()
 
 
 def _dotenv_paths() -> list[Path]:
@@ -55,7 +55,7 @@ def _dotenv_paths() -> list[Path]:
     if project_env.exists():
         paths.append(project_env)
 
-    user_env = _kunomax_home() / ".env"
+    user_env = _max_home() / ".env"
     if user_env.exists():
         paths.append(user_env)
 
@@ -115,7 +115,7 @@ def _resolve_user(user: Optional[str]) -> str:
 
     sys.exit(
         "Missing Hyperliquid address. Pass <address> explicitly or set "
-        f"{DEFAULT_USER_ENV} in your environment or {_kunomax_home() / '.env'}."
+        f"{DEFAULT_USER_ENV} in your environment or {_max_home() / '.env'}."
     )
 
 
@@ -1533,7 +1533,7 @@ def _add_json_flag(parser: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Hyperliquid CLI Tool for Kunomax Agent")
+    parser = argparse.ArgumentParser(description="Hyperliquid CLI Tool for Max Agent")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     dexs = subparsers.add_parser("dexs", help="List available perpetual dexs")

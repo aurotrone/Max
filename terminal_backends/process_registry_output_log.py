@@ -14,9 +14,9 @@ import os
 from pathlib import Path
 import time
 from typing import Optional
-from kunomax_dir_acl import make_user_dir
+from max_dir_acl import make_user_dir
 
-from kunomax_constants import get_kunomax_home
+from max_constants import get_max_home
 
 logger = logging.getLogger("terminal_backends.process_registry")
 
@@ -26,7 +26,7 @@ _FINAL_DRAIN_MAX_BYTES = 1 << 20
 
 
 def output_dir() -> Path:
-    return get_kunomax_home() / "logs" / "process-output"
+    return get_max_home() / "logs" / "process-output"
 
 
 def worker_output_log(session_id: str) -> Optional[Path]:
@@ -67,7 +67,7 @@ def record_exit_command(log: Path, command: str) -> str:
     that adopts the process after the spawner exited has no Popen to wait on."""
     import shlex
     target = shlex.quote(_exit_path(log).as_posix())
-    return f"__kunomax_exit_file={target}; trap 'printf \"%s\\n\" \"$?\" > \"$__kunomax_exit_file\"' EXIT\n{command}"
+    return f"__max_exit_file={target}; trap 'printf \"%s\\n\" \"$?\" > \"$__max_exit_file\"' EXIT\n{command}"
 
 
 def recorded_exit_code(log) -> Optional[int]:

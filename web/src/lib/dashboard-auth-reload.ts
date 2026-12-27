@@ -2,10 +2,10 @@ import { dropLaunchSession } from "@/lib/launch-session";
 
 type StorageLike = Pick<Storage, "getItem" | "removeItem" | "setItem">;
 
-const TOKEN_RELOAD_STORAGE_KEY = "kunomax.tokenReloadAttempted";
+const TOKEN_RELOAD_STORAGE_KEY = "max.tokenReloadAttempted";
 
 function dashboardAuthRequired(): boolean {
-  return typeof window !== "undefined" && !!window.__KUNOMAX_AUTH_REQUIRED__;
+  return typeof window !== "undefined" && !!window.__MAX_AUTH_REQUIRED__;
 }
 
 function reloadDashboardWindow(): void {

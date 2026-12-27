@@ -1,4 +1,4 @@
-import { useValue } from '@kunomax/plugin-sdk'
+import { useValue } from '@max/plugin-sdk'
 
 import { avatarColor, botAppearance, BotBadge } from './avatar'
 import { isBackfilledFacePng } from './avatar-image'

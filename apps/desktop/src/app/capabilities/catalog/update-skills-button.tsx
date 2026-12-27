@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Tip } from '@/components/ui/tooltip'
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import { useI18n } from '@/i18n'
 import { RefreshCw } from '@/lib/icons'
 import { useStoreSelector } from '@/lib/use-session-slice'

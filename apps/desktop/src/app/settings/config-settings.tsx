@@ -7,7 +7,7 @@ import { type SetURLSearchParams, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import { getElevenLabsVoices, getKunomaxConfigSchema } from '@/kunomax'
+import { getElevenLabsVoices, getMaxConfigSchema } from '@/max'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { isSubmitEnter } from '@/lib/ime'
@@ -33,11 +33,11 @@ import { normalizeProfileKey } from '@/store/profile'
 import { repoDiscoveryPolicyFromConfig, repoDiscoveryPolicySignature, scanAndRecordRepos } from '@/store/projects'
 import { $settingsRequestProfile } from '@/store/settings-scope'
 import { usePortalShell } from '@/store/shell-variant'
-import type { ConfigFieldSchema, KunomaxConfigRecord } from '@/types/kunomax'
+import type { ConfigFieldSchema, MaxConfigRecord } from '@/types/max'
 
 import { useAgentSettingsEditorCopy } from '../agent-settings/settings-copy'
 import { useAgentSettingsLayoutCopy } from '../agent-settings/settings-layout-copy'
-import { kunomaxConfigCacheWriter, kunomaxConfigKey, useKunomaxConfigRecord } from '../hooks/use-config-record'
+import { maxConfigCacheWriter, maxConfigKey, useMaxConfigRecord } from '../hooks/use-config-record'
 import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 
@@ -292,7 +292,7 @@ function isUnifiedGlobalModel(
 function filterConfigVisibleFields(
   activeSectionId: string,
   fields: [string, ConfigFieldSchema][],
-  config: KunomaxConfigRecord,
+  config: MaxConfigRecord,
   agentModel: boolean | undefined,
   unifiedGlobalModel: boolean
 ): [string, ConfigFieldSchema][] {
@@ -315,7 +315,7 @@ function useModelSectionCallbacks({
   setSearchParams
 }: {
   activeSectionId: string
-  config: KunomaxConfigRecord | null
+  config: MaxConfigRecord | null
   queryClient: QueryClient
   scopeProfile: string | undefined
   searchParams: URLSearchParams
@@ -352,11 +352,11 @@ function renderFallbackSection({
   updateConfig
 }: {
   agentModel?: boolean
-  config: KunomaxConfigRecord | null
+  config: MaxConfigRecord | null
   description: string
   title: string
   unifiedGlobalModel: boolean
-  updateConfig: (next: KunomaxConfigRecord) => void
+  updateConfig: (next: MaxConfigRecord) => void
 }): ReactNode {
   if (!(agentModel || unifiedGlobalModel) || !config) {
     return undefined
@@ -504,14 +504,14 @@ function ConfigSettingsInner({
   const retainedDraft = useContext(ConfigSettingsDraftContext)
   const localDraft = useRef<ConfigSettingsDraft | null>(null)
   const draft = retainedDraft ?? localDraft
-  const [config, setConfig] = useState<KunomaxConfigRecord | null>(() => draft.current?.config ?? null)
+  const [config, setConfig] = useState<MaxConfigRecord | null>(() => draft.current?.config ?? null)
 
   const {
     data: loadedConfig,
     isError: configLoadFailed,
     refetch: refetchConfig,
     writeScope
-  } = useKunomaxConfigRecord(requestScope)
+  } = useMaxConfigRecord(requestScope)
   const queryClient = useQueryClient()
 
   const {
@@ -522,11 +522,11 @@ function ConfigSettingsInner({
     // Base key when following the active profile (matches every pre-existing
     // consumer); suffixed only for an explicit scope override.
     queryKey: owner
-      ? ['kunomax-config-schema', owner.connectionId ?? '', owner.profile]
+      ? ['max-config-schema', owner.connectionId ?? '', owner.profile]
       : scopeProfile == null
-        ? ['kunomax-config-schema']
-        : ['kunomax-config-schema', normalizeProfileKey(scopeProfile)],
-    queryFn: () => getKunomaxConfigSchema(requestScope),
+        ? ['max-config-schema']
+        : ['max-config-schema', normalizeProfileKey(scopeProfile)],
+    queryFn: () => getMaxConfigSchema(requestScope),
     staleTime: 5 * 60 * 1000
   })
 
@@ -550,7 +550,7 @@ function ConfigSettingsInner({
 
   // Keep the seed, baseline and write owner together across presentation changes.
   // Refetches must not replace unsaved fields or redirect their eventual write.
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- scoped editor draft, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- scoped editor draft, not an atom mirror
   useEffect(() => {
     if (loadedConfig && !draft.current) {
       draft.current = newConfigDraft(loadedConfig, owner ?? writeScope ?? scopeProfile)
@@ -565,7 +565,7 @@ function ConfigSettingsInner({
   // first mounted. Only a clean draft may adopt it: any unsaved edit (version
   // ahead of savedVersion, or a pending removal) is left alone, and so is a
   // save still in flight (savedVersion advances only once it resolves).
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- scoped editor draft, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- scoped editor draft, not an atom mirror
   useEffect(() => {
     const pending = draft.current
 
@@ -625,7 +625,7 @@ function ConfigSettingsInner({
     // scopeProfile is constant per mount (the inner component is keyed on it).
   }, [requestScope])
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- autosave bookkeeping refs, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- autosave bookkeeping refs, not an atom mirror
   useEffect(() => {
     const pending = draft.current
 
@@ -654,11 +654,11 @@ function ConfigSettingsInner({
           // A background GET that started before this PUT can resolve afterwards
           // and paint the pre-save record over the draft (the resync effect
           // adopts any clean loadedConfig). Drop it before caching our write.
-          await queryClient.cancelQueries({ queryKey: kunomaxConfigKey(pending.writeScope), exact: true })
+          await queryClient.cancelQueries({ queryKey: maxConfigKey(pending.writeScope), exact: true })
 
           // Mirror the saved record into the shared cache so MCP/model surfaces
           // reflect the edit without their own refetch.
-          kunomaxConfigCacheWriter(pending.writeScope)(pending.baseline)
+          maxConfigCacheWriter(pending.writeScope)(pending.baseline)
           const savedScope = pending.writeScope
 
           recordSettingsSaved(patch, schema ?? {}, typeof savedScope === 'string' ? savedScope : savedScope?.profile)
@@ -701,7 +701,7 @@ function ConfigSettingsInner({
   }, [config, draft, editsActiveAgent, onConfigSaved, owner, queryClient, saveVersion])
 
   /** *removed*: entries the user deleted in this edit (saved as `unset`, see saveDraftSnapshot). */
-  const applyConfig = (proposed: KunomaxConfigRecord, removed: readonly string[][] = []) => {
+  const applyConfig = (proposed: MaxConfigRecord, removed: readonly string[][] = []) => {
     if (!draft.current) {
       return
     }
@@ -718,7 +718,7 @@ function ConfigSettingsInner({
     setSaveVersion(draft.current.version)
   }
 
-  const updateConfig = (next: KunomaxConfigRecord, removed?: readonly string[][]) => {
+  const updateConfig = (next: MaxConfigRecord, removed?: readonly string[][]) => {
     // Guard the single most destructive config edit: clearing the entire
     // "Enabled Toolsets" list silently disables memory, terminal, web search,
     // delegation, and most tools, and a stray select-all + Backspace can do it.

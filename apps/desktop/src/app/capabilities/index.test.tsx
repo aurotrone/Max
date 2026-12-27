@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router'
 import type * as ReactRouterDom from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as KunomaxApi from '@/kunomax'
+import type * as MaxApi from '@/max'
 import { TRANSLATIONS } from '@/i18n'
 import { queryClient } from '@/lib/query-client'
 import type * as AgentPlugins from '@/store/agent-plugins'
@@ -25,15 +25,15 @@ const getUsageAnalytics = vi.fn()
 const getProfiles = vi.fn()
 const getSkillContent = vi.fn()
 const getOfficialSkills = vi.fn()
-const getKunomaxConfigRecord = vi.fn()
+const getMaxConfigRecord = vi.fn()
 const loadAgentPlugins = vi.fn()
 
 // Partial mock: keep the real module (CapabilitiesView pulls in @/store/profile,
 // whose import-time subscription calls setApiRequestProfile) and stub only the
 // calls we assert on. Args are forwarded so the per-profile scope arg is
 // observable.
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getSkills: (profile?: null | string) => getSkills(profile),
   getToolsets: (profile?: null | string) => getToolsets(profile),
   setSkillEnabled: (name: string, enabled: boolean, profile?: null | string) => setSkillEnabled(name, enabled, profile),
@@ -45,7 +45,7 @@ vi.mock('@/kunomax', async importOriginal => ({
   getProfiles: () => getProfiles(),
   getSkillContent: (name: string, profile?: null | string) => getSkillContent(name, profile),
   getOfficialSkills: (profile?: null | string) => getOfficialSkills(profile),
-  getKunomaxConfigRecord: (profile?: unknown) => getKunomaxConfigRecord(profile)
+  getMaxConfigRecord: (profile?: unknown) => getMaxConfigRecord(profile)
 }))
 
 // The plugin list load is the observable edge of the Plugins tab and its count.
@@ -159,12 +159,12 @@ beforeEach(() => {
   getToolsetConfig.mockResolvedValue({ has_category: true, active_provider: null, providers: [] })
   getUsageAnalytics.mockResolvedValue({ tools: [] })
   getOfficialSkills.mockResolvedValue({ skills: [] })
-  getKunomaxConfigRecord.mockResolvedValue({})
+  getMaxConfigRecord.mockResolvedValue({})
   loadAgentPlugins.mockResolvedValue(true)
   getSkillContent.mockResolvedValue({
     name: 'web-research',
     path: '/skills/web-research/SKILL.md',
-    content: '---\nname: web-research\nversion: 1.2.0\nauthor: Kunomax\n---\n\n# Web Research\n\nDeep research steps.'
+    content: '---\nname: web-research\nversion: 1.2.0\nauthor: Max\n---\n\n# Web Research\n\nDeep research steps.'
   })
   // Single profile by default → the scope selector stays hidden (>1 gate),
   // so existing tests see unchanged single-profile behavior.
@@ -207,12 +207,12 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
     }
   }
 
-  it('gives the redesign two destinations: Kunomax Market opens Plugins · Skills', async () => {
+  it('gives the redesign two destinations: Max Market opens Plugins · Skills', async () => {
     expect(await tabsAt('/capabilities')).toEqual({
       order: ['Plugins', 'Skills'],
       selected: 'Plugins'
     })
-    expect(screen.getByRole('heading', { name: 'Kunomax Market' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Max Market' })).toBeTruthy()
   })
 
   it('gives Apps · Messaging to Connections, in that order (HADESK-236)', async () => {
@@ -318,7 +318,7 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
   })
 
   it('holds the Connectors controls until another machine\'s roster says which profile serves the agent', async () => {
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = {
+    ;(window as { maxDesktop?: unknown }).maxDesktop = {
       connections: {
         list: vi.fn().mockResolvedValue({
           version: 2,
@@ -346,12 +346,12 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
 
       expect((await screen.findByTestId('connectors-tab')).dataset.controls).toBe('false')
     } finally {
-      delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+      delete (window as { maxDesktop?: unknown }).maxDesktop
     }
   })
 
   it('releases the Connectors controls once the roster answers', async () => {
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = {
+    ;(window as { maxDesktop?: unknown }).maxDesktop = {
       connections: {
         list: vi.fn().mockResolvedValue({
           version: 2,
@@ -381,12 +381,12 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
 
       await waitFor(() => expect(screen.getByTestId('connectors-tab').dataset.controls).toBe('true'))
     } finally {
-      delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+      delete (window as { maxDesktop?: unknown }).maxDesktop
     }
   })
 
   it('does not hold the Connectors controls when only one connection is registered', async () => {
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = {
+    ;(window as { maxDesktop?: unknown }).maxDesktop = {
       connections: {
         list: vi.fn().mockResolvedValue({
           version: 2,
@@ -413,7 +413,7 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
 
       await waitFor(() => expect(screen.getByTestId('connectors-tab').dataset.controls).toBe('true'))
     } finally {
-      delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+      delete (window as { maxDesktop?: unknown }).maxDesktop
     }
   })
 
@@ -781,7 +781,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
       sources: []
     })
 
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { connections, getAgentRoster }
+    ;(window as { maxDesktop?: unknown }).maxDesktop = { connections, getAgentRoster }
 
     try {
       await renderSkills(undefined, undefined, '/connections?tab=connectors', ConnectionsView)
@@ -801,7 +801,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
       // Connectors are managed on this page, so its tab offers no hand-off to the agent's settings.
       expect(screen.queryByRole('button', { name: TRANSLATIONS.en.skills.openAgentSettings })).toBeNull()
     } finally {
-      delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+      delete (window as { maxDesktop?: unknown }).maxDesktop
     }
   })
 
@@ -946,7 +946,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
       throw new Error(`unexpected ${path}`)
     })
 
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { api }
+    ;(window as { maxDesktop?: unknown }).maxDesktop = { api }
     getSkills.mockResolvedValue(
       ['agent-git-oracle', 'pdf'].map(name => ({ name, description: name, enabled: true, usage: 0, provenance: 'hub' }))
     )
@@ -975,7 +975,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
       expect(screen.queryByRole('button', { name: /^Add (Agent Git Oracle|My Pdf)$/ })).toBeNull()
       expect(installHubSkill).not.toHaveBeenCalled()
     } finally {
-      delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+      delete (window as { maxDesktop?: unknown }).maxDesktop
     }
   })
 })
@@ -1049,18 +1049,18 @@ describe('CapabilitiesView plugins and tab counts', { timeout: 60_000 }, () => {
     await screen.findByRole('switch', { name: 'Turn Web Search toolset off' })
 
     expect(loadAgentPlugins).not.toHaveBeenCalled()
-    expect(getKunomaxConfigRecord).not.toHaveBeenCalled()
+    expect(getMaxConfigRecord).not.toHaveBeenCalled()
 
     // The redesigned page does count them.
     cleanup()
     await renderAt({ tab: 'toolsets' })
     await waitFor(() => expect(loadAgentPlugins).toHaveBeenCalled())
-    expect(getKunomaxConfigRecord).toHaveBeenCalled()
+    expect(getMaxConfigRecord).toHaveBeenCalled()
   })
 
   it("the redesigned page does not count another machine's plugins through this window's gateway", async () => {
     await renderAt({ tab: 'toolsets', fixedConnection: 'homelab', fixedProfile: 'researcher' })
-    await waitFor(() => expect(getKunomaxConfigRecord).toHaveBeenCalled())
+    await waitFor(() => expect(getMaxConfigRecord).toHaveBeenCalled())
 
     expect(loadAgentPlugins).not.toHaveBeenCalled()
   })
@@ -1129,7 +1129,7 @@ describe('CapabilitiesView plugins and tab counts', { timeout: 60_000 }, () => {
       sources: []
     })
 
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { connections, getAgentRoster }
+    ;(window as { maxDesktop?: unknown }).maxDesktop = { connections, getAgentRoster }
 
     try {
       await renderAt({ tab: 'toolsets' })
@@ -1139,14 +1139,14 @@ describe('CapabilitiesView plugins and tab counts', { timeout: 60_000 }, () => {
       await waitFor(() => expect(getToolsets).toHaveBeenCalledWith({ connectionId: 'homelab', profile: served }))
       expect(within(screen.getByRole('combobox')).getByText('inbox-bot — Homelab')).toBeTruthy()
     } finally {
-      delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+      delete (window as { maxDesktop?: unknown }).maxDesktop
     }
   })
 })
 
-// HADESK-336: Kunomax Market keeps the tab row page-level (tabs + view toggle) and gives each tab
+// HADESK-336: Max Market keeps the tab row page-level (tabs + view toggle) and gives each tab
 // its own tools row directly below it.
-describe('Kunomax Market two-row header (HADESK-336)', { timeout: 60_000 }, () => {
+describe('Max Market two-row header (HADESK-336)', { timeout: 60_000 }, () => {
   const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot="${name}"]`)
 
   beforeEach(() => {

@@ -1,4 +1,4 @@
-import { Box, Text, useInput, useStdout } from '@kunomax/ink'
+import { Box, Text, useInput, useStdout } from '@max/ink'
 import type {
   ConnectionOperationStatus,
   ConnectionOperationTarget,
@@ -6,8 +6,8 @@ import type {
   ConnectorAccountsResult,
   ConnectorsConnectResult,
   ConnectorsListResult
-} from '@kunomax/shared/gateway-events'
-import { JsonRpcGatewayError } from '@kunomax/shared/json-rpc-channel'
+} from '@max/shared/gateway-events'
+import { JsonRpcGatewayError } from '@max/shared/json-rpc-channel'
 import { useStore } from '@nanostores/react'
 import { type ReactNode, useEffect, useState } from 'react'
 

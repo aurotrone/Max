@@ -1,4 +1,4 @@
-import { Button } from '@kunomax/plugin-sdk'
+import { Button } from '@max/plugin-sdk'
 
 import type { CanonicalGroupEvent } from './canonical-group-history'
 import { useCanonicalGroupLabels } from './canonical-group-labels'

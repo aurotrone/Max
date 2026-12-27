@@ -6,7 +6,7 @@ description: How the agent ships generated charts, PDFs, spreadsheets, and other
 
 # Deliverable Mode
 
-When Kunomax Agent runs inside a messaging gateway (Slack, Discord, Telegram,
+When Max Agent runs inside a messaging gateway (Slack, Discord, Telegram,
 WhatsApp, Signal, etc.), it can deliver generated files directly into the
 chat — not as paths the user has to copy, but as native attachments.
 
@@ -27,7 +27,7 @@ Three pieces fit together:
    `text_to_speech` for audio, and so on.
 
 2. **The gateway scans agent responses for file paths.** Any absolute path
-   (`~/.kunomax/cache/scratch/...`) or home-relative path (`~/...`) ending in a supported
+   (`~/.max/cache/scratch/...`) or home-relative path (`~/...`) ending in a supported
    extension gets extracted. Paths inside code blocks and inline code are
    ignored so code samples are never mutilated.
 
@@ -65,27 +65,27 @@ messaging platforms.
 
 **Project-level:** add the bias to `AGENTS.md` / `CLAUDE.md` /
 `.cursorrules` in a project the agent works from, to your global
-persona in `~/.kunomax/SOUL.md`, or as a named preset under
-`agent.personalities` in `~/.kunomax/config.yaml` (switchable per session
+persona in `~/.max/SOUL.md`, or as a named preset under
+`agent.personalities` in `~/.max/config.yaml` (switchable per session
 via `/personality`).
 
 The mechanic the agent has to use is simple: render the file to an
-absolute path (e.g. `~/.kunomax/cache/scratch/q3-revenue.png`) and mention that path as
+absolute path (e.g. `~/.max/cache/scratch/q3-revenue.png`) and mention that path as
 plain text in the reply. The gateway does the rest. Paths inside
 fenced code blocks or backticks are ignored so code samples are never
 mutilated.
 
 ## Kanban: artifacts ride completion notifications
 
-If you use Kunomax' kanban multi-agent workflow, workers can attach
+If you use Max' kanban multi-agent workflow, workers can attach
 deliverable files to their `kanban_complete` call:
 
 ```python
 kanban_complete(
     summary="rendered Q3 revenue chart and report",
     artifacts=[
-        "~/.kunomax/cache/scratch/q3-revenue.png",
-        "~/.kunomax/cache/scratch/q3-report.pdf",
+        "~/.max/cache/scratch/q3-revenue.png",
+        "~/.max/cache/scratch/q3-report.pdf",
     ],
 )
 ```
@@ -114,14 +114,14 @@ community servers for most popular tools — install whichever you need:
 | **Snowflake / BigQuery** | SQL against data warehouses |
 | **Google Drive** | File search, contents, share management |
 
-Install MCP servers via `~/.kunomax/config.yaml` under the `mcp_servers`
+Install MCP servers via `~/.max/config.yaml` under the `mcp_servers`
 section. See [MCP integration](./mcp.md) for the full setup guide.
 
 ## Comparison to Perplexity Computer in Slack
 
 Perplexity Computer's Slack integration is built around the same idea:
 the agent generates a deliverable (chart, PDF, slide deck) and posts it
-back into the thread as a native attachment. Kunomax Agent's deliverable
+back into the thread as a native attachment. Max Agent's deliverable
 mode provides the same user-facing pattern locally:
 
 - Generation happens in the user's own venv / sandbox (no remote tenant).

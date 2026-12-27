@@ -92,12 +92,12 @@ def tool_progress_hint_cli() -> str:
 
 
 def openclaw_residue_hint_cli() -> str:
-    """Banner shown the first time Kunomax finds ``~/.openclaw/``: migrate first, cleanup (which breaks OpenClaw) after."""
+    """Banner shown the first time Max finds ``~/.openclaw/``: migrate first, cleanup (which breaks OpenClaw) after."""
     return (
         "A legacy OpenClaw directory was detected at ~/.openclaw/.\n"
-        "To port your config, memory, and skills over to Kunomax, run `kunomax import-agent openclaw` "
-        "(from the agent-importers plugin: `kunomax plugins install agent-importers`).\n"
-        "If you've already migrated and want to archive the old directory, run `kunomax claw cleanup` "
+        "To port your config, memory, and skills over to Max, run `max import-agent openclaw` "
+        "(from the agent-importers plugin: `max plugins install agent-importers`).\n"
+        "If you've already migrated and want to archive the old directory, run `max claw cleanup` "
         "(renames it to ~/.openclaw.pre-migration — OpenClaw will stop working after this).\n"
         "This tip only shows once."
     )
@@ -210,7 +210,7 @@ def is_seen(config: Mapping[str, Any], flag: str) -> bool:
 def mark_seen(config_path: Path, flag: str) -> bool:
     """Persist ``onboarding.seen.<flag> = True`` atomically; False on any error (best-effort)."""
     try:
-        from kunomax_cli.config import atomic_config_write, read_user_config_raw
+        from max_cli.config import atomic_config_write, read_user_config_raw
     except Exception as e:  # pragma: no cover — dependency issue
         logger.debug("onboarding: failed to import config helpers: %s", e)
         return False

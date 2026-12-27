@@ -7,7 +7,7 @@ import {
   setSessionStartedAt
 } from '@/store/session'
 import { broadcastSessionsChanged } from '@/store/session-sync'
-import type { SessionCreateResponse } from '@/types/kunomax'
+import type { SessionCreateResponse } from '@/types/max'
 
 import { sessionRoute } from '../../../routes'
 import { routeTargetFromToken } from '../session-context-drift'

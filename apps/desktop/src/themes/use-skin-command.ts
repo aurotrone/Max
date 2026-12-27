@@ -2,15 +2,15 @@ import { useCallback } from 'react'
 
 import { useTheme } from './context'
 
-// Old names land on a shipped theme so muscle memory works. `gold`/`kunomax`
-// only ever meant the classic gold look, so they reach Classic Kunomax; `default`
-// stays Kunomax because it is also the stock config value, which Desktop reads as
+// Old names land on a shipped theme so muscle memory works. `gold`/`max`
+// only ever meant the classic gold look, so they reach Classic Max; `default`
+// stays Max because it is also the stock config value, which Desktop reads as
 // "the Desktop default" everywhere else (boot, backend sync, setTheme).
 const ALIASES: Record<string, string> = {
   ares: 'ember',
   default: 'nous',
   gold: 'classic',
-  kunomax: 'classic',
+  max: 'classic',
   'nous-light': 'nous'
 }
 

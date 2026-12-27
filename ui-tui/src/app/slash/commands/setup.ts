@@ -1,20 +1,20 @@
-import { withInkSuspended } from '@kunomax/ink'
+import { withInkSuspended } from '@max/ink'
 
 import { t } from '../../../i18n/runtime.js'
-import { launchKunomaxCommand } from '../../../lib/externalCli.js'
+import { launchMaxCommand } from '../../../lib/externalCli.js'
 import { runExternalSetup } from '../../setupHandoff.js'
 import type { SlashCommand } from '../types.js'
 
 export const setupCommands: SlashCommand[] = [
   {
-    help: 'run full setup wizard (launches `kunomax setup`)',
+    help: 'run full setup wizard (launches `max setup`)',
     name: 'setup',
     run: (arg, ctx) =>
       void runExternalSetup({
         args: ['setup', ...arg.split(/\s+/).filter(Boolean)],
         ctx,
         done: t('slashCmd.setup.setup.done'),
-        launcher: launchKunomaxCommand,
+        launcher: launchMaxCommand,
         suspend: withInkSuspended
       })
   }

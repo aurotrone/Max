@@ -10,18 +10,18 @@ import { providePortalPresentation } from '@/store/shell-presentation'
 import { bootLoadingHeadline, bootReadyCopy, bootStepCopy } from './boot-copy'
 
 interface HostGlobals {
-  __KUNOMAX_AUTH_REQUIRED__?: boolean
-  __KUNOMAX_UI_SURFACE__?: string
-  kunomaxDesktop?: unknown
+  __MAX_AUTH_REQUIRED__?: boolean
+  __MAX_UI_SURFACE__?: string
+  maxDesktop?: unknown
 }
 
 const win = window as unknown as HostGlobals
 
 function reset() {
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
-  delete win.__KUNOMAX_AUTH_REQUIRED__
-  delete win.__KUNOMAX_UI_SURFACE__
-  delete win.kunomaxDesktop
+  document.documentElement.removeAttribute('data-max-desktop-host')
+  delete win.__MAX_AUTH_REQUIRED__
+  delete win.__MAX_UI_SURFACE__
+  delete win.maxDesktop
   providePortalPresentation(atom(false))
   resetAppLocaleRegistry()
   setRuntimeI18nLocale('en')
@@ -31,32 +31,32 @@ afterEach(reset)
 
 describe('boot copy by host', () => {
   it('drops the Desktop wording in a browser tab (the Webapp)', () => {
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    document.documentElement.dataset.maxDesktopHost = 'browser'
 
-    expect(bootStepCopy('startingKunomaxDesktop')).toBe('Starting Kunomax…')
+    expect(bootStepCopy('startingMaxDesktop')).toBe('Starting Max…')
     expect(bootStepCopy('startingDesktopConnection')).toBe('Starting connection')
-    expect(bootReadyCopy()).toBe('Kunomax is ready')
+    expect(bootReadyCopy()).toBe('Max is ready')
   })
 
   it('drops it before the bridge writes the marker, from the serving globals', () => {
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+    win.__MAX_UI_SURFACE__ = 'webapp'
 
-    expect(bootStepCopy('startingKunomaxDesktop')).toBe('Starting Kunomax…')
-    expect(bootReadyCopy()).toBe('Kunomax is ready')
+    expect(bootStepCopy('startingMaxDesktop')).toBe('Starting Max…')
+    expect(bootReadyCopy()).toBe('Max is ready')
   })
 
   it('keeps the shipped Desktop wording in native Electron', () => {
-    expect(bootStepCopy('startingKunomaxDesktop')).toBe('Starting Kunomax Desktop…')
+    expect(bootStepCopy('startingMaxDesktop')).toBe('Starting Max Desktop…')
     expect(bootStepCopy('startingDesktopConnection')).toBe('Starting desktop connection')
-    expect(bootReadyCopy()).toBe('Kunomax Desktop is ready')
+    expect(bootReadyCopy()).toBe('Max Desktop is ready')
   })
 
   it('keeps the Desktop wording under the Electron preload despite a stale Webapp global', () => {
-    win.kunomaxDesktop = {}
-    win.__KUNOMAX_UI_SURFACE__ = 'webapp'
+    win.maxDesktop = {}
+    win.__MAX_UI_SURFACE__ = 'webapp'
 
-    expect(bootStepCopy('startingKunomaxDesktop')).toBe('Starting Kunomax Desktop…')
-    expect(bootReadyCopy()).toBe('Kunomax Desktop is ready')
+    expect(bootStepCopy('startingMaxDesktop')).toBe('Starting Max Desktop…')
+    expect(bootReadyCopy()).toBe('Max Desktop is ready')
   })
 
   it('leads the loading screen with the Desktop wording in native Electron', () => {
@@ -64,7 +64,7 @@ describe('boot copy by host', () => {
   })
 
   it('leads it with the Webapp wording in a browser tab', () => {
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    document.documentElement.dataset.maxDesktopHost = 'browser'
 
     expect(bootLoadingHeadline()).toBe('Loading the web app...')
   })
@@ -77,7 +77,7 @@ describe('boot.webapp locale coverage', () => {
     const boot = TRANSLATIONS[locale].boot
 
     expect(boot.webapp.ready).not.toBe(boot.ready)
-    expect(boot.webapp.steps.startingKunomax).not.toBe(boot.steps.startingKunomaxDesktop)
+    expect(boot.webapp.steps.startingMax).not.toBe(boot.steps.startingMaxDesktop)
     expect(boot.webapp.steps.startingConnection).not.toBe(boot.steps.startingDesktopConnection)
   })
 

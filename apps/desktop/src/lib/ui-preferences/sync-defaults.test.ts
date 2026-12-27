@@ -18,11 +18,11 @@ import type { UiPreferencesBridge } from './sync'
 // config) is not the user's choice and must never reach the machine's store
 // ahead of the client that holds the real one (#145536 review), against the
 // real native writer on a real file.
-const TRANSLUCENCY = 'kunomax.desktop.translucency.v2'
-const AUTO_SPEAK = 'kunomax.desktop.autoSpeakReplies'
-const THEME = 'kunomax-desktop-theme-v2'
-const KEYBINDS = 'kunomax.desktop.keybinds'
-const HAPTICS_MUTED = 'kunomax.desktop.hapticsMuted'
+const TRANSLUCENCY = 'max.desktop.translucency.v2'
+const AUTO_SPEAK = 'max.desktop.autoSpeakReplies'
+const THEME = 'max-desktop-theme-v2'
+const KEYBINDS = 'max.desktop.keybinds'
+const HAPTICS_MUTED = 'max.desktop.hapticsMuted'
 
 // Every store that writes its value the moment its module evaluates.
 const LOAD_WRITERS = [
@@ -41,7 +41,7 @@ const dirs: string[] = []
 const tick = (ms = 400) => new Promise(resolve => setTimeout(resolve, ms))
 
 function storeFile(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-ui-defaults-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-ui-defaults-'))
   dirs.push(dir)
 
   return path.join(dir, 'ui-preferences.json')

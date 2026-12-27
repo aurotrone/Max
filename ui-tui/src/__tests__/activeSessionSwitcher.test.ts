@@ -1,5 +1,5 @@
-import type { SessionListRow } from '@kunomax/shared/gateway-events'
-import type { SessionActiveItem } from '@kunomax/shared/gateway-types'
+import type { SessionListRow } from '@max/shared/gateway-events'
+import type { SessionActiveItem } from '@max/shared/gateway-types'
 import { describe, expect, it } from 'vitest'
 
 import {

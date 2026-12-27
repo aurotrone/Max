@@ -9,7 +9,7 @@ import { closableReleaseHolders } from './release-holder-consent'
 import { explainUpdateStop, readStoppedRun } from './update-stop-remedy'
 
 export interface HandoffReportHost {
-  kunomaxHome: string
+  maxHome: string
   /** Marker line 2 of the run this boot parked on (C2 started_at match), else null. */
   expectedStartedAt: number | null
   /** Stable run id of that marker (survives heartbeat refreshes), else null. */
@@ -57,7 +57,7 @@ export function parkedRunReport() {
  */
 export function reportHandoffResult(host: HandoffReportHost): void {
   try {
-    const result = readAndConsumeHandoffResult(host.kunomaxHome, {
+    const result = readAndConsumeHandoffResult(host.maxHome, {
       expectedStartedAt: host.expectedStartedAt,
       expectedRunId: host.expectedRunId,
       log: host.log
@@ -69,9 +69,9 @@ export function reportHandoffResult(host: HandoffReportHost): void {
       host.log(`[updates] detached update finished with warnings: ${result.warnings.join(' | ')}`)
       void host.dialog.showMessageBox({
         type: 'info',
-        title: 'Kunomax update',
-        message: 'Kunomax updated, but some follow-up steps need another try',
-        detail: `${result.warnings.join('\n')}\n\nKunomax retries them on the next launch or the next update.`
+        title: 'Max update',
+        message: 'Max updated, but some follow-up steps need another try',
+        detail: `${result.warnings.join('\n')}\n\nMax retries them on the next launch or the next update.`
       })
     } else if (result && result.ok && result.manual && result.releaseHolders.length && host.closeHoldersAndRetry) {
       reportReleaseHolders(host, result.releaseHolders, result.message)
@@ -82,7 +82,7 @@ export function reportHandoffResult(host: HandoffReportHost): void {
       host.log(`[updates] detached update finished with manual action (branch ${result.branch}): ${result.message}`)
       host.dialog.showMessageBox({
         type: 'warning',
-        title: 'Kunomax update',
+        title: 'Max update',
         message: 'The update finished, but needs one more step',
         detail: result.message
       })
@@ -101,9 +101,9 @@ function reportFailedHandoff(host: HandoffReportHost, result: HandoffResult): vo
   // The run's own receipt names the stop the updater took (it is written
   // before this dialog renders). Matched by correlation id, so an older
   // run's stop can never explain this one.
-  const stop: ReturnType<typeof readStoppedRun> = readStoppedRun(host.kunomaxHome, result.runId)
+  const stop: ReturnType<typeof readStoppedRun> = readStoppedRun(host.maxHome, result.runId)
   const explained: ReturnType<typeof explainUpdateStop> = explainUpdateStop(stop?.stopClass ?? null)
-  const handoffLogPath = path.join(host.kunomaxHome, 'logs', 'desktop-update-handoff.log')
+  const handoffLogPath = path.join(host.maxHome, 'logs', 'desktop-update-handoff.log')
 
   host.log(
     `[updates] detached update FAILED (exit ${result.exitCode}): ${result.message}` +
@@ -112,12 +112,12 @@ function reportFailedHandoff(host: HandoffReportHost, result: HandoffResult): vo
 
   // Async so boot is not blocked behind the dialog; the response handlers
   // reuse the menu's open-updates path (queued until the renderer is ready)
-  // and the same reveal primitive as 'kunomax:logs:reveal'.
+  // and the same reveal primitive as 'max:logs:reveal'.
   void host.dialog
     .showMessageBox({
       type: 'error',
-      title: 'Kunomax update',
-      message: explained?.message ?? "Kunomax couldn't finish updating",
+      title: 'Max update',
+      message: explained?.message ?? "Max couldn't finish updating",
       detail:
         explained === null
           ? "You're still on the previous version and can keep using it. Try the update again, or open the update log to report the problem.\n\n" +
@@ -140,7 +140,7 @@ function reportFailedHandoff(host: HandoffReportHost, result: HandoffResult): vo
 }
 
 /**
- * #101789: the update landed, but a program outside Kunomax holds the Desktop app's folder. Name it
+ * #101789: the update landed, but a program outside Max holds the Desktop app's folder. Name it
  * and offer to close it, only on an explicit click; dismissing leaves it running. A holder whose
  * program path Windows would not reveal cannot be closed from here: it is named for the user to
  * close, with no Close button that could never work.
@@ -157,17 +157,17 @@ function reportReleaseHolders(host: HandoffReportHost, holders: ReleaseHolder[],
     .join('\n')
 
   const action = closable.length
-    ? 'Kunomax did not close it. Close it and retry the update now, or keep using the current app and update later.'
-    : 'Kunomax cannot close it. Close it yourself (Task Manager), then run the update again.'
+    ? 'Max did not close it. Close it and retry the update now, or keep using the current app and update later.'
+    : 'Max cannot close it. Close it yourself (Task Manager), then run the update again.'
 
-  host.log(`[updates] Desktop app swap blocked by programs outside Kunomax: ${names}`)
+  host.log(`[updates] Desktop app swap blocked by programs outside Max: ${names}`)
   void host.dialog
     .showMessageBox({
       type: 'warning',
-      title: 'Kunomax update',
+      title: 'Max update',
       message: `${names} is blocking the Desktop app update`,
       detail:
-        `Kunomax updated, but Windows would not replace the Desktop app because this program, which is not part of Kunomax, is using its folder:\n\n${listed}\n\n` +
+        `Max updated, but Windows would not replace the Desktop app because this program, which is not part of Max, is using its folder:\n\n${listed}\n\n` +
         `${action}\n\nDetails: ${message}`,
       buttons: closable.length ? [`Close ${closableNames} and retry`, 'Not now'] : ['OK'],
       defaultId: closable.length ? 1 : 0,

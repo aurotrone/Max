@@ -1,4 +1,4 @@
-"""Kunomax gateway monitoring: service health + redacted diagnostics over OTLP.
+"""Max gateway monitoring: service health + redacted diagnostics over OTLP.
 
 ``emitter`` is the in-process event bus: producers hand typed events to a
 fire-and-forget queue that never blocks or raises into gateway code, and OTLP

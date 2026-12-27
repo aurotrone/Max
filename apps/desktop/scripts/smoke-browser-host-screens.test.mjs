@@ -9,36 +9,36 @@ function shownTitles(innerText) {
 
 describe('browser smoke startup screens', () => {
   it('finds the boot-failure screen on the page', () => {
-    const titles = shownTitles("Kunomax couldn't start\nKunomax' background service didn't come up.\nRetry")
+    const titles = shownTitles("Max couldn't start\nMax' background service didn't come up.\nRetry")
 
-    expect(titles).toEqual(["Kunomax couldn't start"])
+    expect(titles).toEqual(["Max couldn't start"])
     expect(startupScreenFailures(titles, { allowGatewayFailure: false })).toEqual([
-      'Webapp shows the boot-failure screen ("Kunomax couldn\'t start")'
+      'Webapp shows the boot-failure screen ("Max couldn\'t start")'
     ])
   })
 
   it('finds the Webapp sign-in screen on the page', () => {
-    const titles = shownTitles('Sign in to Kunomax\nRun kunomax webapp on this computer to sign this browser in.')
+    const titles = shownTitles('Sign in to Max\nRun max webapp on this computer to sign this browser in.')
 
     expect(startupScreenFailures(titles, { allowGatewayFailure: false })).toEqual([
-      'Webapp shows the sign-in screen ("Sign in to Kunomax")'
+      'Webapp shows the sign-in screen ("Sign in to Max")'
     ])
   })
 
   it('tolerates the boot-failure screen only when a gateway failure is allowed', () => {
-    const titles = shownTitles("Kunomax couldn't start")
+    const titles = shownTitles("Max couldn't start")
 
     expect(startupScreenFailures(titles, { allowGatewayFailure: true })).toEqual([])
   })
 
   it('fails on the sign-in screen even when a gateway failure is allowed', () => {
-    const titles = shownTitles('Sign in to Kunomax')
+    const titles = shownTitles('Sign in to Max')
 
     expect(startupScreenFailures(titles, { allowGatewayFailure: true })).toHaveLength(1)
   })
 
   it('passes a ready Webapp', () => {
-    const titles = shownTitles('New session\nAsk Kunomax anything')
+    const titles = shownTitles('New session\nAsk Max anything')
 
     expect(titles).toEqual([])
     expect(startupScreenFailures(titles, { allowGatewayFailure: false })).toEqual([])

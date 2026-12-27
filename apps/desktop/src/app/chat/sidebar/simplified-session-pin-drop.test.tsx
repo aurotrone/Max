@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { $apiRequestScope } from '@/api/client'
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { $portalPinnedSectionOpen } from '@/store/agent-sidebar-preferences'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $activeSessionId, $selectedStoredSessionId, $sessions } from '@/store/session'
@@ -404,6 +404,6 @@ it('HADESK-237: shows both agent name and relative timestamp on Pinned session r
   const pinnedMeta = doc.querySelector<HTMLElement>('[data-slot="pinned-section"] [data-slot="session-meta"]')
 
   expect(pinnedMeta).not.toBeNull()
-  expect(pinnedMeta?.querySelector('.portal-session-meta-agent')?.textContent).toBe('Kunomax')
+  expect(pinnedMeta?.querySelector('.portal-session-meta-agent')?.textContent).toBe('Max')
   expect(pinnedMeta?.querySelector('time')?.textContent?.trim()).toBeTruthy()
 })

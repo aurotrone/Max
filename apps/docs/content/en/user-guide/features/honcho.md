@@ -6,10 +6,10 @@ description: "AI-native persistent memory via Honcho — dialectic reasoning, mu
 
 # Honcho Memory
 
-[Honcho](https://github.com/plastic-labs/honcho) is an AI-native memory backend that adds dialectic reasoning and deep user modeling on top of Kunomax's built-in memory system. Instead of simple key-value storage, Honcho maintains a running model of who the user is — their preferences, communication style, goals, and patterns — by reasoning about conversations after they happen.
+[Honcho](https://github.com/plastic-labs/honcho) is an AI-native memory backend that adds dialectic reasoning and deep user modeling on top of Max's built-in memory system. Instead of simple key-value storage, Honcho maintains a running model of who the user is — their preferences, communication style, goals, and patterns — by reasoning about conversations after they happen.
 
 :::info[Honcho is a catalog Memory Provider Plugin]
-Honcho is maintained by Plastic Labs and installed from the [plugin catalog](./plugins.md) (`kunomax plugins install honcho`); source lives in [plastic-labs/honcho](https://github.com/plastic-labs/honcho/tree/main/kunomax-plugin-honcho). It plugs into the [Memory Providers](./memory-providers.md) system, so all features below are available through the unified memory provider interface. Homes upgraded from a release that bundled Honcho get the plugin installed automatically — config and memory carry over untouched.
+Honcho is maintained by Plastic Labs and installed from the [plugin catalog](./plugins.md) (`max plugins install honcho`); source lives in [plastic-labs/honcho](https://github.com/plastic-labs/honcho/tree/main/max-plugin-honcho). It plugs into the [Memory Providers](./memory-providers.md) system, so all features below are available through the unified memory provider interface. Homes upgraded from a release that bundled Honcho get the plugin installed automatically — config and memory carry over untouched.
 :::
 
 ## What Honcho Adds
@@ -28,25 +28,25 @@ Honcho is maintained by Plastic Labs and installed from the [plugin catalog](./p
 
 **Session-scoped context**: Base context now includes the session summary alongside the user representation and peer card. This gives the agent awareness of what has already been discussed in the current session, reducing repetition and enabling continuity.
 
-**Multi-agent profiles**: When multiple Kunomax instances talk to the same user (e.g., a coding assistant and a personal assistant), Honcho maintains separate "peer" profiles. Each peer sees only its own observations and conclusions, preventing cross-contamination of context.
+**Multi-agent profiles**: When multiple Max instances talk to the same user (e.g., a coding assistant and a personal assistant), Honcho maintains separate "peer" profiles. Each peer sees only its own observations and conclusions, preventing cross-contamination of context.
 
 ## Setup
 
 ```bash
-kunomax plugins install honcho   # from the plugin catalog
-kunomax memory setup             # select "honcho" from the provider list
+max plugins install honcho   # from the plugin catalog
+max memory setup             # select "honcho" from the provider list
 ```
 
 Or configure manually:
 
 ```yaml
-# ~/.kunomax/config.yaml
+# ~/.max/config.yaml
 memory:
   provider: honcho
 ```
 
 ```bash
-echo 'HONCHO_API_KEY=***' >> ~/.kunomax/.env
+echo 'HONCHO_API_KEY=***' >> ~/.max/.env
 ```
 
 Get an API key at [honcho.dev](https://honcho.dev).
@@ -105,11 +105,11 @@ The auto-injected dialectic scales `dialecticReasoningLevel` by query length: +1
 
 ## Configuration Options
 
-Honcho is configured in `~/.honcho/config.json` (global) or `$KUNOMAX_HOME/honcho.json` (agent-local). The setup wizard handles this for you.
+Honcho is configured in `~/.honcho/config.json` (global) or `$MAX_HOME/honcho.json` (agent-local). The setup wizard handles this for you.
 
 ### Self-Hosted Honcho with Authentication
 
-When pointing Kunomax at a self-hosted Honcho server, `kunomax honcho setup` (and `kunomax memory setup`) ask for a **local JWT / bearer token** after the base URL. Paste a JWT signed with the server's `AUTH_JWT_SECRET` (the Honcho compose env var) to enable authenticated access; leave it blank for servers running with `AUTH_USE_AUTH=false`. The local token is stored under the host block (`hosts.<host>.apiKey` in `honcho.json`), separate from any cloud `apiKey`, so you can flip the `Cloud or local?` prompt back to `cloud` later without losing either credential.
+When pointing Max at a self-hosted Honcho server, `max honcho setup` (and `max memory setup`) ask for a **local JWT / bearer token** after the base URL. Paste a JWT signed with the server's `AUTH_JWT_SECRET` (the Honcho compose env var) to enable authenticated access; leave it blank for servers running with `AUTH_USE_AUTH=false`. The local token is stored under the host block (`hosts.<host>.apiKey` in `honcho.json`), separate from any cloud `apiKey`, so you can flip the `Cloud or local?` prompt back to `cloud` later without losing either credential.
 
 ### Full Config Reference
 
@@ -138,7 +138,7 @@ When pointing Kunomax at a self-hosted Honcho server, `kunomax honcho setup` (an
 | `a2aSessions` | `true` | Write DMs from other bots into their own Honcho session per sender bot, never the human's. `false` skips bot-authored turns entirely |
 
 **Session strategy** controls how Honcho sessions map to your work:
-- `per-session` — each `kunomax` run gets a fresh session. Clean starts, memory via tools. Recommended for new users.
+- `per-session` — each `max` run gets a fresh session. Clean starts, memory via tools. Recommended for new users.
 - `per-directory` — one Honcho session per working directory. Context accumulates across runs.
 - `per-repo` — one session per git repository.
 - `global` — single session across all directories.
@@ -147,7 +147,7 @@ Directory-based strategies and manual `sessions` mappings use the logical sessio
 
 Messaging gateways keep their stable per-chat session key regardless of strategy or title. For other sessions, `per-session` identity takes priority, followed by a manual directory mapping, an explicit title, and the configured strategy.
 
-Automatically generated Kunomax titles (`derived` or `llm`), including lineage titles for Desktop branches, are display metadata and do not override `sessionStrategy`. An explicit user title remains an intentional session-name override for non-gateway, non-`per-session` sessions without a manual mapping.
+Automatically generated Max titles (`derived` or `llm`), including lineage titles for Desktop branches, are display metadata and do not override `sessionStrategy`. An explicit user title remains an intentional session-name override for non-gateway, non-`per-session` sessions without a manual mapping.
 
 Sessions created before title provenance was recorded retain legacy behavior: because an old automatic title cannot be distinguished from an old user title, a title with no source is treated as an explicit override.
 
@@ -173,7 +173,7 @@ In `tools` mode, the model is fully in control — it calls `honcho_reasoning` w
 
 ## Gateway Identity Mapping
 
-These settings only matter when you run the [Kunomax gateway](../../developer-guide/gateway-internals.md) — the one entrypoint where users arrive with platform-native runtime IDs (Telegram UID, Discord snowflake, Slack user). CLI, TUI, and desktop sessions have no runtime ID and always resolve to `peerName`, so off-gateway these keys do nothing.
+These settings only matter when you run the [Max gateway](../../developer-guide/gateway-internals.md) — the one entrypoint where users arrive with platform-native runtime IDs (Telegram UID, Discord snowflake, Slack user). CLI, TUI, and desktop sessions have no runtime ID and always resolve to `peerName`, so off-gateway these keys do nothing.
 
 The setup wizard detects whether a gateway platform is connected and skips this step entirely if not. When it runs, it asks one question — *who talks to this gateway?* — and derives the keys:
 
@@ -230,7 +230,7 @@ Common patterns:
 | AI shouldn't re-model the user from its own replies | `"ai": {"observeMe": true, "observeOthers": false}` |
 | Strong persona the AI peer shouldn't update from self-observation | `"ai": {"observeMe": false, "observeOthers": true}` |
 
-Server-side toggles set via the [Honcho dashboard](https://app.honcho.dev) win over local defaults — Kunomax syncs them back at session init.
+Server-side toggles set via the [Honcho dashboard](https://app.honcho.dev) win over local defaults — Max syncs them back at session init.
 
 ## Tools
 
@@ -246,35 +246,35 @@ When Honcho is active as the memory provider, five tools become available:
 
 ## CLI Commands
 
-The `kunomax honcho` subcommand is **only registered when Honcho is the active memory provider** (`memory.provider: honcho` in `config.yaml`). On a fresh install, configure Honcho directly with `kunomax memory setup honcho` (or run `kunomax memory setup` and pick it from the list); the `kunomax honcho` subcommand then appears on the next invocation.
+The `max honcho` subcommand is **only registered when Honcho is the active memory provider** (`memory.provider: honcho` in `config.yaml`). On a fresh install, configure Honcho directly with `max memory setup honcho` (or run `max memory setup` and pick it from the list); the `max honcho` subcommand then appears on the next invocation.
 
 ```bash
-kunomax memory setup honcho    # Configure Honcho directly (works before activation)
-kunomax honcho status          # Connection status, config, and key settings
-kunomax honcho setup           # Redirects to `kunomax memory setup` (post-activation alias)
-kunomax honcho strategy        # Show or set session strategy (per-session/per-directory/per-repo/global)
-kunomax honcho peer            # Show or update peer names + dialectic reasoning level
-kunomax honcho mode            # Show or set recall mode (hybrid/context/tools)
-kunomax honcho tokens          # Show or set token budget for context and dialectic
-kunomax honcho identity        # Seed or show the AI peer's Honcho identity
-kunomax honcho sync            # Sync Honcho config to all existing profiles
-kunomax honcho peers           # Show peer identities across all profiles
-kunomax honcho sessions        # List known Honcho session mappings
-kunomax honcho map             # Map current directory to a Honcho session name
-kunomax honcho enable          # Enable Honcho for the active profile
-kunomax honcho disable         # Disable Honcho for the active profile
-kunomax honcho migrate         # Step-by-step migration guide from openclaw-honcho
+max memory setup honcho    # Configure Honcho directly (works before activation)
+max honcho status          # Connection status, config, and key settings
+max honcho setup           # Redirects to `max memory setup` (post-activation alias)
+max honcho strategy        # Show or set session strategy (per-session/per-directory/per-repo/global)
+max honcho peer            # Show or update peer names + dialectic reasoning level
+max honcho mode            # Show or set recall mode (hybrid/context/tools)
+max honcho tokens          # Show or set token budget for context and dialectic
+max honcho identity        # Seed or show the AI peer's Honcho identity
+max honcho sync            # Sync Honcho config to all existing profiles
+max honcho peers           # Show peer identities across all profiles
+max honcho sessions        # List known Honcho session mappings
+max honcho map             # Map current directory to a Honcho session name
+max honcho enable          # Enable Honcho for the active profile
+max honcho disable         # Disable Honcho for the active profile
+max honcho migrate         # Step-by-step migration guide from openclaw-honcho
 ```
 
-## Migrating from `kunomax honcho`
+## Migrating from `max honcho`
 
-If you previously used the standalone `kunomax honcho setup`:
+If you previously used the standalone `max honcho setup`:
 
 1. Your existing configuration (`honcho.json` or `~/.honcho/config.json`) is preserved
 2. Your server-side data (memories, conclusions, user profiles) is intact
 3. Set `memory.provider: honcho` in config.yaml to reactivate
 
-No re-login or re-setup needed. Run `kunomax memory setup` and select "honcho" — the wizard detects your existing config.
+No re-login or re-setup needed. Run `max memory setup` and select "honcho" — the wizard detects your existing config.
 
 ## Full Documentation
 

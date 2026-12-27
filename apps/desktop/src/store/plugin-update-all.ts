@@ -1,4 +1,4 @@
-import type { PluginsManageResult, PluginUpdateAllRow } from '@kunomax/shared'
+import type { PluginsManageResult, PluginUpdateAllRow } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { type GatewayRequest, isCurrentAgentPluginRequest, loadAgentPlugins } from '@/store/agent-plugins'

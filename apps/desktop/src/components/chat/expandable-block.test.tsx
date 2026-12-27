@@ -24,12 +24,12 @@ class TestResizeObserver {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
 })
 
 describe('ExpandableBlock', () => {
   it('shows a non-blocking horizontal cue until a wide block reaches its end', () => {
-    window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    window.document.documentElement.dataset.maxDesktopHost = 'browser'
     vi.stubGlobal('ResizeObserver', TestResizeObserver)
 
     render(

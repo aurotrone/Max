@@ -21,10 +21,10 @@ import zipfile
 def main() -> None:
     repository = Path(__file__).resolve().parents[4]
     temp = Path(sys.argv[1])
-    root = Path(os.environ["KUNOMAX_HOME"]) / "kunomax-agent"
+    root = Path(os.environ["MAX_HOME"]) / "max-agent"
     root.mkdir(parents=True)
     for name in (
-        "kunomax_agent", "kunomax_cli", "kunomax_platform", "kunomax_sdk", "pm", "agent", "tools", "gateway", "tui_gateway",
+        "max_agent", "max_cli", "max_platform", "max_sdk", "pm", "agent", "tools", "gateway", "tui_gateway",
         "cron", "plugins", "utils", "persistence", "session_rules", "browser", "speech", "approval", "bots",
         "terminal_backends",
     ):
@@ -36,7 +36,7 @@ def main() -> None:
     uv = shutil.which("uv")
     assert uv, "real uv must be prepared on PATH"
     sites = [p for p in sys.path if p.endswith("site-packages")]
-    assert sites, "run with the prepared Kunomax Python dependency environment"
+    assert sites, "run with the prepared Max Python dependency environment"
     wheels = temp / "wheels"
     wheels.mkdir()
     dist = "desktop_backend_deps-1.dist-info"
@@ -63,7 +63,7 @@ def main() -> None:
     from pm.lock import Facts
     from pm.store import current_target, tree_digest
     from pm.environments import selected_venv
-    from kunomax_cli._launchers import ensure_install_launchers
+    from max_cli._launchers import ensure_install_launchers
 
     # PM's worker runs on PM's own staged runtime (truststore, ruamel), never on
     # the application interpreter; only the tool acquisition is substituted.
@@ -81,7 +81,7 @@ def main() -> None:
     client.runtime_command = lambda *args, **kwargs: [str(worker_python), "-I", "-c", worker_code]
     pm.sync_venv(explicit=True, project_root=root)
     selected = selected_venv(root)
-    assert selected and selected.is_relative_to(Path(os.environ["KUNOMAX_HOME"]))
+    assert selected and selected.is_relative_to(Path(os.environ["MAX_HOME"]))
     store = paths.store_root()
     entry = store / "python-fixture"
     python = entry / "bin" / "python3"
@@ -89,13 +89,13 @@ def main() -> None:
     python.symlink_to(getattr(sys, "_base_executable", sys.executable))
     Facts(paths.facts_path()).record("python", "fixture", entry.name, {"PATH": [str(python.parent)]},
                                    store, target=current_target(), digest=tree_digest(entry))
-    launchers = ensure_install_launchers(root, root / ".kunomax" / "bin")
+    launchers = ensure_install_launchers(root, root / ".max" / "bin")
     assert launchers
     (root / "desktop_launch_probe.py").write_text(
         "import desktop_backend_proof, json, sys\n"
         "print(json.dumps({'python': sys.executable, 'module': desktop_backend_proof.__file__, "
         "'value': desktop_backend_proof.VALUE}))\n", encoding="utf-8")
-    print(json.dumps({"root": str(root), "launcher": str(root / ".kunomax/bin/kunomax"),
+    print(json.dumps({"root": str(root), "launcher": str(root / ".max/bin/max"),
                       "python": str(python), "selected": str(selected)}))
 
 

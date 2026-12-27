@@ -7,21 +7,21 @@ import { composer, webappLaunchLink, withWebapp, writeProviderHome } from './har
 
 test('HADESK-257: agent Pin to top reorders the Portal sidebar immediately and persists across reload', async () => {
   await withWebapp('agent-pin-order', async (sandbox, provider, browser) => {
-    const analystHome = path.join(sandbox.kunomaxHome, 'profiles', 'analyst')
-    const writerHome = path.join(sandbox.kunomaxHome, 'profiles', 'writer')
+    const analystHome = path.join(sandbox.maxHome, 'profiles', 'analyst')
+    const writerHome = path.join(sandbox.maxHome, 'profiles', 'writer')
     writeProviderHome(analystHome, provider.url)
     writeProviderHome(writerHome, provider.url)
-    fs.writeFileSync(path.join(sandbox.kunomaxHome, 'SOUL.md'), 'General helper for routine tasks.\n')
+    fs.writeFileSync(path.join(sandbox.maxHome, 'SOUL.md'), 'General helper for routine tasks.\n')
     fs.writeFileSync(path.join(analystHome, 'SOUL.md'), 'Focused analyst profile for release audits.\n')
     fs.writeFileSync(path.join(writerHome, 'SOUL.md'), 'Drafting profile for release notes.\n')
 
     const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1280, height: 860 } })
     await context.addInitScript(() => {
       localStorage.setItem(
-        'kunomax.desktop.guidance.v1',
+        'max.desktop.guidance.v1',
         JSON.stringify({ firstTimeSplash: 'seen', renameSplash: 'not_applicable' })
       )
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     try {
@@ -30,8 +30,8 @@ test('HADESK-257: agent Pin to top reorders the Portal sidebar immediately and p
       await expect(composer(page)).toBeVisible({ timeout: 120_000 })
 
       const agentNames = page.locator('[data-slot="agent-group"] .portal-agent-name')
-      const initialOrder = ['analyst', 'Kunomax', 'writer']
-      const pinnedOrder = ['writer', 'analyst', 'Kunomax']
+      const initialOrder = ['analyst', 'Max', 'writer']
+      const pinnedOrder = ['writer', 'analyst', 'Max']
 
       await expect(agentNames).toHaveText(initialOrder, { timeout: 60_000 })
 

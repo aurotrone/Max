@@ -17,7 +17,7 @@ const rfbs = vi.hoisted(
   () => [] as Array<{ target: HTMLElement; viewOnly: boolean; clipboardPasteFrom: (text: string) => void }>
 )
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { useStore } = await import('@nanostores/react')
   const { onGatewayEvent } = await import('../../contrib/events')
 
@@ -86,7 +86,7 @@ const bot: RosterRow = { name: 'default' }
 // which is what makes this viewer the lease holder (`iHold`) and puts `client.viewOnly = false`.
 const status: DisplayStatus = {
   profile: 'default',
-  profile_key: '/home/kunomax/.kunomax',
+  profile_key: '/home/max/.max',
   supported: true,
   installed: true,
   missing: [],

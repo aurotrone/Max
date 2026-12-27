@@ -7,7 +7,7 @@
     "config-settings-configyaml": "config-配置项configyaml"
   },
   "/developer-guide/gateway-internals": {
-    "kunomax-gateway-attach": null,
+    "max-gateway-attach": null,
     "multiplexed-profiles": null
   },
   "/developer-guide/plugins": {
@@ -44,7 +44,7 @@
   "/guides/operate-teams-meeting-pipeline": {
     "automating-subscription-renewal-required-for-production": "自动化订阅续期生产环境必须配置"
   },
-  "/guides/run-kunomax-with-nous-portal": {
+  "/guides/run-max-with-nous-portal": {
     "troubleshooting": "故障排查"
   },
   "/guides/tips": {
@@ -69,13 +69,13 @@
   },
   "/reference/cli-commands": {
     "--keep-host-replace-an-agent-but-keep-its-hosts-setup": null,
-    "kunomax-connectors": null,
-    "kunomax-webapp-password": null
+    "max-connectors": null,
+    "max-webapp-password": null
   },
   "/reference/environment-variables": {
     "microsoft-graph-teams-meetings": "microsoft-graphteams-会议",
     "nemo-relay": null,
-    "web-dashboard--kunomax-desktop": null
+    "web-dashboard--max-desktop": null
   },
   "/reference/faq": {
     "is-my-data-sent-anywhere": "我的数据会被发送到哪里",
@@ -207,7 +207,7 @@
   "/user-guide/features/web-dashboard": {
     "authentication-gated-mode": null,
     "chat": "chat聊天",
-    "connecting-kunomax-desktop-to-a-remote-backend": null
+    "connecting-max-desktop-to-a-remote-backend": null
   },
   "/user-guide/features/web-search": {
     "option-a--self-host-with-docker-recommended": "方案-a--使用-docker-自托管推荐"

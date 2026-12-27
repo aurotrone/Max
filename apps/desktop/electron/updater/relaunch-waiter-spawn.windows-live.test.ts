@@ -106,7 +106,7 @@ const { startRelaunchWaiter } = require(${JSON.stringify(bundle)});
       }
 
       const stage = fs.readFileSync(completed + '.stage', 'utf8').trim()
-      expect(path.basename(stage)).toMatch(/^kunomax-relaunch-/)
+      expect(path.basename(stage)).toMatch(/^max-relaunch-/)
       expect(fs.existsSync(stage), `${stage} is left behind`).toBe(false)
     } finally {
       if (fs.existsSync(completed + '.pid')) {

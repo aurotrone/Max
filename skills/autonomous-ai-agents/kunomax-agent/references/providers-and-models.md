@@ -1,8 +1,8 @@
 # Providers & Model Aliases
 
-Set via `kunomax model` (picker) or `kunomax setup`. 35+ provider profiles ship as
+Set via `max model` (picker) or `max setup`. 35+ provider profiles ship as
 plugins under `plugins/model-providers/`; user plugins of the same name override.
-Full docs: https://kunomax.cc.cd/docs/integrations/providers
+Full docs: https://max.cc.cd/docs/integrations/providers
 
 ### Providers
 
@@ -10,10 +10,10 @@ Full docs: https://kunomax.cc.cd/docs/integrations/providers
 |----------|------|----------------|
 | openrouter | API key | `OPENROUTER_API_KEY` |
 | anthropic | API key | `ANTHROPIC_API_KEY` (also `CLAUDE_CODE_OAUTH_TOKEN`) |
-| nous | OAuth device code | `kunomax auth add nous` (or `NOUS_API_KEY`) |
-| openai-codex | OAuth | `kunomax auth add openai-codex` |
+| nous | OAuth device code | `max auth add nous` (or `NOUS_API_KEY`) |
+| openai-codex | OAuth | `max auth add openai-codex` |
 | qwen-oauth | OAuth (discontinued) | Existing `~/.qwen/oauth_creds.json` only; new users pick `alibaba-token-plan`, `alibaba-coding-plan` or `alibaba` |
-| minimax-oauth | OAuth | `kunomax auth add minimax-oauth` |
+| minimax-oauth | OAuth | `max auth add minimax-oauth` |
 | gemini | API key | `GOOGLE_API_KEY` or `GEMINI_API_KEY` |
 | xai | API key | `XAI_API_KEY` (SuperGrok OAuth also supported) |
 | deepseek | API key | `DEEPSEEK_API_KEY` |
@@ -27,15 +27,15 @@ Full docs: https://kunomax.cc.cd/docs/integrations/providers
 | bedrock / vertex / azure-foundry | Cloud SDK / key | AWS SDK creds / Vertex ADC / `AZURE_FOUNDRY_API_KEY` |
 | custom | Config | `model.base_url` + `model.api_key` in config.yaml |
 
-GitHub Copilot (`copilot`, `copilot-acp`) is a labs plugin, not core: `kunomax plugins install github-copilot`, then `kunomax auth add copilot` (https://github.com/aurotrone/kunomax-labs-plugins/tree/main/github-copilot).
+GitHub Copilot (`copilot`, `copilot-acp`) is a labs plugin, not core: `max plugins install github-copilot`, then `max auth add copilot` (https://github.com/aurotrone/max-labs-plugins/tree/main/github-copilot).
 
-Multiple credentials per provider pool and rotate automatically (`kunomax auth`).
-Fallback chain when the primary fails: `kunomax fallback add|remove|list`.
+Multiple credentials per provider pool and rotate automatically (`max auth`).
+Fallback chain when the primary fails: `max fallback add|remove|list`.
 
 ### User-defined model aliases
 
 Work with `/model <name>` in CLI and every gateway platform. Resolved by
-`kunomax_cli/model_switch.py::resolve_alias()`; user aliases are checked BEFORE
+`max_cli/model_switch.py::resolve_alias()`; user aliases are checked BEFORE
 the built-in table, so a user `sonnet`/`grok` shadows the built-in.
 
 ```yaml
@@ -55,7 +55,7 @@ model_aliases:
     key_env: THETA_API_KEY        # or: api_key: "${THETA_API_KEY}"
 
 # Short form ("provider/model"), also via CLI:
-#   kunomax config set model.aliases.fav openrouter/anthropic/claude-sonnet-4.6
+#   max config set model.aliases.fav openrouter/anthropic/claude-sonnet-4.6
 model:
   aliases:
     fav: openrouter/anthropic/claude-sonnet-4.6

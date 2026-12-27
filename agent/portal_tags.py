@@ -1,8 +1,8 @@
 """Centralized Nous Portal request tags.
 
-Every Kunomax request to the Nous Portal (main loop, auxiliary client, fallback
+Every Max request to the Nous Portal (main loop, auxiliary client, fallback
 paths) must carry the same product-attribution tags, sent in OpenAI-compatible
-``extra_body['tags']``: ``["product=kunomax-agent", "client=kunomax-client-v<base_version>"]``.
+``extra_body['tags']``: ``["product=max-agent", "client=max-client-v<base_version>"]``.
 The value comes from the canonical runtime identity's base version so build
 provenance never leaks into this compatibility tag.
 """
@@ -26,7 +26,7 @@ _conversation_id: ContextVar[Optional[str]] = ContextVar("nous_portal_conversati
 # chat (``prompt_cache_scope.declared_conversation_scope``). Only that declared value
 # is published; unset means consumers fall back to the conversation id, so delegate
 # trees keep sharing their parent's sticky key.
-_affinity_scope: ContextVar[Optional[str]] = ContextVar("kunomax_affinity_scope", default=None)
+_affinity_scope: ContextVar[Optional[str]] = ContextVar("max_affinity_scope", default=None)
 
 
 def _reset_var(var: ContextVar, token) -> None:
@@ -70,10 +70,10 @@ def get_conversation_context() -> Optional[str]:
     return _conversation_id.get()
 
 
-def kunomax_client_tag() -> str:
-    """``client=kunomax-client-v<MAJOR>.<MINOR>.<PATCH>`` from canonical runtime identity."""
-    from kunomax_cli.version_info import get_version_info
-    return f"client=kunomax-client-v{get_version_info().base_version}"
+def max_client_tag() -> str:
+    """``client=max-client-v<MAJOR>.<MINOR>.<PATCH>`` from canonical runtime identity."""
+    from max_cli.version_info import get_version_info
+    return f"client=max-client-v{get_version_info().base_version}"
 
 
 def conversation_tag(session_id: str) -> str:
@@ -88,7 +88,7 @@ def nous_portal_tags(session_id: str | None = None) -> list[str]:
     The ambient conversation context (lineage ROOT id) wins over the explicit
     ``session_id``, a fallback for callers outside any agent turn.
     """
-    tags = ["product=kunomax-agent", kunomax_client_tag()]
+    tags = ["product=max-agent", max_client_tag()]
     effective = get_conversation_context() or session_id
     if effective:
         tags.append(conversation_tag(effective))

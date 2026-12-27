@@ -1,23 +1,23 @@
 import { QueryObserver } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 
 // A connection switch must leave every profile-scoped query refetched against
 // the NEW gateway — see the $activeConnectionId.listen comment in
 // store/connections.ts for why the switch's own wipe is not enough.
 //
 // Real store chain (store/gateway + store/profile + store/connections), only
-// the KunomaxGateway socket class stubbed — same harness as
+// the MaxGateway socket class stubbed — same harness as
 // plugin-socket-scope.test.ts.
 
-vi.mock('@/kunomax', async importOriginal => {
+vi.mock('@/max', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>()
 
   return {
     ...actual,
     // Stub only the socket class so gateway activations don't dial real WS.
-    KunomaxGateway: class {
+    MaxGateway: class {
       connectionState = 'closed'
       connect = async (_wsUrl: string): Promise<void> => {
         this.connectionState = 'open'
@@ -39,7 +39,7 @@ const { $activeGatewayProfile } = await import('@/store/profile')
 const { selectConnection, setConnectionsRegistry, _resetConnectionsForTests } = await import('@/store/connections')
 const { setConnection } = await import('@/store/session')
 
-const conn = (over: Partial<KunomaxConnection> = {}): KunomaxConnection =>
+const conn = (over: Partial<MaxConnection> = {}): MaxConnection =>
   ({
     authMode: 'oauth',
     baseUrl: 'https://pool.invalid',
@@ -47,7 +47,7 @@ const conn = (over: Partial<KunomaxConnection> = {}): KunomaxConnection =>
     token: 'fake-test-token',
     wsUrl: 'wss://pool.invalid/api/ws?token=fake-test-token',
     ...over
-  }) as KunomaxConnection
+  }) as MaxConnection
 
 const registry = {
   connections: [
@@ -65,7 +65,7 @@ describe('connection-switch query invalidation', () => {
 
   beforeEach(() => {
     vi.stubGlobal('window', {
-      kunomaxDesktop: {
+      maxDesktop: {
         api: vi.fn(async () => ({})),
         connections: {
           list: vi.fn(async () => registry),
@@ -108,7 +108,7 @@ describe('connection-switch query invalidation', () => {
 
   it('refetches connection-scoped queries against the NEW gateway after a switch', async () => {
     // One active profile-scoped query whose connection tag is read at queryFn
-    // time, which is what pluginRest → kunomaxApi does.
+    // time, which is what pluginRest → maxApi does.
     observer = new QueryObserver(queryClient, {
       queryKey: ['kanban', 'boards'],
       queryFn: async () => {

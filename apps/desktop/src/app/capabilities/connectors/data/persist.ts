@@ -1,4 +1,4 @@
-import { type ProfileScope, profileScopeKey } from '@/kunomax'
+import { type ProfileScope, profileScopeKey } from '@/max'
 import { queryClient } from '@/lib/query-client'
 import { readJson, writeJson } from '@/lib/storage'
 import { $freeTierStatus } from '@/store/free-tier'
@@ -11,9 +11,9 @@ export type PersistedRead = 'servers' | ConnectorRead
 
 const persists = (read: PersistedRead): boolean => read === 'servers' || CONNECTOR_LIFETIMES[read].persist
 
-const STORAGE_PREFIX = 'kunomax.connectors.v4.'
+const STORAGE_PREFIX = 'max.connectors.v4.'
 
-const IDENTITY_KEY = 'kunomax.connectors.identity.v4'
+const IDENTITY_KEY = 'max.connectors.identity.v4'
 
 const PERSIST_MAX_BYTES = 256 * 1024
 

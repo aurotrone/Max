@@ -41,7 +41,7 @@ vi.mock('@/store/profile', () => ({
 }))
 
 it('reports single profile changes to main and never pushes its whole map', async () => {
-  localStorage.setItem('kunomax.desktop.lastProfileByConnection', JSON.stringify({ homelab: 'work', 'work-vps': 'ops' }))
+  localStorage.setItem('max.desktop.lastProfileByConnection', JSON.stringify({ homelab: 'work', 'work-vps': 'ops' }))
 
   const profile = {
     importConnections: vi.fn(async () => undefined),
@@ -50,7 +50,7 @@ it('reports single profile changes to main and never pushes its whole map', asyn
     rememberConnections: vi.fn(async () => undefined)
   }
 
-  ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { profile }
+  ;(window as { maxDesktop?: unknown }).maxDesktop = { profile }
 
   const { _resetConnectionsForTests, initializeConnectionsRegistry } = await import('./connections')
 
@@ -72,5 +72,5 @@ it('reports single profile changes to main and never pushes its whole map', asyn
   expect(profile.rememberConnection).toHaveBeenCalledTimes(1)
   expect(profile.rememberConnections).not.toHaveBeenCalled()
 
-  delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as { maxDesktop?: unknown }).maxDesktop
 })

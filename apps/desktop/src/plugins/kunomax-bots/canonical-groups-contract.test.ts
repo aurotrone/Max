@@ -3,10 +3,10 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import type { captureGroupRequests } from './canonical-group-contract-test-utils'
 
 const doubles = vi.hoisted(() => ({ request: vi.fn(), capture: undefined as ReturnType<typeof captureGroupRequests> | undefined }))
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { captureGroupRequests } = await import('./canonical-group-contract-test-utils')
   doubles.capture = captureGroupRequests(doubles.request)
-  return { host: { requestProfile: doubles.capture.request }, randomUuid: (await import('@kunomax/shared')).randomUuid }
+  return { host: { requestProfile: doubles.capture.request }, randomUuid: (await import('@max/shared')).randomUuid }
 })
 
 import {

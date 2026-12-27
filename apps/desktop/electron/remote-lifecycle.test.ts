@@ -20,15 +20,15 @@ import {
   fingerprintToken,
   isForwardBindCollision,
   isLockfileSkew,
-  listRemoteKunomaxProfiles,
-  locateKunomax,
+  listRemoteMaxProfiles,
+  locateMax,
   LOCKFILE_SCHEMA_VERSION,
   lockfilePath,
   MIN_READY_TIMEOUT_MS,
   openForward,
   ownershipDirectory,
   pidIsOurDashboard,
-  probeKunomaxVersion,
+  probeMaxVersion,
   probeRemotePlatform,
   PROTOCOL_VERSION,
   readLockfile,
@@ -78,8 +78,8 @@ function ownedLock(over: any = {}) {
     pid: 333,
     port: 40000,
     profile: '',
-    kunomaxPath: '~/.local/bin/kunomax',
-    kunomaxHome: '~/.kunomax',
+    maxPath: '~/.local/bin/max',
+    maxHome: '~/.max',
     logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE),
     tokenFingerprint: fingerprintToken('stored-token'),
     startedAt: '2026-07-14T00:00:00.000Z',
@@ -88,7 +88,7 @@ function ownedLock(over: any = {}) {
   }
 }
 
-test('POSIX relaunch gate refuses live and uncertain install markers without executing Kunomax', async () => {
+test('POSIX relaunch gate refuses live and uncertain install markers without executing Max', async () => {
   for (const observation of ['LIVE:4242', 'UNCERTAIN']) {
     const calls: string[] = []
 
@@ -100,11 +100,11 @@ test('POSIX relaunch gate refuses live and uncertain install markers without exe
           return 'Linux\nx86_64\n'
         }
 
-        if (command.includes('KUNOMAX_HOME')) {
-          return '/home/alice/.kunomax\n'
+        if (command.includes('MAX_HOME')) {
+          return '/home/alice/.max\n'
         }
 
-        if (command.includes('.kunomax-update-in-progress')) {
+        if (command.includes('.max-update-in-progress')) {
           return observation
         }
 
@@ -134,8 +134,8 @@ test('POSIX relaunch gate permits absent/dead markers and normalizes named-profi
     }
   }
 
-  await assertRemoteInstallUpdateClear(ssh, '/home/alice/.kunomax/profiles/research')
-  assert.ok(commands[0].endsWith(" '/home/alice/.kunomax/.kunomax-update-in-progress'"), commands[0].slice(-80))
+  await assertRemoteInstallUpdateClear(ssh, '/home/alice/.max/profiles/research')
+  assert.ok(commands[0].endsWith(" '/home/alice/.max/.max-update-in-progress'"), commands[0].slice(-80))
 })
 
 test('POSIX relaunch gate rechecks after token upload immediately before process creation', async () => {
@@ -150,11 +150,11 @@ test('POSIX relaunch gate rechecks after token upload immediately before process
         return 'Linux\nx86_64\n'
       }
 
-      if (command.includes('KUNOMAX_HOME')) {
-        return '/home/alice/.kunomax\n'
+      if (command.includes('MAX_HOME')) {
+        return '/home/alice/.max\n'
       }
 
-      if (command.includes('.kunomax-update-in-progress')) {
+      if (command.includes('.max-update-in-progress')) {
         markerChecks += 1
 
         return markerChecks >= 3 ? 'LIVE:4242' : 'CLEAR'
@@ -193,7 +193,7 @@ test('POSIX relaunch gate rechecks after token upload immediately before process
 
 test('readRemoteInstallId reads the backend identity without spawning a dashboard or minting one', async () => {
   const ssh = fakeSsh([
-    [/KUNOMAX_HOME/, '/Users/zillajr/.kunomax\n'],
+    [/MAX_HOME/, '/Users/zillajr/.max\n'],
     [/cat .*install_id/, '0f8a1c2b3d4e5f60718293a4b5c6d7e8\n']
   ])
 
@@ -209,13 +209,13 @@ test('readRemoteInstallId reports the INSTALL root id for a profile-pinned home'
   // The whole point of the id: two ssh connections to one machine — one pinned at a profile,
   // one at the root — must report the SAME backend so their roster rows collapse.
   const pinned = fakeSsh([
-    [/KUNOMAX_HOME/, '/Users/zillajr/.kunomax/profiles/dixie\n'],
+    [/MAX_HOME/, '/Users/zillajr/.max/profiles/dixie\n'],
     [/cat .*install_id/, '0f8a1c2b3d4e5f60718293a4b5c6d7e8\n']
   ])
 
   assert.equal(await readRemoteInstallId(pinned), '0f8a1c2b3d4e5f60718293a4b5c6d7e8')
   assert.equal(
-    pinned.calls.some(cmd => cmd.includes('/Users/zillajr/.kunomax/install_id')),
+    pinned.calls.some(cmd => cmd.includes('/Users/zillajr/.max/install_id')),
     true
   )
   assert.equal(
@@ -227,7 +227,7 @@ test('readRemoteInstallId reports the INSTALL root id for a profile-pinned home'
 test('readRemoteInstallId reports no id rather than a bad one', async () => {
   for (const payload of ['', 'not-an-id\n', 'ABCDEF\n', '0f8a1c2b3d4e5f60718293a4b5c6d7e8extra\n']) {
     const ssh = fakeSsh([
-      [/KUNOMAX_HOME/, '/Users/zillajr/.kunomax\n'],
+      [/MAX_HOME/, '/Users/zillajr/.max\n'],
       [/cat .*install_id/, payload]
     ])
 
@@ -237,24 +237,24 @@ test('readRemoteInstallId reports no id rather than a bad one', async () => {
   }
 })
 
-test('listRemoteKunomaxProfiles inventories Mini-style profile dirs without spawning a dashboard', async () => {
+test('listRemoteMaxProfiles inventories Mini-style profile dirs without spawning a dashboard', async () => {
   const ssh = fakeSsh([
-    [/KUNOMAX_HOME/, '/Users/zillajr/.kunomax\n'],
+    [/MAX_HOME/, '/Users/zillajr/.max\n'],
     [/ls -1/, 'bob\ndixie\ngoose\nrambo\nbob.rollback-old\n']
   ])
 
-  assert.deepEqual(await listRemoteKunomaxProfiles(ssh), ['default', 'bob', 'dixie', 'goose', 'rambo'])
+  assert.deepEqual(await listRemoteMaxProfiles(ssh), ['default', 'bob', 'dixie', 'goose', 'rambo'])
   assert.equal(
     ssh.calls.some(cmd => cmd.includes('serve') || cmd.includes('dashboard')),
     false
   )
 })
 
-test('listRemoteKunomaxProfiles rejects a hostile KUNOMAX_HOME', async () => {
-  const ssh = fakeSsh([[/KUNOMAX_HOME/, '/tmp/x; echo pwned\n']])
+test('listRemoteMaxProfiles rejects a hostile MAX_HOME', async () => {
+  const ssh = fakeSsh([[/MAX_HOME/, '/tmp/x; echo pwned\n']])
 
   await assert.rejects(
-    () => listRemoteKunomaxProfiles(ssh),
+    () => listRemoteMaxProfiles(ssh),
     (err: any) => {
       assert.equal(err.kind, 'unsafe-path')
 
@@ -267,94 +267,94 @@ test('listRemoteKunomaxProfiles rejects a hostile KUNOMAX_HOME', async () => {
   )
 })
 
-test('locateKunomax prefers the explicit profile path when executable', async () => {
-  const ssh = fakeSsh([[/\[ -x .*\/opt\/kunomax/, 'OK']])
-  assert.equal(await locateKunomax(ssh, '/opt/kunomax'), '/opt/kunomax')
+test('locateMax prefers the explicit profile path when executable', async () => {
+  const ssh = fakeSsh([[/\[ -x .*\/opt\/max/, 'OK']])
+  assert.equal(await locateMax(ssh, '/opt/max'), '/opt/max')
 })
 
-test('locateKunomax throws (no silent fallback) when an EXPLICIT path is not executable', async () => {
+test('locateMax throws (no silent fallback) when an EXPLICIT path is not executable', async () => {
   // command -v WOULD find a different install, but an explicit path must not
-  // silently fall back to it — that is the "connected to the wrong kunomax" bug.
+  // silently fall back to it — that is the "connected to the wrong max" bug.
   const ssh = fakeSsh([
-    [/command -v kunomax/, '/home/u/.local/bin/kunomax\n'],
-    [/\[ -x .*\.local\/bin\/kunomax/, 'OK']
+    [/command -v max/, '/home/u/.local/bin/max\n'],
+    [/\[ -x .*\.local\/bin\/max/, 'OK']
   ])
 
   await assert.rejects(
-    () => locateKunomax(ssh, '/bad/path/kunomax'),
+    () => locateMax(ssh, '/bad/path/max'),
     (err: any) => {
-      assert.equal(err.kind, 'kunomax-not-found')
-      assert.match(err.message, /\/bad\/path\/kunomax/)
+      assert.equal(err.kind, 'max-not-found')
+      assert.match(err.message, /\/bad\/path\/max/)
 
       return true
     }
   )
 })
 
-test('locateKunomax falls back to the login-shell command -v probe', async () => {
+test('locateMax falls back to the login-shell command -v probe', async () => {
   const ssh = fakeSsh([
-    [/command -v kunomax/, '/home/u/.local/bin/kunomax\n'],
-    [/\[ -x .*\.local\/bin\/kunomax/, 'OK']
+    [/command -v max/, '/home/u/.local/bin/max\n'],
+    [/\[ -x .*\.local\/bin\/max/, 'OK']
   ])
 
-  assert.equal(await locateKunomax(ssh, ''), '/home/u/.local/bin/kunomax')
+  assert.equal(await locateMax(ssh, ''), '/home/u/.local/bin/max')
 })
 
-test('locateKunomax preserves an installer wrapper instead of resolving its interpreter', async () => {
-  // install.sh venv mode writes: exec "$KUNOMAX_BIN" "$KUNOMAX_ENTRYPOINT" "$@",
-  // where $KUNOMAX_BIN is the venv python. The old canonicalization returned
+test('locateMax preserves an installer wrapper instead of resolving its interpreter', async () => {
+  // install.sh venv mode writes: exec "$MAX_BIN" "$MAX_ENTRYPOINT" "$@",
+  // where $MAX_BIN is the venv python. The old canonicalization returned
   // that interpreter, so `<python> --version` printed "Python x.y.z" and
   // `<python> serve --help` failed outright (#74411). The wrapper itself is
   // executable and forwards args correctly — return it untouched.
   const ssh = fakeSsh([
-    [/command -v kunomax/, '/home/u/.local/bin/kunomax\n'],
-    [/\[ -x .*\.local\/bin\/kunomax/, 'OK'],
+    [/command -v max/, '/home/u/.local/bin/max\n'],
+    [/\[ -x .*\.local\/bin\/max/, 'OK'],
     // If the removed python3 wrapper-parser were ever reintroduced, this rule
     // would reward it with an interpreter path and the assertions below fail.
-    [/python3 -c/, '/home/u/.kunomax/kunomax-agent/venv/bin/python\n']
+    [/python3 -c/, '/home/u/.max/max-agent/venv/bin/python\n']
   ])
 
-  assert.equal(await locateKunomax(ssh, ''), '/home/u/.local/bin/kunomax')
+  assert.equal(await locateMax(ssh, ''), '/home/u/.local/bin/max')
   assert.ok(
     !ssh.calls.some(cmd => cmd.includes('python3 -c')),
-    'locateKunomax must not shell out to a python3 parser to rewrite the launcher'
+    'locateMax must not shell out to a python3 parser to rewrite the launcher'
   )
 })
 
-test('locateKunomax returns an explicit remoteKunomaxPath unchanged', async () => {
-  // The override half of #74411: an explicit remoteKunomaxPath pointing at a
+test('locateMax returns an explicit remoteMaxPath unchanged', async () => {
+  // The override half of #74411: an explicit remoteMaxPath pointing at a
   // wrapper was also canonicalized to its interpreter, so overriding to
-  // ~/.local/bin/kunomax changed nothing for affected users.
+  // ~/.local/bin/max changed nothing for affected users.
   const ssh = fakeSsh([
-    [/\[ -x .*\.local\/bin\/kunomax/, 'OK'],
-    [/python3 -c/, '/home/u/.kunomax/kunomax-agent/venv/bin/python\n']
+    [/\[ -x .*\.local\/bin\/max/, 'OK'],
+    [/python3 -c/, '/home/u/.max/max-agent/venv/bin/python\n']
   ])
 
-  assert.equal(await locateKunomax(ssh, '~/.local/bin/kunomax'), '~/.local/bin/kunomax')
-  assert.ok(!ssh.calls.some(cmd => cmd.includes('python3 -c')), 'an explicit remoteKunomaxPath must never be rewritten')
+  assert.equal(await locateMax(ssh, '~/.local/bin/max'), '~/.local/bin/max')
+  assert.ok(!ssh.calls.some(cmd => cmd.includes('python3 -c')), 'an explicit remoteMaxPath must never be rewritten')
 })
 
-test('locateKunomax falls back to ~/.local/bin/kunomax when the login-shell probe misses', async () => {
+test('locateMax falls back to ~/.local/bin/max when the login-shell probe misses', async () => {
   // ~/.local/bin is the non-root installer's command location (scripts/install.sh).
   const ssh = fakeSsh([
-    [/command -v kunomax/, ''],
-    [/\[ -x .*\.local\/bin\/kunomax/, 'OK']
+    [/command -v max/, ''],
+    [/\[ -x .*\.local\/bin\/max/, 'OK']
   ])
 
-  assert.equal(await locateKunomax(ssh, ''), '~/.local/bin/kunomax')
+  assert.equal(await locateMax(ssh, ''), '~/.local/bin/max')
 })
 
-test('locateKunomax tries the conventional venv path last', async () => {
-  const ssh = fakeSsh([[/\[ -x .*venv\/bin\/kunomax/, 'OK']])
-  assert.equal(await locateKunomax(ssh, ''), '~/.kunomax/kunomax-agent/venv/bin/kunomax')
+test('locateMax tries the conventional venv path last', async () => {
+  const ssh = fakeSsh([[/\[ -x .*venv\/bin\/max/, 'OK']])
+  assert.equal(await locateMax(ssh, ''), '~/.max/max-agent/venv/bin/max')
 })
 
-test('locateKunomax throws a kunomax-not-found error with an install hint', async () => {
+test('locateMax throws a max-not-found error with an install hint', async () => {
   const ssh = fakeSsh([]) // nothing is executable
   await assert.rejects(
-    () => locateKunomax(ssh, ''),
+    () => locateMax(ssh, ''),
     (err: any) => {
-      assert.equal(err.kind, 'kunomax-not-found')
+      assert.equal(err.kind, 'max-not-found')
       assert.match(err.message, /install/i)
 
       return true
@@ -362,13 +362,13 @@ test('locateKunomax throws a kunomax-not-found error with an install hint', asyn
   )
 })
 
-test('locateKunomax uses a login shell for the command -v probe', async () => {
+test('locateMax uses a login shell for the command -v probe', async () => {
   const ssh = fakeSsh([
-    [/command -v kunomax/, '/x/kunomax'],
+    [/command -v max/, '/x/max'],
     [/\[ -x/, 'OK']
   ])
 
-  await locateKunomax(ssh, '')
+  await locateMax(ssh, '')
   assert.ok(
     ssh.calls.some(c => /bash -lc/.test(c)),
     'must probe in a login shell (PATH pitfall)'
@@ -398,9 +398,9 @@ test('probeRemotePlatform rejects unsupported remote platforms', async () => {
 })
 
 test('ownership paths are isolated by ownership ID and spawn nonce', () => {
-  assert.equal(ownershipDirectory(OWNERSHIP_ID), `~/.kunomax/desktop-ssh/${OWNERSHIP_ID}`)
-  assert.equal(lockfilePath(OWNERSHIP_ID), `~/.kunomax/desktop-ssh/${OWNERSHIP_ID}/backend.lock.json`)
-  assert.equal(spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE), `~/.kunomax/desktop-ssh/${OWNERSHIP_ID}/${SPAWN_NONCE}.log`)
+  assert.equal(ownershipDirectory(OWNERSHIP_ID), `~/.max/desktop-ssh/${OWNERSHIP_ID}`)
+  assert.equal(lockfilePath(OWNERSHIP_ID), `~/.max/desktop-ssh/${OWNERSHIP_ID}/backend.lock.json`)
+  assert.equal(spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE), `~/.max/desktop-ssh/${OWNERSHIP_ID}/${SPAWN_NONCE}.log`)
 })
 
 test('readLockfile returns null ONLY for a missing/empty lockfile', async () => {
@@ -531,24 +531,24 @@ test('metadata and process proof transport failures remain indeterminate', async
     (error: any) => error.kind === 'transient-transport-error'
   )
   await assert.rejects(
-    () => pidIsOurDashboard(fakeSsh([[/print\("OWNED"/, failure]]), 5, SPAWN_NONCE, '/x/kunomax'),
+    () => pidIsOurDashboard(fakeSsh([[/print\("OWNED"/, failure]]), 5, SPAWN_NONCE, '/x/max'),
     (error: any) => error.kind === 'transient-transport-error'
   )
 })
 
 test('pidIsOurDashboard requires the exact serve ownership nonce', async () => {
-  const ours = `/x/kunomax serve --isolated --ssh-owner-nonce ${SPAWN_NONCE}`
-  assert.equal(await pidIsOurDashboard(fakeSsh([[/print\("OWNED"/, 'OWNED\n']]), 5, SPAWN_NONCE, '/x/kunomax'), true)
+  const ours = `/x/max serve --isolated --ssh-owner-nonce ${SPAWN_NONCE}`
+  assert.equal(await pidIsOurDashboard(fakeSsh([[/print\("OWNED"/, 'OWNED\n']]), 5, SPAWN_NONCE, '/x/max'), true)
   assert.equal(
     await pidIsOurDashboard(
       fakeSsh([[/print\("OWNED"/, command => (command.includes('fedcba9876543210') ? 'FOREIGN\n' : 'OWNED\n')]]),
       5,
       'fedcba9876543210',
-      '/x/kunomax'
+      '/x/max'
     ),
     false
   )
-  assert.equal(await pidIsOurDashboard(fakeSsh([[/print\("OWNED"/, 'FOREIGN\n']]), 5, SPAWN_NONCE, '/x/kunomax'), false)
+  assert.equal(await pidIsOurDashboard(fakeSsh([[/print\("OWNED"/, 'FOREIGN\n']]), 5, SPAWN_NONCE, '/x/max'), false)
 })
 
 test('pidIsOurDashboard accepts the venv entrypoint an installer wrapper execs into', async () => {
@@ -566,10 +566,10 @@ test('pidIsOurDashboard accepts the venv entrypoint an installer wrapper execs i
   ])
 
   assert.equal(
-    await pidIsOurDashboard(ssh, 5, SPAWN_NONCE, '~/.local/bin/kunomax', '/Users/cd9c/.kunomax', OWNERSHIP_ID, 'ops'),
+    await pidIsOurDashboard(ssh, 5, SPAWN_NONCE, '~/.local/bin/max', '/Users/cd9c/.max', OWNERSHIP_ID, 'ops'),
     true
   )
-  assert.match(ownershipProbe, /kunomax-agent.*venv.*bin.*kunomax/)
+  assert.match(ownershipProbe, /max-agent.*venv.*bin.*max/)
   assert.match(ownershipProbe, /desktop-ssh.*0123456789abcdef\.token/)
   assert.match(ownershipProbe, /expected_profile=.*ops/)
 })
@@ -578,15 +578,15 @@ test.skipIf(process.platform === 'win32')(
   'pidIsOurDashboard recognizes an installer wrapper after it execs python + entrypoint',
   async (): Promise<void> => {
     const shell: string = (await exec('command -v bash', { shell: 'bash' })).stdout.trim()
-    const temp: string = await mkdtemp(path.join(os.tmpdir(), 'kunomax wrapper ownership '))
+    const temp: string = await mkdtemp(path.join(os.tmpdir(), 'max wrapper ownership '))
     const installDir = path.join(temp, 'install dir')
     const venvBin = path.join(installDir, 'venv', 'bin')
     const pythonLink = path.join(venvBin, 'python')
-    const entrypoint = path.join(installDir, 'kunomax')
-    const launcher = path.join(temp, 'kunomax launcher')
+    const entrypoint = path.join(installDir, 'max')
+    const launcher = path.join(temp, 'max launcher')
     const python: string = (await exec('command -v python3', { shell })).stdout.trim()
     const tokenPath: string = path.join(temp, spawnTokenPath(OWNERSHIP_ID, SPAWN_NONCE).replace(/^~\//, ''))
-    const env: NodeJS.ProcessEnv = { ...process.env, HOME: temp, KUNOMAX_HOME: temp }
+    const env: NodeJS.ProcessEnv = { ...process.env, HOME: temp, MAX_HOME: temp }
 
     await mkdir(venvBin, { recursive: true })
     await symlink(python, pythonLink)
@@ -638,7 +638,7 @@ test.skipIf(process.platform === 'win32')(
     try {
       assert.equal(await waitForEntrypoint(child), true, 'wrapper must exec into the fake installer entrypoint')
       assert.equal(
-        await pidIsOurDashboard(ssh, child.pid, SPAWN_NONCE, launcher, '/unrelated/kunomax-home', OWNERSHIP_ID, 'ops'),
+        await pidIsOurDashboard(ssh, child.pid, SPAWN_NONCE, launcher, '/unrelated/max-home', OWNERSHIP_ID, 'ops'),
         true
       )
       assert.equal(
@@ -647,7 +647,7 @@ test.skipIf(process.platform === 'win32')(
           child.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/kunomax-home',
+          '/unrelated/max-home',
           'fedcba9876543210fedcba9876543210',
           'ops'
         ),
@@ -659,7 +659,7 @@ test.skipIf(process.platform === 'win32')(
           child.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/kunomax-home',
+          '/unrelated/max-home',
           OWNERSHIP_ID,
           'wrong-profile'
         ),
@@ -675,7 +675,7 @@ test.skipIf(process.platform === 'win32')(
           misplacedIsolated.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/kunomax-home',
+          '/unrelated/max-home',
           OWNERSHIP_ID,
           'ops'
         ),
@@ -700,7 +700,7 @@ test.skipIf(process.platform === 'win32')(
           conflictingProfile.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/kunomax-home',
+          '/unrelated/max-home',
           OWNERSHIP_ID,
           'ops'
         ),
@@ -717,7 +717,7 @@ test.skipIf(process.platform === 'win32')(
           serveNamedProfile.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/kunomax-home',
+          '/unrelated/max-home',
           OWNERSHIP_ID,
           'serve'
         ),
@@ -730,7 +730,7 @@ test.skipIf(process.platform === 'win32')(
           serveNamedProfile.pid,
           SPAWN_NONCE,
           launcher,
-          '/unrelated/kunomax-home',
+          '/unrelated/max-home',
           OWNERSHIP_ID,
           'ops'
         ),
@@ -750,12 +750,12 @@ test.skipIf(process.platform === 'win32')(
 test.skipIf(process.platform !== 'linux')(
   'terminateOwnedDashboardForUpdate SIGTERMs a serve pinned to a "serve"-named profile',
   async () => {
-    const temp = await mkdtemp(path.join(os.tmpdir(), 'kunomax wrapper ownership '))
+    const temp = await mkdtemp(path.join(os.tmpdir(), 'max wrapper ownership '))
     const installDir = path.join(temp, 'install dir')
     const venvBin = path.join(installDir, 'venv', 'bin')
     const pythonLink = path.join(venvBin, 'python')
-    const entrypoint = path.join(installDir, 'kunomax')
-    const launcher = path.join(temp, 'kunomax launcher')
+    const entrypoint = path.join(installDir, 'max')
+    const launcher = path.join(temp, 'max launcher')
     const python = (await exec('command -v python3')).stdout.trim()
     const tokenPath = path.join(os.homedir(), spawnTokenPath(OWNERSHIP_ID, SPAWN_NONCE).replace(/^~\//, ''))
 
@@ -813,8 +813,8 @@ test.skipIf(process.platform !== 'linux')(
       const lock = ownedLock({
         pid: child.pid,
         profile: 'serve',
-        kunomaxPath: launcher,
-        kunomaxHome: '/unrelated/kunomax-home',
+        maxPath: launcher,
+        maxHome: '/unrelated/max-home',
         creationTime
       })
 
@@ -868,7 +868,7 @@ test('cleanupStale kills ONLY a provably-ours pid, always drops the lockfile', a
   await cleanupStale(notOurs, OWNERSHIP_ID, {
     pid: 5,
     spawnNonce: SPAWN_NONCE,
-    kunomaxPath: '/x/kunomax',
+    maxPath: '/x/max',
     logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE)
   })
   assert.ok(
@@ -885,7 +885,7 @@ test('cleanupStale kills ONLY a provably-ours pid, always drops the lockfile', a
   await cleanupStale(ours, OWNERSHIP_ID, {
     pid: 9,
     spawnNonce: SPAWN_NONCE,
-    kunomaxPath: '/x/kunomax',
+    maxPath: '/x/max',
     logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE)
   })
   assert.ok(ours.calls.some(c => /kill 9\b/.test(c)))
@@ -893,7 +893,7 @@ test('cleanupStale kills ONLY a provably-ours pid, always drops the lockfile', a
 })
 
 test('buildSpawnCommand is headless serve, token not in argv', () => {
-  const cmd = buildSpawnCommand('/x/kunomax', 'work', { logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE) })
+  const cmd = buildSpawnCommand('/x/max', 'work', { logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE) })
   assert.match(cmd, /serve --isolated/)
   assert.match(cmd, /--host 127\.0\.0\.1 --port 0/)
   assert.doesNotMatch(cmd, /--skip-build|--no-open/)
@@ -901,26 +901,26 @@ test('buildSpawnCommand is headless serve, token not in argv', () => {
   assert.match(cmd, /--profile/)
   assert.match(cmd, /work/)
   assert.ok(!cmd.includes('tok_secret_value'), 'token must not appear in spawn command')
-  assert.ok(!cmd.includes('KUNOMAX_DASHBOARD_SESSION_TOKEN'), 'token env var must not appear')
+  assert.ok(!cmd.includes('MAX_DASHBOARD_SESSION_TOKEN'), 'token env var must not appear')
 })
 
 test('buildSpawnCommand never pins a non-slug profile into the remote argv', () => {
   // The roster/SSH bridge hands the profile verbatim; a numeric id or display
   // label must never cross into the remote serve argv, where the CLI used to
   // str()-coerce it into a phantom profiles/0/ directory (#88842).
-  const bad = buildSpawnCommand('/x/kunomax', 0 as unknown as string, {
+  const bad = buildSpawnCommand('/x/max', 0 as unknown as string, {
     logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE)
   })
 
   assert.ok(!bad.includes('--profile'), 'a non-string profile must not be pinned')
 
-  const empty = buildSpawnCommand('/x/kunomax', '', { logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE) })
+  const empty = buildSpawnCommand('/x/max', '', { logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE) })
   assert.ok(!empty.includes('--profile'), 'an empty profile must not be pinned')
 
-  const label = buildSpawnCommand('/x/kunomax', 'My Profile!', { logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE) })
+  const label = buildSpawnCommand('/x/max', 'My Profile!', { logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE) })
   assert.ok(!label.includes('--profile'), 'a non-slug label must not be pinned')
 
-  const good = buildSpawnCommand('/x/kunomax', 'Work', { logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE) })
+  const good = buildSpawnCommand('/x/max', 'Work', { logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE) })
   assert.ok(good.includes('--profile'), 'a valid profile stays pinned')
   assert.ok(good.includes("'work'"), 'the profile is normalized like the CLI would')
 })
@@ -929,21 +929,21 @@ test.skipIf(process.platform === 'win32')(
   'detached backend does not inherit the update mutex descriptor',
   async (): Promise<void> => {
     const shell: string = (await exec('command -v bash', { shell: 'bash' })).stdout.trim()
-    const directory: string = await mkdtemp(path.join(os.tmpdir(), 'kunomax-update-mutex-'))
-    const kunomaxPath: string = path.join(directory, 'kunomax')
+    const directory: string = await mkdtemp(path.join(os.tmpdir(), 'max-update-mutex-'))
+    const maxPath: string = path.join(directory, 'max')
     const reportPath: string = path.join(directory, 'descriptor-report')
     const logPath: string = path.join(directory, 'spawn.log')
 
     try {
       await writeFile(
-        kunomaxPath,
+        maxPath,
         `#!${shell}
 report=${expandRemotePath(reportPath)}
 : > "$report.tmp"
 for fd in /proc/$$/fd/*; do
   target=$(readlink "$fd" 2>/dev/null || true)
   case "$target" in
-    *kunomax-update-in-progress.lock) printf '%s\\n' "$target" >> "$report.tmp" ;;
+    *max-update-in-progress.lock) printf '%s\\n' "$target" >> "$report.tmp" ;;
   esac
 done
 mv "$report.tmp" "$report"
@@ -951,12 +951,12 @@ mv "$report.tmp" "$report"
         { encoding: 'utf8', mode: 0o700 }
       )
 
-      const command: string = buildSpawnCommand(kunomaxPath, '', {
-        kunomaxHome: path.join(directory, 'home'),
+      const command: string = buildSpawnCommand(maxPath, '', {
+        maxHome: path.join(directory, 'home'),
         logPath
       })
 
-      await exec(command, { shell, env: { ...process.env, HOME: directory, KUNOMAX_HOME: directory } })
+      await exec(command, { shell, env: { ...process.env, HOME: directory, MAX_HOME: directory } })
 
       for (let attempt: number = 0; attempt < 100; attempt += 1) {
         try {
@@ -989,7 +989,7 @@ test('spawnRemoteDashboard returns exact ownership artifacts', async () => {
   ])
 
   const { pid, spawnNonce, logPath } = await spawnRemoteDashboard(ssh, {
-    kunomaxPath: '/x/kunomax',
+    maxPath: '/x/max',
     profile: '',
     token: 'tk',
     ownershipId: OWNERSHIP_ID
@@ -1001,10 +1001,10 @@ test('spawnRemoteDashboard returns exact ownership artifacts', async () => {
 })
 
 test('READY_RE accepts both serve and dashboard sentinels', () => {
-  assert.equal(READY_RE.exec('KUNOMAX_BACKEND_READY port=4321')?.[1], '4321')
-  assert.equal(READY_RE.exec('KUNOMAX_DASHBOARD_READY port=8765')?.[1], '8765')
+  assert.equal(READY_RE.exec('MAX_BACKEND_READY port=4321')?.[1], '4321')
+  assert.equal(READY_RE.exec('MAX_DASHBOARD_READY port=8765')?.[1], '8765')
   // The remote log is `>> log 2>&1`, so a stderr chunk without a newline can be spliced onto the sentinel.
-  assert.equal(READY_RE.exec('INFO  Started server process [4711]KUNOMAX_BACKEND_READY port=65238')?.[1], '65238')
+  assert.equal(READY_RE.exec('INFO  Started server process [4711]MAX_BACKEND_READY port=65238')?.[1], '65238')
 })
 
 test('spawnRemoteDashboard rejects when no pid is returned', async () => {
@@ -1016,7 +1016,7 @@ test('spawnRemoteDashboard rejects when no pid is returned', async () => {
   ])
 
   await assert.rejects(
-    () => spawnRemoteDashboard(ssh, { kunomaxPath: '/x/kunomax', profile: '', token: 't', ownershipId: OWNERSHIP_ID }),
+    () => spawnRemoteDashboard(ssh, { maxPath: '/x/max', profile: '', token: 't', ownershipId: OWNERSHIP_ID }),
     (err: any) => {
       assert.equal(err.kind, 'spawn-failed')
 
@@ -1027,7 +1027,7 @@ test('spawnRemoteDashboard rejects when no pid is returned', async () => {
 
 test('scrapeReadyPort reads only the named spawn log', async () => {
   const logPath = spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE)
-  const ssh = fakeSsh([[/cat/, 'some noise\nKUNOMAX_DASHBOARD_READY port=51234\n']])
+  const ssh = fakeSsh([[/cat/, 'some noise\nMAX_DASHBOARD_READY port=51234\n']])
   const port = await scrapeReadyPort(ssh, logPath, { timeoutMs: 1000 })
   assert.equal(port, 51234)
   assert.ok(ssh.calls.every(call => !call.includes('desktop-ssh.log')))
@@ -1067,7 +1067,7 @@ function connectDeps(ssh, over: any = {}) {
     forward: async () => {},
     cancelForward: async () => {},
     pickLocalPort: async () => 50001,
-    waitForKunomax: async () => {},
+    waitForMax: async () => {},
     probeReuseProof: async () => 'authenticated-ok',
     rememberLog: () => {},
     readyTimeoutMs: 2000,
@@ -1086,7 +1086,7 @@ test('connect() spawns fresh when there is no lockfile and keeps the provisioned
     [/setsid/, '777\n'],
     // The wrapper may exit before the detached daemon writes READY; startup
     // must rely on the bounded log wait rather than kill -0 on this pid.
-    [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=51999\n'],
+    [/cat .*\.log/, 'MAX_DASHBOARD_READY port=51999\n'],
     // After readiness the connect still verifies the daemon is alive.
     [/kill -0 777/, 'ALIVE']
   ])
@@ -1095,7 +1095,7 @@ test('connect() spawns fresh when there is no lockfile and keeps the provisioned
 
   const result = await connect(
     connectDeps(ssh, {
-      waitForKunomax: async (_baseUrl, token) => {
+      waitForMax: async (_baseUrl, token) => {
         provisioned = token
       },
       platform: { os: 'Linux', arch: 'x86_64' }
@@ -1122,7 +1122,7 @@ test('connect() fails the spawn when the daemon exits right after readiness', as
     [/python3 -c/, ''],
     [/printf '%s\\n'/, ''],
     [/setsid/, '777\n'],
-    [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=51999\n'],
+    [/cat .*\.log/, 'MAX_DASHBOARD_READY port=51999\n'],
     [(cmd: string) => /kill -0 777/.test(cmd) && !cmd.includes('while'), 'DEAD\n']
   ])
 
@@ -1163,7 +1163,7 @@ test('managed SSH maps a local scope to a different non-default remote profile',
     [/printf '%s\\n'/, ''],
     [/setsid/, '778\n'],
     [/kill -0 778/, 'ALIVE'],
-    [/cat .*\.log/, 'KUNOMAX_BACKEND_READY port=52000\n']
+    [/cat .*\.log/, 'MAX_BACKEND_READY port=52000\n']
   ])
 
   await connect(
@@ -1176,7 +1176,7 @@ test('managed SSH maps a local scope to a different non-default remote profile',
   assert.match(spawn, /--profile\b/)
   assert.ok(spawn.includes('writer_2'))
   assert.match(spawn, /serve\s+--isolated/)
-  assert.match(spawn, /\.kunomax\/desktop-ssh\/[0-9a-f]{32}\/[0-9a-f]{16}\.token/)
+  assert.match(spawn, /\.max\/desktop-ssh\/[0-9a-f]{32}\/[0-9a-f]{16}\.token/)
   assert.ok(!spawn.includes(' work'), 'the local Desktop scope must not become the remote profile')
 })
 
@@ -1213,12 +1213,12 @@ test('connect() respawns when the requested remote profile differs from the lock
     [/print\("OWNED"/, 'OWNED\n'],
     [cmd => /pidfd_open/.test(cmd), 'TERMINATED\n'],
     [/kill 333/, ''],
-    [/--version/, 'Kunomax Agent v0.18.2\n'],
+    [/--version/, 'Max Agent v0.18.2\n'],
     [/grep -q ssh-session-token-file/, 'YES\n'],
     [/python3 -c/, ''],
     [/setsid/, '890\n'],
     [/kill -0 890/, 'ALIVE'],
-    [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=52050\n']
+    [/cat .*\.log/, 'MAX_DASHBOARD_READY port=52050\n']
   ])
 
   const result = await connect(
@@ -1232,9 +1232,9 @@ test('connect() respawns when the requested remote profile differs from the lock
   )
 })
 
-test('connect() respawns when the lockfile kunomaxPath differs from the resolved path', async () => {
+test('connect() respawns when the lockfile maxPath differs from the resolved path', async () => {
   const reuseToken = 'stored-token'
-  const lock = ownedLock({ kunomaxPath: '/old/stale/kunomax', tokenFingerprint: fingerprintToken(reuseToken) })
+  const lock = ownedLock({ maxPath: '/old/stale/max', tokenFingerprint: fingerprintToken(reuseToken) })
 
   const ssh = fakeSsh([
     [/uname/, 'Linux\nx86_64'],
@@ -1242,15 +1242,15 @@ test('connect() respawns when the lockfile kunomaxPath differs from the resolved
     [/cat .*lock\.json/, JSON.stringify(lock)],
     [/kill -0/, 'ALIVE'],
     [/print\("OWNED"/, 'FOREIGN\n'],
-    [/--version/, 'Kunomax Agent v0.18.2\n'],
+    [/--version/, 'Max Agent v0.18.2\n'],
     [/grep -q ssh-session-token-file/, 'YES\n'],
     [/python3 -c/, ''],
     [/setsid/, '890\n'],
-    [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=52050\n']
+    [/cat .*\.log/, 'MAX_DASHBOARD_READY port=52050\n']
   ])
 
   const result = await connect(
-    connectDeps(ssh, { reuseToken, remoteKunomaxPath: '/new/kunomax' })
+    connectDeps(ssh, { reuseToken, remoteMaxPath: '/new/max' })
   )
 
   assert.equal(result.reused, false, 'must respawn, not reuse the old-path dashboard')
@@ -1278,7 +1278,7 @@ test('connect() respawns when the lockfile protocolVersion is incompatible', asy
     [/python3 -c/, ''],
     [/setsid/, '901\n'],
     [/kill -0 901/, 'ALIVE'],
-    [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=44100\n']
+    [/cat .*\.log/, 'MAX_DASHBOARD_READY port=44100\n']
   ])
 
   const result = await connect(connectDeps(ssh, { reuseToken }))
@@ -1286,20 +1286,20 @@ test('connect() respawns when the lockfile protocolVersion is incompatible', asy
   assert.equal(result.pid, 901)
 })
 
-test('connect() fresh spawn writes kunomaxHome + protocolVersion into the lockfile', async () => {
+test('connect() fresh spawn writes maxHome + protocolVersion into the lockfile', async () => {
   const writes: string[] = []
 
   const ssh = fakeSsh([
     [/uname/, 'Linux\nx86_64'],
     [/\[ -x/, 'OK'],
     [/cat .*lock\.json/, ''], // no lockfile
-    [/KUNOMAX_HOME/, '/home/alice/.kunomax\n'],
+    [/MAX_HOME/, '/home/alice/.max\n'],
     [/grep -q ssh-session-token-file/, 'YES\n'],
     [/python3 -c/, ''],
     [/printf '%s\\n'/, ''],
     [/setsid/, '700\n'],
     [/kill -0 700/, 'ALIVE'],
-    [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=45500\n'],
+    [/cat .*\.log/, 'MAX_DASHBOARD_READY port=45500\n'],
     [
       /printf '%s' '/,
       c => {
@@ -1313,7 +1313,7 @@ test('connect() fresh spawn writes kunomaxHome + protocolVersion into the lockfi
   await connect(connectDeps(ssh))
   const lockWrite = writes.find(c => c.includes('schemaVersion')) || ''
   assert.match(lockWrite, new RegExp(`"protocolVersion":${PROTOCOL_VERSION}`))
-  assert.match(lockWrite, /"kunomaxHome":"\/home\/alice\/\.kunomax"/)
+  assert.match(lockWrite, /"maxHome":"\/home\/alice\/\.max"/)
 })
 
 test('connect() respawns when the lockfile pid is dead (killed dashboard)', async () => {
@@ -1329,7 +1329,7 @@ test('connect() respawns when the lockfile pid is dead (killed dashboard)', asyn
     [/python3 -c/, ''],
     [/setsid/, '888\n'],
     [/kill -0 888/, 'ALIVE'],
-    [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=42000\n']
+    [/cat .*\.log/, 'MAX_DASHBOARD_READY port=42000\n']
   ])
 
   const result = await connect(connectDeps(ssh, { reuseToken: 't' }))
@@ -1474,7 +1474,7 @@ test('connect() respawns when the dashboard is wedged (alive pid, probe fails)',
     [/python3 -c/, ''],
     [/setsid/, '999\n'],
     [/kill -0 999/, 'ALIVE'],
-    [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=43000\n']
+    [/cat .*\.log/, 'MAX_DASHBOARD_READY port=43000\n']
   ])
 
   const result = await connect(
@@ -1553,43 +1553,43 @@ test('connect() preserves an owned backend when a reuse transport throws', async
 })
 
 test('validateRemotePath accepts absolute POSIX paths', () => {
-  assert.doesNotThrow(() => validateRemotePath('/usr/bin/kunomax'))
-  assert.doesNotThrow(() => validateRemotePath('/home/user/.kunomax/kunomax-agent/venv/bin/kunomax'))
+  assert.doesNotThrow(() => validateRemotePath('/usr/bin/max'))
+  assert.doesNotThrow(() => validateRemotePath('/home/user/.max/max-agent/venv/bin/max'))
 })
 
 test('validateRemotePath accepts ~/ prefix paths', () => {
-  assert.doesNotThrow(() => validateRemotePath('~/bin/kunomax'))
-  assert.doesNotThrow(() => validateRemotePath('~/.kunomax/logs/desktop-ssh.log'))
+  assert.doesNotThrow(() => validateRemotePath('~/bin/max'))
+  assert.doesNotThrow(() => validateRemotePath('~/.max/logs/desktop-ssh.log'))
   assert.doesNotThrow(() => validateRemotePath('~'))
 })
 
 test('validateRemotePath accepts paths with spaces and quotes', () => {
-  assert.doesNotThrow(() => validateRemotePath('/home/user/my project/kunomax'))
+  assert.doesNotThrow(() => validateRemotePath('/home/user/my project/max'))
   assert.doesNotThrow(() => validateRemotePath("~/path with 'quotes'/file"))
   assert.doesNotThrow(() => validateRemotePath('/path with "double quotes"/file'))
 })
 
 test('validateRemotePath rejects relative paths', () => {
-  assert.throws(() => validateRemotePath('kunomax'), /absolute|relative/i)
-  assert.throws(() => validateRemotePath('./bin/kunomax'), /absolute|relative/i)
+  assert.throws(() => validateRemotePath('max'), /absolute|relative/i)
+  assert.throws(() => validateRemotePath('./bin/max'), /absolute|relative/i)
   assert.throws(() => validateRemotePath('../etc/passwd'), /absolute|relative/i)
 })
 
 test('validateRemotePath rejects NUL and newline', () => {
-  assert.throws(() => validateRemotePath('/usr/bin/kunomax\x00'), /unsafe/i)
-  assert.throws(() => validateRemotePath('/usr/bin/kunomax\n'), /unsafe/i)
-  assert.throws(() => validateRemotePath('/usr/bin/kunomax\r'), /unsafe/i)
+  assert.throws(() => validateRemotePath('/usr/bin/max\x00'), /unsafe/i)
+  assert.throws(() => validateRemotePath('/usr/bin/max\n'), /unsafe/i)
+  assert.throws(() => validateRemotePath('/usr/bin/max\r'), /unsafe/i)
 })
 
 test('validateRemotePath preserves shell metacharacters as path data', () => {
-  for (const p of ['/usr/$(whoami)/kunomax', '/usr/`id`/kunomax', '/usr/a;b|c&d<e>f']) {
+  for (const p of ['/usr/$(whoami)/max', '/usr/`id`/max', '/usr/a;b|c&d<e>f']) {
     assert.doesNotThrow(() => validateRemotePath(p))
     assert.match(expandRemotePath(p), /^'/)
   }
 })
 
 test('expandRemotePath expands ~/ to "$HOME"/', () => {
-  const result = expandRemotePath('~/.kunomax/logs/desktop-ssh.log')
+  const result = expandRemotePath('~/.max/logs/desktop-ssh.log')
   assert.match(result, /\$HOME/)
   assert.ok(!result.includes('eval'), 'must not use eval')
   assert.ok(!result.includes('echo'), 'must not use echo for expansion')
@@ -1605,7 +1605,7 @@ test('spawnRemoteDashboard removes a token file when upload reporting fails', as
   ])
 
   await assert.rejects(
-    () => spawnRemoteDashboard(ssh, { kunomaxPath: '/x/kunomax', profile: '', token: 'tok', ownershipId: OWNERSHIP_ID }),
+    () => spawnRemoteDashboard(ssh, { maxPath: '/x/max', profile: '', token: 'tok', ownershipId: OWNERSHIP_ID }),
     /channel closed/
   )
   assert.ok(ssh.calls.some(command => /rm -f .*\.token/.test(command)))
@@ -1645,7 +1645,7 @@ test('spawnRemoteDashboard streams the token over stdin, not argv/env', async ()
   }
 
   const { pid } = await spawnRemoteDashboard(ssh as any, {
-    kunomaxPath: '/x/kunomax',
+    maxPath: '/x/max',
     profile: '',
     token: 'secret_token_val',
     ownershipId: OWNERSHIP_ID
@@ -1692,7 +1692,7 @@ test('spawnRemoteDashboard upload uses exclusive-create and O_NOFOLLOW', async (
   }
 
   await spawnRemoteDashboard(ssh as any, {
-    kunomaxPath: '/x/kunomax',
+    maxPath: '/x/max',
     profile: '',
     token: 'tk',
     ownershipId: OWNERSHIP_ID
@@ -1745,7 +1745,7 @@ test('spawnRemoteDashboard fails with update-required when remote lacks --ssh-se
   const ssh = fakeSsh([[/--ssh-session-token-file/, 'NO\n']])
 
   await assert.rejects(
-    () => spawnRemoteDashboard(ssh, { kunomaxPath: '/x/kunomax', profile: '', token: 'tk', ownershipId: OWNERSHIP_ID }),
+    () => spawnRemoteDashboard(ssh, { maxPath: '/x/max', profile: '', token: 'tk', ownershipId: OWNERSHIP_ID }),
     (err: any) => {
       assert.match(err.message, /update|upgrade/i)
       assert.equal(err.kind, 'update-required')
@@ -1756,7 +1756,7 @@ test('spawnRemoteDashboard fails with update-required when remote lacks --ssh-se
 })
 
 test('readLockfile treats a log path outside the exact ownership and spawn path as skew', async () => {
-  const lock = ownedLock({ logPath: '~/.kunomax/desktop-ssh/other.log' })
+  const lock = ownedLock({ logPath: '~/.max/desktop-ssh/other.log' })
   const ssh = fakeSsh([[/cat .*lock\.json/, JSON.stringify(lock)]])
   assert.equal(isLockfileSkew(await readLockfile(ssh, OWNERSHIP_ID)), true)
 })
@@ -1767,7 +1767,7 @@ test('cleanupStale never deletes a lock-supplied unexpected log path', async () 
     [cmd => /pidfd_open/.test(cmd), 'TERMINATED\n']
   ])
 
-  await cleanupStale(ssh, OWNERSHIP_ID, ownedLock({ logPath: '~/.kunomax/unrelated.log' }))
+  await cleanupStale(ssh, OWNERSHIP_ID, ownedLock({ logPath: '~/.max/unrelated.log' }))
   assert.ok(!ssh.calls.some(command => command.includes('unrelated.log')))
 })
 
@@ -1829,7 +1829,7 @@ test('connect replaces an exact-owned backend only after authenticated stale pro
     [/python3 -c/, ''],
     [/setsid/, '999\n'],
     [/kill -0 999/, 'ALIVE'],
-    [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=43000\n']
+    [/cat .*\.log/, 'MAX_DASHBOARD_READY port=43000\n']
   ])
 
   const result = await connect(
@@ -1868,12 +1868,12 @@ test('remote SSH ownership capability requires both secure bootstrap flags', asy
     ]
   ])
 
-  assert.equal(await remoteSupportsSshOwnership(supported, '/x/kunomax'), true)
+  assert.equal(await remoteSupportsSshOwnership(supported, '/x/max'), true)
   assert.match(helpProbe, /ssh-session-token-file/)
   assert.match(helpProbe, /ssh-owner-nonce/)
 
   const unsupported = fakeSsh([[/serve --help/, 'NO\n']])
-  assert.equal(await remoteSupportsSshOwnership(unsupported, '/x/kunomax'), false)
+  assert.equal(await remoteSupportsSshOwnership(unsupported, '/x/max'), false)
 })
 
 test.skipIf(process.platform === 'win32')(
@@ -1892,15 +1892,15 @@ test.skipIf(process.platform === 'win32')(
       return
     }
 
-    const dir = await mkdtemp(path.join(os.tmpdir(), 'kunomax-zsh-probe-'))
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'max-zsh-probe-'))
 
     try {
-      const kunomax = path.join(dir, 'kunomax')
-      await writeFile(kunomax, '#!/bin/sh\necho "--ssh-session-token-file --ssh-owner-nonce"\n', { mode: 0o700 })
+      const max = path.join(dir, 'max')
+      await writeFile(max, '#!/bin/sh\necho "--ssh-session-token-file --ssh-owner-nonce"\n', { mode: 0o700 })
 
       const ssh = { exec: async (command: string) => (await exec(command, { shell: zsh })).stdout }
 
-      assert.equal(await remoteSupportsSshOwnership(ssh, kunomax), true)
+      assert.equal(await remoteSupportsSshOwnership(ssh, max), true)
     } finally {
       await rm(dir, { recursive: true, force: true })
     }
@@ -1916,12 +1916,12 @@ test('probes run under the remote watchdog so a hung CLI cannot orphan (#110478)
       (cmd: string) => {
         versionProbe = cmd
 
-        return 'Kunomax Agent v0.18.2 (abc123)\n'
+        return 'Max Agent v0.18.2 (abc123)\n'
       }
     ]
   ])
 
-  assert.equal(await probeKunomaxVersion(versionSsh, '/x/kunomax'), 'Kunomax Agent v0.18.2 (abc123)')
+  assert.equal(await probeMaxVersion(versionSsh, '/x/max'), 'Max Agent v0.18.2 (abc123)')
   assert.ok(versionProbe.includes('kill -9'), 'version probe wrapped in the remote watchdog')
 
   let helpProbe = ''
@@ -1937,7 +1937,7 @@ test('probes run under the remote watchdog so a hung CLI cannot orphan (#110478)
     ]
   ])
 
-  assert.equal(await remoteSupportsSshOwnership(helpSsh, '/x/kunomax'), true)
+  assert.equal(await remoteSupportsSshOwnership(helpSsh, '/x/max'), true)
   assert.ok(helpProbe.includes('kill -9'), 'ownership probe wrapped in the remote watchdog')
   assert.ok(
     /\$\(.*\(.*serve --help.*\) <\/dev\/null &/.test(helpProbe),
@@ -1959,7 +1959,7 @@ test('cleanupStale escalates to SIGKILL when the backend survives the graceful w
   await cleanupStale(ssh, OWNERSHIP_ID, {
     pid: 9,
     spawnNonce: SPAWN_NONCE,
-    kunomaxPath: '/x/kunomax',
+    maxPath: '/x/max',
     logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE)
   })
   assert.ok(
@@ -1982,7 +1982,7 @@ test('cleanupStale keeps the lockfile when even SIGKILL cannot confirm the pid d
     cleanupStale(ssh, OWNERSHIP_ID, {
       pid: 9,
       spawnNonce: SPAWN_NONCE,
-      kunomaxPath: '/x/kunomax',
+      maxPath: '/x/max',
       logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE)
     }),
     /Could not terminate/
@@ -1996,8 +1996,8 @@ test.skipIf(process.platform === 'win32')(
     // expandRemotePath() output is pre-quoted; a second shq() ships literal quote
     // characters to the remote python. Parse the composed command with a real sh,
     // as the remote login shell does, and require every path to come out clean.
-    const cmd = buildSpawnCommand('/x/kunomax', 'work', {
-      kunomaxHome: '~/.kunomax',
+    const cmd = buildSpawnCommand('/x/max', 'work', {
+      maxHome: '~/.max',
       logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE),
       ownershipId: OWNERSHIP_ID,
       reservationNonce: SPAWN_NONCE,
@@ -2008,7 +2008,7 @@ test.skipIf(process.platform === 'win32')(
 
     // Capture the argv a remote shell would hand to python3, via a shim on PATH.
     const shell: string = (await exec('command -v bash', { shell: 'bash' })).stdout.trim()
-    const root: string = await mkdtemp(path.join(os.tmpdir(), 'kunomax-argv-shim-'))
+    const root: string = await mkdtemp(path.join(os.tmpdir(), 'max-argv-shim-'))
 
     try {
       const shimDir = path.join(root, 'shim')
@@ -2028,7 +2028,7 @@ test.skipIf(process.platform === 'win32')(
       // argv: ['-c', <marker gate>, <marker path>, <payload>]
       assert.equal(
         argv[2],
-        `${fakeHome}/.kunomax/.kunomax-update-in-progress`,
+        `${fakeHome}/.max/.max-update-in-progress`,
         'marker path must reach python fully expanded, with no quote characters'
       )
 
@@ -2047,7 +2047,7 @@ test.skipIf(process.platform === 'win32')(
       )
 
       const [reservation, lock, ownerFile] = stdout.split('\n')
-      const base = `${fakeHome}/.kunomax/desktop-ssh/${OWNERSHIP_ID}`
+      const base = `${fakeHome}/.max/desktop-ssh/${OWNERSHIP_ID}`
       assert.equal(reservation, `${base}/.connect.lock`)
       assert.equal(lock, `${base}/backend.lock.json`)
       assert.equal(ownerFile, `${base}/.connect.lock/owner`)
@@ -2074,7 +2074,7 @@ test('connect() does not declare a live dashboard dead when the liveness probe a
     [/printf '%s\\n'/, ''],
     [/setsid/, '777\n'],
     [(cmd: string) => /kill -0 777/.test(cmd) && !cmd.includes('while'), () => (liveness++ === 0 ? '' : 'ALIVE\n')],
-    [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=51999\n']
+    [/cat .*\.log/, 'MAX_DASHBOARD_READY port=51999\n']
   ])
 
   const result = await connect(connectDeps(ssh, { platform: { os: 'Linux', arch: 'x86_64' } }))
@@ -2132,7 +2132,7 @@ test('connect() post-spawn cleanup that cannot prove ownership keeps the origina
     [/printf '%s\\n'/, ''],
     [/setsid/, '777\n'],
     [/kill -0 777/, 'ALIVE\n'],
-    [/cat .*\.log/, 'KUNOMAX_DASHBOARD_READY port=51999\n'],
+    [/cat .*\.log/, 'MAX_DASHBOARD_READY port=51999\n'],
     [/print\("OWNED"/, '']
   ])
 
@@ -2140,7 +2140,7 @@ test('connect() post-spawn cleanup that cannot prove ownership keeps the origina
     connect(
       connectDeps(ssh, {
         platform: { os: 'Linux', arch: 'x86_64' },
-        waitForKunomax: async () => {
+        waitForMax: async () => {
           throw boot
         }
       })
@@ -2157,21 +2157,21 @@ test('connect() post-spawn cleanup that cannot prove ownership keeps the origina
 // ---------------------------------------------------------------------------
 // resolveReadyTimeoutMs (issue #94642): cold-start-tolerant remote budgets
 // ---------------------------------------------------------------------------
-test('honors a valid KUNOMAX_DESKTOP_REMOTE_READY_TIMEOUT_MS override', () => {
-  const env = { KUNOMAX_DESKTOP_REMOTE_READY_TIMEOUT_MS: '180000' }
+test('honors a valid MAX_DESKTOP_REMOTE_READY_TIMEOUT_MS override', () => {
+  const env = { MAX_DESKTOP_REMOTE_READY_TIMEOUT_MS: '180000' }
   assert.equal(resolveReadyTimeoutMs(env), 180_000)
 })
 test('clamps an override below the floor up to the 45s minimum', () => {
-  const env = { KUNOMAX_DESKTOP_REMOTE_READY_TIMEOUT_MS: '1000' }
+  const env = { MAX_DESKTOP_REMOTE_READY_TIMEOUT_MS: '1000' }
   assert.equal(resolveReadyTimeoutMs(env), MIN_READY_TIMEOUT_MS)
 })
 test('rounds a fractional override', () => {
-  const env = { KUNOMAX_DESKTOP_REMOTE_READY_TIMEOUT_MS: '60000.7' }
+  const env = { MAX_DESKTOP_REMOTE_READY_TIMEOUT_MS: '60000.7' }
   assert.equal(resolveReadyTimeoutMs(env), 60_001)
 })
 test('falls back to the default for malformed / non-positive overrides', () => {
   for (const bad of ['', 'abc', '0', '-5', 'NaN', undefined]) {
-    const env = bad === undefined ? {} : { KUNOMAX_DESKTOP_REMOTE_READY_TIMEOUT_MS: bad }
+    const env = bad === undefined ? {} : { MAX_DESKTOP_REMOTE_READY_TIMEOUT_MS: bad }
     assert.equal(
       resolveReadyTimeoutMs(env),
       DEFAULT_READY_TIMEOUT_MS,

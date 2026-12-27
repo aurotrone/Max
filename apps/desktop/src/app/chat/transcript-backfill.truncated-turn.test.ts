@@ -8,7 +8,7 @@ import {
   preserveLocalPendingTurnMessages,
   reconcileDurableHistory
 } from '@/app/session/hooks/use-session-actions/utils'
-import { getOlderSessionMessages } from '@/kunomax'
+import { getOlderSessionMessages } from '@/max'
 import { type ChatMessage, chatMessageText, toChatMessages, toolCallOwnerMessageId, upsertToolPart } from '@/lib/chat-messages'
 import {
   mergeInFlightMessages,
@@ -18,9 +18,9 @@ import {
   recoverInFlightTurnJournal,
   resetInFlightTurnJournalStateForTests
 } from '@/lib/inflight-turn-journal'
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
-vi.mock('@/kunomax', async original => ({
+vi.mock('@/max', async original => ({
   ...(await original<Record<string, unknown>>()),
   getOlderSessionMessages: vi.fn(),
   getSessionMessages: vi.fn()
@@ -117,7 +117,7 @@ describe('long running turns whose persisted prompt fell off the newest 120-row 
     })
 
     it('preserves and settles a running parallel tool from the stored assistant batch without duplicating it', () => {
-      // Stock Kunomax persists assistant(tool_calls=[A, B]) before running tools
+      // Stock Max persists assistant(tool_calls=[A, B]) before running tools
       // and writes role="tool" results after the batch finishes.
       const storedMidBatch: SessionMessage[] = [
         ...storedToolRound(40, 'call-40'),

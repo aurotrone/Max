@@ -8,7 +8,7 @@ import { WINDOWS_NO_REPARSE_PS, windowsHelperArgv } from './windows-runtime-comm
 
 const LOCKFILE_SCHEMA_VERSION = 2
 const PROTOCOL_VERSION = 1
-const READY_RE = /^KUNOMAX_(?:BACKEND|DASHBOARD)_READY port=(\d+)/gm
+const READY_RE = /^MAX_(?:BACKEND|DASHBOARD)_READY port=(\d+)/gm
 const READY_POLL_INTERVAL_MS = 750
 
 function psLiteral(value) {
@@ -107,8 +107,8 @@ function decodePowerShellCommand(command) {
   return zlib.inflateRawSync(Buffer.from(deflated)).toString('utf8')
 }
 
-async function probeWindowsFiles(ssh, explicitKunomaxPath = '') {
-  const explicit = psLiteral(explicitKunomaxPath)
+async function probeWindowsFiles(ssh, explicitMaxPath = '') {
+  const explicit = psLiteral(explicitMaxPath)
 
   const script = [
     // Module auto-load / cold-start progress records get serialized by Windows
@@ -127,40 +127,40 @@ async function probeWindowsFiles(ssh, explicitKunomaxPath = '') {
     '}',
     `$explicit=${explicit}`,
     'if($explicit){Assert-NoReparse $explicit $false;$explicitPython=[IO.Path]::Combine([IO.Path]::GetDirectoryName($explicit), "python.exe");Assert-NoReparse $explicitPython $true}',
-    // KUNOMAX_HOME is only trusted when it names a directory on the REMOTE: a stale User-scope
+    // MAX_HOME is only trusted when it names a directory on the REMOTE: a stale User-scope
     // value (older install.ps1 persisted one) or a client path leaked over SSH otherwise fails
-    // assertSafeRemoteHome as "Unsafe remote Kunomax home" (#118988).
-    '$kunomaxHome=$env:KUNOMAX_HOME',
-    'if(-not $kunomaxHome -or -not (Test-Path -LiteralPath $kunomaxHome -PathType Container)){$kunomaxHome=Join-Path $env:LOCALAPPDATA "kunomax"}',
-    'Assert-NoReparse $kunomaxHome $true',
-    '$candidate=[IO.Path]::Combine($kunomaxHome, "kunomax-agent\\venv\\Scripts\\kunomax.exe")',
+    // assertSafeRemoteHome as "Unsafe remote Max home" (#118988).
+    '$maxHome=$env:MAX_HOME',
+    'if(-not $maxHome -or -not (Test-Path -LiteralPath $maxHome -PathType Container)){$maxHome=Join-Path $env:LOCALAPPDATA "max"}',
+    'Assert-NoReparse $maxHome $true',
+    '$candidate=[IO.Path]::Combine($maxHome, "max-agent\\venv\\Scripts\\max.exe")',
     '$candidatePython=[IO.Path]::Combine([IO.Path]::GetDirectoryName($candidate), "python.exe")',
     'Assert-NoReparse $candidate $true',
     'Assert-NoReparse $candidatePython $true',
-    '$profileCandidate=[IO.Path]::Combine($HOME, "kunomax-agent\\.venv\\Scripts\\kunomax.exe")',
+    '$profileCandidate=[IO.Path]::Combine($HOME, "max-agent\\.venv\\Scripts\\max.exe")',
     '$profileCandidatePython=[IO.Path]::Combine([IO.Path]::GetDirectoryName($profileCandidate), "python.exe")',
     'Assert-NoReparse $profileCandidate $true',
     'Assert-NoReparse $profileCandidatePython $true',
-    '$fallbackHomeCandidate=Join-Path $kunomaxHome "kunomax-agent\\venv\\Scripts\\kunomax.exe"',
-    '$fallbackProfileCandidate=Join-Path $HOME "kunomax-agent\\.venv\\Scripts\\kunomax.exe"',
+    '$fallbackHomeCandidate=Join-Path $maxHome "max-agent\\venv\\Scripts\\max.exe"',
+    '$fallbackProfileCandidate=Join-Path $HOME "max-agent\\.venv\\Scripts\\max.exe"',
     '$candidates=@()',
     'if($explicit){$candidates+=$explicit}',
-    // A bare `kunomax` resolves through PATHEXT, so a published kunomax.cmd counts as well as kunomax.exe.
-    '$cmd=@(Get-Command kunomax -CommandType Application -ErrorAction SilentlyContinue)|Select-Object -First 1',
+    // A bare `max` resolves through PATHEXT, so a published max.cmd counts as well as max.exe.
+    '$cmd=@(Get-Command max -CommandType Application -ErrorAction SilentlyContinue)|Select-Object -First 1',
     'if($cmd){Assert-NoReparse $cmd.Source $true;$cmdPython=[IO.Path]::Combine([IO.Path]::GetDirectoryName($cmd.Source), "python.exe");Assert-NoReparse $cmdPython $true;$candidates+=$cmd.Source}',
     // The installer's launchers, for an SSH session whose PATH lacks the user PATH entry.
-    '$candidates+=Join-Path $kunomaxHome "bin\\kunomax.exe"',
-    '$candidates+=Join-Path $kunomaxHome "bin\\kunomax.cmd"',
+    '$candidates+=Join-Path $maxHome "bin\\max.exe"',
+    '$candidates+=Join-Path $maxHome "bin\\max.cmd"',
     '$candidates+=$fallbackHomeCandidate',
     '$candidates+=$fallbackProfileCandidate',
-    '$kunomax=$null',
-    'foreach($candidate in $candidates){Assert-NoReparse $candidate $true;$candidatePython=[IO.Path]::Combine([IO.Path]::GetDirectoryName($candidate), "python.exe");Assert-NoReparse $candidatePython $true;try{$item=Get-Item -LiteralPath $candidate -Force -ErrorAction Stop;if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0 -and -not $item.PSIsContainer){$pair=Test-Path -LiteralPath $candidatePython -PathType Leaf;if($pair -or (Split-Path -Leaf (Split-Path -Parent $candidate)) -ieq "bin"){$kunomax=$item.FullName;break}}}catch [Management.Automation.ItemNotFoundException]{continue}}',
-    'if(-not $kunomax){throw "Kunomax is not installed on the remote Windows host."}',
-    'Assert-NoReparse $kunomax $false',
-    'if($explicit -and $kunomax -ne $explicit){throw "The configured Kunomax path is not an executable file."}',
-    '$python=[IO.Path]::Combine([IO.Path]::GetDirectoryName($kunomax), "python.exe")',
+    '$max=$null',
+    'foreach($candidate in $candidates){Assert-NoReparse $candidate $true;$candidatePython=[IO.Path]::Combine([IO.Path]::GetDirectoryName($candidate), "python.exe");Assert-NoReparse $candidatePython $true;try{$item=Get-Item -LiteralPath $candidate -Force -ErrorAction Stop;if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0 -and -not $item.PSIsContainer){$pair=Test-Path -LiteralPath $candidatePython -PathType Leaf;if($pair -or (Split-Path -Leaf (Split-Path -Parent $candidate)) -ieq "bin"){$max=$item.FullName;break}}}catch [Management.Automation.ItemNotFoundException]{continue}}',
+    'if(-not $max){throw "Max is not installed on the remote Windows host."}',
+    'Assert-NoReparse $max $false',
+    'if($explicit -and $max -ne $explicit){throw "The configured Max path is not an executable file."}',
+    '$python=[IO.Path]::Combine([IO.Path]::GetDirectoryName($max), "python.exe")',
     'if(Test-Path -LiteralPath $python -PathType Leaf){Assert-NoReparse $python $false}else{$python=""}',
-    '[ordered]@{os="Windows";arch=$env:PROCESSOR_ARCHITECTURE;kunomaxHome=$kunomaxHome;kunomaxPath=$kunomax;launcherPath=$kunomax;python=$python}|ConvertTo-Json -Compress'
+    '[ordered]@{os="Windows";arch=$env:PROCESSOR_ARCHITECTURE;maxHome=$maxHome;maxPath=$max;launcherPath=$max;python=$python}|ConvertTo-Json -Compress'
   ].join('\r\n')
 
   // Windows OpenSSH may serialize PowerShell's progress stream as
@@ -181,12 +181,12 @@ async function probeWindowsFiles(ssh, explicitKunomaxPath = '') {
   return parsed
 }
 
-async function probeWindowsRemote(ssh, explicitKunomaxPath = '') {
-  const parsed = await probeWindowsFiles(ssh, explicitKunomaxPath)
+async function probeWindowsRemote(ssh, explicitMaxPath = '') {
+  const parsed = await probeWindowsFiles(ssh, explicitMaxPath)
 
   // Resolve only after the OS-only marker gate: never import a changing checkout.
   if (parsed.launcherPath) {
-    await assertWindowsRemoteInstallUpdateClear(ssh, parsed.kunomaxHome)
+    await assertWindowsRemoteInstallUpdateClear(ssh, parsed.maxHome)
 
     return resolveWindowsLauncher(ssh, parsed)
   }
@@ -199,12 +199,12 @@ async function resolveWindowsLauncher(ssh: any, runtime: any) {
     '$ProgressPreference="SilentlyContinue"',
     '$ErrorActionPreference="Stop"',
     WINDOWS_NO_REPARSE_PS,
-    `Assert-NoReparse ${psLiteral(runtime.kunomaxPath)} $false`,
-    `$lines=@(& ${psLiteral(runtime.kunomaxPath)} '--print-runtime-command');$code=$LASTEXITCODE`,
-    'if($code -ne 0){throw "The Kunomax launcher does not support --print-runtime-command; refresh the Windows installation launcher."}',
+    `Assert-NoReparse ${psLiteral(runtime.maxPath)} $false`,
+    `$lines=@(& ${psLiteral(runtime.maxPath)} '--print-runtime-command');$code=$LASTEXITCODE`,
+    'if($code -ne 0){throw "The Max launcher does not support --print-runtime-command; refresh the Windows installation launcher."}',
     '$command=$lines[-1]|ConvertFrom-Json',
-    'if($command -isnot [array] -or $command.Count -lt 2 -or -not [IO.Path]::IsPathRooted([string]$command[0])){throw "Invalid Kunomax runtime command"}',
-    'foreach($part in $command){if($part -isnot [string] -or $part.Contains([char]0)){throw "Invalid Kunomax runtime argument"}}',
+    'if($command -isnot [array] -or $command.Count -lt 2 -or -not [IO.Path]::IsPathRooted([string]$command[0])){throw "Invalid Max runtime command"}',
+    'foreach($part in $command){if($part -isnot [string] -or $part.Contains([char]0)){throw "Invalid Max runtime argument"}}',
     'Assert-NoReparse ([string]$command[0]) $false',
     '[ordered]@{python=[string]$command[0];runtimeCommand=@($command)}|ConvertTo-Json -Depth 5 -Compress'
   ].join('\r\n')
@@ -220,7 +220,7 @@ async function resolveWindowsLauncher(ssh: any, runtime: any) {
     }
   } catch (cause: any) {
     if (TRANSPORT_KINDS.has(cause?.kind)) {throw cause}
-    const error: any = new Error('Refresh the remote Windows Kunomax launcher: its boot-selecting runtime could not be resolved.')
+    const error: any = new Error('Refresh the remote Windows Max launcher: its boot-selecting runtime could not be resolved.')
     error.kind = 'update-required'
     error.cause = cause
     throw error
@@ -230,20 +230,20 @@ async function resolveWindowsLauncher(ssh: any, runtime: any) {
 }
 
 // The checkouts whose update lock guards a dead marker (update_lock._reclaim_dead):
-// the installer's `<install root>\kunomax-agent` and the checkout of the runtime
+// the installer's `<install root>\max-agent` and the checkout of the runtime
 // python (`<root>\venv\Scripts\python.exe`). Defines $checkoutRoots; needs $installRoot.
 function windowsCheckoutRootsScript(python = '') {
   const runtimeRoot = python
     ? `[IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName(${psLiteral(python)})))`
     : '$null'
 
-  return `$checkoutRoots=@([IO.Path]::Combine($installRoot,"kunomax-agent"),${runtimeRoot})`
+  return `$checkoutRoots=@([IO.Path]::Combine($installRoot,"max-agent"),${runtimeRoot})`
 }
 
 // Marker-gate probe script: reads the install-wide update marker fail-closed
 // (missing -> CLEAR, unreadable/malformed -> UNCERTAIN) without following
 // symlinks on any path level, including the marker file itself.
-function windowsUpdateMarkerProbeScript(kunomaxHome, python = '') {
+function windowsUpdateMarkerProbeScript(maxHome, python = '') {
   const script = [
     '$ProgressPreference="SilentlyContinue"',
     '$ErrorActionPreference="Stop"',
@@ -252,7 +252,7 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
-public static class KunomaxMarkerNoFollow {
+public static class MaxMarkerNoFollow {
   [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
   private static extern SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
   public static FileStream OpenRead(string name) {
@@ -274,17 +274,17 @@ public static class KunomaxMarkerNoFollow {
     '$parent=[IO.Path]::GetDirectoryName($current);if(-not $parent -or $parent -eq $current){break};$current=$parent;$first=$false',
     '}',
     '}',
-    `$kunomaxHome=${psLiteral(kunomaxHome)}`,
-    '$installRoot=$kunomaxHome',
-    '$parent=Split-Path -Parent $kunomaxHome',
+    `$maxHome=${psLiteral(maxHome)}`,
+    '$installRoot=$maxHome',
+    '$parent=Split-Path -Parent $maxHome',
     'if((Split-Path -Leaf $parent) -ieq "profiles"){$installRoot=Split-Path -Parent $parent}',
-    '$marker=Join-Path $installRoot ".kunomax-update-in-progress"',
+    '$marker=Join-Path $installRoot ".max-update-in-progress"',
     windowsCheckoutRootsScript(python),
     '$result="UNCERTAIN"',
     '$stream=$null;$memory=$null',
     'try{',
     'Assert-NoReparse $marker $true',
-    'if(-not (Test-Path -LiteralPath $marker -PathType Leaf)){$result="CLEAR"}else{$stream=[KunomaxMarkerNoFollow]::OpenRead($marker)',
+    'if(-not (Test-Path -LiteralPath $marker -PathType Leaf)){$result="CLEAR"}else{$stream=[MaxMarkerNoFollow]::OpenRead($marker)',
     'Assert-NoReparse $marker $false',
     '$memory=New-Object IO.MemoryStream;$stream.CopyTo($memory);$bytes=$memory.ToArray()',
     'if($bytes.Length -le 4096){',
@@ -305,7 +305,7 @@ public static class KunomaxMarkerNoFollow {
  * This uses only PowerShell/.NET and therefore never imports the remote
  * checkout while an updater may be replacing it.
  */
-async function assertWindowsRemoteInstallUpdateClear(ssh, kunomaxHome, python = '') {
+async function assertWindowsRemoteInstallUpdateClear(ssh, maxHome, python = '') {
   let observation = ''
 
   try {
@@ -314,10 +314,10 @@ async function assertWindowsRemoteInstallUpdateClear(ssh, kunomaxHome, python = 
     // CLEAR gate into a fail-closed 'update-in-progress' verdict.
     observation =
       stripPowerShellNoise(
-        await ssh.exec(compressedPowerShellCommand(windowsUpdateMarkerProbeScript(kunomaxHome, python)))
+        await ssh.exec(compressedPowerShellCommand(windowsUpdateMarkerProbeScript(maxHome, python)))
       ).pop() || ''
   } catch (cause) {
-    const error: any = new Error('Could not prove that the remote Kunomax install is clear for SSH startup.')
+    const error: any = new Error('Could not prove that the remote Max install is clear for SSH startup.')
     error.kind = 'update-in-progress'
     error.cause = cause
     throw error
@@ -331,10 +331,10 @@ async function assertWindowsRemoteInstallUpdateClear(ssh, kunomaxHome, python = 
 
   const error: any = new Error(
     live
-      ? `Remote Kunomax update process ${live[1]} is still running; SSH startup is paused.`
+      ? `Remote Max update process ${live[1]} is still running; SSH startup is paused.`
       : observation === 'HELD'
-        ? 'A process the remote Kunomax update started still holds the install; SSH startup is paused.'
-        : 'The remote Kunomax update marker is unreadable or malformed; refusing SSH startup.'
+        ? 'A process the remote Max update started still holds the install; SSH startup is paused.'
+        : 'The remote Max update marker is unreadable or malformed; refusing SSH startup.'
   )
 
   error.kind = 'update-in-progress'
@@ -362,7 +362,7 @@ function powerShellErrorDetail(value) {
     .replace(/&amp;/g, '&')
 }
 
-async function detectRemotePlatform(ssh, explicitKunomaxPath = '') {
+async function detectRemotePlatform(ssh, explicitMaxPath = '') {
   try {
     const output = (await ssh.exec('uname -s; uname -m')).trim().split('\n')
 
@@ -379,7 +379,7 @@ async function detectRemotePlatform(ssh, explicitKunomaxPath = '') {
   }
 
   try {
-    return await probeWindowsRemote(ssh, explicitKunomaxPath)
+    return await probeWindowsRemote(ssh, explicitMaxPath)
   } catch (cause: any) {
     if (TRANSPORT_KINDS.has(cause?.kind)) {
       throw cause
@@ -441,11 +441,11 @@ function atomicWindowsSpawnCommand(runtime, reservation: any = {}, payload?: str
     '$OutputEncoding=[Text.UTF8Encoding]::new($false)',
     WINDOWS_MARKER_JUDGE_PS,
     WINDOWS_CHECKOUT_LOCK_PS,
-    `$kunomaxHome=${psLiteral(runtime.kunomaxHome)}`,
-    '$installRoot=$kunomaxHome',
-    '$parent=Split-Path -Parent $kunomaxHome',
+    `$maxHome=${psLiteral(runtime.maxHome)}`,
+    '$installRoot=$maxHome',
+    '$parent=Split-Path -Parent $maxHome',
     'if((Split-Path -Leaf $parent) -ieq "profiles"){$installRoot=Split-Path -Parent $parent}',
-    '$marker=Join-Path $installRoot ".kunomax-update-in-progress"',
+    '$marker=Join-Path $installRoot ".max-update-in-progress"',
     windowsCheckoutRootsScript(runtime.python),
     // The updaters' kernel lock (A7 rule 1): `<marker>.lock` opened sharing
     // nothing, like marker.ps1 Open-MarkerLock / update_lock.py, bounded 10 s.
@@ -470,7 +470,7 @@ function atomicWindowsSpawnCommand(runtime, reservation: any = {}, payload?: str
       ? '  if($spawnExit -ne 0){exit $spawnExit}'
       : '  if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}',
     reservation.ownershipId
-      ? `  $spawned=$spawnLines[-1]|ConvertFrom-Json; $lock=[ordered]@{schemaVersion=2;protocolVersion=1;ownershipId=${psLiteral(reservation.ownershipId)};spawnNonce=${psLiteral(reservation.spawnNonce)};pid=[int]$spawned.pid;creationTimeNs=[string]$spawned.creationTimeNs;port=0;profile=${psLiteral(reservation.profile)};kunomaxPath=${psLiteral(reservation.kunomaxPath)};kunomaxHome=${psLiteral(reservation.kunomaxHome)};tokenFingerprint=${psLiteral(reservation.tokenFingerprint)};devServer=${psLiteral(reservation.devServer || '')};startedAt=${psLiteral(reservation.startedAt)}}|ConvertTo-Json -Compress; ` +
+      ? `  $spawned=$spawnLines[-1]|ConvertFrom-Json; $lock=[ordered]@{schemaVersion=2;protocolVersion=1;ownershipId=${psLiteral(reservation.ownershipId)};spawnNonce=${psLiteral(reservation.spawnNonce)};pid=[int]$spawned.pid;creationTimeNs=[string]$spawned.creationTimeNs;port=0;profile=${psLiteral(reservation.profile)};maxPath=${psLiteral(reservation.maxPath)};maxHome=${psLiteral(reservation.maxHome)};tokenFingerprint=${psLiteral(reservation.tokenFingerprint)};devServer=${psLiteral(reservation.devServer || '')};startedAt=${psLiteral(reservation.startedAt)}}|ConvertTo-Json -Compress; ` +
         `  $lock | & ${helper('write-lock').map(psLiteral).join(' ')} ${psLiteral(reservation.ownershipId)} | Out-Null; if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}; $spawnLines|Write-Output`
       : '',
     '  if([IO.File]::Exists($marker)){throw "remote update marker claimed during backend spawn"}',
@@ -522,8 +522,8 @@ function validLock(lock, ownershipId) {
     lock.port >= 0 &&
     lock.port <= 65535 &&
     /^[0-9a-f]{32}$/.test(lock.tokenFingerprint || '') &&
-    typeof lock.kunomaxPath === 'string' &&
-    typeof lock.kunomaxHome === 'string'
+    typeof lock.maxPath === 'string' &&
+    typeof lock.maxHome === 'string'
   )
 }
 
@@ -534,8 +534,8 @@ function reusableWindowsLock(lock, state, profile, reuseToken, runtime, devServe
     lockServesConnect(lock, {
       profile,
       reuseToken,
-      kunomaxPath: runtime.kunomaxPath,
-      kunomaxHome: runtime.kunomaxHome,
+      maxPath: runtime.maxPath,
+      maxHome: runtime.maxHome,
       devServer
     })
   )
@@ -545,7 +545,7 @@ async function processState(ssh, runtime, lock) {
   return helper(ssh, runtime, 'process-state', [
     String(lock.pid),
     String(lock.creationTimeNs),
-    lock.kunomaxPath,
+    lock.maxPath,
     lock.spawnNonce
   ])
 }
@@ -568,7 +568,7 @@ async function cleanupOwned(ssh, runtime, ownershipId, lock) {
       await helper(ssh, runtime, 'terminate', [
         String(lock.pid),
         String(lock.creationTimeNs),
-        lock.kunomaxPath,
+        lock.maxPath,
         lock.spawnNonce
       ])
     }
@@ -591,8 +591,8 @@ function windowsLockMatchesManagedUpdateScope(lock, expected) {
     lock.spawnNonce === expected.spawnNonce &&
     lock.creationTimeNs === expected.creationTimeNs &&
     lock.profile === expected.profile &&
-    lock.kunomaxPath === expected.kunomaxPath &&
-    lock.kunomaxHome === expected.kunomaxHome
+    lock.maxPath === expected.maxPath &&
+    lock.maxHome === expected.maxHome
   )
 }
 
@@ -649,7 +649,7 @@ async function terminateOwnedWindowsDashboardForUpdate(ssh, runtime, expected) {
   await helper(ssh, runtime, 'terminate', [
     String(lock.pid),
     String(lock.creationTimeNs),
-    lock.kunomaxPath,
+    lock.maxPath,
     lock.spawnNonce
   ])
 
@@ -744,7 +744,7 @@ function windowsHelperOwnsRuntime(runtime, inspection) {
 
 // Test answers with Connect's own capability bar.
 async function inspectWindowsSupport(ssh, runtime) {
-  const inspection = await helper(ssh, runtime, 'inspect', [runtime.kunomaxPath])
+  const inspection = await helper(ssh, runtime, 'inspect', [runtime.maxPath])
 
   return { version: inspection.version, supported: inspection.supported && windowsHelperOwnsRuntime(runtime, inspection) }
 }
@@ -754,23 +754,23 @@ async function connectWindowsRemote(deps) {
     ssh,
     ownershipId,
     profile = '',
-    remoteKunomaxPath = '',
+    remoteMaxPath = '',
     reuseToken = '',
     devServer = '',
     signal,
     pickLocalPort,
     forward,
     cancelForward,
-    waitForKunomax,
+    waitForMax,
     probeReuseProof,
     rememberLog = () => {},
     readyTimeoutMs = resolveReadyTimeoutMs()
   } = deps
 
   assertBootstrapNotSuperseded(signal)
-  const runtime = await probeWindowsRemote(ssh, remoteKunomaxPath)
-  await assertWindowsRemoteInstallUpdateClear(ssh, runtime.kunomaxHome, runtime.python)
-  const inspection = await helper(ssh, runtime, 'inspect', [runtime.kunomaxPath])
+  const runtime = await probeWindowsRemote(ssh, remoteMaxPath)
+  await assertWindowsRemoteInstallUpdateClear(ssh, runtime.maxHome, runtime.python)
+  const inspection = await helper(ssh, runtime, 'inspect', [runtime.maxPath])
 
   if (!windowsHelperOwnsRuntime(runtime, inspection)) {
     const error: any = new Error('The remote Windows SSH helper must be updated with boot-selecting runtime ownership support before connecting.')
@@ -779,17 +779,17 @@ async function connectWindowsRemote(deps) {
   }
 
   if (!inspection.supported) {
-    const error: any = new Error('Update Kunomax on the remote Windows host before connecting with Desktop SSH.')
+    const error: any = new Error('Update Max on the remote Windows host before connecting with Desktop SSH.')
     error.kind = 'update-required'
     throw error
   }
 
-  runtime.kunomaxPath = inspection.path
-  const kunomaxVersion = inspection.version || ''
+  runtime.maxPath = inspection.path
+  const maxVersion = inspection.version || ''
   rememberLog(`[ssh-lifecycle] remote platform Windows/${runtime.arch}`)
-  rememberLog(`[ssh-lifecycle] located kunomax at ${runtime.kunomaxPath}`)
+  rememberLog(`[ssh-lifecycle] located max at ${runtime.maxPath}`)
 
-  await assertWindowsRemoteInstallUpdateClear(ssh, runtime.kunomaxHome, runtime.python)
+  await assertWindowsRemoteInstallUpdateClear(ssh, runtime.maxHome, runtime.python)
   const lock = await helper(ssh, runtime, 'read-lock', [ownershipId])
 
   if (validLock(lock, ownershipId)) {
@@ -804,7 +804,7 @@ async function connectWindowsRemote(deps) {
     const reusable = reusableWindowsLock(lock, state, profile, reuseToken, runtime, devServer)
 
     if (reusable) {
-      await assertWindowsRemoteInstallUpdateClear(ssh, runtime.kunomaxHome, runtime.python)
+      await assertWindowsRemoteInstallUpdateClear(ssh, runtime.maxHome, runtime.python)
       const localPort = await pickLocalPort()
       await forward(localPort, lock.port)
 
@@ -821,12 +821,12 @@ async function connectWindowsRemote(deps) {
             pid: lock.pid,
             reused: true,
             platform: { os: 'Windows', arch: runtime.arch },
-            kunomaxPath: runtime.kunomaxPath,
-            kunomaxVersion,
+            maxPath: runtime.maxPath,
+            maxVersion,
             ownershipId,
             spawnNonce: lock.spawnNonce,
             creationTimeNs: lock.creationTimeNs,
-            kunomaxHome: runtime.kunomaxHome,
+            maxHome: runtime.maxHome,
             pythonPath: runtime.python
           }
         }
@@ -836,23 +836,23 @@ async function connectWindowsRemote(deps) {
         }
 
         await cancelForward(localPort, lock.port)
-        await assertWindowsRemoteInstallUpdateClear(ssh, runtime.kunomaxHome, runtime.python)
+        await assertWindowsRemoteInstallUpdateClear(ssh, runtime.maxHome, runtime.python)
         await cleanupOwned(ssh, runtime, ownershipId, lock)
       } catch (error) {
         await cancelForward(localPort, lock.port)
         throw error
       }
     } else {
-      await assertWindowsRemoteInstallUpdateClear(ssh, runtime.kunomaxHome, runtime.python)
+      await assertWindowsRemoteInstallUpdateClear(ssh, runtime.maxHome, runtime.python)
       await cleanupOwned(ssh, runtime, ownershipId, lock)
     }
   } else if (lock) {
-    await assertWindowsRemoteInstallUpdateClear(ssh, runtime.kunomaxHome, runtime.python)
+    await assertWindowsRemoteInstallUpdateClear(ssh, runtime.maxHome, runtime.python)
     await helper(ssh, runtime, 'remove-lock', [ownershipId])
   }
 
   assertBootstrapNotSuperseded(signal)
-  await assertWindowsRemoteInstallUpdateClear(ssh, runtime.kunomaxHome, runtime.python)
+  await assertWindowsRemoteInstallUpdateClear(ssh, runtime.maxHome, runtime.python)
   const token = crypto.randomBytes(32).toString('hex')
   const spawnNonce = crypto.randomBytes(8).toString('hex')
   await helper(ssh, runtime, 'upload-token', [ownershipId, spawnNonce], token)
@@ -861,19 +861,19 @@ async function connectWindowsRemote(deps) {
   let spawned
 
   try {
-    await assertWindowsRemoteInstallUpdateClear(ssh, runtime.kunomaxHome, runtime.python)
+    await assertWindowsRemoteInstallUpdateClear(ssh, runtime.maxHome, runtime.python)
     spawned = await atomicWindowsSpawn(
       ssh,
       runtime,
-      // The backend trusts a dev renderer's http origin only from the KUNOMAX_DESKTOP_DEV_SERVER it
+      // The backend trusts a dev renderer's http origin only from the MAX_DESKTOP_DEV_SERVER it
       // inherits; the runtime helper sets it from devServer, as the POSIX spawn command does.
-      JSON.stringify({ ownershipId, spawnNonce, profile, kunomaxPath: runtime.kunomaxPath, devServer }),
+      JSON.stringify({ ownershipId, spawnNonce, profile, maxPath: runtime.maxPath, devServer }),
       {
         ownershipId,
         spawnNonce,
         profile,
-        kunomaxPath: runtime.kunomaxPath,
-        kunomaxHome: runtime.kunomaxHome,
+        maxPath: runtime.maxPath,
+        maxHome: runtime.maxHome,
         tokenFingerprint,
         devServer,
         startedAt
@@ -914,8 +914,8 @@ async function connectWindowsRemote(deps) {
     creationTimeNs: spawned.creationTimeNs,
     port: 0,
     profile,
-    kunomaxPath: runtime.kunomaxPath,
-    kunomaxHome: runtime.kunomaxHome,
+    maxPath: runtime.maxPath,
+    maxHome: runtime.maxHome,
     tokenFingerprint,
     devServer,
     startedAt
@@ -935,7 +935,7 @@ async function connectWindowsRemote(deps) {
     localPort = await pickLocalPort()
     await forward(localPort, remotePort)
     const baseUrl = `http://127.0.0.1:${localPort}`
-    await waitForKunomax(baseUrl, token)
+    await waitForMax(baseUrl, token)
     assertBootstrapNotSuperseded(signal)
     await helper(ssh, runtime, 'write-lock', [ownershipId], JSON.stringify({ ...owned, port: remotePort }))
 
@@ -947,12 +947,12 @@ async function connectWindowsRemote(deps) {
       pid: spawned.pid,
       reused: false,
       platform: { os: 'Windows', arch: runtime.arch },
-      kunomaxPath: runtime.kunomaxPath,
-      kunomaxVersion,
+      maxPath: runtime.maxPath,
+      maxVersion,
       ownershipId,
       spawnNonce,
       creationTimeNs: spawned.creationTimeNs,
-      kunomaxHome: runtime.kunomaxHome,
+      maxHome: runtime.maxHome,
       pythonPath: runtime.python
     }
   } catch (error) {
@@ -975,7 +975,7 @@ function buildWindowsInteractiveCommand(remoteCwd = '') {
     )
   }
 
-  script.push('$host.UI.RawUI.WindowTitle="Kunomax SSH"', 'powershell.exe -NoLogo')
+  script.push('$host.UI.RawUI.WindowTitle="Max SSH"', 'powershell.exe -NoLogo')
 
   return powerShellCommand(script.join(';'))
 }

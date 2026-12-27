@@ -12,11 +12,11 @@ export const arRedesign: RedesignOverlay = {
       'سلامة التطبيق: الأعطال، وسرعة البدء والرد، والتحديثات، واتصالات المراسلة، وعدد الأجهزة التي تتصل بها من كل نوع، وطريقة تسجيل دخولها وبدء تشغيلها، وما إذا كان الاتصال ينجح',
     collectedMilestones: 'الإعداد: الخطوات المكتملة، واتصالات المزوّدين، وعدد المهارات والإضافات والمهام الروتينية',
     sending:
-      'إذا اخترت المشاركة، يرسل Kunomax الإحصاءات إلى Kunomax مرة يوميًا مع معرّف عشوائي لهذا الوكيل. باستثناء ملاحظة لمرة واحدة بأن Kunomax قد ثُبّت، لا تُرسل أبدًا الإحصاءات السابقة لموافقتك. يمكنك تغيير ذلك في أي وقت من الإعدادات.',
+      'إذا اخترت المشاركة، يرسل Max الإحصاءات إلى Max مرة يوميًا مع معرّف عشوائي لهذا الوكيل. باستثناء ملاحظة لمرة واحدة بأن Max قد ثُبّت، لا تُرسل أبدًا الإحصاءات السابقة لموافقتك. يمكنك تغيير ذلك في أي وقت من الإعدادات.',
     sendDesc:
       'إحصاءات فقط، تُرسل مرة يوميًا مع معرّف عشوائي لهذا الوكيل. لا تشمل أبدًا رسائلك أو ملفاتك أو مساراتك أو نصوص الأخطاء.',
     consentBody:
-      'يمكن لـ Kunomax إحصاء طريقة استخدامك له: طول المحادثات، والنماذج والأدوات التي تعمل، ومتى يفشل شيء ما. لا يسجّل أبدًا رسائلك أو ملفاتك أو مساراتك أو نصوص الأخطاء.',
+      'يمكن لـ Max إحصاء طريقة استخدامك له: طول المحادثات، والنماذج والأدوات التي تعمل، ومتى يفشل شيء ما. لا يسجّل أبدًا رسائلك أو ملفاتك أو مساراتك أو نصوص الأخطاء.',
     collectedActivity: 'المحادثات: الطول، والنتيجة، ونوع الخطأ، ووقت النشاط في اليوم'
   },
   common: {
@@ -34,7 +34,7 @@ export const arRedesign: RedesignOverlay = {
       gatewaySignInRequired: 'تسجيل الدخول إلى الجهاز مطلوب'
     },
     failure: {
-      description: 'لم يبدأ Kunomax في الخلفية. جرب إحدى خطوات الاسترداد أدناه. لن يحذف ذلك محادثاتك أو إعداداتك.',
+      description: 'لم يبدأ Max في الخلفية. جرب إحدى خطوات الاسترداد أدناه. لن يحذف ذلك محادثاتك أو إعداداتك.',
       remoteTitle: 'تسجيل الدخول إلى الجهاز البعيد مطلوب',
       remoteDescription:
         'انتهت جلسة الاتصال بالجهاز البعيد. سجّل الدخول مرة أخرى لإعادة الاتصال. لن يؤدي أي شيء هنا إلى حذف محادثاتك أو إعداداتك.',
@@ -42,7 +42,7 @@ export const arRedesign: RedesignOverlay = {
       remoteSignInHint: signInLabel =>
         `يسجّل الخروج من جلسة المتصفح البعيدة المحفوظة، ثم يفتح ${signInLabel}. استخدم الجهاز المحلي للتبديل إلى الخلفية المضمنة.`,
       cloudDownDescription:
-        'يعيد الوكيل السحابي المُدار من Kunomax والمتصل بهذا الجهاز خطأً من الخادم. لا يمكن إعادة تشغيله من هنا — تحقق من حالته، أو بدّل إلى الجهاز المحلي، أو احصل على الدعم.',
+        'يعيد الوكيل السحابي المُدار من Max والمتصل بهذا الجهاز خطأً من الخادم. لا يمكن إعادة تشغيله من هنا — تحقق من حالته، أو بدّل إلى الجهاز المحلي، أو احصل على الدعم.',
       signedInMessage: 'جار إعادة الاتصال بالجهاز البعيد...',
       signInToRemoteGateway: 'تسجيل الدخول إلى الجهاز البعيد'
     }
@@ -59,15 +59,15 @@ export const arRedesign: RedesignOverlay = {
   promptNotices: {
     desktopCommands: {
       configFooter:
-        'غيّر الإعدادات من الإعدادات، أو حرّر config.yaml باستخدام `kunomax config edit` على الجهاز الذي يشغّل Kunomax.',
+        'غيّر الإعدادات من الإعدادات، أو حرّر config.yaml باستخدام `max config edit` على الجهاز الذي يشغّل Max.',
       saveLegacyRefused:
-        'لم يتم الحفظ: لا يستطيع Kunomax على هذا الجهاز تصدير نسخة منقّحة أو باسم محدد أو بغير JSON. حدّث Kunomax، أو شغّل /save دون خيارات لكتابة JSON خام على ذلك الجهاز.',
-      savedOnHost: (path: string) => `تم الحفظ على الجهاز الذي يشغّل Kunomax: ${path}`,
+        'لم يتم الحفظ: لا يستطيع Max على هذا الجهاز تصدير نسخة منقّحة أو باسم محدد أو بغير JSON. حدّث Max، أو شغّل /save دون خيارات لكتابة JSON خام على ذلك الجهاز.',
+      savedOnHost: (path: string) => `تم الحفظ على الجهاز الذي يشغّل Max: ${path}`,
       exportRemote:
-        'يحزم /export وكيلاً من الجهاز الذي يشغّل Kunomax، وهو ليس هذا الجهاز. شغّل `kunomax profile export` على ذلك الجهاز.',
+        'يحزم /export وكيلاً من الجهاز الذي يشغّل Max، وهو ليس هذا الجهاز. شغّل `max profile export` على ذلك الجهاز.',
       importRemote:
-        'يثبّت /import وكيلاً على الجهاز الذي يشغّل Kunomax، وهو ليس هذا الجهاز. شغّل `kunomax profile import <archive>` على ذلك الجهاز.',
-      historyKunomax: 'الوكيل',
+        'يثبّت /import وكيلاً على الجهاز الذي يشغّل Max، وهو ليس هذا الجهاز. شغّل `max profile import <archive>` على ذلك الجهاز.',
+      historyMax: 'الوكيل',
       checkpointsDisabled: 'نقاط الاستعادة غير مفعّلة لهذه المحادثة (اضبط checkpoints.enabled في config.yaml).',
       backupUsage: 'الاستخدام: /backup export [agent] | /backup import — يعمل /backup snapshot في الطرفية'
     },
@@ -82,7 +82,7 @@ export const arRedesign: RedesignOverlay = {
   },
   sendDiagnostics: {
     privacyNotice:
-      'سيؤدي هذا إلى رفع حزمة تصحيح إلى التخزين الداخلي لدى Kunomax (ليست لصيقة عامة). تتضمن معلومات النظام (نظام التشغيل، الإصدارات، المزوّد، وأنواع مفاتيح API المُهيأة — وليس المفاتيح نفسها أبداً) والسجلات الكاملة للوكيل وخدمة Kunomax وسطح المكتب (حتى 512 كيلوبايت لكل منها، ومن المرجح أن تحتوي على محتوى المحادثات ومخرجات الأدوات ومسارات الملفات). تُحجب الأسرار قبل الرفع. لا يمكن الاطلاع عليها إلا لموظفي Kunomax ومشرفي Discord المعتمدين، وتُحذف تلقائياً بعد 14 يوماً.'
+      'سيؤدي هذا إلى رفع حزمة تصحيح إلى التخزين الداخلي لدى Max (ليست لصيقة عامة). تتضمن معلومات النظام (نظام التشغيل، الإصدارات، المزوّد، وأنواع مفاتيح API المُهيأة — وليس المفاتيح نفسها أبداً) والسجلات الكاملة للوكيل وخدمة Max وسطح المكتب (حتى 512 كيلوبايت لكل منها، ومن المرجح أن تحتوي على محتوى المحادثات ومخرجات الأدوات ومسارات الملفات). تُحجب الأسرار قبل الرفع. لا يمكن الاطلاع عليها إلا لموظفي Max ومشرفي Discord المعتمدين، وتُحذف تلقائياً بعد 14 يوماً.'
   },
   keybinds: {
     categories: {
@@ -169,7 +169,7 @@ export const arRedesign: RedesignOverlay = {
       channel: {
         backendTitle: 'قناة تحديث الجهاز',
         heldBody: (v: string) =>
-          `هذا الإصدار أحدث من الإصدار ${v}، ومحادثاتك تستخدم بالفعل بيئة تشغيل Kunomax الخاصة به التي لا يستطيع ${v} فتحها. سيبقى Kunomax على هذا الإصدار حتى يصدر إصدار أحدث.`
+          `هذا الإصدار أحدث من الإصدار ${v}، ومحادثاتك تستخدم بالفعل بيئة تشغيل Max الخاصة به التي لا يستطيع ${v} فتحها. سيبقى Max على هذا الإصدار حتى يصدر إصدار أحدث.`
       }
     },
     gateway: {
@@ -177,33 +177,33 @@ export const arRedesign: RedesignOverlay = {
       unavailableTitle: 'إعدادات الأجهزة غير متاحة',
       unavailableDesc: 'جسر IPC في سطح المكتب لا يوفّر إعدادات الأجهزة.',
       webappHostDesc:
-        'يعمل Webapp دائمًا على الجهاز الذي يقدّمه. الاتصالات المحفوظة أدناه هي قائمة هذا الجهاز، مشتركة مع تطبيق Kunomax Desktop؛ ويتم الوصول إلى الأجهزة الأخرى عبر هذا الجهاز.',
+        'يعمل Webapp دائمًا على الجهاز الذي يقدّمه. الاتصالات المحفوظة أدناه هي قائمة هذا الجهاز، مشتركة مع تطبيق Max Desktop؛ ويتم الوصول إلى الأجهزة الأخرى عبر هذا الجهاز.',
       webappOauthPaste: {
         description:
-          'إذا انتهت علامة تبويب تسجيل الدخول على عنوان لا يُحمَّل (هذا المتصفح ليس على الجهاز الذي يشغّل Kunomax)، فالصق ذلك العنوان هنا.'
+          'إذا انتهت علامة تبويب تسجيل الدخول على عنوان لا يُحمَّل (هذا المتصفح ليس على الجهاز الذي يشغّل Max)، فالصق ذلك العنوان هنا.'
       },
       webAccess: {
-        pendingOn: 'تم الحفظ. سيقدّم Kunomax تطبيق الويب بعد إعادة تشغيله.',
-        pendingOff: 'تم الإيقاف، لكن Kunomax يواصل تقديم تطبيق الويب حتى إعادة تشغيله.',
-        unavailableDetail: reason => `تعذّر على Kunomax تقديم تطبيق الويب: ${reason}`,
+        pendingOn: 'تم الحفظ. سيقدّم Max تطبيق الويب بعد إعادة تشغيله.',
+        pendingOff: 'تم الإيقاف، لكن Max يواصل تقديم تطبيق الويب حتى إعادة تشغيله.',
+        unavailableDetail: reason => `تعذّر على Max تقديم تطبيق الويب: ${reason}`,
         restartBusy:
-          'تم الحفظ. توجد محادثة قيد التشغيل، لذا لم تتم إعادة تشغيل Kunomax. اختر «إعادة تشغيل Kunomax» عند انتهائها.',
-        restartFailed: 'تم الحفظ، لكن تعذّرت إعادة تشغيل Kunomax. اختر «إعادة تشغيل Kunomax» للمحاولة مجددًا.',
-        restartFailedBecause: reason => `تعذّرت إعادة تشغيل Kunomax: ${reason}`,
-        startTimedOut: 'لم يقدّم Kunomax تطبيق الويب خلال 90 ثانية.',
-        stopTimedOut: 'لم يتوقف Kunomax عن تقديم تطبيق الويب خلال 90 ثانية.',
+          'تم الحفظ. توجد محادثة قيد التشغيل، لذا لم تتم إعادة تشغيل Max. اختر «إعادة تشغيل Max» عند انتهائها.',
+        restartFailed: 'تم الحفظ، لكن تعذّرت إعادة تشغيل Max. اختر «إعادة تشغيل Max» للمحاولة مجددًا.',
+        restartFailedBecause: reason => `تعذّرت إعادة تشغيل Max: ${reason}`,
+        startTimedOut: 'لم يقدّم Max تطبيق الويب خلال 90 ثانية.',
+        stopTimedOut: 'لم يتوقف Max عن تقديم تطبيق الويب خلال 90 ثانية.',
         startStages: {
-          restarting: 'جارٍ إعادة تشغيل Kunomax لتقديم تطبيق الويب.'
+          restarting: 'جارٍ إعادة تشغيل Max لتقديم تطبيق الويب.'
         },
-        restartGateway: 'إعادة تشغيل Kunomax'
+        restartGateway: 'إعادة تشغيل Max'
       },
       title: 'اتصال الجهاز',
       intro:
-        'محلي افتراضيًا. استخدم الجهاز البعيد عندما ينبغي لهذا التطبيق تشغيل Kunomax في مكان آخر. صِل جهازًا لاكتشاف وكلائه.',
+        'محلي افتراضيًا. استخدم الجهاز البعيد عندما ينبغي لهذا التطبيق تشغيل Max في مكان آخر. صِل جهازًا لاكتشاف وكلائه.',
       localTitle: 'جهاز محلي',
-      localDesc: 'Kunomax يعمل على هذا الكمبيوتر.',
+      localDesc: 'Max يعمل على هذا الكمبيوتر.',
       cloudDesc: 'مستضاف لك. لا شيء لتثبيته.',
-      remoteDesc: 'Kunomax على خادم تديره أنت.',
+      remoteDesc: 'Max على خادم تديره أنت.',
       sshDesc: 'اتصل بجهاز عبر SSH.',
       remoteTitle: 'جهاز بعيد',
       remoteUrlTitle: 'رابط الجهاز البعيد',
@@ -215,7 +215,7 @@ export const arRedesign: RedesignOverlay = {
       authNeedsOauth: provider => `يستخدم هذا الجهاز OAuth. سجل الدخول عبر ${provider} لتفويض تطبيق سطح المكتب.`,
       keychainEncryptionDesc:
         'معطّل افتراضياً. عند التفعيل، تُشفَّر رموز الجهاز وبيانات تسجيل الدخول باستخدام سلسلة مفاتيح النظام (Keychain Access أو GNOME Keyring أو Windows DPAPI) — وقد يطلب النظام إذناً أو كلمة مرور. عند التعطيل، تُخزَّن كملفات عادية لا يقرؤها سوى حساب المستخدم الحالي.',
-      diagnosticsDesc: 'اعرض desktop.log في مدير الملفات، وهذا مفيد عند فشل تشغيل Kunomax.',
+      diagnosticsDesc: 'اعرض desktop.log في مدير الملفات، وهذا مفيد عند فشل تشغيل Max.',
       incompleteTitle: 'إعداد الجهاز البعيد غير مكتمل',
       incompleteSignIn: 'أدخل رابط الجهاز البعيد وسجل الدخول قبل التبديل إلى البعيد.',
       incompleteToken: 'أدخل رابط الجهاز البعيد ورمز الجلسة قبل التبديل إلى البعيد.',
@@ -230,8 +230,8 @@ export const arRedesign: RedesignOverlay = {
       testFailed: 'فشل اختبار الجهاز البعيد',
       applyFailed: 'تعذر تطبيق إعدادات الجهاز',
       saveFailed: 'تعذر حفظ إعدادات الجهاز',
-      webappHostTitle: 'جهاز Kunomax',
-      envOverrideTitle: 'تم تثبيت هذا الاتصال بحسب طريقة تشغيل Kunomax.'
+      webappHostTitle: 'جهاز Max',
+      envOverrideTitle: 'تم تثبيت هذا الاتصال بحسب طريقة تشغيل Max.'
     },
     profileScope: {
       editsProfile: profile => `تنطبق التغييرات في هذه الصفحة على الوكيل «${profile}».`
@@ -306,7 +306,7 @@ export const arRedesign: RedesignOverlay = {
     plugins: {
       halfAgentIn: (profile: string) => `الوكيل: ${profile}`,
       autoUpdateTip: (hours: number) =>
-        `تطبيق تحديثات الإضافات تلقائيًا عندما يفحصها Kunomax (كل ${hours} ساعة). تُحمَّل الشيفرة المحدّثة في المحادثات الجديدة.`
+        `تطبيق تحديثات الإضافات تلقائيًا عندما يفحصها Max (كل ${hours} ساعة). تُحمَّل الشيفرة المحدّثة في المحادثات الجديدة.`
     },
     remotePluginHint: 'افتح هذا الوكيل على جهازه لإدارة إضافاته. يستخدم تثبيت الإضافات الجهاز المتصل.',
     openAgentSettings: 'إعدادات الوكيل',
@@ -328,11 +328,11 @@ export const arRedesign: RedesignOverlay = {
     },
     gatewayRunning: 'المراسلة تعمل',
     gatewayStopped: 'المراسلة متوقفة',
-    restartGateway: 'إعادة تشغيل Kunomax',
-    gatewayRestartFailed: 'فشل إعادة تشغيل Kunomax.',
-    sharedGatewayRestartTitle: 'إعادة تشغيل Kunomax لجميع الوكلاء؟',
+    restartGateway: 'إعادة تشغيل Max',
+    gatewayRestartFailed: 'فشل إعادة تشغيل Max.',
+    sharedGatewayRestartTitle: 'إعادة تشغيل Max لجميع الوكلاء؟',
     sharedGatewayRestartDescription: bots => `تتم إعادة اتصال جميع الوكلاء على هذا الجهاز: ${bots}`,
-    sharedGatewayRestarted: count => `تمت إعادة تشغيل Kunomax (عدد الوكلاء: ${count})`,
+    sharedGatewayRestarted: count => `تمت إعادة تشغيل Max (عدد الوكلاء: ${count})`,
     searchPlaceholder: 'ابحث في المحادثات والعروض والإجراءات',
     goToSession: 'الانتقال إلى المحادثة',
     sections: {
@@ -353,30 +353,30 @@ export const arRedesign: RedesignOverlay = {
     exportSession: 'تصدير المحادثة',
     deleteSession: 'حذف المحادثة',
     noSessions: 'لا توجد محادثات بعد.',
-    kunomaxActiveSessions: (version, count) => `Kunomax ${version} · المحادثات النشطة ${count}`,
+    maxActiveSessions: (version, count) => `Max ${version} · المحادثات النشطة ${count}`,
     statSessions: 'المحادثات'
   },
   messaging: {
     states: {
       gateway_stopped: 'المراسلة متوقفة'
     },
-    hintPendingRestart: 'أعد تشغيل Kunomax لتطبيق التغييرات.',
-    sharedListenerUrl: 'يُخدم عبر مستمع Kunomax المشترك على',
+    hintPendingRestart: 'أعد تشغيل Max لتطبيق التغييرات.',
+    sharedListenerUrl: 'يُخدم عبر مستمع Max المشترك على',
     hintGatewayStopped: 'المراسلة متوقفة.',
     gatewayStopped: 'المراسلة متوقفة',
-    restartToApply: 'أعد تشغيل Kunomax لتطبيق التغييرات.',
-    restartToReconnect: 'أعد تشغيل Kunomax لإعادة الاتصال.',
-    appliedLive: 'تم التطبيق على Kunomax قيد التشغيل.',
-    connectingLive: 'يتصل Kunomax قيد التشغيل باستخدام بيانات الاعتماد الجديدة.',
-    restartNeeded: 'تم الحفظ. أعد تشغيل Kunomax لتطبيق الإعدادات الجديدة.',
-    restartFailedManual: 'فشلت إعادة تشغيل Kunomax — أعد تشغيله يدويًا وتحقق من سجلات Kunomax.',
+    restartToApply: 'أعد تشغيل Max لتطبيق التغييرات.',
+    restartToReconnect: 'أعد تشغيل Max لإعادة الاتصال.',
+    appliedLive: 'تم التطبيق على Max قيد التشغيل.',
+    connectingLive: 'يتصل Max قيد التشغيل باستخدام بيانات الاعتماد الجديدة.',
+    restartNeeded: 'تم الحفظ. أعد تشغيل Max لتطبيق الإعدادات الجديدة.',
+    restartFailedManual: 'فشلت إعادة تشغيل Max — أعد تشغيله يدويًا وتحقق من سجلات Max.',
     relayLink: {
       managedNote: (platform: string) =>
-        `يتولى Team Gateway المراسلة في هذا المثيل، لذا يوقف Kunomax الاتصال المباشر بـ ${platform} عند كل تشغيل. لتشغيله بجانب المرحّل، اضبط GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true في بيئة Kunomax (الاتصال المباشر يمنع المثيل من التقلص إلى الصفر وقد يسلّم الرسائل مرتين).`
+        `يتولى Team Gateway المراسلة في هذا المثيل، لذا يوقف Max الاتصال المباشر بـ ${platform} عند كل تشغيل. لتشغيله بجانب المرحّل، اضبط GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true في بيئة Max (الاتصال المباشر يمنع المثيل من التقلص إلى الصفر وقد يسلّم الرسائل مرتين).`
     },
     telegramQr: {
-      savedRestarting: 'تم حفظ Telegram؛ تجري إعادة تشغيل Kunomax…',
-      savedRestartFailed: detail => `تم حفظ Telegram؛ فشلت إعادة تشغيل Kunomax${detail}`
+      savedRestarting: 'تم حفظ Telegram؛ تجري إعادة تشغيل Max…',
+      savedRestartFailed: detail => `تم حفظ Telegram؛ فشلت إعادة تشغيل Max${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -400,18 +400,18 @@ export const arRedesign: RedesignOverlay = {
     failedImport: 'فشل استيراد الوكيل',
     failedExport: 'فشل تصدير الوكيل',
     exportNeedsHost: name =>
-      `لا يمكن للمتصفح حفظ أرشيف الوكيل. على الجهاز الذي يشغّل Kunomax، شغّل: kunomax profile export ${name}`,
+      `لا يمكن للمتصفح حفظ أرشيف الوكيل. على الجهاز الذي يشغّل Max، شغّل: max profile export ${name}`,
     allProfiles: 'كل الوكلاء',
     showAllProfiles: 'إظهار كل الوكلاء',
     manageProfiles: 'إدارة الوكلاء',
     fleet: {
       allOnGateway: 'كل الوكلاء على هذا الجهاز',
       gateway: gateway => `الوكلاء على ${gateway}`,
-      localDevice: 'هذا الجهاز (خلفية محلية — تثبّت Kunomax إن كان مفقودًا، وإلا تفتح محادثة جديدة)',
-      installDeviceDesc: 'سيُثبَّت Kunomax محليًا ثم تُفتح محادثة جديدة على هذا الحاسوب. لا يبدأ التثبيت قبل التأكيد.'
+      localDevice: 'هذا الجهاز (خلفية محلية — تثبّت Max إن كان مفقودًا، وإلا تفتح محادثة جديدة)',
+      installDeviceDesc: 'سيُثبَّت Max محليًا ثم تُفتح محادثة جديدة على هذا الحاسوب. لا يبدأ التثبيت قبل التأكيد.'
     },
     remoteOverride: {
-      description: 'ستعمل محادثات هذا الوكيل على Kunomax البعيد الذي تحدده، بدلاً من هذا الجهاز.',
+      description: 'ستعمل محادثات هذا الوكيل على Max البعيد الذي تحدده، بدلاً من هذا الجهاز.',
       collisionWarning: (label: string) =>
         `يوجد جهاز باسم «${label}» في الإعدادات بالفعل. اتصال هذا الوكيل منفصل ولن يغيّره.`,
       confirmTitle: 'ربط هذا الوكيل بجهاز بعيد؟',
@@ -424,7 +424,7 @@ export const arRedesign: RedesignOverlay = {
     },
     defaultProfile: 'الوكيل الافتراضي',
     defaultSet: name => `أصبح ${name} الوكيل الافتراضي`,
-    defaultDescription: 'يُستخدم عند فتح Kunomax وللمحادثات الجديدة. تبقى المحادثات الحالية مع وكلائها.',
+    defaultDescription: 'يُستخدم عند فتح Max وللمحادثات الجديدة. تبقى المحادثات الحالية مع وكلائها.',
     failedSetDefault: 'تعذّر تعيين الوكيل الافتراضي',
     noProfiles: 'لا يوجد وكلاء',
     selectPrompt: 'اختر وكيلاً',
@@ -539,8 +539,8 @@ export const arRedesign: RedesignOverlay = {
       '/status': 'عرض حالة المحادثة الحالية',
       '/model': 'تبديل نموذج هذه المحادثة'
     },
-    queueLostDiscardTip: 'أُعيد تشغيل Kunomax أثناء هذا الدور ولا يمكن إكماله. تجاهله لتستمر الأدوار المنتظرة خلفه.',
-    newSessionPlaceholders: ['اسأل Kunomax عن شيء...', 'كلّف الوكيل بمهمة...', 'ابدأ محادثة جديدة...'],
+    queueLostDiscardTip: 'أُعيد تشغيل Max أثناء هذا الدور ولا يمكن إكماله. تجاهله لتستمر الأدوار المنتظرة خلفه.',
+    newSessionPlaceholders: ['اسأل Max عن شيء...', 'كلّف الوكيل بمهمة...', 'ابدأ محادثة جديدة...'],
     queueDroppedBody:
       'أُسقط هذا العنصر في الخلفية لأن محادثته تعذّر استئنافها بعد محاولات متكررة. بقية قائمة الانتظار لم تتأثر.',
     dropSession: 'أفلت لربط هذه المحادثة',
@@ -549,9 +549,9 @@ export const arRedesign: RedesignOverlay = {
   },
   updates: {
     bundleOutOfSyncDesc:
-      'تم تحديث وقت تشغيل Kunomax، لكن تطبيق سطح المكتب نفسه لا يزال إصدارًا قديمًا — لن تظهر ميزات الواجهة الجديدة (مثل وضع الوكيل) حتى يتم تحديث التطبيق. شغّل التحديث أدناه لإعادة بناء التطبيق. إذا لم يختفِ هذا التحذير، فأعد التثبيت من أحدث مثبّت لسطح المكتب.',
+      'تم تحديث وقت تشغيل Max، لكن تطبيق سطح المكتب نفسه لا يزال إصدارًا قديمًا — لن تظهر ميزات الواجهة الجديدة (مثل وضع الوكيل) حتى يتم تحديث التطبيق. شغّل التحديث أدناه لإعادة بناء التطبيق. إذا لم يختفِ هذا التحذير، فأعد التثبيت من أحدث مثبّت لسطح المكتب.',
     applyStatus: {
-      noReturn: 'لم تعد الواجهة الخلفية إلى الاتصال. قد لا يكون التحديث قد اكتمل — تحقق من الجهاز الذي يشغّل Kunomax.'
+      noReturn: 'لم تعد الواجهة الخلفية إلى الاتصال. قد لا يكون التحديث قد اكتمل — تحقق من الجهاز الذي يشغّل Max.'
     }
   },
   shell: {
@@ -559,7 +559,7 @@ export const arRedesign: RedesignOverlay = {
       gateway: 'الجهاز',
       reconnectGateway: 'إعادة الاتصال بالجهاز',
       machineSettings: 'الأجهزة',
-      restartTitle: 'إعادة تشغيل Kunomax على هذا الجهاز؟',
+      restartTitle: 'إعادة تشغيل Max على هذا الجهاز؟',
       switchToMachine: 'التبديل إلى هذا الجهاز',
       restartBody: 'ستتوقف الردود الجارية على هذا الجهاز. سيعود خلال ثوانٍ ويعيد الاتصال تلقائيًا.'
     },
@@ -584,7 +584,7 @@ export const arRedesign: RedesignOverlay = {
       'حُذف الجهاز الذي كانت تعمل عليه هذه الطرفية، لذا لا يمكن إعادة فتحها. أغلق علامة التبويب هذه.',
     terminalGatewayNoShellBody:
       'لا يوفر هذا الجهاز وصولاً إلى الصدفة، لذا لا يمكن إعادة فتح هذه الطرفية. أغلق علامة التبويب هذه.',
-    terminalGatewayTooOldBody: 'إصدار Kunomax على هذا الجهاز قديم جدًا ولا يدعم الطرفيات البعيدة. حدّث Kunomax هناك، ثم افتح طرفية جديدة.',
+    terminalGatewayTooOldBody: 'إصدار Max على هذا الجهاز قديم جدًا ولا يدعم الطرفيات البعيدة. حدّث Max هناك، ثم افتح طرفية جديدة.',
     terminalGatewayUnresolvedBody: 'تعذّر على Desktop تحميل الأجهزة المحفوظة، لذا لا يمكن فتح هذه الطرفية بعد. ستُفتح بمجرد تحميلها.'
   },
   preview: {
@@ -627,16 +627,16 @@ export const arRedesign: RedesignOverlay = {
     },
     approval: {
       access: {
-        alwaysDescription: 'تتم إضافة المجلد إلى بيئة العزل لهذا الوكيل. لن يسأل Kunomax عنه مرة أخرى في أي محادثة.'
+        alwaysDescription: 'تتم إضافة المجلد إلى بيئة العزل لهذا الوكيل. لن يسأل Max عنه مرة أخرى في أي محادثة.'
       },
       network: {
         alwaysDescription:
-          'تتم إضافة الموقع إلى المواقع المسموح بها لهذا الوكيل. لن يسأل Kunomax عنه مرة أخرى في أي محادثة.'
+          'تتم إضافة الموقع إلى المواقع المسموح بها لهذا الوكيل. لن يسأل Max عنه مرة أخرى في أي محادثة.'
       },
       gatewayDisconnected: 'الجهاز غير متصل',
       allowSession: 'السماح لهذه المحادثة',
       alwaysDescription: pattern =>
-        `يضيف هذا النمط «${pattern}» إلى قائمة السماح الدائمة (~/.kunomax/config.yaml). لن يسأل الوكيل مجددًا عن أوامر كهذه — في هذه المحادثة أو في أي محادثة مستقبلية.`
+        `يضيف هذا النمط «${pattern}» إلى قائمة السماح الدائمة (~/.max/config.yaml). لن يسأل الوكيل مجددًا عن أوامر كهذه — في هذه المحادثة أو في أي محادثة مستقبلية.`
     },
     clarify: {
       gatewayDisconnected: 'الجهاز غير متصل'
@@ -683,11 +683,11 @@ export const arRedesign: RedesignOverlay = {
     newChatsProfile: name => `ستستخدم المحادثات الجديدة الوكيل ${name}.`,
     setProfileFailed: 'فشل تعيين الوكيل',
     resumeStrandedBody:
-      'فشل الاتصال بهذه المحادثة وتوقفت إعادة المحاولة التلقائية. تأكد من تشغيل Kunomax على الجهاز، ثم حاول مجددا.',
+      'فشل الاتصال بهذه المحادثة وتوقفت إعادة المحاولة التلقائية. تأكد من تشغيل Max على الجهاز، ثم حاول مجددا.',
     poolSlotTimeoutBody:
       'يعمل عدد كبير جدًا من الوكلاء في وقت واحد بالنسبة إلى حد هذا الحاسوب. ارفع الحد من الإعدادات ← متقدم، أو انتظر حتى ينتهي أحدهم ثم أعد المحاولة.',
     handoff: {
-      timedOut: 'انتهت المهلة في انتظار Kunomax. هل `kunomax gateway` قيد التشغيل؟'
+      timedOut: 'انتهت المهلة في انتظار Max. هل `max gateway` قيد التشغيل؟'
     },
     sessionUnavailable: 'المحادثة غير متاحة',
     createSessionFailed: 'فشل إنشاء محادثة جديدة',
@@ -727,7 +727,7 @@ export const arRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        'يحتاج Kunomax على هذا الجهاز إلى تحديث للإعداد دون محادثة. شغّل kunomax update على ذلك الجهاز، وأعد تشغيل Kunomax، ثم أعد المحاولة. محادثاتك لم تتغير.'
+        'يحتاج Max على هذا الجهاز إلى تحديث للإعداد دون محادثة. شغّل max update على ذلك الجهاز، وأعد تشغيل Max، ثم أعد المحاولة. محادثاتك لم تتغير.'
     },
     intro: {
       greeting: 'مرحبًا، أنا وكيلك.'
@@ -744,7 +744,7 @@ export const arRedesign: RedesignOverlay = {
     emptyHelp: 'ستظهر هنا محادثات Claude Code وCodex الموجودة على هذا الجهاز.',
     searchHelp: 'جرّب عنوانًا أو مجلدًا آخر، أو حمّل المزيد من المحادثات.',
     more: 'تحميل المزيد من المحادثات',
-    chooseHelp: 'اختر محادثة لقراءة سجلها قبل نقلها إلى Kunomax.'
+    chooseHelp: 'اختر محادثة لقراءة سجلها قبل نقلها إلى Max.'
   },
   titlebar: {
     searchTitle: 'البحث في المحادثات والعروض والإجراءات',

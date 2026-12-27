@@ -1,11 +1,11 @@
 import type { ApprovalCopy } from './types_approval'
 
 export const deApproval: Partial<ApprovalCopy> = {
-  gatewayDisconnected: 'Kunomax-Gateway ist nicht verbunden',
+  gatewayDisconnected: 'Max-Gateway ist nicht verbunden',
   sendFailed: 'Genehmigungsantwort konnte nicht gesendet werden',
   reconnect: 'Neu verbinden',
   timedOutSystemLine:
-    'Die Freigabe ist abgelaufen — der Befehl wurde nicht ausgeführt. Bitten Sie Kunomax, es erneut zu versuchen, oder erhöhen Sie das Limit unter Einstellungen → Sicherheit → Freigabe-Timeout.',
+    'Die Freigabe ist abgelaufen — der Befehl wurde nicht ausgeführt. Bitten Sie Max, es erneut zu versuchen, oder erhöhen Sie das Limit unter Einstellungen → Sicherheit → Freigabe-Timeout.',
   openSafetySettings: 'Sicherheitseinstellungen öffnen',
   run: 'Ausführen',
   command: 'Befehl',
@@ -16,30 +16,30 @@ export const deApproval: Partial<ApprovalCopy> = {
   reject: 'Ablehnen',
   alwaysTitle: 'Diesen Befehl immer erlauben?',
   alwaysDescription: pattern =>
-    `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.kunomax/config.yaml). Kunomax fragt bei solchen Befehlen nicht mehr nach – weder in dieser noch in zukünftigen Sessions.`,
+    `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.max/config.yaml). Max fragt bei solchen Befehlen nicht mehr nach – weder in dieser noch in zukünftigen Sessions.`,
   alwaysAllow: 'Immer erlauben',
   deny: 'Ablehnen',
   allow: 'Erlauben',
   allowHint: 'Bis die Sandbox ausgeschaltet wird',
   denyReason: 'Grund für die Ablehnung',
-  denyReasonPlaceholder: 'Kunomax den Grund nennen (optional)',
+  denyReasonPlaceholder: 'Max den Grund nennen (optional)',
   access: {
     title: 'Ordnerzugriff',
     readOnly: 'Nur lesen',
     readWrite: 'Lesen und schreiben',
     timedOut: folder =>
-      `Die Anfrage ist abgelaufen — der Zugriff auf den Ordner ${folder} wurde nicht gewährt. Bitten Sie Kunomax, es erneut zu versuchen.`,
+      `Die Anfrage ist abgelaufen — der Zugriff auf den Ordner ${folder} wurde nicht gewährt. Bitten Sie Max, es erneut zu versuchen.`,
     alwaysTitle: 'Diesen Ordner immer erlauben?',
     alwaysDescription:
-      'Der Ordner wird der Sandbox dieses Profils hinzugefügt. Kunomax fragt in keinem Chat mehr danach.'
+      'Der Ordner wird der Sandbox dieses Profils hinzugefügt. Max fragt in keinem Chat mehr danach.'
   },
   network: {
     title: 'Website-Zugriff',
     timedOut: site =>
-      `Die Anfrage ist abgelaufen — der Zugriff auf ${site} wurde nicht gewährt. Bitten Sie Kunomax, es erneut zu versuchen.`,
+      `Die Anfrage ist abgelaufen — der Zugriff auf ${site} wurde nicht gewährt. Bitten Sie Max, es erneut zu versuchen.`,
     alwaysTitle: 'Diese Website immer erlauben?',
     alwaysDescription:
-      'Die Website wird den erlaubten Websites dieses Profils hinzugefügt. Kunomax fragt in keinem Chat mehr danach.'
+      'Die Website wird den erlaubten Websites dieses Profils hinzugefügt. Max fragt in keinem Chat mehr danach.'
   },
   device: {
     badge: 'Dein Computer',
@@ -66,7 +66,7 @@ export const deApproval: Partial<ApprovalCopy> = {
     device: 'Dein Computer',
     availabilityLabel: 'Verfügbar',
     availability: { verified: 'Jetzt geprüft', configured: 'Konfiguriert, noch nicht geprüft', unavailable: 'Nicht verfügbar', unknown: 'Unbekannt' },
-    unavailableNotice: 'Gerade nicht verfügbar. Dieser Befehl wird nicht ausgeführt, und Kunomax führt ihn auch nicht anderswo aus.',
+    unavailableNotice: 'Gerade nicht verfügbar. Dieser Befehl wird nicht ausgeführt, und Max führt ihn auch nicht anderswo aus.',
     filesLabel: 'Dateien',
     files: { host: 'Der ganze Rechner', device: 'Dein ganzer Computer', unknown: 'Nicht gemeldet' },
     filesNone: 'Keine Ordner eingebunden',

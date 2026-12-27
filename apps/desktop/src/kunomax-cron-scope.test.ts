@@ -15,7 +15,7 @@ import {
   setApiRequestProfile,
   triggerCronJob,
   updateCronJob
-} from './kunomax'
+} from './max'
 import { deferred } from './test/deferred'
 
 // Contract: every cron helper must carry the active gateway profile, so a
@@ -23,19 +23,19 @@ import { deferred } from './test/deferred'
 // they're actually on — not the primary/default. Without it, selecting a remote
 // profile still showed the local primary's jobs (the "remote cron jobs don't
 // show up" bug), the counterpart to the backend-action-helper fix in
-// kunomax-profile-scope.test.ts.
+// max-profile-scope.test.ts.
 describe('cron helpers are profile-scoped', () => {
   const api = vi.fn(async (_req: { path: string; profile?: string }) => ({}) as never)
 
   beforeEach(() => {
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { api }
+    ;(window as { maxDesktop?: unknown }).maxDesktop = { api }
     api.mockClear()
   })
 
   afterEach(() => {
     setApiRequestProfile(null)
     setApiRequestConnection(null)
-    delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as { maxDesktop?: unknown }).maxDesktop
   })
 
   const lastProfile = () => api.mock.calls.at(-1)?.[0].profile
@@ -141,14 +141,14 @@ describe('cron run rows carry their owning connection', () => {
   const api = vi.fn(async () => ({ runs: [{ ...run }] }))
 
   beforeEach(() => {
-    ;(window as { kunomaxDesktop?: unknown }).kunomaxDesktop = { api }
+    ;(window as { maxDesktop?: unknown }).maxDesktop = { api }
     api.mockClear()
   })
 
   afterEach(() => {
     setApiRequestProfile(null)
     setApiRequestConnection(null)
-    delete (window as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as { maxDesktop?: unknown }).maxDesktop
   })
 
   it('stamps the active registry connection onto every run row', async () => {

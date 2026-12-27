@@ -1,8 +1,8 @@
 {
-  "title": "Kunomax Agent",
+  "title": "Max Agent",
   "pages": [
     "user-stories",
-    "external:[Browse the Marketplace](https://kunomax.cc.cd/marketplace)",
+    "external:[Browse the Marketplace](https://max.cc.cd/marketplace)",
     "getting-started",
     "user-guide",
     "user-guide/features",
@@ -11,6 +11,6 @@
     "guides",
     "developer-guide",
     "reference",
-    "external:[Compare Kunomax Agent](https://kunomax.cc.cd/compare)"
+    "external:[Compare Max Agent](https://max.cc.cd/compare)"
   ]
 }

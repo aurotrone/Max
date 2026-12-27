@@ -48,16 +48,16 @@ function previewData(number: number): GithubPrPreview {
     merged: true,
     number,
     owner: 'NousResearch',
-    repo: 'kunomax-agent',
+    repo: 'max-agent',
     state: 'merged',
     title: `PR #${number}: keep fixed portals anchored at every UI scale`,
     updatedAt: '2026-12-06T20:00:00Z',
-    url: `https://github.com/aurotrone/kunomax/pull/${number}`
+    url: `https://github.com/aurotrone/max/pull/${number}`
   }
 }
 
 Object.assign(window, {
-  kunomaxDesktop: {
+  maxDesktop: {
     api: async ({ path }: { path: string }) => {
       if (path.startsWith('/api/git/github-pr')) {
         const number = Number(new URLSearchParams(path.split('?')[1]).get('number')) || 165129
@@ -262,26 +262,26 @@ function Fixture() {
                   <div data-testid="pr-link-mid">
                     See{' '}
                     <GithubPrLink
-                      href="https://github.com/aurotrone/kunomax/pull/165129"
-                      label="https://github.com/aurotrone/kunomax/pull/165129"
+                      href="https://github.com/aurotrone/max/pull/165129"
+                      label="https://github.com/aurotrone/max/pull/165129"
                       prRef={{
                         fragment: '',
                         number: 165129,
                         owner: 'NousResearch',
-                        repo: 'kunomax-agent',
+                        repo: 'max-agent',
                         subpath: ''
                       }}
                     />
                   </div>
                   <div data-testid="pr-link-edge">
                     <GithubPrLink
-                      href="https://github.com/aurotrone/kunomax/pull/165130"
-                      label="https://github.com/aurotrone/kunomax/pull/165130"
+                      href="https://github.com/aurotrone/max/pull/165130"
+                      label="https://github.com/aurotrone/max/pull/165130"
                       prRef={{
                         fragment: '',
                         number: 165130,
                         owner: 'NousResearch',
-                        repo: 'kunomax-agent',
+                        repo: 'max-agent',
                         subpath: ''
                       }}
                     />

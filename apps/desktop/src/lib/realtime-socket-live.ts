@@ -25,7 +25,7 @@ import {
 import { takeLiveGrant } from './voice-live-grant'
 
 /**
- * The OpenAI-Realtime-shaped WebSocket engines as the voice of Kunomax: Grok
+ * The OpenAI-Realtime-shaped WebSocket engines as the voice of Max: Grok
  * Voice (xAI) and ElevenLabs Realtime, one transport and one row per vendor.
  *
  * The gateway mints a short-lived client secret and builds the
@@ -35,9 +35,9 @@ import { takeLiveGrant } from './voice-live-grant'
  * module owns the transport: the WebSocket (the token rides the subprotocol:
  * browsers cannot set upgrade headers), PCM16 mic frames, 24 kHz PCM16
  * playback with barge-in truncation, transcripts, and completed tool calls
- * turned into Kunomax delegations.
+ * turned into Max delegations.
  *
- * Kunomax' streamed reply is spoken sentence by sentence, one response at a
+ * Max' streamed reply is spoken sentence by sentence, one response at a
  * time. xAI takes the exact text as a `force_message` (no second model pass).
  * ElevenLabs has no such item, so each sentence goes to the model as
  * `<system>`-tagged user text asking it to say the line word for word.
@@ -581,7 +581,7 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
     }
   }
 
-  /** Kunomax' reply, spoken word for word as it streams. */
+  /** Max' reply, spoken word for word as it streams. */
   speak(_delegationId: null | string, content: string): void {
     for (const chunk of chunkForCommentary(content)) {
       this.turns.speak(chunk, true)
@@ -596,7 +596,7 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
     this.ask(progressInstruction(note), 'progress')
   }
 
-  /** The close of a long answer, in the voice's words but restating Kunomax' answer. */
+  /** The close of a long answer, in the voice's words but restating Max' answer. */
   wrapUp(_delegationId: null | string, fullAnswer: string, remainingItems: number): void {
     this.ask(wrapUpInstruction(fullAnswer, remainingItems), 'close')
   }

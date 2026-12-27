@@ -2,7 +2,7 @@ import { atom, computed } from 'nanostores'
 
 import { togglePaneReveal } from '@/components/pane-shell'
 import { isNarrowViewport, isPaneVisible, revealTreePane } from '@/components/pane-shell/tree/store'
-import type { KunomaxReviewFile, KunomaxReviewScope, KunomaxReviewShipInfo } from '@/global'
+import type { MaxReviewFile, MaxReviewScope, MaxReviewShipInfo } from '@/global'
 import { desktopGit } from '@/lib/desktop-git'
 import { isExcludedPath } from '@/lib/excluded-paths'
 import { requestOneShot } from '@/lib/oneshot'
@@ -31,11 +31,11 @@ import { $workspaceChangeTick } from './workspace-events'
 // event is addressed by pane id).
 export const REVIEW_PANE_ID = 'review'
 
-const OPEN_KEY = 'kunomax.desktop.reviewOpen'
-const COMMIT_DEFAULT_KEY = 'kunomax.desktop.reviewCommitDefault'
-const TREE_MODE_KEY = 'kunomax.desktop.reviewTreeMode'
-const SCOPE_KEY = 'kunomax.desktop.reviewScope'
-const SELECTED_KEY = 'kunomax.desktop.reviewSelectedPath'
+const OPEN_KEY = 'max.desktop.reviewOpen'
+const COMMIT_DEFAULT_KEY = 'max.desktop.reviewCommitDefault'
+const TREE_MODE_KEY = 'max.desktop.reviewTreeMode'
+const SCOPE_KEY = 'max.desktop.reviewScope'
+const SELECTED_KEY = 'max.desktop.reviewSelectedPath'
 const REVIEW_REFRESH_DEBOUNCE_MS = 100
 const SHIP_INFO_STALE_MS = 30_000
 
@@ -70,7 +70,7 @@ export function toggleReviewTreeMode(): void {
 // the review-before-commit default; 'branch' shows committed work vs the trunk
 // merge-base; 'lastTurn' shows everything (committed + uncommitted) since the
 // most recent turn began. Persisted like the tree-mode toggle.
-export const $reviewScope = persistentAtom<KunomaxReviewScope>(SCOPE_KEY, 'uncommitted', {
+export const $reviewScope = persistentAtom<MaxReviewScope>(SCOPE_KEY, 'uncommitted', {
   decode: raw => (raw === 'branch' || raw === 'lastTurn' ? raw : 'uncommitted'),
   encode: value => value
 })
@@ -117,7 +117,7 @@ function recordTurnBase(cwd: string, sha: string): void {
   $reviewTurnBase.set(Object.fromEntries(rest))
 }
 
-export const $reviewFiles = atom<KunomaxReviewFile[]>([])
+export const $reviewFiles = atom<MaxReviewFile[]>([])
 export const $reviewLoading = atom(false)
 // False when the active session isn't in a local git repo (detached/fresh chat,
 // remote backend). Lets the pane say "not a repo" instead of stranding on a
@@ -138,7 +138,7 @@ export const $reviewDiffLoading = atom(false)
 
 // Ship state: gh availability + this branch's PR, and a busy flag for the
 // commit/push/PR action bar (disables buttons + shows progress).
-export const $reviewShipInfo = atom<KunomaxReviewShipInfo>({ ghReady: false, pr: null })
+export const $reviewShipInfo = atom<MaxReviewShipInfo>({ ghReady: false, pr: null })
 export const $reviewShipBusy = atom(false)
 
 // True while a commit message is being generated (drives the input's spinner).
@@ -173,7 +173,7 @@ export const reviewRepoCwd = (): null | string => $reviewScopeCwd.get()?.trim() 
 
 const repoCwd = reviewRepoCwd
 
-type ReviewBridge = NonNullable<NonNullable<NonNullable<Window['kunomaxDesktop']>['git']>['review']>
+type ReviewBridge = NonNullable<NonNullable<NonNullable<Window['maxDesktop']>['git']>['review']>
 let reviewRefreshSeq = 0
 let reviewRefreshTimer: ReturnType<typeof setTimeout> | null = null
 let reviewSelectionSeq = 0
@@ -192,7 +192,7 @@ function reviewCtx(): { cwd: string; review: ReviewBridge } | null {
 // The scope + base ref for the current read. 'lastTurn' diffing is baseRef-
 // driven (Electron recomputes the merge-base itself for 'branch'), so only the
 // last-turn baseline — looked up for the pane's own repo cwd — is passed.
-function reviewReadParams(): { scope: KunomaxReviewScope; baseRef: null | string } {
+function reviewReadParams(): { scope: MaxReviewScope; baseRef: null | string } {
   const scope = $reviewScope.get()
 
   if (scope !== 'lastTurn') {
@@ -303,7 +303,7 @@ function scheduleReviewRefresh(): void {
   }, REVIEW_REFRESH_DEBOUNCE_MS)
 }
 
-export async function selectReviewFile(file: KunomaxReviewFile): Promise<void> {
+export async function selectReviewFile(file: MaxReviewFile): Promise<void> {
   const seq = (reviewSelectionSeq += 1)
   $reviewSelectedPath.set(file.path)
 
@@ -527,7 +527,7 @@ export function revealReview(scopeCwd: null | string = null, scopeTarget = 'main
 }
 
 /** The changed file matching a tool-reported path (absolute or repo-relative). */
-function matchReviewFile(files: readonly KunomaxReviewFile[], path: string): KunomaxReviewFile | undefined {
+function matchReviewFile(files: readonly MaxReviewFile[], path: string): MaxReviewFile | undefined {
   const target = path.replace(/\\/g, '/').replace(/\/+$/, '')
 
   if (!target) {
@@ -736,7 +736,7 @@ export async function createOrOpenPr(): Promise<void> {
   const existing = $reviewShipInfo.get().pr
 
   if (existing?.url) {
-    void window.kunomaxDesktop?.openExternal?.(existing.url)
+    void window.maxDesktop?.openExternal?.(existing.url)
 
     return
   }
@@ -745,7 +745,7 @@ export async function createOrOpenPr(): Promise<void> {
     const { url } = await ctx.review.createPr(ctx.cwd)
 
     if (url) {
-      void window.kunomaxDesktop?.openExternal?.(url)
+      void window.maxDesktop?.openExternal?.(url)
     }
 
     // The session recorded its branch when it started; the checkout may have

@@ -1,6 +1,6 @@
 // The desktop product identity — THE single source for every name-shaped
-// value a variant owns. KUNOMAX_DESKTOP_VARIANT=light builds "Kunomax
-// Light", the remote-only client; everything else is full "Kunomax".
+// value a variant owns. MAX_DESKTOP_VARIANT=light builds "Max
+// Light", the remote-only client; everything else is full "Max".
 //
 // Consumed at build time by electron-builder.config.cjs (packaging
 // identity). electron/product-identity.ts is the typed runtime accessor.
@@ -9,22 +9,22 @@
 'use strict'
 
 const variants = {
-  '': { display: 'Kunomax', kebab: 'kunomax', pascal: 'Kunomax' },
+  '': { display: 'Max', kebab: 'max', pascal: 'Max' },
   light: {
-    display: 'Kunomax Light',
-    kebab: 'kunomax-light',
-    pascal: 'KunomaxLight'
+    display: 'Max Light',
+    kebab: 'max-light',
+    pascal: 'MaxLight'
   },
   bundled: {
-    display: 'Kunomax Agent',
-    kebab: 'kunomax-bundled',
-    pascal: 'KunomaxBundled'
+    display: 'Max Agent',
+    kebab: 'max-bundled',
+    pascal: 'MaxBundled'
   }
 }
 
-const variant = process.env.KUNOMAX_DESKTOP_VARIANT || ''
+const variant = process.env.MAX_DESKTOP_VARIANT || ''
 if (!['', 'light', 'bundled', 'store'].includes(variant)) {
-  throw new Error(`Unknown KUNOMAX_DESKTOP_VARIANT ${variant}. expected one of (empty), light, bundled, store`)
+  throw new Error(`Unknown MAX_DESKTOP_VARIANT ${variant}. expected one of (empty), light, bundled, store`)
 }
 
 // 'store' is a Store-submission packaging identity layered on the bundled
@@ -40,16 +40,16 @@ const name = variants[store ? 'bundled' : (variant || '')]
 // stable tags write latest.yml / light.yml. Keyed on the payload tag so
 // the one release workflow serves both channels — a canary build can
 // never overwrite the stable feed file, and vice versa.
-const canary = /^canary\.20\d{6}T\d{6}Z-v\d+\.\d+\.\d+$/.test(process.env.KUNOMAX_PAYLOAD_TAG || '')
+const canary = /^canary\.20\d{6}T\d{6}Z-v\d+\.\d+\.\d+$/.test(process.env.MAX_PAYLOAD_TAG || '')
 
 // Nonstable installs own their package family and local desktop state. The
 // seven-character commit suffix also names the CLI and fits MSIX's name cap.
-const buildCommitEnv = process.env.KUNOMAX_BUILD_COMMIT || ''
+const buildCommitEnv = process.env.MAX_BUILD_COMMIT || ''
 const buildCommit = /^[a-f0-9]{40}$/.test(buildCommitEnv) ? buildCommitEnv.slice(0, 7) : null
 // A commit build's claim tag (commit.YYYYMMDDTHHMMSSZ-vX.Y.Z) names a commit build: it must carry the
 // commit identity, never fall through to the stable identity and its `latest` feed.
-if (/^commit\./.test(process.env.KUNOMAX_PAYLOAD_TAG || '') && !buildCommit) {
-  throw new Error('A commit build tag requires KUNOMAX_BUILD_COMMIT (the commit identity)')
+if (/^commit\./.test(process.env.MAX_PAYLOAD_TAG || '') && !buildCommit) {
+  throw new Error('A commit build tag requires MAX_BUILD_COMMIT (the commit identity)')
 }
 const displayName = buildCommit
   ? `${name.display} ${buildCommit}`
@@ -59,7 +59,7 @@ const displayName = buildCommit
 
 const kebabSuffix = buildCommit ? `-${buildCommit}` : canary ? '-canary' : ''
 const pascalSuffix = buildCommit ? `Commit${buildCommit}` : canary ? 'Canary' : ''
-const cliName = `${light ? 'kunomax-light' : 'kunomax'}${kebabSuffix}`
+const cliName = `${light ? 'max-light' : 'max'}${kebabSuffix}`
 // A canary builds the Store package too (the canary runs every stable lane), but only stable
 // releases ever submit one: canary publication never reaches the Store job.
 if (store && buildCommit) {
@@ -88,9 +88,9 @@ const identity = {
           // validated + re-signed by the Store on submission. Canary builds use
           // a distinct non-production identity name so a staged canary bundle
           // can never pass for a stable Partner Center submission.
-          identityName: canary ? 'KunomaxAgentInc.KunomaxAgentCanary' : 'KunomaxAgentInc.KunomaxAgent',
+          identityName: canary ? 'MaxAgentInc.MaxAgentCanary' : 'MaxAgentInc.MaxAgent',
           publisher: 'CN=EE6D86E4-606F-4E38-B940-AD7248C9D519',
-          publisherDisplayName: 'Kunomax Inc.'
+          publisherDisplayName: 'Max Inc.'
         }
       }
     : {})

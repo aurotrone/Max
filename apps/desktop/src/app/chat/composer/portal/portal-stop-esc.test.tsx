@@ -40,7 +40,7 @@ function Harness({ busy, onCancel }: { busy: boolean; onCancel: () => void }) {
   )
 }
 
-const editor = () => screen.getByRole('textbox', { name: 'Message Kunomax' })
+const editor = () => screen.getByRole('textbox', { name: 'Message Max' })
 const announcement = () =>
   window.document.querySelector('[data-slot="portal-composer-live-region"]')?.textContent ?? ''
 

@@ -8,7 +8,7 @@ import { resolvePluginSourceLinks } from '@/lib/plugin-source-urls'
 import { cn } from '@/lib/utils'
 import type { PluginInstallRequest } from '@/store/plugin-install-request'
 import { normalizeProfileKey, profileLabel } from '@/store/profile'
-import type { ProfileInfo } from '@/types/kunomax'
+import type { ProfileInfo } from '@/types/max'
 
 import {
   desktopHalfFromPackage,
@@ -122,7 +122,7 @@ function ContentsRow({
     ? copy.agentTargetRemote(profile.label)
     : copy.agentTargetLocal(
         profile.label,
-        profile.value === 'default' ? '~/.kunomax/plugins/' : `~/.kunomax/profiles/${profile.value}/plugins/`
+        profile.value === 'default' ? '~/.max/plugins/' : `~/.max/profiles/${profile.value}/plugins/`
       )
 
   const lines = [

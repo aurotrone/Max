@@ -28,8 +28,8 @@ describe('readPreUpdateBackupEnabled', () => {
 
     const runtime = {
       command: '/runtime/python',
-      args: ['-m', 'kunomax_cli.main', 'config', 'get', 'updates.pre_update_backup', '--json'],
-      env: { PYTHONPATH: '/runtime/kunomax' }
+      args: ['-m', 'max_cli.main', 'config', 'get', 'updates.pre_update_backup', '--json'],
+      env: { PYTHONPATH: '/runtime/max' }
     }
 
     await expect(readPreUpdateBackupEnabled(runtime, '/profiles/active', run)).resolves.toBe(expected)
@@ -38,8 +38,8 @@ describe('readPreUpdateBackupEnabled', () => {
       runtime.args,
       expect.objectContaining({
         env: expect.objectContaining({
-          KUNOMAX_HOME: '/profiles/active',
-          PYTHONPATH: '/runtime/kunomax'
+          MAX_HOME: '/profiles/active',
+          PYTHONPATH: '/runtime/max'
         })
       })
     )
@@ -56,7 +56,7 @@ describe('readPreUpdateBackupEnabled', () => {
     ['malformed output', vi.fn().mockResolvedValue({ stdout: 'not-json' })]
   ])('fails safe for %s', async (_name, run) => {
     await expect(
-      readPreUpdateBackupEnabled({ command: '/runtime/kunomax', args: ['config', 'get'] }, '/profiles/active', run)
+      readPreUpdateBackupEnabled({ command: '/runtime/max', args: ['config', 'get'] }, '/profiles/active', run)
     ).resolves.toBe(true)
   })
 })

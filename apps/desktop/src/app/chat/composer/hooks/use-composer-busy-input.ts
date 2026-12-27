@@ -2,10 +2,10 @@ import { useCallback } from 'react'
 
 import type { GatewayRequester } from '@/app/contrib/types'
 import { useBusyInputMode } from '@/app/session/hooks/use-busy-input-mode'
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 
 interface ComposerBusyInputOptions {
-  gateway: KunomaxGateway | null | undefined
+  gateway: MaxGateway | null | undefined
   sessionId: null | string | undefined
   queueSessionKey: null | string | undefined
 }

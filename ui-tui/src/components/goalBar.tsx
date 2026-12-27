@@ -1,4 +1,4 @@
-import { stringWidth, Text } from '@kunomax/ink'
+import { stringWidth, Text } from '@max/ink'
 import { useStore } from '@nanostores/react'
 
 import { type GoalLine, useGoalLine } from '../app/goalStatus.js'

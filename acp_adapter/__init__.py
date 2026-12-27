@@ -1,1 +1,1 @@
-"""ACP (Agent Communication Protocol) adapter for kunomax-agent."""
+"""ACP (Agent Communication Protocol) adapter for max-agent."""

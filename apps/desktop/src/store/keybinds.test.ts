@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const STORAGE_KEY = 'kunomax.desktop.keybinds'
+const STORAGE_KEY = 'max.desktop.keybinds'
 
 function storedDiff(): Record<string, string[]> {
   return JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}')

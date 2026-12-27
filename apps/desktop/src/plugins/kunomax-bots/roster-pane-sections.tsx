@@ -1,4 +1,4 @@
-import { host } from '@kunomax/plugin-sdk'
+import { host } from '@max/plugin-sdk'
 import type { ReactNode } from 'react'
 
 import { botRosterKey } from './data'

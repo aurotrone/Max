@@ -60,27 +60,27 @@ def _platform_name() -> str:
         return turn.lease.platform
     if platform := session_platform():
         return platform
-    return "cron" if is_truthy_value(get_session_env("KUNOMAX_CRON_SESSION", "")) else "cli"
+    return "cron" if is_truthy_value(get_session_env("MAX_CRON_SESSION", "")) else "cli"
 
 
 def request_surface() -> str:
-    from kunomax_cli.observability.shared_metrics_contract import execution_surface
+    from max_cli.observability.shared_metrics_contract import execution_surface
 
     surface = execution_surface({"execution_surface": _platform_name()})
     return "other" if surface == "unknown" else surface
 
 
 def user_agent() -> str:
-    from kunomax_cli.version_info import get_version_info
-    from kunomax_platform.host.facts import os_family
+    from max_cli.version_info import get_version_info
+    from max_platform.host.facts import os_family
 
     os_name = _OS_FAMILY.get(os_family(), "unknown")
-    return f"kunomax-agent/{get_version_info().base_version} ({request_surface()}; {os_name})"
+    return f"max-agent/{get_version_info().base_version} ({request_surface()}; {os_name})"
 
 
 def _send_consented() -> bool:
-    from kunomax_cli.config import read_raw_config_readonly
-    from kunomax_cli.observability.shared_metrics_send_config import resolve_send_config
+    from max_cli.config import read_raw_config_readonly
+    from max_cli.observability.shared_metrics_send_config import resolve_send_config
 
     return resolve_send_config(read_raw_config_readonly() or {}).send is True
 
@@ -89,7 +89,7 @@ def _conversation_id() -> Optional[str]:
     from agent.portal_tags import get_conversation_context
     from gateway.session_context import get_session_env
 
-    return get_conversation_context() or get_session_env("KUNOMAX_SESSION_ID", "") or None
+    return get_conversation_context() or get_session_env("MAX_SESSION_ID", "") or None
 
 
 def correlation_headers(call: Optional[CallRef] = None) -> dict[str, str]:

@@ -50,7 +50,7 @@ describe('interpretRuntimeReadiness', () => {
     })
   })
 
-  const NOT_CONNECTED = 'Kunomax is not connected to any AI provider yet. Run `kunomax model` to pick one.'
+  const NOT_CONNECTED = 'Max is not connected to any AI provider yet. Run `max model` to pick one.'
 
   it.each([
     ['runtime_check', { runtime: { error: NOT_CONNECTED, ok: false }, runtimeError: null }],

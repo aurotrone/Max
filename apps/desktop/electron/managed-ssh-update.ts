@@ -5,7 +5,7 @@
  * maps, while this file owns the security-sensitive ordering and the remote
  * wire protocol:
  *
- *   gate dials -> drain every captured scope -> detached `kunomax update`
+ *   gate dials -> drain every captured scope -> detached `max update`
  *   -> correlated terminal marker + durable receipt -> restore every scope
  *   -> lift the gate
  *
@@ -87,8 +87,8 @@ interface RemoteUpdateTarget {
     exec: (command: string, options?: { timeoutMs?: number; stdinData?: string }) => Promise<string>
   }
   platform: 'Darwin' | 'Linux' | 'Windows'
-  kunomaxPath: string
-  kunomaxHome: string
+  maxPath: string
+  maxHome: string
   pythonPath?: string
 }
 
@@ -229,8 +229,8 @@ function windowsChildPath(home: string, name: string): string {
  */
 function buildPosixManagedUpdateLaunch(target: RemoteUpdateTarget, correlationId: string): string {
   const correlation = validateCorrelationId(correlationId)
-  const home = validateRemoteValue(target.kunomaxHome, 'Kunomax home')
-  const kunomaxPath = validateRemoteValue(target.kunomaxPath, 'launcher path')
+  const home = validateRemoteValue(target.maxHome, 'Max home')
+  const maxPath = validateRemoteValue(target.maxPath, 'launcher path')
   const statusPath = posixChildPath(home, `.update_exit_code.${correlation}`)
   const intentPath = posixChildPath(home, `.update_launch_intent.${correlation}`)
   const outputPath = posixChildPath(home, `logs/desktop-update-${correlation}.log`)
@@ -238,14 +238,14 @@ function buildPosixManagedUpdateLaunch(target: RemoteUpdateTarget, correlationId
   const statusWord = expandRemotePath(statusPath)
   const intentWord = expandRemotePath(intentPath)
   const outputWord = expandRemotePath(outputPath)
-  const launcherWord = expandRemotePath(kunomaxPath)
+  const launcherWord = expandRemotePath(maxPath)
 
   const updateCommand =
-    `env KUNOMAX_HOME=${homeWord} ` +
-    `KUNOMAX_UPDATE_CORRELATION_ID=${shq(correlation)} ` +
-    'KUNOMAX_UPDATE_ORIGIN_PROFILE=default ' +
-    `KUNOMAX_UPDATE_ORIGIN_HOME=${homeWord} ` +
-    `KUNOMAX_UPDATE_OUTPUT_PATH=${outputWord} ` +
+    `env MAX_HOME=${homeWord} ` +
+    `MAX_UPDATE_CORRELATION_ID=${shq(correlation)} ` +
+    'MAX_UPDATE_ORIGIN_PROFILE=default ' +
+    `MAX_UPDATE_ORIGIN_HOME=${homeWord} ` +
+    `MAX_UPDATE_OUTPUT_PATH=${outputWord} ` +
     `${launcherWord} update --yes`
 
   const inner =
@@ -276,8 +276,8 @@ function buildPosixManagedUpdateLaunch(target: RemoteUpdateTarget, correlationId
 /** Windows equivalent of buildPosixManagedUpdateLaunch. */
 function buildWindowsManagedUpdateLaunch(target: RemoteUpdateTarget, correlationId: string): string {
   const correlation = validateCorrelationId(correlationId)
-  const home = validateRemoteValue(target.kunomaxHome, 'Kunomax home')
-  const kunomaxPath = validateRemoteValue(target.kunomaxPath, 'launcher path')
+  const home = validateRemoteValue(target.maxHome, 'Max home')
+  const maxPath = validateRemoteValue(target.maxPath, 'launcher path')
   const statusPath = windowsChildPath(home, `.update_exit_code.${correlation}`)
   const readyPath = windowsChildPath(home, `.update_coordinator_ready.${correlation}`)
   const intentPath = windowsChildPath(home, `.update_launch_intent.${correlation}`)
@@ -285,22 +285,22 @@ function buildWindowsManagedUpdateLaunch(target: RemoteUpdateTarget, correlation
 
   const wrapper = [
     '$ErrorActionPreference="Continue"',
-    `$env:KUNOMAX_HOME=${psLiteral(home)}`,
-    `$env:KUNOMAX_UPDATE_CORRELATION_ID=${psLiteral(correlation)}`,
-    '$env:KUNOMAX_UPDATE_ORIGIN_PROFILE="default"',
-    `$env:KUNOMAX_UPDATE_ORIGIN_HOME=${psLiteral(home)}`,
-    `$env:KUNOMAX_UPDATE_OUTPUT_PATH=${psLiteral(outputPath)}`,
+    `$env:MAX_HOME=${psLiteral(home)}`,
+    `$env:MAX_UPDATE_CORRELATION_ID=${psLiteral(correlation)}`,
+    '$env:MAX_UPDATE_ORIGIN_PROFILE="default"',
+    `$env:MAX_UPDATE_ORIGIN_HOME=${psLiteral(home)}`,
+    `$env:MAX_UPDATE_OUTPUT_PATH=${psLiteral(outputPath)}`,
     // The copied Windows coordinator verifies this correlation AND its actual
     // breakaway state before accepting it; the string alone grants nothing.
-    `$env:KUNOMAX_UPDATE_WINDOWS_DETACHED=${psLiteral(correlation)}`,
-    `$env:KUNOMAX_UPDATE_TAURI_OUTCOME_PATH=${psLiteral(statusPath)}`,
-    `$env:KUNOMAX_UPDATE_TAURI_READY_PATH=${psLiteral(readyPath)}`,
+    `$env:MAX_UPDATE_WINDOWS_DETACHED=${psLiteral(correlation)}`,
+    `$env:MAX_UPDATE_TAURI_OUTCOME_PATH=${psLiteral(statusPath)}`,
+    `$env:MAX_UPDATE_TAURI_READY_PATH=${psLiteral(readyPath)}`,
     `$intentTmp=${psLiteral(intentPath)}+"."+$PID+".tmp"`,
     '$intentCreation="windows:"+[string]([Diagnostics.Process]::GetCurrentProcess().StartTime.ToUniversalTime().ToFileTimeUtc())',
     `$intentPayload=[ordered]@{correlation=${psLiteral(correlation)};pid=$PID;creation=$intentCreation}|ConvertTo-Json -Compress`,
     '[IO.File]::WriteAllText($intentTmp,$intentPayload,[Text.UTF8Encoding]::new($false))',
     `Move-Item -LiteralPath $intentTmp -Destination ${psLiteral(intentPath)} -Force`,
-    `& ${psLiteral(kunomaxPath)} update --yes *>> ${psLiteral(outputPath)}`,
+    `& ${psLiteral(maxPath)} update --yes *>> ${psLiteral(outputPath)}`,
     '$rc=$LASTEXITCODE',
     // A non-gateway Windows coordinator parent returns 0 once its copied
     // child owns the marker. That is acceptance, not completion: suppress the
@@ -345,7 +345,7 @@ correlation=sys.argv[2]
 profile_parent=home.parent.name
 is_profile_home=(profile_parent.lower()=='profiles') if os.name=='nt' else (profile_parent=='profiles')
 install_root=home.parent.parent if is_profile_home else home
-marker_path=install_root/'.kunomax-update-in-progress'
+marker_path=install_root/'.max-update-in-progress'
 status_path=home/('.update_exit_code.'+correlation)
 ready_path=home/('.update_coordinator_ready.'+correlation)
 intent_path=home/('.update_launch_intent.'+correlation)
@@ -475,7 +475,7 @@ print(json.dumps({'marker':state['state'],'markerPid':state.get('pid'),'launchIn
 
 function buildRemoteUpdateObservationCommand(target: RemoteUpdateTarget, correlationId: string): string {
   const correlation = validateCorrelationId(correlationId)
-  const home = validateRemoteValue(target.kunomaxHome, 'Kunomax home')
+  const home = validateRemoteValue(target.maxHome, 'Max home')
 
   if (target.platform === 'Windows') {
     const python = validateRemoteValue(target.pythonPath || '', 'Python path')
@@ -520,7 +520,7 @@ function managedUpdateMessage(
 
   const status =
     outcome === 'updated'
-      ? 'Remote Kunomax updated'
+      ? 'Remote Max updated'
       : restoreOk
         ? 'The remote update failed, but every managed SSH profile was restored.'
         : 'The remote update transaction could not restore every managed SSH profile.'
@@ -540,7 +540,7 @@ function managedUpdateMessage(
     // stash) is the producer's exact manual instruction, shown verbatim, and a
     // self-remedied follow-up's reason already names its own fix command.
     (rerunnable.length
-      ? ` Re-run \`kunomax update\` on the remote to finish ${rerunnable.map(step => step.step).join(', ')}.`
+      ? ` Re-run \`max update\` on the remote to finish ${rerunnable.map(step => step.step).join(', ')}.`
       : '') +
     (userAction?.reason ? ` ${userAction.reason}` : '')
 
@@ -1047,8 +1047,8 @@ function managedSshDrainBlocker(
     return {
       reason: REMOTE_GATEWAY_ATTACHED,
       message:
-        `Skipped: this connection uses the Kunomax gateway running on the remote (${attached.join(', ')}), ` +
-        'and Desktop does not stop or restart it. Run `kunomax update` on the remote; Desktop reconnects when its gateway is back.'
+        `Skipped: this connection uses the Max gateway running on the remote (${attached.join(', ')}), ` +
+        'and Desktop does not stop or restart it. Run `max update` on the remote; Desktop reconnects when its gateway is back.'
     }
   }
 
@@ -1061,8 +1061,8 @@ function managedSshDrainBlocker(
   return {
     reason: DARWIN_DRAIN_UNSUPPORTED,
     message:
-      `Skipped: Desktop cannot safely stop its running Kunomax serve on this macOS remote (${blocked.join(', ')}). ` +
-      'Disconnect it, or run `kunomax update` on the remote, then retry.'
+      `Skipped: Desktop cannot safely stop its running Max serve on this macOS remote (${blocked.join(', ')}). ` +
+      'Disconnect it, or run `max update` on the remote, then retry.'
   }
 }
 

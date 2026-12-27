@@ -10,12 +10,12 @@ from types import SimpleNamespace
 from unittest.mock import patch
 sys.path.insert(0,os.getcwd())
 home=tempfile.TemporaryDirectory(prefix='goals-probe-')
-os.environ['KUNOMAX_HOME']=home.name
-os.environ['KUNOMAX_TEST_MODE']='1'
-from kunomax_cli.goals import manager as goals
+os.environ['MAX_HOME']=home.name
+os.environ['MAX_TEST_MODE']='1'
+from max_cli.goals import manager as goals
 from agent.subagents import background as ad
 from terminal_backends import process_registry as pr
-from kunomax_cli.cli_loops_mixin import CLILoopsMixin
+from max_cli.cli_loops_mixin import CLILoopsMixin
 from gateway.run_goals import GatewayGoalsMixin
 from tui_gateway import server as pt
 out={'module':goals.__file__,'sha':subprocess.check_output(['git','rev-parse','HEAD'],text=True, encoding='utf-8', errors='replace').strip()}

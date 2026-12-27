@@ -175,13 +175,13 @@ describe('free-tier refusals', () => {
   const surface = parseErrorSurface({
     code: 'free_tier_disabled',
     layer: 'provider',
-    message: '  Using Kunomax without signing in is switched off right now. To sign in: /login. ',
+    message: '  Using Max without signing in is switched off right now. To sign in: /login. ',
     provider: 'nous',
     retryable: false
   })!
 
   it('carries the backend sentence and offers the free sign-in, never an OAuth re-login', () => {
-    expect(surface.message).toBe('Using Kunomax without signing in is switched off right now. To sign in: /login.')
+    expect(surface.message).toBe('Using Max without signing in is switched off right now. To sign in: /login.')
     expect(errorCardActions(surface)).toEqual({ primary: 'sign_in_free_tier' })
   })
 
@@ -234,11 +234,11 @@ describe('managed local model server down', () => {
     expect(card(true).body).toMatch(/retry/i)
     expect(card(false).body).not.toMatch(/retry/i)
     expect(card(false).body).toMatch(/install runtime/i)
-    expect(card(false).body).toContain('kunomax model')
+    expect(card(false).body).toContain('max model')
 
     for (const copy of Object.values(TRANSLATIONS)) {
       expect(card(false, copy.assistant.thread).body).not.toBe(card(true, copy.assistant.thread).body)
-      expect(card(false, copy.assistant.thread).body).toContain('kunomax model')
+      expect(card(false, copy.assistant.thread).body).toContain('max model')
     }
   })
 })
@@ -351,7 +351,7 @@ describe('limit reset (#98852)', () => {
 })
 
 describe('out of credits (not a window plan)', () => {
-  it('offers Billing, then another provider, for Kunomax and other providers alike', () => {
+  it('offers Billing, then another provider, for Max and other providers alike', () => {
     for (const provider of ['nous', 'example']) {
       const surface = parseErrorSurface({ code: 'billing', layer: 'billing', provider, retryable: false })
 
@@ -443,7 +443,7 @@ describe('error card actions: one main action, at most one second option', () =>
 describe('signed-out OAuth provider auth surfaces (HADESK-207)', () => {
   it('routes OAuth-only providers to sign-in even when an older backend omitted auth_kind', () => {
     for (const [provider, label] of [
-      ['nous', 'Kunomax Portal'],
+      ['nous', 'Max Portal'],
       ['openai-codex', 'ChatGPT or Codex Subscription'],
       ['xai-oauth', 'xAI Grok'],
       ['minimax-oauth', 'MiniMax']
@@ -456,16 +456,16 @@ describe('signed-out OAuth provider auth surfaces (HADESK-207)', () => {
     }
   })
 
-  it('recovers Kunomax and sibling OAuth sign-in from a bare older-backend auth surface using the error text', () => {
+  it('recovers Max and sibling OAuth sign-in from a bare older-backend auth surface using the error text', () => {
     const bare = { code: 'auth_permanent', layer: 'auth', retryable: false }
-    const nous = parseErrorSurface(bare, '⚠️ Kunomax is not logged into Kunomax Portal.')!
-    expect(nous).toMatchObject({ authKind: 'oauth', provider: 'nous', providerLabel: 'Kunomax Portal' })
+    const nous = parseErrorSurface(bare, '⚠️ Max is not logged into Max Portal.')!
+    expect(nous).toMatchObject({ authKind: 'oauth', provider: 'nous', providerLabel: 'Max Portal' })
     expect(errorCardActions(nous)).toEqual({ primary: 'sign_in_again', secondary: 'retry' })
     expect(errorCardText(en.assistant.thread, nous).title).not.toMatch(/API key/i)
 
     const codex = parseErrorSurface(
       bare,
-      '⚠️ No Codex credentials stored. Run `kunomax auth add openai-codex --type oauth` to authenticate.'
+      '⚠️ No Codex credentials stored. Run `max auth add openai-codex --type oauth` to authenticate.'
     )!
     expect(codex).toMatchObject({ authKind: 'oauth', provider: 'openai-codex' })
     expect(errorCardActions(codex)).toEqual({ primary: 'sign_in_again', secondary: 'retry' })
@@ -478,7 +478,7 @@ describe('signed-out OAuth provider auth surfaces (HADESK-207)', () => {
     // Control: an explicit backend auth_kind='api_key' is never overridden.
     const explicitKey = parseErrorSurface(
       { ...bare, auth_kind: 'api_key', provider: 'openrouter' },
-      'Kunomax is not logged into Kunomax Portal.'
+      'Max is not logged into Max Portal.'
     )!
     expect(explicitKey.authKind).toBe('api_key')
     expect(errorCardActions(explicitKey)).toEqual({ primary: 'update_api_key', secondary: 'retry' })

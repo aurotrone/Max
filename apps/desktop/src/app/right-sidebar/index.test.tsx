@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $activeTreeGroup, $layoutTree } from '@/components/pane-shell/tree/store'
-import type { KunomaxReadDirResult } from '@/global'
+import type { MaxReadDirResult } from '@/global'
 import { $connection, $selectedStoredSessionId, $sessions, $workspaceCwdOwner, setCurrentCwd } from '@/store/session'
 import { $sessionTiles } from '@/store/session-states'
 
@@ -10,13 +10,13 @@ import { resetProjectTreeState } from './files/use-project-tree'
 
 import { RightSidebarPane } from './index'
 
-const readDir = vi.fn<(path: string) => Promise<KunomaxReadDirResult>>()
+const readDir = vi.fn<(path: string) => Promise<MaxReadDirResult>>()
 const repoStatus = vi.fn<(cwd: string) => Promise<null>>()
 
 function installBridge() {
   ;(
-    window as unknown as { kunomaxDesktop: { git: { repoStatus: typeof repoStatus }; readDir: typeof readDir } }
-  ).kunomaxDesktop = {
+    window as unknown as { maxDesktop: { git: { repoStatus: typeof repoStatus }; readDir: typeof readDir } }
+  ).maxDesktop = {
     git: { repoStatus },
     readDir
   }
@@ -42,7 +42,7 @@ describe('RightSidebarPane', () => {
     $workspaceCwdOwner.set(null)
     setCurrentCwd('')
     resetProjectTreeState()
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   })
 
   it('renders the tree whenever the session has a working dir (repo or not)', async () => {

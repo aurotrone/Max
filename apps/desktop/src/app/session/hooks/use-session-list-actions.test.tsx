@@ -2,8 +2,8 @@ import { act, render, renderHook, waitFor } from '@testing-library/react'
 import { Suspense } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
-import { type SessionInfo, setApiRequestConnection, type SidebarSessionsResponse } from '@/kunomax'
+import type { MaxConnection } from '@/global'
+import { type SessionInfo, setApiRequestConnection, type SidebarSessionsResponse } from '@/max'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { $queuedPromptsBySession, enqueueQueuedPrompt, getQueuedPrompts } from '@/store/composer-queue'
 import { $cronJobs, setCronJobs } from '@/store/cron'
@@ -102,7 +102,7 @@ interface Deferred<T> {
 
 /** Create a promise whose completion order the stale-response tests control. */
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getCronJobs: (...args: unknown[]) => getCronJobs(...args),
   listAllProfileSessions: (...args: unknown[]) => listAllProfileSessions(...args),
@@ -235,10 +235,10 @@ describe('refreshSessions cold-start load error', () => {
     expect($sessions.get().map(s => s.id)).toEqual(['a'])
   })
 
-  // A Cloud primary parked on a refused Kunomax login: the read rejects with the typed refusal, which
+  // A Cloud primary parked on a refused Max login: the read rejects with the typed refusal, which
   // is the one Sign in again prompt, so the list is empty, never the "Could not load chats" error.
   it('a refused Cloud sign-in is not a list load error', async () => {
-    const { cloudSignInIpcSentinel, unwrapCloudSignInIpc } = await import('@kunomax/shared')
+    const { cloudSignInIpcSentinel, unwrapCloudSignInIpc } = await import('@max/shared')
     listSidebarSessions.mockImplementationOnce(async () =>
       unwrapCloudSignInIpc(cloudSignInIpcSentinel({ connectionId: 'owl', detail: 'x', reason: 'insufficient_scope' }))
     )
@@ -1388,7 +1388,7 @@ describe('refreshSessions lowers a loading flag it did not raise', () => {
 // conversation into this sidebar as if it lived here.
 describe('live rows stay on the backend that runs them', () => {
   const connection = (connectionId: string, mode: 'local' | 'remote') =>
-    ({ baseUrl: 'http://127.0.0.1:9', connectionId, mode, profile: 'default' }) as unknown as KunomaxConnection
+    ({ baseUrl: 'http://127.0.0.1:9', connectionId, mode, profile: 'default' }) as unknown as MaxConnection
 
   // The fetch's request scope switches ahead of the window's descriptor; a
   // settled activation names the same backend in both.
@@ -1578,7 +1578,7 @@ describe('HADESK-439: settled empty lists do not flash loading skeletons on idle
       connectionId: 'local',
       isFullscreen: false,
       mode: 'local'
-    } as KunomaxConnection)
+    } as MaxConnection)
 
     const second = deferred<SidebarSessionsResponse>()
     listSidebarSessions.mockResolvedValueOnce(sidebar({ sessions: [] })).mockReturnValueOnce(second.promise)
@@ -1626,7 +1626,7 @@ describe('HADESK-439: settled empty lists do not flash loading skeletons on idle
       connectionId: 'local',
       isFullscreen: false,
       mode: 'local'
-    } as KunomaxConnection)
+    } as MaxConnection)
 
     listSidebarSessions
       .mockResolvedValueOnce(sidebar({ sessions: [] }))

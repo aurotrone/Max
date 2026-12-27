@@ -1,10 +1,10 @@
 """Live A/B for the thinking-strip cache miss (F0). Runs a short real tool loop through AIAgent on
 Fable 5.1 via Nous and prints per-call cache hit ratios from agent.log. ~10 calls, well under $1.
-Arm A = current code. Arm B = KUNOMAX_KEEP_ALL_THINKING=1 monkeypatch of _manage_thinking_signatures
+Arm A = current code. Arm B = MAX_KEEP_ALL_THINKING=1 monkeypatch of _manage_thinking_signatures
 that passes thinking blocks back unchanged for the Nous/Anthropic route."""
 import os, sys, re, tempfile, time, json
 # LIVE: real provider calls (cents). Usage: python cache_prefix_live.py <repo_root> <A|B>
-os.environ.setdefault("KUNOMAX_HOME", os.path.expanduser("~/.kunomax"))
+os.environ.setdefault("MAX_HOME", os.path.expanduser("~/.max"))
 sys.path.insert(0, sys.argv[1])
 arm = sys.argv[2] if len(sys.argv) > 2 else "A"
 import agent.anthropic_message_convert as amc
@@ -24,7 +24,7 @@ if arm == "B":
     if hasattr(ad, "_manage_thinking_signatures"):
         ad._manage_thinking_signatures = _keep_all
 from run_agent import AIAgent
-from kunomax_cli.runtime_provider import resolve_runtime_provider
+from max_cli.runtime_provider import resolve_runtime_provider
 rt = resolve_runtime_provider(requested="nous", target_model="anthropic/claude-fable-5.1")
 sid = f"f0ab_{arm}_{int(time.time())}"
 ag = AIAgent(model="anthropic/claude-fable-5.1", provider="nous", base_url=rt.get("base_url"), api_key=rt.get("api_key"),
@@ -40,8 +40,8 @@ t0 = time.time()
 r = ag.run_conversation(task)
 print("final:", (r.get("final_response") or "")[:80], "| wall", round(time.time() - t0, 1), "s")
 time.sleep(1)
-from kunomax_constants import get_kunomax_home  # expands ~ and $VARS the way agent logging does
-with open(get_kunomax_home() / "logs" / "agent.log", encoding="utf-8", errors="replace") as fh:
+from max_constants import get_max_home  # expands ~ and $VARS the way agent logging does
+with open(get_max_home() / "logs" / "agent.log", encoding="utf-8", errors="replace") as fh:
     log = "".join(line for line in fh if f"[{sid}]" in line and "API call #" in line)
 rows = re.findall(r"API call #(\d+): .*in=(\d+) out=(\d+) .*cache=(\d+)/(\d+) \((\d+)%\)", log)
 tot_in = tot_c = 0

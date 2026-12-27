@@ -13,16 +13,16 @@ test('public files and canonical URLs carry exactly one docs mount', () => {
   assert.equal(publicHref('/api/model-catalog.json'), '/docs/api/model-catalog.json');
   assert.equal(publicHref('/docs/api/model-catalog.json'), '/docs/api/model-catalog.json');
   assert.equal(publicHref('/'), '/docs/');
-  assert.equal(canonicalUrl('/zh-Hans/user-guide/cli'), 'https://kunomax.cc.cd/docs/zh-Hans/user-guide/cli');
-  assert.equal(canonicalUrl('/docs/zh-Hans/user-guide/cli/'), 'https://kunomax.cc.cd/docs/zh-Hans/user-guide/cli');
+  assert.equal(canonicalUrl('/zh-Hans/user-guide/cli'), 'https://max.cc.cd/docs/zh-Hans/user-guide/cli');
+  assert.equal(canonicalUrl('/docs/zh-Hans/user-guide/cli/'), 'https://max.cc.cd/docs/zh-Hans/user-guide/cli');
   // Production serves the slashless form; /x/ answers 308 -> /x at the edge.
-  assert.equal(canonicalUrl('/'), 'https://kunomax.cc.cd/docs');
-  assert.equal(canonicalUrl('/zh-Hans'), 'https://kunomax.cc.cd/docs/zh-Hans');
-  assert.equal(canonicalUrl('/plugins?view=all#install'), 'https://kunomax.cc.cd/docs/plugins?view=all#install');
+  assert.equal(canonicalUrl('/'), 'https://max.cc.cd/docs');
+  assert.equal(canonicalUrl('/zh-Hans'), 'https://max.cc.cd/docs/zh-Hans');
+  assert.equal(canonicalUrl('/plugins?view=all#install'), 'https://max.cc.cd/docs/plugins?view=all#install');
 });
 
 test('outside URLs and document-local fragments are not localized', () => {
-  for (const href of ['https://example.com/path', 'mailto:hello@example.com', 'kunomax://plugin/install?name=sample', '#setup']) {
+  for (const href of ['https://example.com/path', 'mailto:hello@example.com', 'max://plugin/install?name=sample', '#setup']) {
     assert.equal(localizedHref(href, 'zh-Hans'), href);
     assert.equal(publicHref(href), href);
   }

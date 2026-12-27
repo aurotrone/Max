@@ -8,7 +8,7 @@ export default defineConfig(
     jsPlugins: ['./oxlint-plugins/desktop-rules.mjs'],
     overrides: [
       {
-        // THE PLUGIN FENCE: plugins speak @kunomax/plugin-sdk (+ react), never `@/…`
+        // THE PLUGIN FENCE: plugins speak @max/plugin-sdk (+ react), never `@/…`
         // internals — enforced on bundled plugins so the SDK surface stays sufficient.
         files: ['src/plugins/**/*.{ts,tsx}'],
         rules: {
@@ -17,8 +17,8 @@ export default defineConfig(
             {
               patterns: [
                 {
-                  group: ['@/**', '../**', '@kunomax/shared', '@kunomax/shared/**'],
-                  message: 'Plugins import only @kunomax/plugin-sdk (and react). Missing something? Add it to the SDK.'
+                  group: ['@/**', '../**', '@max/shared', '@max/shared/**'],
+                  message: 'Plugins import only @max/plugin-sdk (and react). Missing something? Add it to the SDK.'
                 }
               ]
             }
@@ -26,7 +26,7 @@ export default defineConfig(
         }
       },
       {
-        // Plugin tests wire real host stores into their @kunomax/plugin-sdk mocks.
+        // Plugin tests wire real host stores into their @max/plugin-sdk mocks.
         files: ['src/plugins/**/*.test.{ts,tsx}', 'src/plugins/**/*test-utils*.{ts,tsx}'],
         rules: {
           'no-restricted-imports': 'off'
@@ -48,11 +48,11 @@ export default defineConfig(
           'src/app/settings/settings-card.tsx',
           'src/app/settings/appearance-overview.tsx'
         ],
-        rules: { 'kunomax-desktop/no-portal-arbitrary': 'error' }
+        rules: { 'max-desktop/no-portal-arbitrary': 'error' }
       },
       {
         files: ['src/**/*.test.tsx', 'src/app/agent-settings/classic-settings.tsx'],
-        rules: { 'kunomax-desktop/no-portal-arbitrary': 'off' }
+        rules: { 'max-desktop/no-portal-arbitrary': 'off' }
       },
       {
         files: ['**/*.test.tsx'],
@@ -68,12 +68,12 @@ export default defineConfig(
             'error',
             {
               property: 'randomUUID',
-              message: 'Use randomUuid from @kunomax/shared (plugins: @kunomax/plugin-sdk); it works on insecure origins.'
+              message: 'Use randomUuid from @max/shared (plugins: @max/plugin-sdk); it works on insecure origins.'
             }
           ],
-          'kunomax-desktop/no-atom-mirrored-ref': 'error',
-          'kunomax-desktop/no-bare-target-blank': 'error',
-          'kunomax-desktop/no-inline-render': 'error'
+          'max-desktop/no-atom-mirrored-ref': 'error',
+          'max-desktop/no-bare-target-blank': 'error',
+          'max-desktop/no-inline-render': 'error'
         }
       },
       {

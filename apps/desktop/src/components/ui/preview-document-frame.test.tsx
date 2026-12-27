@@ -5,23 +5,23 @@ import { PreviewDocumentFrame } from './preview-document-frame'
 
 afterEach(() => {
   cleanup()
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  document.documentElement.removeAttribute('data-max-desktop-host')
   vi.unstubAllGlobals()
 })
 
 it.each(['allow-scripts', ''])('sends browser HTML only to its own isolated frame (%s)', sandbox => {
-  document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-  vi.stubGlobal('__KUNOMAX_BASE_PATH__', '/kunomax')
-  vi.stubGlobal('__KUNOMAX_UI_SURFACE__', 'webapp')
+  document.documentElement.dataset.maxDesktopHost = 'browser'
+  vi.stubGlobal('__MAX_BASE_PATH__', '/max')
+  vi.stubGlobal('__MAX_UI_SURFACE__', 'webapp')
   const { container, rerender } = render(<PreviewDocumentFrame sandbox={sandbox} srcDoc="<h1>private</h1>" />)
   const frame = container.querySelector('iframe')!
   expect(frame.getAttribute('srcdoc')).toBeNull()
-  expect(frame.src).toBe(`${window.location.origin}/kunomax/assets/webapp-preview.html`)
+  expect(frame.src).toBe(`${window.location.origin}/max/assets/webapp-preview.html`)
   expect(frame.getAttribute('sandbox')).toBe('allow-scripts')
   const send = vi.spyOn(frame.contentWindow!, 'postMessage')
   fireEvent.load(frame)
   expect(send).toHaveBeenLastCalledWith({
-    type: 'kunomax-preview-document', html: '<h1>private</h1>', scripts: sandbox === 'allow-scripts'
+    type: 'max-preview-document', html: '<h1>private</h1>', scripts: sandbox === 'allow-scripts'
   }, '*')
   rerender(<PreviewDocumentFrame sandbox={sandbox} srcDoc="<h1>updated</h1>" />)
   expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ html: '<h1>updated</h1>' }), '*')

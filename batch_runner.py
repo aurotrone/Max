@@ -6,12 +6,12 @@ checkpointing for ``--resume``, trajectories in from/value format, and tool-usag
 statistics aggregated across all batches. See ``main`` (fire CLI) for usage.
 """
 
-# kunomax_bootstrap must be the very first import — UTF-8 stdio on Windows, no-op on POSIX.
+# max_bootstrap must be the very first import — UTF-8 stdio on Windows, no-op on POSIX.
 try:
-    import kunomax_bootstrap
+    import max_bootstrap
 except ModuleNotFoundError as exc:
-    # Partial ``kunomax update`` (git reset landed, ``uv pip install -e .`` did not).
-    if exc.name != "kunomax_bootstrap" and not "kunomax_bootstrap".startswith(f"{exc.name}."):
+    # Partial ``max update`` (git reset landed, ``uv pip install -e .`` did not).
+    if exc.name != "max_bootstrap" and not "max_bootstrap".startswith(f"{exc.name}."):
         raise  # the bootstrap exists but cannot load: skipping it would skip PM activation
 
 import json

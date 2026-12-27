@@ -1,4 +1,4 @@
-import type { ConnectionTargetState } from '@kunomax/shared'
+import type { ConnectionTargetState } from '@max/shared'
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'

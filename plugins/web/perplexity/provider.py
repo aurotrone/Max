@@ -43,22 +43,22 @@ from urllib.parse import urlparse
 import httpx
 
 from agent.web_search_provider import WebSearchProvider
-from kunomax_cli.version_info import kunomax_user_agent
+from max_cli.version_info import max_user_agent
 
 logger = logging.getLogger(__name__)
 
 _DEFAULT_BASE_URL = "https://api.perplexity.ai"
 _KEY_URL = "https://www.perplexity.ai/account/api"
 
-# Identify Kunomax to Perplexity: the same static harness identity Kunomax sends Kimi and
+# Identify Max to Perplexity: the same static harness identity Max sends Kimi and
 # OpenCode, plus Perplexity's integration header. No per-user identifier and no separate
 # request; the call already carries the user's own API key.
 def _headers() -> dict[str, str]:
     return {
-        "HTTP-Referer": "https://kunomax.cc.cd",
-        "X-Title": "Kunomax Agent",
-        "User-Agent": kunomax_user_agent("KunomaxAgent"),
-        "X-Pplx-Integration": "kunomax-agent",
+        "HTTP-Referer": "https://max.cc.cd",
+        "X-Title": "Max Agent",
+        "User-Agent": max_user_agent("MaxAgent"),
+        "X-Pplx-Integration": "max-agent",
     }
 
 

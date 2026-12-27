@@ -30,11 +30,11 @@ function canonicalHome(path: string): string {
 
 export function captureDestination(): SubmissionDestination {
   const { sid, info } = getUiState()
-  const profileHome = canonicalHome(resolve(process.env.KUNOMAX_HOME ?? join(homedir(), '.kunomax')))
-  // An explicit KUNOMAX_TUI_GATEWAY_URL may serve another home or machine: its receipts name the
-  // owner's profile_id (from the session snapshot), not this client's KUNOMAX_HOME (C22). The local
+  const profileHome = canonicalHome(resolve(process.env.MAX_HOME ?? join(homedir(), '.max')))
+  // An explicit MAX_TUI_GATEWAY_URL may serve another home or machine: its receipts name the
+  // owner's profile_id (from the session snapshot), not this client's MAX_HOME (C22). The local
   // home still keys the offline journal and image cache.
-  const owner = process.env.KUNOMAX_TUI_GATEWAY_URL?.trim() ? (info as { profile_id?: unknown } | null)?.profile_id : undefined
+  const owner = process.env.MAX_TUI_GATEWAY_URL?.trim() ? (info as { profile_id?: unknown } | null)?.profile_id : undefined
 
   return Object.freeze({
     sid,

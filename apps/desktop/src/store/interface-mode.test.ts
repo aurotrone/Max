@@ -9,7 +9,7 @@
 import { atom } from 'nanostores'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const MODE_KEY = 'kunomax.desktop.interfaceMode.v1'
+const MODE_KEY = 'max.desktop.interfaceMode.v1'
 
 const loadStore = () => import('./interface-mode')
 

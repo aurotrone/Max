@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import {
   activeGateway,
   closeSecondaryGateways,
@@ -44,14 +44,14 @@ it.each([
     token: 't',
     wsUrl: 'wss://work.example.com/api/ws?token=t'
   }
-  vi.stubGlobal('kunomaxDesktop', {
+  vi.stubGlobal('maxDesktop', {
     getConnection: async () => remote,
     getConnectionFor: async () => remote,
     getGatewayWsUrl: async () => remote.wsUrl,
     getGatewayWsUrlFor: async () => remote.wsUrl
   })
   configureGatewayRegistry({ onEvent: vi.fn() })
-  const primary = { connectionState: 'open', socketIdentity: {} } as KunomaxGateway
+  const primary = { connectionState: 'open', socketIdentity: {} } as MaxGateway
   setPrimaryGateway(primary)
   setPrimaryGatewayConnectionId('local', 'local')
   const owner = exact ? { connectionId: remote.connectionId, profile: 'work' } : 'work'

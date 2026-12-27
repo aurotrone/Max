@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { isToolCallPart, type ToolCallLike } from '@/components/assistant-ui/tool/run-summary'
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
 import type { ChatMessage, ChatMessagePart } from './chat-messages'
 import {

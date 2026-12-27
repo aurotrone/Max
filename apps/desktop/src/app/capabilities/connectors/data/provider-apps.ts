@@ -3,10 +3,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
 
 import { $apiRequestScope } from '@/api/client'
-import { disconnectOAuthProvider, listOAuthProviders, type ProfileScope, profileScopeKey } from '@/kunomax'
+import { disconnectOAuthProvider, listOAuthProviders, type ProfileScope, profileScopeKey } from '@/max'
 import { queryClient } from '@/lib/query-client'
 import { $desktopOnboarding, startManualProviderOAuth } from '@/store/onboarding'
-import type { OAuthProvider } from '@/types/kunomax'
+import type { OAuthProvider } from '@/types/max'
 
 import type { ConnectorCardModel } from '../types'
 
@@ -51,7 +51,7 @@ export function providerAccountLabel(provider: OAuthProvider | undefined): strin
   return provider?.status?.email?.trim() || undefined
 }
 
-/** Kunomax can clear this login from here: not a CLI-owned login, not an env key, not the default profile's. */
+/** Max can clear this login from here: not a CLI-owned login, not an env key, not the default profile's. */
 export function providerCanDisconnect(provider: OAuthProvider | undefined): boolean {
   if (!provider?.status?.logged_in) {
     return false

@@ -57,9 +57,9 @@ const scaleDocument = (scale: number) => [...document.styleSheets].forEach(sheet
  * behaviour it has on main.
  */
 export function installLayoutScale(): void {
-  const zoom = window.kunomaxDesktop?.zoom
+  const zoom = window.maxDesktop?.zoom
 
-  if (document.documentElement.dataset.kunomaxDesktopHost !== 'browser' || !zoom?.factor) {
+  if (document.documentElement.dataset.maxDesktopHost !== 'browser' || !zoom?.factor) {
     return
   }
 

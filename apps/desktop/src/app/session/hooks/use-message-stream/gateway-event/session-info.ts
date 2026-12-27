@@ -1,4 +1,4 @@
-import { mergeUsage, usageFromTick } from '@kunomax/shared'
+import { mergeUsage, usageFromTick } from '@max/shared'
 
 import { finalizeInterruptedMessages } from '@/lib/chat-messages'
 import { normalizePersonalityValue } from '@/lib/chat-runtime'
@@ -880,7 +880,7 @@ export function handleSessionInfoEvent(ctx: GatewayEventContext): boolean {
     if (apply) {
       reportInstallMethodWarning(payload?.install_warning)
       // Config refetch is only meaningful for the foreground context —
-      // everything refreshKunomaxConfig applies is either active-session
+      // everything refreshMaxConfig applies is either active-session
       // guarded or a composer/global pref. Background sessions' heartbeats
       // used to trigger it too (two REST calls each, every turn).
       ctx.scheduleConfigRefresh()

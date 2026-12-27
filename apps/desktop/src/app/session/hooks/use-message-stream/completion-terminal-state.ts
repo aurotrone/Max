@@ -1,4 +1,4 @@
-import type { PersistedTurn } from '@kunomax/shared'
+import type { PersistedTurn } from '@max/shared'
 
 import type { ErrorSurface } from '@/lib/error-surface'
 

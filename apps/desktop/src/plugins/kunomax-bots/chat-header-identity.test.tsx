@@ -60,8 +60,8 @@ describe('bot chat header identity', () => {
     dispose = registry.register({
       area: CHAT_HEADER_IDENTITY_AREA,
       data: botChatHeaderIdentityContribution,
-      id: 'kunomax-bots:chat-header-identity',
-      source: 'plugin:kunomax-bots'
+      id: 'max-bots:chat-header-identity',
+      source: 'plugin:max-bots'
     })
   })
 

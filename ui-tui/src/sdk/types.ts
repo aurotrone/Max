@@ -1,4 +1,4 @@
-import type { Key } from '@kunomax/ink'
+import type { Key } from '@max/ink'
 import type { ReactNode } from 'react'
 
 import type { Theme } from '../theme.js'

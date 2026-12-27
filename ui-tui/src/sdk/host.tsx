@@ -1,4 +1,4 @@
-import { Box, Text, useStdout } from '@kunomax/ink'
+import { Box, Text, useStdout } from '@max/ink'
 import { useStore } from '@nanostores/react'
 import { Component, type ReactNode } from 'react'
 

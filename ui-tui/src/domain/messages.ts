@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@kunomax/shared/gateway-types'
+import type { SessionInfo } from '@max/shared/gateway-types'
 
 import { storedClarifyRows } from '../app/clarifyTranscript.js'
 import { LONG_MSG } from '../config/limits.js'

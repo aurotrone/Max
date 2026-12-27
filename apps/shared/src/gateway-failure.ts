@@ -8,7 +8,7 @@
  * error that crossed Electron IPC, or was rewrapped by a caller, arrives as a plain Error.
  *
  * A reply deadline is NOT proof the request failed: the gateway usually still runs it and answers late
- * (`ws response send failed` on the server). Copy for `no_reply` must say Kunomax is slow, not that the
+ * (`ws response send failed` on the server). Copy for `no_reply` must say Max is slow, not that the
  * action failed or was lost.
  */
 export type GatewayFailureKind =
@@ -20,7 +20,7 @@ export type GatewayFailureKind =
   | 'connection_changed'
   /** There was no open connection to send on. */
   | 'not_connected'
-  /** The connection never opened: Kunomax is not running, still starting, or out of reach. */
+  /** The connection never opened: Max is not running, still starting, or out of reach. */
   | 'unreachable'
   /** The gateway is restarting or updating. */
   | 'restarting'
@@ -43,21 +43,21 @@ const TEXT_KINDS: ReadonlyArray<readonly [RegExp, GatewayFailureKind]> = [
   [/\bWebSocket heartbeat acknowledgement timed out\b/, 'disconnected'],
   [/\bWebSocket stalled: liveness probe failed\b/, 'disconnected'],
   [/\brequest timed out after \d+s: [\w./-]+/, 'no_reply'],
-  [/\bKunomax gateway request timed out\b/, 'no_reply'],
-  [/\bKunomax gateway connection changed; reopen the session\b/, 'connection_changed'],
+  [/\bMax gateway request timed out\b/, 'no_reply'],
+  [/\bMax gateway connection changed; reopen the session\b/, 'connection_changed'],
   [/\bgateway attach url changed\b/, 'connection_changed'],
   [/^gateway restarting\b/, 'restarting'],
-  [/\bTimed out connecting to Kunomax backend\b/, 'unreachable'],
-  [/\bCould not connect to Kunomax gateway\b/, 'unreachable'],
+  [/\bTimed out connecting to Max backend\b/, 'unreachable'],
+  [/\bCould not connect to Max gateway\b/, 'unreachable'],
   [/\bconnection closed before protocol readiness\b/, 'unreachable'],
   [/\bprotocol readiness timed out\b/, 'unreachable'],
   [/^gateway websocket (?:unavailable|connection failed|startup failed)\b/, 'unreachable'],
   [/^gateway websocket closed \(\d+\) during connect\b/, 'unreachable'],
   [/^WebSocket connection failed\b/, 'unreachable'],
   [/^gateway not (?:connected|running)\b/, 'not_connected'],
-  [/\bKunomax gateway is not connected\b/, 'not_connected'],
+  [/\bMax gateway is not connected\b/, 'not_connected'],
   [/^socket is not open$/, 'not_connected'],
-  [/\bKunomax gateway connection closed\b/, 'disconnected'],
+  [/\bMax gateway connection closed\b/, 'disconnected'],
   [/^gateway (?:websocket closed|exited|closed)\b/, 'disconnected'],
   [/^WebSocket closed\b/, 'disconnected']
 ]

@@ -18,18 +18,18 @@ def main():
     args = parser.parse_args()
     if not args.child:
         with tempfile.TemporaryDirectory(prefix="kanban-identity-") as home:
-            env = {"HOME": home, "KUNOMAX_HOME": home + "/kunomax", "PATH": os.defpath,
+            env = {"HOME": home, "MAX_HOME": home + "/max", "PATH": os.defpath,
                    "LANG": "C.UTF-8", "TZ": "UTC", "PYTHONDONTWRITEBYTECODE": "1"}
             return subprocess.run(
                 [sys.executable, str(Path(__file__).resolve()), "--repo", str(args.repo), "--child"],
                 cwd=args.repo, env=env, check=False,
             ).returncode
     sys.path.insert(0, str(args.repo))
-    from kunomax_cli import kanban_db as kb, kanban_db_connect as kbc
-    from kunomax_cli.kanban_db_dispatch import dispatch_once
+    from max_cli import kanban_db as kb, kanban_db_connect as kbc
+    from max_cli.kanban_db_dispatch import dispatch_once
     from tools.kanban_tools import _handle_create
-    from kunomax_cli.kanban_decompose import _apply_fanout, _Routing
-    graph = importlib.import_module("kunomax_cli.kanban_db_graph") if (args.repo / "kunomax_cli/kanban_db_graph.py").exists() else kb
+    from max_cli.kanban_decompose import _apply_fanout, _Routing
+    graph = importlib.import_module("max_cli.kanban_db_graph") if (args.repo / "max_cli/kanban_db_graph.py").exists() else kb
     decompose = graph.decompose_triage_task
     specs = [{"title": "work", "assignee": "default"}]
     with kbc.connect_closing() as conn:

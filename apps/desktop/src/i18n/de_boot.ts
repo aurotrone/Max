@@ -3,32 +3,32 @@ import type { TranslationOverrides } from './define-locale'
 // The boot screen's copy (including the update-hold screen), composed by de.ts.
 export const deBoot = {
   boot: {
-    ready: 'Kunomax Desktop ist bereit',
+    ready: 'Max Desktop ist bereit',
     loadingDesktopHeadline: 'Desktop-App wird geladen…',
     loadingSubtitle: 'Sie öffnet sich hier, sobald Ihr Agent bereit ist. Das kann einen Moment dauern.',
     desktopBootFailedWithMessage: message => `Desktop-Start fehlgeschlagen: ${message}`,
     steps: {
       connectingGateway: 'Live-Desktop-Gateway wird verbunden',
-      loadingSettings: 'Kunomax-Einstellungen werden geladen',
+      loadingSettings: 'Max-Einstellungen werden geladen',
       loadingSessions: 'Letzte Sessions werden geladen',
-      retryingRemoteBackend: 'Wird mit dem Remote-Kunomax-Backend neu verbunden…',
+      retryingRemoteBackend: 'Wird mit dem Remote-Max-Backend neu verbunden…',
       startingDesktopConnection: 'Desktop-Verbindung wird gestartet',
-      startingKunomaxDesktop: 'Kunomax Desktop wird gestartet…'
+      startingMaxDesktop: 'Max Desktop wird gestartet…'
     },
     // Die Boot-Texte der Webapp: ein Browser-Tab nennt nicht die Desktop-App (lib/boot-copy).
     webapp: {
-      ready: 'Kunomax ist bereit',
+      ready: 'Max ist bereit',
       loadingHeadline: 'Web-App wird geladen…',
       steps: {
         startingConnection: 'Verbindung wird gestartet',
-        startingKunomax: 'Kunomax wird gestartet…'
+        startingMax: 'Max wird gestartet…'
       }
     },
     errors: {
-      backgroundExited: 'Der Kunomax-Hintergrundprozess wurde beendet.',
-      backgroundExitedDuringStartup: 'Der Kunomax-Hintergrundprozess wurde während des Starts beendet.',
+      backgroundExited: 'Der Max-Hintergrundprozess wurde beendet.',
+      backgroundExitedDuringStartup: 'Der Max-Hintergrundprozess wurde während des Starts beendet.',
       backendStopped: 'Backend gestoppt',
-      restartKunomax: 'Kunomax neu starten',
+      restartMax: 'Max neu starten',
       openLogs: 'Logs öffnen',
       desktopBootFailed: 'Desktop-Start fehlgeschlagen',
       gatewayConnectionLost: 'Verbindung zum Gateway verloren',
@@ -43,16 +43,16 @@ export const deBoot = {
       ipcBridgeUnavailable: 'Der Desktop-IPC-Bridge ist nicht verfügbar.'
     },
     causes: {
-      exitedEarly: 'Der Hintergrunddienst von Kunomax hat direkt nach dem Start aufgehört.',
-      timedOut: 'Der Hintergrunddienst von Kunomax hat nicht rechtzeitig geantwortet.',
-      permission: 'Kunomax konnte nicht in seinen Datenordner schreiben (Berechtigungsproblem).',
-      diskFull: 'Die Festplatte ist voll, deshalb konnte Kunomax nicht starten.',
-      portInUse: 'Ein anderes Programm verwendet den Netzwerkport, den Kunomax braucht.',
+      exitedEarly: 'Der Hintergrunddienst von Max hat direkt nach dem Start aufgehört.',
+      timedOut: 'Der Hintergrunddienst von Max hat nicht rechtzeitig geantwortet.',
+      permission: 'Max konnte nicht in seinen Datenordner schreiben (Berechtigungsproblem).',
+      diskFull: 'Die Festplatte ist voll, deshalb konnte Max nicht starten.',
+      portInUse: 'Ein anderes Programm verwendet den Netzwerkport, den Max braucht.',
       installMissing:
-        'Ein Teil der Kunomax-Installation fehlt. Wählen Sie „Installation reparieren“, um sie wiederherzustellen.'
+        'Ein Teil der Max-Installation fehlt. Wählen Sie „Installation reparieren“, um sie wiederherzustellen.'
     },
     failure: {
-      title: 'Kunomax konnte nicht gestartet werden',
+      title: 'Max konnte nicht gestartet werden',
       description:
         'Das Hintergrund-Gateway ist nicht gestartet. Probieren Sie einen der Wiederherstellungsschritte unten. Keiner davon löscht Ihre Chats oder Einstellungen.',
       details: 'Details',
@@ -72,11 +72,11 @@ export const deBoot = {
       signOutAndSignIn: 'Abmelden & anmelden',
       remoteFailureHint:
         'Überprüfen Sie die Gateway-URL und die Anmeldung in den Gateway-Einstellungen, oder wechseln Sie zum lokalen Gateway.',
-      cloudDownTitle: 'Kunomax Cloud Agent ist down',
+      cloudDownTitle: 'Max Cloud Agent ist down',
       cloudDownDescription:
-        'Der von Kunomax verwaltete Cloud-Agent, mit dem sich dieses Gateway verbindet, meldet einen Serverfehler. Er kann von hier aus nicht neu gestartet werden – prüfen Sie seinen Status, wechseln Sie zum lokalen Gateway oder wenden Sie sich an den Support.',
+        'Der von Max verwaltete Cloud-Agent, mit dem sich dieses Gateway verbindet, meldet einen Serverfehler. Er kann von hier aus nicht neu gestartet werden – prüfen Sie seinen Status, wechseln Sie zum lokalen Gateway oder wenden Sie sich an den Support.',
       cloudDownHint:
-        'Die Schaltflächen unten öffnen das Kunomax Portal (Instanzstatus und Steuerung) und unseren Discord für Support.',
+        'Die Schaltflächen unten öffnen das Max Portal (Instanzstatus und Steuerung) und unseren Discord für Support.',
       cloudDownCheckPortal: 'Portal-Status prüfen',
       cloudDownDiscord: 'Hilfe auf Discord holen',
       hideRecentLogs: 'Neueste Logs ausblenden',
@@ -92,31 +92,31 @@ export const deBoot = {
       identityProvider: 'Ihr Identity-Provider'
     },
     updateHold: {
-      title: 'Ein früheres Update hält Kunomax noch fest',
-      titleUnverified: 'Kunomax kann nicht bestätigen, dass das letzte Update fertig ist',
+      title: 'Ein früheres Update hält Max noch fest',
+      titleUnverified: 'Max kann nicht bestätigen, dass das letzte Update fertig ist',
       description:
-        'Kunomax startet noch nicht, damit es keine Dateien lädt, die ein Update womöglich noch ändert. Sobald die Sperre endet, startet Kunomax von selbst.',
+        'Max startet noch nicht, damit es keine Dateien lädt, die ein Update womöglich noch ändert. Sobald die Sperre endet, startet Max von selbst.',
       heldByProcess: pid =>
-        `Das Update (Prozess ${pid}) wurde beendet, aber ein von ihm gestarteter Prozess hält die Kunomax-Installation noch fest.`,
+        `Das Update (Prozess ${pid}) wurde beendet, aber ein von ihm gestarteter Prozess hält die Max-Installation noch fest.`,
       heldUnknown:
-        'Ein Update wurde beendet, aber ein von ihm gestarteter Prozess hält die Kunomax-Installation noch fest.',
+        'Ein Update wurde beendet, aber ein von ihm gestarteter Prozess hält die Max-Installation noch fest.',
       unverified:
-        'Der Update-Helfer konnte gerade nicht prüfen, wem die Kunomax-Installation gehört. Kunomax prüft weiter.',
+        'Der Update-Helfer konnte gerade nicht prüfen, wem die Max-Installation gehört. Max prüft weiter.',
       since: time => `Wartet seit ${time}`,
       lastChecked: time => `Zuletzt geprüft ${time}`,
       recoveryHint:
-        'Das löst sich meist in wenigen Minuten. Falls nicht: Kunomax beenden, übrig gebliebene git- oder kunomax-Prozesse beenden (oder den Computer neu starten) und Kunomax erneut öffnen.',
+        'Das löst sich meist in wenigen Minuten. Falls nicht: Max beenden, übrig gebliebene git- oder max-Prozesse beenden (oder den Computer neu starten) und Max erneut öffnen.',
       checkAgain: 'Erneut prüfen',
-      quit: 'Kunomax beenden',
+      quit: 'Max beenden',
       openLogs: 'Logs öffnen',
       startAnyway: 'Trotzdem starten…',
-      confirmTitle: 'Kunomax starten, obwohl das Update es noch festhält?',
+      confirmTitle: 'Max starten, obwohl das Update es noch festhält?',
       confirmBody:
-        'Der übrig gebliebene Update-Prozess ändert womöglich noch Dateien von Kunomax. Ein Start jetzt kann eine halb aktualisierte Installation laden, die erst nach einem erneuten Update wieder funktioniert. Kunomax protokolliert diese Entscheidung und lässt die Update-Markierung bestehen.',
+        'Der übrig gebliebene Update-Prozess ändert womöglich noch Dateien von Max. Ein Start jetzt kann eine halb aktualisierte Installation laden, die erst nach einem erneuten Update wieder funktioniert. Max protokolliert diese Entscheidung und lässt die Update-Markierung bestehen.',
       confirmKeepWaiting: 'Weiter warten',
       confirmStart: 'Trotzdem starten',
       startAnywayRefused:
-        'Was die Installation festhält, hat sich geändert, bevor Kunomax starten konnte. Bitte erneut prüfen.'
+        'Was die Installation festhält, hat sich geändert, bevor Max starten konnte. Bitte erneut prüfen.'
     }
   }
 } satisfies Pick<TranslationOverrides, 'boot'>

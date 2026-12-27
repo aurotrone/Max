@@ -1,4 +1,4 @@
-import { type CronJob, getApiRequestConnection, getCronJobs, triggerCronJob } from '@/kunomax'
+import { type CronJob, getApiRequestConnection, getCronJobs, triggerCronJob } from '@/max'
 import { $desktopBoot } from '@/store/boot'
 import {
   beginCronJobsAction,

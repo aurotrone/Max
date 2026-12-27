@@ -12,7 +12,7 @@ export interface BootTranslations {
     loadingSessions: string
     retryingRemoteBackend: string
     startingDesktopConnection: string
-    startingKunomaxDesktop: string
+    startingMaxDesktop: string
   }
   /**
    * Boot/loading copy for the browser-hosted renderer (the Webapp): a browser tab runs the same
@@ -26,14 +26,14 @@ export interface BootTranslations {
     loadingHeadline: string
     steps: {
       startingConnection: string
-      startingKunomax: string
+      startingMax: string
     }
   }
   errors: {
     backgroundExited: string
     backgroundExitedDuringStartup: string
     backendStopped: string
-    restartKunomax: string
+    restartMax: string
     openLogs: string
     desktopBootFailed: string
     gatewayConnectionLost: string
@@ -111,7 +111,7 @@ export interface BootTranslations {
     confirmStart: string
     startAnywayRefused: string
   }
-  /** One-time notice after Kunomax recovered from a renderer death or an abnormal last exit. */
+  /** One-time notice after Max recovered from a renderer death or an abnormal last exit. */
   crashNotice: {
     rendererTitle: string
     rendererMessage: (reason: string) => string

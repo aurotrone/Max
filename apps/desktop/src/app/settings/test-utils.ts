@@ -1,4 +1,4 @@
-import type { EnvVarInfo } from '@/types/kunomax'
+import type { EnvVarInfo } from '@/types/max'
 
 /** An unset secret in `category`. The Keys tab and the settings search both
  *  bucket by category and branch on `is_set`, so those are what tests vary. */

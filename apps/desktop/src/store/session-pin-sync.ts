@@ -29,7 +29,7 @@ import {
   type ProfileScope,
   sessionMutationOwnerPin
 } from '@/api/client'
-import { setSessionPinnedRemote } from '@/kunomax'
+import { setSessionPinnedRemote } from '@/max'
 import {
   activeConnectionScopeSuffix,
   activeGatewayScopeSuffix,
@@ -64,7 +64,7 @@ import {
 import { isSessionNotFoundError } from '@/store/session-gone-latch'
 import { isSessionRemovalPending } from '@/store/session-removal'
 import { isSidebarSnapshotRow } from '@/store/sidebar-snapshot'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 // pin ids we've successfully PATCHed pinned=true this session.
 const mirrored = new Set<string>()
@@ -837,7 +837,7 @@ function flushUnpinIntents(current: ReadonlySet<string>, intents: PinIntents): v
 
 function reconcileInner(): void {
   // Config/session REST is only reachable through the Electron bridge.
-  if (!window.kunomaxDesktop) {
+  if (!window.maxDesktop) {
     return
   }
 
@@ -917,7 +917,7 @@ export function watchSessionPins(): void {
   // the PREVIOUS backend and must reset before that reload reconciles.
   onConnectionScopeChange(resetSessionPinMirror)
   // Only where the pins can be written (the Electron bridge): elsewhere there is nothing to send.
-  if (window.kunomaxDesktop) {
+  if (window.maxDesktop) {
     setPinIntentSink(recordPinIntent)
   }
   reconcile()

@@ -1,11 +1,11 @@
-import { fileUrlToNativePath, pathToFileUrl } from '@kunomax/shared'
+import { fileUrlToNativePath, pathToFileUrl } from '@max/shared'
 
 import type {
-  KunomaxApiRequest,
-  KunomaxPreviewFileChanged,
-  KunomaxPreviewWatch,
-  KunomaxPreviewWatchOptions,
-  KunomaxReadFileErrorResult
+  MaxApiRequest,
+  MaxPreviewFileChanged,
+  MaxPreviewWatch,
+  MaxPreviewWatchOptions,
+  MaxReadFileErrorResult
 } from '@/global'
 import { BrowserApiError, BrowserReauthRequiredError } from '@/lib/browser-transport'
 import { isUnroutedRestPath } from '@/lib/gateway-rpc'
@@ -42,13 +42,13 @@ interface TargetRecord {
 }
 
 export interface BrowserPreviewWatchOptions {
-  api: <T>(request: KunomaxApiRequest) => Promise<T>
+  api: <T>(request: MaxApiRequest) => Promise<T>
   currentConnectionId: () => string
   currentProfile: () => null | string
 }
 
 export interface BrowserPreviewWatchController {
-  bridge: Pick<Window['kunomaxDesktop'], 'onPreviewFileChanged' | 'stopPreviewFileWatch' | 'watchPreviewFile'>
+  bridge: Pick<Window['maxDesktop'], 'onPreviewFileChanged' | 'stopPreviewFileWatch' | 'watchPreviewFile'>
   dispose: () => void
   pause: () => void
   resume: () => void
@@ -56,7 +56,7 @@ export interface BrowserPreviewWatchController {
 
 type StatErrorKind = 'forbidden' | 'invalid' | 'missing' | 'transient' | 'unsupported'
 
-function normalizeWatchTarget(rawUrl: string): { ok: true; path: string } | KunomaxReadFileErrorResult {
+function normalizeWatchTarget(rawUrl: string): { ok: true; path: string } | MaxReadFileErrorResult {
   const raw = String(rawUrl || '').trim()
 
   if (!raw) {
@@ -156,7 +156,7 @@ export function createBrowserPreviewWatchBridge({
   const targets = new Map<string, TargetRecord>()
   const watchToTarget = new Map<string, TargetRecord>()
   const inertWatches = new Set<string>()
-  const listeners = new Set<(payload: KunomaxPreviewFileChanged) => void>()
+  const listeners = new Set<(payload: MaxPreviewFileChanged) => void>()
 
   let disposed = false
   let nextId = 0
@@ -240,7 +240,7 @@ export function createBrowserPreviewWatchBridge({
         continue
       }
 
-      const payload: KunomaxPreviewFileChanged = { id, path: target.path, url }
+      const payload: MaxPreviewFileChanged = { id, path: target.path, url }
 
       for (const listener of [...listeners]) {
         try {
@@ -411,7 +411,7 @@ export function createBrowserPreviewWatchBridge({
       sessionId?: string
       stamp: string
     }
-  ): KunomaxPreviewWatch => {
+  ): MaxPreviewWatch => {
     const raced = targets.get(key)
 
     if (raced) {
@@ -454,9 +454,9 @@ export function createBrowserPreviewWatchBridge({
     sessionId: string | undefined,
     requestPath: string,
     error: unknown
-  ): KunomaxPreviewWatch | KunomaxReadFileErrorResult => {
+  ): MaxPreviewWatch | MaxReadFileErrorResult => {
     const classified = classifyStatError(error)
-    const terminalError: Partial<Record<StatErrorKind, KunomaxReadFileErrorResult['error']>> = {
+    const terminalError: Partial<Record<StatErrorKind, MaxReadFileErrorResult['error']>> = {
       forbidden: 'EACCES',
       invalid: 'EINVAL',
       missing: 'ENOENT'
@@ -489,8 +489,8 @@ export function createBrowserPreviewWatchBridge({
 
   const watchPreviewFile = async (
     rawUrl: string,
-    options?: KunomaxPreviewWatchOptions
-  ): Promise<KunomaxPreviewWatch | KunomaxReadFileErrorResult> => {
+    options?: MaxPreviewWatchOptions
+  ): Promise<MaxPreviewWatch | MaxReadFileErrorResult> => {
     const normalized = normalizeWatchTarget(rawUrl)
 
     if (!normalized.ok) {
@@ -546,7 +546,7 @@ export function createBrowserPreviewWatchBridge({
     return removeWatch(id)
   }
 
-  const onPreviewFileChanged = (callback: (payload: KunomaxPreviewFileChanged) => void): (() => void) => {
+  const onPreviewFileChanged = (callback: (payload: MaxPreviewFileChanged) => void): (() => void) => {
     listeners.add(callback)
 
     return () => {

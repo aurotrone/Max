@@ -1,4 +1,4 @@
-import { randomUuid } from '@kunomax/shared'
+import { randomUuid } from '@max/shared'
 
 import { isBrowserHostedDesktop } from '@/lib/platform'
 import type { InterfaceMode } from '@/store/interface-mode'

@@ -27,12 +27,12 @@ import { makeSessionInfo } from '@/test/session-info'
 
 import { botModeFetchScope, useSidebarDisplayScope } from './bot-mode-fetch-scope'
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal()),
   getLatestSessionMessages: vi.fn()
 }))
 
-const { getLatestSessionMessages } = await import('@/kunomax')
+const { getLatestSessionMessages } = await import('@/max')
 
 const selectBot = (connectionId: string, profile: string) => {
   $workspaceMode.set('bots')

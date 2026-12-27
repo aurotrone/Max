@@ -1,18 +1,18 @@
 /**
- * Kunomax Cloud for Settings ▸ Backup & Transfer: the Kunomax sign-in, the agent list, and a silent
- * sign-in to one agent saved as a gateway connection. All through `window.kunomaxDesktop.cloud`
+ * Max Cloud for Settings ▸ Backup & Transfer: the Max sign-in, the agent list, and a silent
+ * sign-in to one agent saved as a gateway connection. All through `window.maxDesktop.cloud`
  * (native: the portal browser session in Electron; Webapp: `lib/browser-cloud.ts`) and
- * `window.kunomaxDesktop.connections`, so a test rig stubs those bridge methods.
+ * `window.maxDesktop.connections`, so a test rig stubs those bridge methods.
  */
 
-import { kunomaxApiAs } from '@/api/client'
+import { maxApiAs } from '@/api/client'
 import type { DesktopCloudAgent, DesktopCloudDiscoverResult, DesktopCloudStatus } from '@/global'
 import { cloudDashboardKey, runBackup, type TransferEndpoint, type TransferRequestFn } from '@/lib/agent-transfer'
-import { servedByKunomaxCloud } from '@/lib/kunomax-cloud-host'
+import { servedByMaxCloud } from '@/lib/max-cloud-host'
 
 export const PORTAL_AGENTS_URL = 'https://portal.nousresearch.com/agents'
 
-export const transferRequest: TransferRequestFn = (owner, req) => kunomaxApiAs(owner, req)
+export const transferRequest: TransferRequestFn = (owner, req) => maxApiAs(owner, req)
 
 export interface BackupResult {
   /** Where the archive sits on the backend that wrote it. */
@@ -22,20 +22,20 @@ export interface BackupResult {
 }
 
 function bridge() {
-  const desktop = typeof window === 'undefined' ? undefined : window.kunomaxDesktop
+  const desktop = typeof window === 'undefined' ? undefined : window.maxDesktop
 
   if (!desktop?.api) {
-    throw new Error('Kunomax desktop bridge unavailable')
+    throw new Error('Max desktop bridge unavailable')
   }
 
   return desktop
 }
 
-/** Transfer is offered everywhere except a Webapp Kunomax Cloud itself serves: that tab IS a cloud
+/** Transfer is offered everywhere except a Webapp Max Cloud itself serves: that tab IS a cloud
  *  agent. */
-export const transferAvailable = (): boolean => !servedByKunomaxCloud()
+export const transferAvailable = (): boolean => !servedByMaxCloud()
 
-/** `kunomax backup` of the whole Kunomax home on `owner`, then a save of the archive. */
+/** `max backup` of the whole Max home on `owner`, then a save of the archive. */
 export async function backup(owner: TransferEndpoint, onLine?: (line: string) => void): Promise<BackupResult> {
   const archive = await runBackup(transferRequest, owner, onLine)
   const save = bridge().saveGatewayFile
@@ -75,7 +75,7 @@ export async function connectCloudAgent(agent: DesktopCloudAgent, org?: string):
   const signIn = await desktop.cloud.agentSignIn(url)
 
   if (!signIn.connected) {
-    throw new Error('Sign-in to this agent did not finish. Sign in to Kunomax Cloud again.')
+    throw new Error('Sign-in to this agent did not finish. Sign in to Max Cloud again.')
   }
 
   if (signIn.connectionId) {

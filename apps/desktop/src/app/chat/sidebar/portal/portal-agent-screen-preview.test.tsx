@@ -1,9 +1,9 @@
-import { host } from '@kunomax/plugin-sdk'
+import { host } from '@max/plugin-sdk'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { botsText } from '@/plugins/kunomax-bots/i18n'
-import type * as ScreenConnection from '@/plugins/kunomax-bots/screen-connection'
+import { botsText } from '@/plugins/max-bots/i18n'
+import type * as ScreenConnection from '@/plugins/max-bots/screen-connection'
 import { stubMenuDomApis } from '@/test/jsdom'
 
 import type { SimplifiedAgent } from '../use-simplified-agents'
@@ -16,12 +16,12 @@ const plugin = vi.hoisted(() => ({
   tone: 'live'
 }))
 
-vi.mock('@/plugins/kunomax-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
-vi.mock('@/plugins/kunomax-bots/screen-portal', async original =>
+vi.mock('@/plugins/max-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
+vi.mock('@/plugins/max-bots/screen-portal', async original =>
   (await import('@/test/bots-screen-mocks')).screenPortalMock(original, plugin)
 )
-vi.mock('@/plugins/kunomax-bots/screen-open', () => ({ openBotScreen: plugin.open }))
-vi.mock('@/plugins/kunomax-bots/screen-connection', async original => ({
+vi.mock('@/plugins/max-bots/screen-open', () => ({ openBotScreen: plugin.open }))
+vi.mock('@/plugins/max-bots/screen-connection', async original => ({
   ...(await original<typeof ScreenConnection>()),
   displayRequest: plugin.frames
 }))

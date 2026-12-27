@@ -1,7 +1,7 @@
-import type { ConnectionRequestPayload, FreeTierChallengePayload, FreeTierNotice, ToolLabel } from '@kunomax/shared'
+import type { ConnectionRequestPayload, FreeTierChallengePayload, FreeTierNotice, ToolLabel } from '@max/shared'
 
 import type { ToolResultMetadata } from '@/lib/tool-result-metadata'
-import type { ApprovalKindFields } from '@/types/kunomax-approval'
+import type { ApprovalKindFields } from '@/types/max-approval'
 
 import type { CatalogManagedInstallation, CatalogProvider } from './skill-catalog'
 
@@ -81,14 +81,14 @@ export interface OAuthProviderStatus {
   account_email?: null | string
   /** External CLI providers: whether a login is actually there (`logged_in` only says the CLI is installed). */
   auth_verified?: boolean
-  /** Kunomax only: the tier name the token resolves to, when the backend knows
+  /** Max only: the tier name the token resolves to, when the backend knows
    *  one. Null for a free-tier identity and for older backends. */
   account_tier?: null | string
   email?: null | string
   error?: string
   expired?: boolean
   expires_at?: null | string
-  /** Kunomax only: true when the stored token belongs to a free-tier identity
+  /** Max only: true when the stored token belongs to a free-tier identity
    *  rather than a signed-in account. `logged_in` stays true either way — a
    *  token exists — so this is the only way to tell the two apart. */
   free_tier?: boolean
@@ -125,7 +125,7 @@ export interface OAuthProvider {
   disconnect_confirm?: string
   disconnect_label?: string
   /** Shell command that clears an external provider's credentials, run in the
-   *  embedded terminal. Null when Kunomax doesn't know how to remove it. */
+   *  embedded terminal. Null when Max doesn't know how to remove it. */
   disconnect_command?: null | string
   disconnect_hint?: null | string
   disconnectable?: boolean
@@ -146,7 +146,7 @@ export interface OAuthProvider {
 
 /** One pooled account of an external CLI provider (`GET /api/providers/oauth/{id}/accounts`). */
 export interface CliLoginAccount {
-  /** The app can sign this account in again (Kunomax knows its sign-in folder). */
+  /** The app can sign this account in again (Max knows its sign-in folder). */
   can_sign_in: boolean
   id: string
   label: string
@@ -203,7 +203,7 @@ export interface OAuthPollResponse {
   cli_message?: null | string
   error_message?: null | string
   expires_at?: null | number
-  /** Approved Kunomax sign-ins only: the free tier's handoff the sign-in ran
+  /** Approved Max sign-ins only: the free tier's handoff the sign-in ran
    *  (what moved, what to reconnect). Null when it replaced no free tier. */
   handoff_status?: AppHandoffStatus | null
   /** Approved sign-ins only: the default model the backend settled on. Null
@@ -214,17 +214,17 @@ export interface OAuthPollResponse {
    *  the account service's `anon_*` verdicts (status `error`). `error_message`
    *  carries the matching user-facing text. */
   reason?: null | string
-  /** Failed Kunomax sign-ins: the seconds the account service asked the client
+  /** Failed Max sign-ins: the seconds the account service asked the client
    *  to wait before trying again (0 or absent when none). */
   retry_after?: null | number
-  /** Failed Kunomax sign-ins: whether a later attempt can succeed. */
+  /** Failed Max sign-ins: whether a later attempt can succeed. */
   retryable?: boolean | null
   session_id: string
   status: 'approved' | 'denied' | 'error' | 'expired' | 'pending'
 }
 
 /** The free tier's apps moving to the account that replaced it
- *  (`kunomax_cli/guest_handoff.py`, `wire_status`). `lines` is the backend's
+ *  (`max_cli/guest_handoff.py`, `wire_status`). `lines` is the backend's
  *  own copy for this state, the same lines the terminal prints. */
 export interface AppHandoffStatus {
   account_email?: null | string
@@ -247,14 +247,14 @@ export interface FreeTierStatus {
   available: boolean
   enabled: boolean
   has_guest: boolean
-  /** Display name for the route, e.g. "Kunomax · free tier". */
+  /** Display name for the route, e.g. "Max · free tier". */
   label: string
   model: string
   /** True until the one-time introduction has been acknowledged. */
   notice_pending: boolean
   /** Present only while `enabled` and no identity exists: why the last attempt
    *  to create one failed. `error_code` is one of the backend's `anon_*` codes
-   *  (`kunomax_cli/anon_auth.py`), `error` its sentence, `retryable` whether a
+   *  (`max_cli/anon_auth.py`), `error` its sentence, `retryable` whether a
    *  later attempt can succeed, `retry_after` the seconds still to wait. */
   error?: string
   error_code?: string
@@ -288,8 +288,8 @@ export interface EnvVarInfo {
   is_password: boolean
   is_set: boolean
   // Backend-derived provider grouping hints (from the unified provider catalog
-  // in kunomax_cli/provider_catalog.py). When present, the Keys tab groups by
-  // this provider identity — the SAME one `kunomax model` uses — instead of
+  // in max_cli/provider_catalog.py). When present, the Keys tab groups by
+  // this provider identity — the SAME one `max model` uses — instead of
   // desktop-only env-var prefix guesses. Empty for non-provider env vars.
   provider?: string
   provider_label?: string
@@ -343,7 +343,7 @@ export interface MemoryProviderConfig {
 }
 
 /** Transport pinned on a custom endpoint; `''` = let the runtime auto-detect. Same
- * choices as `kunomax model`'s custom-provider setup (#93622). */
+ * choices as `max model`'s custom-provider setup (#93622). */
 export type CustomEndpointApiMode = '' | 'anthropic_messages' | 'chat_completions' | 'codex_responses'
 
 /** One `/v1/models` row; a gateway may advertise a reasoning alias
@@ -462,7 +462,7 @@ export interface RelayLinkedAccount {
 }
 
 export interface RelayLinksResponse {
-  /** "portal" when the Kunomax Portal access setting governs this agent: links are made there. */
+  /** "portal" when the Max Portal access setting governs this agent: links are made there. */
   managed_by?: 'connector' | 'portal'
   portal_url?: string
   platforms: { accounts: RelayLinkedAccount[]; bot_url: null | string; platform: string }[]
@@ -542,7 +542,7 @@ export interface MessagingPlatformTestResponse {
 }
 
 // -- Telegram QR onboarding ---------------------------------------------------
-// The Kunomax pairing service mints a bot on the user's behalf: the desktop shows
+// The Max pairing service mints a bot on the user's behalf: the desktop shows
 // a QR/deep link, Telegram confirms, the backend receives the token and writes
 // it (plus the allowlist) into the target profile's .env, then restarts the
 // gateway best-effort.
@@ -570,7 +570,7 @@ export interface TelegramOnboardingApplyResponse {
   restart_started?: boolean
 }
 
-export interface KunomaxConfig {
+export interface MaxConfig {
   agent?: {
     reasoning_effort?: string
     personalities?: Record<string, unknown>
@@ -611,7 +611,7 @@ export interface KunomaxConfig {
   }
 }
 
-export type KunomaxConfigRecord = Record<string, unknown>
+export type MaxConfigRecord = Record<string, unknown>
 
 export interface ModelInfoResponse {
   auto_context_length?: number
@@ -1205,7 +1205,7 @@ export interface ProfileInfo {
   display_name?: string
   /** True when `display_name` was synthesized from the host's machine name rather than written in profile.yaml. */
   display_name_from_machine?: boolean
-  /** Bot Mode title (profile.yaml ui_meta['kunomax-bots'].title) — the name the
+  /** Bot Mode title (profile.yaml ui_meta['max-bots'].title) — the name the
    *  Bots roster shows for this profile. Presentation-only. */
   bot_title?: string
   has_env: boolean
@@ -1223,7 +1223,7 @@ export interface ProfileSetupCommand {
 
 // The desktop appearance/interface overlay bundled into a profile export as
 // `desktop.json`. Everything optional — an archive exported by an older (or
-// non-desktop) Kunomax simply carries none of it. See store/profile-share.ts.
+// non-desktop) Max simply carries none of it. See store/profile-share.ts.
 export interface ProfileDesktopOverlay {
   /** Overlay schema version (1). */
   version?: number
@@ -1235,7 +1235,7 @@ export interface ProfileDesktopOverlay {
   themes?: Record<string, unknown>
   /** Rail color override for this profile. */
   profileColor?: null | string
-  /** Layout tree (kunomax.desktop.layoutTree.v2 shape). */
+  /** Layout tree (max.desktop.layoutTree.v2 shape). */
   layoutTree?: unknown
   /** Active layout preset id. */
   layoutPreset?: string
@@ -1243,7 +1243,7 @@ export interface ProfileDesktopOverlay {
 
 // ── Projects ───────────────────────────────────────────────────────────────
 // A first-class, per-profile, human-named workspace spanning one or more
-// folders. Mirrors kunomax_cli/projects_db.Project.to_dict().
+// folders. Mirrors max_cli/projects_db.Project.to_dict().
 export interface ProjectFolder {
   path: string
   label: null | string
@@ -1276,7 +1276,7 @@ export interface ProfileSoul {
   exists: boolean
 }
 
-/** A profile whose delete did not finish: its files remain, so `kunomax profile list` shows it as delete incomplete. */
+/** A profile whose delete did not finish: its files remain, so `max profile list` shows it as delete incomplete. */
 export interface UnfinishedProfileDelete {
   /** How to finish the delete or keep the profile (CLI commands). */
   message: string
@@ -1298,7 +1298,7 @@ export interface SkillInfo extends Partial<CatalogManagedInstallation> {
   name: string
   /** Total observed activity (use + view + patch). Absent on older backends. */
   usage?: number
-  /** 'agent' = learned/local (editable), 'bundled' = ships with Kunomax, 'hub' = installed,
+  /** 'agent' = learned/local (editable), 'bundled' = ships with Max, 'hub' = installed,
    * 'external' = mounted from skills.external_dirs (externally authored, still editable). */
   provenance?: 'agent' | 'bundled' | 'external' | 'hub' | 'provider'
   /** User lock: the AGENT may not change this skill (the user still can). Absent on older backends. */
@@ -1306,7 +1306,7 @@ export interface SkillInfo extends Partial<CatalogManagedInstallation> {
 }
 
 /** One entry of the built-in optional-skills catalog (optional-skills/ in the
- *  repo) — official skills that ship with Kunomax but install on demand. */
+ *  repo) — official skills that ship with Max but install on demand. */
 export interface OfficialSkillInfo {
   category: string
   description: string
@@ -1345,9 +1345,9 @@ export interface ToolProvider {
   post_setup: string | null
   requires_nous_auth: boolean
   /** True when this is the provider currently written to config (mirrors the
-   *  CLI `kunomax tools` active-provider detection). */
+   *  CLI `max tools` active-provider detection). */
   is_active: boolean
-  /** Honest readiness computed server-side (keys ∧ Kunomax entitlement ∧
+  /** Honest readiness computed server-side (keys ∧ Max entitlement ∧
    *  post-setup install state). Optional for older backends. */
   status?: ToolProviderStatus
   /** Web toolset only: the backend key written to web.*backend config
@@ -1364,13 +1364,13 @@ export interface ToolProvider {
   stt_provider?: string
   /** A credential the runtime also accepts instead of this row's sign-in (xAI's XAI_API_KEY). */
   alt_env_vars?: ToolEnvVar[]
-  /** Managed (Kunomax) rows that need auth: signed out, or signed in on a plan without this feature. */
+  /** Managed (Max) rows that need auth: signed out, or signed in on a plan without this feature. */
   auth_detail?: 'signed_out' | 'not_entitled'
   /** Web toolset only: capabilities this backend can serve. Search-only
    *  providers (ddgs, brave-free) report ['search']. */
   capabilities?: WebCapability[]
-  /** Set on the "Kunomax Subscription" rows (e.g. 'web'): served through the
-   *  Kunomax Tool Gateway rather than the user's own key. */
+  /** Set on the "Max Subscription" rows (e.g. 'web'): served through the
+   *  Max Tool Gateway rather than the user's own key. */
   managed_nous_feature?: null | string
 }
 
@@ -1389,7 +1389,7 @@ export interface ToolsetConfig {
   active_search_backend?: string | null
   /** Web toolset only: backend the web_extract tool resolves to right now. */
   active_extract_backend?: string | null
-  /** Web toolset only: web_search / web_extract currently go through the Kunomax
+  /** Web toolset only: web_search / web_extract currently go through the Max
    *  Tool Gateway (billed to the subscription) instead of the user's own key. */
   search_via_nous?: boolean
   extract_via_nous?: boolean
@@ -1451,7 +1451,7 @@ export interface ToolsetModelsResponse {
  *  cua-driver runs on macOS, Windows, and Linux. `ready` is the single OS-aware
  *  readiness signal: on macOS both TCC grants (Accessibility + Screen
  *  Recording, which attach to cua-driver's own `com.trycua.driver` identity,
- *  not Kunomax); elsewhere, driver health from `cua-driver doctor`. `null`
+ *  not Max); elsewhere, driver health from `cua-driver doctor`. `null`
  *  means unknown (binary missing / probe failed). */
 export interface ComputerUsePermissionSource {
   attribution?: string
@@ -1564,9 +1564,9 @@ export interface StatusResponse {
   gateway_shared_with?: string[] | null
   gateway_state: string | null
   gateway_updated_at: string | null
-  kunomax_home: string
+  max_home: string
   latest_config_version: number
-  /** Whether `browser.use_real_profile` can work on the machine running Kunomax (a supported default
+  /** Whether `browser.use_real_profile` can work on the machine running Max (a supported default
    *  Chromium is installed there). Signed-in callers only; absent on an older backend. */
   real_browser_profile?: boolean
   /** Why `real_browser_profile` is false: no supported default Chromium, or one that has never been
@@ -1738,23 +1738,23 @@ export interface ActionStatusResponse {
   name: string
   pid: number | null
   running: boolean
-  /** kunomax-update only: durable completion identity recovered from update.log. */
+  /** max-update only: durable completion identity recovered from update.log. */
   action_id?: string
-  /** kunomax-update only: summary of the durable update receipt (#91277 bullet 3) —
+  /** max-update only: summary of the durable update receipt (#91277 bullet 3) —
    *  the authoritative outcome record, present even when the dashboard
    *  restarted itself mid-action and lost its in-memory registries. */
   receipt?: UpdateReceiptSummary
-  /** kunomax-update only: true while waiting on in-flight work before pausing. */
+  /** max-update only: true while waiting on in-flight work before pausing. */
   waiting_for_idle?: boolean
-  /** kunomax-update only: true before checkout/package mutation begins. */
+  /** max-update only: true before checkout/package mutation begins. */
   can_cancel?: boolean
-  /** kunomax-update only: true after Cancel won the pre-commit gate while rollback finishes. */
+  /** max-update only: true after Cancel won the pre-commit gate while rollback finishes. */
   cancelling?: boolean
-  /** kunomax-update only: true when the finished run ended via cancellation (durable across polls/gate cleanup). */
+  /** max-update only: true when the finished run ended via cancellation (durable across polls/gate cleanup). */
   cancelled?: boolean
-  /** kunomax-update only: remaining seconds reported in the current wait window. */
+  /** max-update only: remaining seconds reported in the current wait window. */
   wait_remaining_s?: number | null
-  /** kunomax-update only: structured active work holding the pause. */
+  /** max-update only: structured active work holding the pause. */
   active_work?: UpdateActiveWorkUnit[]
 }
 
@@ -1765,7 +1765,7 @@ export interface BackendUpdateCommit {
   at: number
 }
 
-/** Shape of `GET /api/kunomax/update/check` — the backend's own update state.
+/** Shape of `GET /api/max/update/check` — the backend's own update state.
  *  Used by the desktop's remote update overlay so the backend version (not the
  *  Electron client clone) drives "what's changed + Install" in remote mode. */
 export interface BackendUpdateCheckResponse {
@@ -1775,7 +1775,7 @@ export interface BackendUpdateCheckResponse {
   update_available: boolean
   /** A stable release this build already contains: applying it moves back. */
   rollback_to?: null | string
-  /** A stable release `kunomax update` refuses: the backend stays on its build. */
+  /** A stable release `max update` refuses: the backend stays on its build. */
   held?: 'downgrade' | null
   /** Resolved update channel (absent/null on main/branch tracks or older backends). */
   channel?: null | string
@@ -1787,7 +1787,7 @@ export interface BackendUpdateCheckResponse {
   ahead_of_release?: boolean | null
   can_apply: boolean
   /** True when the connected backend is a git source install that can persist a channel via
-   *  `POST /api/kunomax/update/channel`. Absent on older backends that predate channel switching. */
+   *  `POST /api/max/update/channel`. Absent on older backends that predate channel switching. */
   channel_selectable?: boolean
   update_command: string | null
   message: string | null
@@ -1936,7 +1936,7 @@ export interface CuratorStatusResponse {
   archive_after_days: number | null
 }
 
-/** `POST /api/ops/debug-share` — `kunomax debug share --nous`: the bundle went privately to Kunomax
+/** `POST /api/ops/debug-share` — `max debug share --nous`: the bundle went privately to Max
  *  storage; support finds it by the staff-only view URL or, failing that, the reference id. */
 export interface DebugShareResponse {
   ok: boolean
@@ -1950,8 +1950,8 @@ export interface DebugShareResponse {
 export interface ModelAssignmentResponse {
   /** Persisted endpoint URL for custom/local providers (echoed back). */
   base_url?: string
-  /** Toolset keys auto-routed through the Kunomax Tool Gateway as a result of
-   *  switching the main provider to Kunomax. Empty unless provider === 'nous'
+  /** Toolset keys auto-routed through the Max Tool Gateway as a result of
+   *  switching the main provider to Max. Empty unless provider === 'nous'
    *  and the user is a paid subscriber with unconfigured tools. */
   gateway_tools?: string[]
   confirm_message?: string

@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 // The update store's own entry points refuse a Cloud-owned target, so no button,
-// toast or flow left anywhere can start an update Kunomax Cloud owns.
+// toast or flow left anywhere can start an update Max Cloud owns.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 
-const checkKunomaxUpdateSpy = vi.fn()
-const updateKunomaxSpy = vi.fn()
+const checkMaxUpdateSpy = vi.fn()
+const updateMaxSpy = vi.fn()
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  checkKunomaxUpdate: (...args: unknown[]) => checkKunomaxUpdateSpy(...args),
+  checkMaxUpdate: (...args: unknown[]) => checkMaxUpdateSpy(...args),
   getActionStatus: vi.fn(),
-  updateKunomax: (...args: unknown[]) => updateKunomaxSpy(...args)
+  updateMax: (...args: unknown[]) => updateMaxSpy(...args)
 }))
 const notifySpy = vi.fn()
 
@@ -24,7 +24,7 @@ const { setConnection } = await import('./session')
 const clientCheck = vi.fn().mockResolvedValue({ supported: true, behind: 2, targetSha: 'a' })
 const clientApply = vi.fn().mockResolvedValue({ ok: true })
 
-const remote = (baseUrl: string): KunomaxConnection => ({
+const remote = (baseUrl: string): MaxConnection => ({
   baseUrl,
   isFullscreen: false,
   logs: [],
@@ -38,22 +38,22 @@ const remote = (baseUrl: string): KunomaxConnection => ({
 
 beforeEach(() => {
   vi.clearAllMocks()
-  checkKunomaxUpdateSpy.mockResolvedValue({ behind: 1, can_apply: true, current_version: '1', update_available: true })
-  updateKunomaxSpy.mockResolvedValue({ ok: true, name: 'kunomax-update' })
-  window.kunomaxDesktop = { updates: { apply: clientApply, check: clientCheck, onProgress: () => () => {} } } as never
+  checkMaxUpdateSpy.mockResolvedValue({ behind: 1, can_apply: true, current_version: '1', update_available: true })
+  updateMaxSpy.mockResolvedValue({ ok: true, name: 'max-update' })
+  window.maxDesktop = { updates: { apply: clientApply, check: clientCheck, onProgress: () => () => {} } } as never
   updates.$updateOverlayOpen.set(false)
 })
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  document.documentElement.removeAttribute('data-max-desktop-host')
 })
 
-describe('update entry points under Kunomax Cloud', () => {
+describe('update entry points under Max Cloud', () => {
   it('a Webapp tab served by a Cloud agent checks, applies and opens nothing', async () => {
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
-    vi.stubGlobal('location', new URL('https://lab--app.agents.kunomax.cc.cd/'))
-    setConnection(remote('https://lab--app.agents.kunomax.cc.cd'))
+    document.documentElement.dataset.maxDesktopHost = 'browser'
+    vi.stubGlobal('location', new URL('https://lab--app.agents.max.cc.cd/'))
+    setConnection(remote('https://lab--app.agents.max.cc.cd'))
 
     await updates.checkUpdates({ force: true })
     await updates.checkBackendUpdates({ force: true })
@@ -65,18 +65,18 @@ describe('update entry points under Kunomax Cloud', () => {
 
     expect(clientCheck).not.toHaveBeenCalled()
     expect(clientApply).not.toHaveBeenCalled()
-    expect(checkKunomaxUpdateSpy).not.toHaveBeenCalled()
-    expect(updateKunomaxSpy).not.toHaveBeenCalled()
+    expect(checkMaxUpdateSpy).not.toHaveBeenCalled()
+    expect(updateMaxSpy).not.toHaveBeenCalled()
     expect(updates.$updateOverlayOpen.get()).toBe(false)
   })
 
   it('native Desktop connected to a Cloud agent still updates its own app, never the agent', async () => {
-    setConnection(remote('https://lab.agents.kunomax.cc.cd'))
+    setConnection(remote('https://lab.agents.max.cc.cd'))
 
     await updates.checkBackendUpdates({ force: true })
     expect(await updates.applyBackendUpdate()).toMatchObject({ ok: false, error: 'cloud-managed' })
-    expect(checkKunomaxUpdateSpy).not.toHaveBeenCalled()
-    expect(updateKunomaxSpy).not.toHaveBeenCalled()
+    expect(checkMaxUpdateSpy).not.toHaveBeenCalled()
+    expect(updateMaxSpy).not.toHaveBeenCalled()
 
     await updates.checkUpdates({ force: true })
     expect(clientCheck).toHaveBeenCalled()
@@ -85,20 +85,20 @@ describe('update entry points under Kunomax Cloud', () => {
   })
 
   it('the generic Update command on Desktop connected to Cloud updates this app and skips the agent', async () => {
-    setConnection(remote('https://lab.agents.kunomax.cc.cd'))
+    setConnection(remote('https://lab.agents.max.cc.cd'))
     updates.$updateStatus.set({ supported: true, behind: 2, targetSha: 'a' })
 
     updates.startActiveUpdate()
 
     await vi.waitFor(() => expect(clientApply).toHaveBeenCalled())
     expect(updates.$updateOverlayTarget.get()).toBe('client')
-    expect(updateKunomaxSpy).not.toHaveBeenCalled()
+    expect(updateMaxSpy).not.toHaveBeenCalled()
   })
 
   it('a Cloud-served tab running older code than its agent offers Reload, not an updater', () => {
-    document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    document.documentElement.dataset.maxDesktopHost = 'browser'
     const reload = vi.fn()
-    vi.stubGlobal('location', Object.assign(new URL('https://lab--app.agents.kunomax.cc.cd/'), { reload }))
+    vi.stubGlobal('location', Object.assign(new URL('https://lab--app.agents.max.cc.cd/'), { reload }))
 
     updates.reportBackendContract(updates.REQUIRED_BACKEND_CONTRACT + 1)
     const toast = notifySpy.mock.calls.at(-1)?.[0] as { action: { onClick: () => void } }

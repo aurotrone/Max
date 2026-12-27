@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxApiRequest } from '@/global'
-import type { MoaConfigResponse } from '@/types/kunomax'
+import type { MaxApiRequest } from '@/global'
+import type { MoaConfigResponse } from '@/types/max'
 
 import { type ProfileScope, setApiRequestConnection, setApiRequestProfile } from './client'
 import {
@@ -11,8 +11,8 @@ import {
   disconnectOAuthProvider,
   getCustomEndpoints,
   getEnvVars,
-  getKunomaxConfig,
-  getKunomaxConfigSchema,
+  getMaxConfig,
+  getMaxConfigSchema,
   saveCustomEndpoint,
   validateCustomEndpoint
 } from './config'
@@ -42,14 +42,14 @@ const moa: MoaConfigResponse = {
 }
 
 // Only the preload transport is replaced; the wrappers and ambient/explicit
-// scope resolution run unchanged, including kunomaxApi's ambient connection tag.
+// scope resolution run unchanged, including maxApi's ambient connection tag.
 const operations: Array<{
   name: string
-  request: KunomaxApiRequest
+  request: MaxApiRequest
   run: (scope?: ProfileScope) => Promise<unknown>
 }> = [
-  { name: 'config', request: { path: '/api/config' }, run: getKunomaxConfig },
-  { name: 'schema', request: { path: '/api/config/schema' }, run: getKunomaxConfigSchema },
+  { name: 'config', request: { path: '/api/config' }, run: getMaxConfig },
+  { name: 'schema', request: { path: '/api/config/schema' }, run: getMaxConfigSchema },
   { name: 'credentials', request: { path: '/api/env' }, run: getEnvVars },
   { name: 'endpoints', request: { path: '/api/providers/custom-endpoints' }, run: getCustomEndpoints },
   {
@@ -114,11 +114,11 @@ const operations: Array<{
 ]
 
 describe('settings API owner scope', () => {
-  const api = vi.fn(async (_request: KunomaxApiRequest) => ({}))
+  const api = vi.fn(async (_request: MaxApiRequest) => ({}))
 
   beforeEach(() => {
     api.mockClear()
-    Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: { api } })
+    Object.defineProperty(window, 'maxDesktop', { configurable: true, value: { api } })
     setApiRequestConnection('ambient-gateway')
     setApiRequestProfile('ambient-profile')
   })
@@ -126,7 +126,7 @@ describe('settings API owner scope', () => {
   afterEach(() => {
     setApiRequestConnection(null)
     setApiRequestProfile(null)
-    Reflect.deleteProperty(window, 'kunomaxDesktop')
+    Reflect.deleteProperty(window, 'maxDesktop')
   })
 
   it.each(operations)('$name isolates same-named profiles on distinct gateways', async ({ run, request }) => {

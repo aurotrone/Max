@@ -1,98 +1,98 @@
 ---
 sidebar_position: 1
 title: "CLI Interface"
-description: "Master the Kunomax Agent terminal interface — commands, keybindings, personalities, and more"
+description: "Master the Max Agent terminal interface — commands, keybindings, personalities, and more"
 ---
 
 # CLI Interface
 
-Kunomax Agent's CLI is a full terminal user interface (TUI) — not a web UI. It features multiline editing, slash-command autocomplete, conversation history, interrupt-and-redirect, and streaming tool output. Built for people who live in the terminal.
+Max Agent's CLI is a full terminal user interface (TUI) — not a web UI. It features multiline editing, slash-command autocomplete, conversation history, interrupt-and-redirect, and streaming tool output. Built for people who live in the terminal.
 
 :::tip[First-time setup]
-One command — `kunomax setup --portal` — and you're ready to `kunomax chat`. See [Nous Portal](../integrations/nous-portal.md).
+One command — `max setup --portal` — and you're ready to `max chat`. See [Nous Portal](../integrations/nous-portal.md).
 :::
 
 :::tip
-Kunomax also ships a modern TUI with modal overlays, mouse selection, and non-blocking input. Launch it with `kunomax --tui` — see the [TUI](tui.mdx) guide.
+Max also ships a modern TUI with modal overlays, mouse selection, and non-blocking input. Launch it with `max --tui` — see the [TUI](tui.mdx) guide.
 :::
 
 ## Running the CLI
 
 ```bash
 # Start an interactive session (default)
-kunomax
+max
 
 # Single query mode (non-interactive)
-kunomax chat -q "Hello"
+max chat -q "Hello"
 
 # Single query from a file or stdin — nothing is shell-interpreted, so
 # arbitrary text (quotes, $(...), backticks) arrives verbatim
-kunomax chat --query-file prompt.txt
-kunomax chat --query-file - < prompt.txt
+max chat --query-file prompt.txt
+max chat --query-file - < prompt.txt
 
 # With a specific model
-kunomax chat --model "anthropic/claude-sonnet-4"
+max chat --model "anthropic/claude-sonnet-4"
 
 # With a specific provider
-kunomax chat --provider nous        # Use Nous Portal
-kunomax chat --provider openrouter  # Force OpenRouter
+max chat --provider nous        # Use Nous Portal
+max chat --provider openrouter  # Force OpenRouter
 
 # With specific toolsets
-kunomax chat --toolsets "web,terminal,skills"
+max chat --toolsets "web,terminal,skills"
 
 # Start with one or more skills preloaded (rendered once into the session's prompt)
-kunomax chat -s codebase-inspection,github
+max chat -s codebase-inspection,github
 
 # Resume previous sessions
-kunomax --resume <session_id>  # Resume a specific session by ID (-r)
-kunomax --resume "my thread"   # Resume by title (latest "#N" continuation in the lineage)
-kunomax -c "my thread" --create-if-missing  # Resume that titled session, creating it if absent
-kunomax --continue             # Resume the most recent session (bare -c)
-kunomax --resume latest        # Same as bare -c
-kunomax --resume latest --in ./dir  # Resume ./dir's latest session, staying in ./dir
+max --resume <session_id>  # Resume a specific session by ID (-r)
+max --resume "my thread"   # Resume by title (latest "#N" continuation in the lineage)
+max -c "my thread" --create-if-missing  # Resume that titled session, creating it if absent
+max --continue             # Resume the most recent session (bare -c)
+max --resume latest        # Same as bare -c
+max --resume latest --in ./dir  # Resume ./dir's latest session, staying in ./dir
 
 # Verbose mode (debug output)
-kunomax chat --verbose
+max chat --verbose
 
 # Isolated git worktree (for running multiple agents in parallel)
-kunomax -w                         # Interactive mode in worktree
-kunomax -w -z "Fix issue #123"     # Single query in worktree
+max -w                         # Interactive mode in worktree
+max -w -z "Fix issue #123"     # Single query in worktree
 ```
 
 ### Worktree cleanup
 
-`kunomax -w` sessions create disposable worktrees under `<repo>/.worktrees/`.
-With `kunomax --tui -w`, closing the terminal detaches from the gateway-owned
+`max -w` sessions create disposable worktrees under `<repo>/.worktrees/`.
+With `max --tui -w`, closing the terminal detaches from the gateway-owned
 session. A clean worktree is removed with its branch on quit unless something
 still needs it. It is retained when it has uncommitted changes or unpushed
 commits, when the gateway still has a turn queued or running there, when a
 session in it has an active `/loop` (or a saved heartbeat) or `/goal`, when an enabled
 cron job runs in it or is bound to such a session, or when another viewer (a
 Desktop window, say) still holds that session. Resuming a session uses its
-working directory: if quit removed the worktree, `kunomax --tui --resume <id>`,
-`kunomax --tui -c` and the classic `kunomax --resume`/`-c` recreate it at the same
+working directory: if quit removed the worktree, `max --tui --resume <id>`,
+`max --tui -c` and the classic `max --resume`/`-c` recreate it at the same
 path before attaching (on its branch if that still exists, else on a new branch
 of the same name from the repo's current `HEAD`). Only worktrees that
-`kunomax --tui -w` itself created are recreated. The quit-time check reads the
+`max --tui -w` itself created are recreated. The quit-time check reads the
 session store and then removes the tree; a viewer that attaches and submits in
 the moment between the two is not seen, so that turn can find its directory
 gone.
-A sweep runs automatically at `kunomax -w` startup and every 6 hours from the
+A sweep runs automatically at `max -w` startup and every 6 hours from the
 cron ticker: idle clean+merged trees are removed, and idle trees with
 uncommitted changes or unpushed commits are **archived, then removed**
-(restorable with `kunomax worktree restore <name>`; see
+(restorable with `max worktree restore <name>`; see
 [Stale worktree sweep](./git-worktrees.md#stale-worktree-sweep-and-restore)).
 Reclaim or inspect explicitly:
 
 ```bash
-kunomax worktree list              # audit: age, size, verdict, reason per tree + archives
-kunomax worktree list --json       # machine-readable audit (trees, external trees, branches, archives)
-kunomax worktree prune             # run the sweep now + delete merged branches
-kunomax worktree prune --dry-run   # print every archive/remove/skip decision and why; changes nothing
-kunomax worktree restore <name>    # recreate an archived tree (add --path DIR to put it elsewhere)
-kunomax worktree prune --older-than 7   # only reap trees idle for 7+ days
-kunomax worktree prune --trees-only     # leave local branches alone
-kunomax worktree prune --branches-only  # leave worktrees alone
+max worktree list              # audit: age, size, verdict, reason per tree + archives
+max worktree list --json       # machine-readable audit (trees, external trees, branches, archives)
+max worktree prune             # run the sweep now + delete merged branches
+max worktree prune --dry-run   # print every archive/remove/skip decision and why; changes nothing
+max worktree restore <name>    # recreate an archived tree (add --path DIR to put it elsewhere)
+max worktree prune --older-than 7   # only reap trees idle for 7+ days
+max worktree prune --trees-only     # leave local branches alone
+max worktree prune --branches-only  # leave worktrees alone
 ```
 
 Worktrees registered **outside** `.worktrees/` (created by hand or by another
@@ -109,7 +109,7 @@ touches the tree the session is running in).
 Safety guarantees (all modes, any age):
 
 - Uncommitted changes and **unique unpushed commits** are never deleted
-  without a restorable archive (`refs/kunomax/archive/<tree>`); with
+  without a restorable archive (`refs/max/archive/<tree>`); with
   `worktrees.archive_dirty: false` they are never deleted at all — commits that were
   rebase/squash-merged upstream are detected via `git cherry`
   patch-equivalence and count as merged, which is what lets the dominant
@@ -125,12 +125,12 @@ Safety guarantees (all modes, any age):
   removed but its **branch ref is kept**, so the lane is one
   `git worktree add .worktrees/<name> <branch>` away from restored. If the
   remote can't be reached, the tree is preserved.
-- Trees **in use** are never touched: a running kunomax session's lock, or any
+- Trees **in use** are never touched: a running max session's lock, or any
   live process whose working directory (or, on Linux, an open file) is inside
   the tree. Each tree is checked again right before it is archived or removed,
   and again after its archive is built; a tree that changed meanwhile is kept.
 - **Untracked-only scratch** (PR body drafts, notes) is archived to
-  `~/.kunomax/archive/worktree-prune/` before its tree is removed — never
+  `~/.max/archive/worktree-prune/` before its tree is removed — never
   destroyed.
 - **Nothing irreproducible is deleted unarchived**: a tree is kept when it holds
   an embedded repository (even a gitignored one), a commit only a per-worktree
@@ -142,7 +142,7 @@ Safety guarantees (all modes, any age):
 - Branch deletion is content-gated, not name-gated: any local branch whose
   commits are all on upstream is safe to delete; branches with unique work,
   checked-out branches, and `main`/`master`/`develop` are always kept.
-  The startup pass's worktree-less `kunomax/kunomax-*` / `pr-*` branches follow
+  The startup pass's worktree-less `max/max-*` / `pr-*` branches follow
   the same rule, and even a redundant one waits for its owner: it is deleted
   once the session that created it is archived (checked in that session's own
   profile), kept while the session is live or cannot be looked up, and, when
@@ -150,7 +150,7 @@ Safety guarantees (all modes, any age):
 
 The same sweep also runs from the cron scheduler (at most once every 6 hours
 per agent, in the background) over every repository the agent created a
-worktree in, so gateway-only machines — where nobody launches `kunomax -w` for
+worktree in, so gateway-only machines — where nobody launches `max -w` for
 days — no longer accumulate scratch trees between CLI sessions.
 
 When `.worktrees/` grows past 10 trees or 5 GB, startup prints a one-line
@@ -158,19 +158,19 @@ notice pointing at these commands.
 
 ### Plugin management
 
-The `kunomax plugins` commands manage native Kunomax plugins and portable Agent
+The `max plugins` commands manage native Max plugins and portable Agent
 Plugins v1 packages through the same opt-in workflow:
 
 ```bash
-kunomax plugins install owner/repository --no-enable
-kunomax plugins list
-kunomax plugins enable <plugin-name>
-kunomax plugins disable <plugin-name>
-kunomax plugins update <plugin-name>
-kunomax plugins remove <plugin-name>
+max plugins install owner/repository --no-enable
+max plugins list
+max plugins enable <plugin-name>
+max plugins disable <plugin-name>
+max plugins update <plugin-name>
+max plugins remove <plugin-name>
 ```
 
-Portable packages remain disabled until explicitly enabled. Kunomax currently
+Portable packages remain disabled until explicitly enabled. Max currently
 loads portable Agent Skills and stdio MCP entries. See the
 [plugin developer guide](../developer-guide/plugins/index.md#portable-agent-plugins-v1-packages)
 for the exact supported subset and trust boundary.
@@ -178,7 +178,7 @@ for the exact supported subset and trust boundary.
 ## Interface Layout
 
 :::info[The classic CLI is a gateway client]
-`kunomax chat` (and the bare `kunomax` prompt when `display.interface` is `cli`) no longer runs the agent inside your terminal process. It discovers or starts the agent's gateway (`kunomax gateway ensure`), creates or resumes the session there, and attaches over the gateway's local WebSocket — the same session a Desktop window, the TUI, or a Telegram topic can open at the same time. Closing the terminal detaches (`Detached; accepted work continues at the gateway.`); it does not cancel the turn. A lost terminal (closed tab, dropped SSH or VS Code remote link, SIGHUP/SIGTERM) is a disconnect: the session's background subagents keep running and their results still reach the session. `/exit`, `/quit`, `/new` and Ctrl+D close the chat and stop them. Your working directory, `--model`, `--provider`, `--reasoning`, `--toolsets`, `--max-turns`, `--skills`, `--checkpoints`, `--yolo`, `--accept-hooks`, `--pass-session-id`, `--ignore-rules`, `--base-url`/`--api-key`, and `--safe-mode`/`--ignore-user-config` are frozen into the session at creation; `--resume` may repeat the same values but cannot change them. `--resume <id-or-title>` and `-c <title>` name the session; the gateway resolves the title (exact id first, then the latest `"<title> #N"` continuation, followed to its live tip) among the sessions you may read, and reports `No session found matching '…'` (exit 1) otherwise. Bare `-c` and `--resume latest` resume this workspace's most recent CLI session through the gateway. `-c <title> --create-if-missing` creates a session with that title when none exists and resumes it when one does, so programmatic callers (the Agents view's `Bot Chat` turns) get a deterministic thread. Options that only make sense for an in-process agent — `--image`, `--worktree`/`-w`, `--no-restore-cwd`, `--run-budget`, `--verbose`/`-v`, `--compact`, and `--create-if-missing` without `-c <name>` — are refused up front (`Unsupported gateway CLI options: …`, exit 2); the refusal lists, per flag, where that capability lives now (the TUI flag, the `config.yaml` key, or the `kunomax` subcommand), and nothing falls back to a local agent. A `--safe-mode` / `--ignore-user-config` launch reads no agent default model, so it must name one; the refusal prints a complete example such as `kunomax chat --safe-mode --provider openrouter --model anthropic/claude-sonnet-4 -q "hello"`. In this mode the slash surface is `/stop`, `/approve <id> <choice>`, `/answer <id> <text>`, `/discard <admission_id>`, `/branch [title]`, `/model <model> [--provider name]`, `/compress [here [N] | <focus>] [--preview]`, `/yolo [on|off]`, `/help` and `/quit`; other slash commands print `Unsupported gateway CLI command; use /help.` Use the TUI (`kunomax --tui`) for the full slash registry.
+`max chat` (and the bare `max` prompt when `display.interface` is `cli`) no longer runs the agent inside your terminal process. It discovers or starts the agent's gateway (`max gateway ensure`), creates or resumes the session there, and attaches over the gateway's local WebSocket — the same session a Desktop window, the TUI, or a Telegram topic can open at the same time. Closing the terminal detaches (`Detached; accepted work continues at the gateway.`); it does not cancel the turn. A lost terminal (closed tab, dropped SSH or VS Code remote link, SIGHUP/SIGTERM) is a disconnect: the session's background subagents keep running and their results still reach the session. `/exit`, `/quit`, `/new` and Ctrl+D close the chat and stop them. Your working directory, `--model`, `--provider`, `--reasoning`, `--toolsets`, `--max-turns`, `--skills`, `--checkpoints`, `--yolo`, `--accept-hooks`, `--pass-session-id`, `--ignore-rules`, `--base-url`/`--api-key`, and `--safe-mode`/`--ignore-user-config` are frozen into the session at creation; `--resume` may repeat the same values but cannot change them. `--resume <id-or-title>` and `-c <title>` name the session; the gateway resolves the title (exact id first, then the latest `"<title> #N"` continuation, followed to its live tip) among the sessions you may read, and reports `No session found matching '…'` (exit 1) otherwise. Bare `-c` and `--resume latest` resume this workspace's most recent CLI session through the gateway. `-c <title> --create-if-missing` creates a session with that title when none exists and resumes it when one does, so programmatic callers (the Agents view's `Bot Chat` turns) get a deterministic thread. Options that only make sense for an in-process agent — `--image`, `--worktree`/`-w`, `--no-restore-cwd`, `--run-budget`, `--verbose`/`-v`, `--compact`, and `--create-if-missing` without `-c <name>` — are refused up front (`Unsupported gateway CLI options: …`, exit 2); the refusal lists, per flag, where that capability lives now (the TUI flag, the `config.yaml` key, or the `max` subcommand), and nothing falls back to a local agent. A `--safe-mode` / `--ignore-user-config` launch reads no agent default model, so it must name one; the refusal prints a complete example such as `max chat --safe-mode --provider openrouter --model anthropic/claude-sonnet-4 -q "hello"`. In this mode the slash surface is `/stop`, `/approve <id> <choice>`, `/answer <id> <text>`, `/discard <admission_id>`, `/branch [title]`, `/model <model> [--provider name]`, `/compress [here [N] | <focus>] [--preview]`, `/yolo [on|off]`, `/help` and `/quit`; other slash commands print `Unsupported gateway CLI command; use /help.` Use the TUI (`max --tui`) for the full slash registry.
 :::
 
 If a running turn loses its owner while your finite CLI query is queued, the CLI
@@ -186,15 +186,15 @@ exits with code `3`. Your accepted input stays queued. Resume the printed sessio
 interactively, inspect the unknown turn, and use `/discard <admission_id>` to
 acknowledge it before continuing. Do not resend the queued input.
 
-A one-shot run (`kunomax chat -q` without a terminal, `-Q`, `kunomax -z`) that has to start the gateway
+A one-shot run (`max chat -q` without a terminal, `-Q`, `max -z`) that has to start the gateway
 itself starts a sessions-only one, like the dashboard does: it runs your query but does not connect the
 agent's messaging platforms or run scheduled jobs, and it exits on its own once idle. A gateway that is
 already running is used as it is, an installed gateway service is started as the full gateway, and
-starting the full gateway later (the service, `kunomax gateway run`, Kunomax Desktop, `kunomax webapp`)
+starting the full gateway later (the service, `max gateway run`, Max Desktop, `max webapp`)
 replaces the sessions-only one.
 
-<img className="docs-terminal-figure" src="/docs/img/docs/cli-layout.svg" alt="Stylized preview of the Kunomax CLI layout showing the banner, conversation area, and fixed input prompt." />
-<p className="docs-figure-caption">The Kunomax CLI banner, conversation stream, and fixed input prompt rendered as a stable docs figure instead of fragile text art.</p>
+<img className="docs-terminal-figure" src="/docs/img/docs/cli-layout.svg" alt="Stylized preview of the Max CLI layout showing the banner, conversation area, and fixed input prompt." />
+<p className="docs-figure-caption">The Max CLI banner, conversation stream, and fixed input prompt rendered as a stable docs figure instead of fragile text art.</p>
 
 ### Layout styles
 
@@ -210,7 +210,7 @@ replaces the sessions-only one.
 │ +def multiply(a, b):
 │ +    return a * b
 ✗ $ pytest -q  0.4s [exit 1]
-☤ Kunomax
+☤ Max
 Added multiply; pytest isn't installed here, so I ran the tests directly: 2 passed.
 ─ 15.0s · edited 1 file +4 -0 · read 2 files · 8:27 AM
 ── ⠹ Running tests · 14s ─────────────────────────── Add multiply to calc.py ─
@@ -243,12 +243,12 @@ In the `classic` layout a persistent status bar sits above the input area, updat
 | Model name | Current model (truncated if longer than 26 chars) |
 | Token count | Context tokens used / max context window; `~` marks an estimate |
 | Context bar | Visual fill indicator with color-coded thresholds |
-| Cost | Estimated session cost (or `n/a` for unknown/zero-priced models). Rates come from Kunomax' bundled official price table, then the provider's `/models` listing; on a direct first-party API (OpenAI, xAI, Anthropic, Google, DeepSeek, Xiaomi) a model missing from both is priced at the vendor's list price from models.dev. Proxies, relays and custom endpoints serving the same model id stay `n/a` rather than inherit that price. |
+| Cost | Estimated session cost (or `n/a` for unknown/zero-priced models). Rates come from Max' bundled official price table, then the provider's `/models` listing; on a direct first-party API (OpenAI, xAI, Anthropic, Google, DeepSeek, Xiaomi) a model missing from both is priced at the vendor's list price from models.dev. Proxies, relays and custom endpoints serving the same model id stay `n/a` rather than inherit that price. |
 | 🗜️ N | **Context compression count** — how many times the running session has been auto-compressed. Appears once the first compression fires. |
 | ▶ N | **Active background tasks** — how many `/bg` prompts are still running in the current session. Appears whenever at least one task is in flight. |
 | Duration | Elapsed session time |
 | Session title | Once the session has a title, it appears as a gold badge pinned to the far-right edge. Long titles truncate before displacing the essential model and context fields. |
-| ⚠ YOLO | **YOLO mode warning** — shown whenever `KUNOMAX_YOLO_MODE` is on (either `kunomax --yolo` at launch or `/yolo` toggled mid-session). Mirrors the banner-line warning so you can't forget you're in auto-approve mode. |
+| ⚠ YOLO | **YOLO mode warning** — shown whenever `MAX_YOLO_MODE` is on (either `max --yolo` at launch or `/yolo` toggled mid-session). Mirrors the banner-line warning so you can't forget you're in auto-approve mode. |
 
 A `~` before a context count or percentage means it includes a local estimate. This also applies to gateway `/status` and `/context`, the TUI, and the Desktop context gauge. An unchanged provider-usage reading has no `~`; a provider anchor plus unpriced new messages does. `/context` reports the selected source. Category, free-space, skill, and toolset breakdowns are always local estimates, even when the overall occupancy comes from provider usage. These display labels do not change compaction decisions or make extra provider requests.
 
@@ -265,11 +265,11 @@ The bar adapts to terminal width — full layout at ≥ 76 columns, compact at 5
 
 Use `/usage` for a detailed breakdown including per-category costs (input vs output tokens).
 
-On the `openai-codex` provider, `/usage` also shows any banked usage-limit resets on your ChatGPT account ("You have N resets banked - use /usage reset to activate"). `/usage reset` redeems one banked reset, fully restoring your 5-hour and weekly limits. Kunomax refuses to redeem while your limits aren't exhausted (a banked reset restores the full allowance, so spending it early wastes it) — pass `/usage reset --force` to redeem anyway.
+On the `openai-codex` provider, `/usage` also shows any banked usage-limit resets on your ChatGPT account ("You have N resets banked - use /usage reset to activate"). `/usage reset` redeems one banked reset, fully restoring your 5-hour and weekly limits. Max refuses to redeem while your limits aren't exhausted (a banked reset restores the full allowance, so spending it early wastes it) — pass `/usage reset --force` to redeem anyway.
 
 ### Session Resume Display
 
-When resuming a previous session (`kunomax -c` or `kunomax --resume <id>`), a "Previous Conversation" panel appears between the banner and the input prompt, showing a compact recap of the conversation history. See [Sessions — Conversation Recap on Resume](sessions.mdx#conversation-recap-on-resume) for details and configuration.
+When resuming a previous session (`max -c` or `max --resume <id>`), a "Previous Conversation" panel appears between the banner and the input prompt, showing a compact recap of the conversation history. See [Sessions — Conversation Recap on Resume](sessions.mdx#conversation-recap-on-resume) for details and configuration.
 
 ## Keybindings
 
@@ -289,13 +289,13 @@ On macOS, `F6`/`F7` mean the physical function keys, not the media/system contro
 | `Esc`, `Esc` | **Backtrack** (same as `/rewind`). On an idle, empty prompt the first `Esc` shows `esc again to edit previous message` (it waits for you; any other key cancels it and acts normally), the second opens a **transcript browser**: every prompt (`›`) and reply (`•`) of the session in a panel sized to the screen, the latest prompt selected in reverse video. `←`/`h` and `→`/`l` pick an older/newer prompt, `↑`/`↓` (`k`/`j`) scroll a row and `PgUp`/`PgDn` a page; `Enter` puts the selected prompt back in the composer for editing, and sending the edit cuts the session back to just before it (nothing is removed until you send; cancel with `Esc Esc`, `Ctrl+C` or an empty submit); `f` forks a new session from just before that prompt with it prefilled, leaving the original untouched; `Esc` or `q` closes, and any other key closes the browser and types normally. With a draft, `Esc Esc` discards it instead (Up recalls it). |
 | `Ctrl+T` / `F6` | Open the full-screen live work monitor (subagents and background processes) without losing the composer draft. The live dock appears automatically above the status bar; arrows select a worker or process, `Enter` shows its recent log, `s` steers a worker, and `x` requests stop with confirmation. See [Monitoring subagents](./features/delegation.md#monitoring-running-subagents-agents). |
 | `Ctrl+R` / `F7` | Toggle the live work dock between its multi-row preview and a single summary line without moving composer focus. `Ctrl+R` is the reliable fallback when macOS reserves the function-key row. Besides subagents and background processes, the dock shows a standing `/goal` (active, parked or paused, with turns used) on its top row and the prompts waiting in `/queue` on its bottom rows. |
-| `Ctrl+D` | Exit (on an empty prompt; with text it deletes under the cursor). While the gateway runs a turn, it exits and leaves the turn running: the gateway finishes it, ends the session afterwards, and `kunomax --resume` shows the reply. A turn that asks a question (approval or clarify) meanwhile waits for its timeout or for you to resume. Use `Ctrl+C` to stop the turn instead. |
-| `Ctrl+Z` | Suspend Kunomax to background (Unix only). Run `fg` in the shell to resume. |
+| `Ctrl+D` | Exit (on an empty prompt; with text it deletes under the cursor). While the gateway runs a turn, it exits and leaves the turn running: the gateway finishes it, ends the session afterwards, and `max --resume` shows the reply. A turn that asks a question (approval or clarify) meanwhile waits for its timeout or for you to resume. Use `Ctrl+C` to stop the turn instead. |
+| `Ctrl+Z` | Suspend Max to background (Unix only). Run `fg` in the shell to resume. |
 | `Tab` | Accept auto-suggestion (ghost text) or autocomplete slash commands. While the agent is working in the `modern` layout, `Tab` on a typed message queues it for the next turn |
-| `Tab` / `→` on an empty prompt | **Accept the suggested next prompt.** After a turn finishes, the empty prompt can show a dim guess at your next message followed by `Tab`. `Tab` or `→` turns it into an editable draft (it is never sent for you; `Enter` on an empty prompt does not send it). Typing hides it, and the first `Esc` hides it until the next turn. The guess is one extra request on the session's own model that reuses the turn's prompt cache. Providers that report no cache reads, models on a local server (llama.cpp, Ollama, vLLM), cron and delegated runs get none. After 20 guesses in a row go unused it guesses only every 10th turn until you take one. On GPT-6 models through the OpenAI Responses API the guess asks for low reasoning effort in the one way that keeps the cache; every other model keeps the turn's effort. Turn it off with `kunomax config set display.prompt_suggestions false` |
+| `Tab` / `→` on an empty prompt | **Accept the suggested next prompt.** After a turn finishes, the empty prompt can show a dim guess at your next message followed by `Tab`. `Tab` or `→` turns it into an editable draft (it is never sent for you; `Enter` on an empty prompt does not send it). Typing hides it, and the first `Esc` hides it until the next turn. The guess is one extra request on the session's own model that reuses the turn's prompt cache. Providers that report no cache reads, models on a local server (llama.cpp, Ollama, vLLM), cron and delegated runs get none. After 20 guesses in a row go unused it guesses only every 10th turn until you take one. On GPT-6 models through the OpenAI Responses API the guess asks for low reasoning effort in the one way that keeps the cache; every other model keeps the turn's effort. Turn it off with `max config set display.prompt_suggestions false` |
 | `!<command>` | **Shell mode** — run a shell command yourself without spending a model turn (e.g. `!git status`, `!pytest -x`). See below. |
 
-**Typing before the prompt is ready.** You can type your first message as soon as you have launched `kunomax chat`. One line followed by a single Enter is sent once the prompt is up. Anything Kunomax cannot be sure you finished waits in the input box for your own Enter: several lines, a line you corrected or were still typing while the CLI started, a `!` shell command, text typed around a startup question or with `-q`, and lines longer than about 1,000 characters (the terminal can cut those).
+**Typing before the prompt is ready.** You can type your first message as soon as you have launched `max chat`. One line followed by a single Enter is sent once the prompt is up. Anything Max cannot be sure you finished waits in the input box for your own Enter: several lines, a line you corrected or were still typing while the CLI started, a `!` shell command, text typed around a startup question or with `-q`, and lines longer than about 1,000 characters (the terminal can cut those).
 
 **Multiline paste preview.** When you paste a multi-line block, the CLI echoes a compact single-line preview (`[pasted: 47 lines, 1,842 chars — press Enter to send]`) instead of dumping the whole payload into the scrollback. The full content is still what gets sent; this is just display polish.
 
@@ -306,13 +306,13 @@ Start a line with `!` to run it as a shell command instead of sending it to the 
 ```
 > !git status
 > !ls -la
-> !pytest -x tests/kunomax_cli
+> !pytest -x tests/max_cli
 ```
 
 - **Zero cost.** The model is never invoked — no API call, no tokens, no latency.
 - **Nothing enters the conversation.** The command and its output are not added to history, so your context stays clean and the prompt cache is untouched.
-- **Runs on your machine, in the session working directory.** With the default local terminal backend `!pwd` matches what the agent would see. A remote or sandboxed `terminal.backend` (`ssh`, `docker`, …) is **not** used for `!` commands — they always run on the host where Kunomax itself runs, so `!hostname` names your machine while the agent's `terminal` tool names the backend. Ask the agent (or open a shell on the target) to run something *inside* the backend. Path completion in the composer, by contrast, does follow the configured backend and lists the target's filesystem.
-- **Approvals still apply.** A dangerous command (`rm -rf`, writes to `~/.kunomax/config.yaml`, etc.) goes through the same approval prompt the agent's `terminal` tool uses. `!` is a cost/latency shortcut, not a security bypass.
+- **Runs on your machine, in the session working directory.** With the default local terminal backend `!pwd` matches what the agent would see. A remote or sandboxed `terminal.backend` (`ssh`, `docker`, …) is **not** used for `!` commands — they always run on the host where Max itself runs, so `!hostname` names your machine while the agent's `terminal` tool names the backend. Ask the agent (or open a shell on the target) to run something *inside* the backend. Path completion in the composer, by contrast, does follow the configured backend and lists the target's filesystem.
+- **Approvals still apply.** A dangerous command (`rm -rf`, writes to `~/.max/config.yaml`, etc.) goes through the same approval prompt the agent's `terminal` tool uses. `!` is a cost/latency shortcut, not a security bypass.
 - **Non-zero exits are shown.** A failing command prints `! exited <code>` after its output.
 - `!` on its own prints a one-line usage reminder.
 
@@ -322,7 +322,7 @@ Shell mode is CLI-only. Gateway platforms (Discord, Telegram, Slack) and cron ru
 
 ## Slash Commands
 
-Type `/` to see the autocomplete dropdown. Kunomax supports a large set of CLI slash commands, dynamic skill commands, and user-defined quick commands.
+Type `/` to see the autocomplete dropdown. Max supports a large set of CLI slash commands, dynamic skill commands, and user-defined quick commands.
 
 Common examples:
 
@@ -336,7 +336,7 @@ Common examples:
 | `/btw <question>` | Ask a side question about the current conversation without interrupting it |
 | `/skin` | Show or switch the active CLI skin |
 | `/voice on` | Enable CLI voice mode (press `Ctrl+B` to record) |
-| `/voice tts` | Toggle spoken playback for Kunomax replies |
+| `/voice tts` | Toggle spoken playback for Max replies |
 | `/reasoning high` | Increase reasoning effort |
 | `/title My Session` | Name the current session |
 | `/status` | Show session info — model/agent/tokens/duration — followed by a local **Session recap** block (recent turn counts, top tools used, files touched, latest user prompt + assistant reply). Pure local compute; no LLM call. |
@@ -356,11 +356,11 @@ Commands are case-insensitive — `/HELP` works the same as `/help`. Installed s
 You can define custom commands that run shell commands instantly without invoking the LLM. These work in both the CLI and messaging platforms (Telegram, Discord, etc.).
 
 ```yaml
-# ~/.kunomax/config.yaml
+# ~/.max/config.yaml
 quick_commands:
   svc:
     type: exec
-    command: systemctl status kunomax-agent
+    command: systemctl status max-agent
   gpu:
     type: exec
     command: nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader
@@ -376,11 +376,11 @@ Then type `/svc`, `/gpu`, or `/plat` in any chat. The CLI runs a built-in comman
 If you already know which skills you want active for the session, pass them at launch time:
 
 ```bash
-kunomax -s codebase-inspection,github
-kunomax chat -s github -s codebase-inspection
+max -s codebase-inspection,github
+max chat -s github -s codebase-inspection
 ```
 
-Kunomax loads each named skill into the session prompt before the first turn. The same flag works in interactive mode and single-query mode.
+Max loads each named skill into the session prompt before the first turn. The same flag works in interactive mode and single-query mode.
 
 ### Persistent auto-load via config
 
@@ -389,17 +389,17 @@ To have the same skills active at the start of **every** new session — CLI, TU
 ```yaml
 skills:
   auto_load:
-    - kunomax-agent-dev
+    - max-agent-dev
     - github
 ```
 
 Each entry is a skill name. The list is resolved once when a session's system prompt is first built and the rendered bytes are reused for the life of the conversation (model switches, compression), so prompt caching stays intact; config edits take effect in the next session. Missing or disabled skills log a warning and are skipped. `-s` names that overlap the list are loaded once.
 
-`--ignore-rules` (equivalently `KUNOMAX_IGNORE_RULES=1`) skips auto-load together with AGENTS.md, SOUL.md, `.cursorrules` and memory injection; explicit `-s` skills still load. The setting is agent-scoped: each agent's `config.yaml` controls its own list.
+`--ignore-rules` (equivalently `MAX_IGNORE_RULES=1`) skips auto-load together with AGENTS.md, SOUL.md, `.cursorrules` and memory injection; explicit `-s` skills still load. The setting is agent-scoped: each agent's `config.yaml` controls its own list.
 
 ## Skill Slash Commands
 
-Every installed skill in `~/.kunomax/skills/` is automatically registered as a slash command. The skill name becomes the command:
+Every installed skill in `~/.max/skills/` is automatically registered as a slash command. The skill name becomes the command:
 
 ```
 /excalidraw sketch the request flow for our API
@@ -424,13 +424,13 @@ Built-in personalities include: `helpful`, `concise`, `technical`, `creative`, `
 
 To go back to the default (no overlay), use `/personality none` — `default` and `neutral` work too.
 
-You can also define custom personalities in `~/.kunomax/config.yaml`:
+You can also define custom personalities in `~/.max/config.yaml`:
 
 ```yaml
 personalities:
   helpful: "You are a helpful, friendly AI assistant."
   kawaii: "You are a kawaii assistant! Use cute expressions..."
-  pirate: "Arrr! Ye be talkin' to Captain Kunomax..."
+  pirate: "Arrr! Ye be talkin' to Captain Max..."
   # Add your own!
 ```
 
@@ -447,10 +447,10 @@ There are two ways to enter multi-line messages:
   2. Returns the sum
 ```
 
-`Ctrl+J` and backslash continuation are enabled by default, matching Claude Code / Codex / OpenCode multiline shortcuts. On supported terminals such as iTerm2, Kunomax also requests extended key reporting so `Shift+Enter` arrives as a distinct newline key. If your terminal sends LF for plain `Enter` and you need the legacy `Ctrl+J`-as-submit fallback, opt out:
+`Ctrl+J` and backslash continuation are enabled by default, matching Claude Code / Codex / OpenCode multiline shortcuts. On supported terminals such as iTerm2, Max also requests extended key reporting so `Shift+Enter` arrives as a distinct newline key. If your terminal sends LF for plain `Enter` and you need the legacy `Ctrl+J`-as-submit fallback, opt out:
 
 ```yaml
-# ~/.kunomax/config.yaml
+# ~/.max/config.yaml
 display:
   cli_multiline_shortcuts: false
 ```
@@ -463,7 +463,7 @@ In terminals using the Kitty keyboard protocol, `Alt+Enter` on the numeric keypa
 
 ### Shift+Enter compatibility
 
-Most terminals send the same byte sequence for `Enter` and `Shift+Enter` by default, so applications cannot distinguish them. Kunomax recognises `Shift+Enter` only when the terminal sends a distinct sequence via the [Kitty keyboard protocol](https://sw.kovidgoyal.net/kitty/keyboard-protocol/) or xterm's `modifyOtherKeys` mode.
+Most terminals send the same byte sequence for `Enter` and `Shift+Enter` by default, so applications cannot distinguish them. Max recognises `Shift+Enter` only when the terminal sends a distinct sequence via the [Kitty keyboard protocol](https://sw.kovidgoyal.net/kitty/keyboard-protocol/) or xterm's `modifyOtherKeys` mode.
 
 | Terminal | Status |
 |---|---|
@@ -472,7 +472,7 @@ Most terminals send the same byte sequence for `Enter` and `Shift+Enter` by defa
 | Windows Terminal Preview 1.25+ | Supported once the Kitty protocol is enabled in settings |
 | macOS Terminal.app, stock Windows Terminal (stable) | Not supported — `Shift+Enter` is indistinguishable from `Enter` |
 
-Where the terminal cannot distinguish them, `Alt+Enter` and `Ctrl+J` continue to work by default. **On Windows Terminal specifically, `Alt+Enter` is captured by the terminal (toggles fullscreen) and never reaches Kunomax — use `Ctrl+Enter` (delivered as `Ctrl+J`) or `Ctrl+J` directly for a newline.**
+Where the terminal cannot distinguish them, `Alt+Enter` and `Ctrl+J` continue to work by default. **On Windows Terminal specifically, `Alt+Enter` is captured by the terminal (toggles fullscreen) and never reaches Max — use `Ctrl+Enter` (delivered as `Ctrl+J`) or `Ctrl+J` directly for a newline.**
 
 ## Redirecting the Agent Mid-Turn
 
@@ -494,7 +494,7 @@ The `display.busy_input_mode` config key controls what happens when you press En
 | `"steer"` | Your message is injected into the current run via `/steer`, arriving at the agent after the next tool call — no interrupt, no new turn |
 
 ```yaml
-# ~/.kunomax/config.yaml
+# ~/.max/config.yaml
 display:
   busy_input_mode: "steer"   # or "queue" or "interrupt" (default)
 ```
@@ -517,15 +517,15 @@ You can also change it inside the CLI:
 ```
 
 :::tip[First-touch hint]
-The first time you press Enter while Kunomax is working, Kunomax prints a one-line reminder explaining the `/busy` knob. It only fires once per install; `onboarding.seen.busy_input_prompt` in `config.yaml` records that it was shown. Delete that key to see the tip again.
+The first time you press Enter while Max is working, Max prints a one-line reminder explaining the `/busy` knob. It only fires once per install; `onboarding.seen.busy_input_prompt` in `config.yaml` records that it was shown. Delete that key to see the tip again.
 :::
 
 ### Suspending to Background
 
-On Unix systems, press **`Ctrl+Z`** to suspend Kunomax to the background — just like any terminal process. The shell prints a confirmation:
+On Unix systems, press **`Ctrl+Z`** to suspend Max to the background — just like any terminal process. The shell prints a confirmation:
 
 ```
-Kunomax Agent has been suspended. Run `fg` to bring Kunomax Agent back.
+Max Agent has been suspended. Run `fg` to bring Max Agent back.
 ```
 
 Type `fg` in your shell to resume the session exactly where you left off. This is not supported on Windows.
@@ -555,7 +555,7 @@ Cycle through display modes with `/verbose`: `off → new → all → verbose`. 
 The `display.tool_preview_length` config key controls the maximum number of characters shown in tool call preview lines (e.g. file paths, terminal commands). The default is `0`, which means no limit — full paths and commands are shown.
 
 ```yaml
-# ~/.kunomax/config.yaml
+# ~/.max/config.yaml
 display:
   tool_preview_length: 80   # Truncate tool previews to 80 chars (0 = no limit)
 ```
@@ -567,7 +567,7 @@ This is useful on narrow terminals or when tool arguments contain very long file
 Images show up right in the transcript: the ones you attach (`/paste`, `/image`, drag-and-drop) under your message, and the local image a successful tool call produced or looked at (`vision_analyze`, `image_generate`, a browser or computer-use screenshot) under that tool's line. `read_file` cannot read images, so it shows none. The same setting drives the [TUI](./tui.mdx).
 
 ```yaml
-# ~/.kunomax/config.yaml
+# ~/.max/config.yaml
 display:
   inline_images: auto   # auto | kitty | iterm | unicode | off
 ```
@@ -590,7 +590,7 @@ When you exit a CLI session, a resume command is printed:
 
 ```
 Resume this session with:
-  kunomax --resume 20260225_143052_a1b2c3
+  max --resume 20260225_143052_a1b2c3
 
 Session:        20260225_143052_a1b2c3
 Duration:       12m 34s
@@ -600,24 +600,24 @@ Messages:       28 (5 user, 18 tool calls)
 Resume options:
 
 ```bash
-kunomax --continue                          # Resume the most recent CLI session
-kunomax -c                                  # Short form
-kunomax -c "my project"                     # Resume a named session (latest in lineage)
-kunomax -c "my project" --create-if-missing # Same, creating the titled session if none exists
-kunomax --resume 20260225_143052_a1b2c3     # Resume a specific session by ID
-kunomax --resume "refactoring auth"         # Resume by title
-kunomax --resume latest                     # Resume the most recent session (same as -c)
-kunomax --resume latest --in ./my-project   # Latest session for ./my-project's workspace
-kunomax -r 20260225_143052_a1b2c3           # Short form
+max --continue                          # Resume the most recent CLI session
+max -c                                  # Short form
+max -c "my project"                     # Resume a named session (latest in lineage)
+max -c "my project" --create-if-missing # Same, creating the titled session if none exists
+max --resume 20260225_143052_a1b2c3     # Resume a specific session by ID
+max --resume "refactoring auth"         # Resume by title
+max --resume latest                     # Resume the most recent session (same as -c)
+max --resume latest --in ./my-project   # Latest session for ./my-project's workspace
+max -r 20260225_143052_a1b2c3           # Short form
 ```
 
 Resuming restores the full conversation history from SQLite. The agent sees all previous messages, tool calls, and responses — just as if you never left.
 
-Use `/title My Session Name` inside a chat to name the current session, or `kunomax sessions rename <id> <title>` from the command line. Use `kunomax sessions list` to browse past sessions.
+Use `/title My Session Name` inside a chat to name the current session, or `max sessions rename <id> <title>` from the command line. Use `max sessions list` to browse past sessions.
 
 ### Session Storage
 
-CLI sessions are stored in Kunomax's SQLite state database under `~/.kunomax/state.db`. The database keeps:
+CLI sessions are stored in Max's SQLite state database under `~/.max/state.db`. The database keeps:
 
 - session metadata (ID, title, timestamps, token counters)
 - message history
@@ -631,7 +631,7 @@ Some messaging adapters also keep per-platform transcript files alongside the da
 Long conversations are automatically summarized when approaching context limits:
 
 ```yaml
-# In ~/.kunomax/config.yaml
+# In ~/.max/config.yaml
 compression:
   enabled: true
   threshold: 0.50    # Compress at 50% of context limit by default
@@ -652,7 +652,7 @@ Run a prompt in a separate background session while continuing to use the CLI fo
 /bg Analyze the logs in /var/log and summarize any errors from today
 ```
 
-Kunomax immediately confirms the task and gives you back the prompt:
+Max immediately confirms the task and gives you back the prompt:
 
 ```
 🔄 Background task #1 started: "Analyze the logs in /var/log and summarize..."
@@ -673,7 +673,7 @@ Each `/bg` prompt spawns a **completely separate agent session** in a daemon thr
 When a background task finishes, the result appears as a panel in your terminal:
 
 ```
-╭─ ☤ Kunomax (background #1) ──────────────────────────────────╮
+╭─ ☤ Max (background #1) ──────────────────────────────────╮
 │ Found 3 errors in syslog from today:                         │
 │ 1. OOM killer invoked at 03:22 — killed process nginx        │
 │ 2. Disk I/O error on /dev/sda1 at 07:15                      │
@@ -702,5 +702,5 @@ By default, the CLI runs in quiet mode which:
 
 For debug output:
 ```bash
-kunomax chat --verbose
+max chat --verbose
 ```

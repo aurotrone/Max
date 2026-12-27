@@ -1,7 +1,7 @@
 import { PassThrough } from 'stream'
 
-import { Box, Link, renderSync, Text } from '@kunomax/ink'
-import { stripAnsi } from '@kunomax/shared/ansi'
+import { Box, Link, renderSync, Text } from '@max/ink'
+import { stripAnsi } from '@max/shared/ansi'
 import chalk from 'chalk'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -79,7 +79,7 @@ describe('INLINE_RE emphasis', () => {
   })
 
   it('keeps intraword underscores literal', () => {
-    const path = '/home/me/.kunomax/cache/screenshots/browser_screenshot_ecc1c3feab.png'
+    const path = '/home/me/.max/cache/screenshots/browser_screenshot_ecc1c3feab.png'
 
     expect(matches(path)).toEqual([])
     expect(matches('snake_case_var and MY_CONST')).toEqual([])
@@ -181,8 +181,8 @@ describe('INLINE_RE inline math', () => {
 describe('protocol sentinels', () => {
   it('captures MEDIA: paths with surrounding quotes or backticks', () => {
     expect('MEDIA:/tmp/a.png'.match(MEDIA_LINE_RE)?.[1]).toBe('/tmp/a.png')
-    expect('  MEDIA: /home/me/.kunomax/cache/screenshots/browser_screenshot_ecc.png  '.match(MEDIA_LINE_RE)?.[1]).toBe(
-      '/home/me/.kunomax/cache/screenshots/browser_screenshot_ecc.png'
+    expect('  MEDIA: /home/me/.max/cache/screenshots/browser_screenshot_ecc.png  '.match(MEDIA_LINE_RE)?.[1]).toBe(
+      '/home/me/.max/cache/screenshots/browser_screenshot_ecc.png'
     )
     expect('`MEDIA:/tmp/a.png`'.match(MEDIA_LINE_RE)?.[1]).toBe('/tmp/a.png')
     expect('"MEDIA:C:\\files\\a.png"'.match(MEDIA_LINE_RE)?.[1]).toBe('C:\\files\\a.png')
@@ -459,7 +459,7 @@ describe('Md link labels', () => {
 
 describe('renderTable CJK width alignment', () => {
   it('column starts share the same display offset across CJK rows', async () => {
-    const { stringWidth } = await import('@kunomax/ink')
+    const { stringWidth } = await import('@max/ink')
 
     const md = [
       '| 配置 | Config | 状态 |',

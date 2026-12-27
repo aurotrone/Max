@@ -22,7 +22,7 @@ export interface MissingLocalProfileCheck {
   globalRemote: boolean
   /** The profile has its own remote, SSH or cloud route. */
   hasRemoteOverride: (profile: string) => boolean
-  /** The profile this launch named with --profile; like `kunomax -p`, it still fails loudly. */
+  /** The profile this launch named with --profile; like `max -p`, it still fails loudly. */
   launchProfile: null | string
   log: (line: string) => void
   /** The profile is live on this machine (localProfileIsLive: the CLI's named_profile_is_live). */
@@ -119,12 +119,12 @@ export function registerDesktopProfilePreferenceIpc(
   preferences: ReturnType<typeof createDesktopProfilePreferences>,
   isKnownConnection: (connectionId: string) => boolean
 ) {
-  ipc.handle('kunomax:profile:default:get', async () => preferences.getDefault())
-  ipc.handle('kunomax:profile:default:set', async (_event, route) => preferences.setDefault(route))
-  ipc.handle('kunomax:profile:connections:remember', async (_event, connectionId, profile) =>
+  ipc.handle('max:profile:default:get', async () => preferences.getDefault())
+  ipc.handle('max:profile:default:set', async (_event, route) => preferences.setDefault(route))
+  ipc.handle('max:profile:connections:remember', async (_event, connectionId, profile) =>
     preferences.rememberConnectionProfile(connectionId, profile, isKnownConnection)
   )
-  ipc.handle('kunomax:profile:connections:import', async (_event, record) =>
+  ipc.handle('max:profile:connections:import', async (_event, record) =>
     preferences.importConnectionProfiles(record, isKnownConnection)
   )
 }
@@ -327,8 +327,8 @@ export function createDesktopProfilePreferences(
     }
   }
 
-  // userData outlives KUNOMAX_HOME: a reinstall that wiped the Kunomax home, or a
-  // `kunomax profile delete` while the app was closed, never reaches
+  // userData outlives MAX_HOME: a reinstall that wiped the Max home, or a
+  // `max profile delete` while the app was closed, never reaches
   // afterProfileRequest. A remembered local profile that is gone would launch
   // `--profile <gone>` on every boot, which the backend refuses, so apply the
   // in-app delete's outcome: last-used falls back to default and a matching

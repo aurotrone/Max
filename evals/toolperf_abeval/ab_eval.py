@@ -2,7 +2,7 @@
 """Hard A/B evaluation for core-toolset changes: baseline vs fixes.
 
 Runs a battery of error-inducing tasks (each derived from a waste class
-measured in the production session DB) through `kunomax chat` twice — once per
+measured in the production session DB) through `max chat` twice — once per
 arm — and scores every run from its NeMo Relay ATOF trace plus wall clock:
 
   - llm_calls (turns), tool_calls, tool_errors, retry_after_error
@@ -18,15 +18,15 @@ Usage:
 
 Environment:
   ABEVAL_ROOT    working/results root   (default: ./abeval-workspace)
-  ABEVAL_HOME    KUNOMAX_HOME for runs   (default: $ABEVAL_ROOT/home)
-                 Must be a configured Kunomax home with credentials for the
+  ABEVAL_HOME    MAX_HOME for runs   (default: $ABEVAL_ROOT/home)
+                 Must be a configured Max home with credentials for the
                  models under test. See README.md for a minimal setup.
 
 Results append to $ABEVAL_ROOT/results/<model>/<arm>/meta.jsonl (resume-safe:
 completed run_ids are skipped). ATOF traces land beside the meta file.
 
 This is the harness used for the August 2026 core-toolset performance batch
-(tracker: aurotrone/kunomax#77056).
+(tracker: aurotrone/max#77056).
 """
 import json
 import os
@@ -191,14 +191,14 @@ mode = "overwrite"
             env = dict(os.environ)
             env.update({
                 "PYTHONPATH": pythonpath,
-                "KUNOMAX_HOME": str(HOME),
-                "KUNOMAX_NEMO_RELAY_PLUGINS_TOML": str(relay_config),
+                "MAX_HOME": str(HOME),
+                "MAX_NEMO_RELAY_PLUGINS_TOML": str(relay_config),
             })
             q = task.replace("{WORK}", str(work))
             t0 = time.time()
             try:
                 p = subprocess.run(
-                    [sys.executable, "-m", "kunomax_cli.main", "chat", "--query", q,
+                    [sys.executable, "-m", "max_cli.main", "chat", "--query", q,
                      "--quiet", "--max-turns", "30", "--accept-hooks", "--model", model],
                     cwd=work, env=env, capture_output=True, text=True,
                     encoding="utf-8", errors="replace", timeout=600, check=False)

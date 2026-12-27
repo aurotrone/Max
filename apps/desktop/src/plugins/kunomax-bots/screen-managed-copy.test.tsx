@@ -1,6 +1,6 @@
 /**
- * A `display.*` method-not-found from a Portal-managed (Kunomax Cloud) backend must not be
- * rendered as "Update the bot's Kunomax": the user cannot update a managed release, and the
+ * A `display.*` method-not-found from a Portal-managed (Max Cloud) backend must not be
+ * rendered as "Update the bot's Max": the user cannot update a managed release, and the
  * managed Cloud tab already reports it is on the latest release (#120852). A self-upgradable
  * (git/remote) backend keeps the update instruction.
  *
@@ -15,7 +15,7 @@ import { translateBotsIn } from './i18n-test-helper'
 import type { DisplayStatus } from './screen-connection'
 import type { RosterRow } from './types'
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const { useStore } = await import('@nanostores/react')
   // The SDK mock is hoisted before static imports initialize.
   const { atom } = await import('nanostores')
@@ -36,7 +36,7 @@ vi.mock('@kunomax/plugin-sdk', async () => {
     ),
     useValue: useStore,
     usePluginI18n: () => translateBotsIn('en'),
-    host: { onEvent: onGatewayEvent, requestProfile: vi.fn(), servedByKunomaxCloud: vi.fn(() => false) }
+    host: { onEvent: onGatewayEvent, requestProfile: vi.fn(), servedByMaxCloud: vi.fn(() => false) }
   }
 })
 vi.mock('./routing', () => {
@@ -46,7 +46,7 @@ vi.mock('./routing', () => {
 })
 vi.mock('./data', () => ({ botSelectionKey: (bot: RosterRow) => bot.name }))
 
-import { host } from '@kunomax/plugin-sdk'
+import { host } from '@max/plugin-sdk'
 
 import { BotScreenPane } from './screen-pane'
 import { $screenState } from './screen-state'
@@ -55,13 +55,13 @@ const text = translateBotsIn('en')
 
 const cloudBot: RosterRow = { name: 'default', connectionId: 'cloud-a', connectionKind: 'cloud' }
 const gitBot: RosterRow = { name: 'default', connectionId: 'host-a', connectionKind: 'remote' }
-// The Webapp's own agent: the serving origin is always the `local` connection, even on Kunomax Cloud.
+// The Webapp's own agent: the serving origin is always the `local` connection, even on Max Cloud.
 const originBot: RosterRow = { name: 'default', connectionId: 'local', connectionKind: 'local' }
 
 beforeEach(() => {
   $screenState.set({})
   vi.mocked(host.requestProfile).mockReset()
-  vi.mocked(host.servedByKunomaxCloud).mockReturnValue(false)
+  vi.mocked(host.servedByMaxCloud).mockReturnValue(false)
 })
 
 afterEach(() => {
@@ -93,7 +93,7 @@ it('a self-upgradable backend keeps the update instruction', async () => {
 
 const packagesMissing: DisplayStatus = {
   profile: 'default',
-  profile_key: '/home/kunomax/.kunomax',
+  profile_key: '/home/max/.max',
   supported: true,
   installed: false,
   missing: ['tigervnc-standalone-server'],
@@ -126,8 +126,8 @@ it('a self-managed host without screen packages keeps the install card', async (
   view.unmount()
 })
 
-it("a Kunomax Cloud-served Webapp's own bot says Screen is not included, with no install", async () => {
-  vi.mocked(host.servedByKunomaxCloud).mockReturnValue(true)
+it("a Max Cloud-served Webapp's own bot says Screen is not included, with no install", async () => {
+  vi.mocked(host.servedByMaxCloud).mockReturnValue(true)
   vi.mocked(host.requestProfile).mockResolvedValue(packagesMissing)
   const view = render(<BotScreenPane bot={originBot} />)
   await act(async () => {})

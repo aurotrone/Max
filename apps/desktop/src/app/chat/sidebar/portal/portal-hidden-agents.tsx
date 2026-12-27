@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { RowButton } from '@/components/ui/row-button'
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { useI18n } from '@/i18n'
 import { ChevronDown, ChevronRight, EyeOff } from '@/lib/icons'
 import { qualifiedAgentLabel } from '@/lib/machine-label'

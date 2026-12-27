@@ -29,8 +29,8 @@ _LOCK = threading.Lock()
 
 
 def _store_path() -> str:
-    from kunomax_constants import get_kunomax_home  # honors the active profile override
-    return os.path.join(str(get_kunomax_home()), "state", "rich_sent_index.json")
+    from max_constants import get_max_home  # honors the active profile override
+    return os.path.join(str(get_max_home()), "state", "rich_sent_index.json")
 
 
 def _update(chat_id, message_id, fields: dict) -> bool:

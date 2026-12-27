@@ -18,9 +18,9 @@ import {
   resetInFlightTurnJournalStateForTests
 } from '@/lib/inflight-turn-journal'
 
-const STORAGE_KEY = 'kunomax.desktop.inflightTurnJournal.v1'
-const STORAGE_PREFIX = 'kunomax.desktop.inflightTurnJournal.v2:'
-const MIGRATION_KEY = 'kunomax.desktop.inflightTurnJournal.v2.migrated'
+const STORAGE_KEY = 'max.desktop.inflightTurnJournal.v1'
+const STORAGE_PREFIX = 'max.desktop.inflightTurnJournal.v2:'
+const MIGRATION_KEY = 'max.desktop.inflightTurnJournal.v2.migrated'
 
 const sessionStorageKey = (storedSessionId: string) => `${STORAGE_PREFIX}${encodeURIComponent(storedSessionId)}`
 

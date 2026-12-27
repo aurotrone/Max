@@ -12,9 +12,9 @@ from gateway.disk_status import collect_disk_status
 from gateway.memory_status import collect_memory_status
 from gateway.status import get_process_start_time, read_runtime_status
 from gateway.status_report.public import public_exit_reason, public_platform_entry
-from kunomax_cli.auth import get_nous_session_validity
-from kunomax_cli.version_info import get_version_info
-from kunomax_constants import get_kunomax_home
+from max_cli.auth import get_nous_session_validity
+from max_cli.version_info import get_version_info
+from max_constants import get_max_home
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +47,7 @@ def read_status_source() -> dict[str, Any]:
         "gateway_exit_reason": runtime.get("exit_reason"),
         "gateway_platforms": _own_platforms(runtime.get("platforms")),
     }
-    home = get_kunomax_home()
+    home = get_max_home()
     readers: tuple[tuple[str, Callable[[], Any]], ...] = (
         ("nous_session_valid", get_nous_session_validity),
         ("version", lambda: get_version_info().base_version),

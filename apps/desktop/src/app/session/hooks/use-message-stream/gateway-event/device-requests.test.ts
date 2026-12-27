@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { DEVICE_NOT_THIS, requestUserDeviceAgent, userDeviceAgentKey } from '@kunomax/shared'
+import { DEVICE_NOT_THIS, requestUserDeviceAgent, userDeviceAgentKey } from '@max/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createClientSessionState } from '@/lib/chat-runtime'
@@ -95,7 +95,7 @@ function installBridge(agents: Record<string, 'off' | 'on'>) {
     state: async () => $userDevice.get()!
   }
 
-  ;(window as unknown as { kunomaxDesktop: { userDevice: UserDeviceBridge } }).kunomaxDesktop = { userDevice: bridge }
+  ;(window as unknown as { maxDesktop: { userDevice: UserDeviceBridge } }).maxDesktop = { userDevice: bridge }
   $userDevice.set({
     agents: authority.agents,
     descriptor: {
@@ -126,7 +126,7 @@ describe('device.* server requests', () => {
   })
 
   afterEach(() => {
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
     $userDevice.set(null)
   })
 

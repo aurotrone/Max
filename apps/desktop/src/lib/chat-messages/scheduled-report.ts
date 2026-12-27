@@ -1,4 +1,4 @@
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
 export interface ScheduledReportContent {
   title: string

@@ -1,11 +1,11 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { persistStringArray, storedStringArray } from '@/lib/storage'
 
 import { collapseModelFamilies, modelVisibilityKey } from './model-visibility'
 
-const STORAGE_KEY = 'kunomax.desktop.favorite-models'
+const STORAGE_KEY = 'max.desktop.favorite-models'
 
 /** Stable `provider::model` key for a favorite. Reuses the visibility-store
  *  format so every model identity in the app is written the same way. */

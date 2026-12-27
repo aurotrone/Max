@@ -35,7 +35,7 @@ import {
   useQueryClient,
   useValue,
   writeClipboardText
-} from '@kunomax/plugin-sdk'
+} from '@max/plugin-sdk'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import {

@@ -17,7 +17,7 @@ const { hostMock } = vi.hoisted(() => ({
   }
 }))
 
-vi.mock('@kunomax/plugin-sdk', () => ({ host: hostMock }))
+vi.mock('@max/plugin-sdk', () => ({ host: hostMock }))
 
 const unscoped = { name: 'mybot' } as RosterRow
 

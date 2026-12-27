@@ -52,7 +52,7 @@ export function UpdateHoldOverlay() {
   const recheck = async () => {
     setRefused(false)
     setBusy('recheck')
-    const result = await window.kunomaxDesktop?.updateHold.recheck().catch(() => null)
+    const result = await window.maxDesktop?.updateHold.recheck().catch(() => null)
 
     if (!result?.ok) {
       setBusy(null)
@@ -61,13 +61,13 @@ export function UpdateHoldOverlay() {
 
   const quit = async () => {
     setBusy('quit')
-    await window.kunomaxDesktop?.updateHold.quit().catch(() => undefined)
+    await window.maxDesktop?.updateHold.quit().catch(() => undefined)
   }
 
   const startAnyway = async () => {
     setBusy('start')
 
-    const result = await window.kunomaxDesktop?.updateHold
+    const result = await window.maxDesktop?.updateHold
       .startAnyway({ holdId: hold.holdId, confirmed: true })
       .catch(() => null)
 
@@ -78,7 +78,7 @@ export function UpdateHoldOverlay() {
     }
   }
 
-  const openLogs = () => void window.kunomaxDesktop?.revealLogs().catch(() => undefined)
+  const openLogs = () => void window.maxDesktop?.revealLogs().catch(() => undefined)
 
   return (
     <div

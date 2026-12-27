@@ -1,4 +1,4 @@
-import { LOCALE_ENDONYMS, RTL_LOCALES } from '@kunomax/shared/i18n'
+import { LOCALE_ENDONYMS, RTL_LOCALES } from '@max/shared/i18n'
 
 import { normalize } from '@/lib/text'
 

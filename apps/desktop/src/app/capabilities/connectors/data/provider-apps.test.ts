@@ -3,9 +3,9 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
-import type * as KunomaxModule from '@/kunomax'
+import type * as MaxModule from '@/max'
 import { queryClient } from '@/lib/query-client'
-import type { OAuthProvidersResponse } from '@/types/kunomax'
+import type { OAuthProvidersResponse } from '@/types/max'
 
 import { disconnectProviderApp, useProviderApps } from './provider-apps'
 
@@ -14,8 +14,8 @@ const { DISCONNECT, LIST } = vi.hoisted(() => ({
   LIST: vi.fn<(scope: unknown) => Promise<OAuthProvidersResponse>>()
 }))
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxModule>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxModule>()),
   disconnectOAuthProvider: (...args: unknown[]) => DISCONNECT(...args),
   listOAuthProviders: (scope: unknown) => LIST(scope)
 }))
@@ -24,7 +24,7 @@ const codex = (loggedIn: boolean, email: string): OAuthProvidersResponse =>
   ({
     providers: [
       {
-        cli_command: 'kunomax auth add openai-codex',
+        cli_command: 'max auth add openai-codex',
         docs_url: '',
         flow: 'device_code',
         id: 'openai-codex',

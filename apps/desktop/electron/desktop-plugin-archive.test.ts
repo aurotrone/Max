@@ -88,17 +88,17 @@ afterAll(() => host.close())
 const call = (channel: string, payload: Record<string, unknown>) =>
   electron.handlers.get(channel)!({}, { identifier: REPO, ...payload }) as Promise<Record<string, unknown>>
 
-const probe = (ref?: string) => call('kunomax:plugin:probe', { ref })
-const install = () => call('kunomax:plugin:installDesktop', { sha: SHA, catalogName: 'accent' })
+const probe = (ref?: string) => call('max:plugin:probe', { ref })
+const install = () => call('max:plugin:installDesktop', { sha: SHA, catalogName: 'accent' })
 const installed = (...rel: string[]) => path.join(home, 'desktop-plugins', 'accent', ...rel)
 
 beforeEach(() => {
-  home = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-no-git-'))
+  home = fs.mkdtempSync(path.join(os.tmpdir(), 'max-no-git-'))
   vi.stubEnv('PATH', home)
   registerFsIpc({
     directoryExists: value => fs.existsSync(value),
     expandUserPath: value => value,
-    kunomaxHome: home,
+    maxHome: home,
     isLaunchedProfile: () => false,
     readActiveDesktopProfile: () => null,
     resolveGitBinary: () => 'git',

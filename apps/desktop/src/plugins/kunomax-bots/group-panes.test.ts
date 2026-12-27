@@ -14,7 +14,7 @@ const { host } = vi.hoisted(() => ({
   }
 }))
 
-vi.mock('@kunomax/plugin-sdk', async () => {
+vi.mock('@max/plugin-sdk', async () => {
   const nanostores = await import('nanostores')
 
   return {

@@ -4,7 +4,7 @@ import { publicHref, SITE_URL, type Locale } from './urls.ts';
 
 // Next replaces OpenGraph per route segment rather than merging its fields.
 const SITE_OPEN_GRAPH = {
-  siteName: 'Kunomax Agent',
+  siteName: 'Max Agent',
   images: [{ url: publicHref(SITE_CARD), width: 1200, height: 630 }],
   // Next resolves image URLs against metadataBase but prints video URLs as given.
   videos: [{ url: `${SITE_URL}${publicHref(SITE_VIDEO)}`, width: 1200, height: 630, type: 'video/mp4' }],
@@ -25,8 +25,8 @@ export function pageOpenGraph(fields: OpenGraphFields = {}) {
 export function siteMetadata(locale: Locale): Metadata {
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: 'Kunomax Agent Documentation', template: '%s | Kunomax Agent' },
-    description: 'The self-improving AI agent built by Kunomax.',
+    title: { default: 'Max Agent Documentation', template: '%s | Max Agent' },
+    description: 'The self-improving AI agent built by Max.',
     icons: { icon: publicHref('/img/favicon.ico'), apple: publicHref('/img/apple-touch-icon.png') },
     openGraph: SITE_OPEN_GRAPH,
     twitter: SITE_TWITTER,

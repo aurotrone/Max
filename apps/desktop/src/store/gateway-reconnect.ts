@@ -1,20 +1,20 @@
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import { translateNow } from '@/i18n'
 import { $gatewayActivationEpoch } from '@/store/gateway-activation-epoch'
 
 export type GatewayReconnectSource = 'manual' | 'restart-followthrough'
 
 export interface PrimaryGatewayRecoveryResult {
-  gateway: KunomaxGateway | null
+  gateway: MaxGateway | null
   reauthError: unknown
 }
 
 type PrimaryGatewayRecoveryHandler = () => Promise<PrimaryGatewayRecoveryResult>
 
-const primaryRecoveryHandlers = new WeakMap<KunomaxGateway, PrimaryGatewayRecoveryHandler>()
+const primaryRecoveryHandlers = new WeakMap<MaxGateway, PrimaryGatewayRecoveryHandler>()
 
 export function registerPrimaryGatewayRecovery(
-  gateway: KunomaxGateway,
+  gateway: MaxGateway,
   handler: PrimaryGatewayRecoveryHandler
 ): () => void {
   primaryRecoveryHandlers.set(gateway, handler)
@@ -27,7 +27,7 @@ export function registerPrimaryGatewayRecovery(
 }
 
 export function recoverRegisteredPrimaryGateway(
-  gateway: KunomaxGateway
+  gateway: MaxGateway
 ): Promise<PrimaryGatewayRecoveryResult> | null {
   const handler = primaryRecoveryHandlers.get(gateway)
 
@@ -102,7 +102,7 @@ export function reconnectGateway(options?: GatewayReconnectOptions): Promise<voi
 }
 
 /** Toast button that re-dials the active connection — attached wherever a
- *  send fails because Kunomax is offline (sudo/secret/approval prompts …). */
+ *  send fails because Max is offline (sudo/secret/approval prompts …). */
 export function reconnectAction(): { label: string; onClick: () => void } {
   return {
     label: translateNow('prompts.reconnect'),

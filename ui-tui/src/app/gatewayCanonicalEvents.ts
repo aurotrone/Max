@@ -1,7 +1,7 @@
 import type {
   AnyGatewayEvent,
   SessionInfo
-} from '@kunomax/shared/gateway-types'
+} from '@max/shared/gateway-types'
 
 import { patchOverlayState } from './overlayStore.js'
 import { patchUiState } from './uiStore.js'

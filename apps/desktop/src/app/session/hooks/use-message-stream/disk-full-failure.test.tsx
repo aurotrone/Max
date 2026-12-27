@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // A full disk is ONE problem behind N failing sessions and subagents. These
 // specs pin the two halves of that: the toast and the OS notification collapse
-// per backend, and a failed turn is never announced as "Kunomax finished".
+// per backend, and a failed turn is never announced as "Max finished".
 import { act, cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import { en } from '@/i18n/en'
 import {
   __resetTrackedDesktopChatSessionsForTests,
@@ -29,7 +29,7 @@ const initialProfile = $activeGatewayProfile.get()
 const initialConnection = $connection.get()
 
 function setBackend(connectionId: string): void {
-  $connection.set({ connectionId, mode: 'local' } as unknown as KunomaxConnection)
+  $connection.set({ connectionId, mode: 'local' } as unknown as MaxConnection)
 }
 
 function failingSessions(prefix: string, count = 24): string[] {
@@ -44,7 +44,7 @@ function mountStream(connectionId: string): MessageStreamHarness {
 
 beforeEach(() => {
   nativeNotify.mockClear()
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: { logLine: vi.fn(), notify: nativeNotify },
     writable: true
@@ -67,7 +67,7 @@ afterEach(() => {
   __resetTrackedDesktopChatSessionsForTests()
   $activeGatewayProfile.set(initialProfile)
   $connection.set(initialConnection)
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
+  Reflect.deleteProperty(window, 'maxDesktop')
 })
 
 describe('disk-full failures across many sessions', () => {

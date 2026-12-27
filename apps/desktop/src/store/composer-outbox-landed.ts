@@ -1,6 +1,6 @@
 import { getSessionMessages } from '@/api/sessions'
 import { storedSubmissionIds } from '@/lib/chat-messages/submission-ids'
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
 import { listedSubmissions } from './admitted-submissions'
 import { isFreshDraftScope } from './composer'

@@ -59,7 +59,7 @@ test('environment URL without its token keeps the existing error', () => {
         env: { url: 'https://env.test' },
         registry: registry('local', [])
       }),
-    /KUNOMAX_DESKTOP_REMOTE_TOKEN is not/
+    /MAX_DESKTOP_REMOTE_TOKEN is not/
   )
 })
 
@@ -92,10 +92,10 @@ test('profile SSH identity includes port, key, paths, and remote profile', () =>
   const ssh = {
     mode: 'ssh',
     host: 'box.test',
-    user: 'kunomax',
+    user: 'max',
     port: 2222,
     keyPath: '/keys/a',
-    remoteKunomaxPath: '/srv/kunomax',
+    remoteMaxPath: '/srv/max',
     remoteProfile: 'worker'
   }
 
@@ -116,17 +116,17 @@ test('profile SSH route fails closed when any dial field differs', () => {
   const ssh = {
     mode: 'ssh',
     host: 'box.test',
-    user: 'kunomax',
+    user: 'max',
     port: 2222,
     keyPath: '/keys/a',
-    remoteKunomaxPath: '/srv/kunomax',
+    remoteMaxPath: '/srv/max',
     remoteProfile: 'worker'
   }
 
   const variants = [
     { ...ssh, port: 2200 },
     { ...ssh, keyPath: '/keys/b' },
-    { ...ssh, remoteKunomaxPath: '/opt/kunomax' },
+    { ...ssh, remoteMaxPath: '/opt/max' },
     { ...ssh, remoteProfile: 'default' },
     { ...ssh, user: 'other' }
   ]
@@ -144,9 +144,9 @@ test('profile SSH route fails closed when any dial field differs', () => {
 
 test('global SSH treats an omitted port as 22 and checks the primary route', () => {
   const route = resolveDesktopRemoteRoute({
-    config: { mode: 'ssh', remote: { mode: 'ssh', host: 'box.test', user: 'kunomax' } },
+    config: { mode: 'ssh', remote: { mode: 'ssh', host: 'box.test', user: 'max' } },
     registry: registry('ssh-primary', [
-      { id: 'ssh-primary', kind: 'ssh', label: 'SSH primary', host: 'box.test', user: 'kunomax', port: 22 }
+      { id: 'ssh-primary', kind: 'ssh', label: 'SSH primary', host: 'box.test', user: 'max', port: 22 }
     ])
   })
 
@@ -156,10 +156,10 @@ test('global SSH treats an omitted port as 22 and checks the primary route', () 
 
 test('v1 settings SSH pool key ignores registry identity tags', () => {
   const route = resolveDesktopRemoteRoute({
-    config: { mode: 'ssh', remote: { mode: 'ssh', host: 'box.test', user: 'kunomax' } },
+    config: { mode: 'ssh', remote: { mode: 'ssh', host: 'box.test', user: 'max' } },
     profile: 'worker',
     registry: registry('ssh-primary', [
-      { id: 'ssh-primary', kind: 'ssh', label: 'SSH primary', host: 'box.test', user: 'kunomax', port: 22 }
+      { id: 'ssh-primary', kind: 'ssh', label: 'SSH primary', host: 'box.test', user: 'max', port: 22 }
     ])
   })
 
@@ -174,10 +174,10 @@ test('v1 profile SSH pool key is the profile, not conn:id::profile', () => {
   const ssh = {
     mode: 'ssh',
     host: 'box.test',
-    user: 'kunomax',
+    user: 'max',
     port: 2222,
     keyPath: '/keys/a',
-    remoteKunomaxPath: '/srv/kunomax',
+    remoteMaxPath: '/srv/max',
     remoteProfile: 'worker'
   }
 
@@ -277,14 +277,14 @@ test('profile remote wins over a registry-backed global SSH route', () => {
   const route = resolveDesktopRemoteRoute({
     config: {
       mode: 'ssh',
-      remote: { mode: 'ssh', host: 'global-box.test', user: 'kunomax' },
+      remote: { mode: 'ssh', host: 'global-box.test', user: 'max' },
       profiles: {
         worker: { mode: 'remote', url: 'https://worker.test', authMode: 'token', token: tokenA }
       }
     },
     profile: 'worker',
     registry: registry('global-ssh', [
-      { id: 'global-ssh', kind: 'ssh', label: 'Global SSH', host: 'global-box.test', user: 'kunomax' },
+      { id: 'global-ssh', kind: 'ssh', label: 'Global SSH', host: 'global-box.test', user: 'max' },
       { id: 'worker-remote', kind: 'remote', label: 'Worker', url: 'https://worker.test', token: tokenA }
     ])
   })
@@ -298,15 +298,15 @@ test('profile SSH wins over a different registry primary SSH route', () => {
   const route = resolveDesktopRemoteRoute({
     config: {
       mode: 'ssh',
-      remote: { mode: 'ssh', host: 'global-box.test', user: 'kunomax' },
+      remote: { mode: 'ssh', host: 'global-box.test', user: 'max' },
       profiles: {
-        worker: { mode: 'ssh', host: 'worker-box.test', user: 'kunomax' }
+        worker: { mode: 'ssh', host: 'worker-box.test', user: 'max' }
       }
     },
     profile: 'worker',
     registry: registry('global-ssh', [
-      { id: 'global-ssh', kind: 'ssh', label: 'Global SSH', host: 'global-box.test', user: 'kunomax' },
-      { id: 'worker-ssh', kind: 'ssh', label: 'Worker SSH', host: 'worker-box.test', user: 'kunomax' }
+      { id: 'global-ssh', kind: 'ssh', label: 'Global SSH', host: 'global-box.test', user: 'max' },
+      { id: 'worker-ssh', kind: 'ssh', label: 'Worker SSH', host: 'worker-box.test', user: 'max' }
     ])
   })
 
@@ -319,11 +319,11 @@ test('environment remote wins over a registry-backed global SSH route', () => {
   const route = resolveDesktopRemoteRoute({
     config: {
       mode: 'ssh',
-      remote: { mode: 'ssh', host: 'global-box.test', user: 'kunomax' }
+      remote: { mode: 'ssh', host: 'global-box.test', user: 'max' }
     },
     env: { url: 'https://env.test', token: 'env-token' },
     registry: registry('global-ssh', [
-      { id: 'global-ssh', kind: 'ssh', label: 'Global SSH', host: 'global-box.test', user: 'kunomax' }
+      { id: 'global-ssh', kind: 'ssh', label: 'Global SSH', host: 'global-box.test', user: 'max' }
     ])
   })
 
@@ -336,7 +336,7 @@ test('local route does not inherit an unrelated registry SSH connection', () => 
   const route = resolveDesktopRemoteRoute({
     config: { mode: 'local' },
     registry: registry('local', [
-      { id: 'unused-ssh', kind: 'ssh', label: 'Unused SSH', host: 'box.test', user: 'kunomax' }
+      { id: 'unused-ssh', kind: 'ssh', label: 'Unused SSH', host: 'box.test', user: 'max' }
     ])
   })
 
@@ -347,7 +347,7 @@ test('local route does not inherit an unrelated registry SSH connection', () => 
 //
 // "Make primary" on a registered remote gateway only writes connections.json;
 // the v1 config.mode stays 'local'. The route resolver must still expose that
-// remote transport, or startKunomax() spawns a loopback `kunomax serve` the
+// remote transport, or startMax() spawns a loopback `max serve` the
 // desktop never uses (duplicated MCP sets, port squat, respawn-on-poll).
 
 test('falls back to a REMOTE registry primary when the v1 mode is local (#91564/#90316)', () => {
@@ -374,8 +374,8 @@ test('falls back to a CLOUD registry primary when the v1 mode is local', () => {
       {
         id: 'cloud-1',
         kind: 'cloud',
-        label: 'Kunomax Cloud',
-        url: 'https://agent.kunomax.cloud',
+        label: 'Max Cloud',
+        url: 'https://agent.max.cloud',
         authMode: 'oauth',
         org: 'nous'
       }

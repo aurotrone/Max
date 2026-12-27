@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { userDeviceAgentKey } from '@kunomax/shared'
+import { userDeviceAgentKey } from '@max/shared'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -44,7 +44,7 @@ describe('Remote execution for an SSH alias', () => {
     setMode.mockClear()
     $fleetRoster.set({ agents: [], sources: [] } as never)
     $userDevice.set({ agents: {}, descriptor })
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {
       userDevice: { onChanged: () => () => undefined, setMode, state: async () => $userDevice.get() }
     }
   })
@@ -54,7 +54,7 @@ describe('Remote execution for an SSH alias', () => {
     $connectionsRegistry.set(null)
     $fleetRoster.set(null)
     $userDevice.set(null)
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   })
 
   it("reads Off until asked, and saves On under the profile the connection's route serves, not the Desktop name", async () => {

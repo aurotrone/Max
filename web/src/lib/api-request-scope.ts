@@ -84,7 +84,7 @@ export function sameOriginRequestUrl(base: string, url: string): string {
   }
   if (!sameOrigin) {
     throw new Error(
-      `Refusing to send the Kunomax session to ${url}: fetchJSON/authedFetch only call ` +
+      `Refusing to send the Max session to ${url}: fetchJSON/authedFetch only call ` +
         "this dashboard's own endpoints. Use plain fetch() for other hosts.",
     );
   }

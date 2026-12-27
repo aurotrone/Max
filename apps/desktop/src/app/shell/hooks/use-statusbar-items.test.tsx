@@ -1,4 +1,4 @@
-import type { ModelOptionsResult, PlanUsage } from '@kunomax/shared'
+import type { ModelOptionsResult, PlanUsage } from '@max/shared'
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import type { WritableAtom } from 'nanostores'
 import { isValidElement, type ReactNode } from 'react'
@@ -45,7 +45,7 @@ import {
   $updateStatus,
   resetUpdateApplyState
 } from '@/store/updates'
-import type { ContextBreakdown, FreeTierStatus, StatusResponse, UsageStats } from '@/types/kunomax'
+import type { ContextBreakdown, FreeTierStatus, StatusResponse, UsageStats } from '@/types/max'
 
 import { useStatusbarItems } from './use-statusbar-items'
 
@@ -171,7 +171,7 @@ describe('statusbar update channel vocabulary', () => {
       $desktopVersion.set({
         appVersion: '0.21.6',
         electronVersion: '37',
-        kunomaxRoot: '/h',
+        maxRoot: '/h',
         nodeVersion: '22',
         platform: 'linux'
       })
@@ -195,7 +195,7 @@ describe('statusbar update channel vocabulary', () => {
       $desktopVersion.set({
         appVersion: '0.21.7',
         electronVersion: '37',
-        kunomaxRoot: '/h',
+        maxRoot: '/h',
         nodeVersion: '22',
         platform: 'linux'
       })
@@ -303,11 +303,11 @@ describe('statusbar workspace menu — rows on the gateway in front', () => {
 
   afterEach(() => {
     $projectTree.set([])
-    delete window.document.documentElement.dataset.kunomaxDesktopHost
+    delete window.document.documentElement.dataset.maxDesktopHost
   })
 
   it('offers projects and Change working directory for a row tagged with the gateway in front', () => {
-    window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    window.document.documentElement.dataset.maxDesktopHost = 'browser'
     $connection.set({ connectionId: 'local', mode: 'remote' } as never)
     $sessions.set([{ connection_id: 'local', cwd: '/srv/atlas', id: 'existing' }] as never)
 
@@ -320,7 +320,7 @@ describe('statusbar workspace menu — rows on the gateway in front', () => {
     expect(workspaceMenuIds()).not.toContain('change-workspace-path')
 
     // Electron: This device foregrounded beside a remote primary tags its rows `local`.
-    delete window.document.documentElement.dataset.kunomaxDesktopHost
+    delete window.document.documentElement.dataset.maxDesktopHost
     $connection.set({ connectionId: 'local', mode: 'local' } as never)
     $sessions.set([{ connection_id: 'local', cwd: '/srv/atlas', id: 'existing' }] as never)
     expect(projectIds()).toEqual(['workspace-project:proj-1'])
@@ -485,7 +485,7 @@ describe('free-tier Sign in in every interface mode', () => {
     available,
     enabled: true,
     has_guest: available,
-    label: 'Kunomax · free tier',
+    label: 'Max · free tier',
     model: 'nous/welcome',
     notice_pending: false
   })
@@ -528,7 +528,7 @@ describe('free-tier Sign in in every interface mode', () => {
     const chip = [...leftStatusbarItems, ...statusbarItems].find(item => item.id === 'free-tier')
 
     expect(signInChipVisible()).toBe(true)
-    expect(chip?.title).toBe('Kunomax')
+    expect(chip?.title).toBe('Max')
   })
 
   it('holds the chip while onboarding is open and brings it back after', () => {
@@ -680,7 +680,7 @@ describe('backend statusbar pill when /api/status reports an unknown version', (
         appVersion: '0.23.6',
         backendVersion: 'git.f035e45',
         electronVersion: '40',
-        kunomaxRoot: '/h',
+        maxRoot: '/h',
         nodeVersion: '26',
         platform: 'linux'
       })
@@ -733,7 +733,7 @@ describe('backend statusbar pill when /api/status reports an unknown version', (
         appVersion: '0.23.6',
         backendVersion: '0.23.6+10',
         electronVersion: '40',
-        kunomaxRoot: '/h',
+        maxRoot: '/h',
         nodeVersion: '26',
         platform: 'linux'
       })
@@ -795,7 +795,7 @@ const WINDOW_PLAN: PlanUsage = {
 }
 
 function cachedNousModels(planUsage: null | PlanUsage): ModelOptionsResult {
-  return { providers: [{ name: 'Kunomax', plan_usage: planUsage, slug: 'nous' }] } as unknown as ModelOptionsResult
+  return { providers: [{ name: 'Max', plan_usage: planUsage, slug: 'nous' }] } as unknown as ModelOptionsResult
 }
 
 function planItem() {
@@ -872,7 +872,7 @@ describe('plan usage chip', () => {
       ({
         provider: 'openai-codex',
         providers: [
-          { name: 'Kunomax', plan_usage: WINDOW_PLAN, slug: 'nous' },
+          { name: 'Max', plan_usage: WINDOW_PLAN, slug: 'nous' },
           { name: 'OpenAI Codex', slug: 'openai-codex', usage: { windows: [{ label: 'Session', used_percent: used }] } }
         ]
       }) as unknown as ModelOptionsResult
@@ -881,7 +881,7 @@ describe('plan usage chip', () => {
       provider: 'custom:local',
       providers: [
         { is_user_defined: true, name: 'Local', slug: 'custom:local' },
-        { name: 'Kunomax', plan_usage: WINDOW_PLAN, slug: 'nous' }
+        { name: 'Max', plan_usage: WINDOW_PLAN, slug: 'nous' }
       ]
     } as unknown as ModelOptionsResult
 
@@ -909,7 +909,7 @@ describe('plan usage chip', () => {
       return section
     }
 
-    // A local route has no allowance; the signed-in Kunomax plan next to it is not this route's.
+    // A local route has no allowance; the signed-in Max plan next to it is not this route's.
     expect(popover()).toBeNull()
     focusPane('tile-b')
     expect(popover()).toBeNull() // No owner result yet; the ambient account cannot stand in.

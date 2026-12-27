@@ -1,5 +1,5 @@
-import { stripAnsi } from '@kunomax/shared/ansi'
-import { compactNumber } from '@kunomax/shared/format'
+import { stripAnsi } from '@max/shared/ansi'
+import { compactNumber } from '@max/shared/format'
 import type {
   BackgroundStartResponse,
   ConfigGetValueResponse,
@@ -9,8 +9,8 @@ import type {
   SessionUsageResponse,
   SlashExecResponse,
   VoiceToggleResponse
-} from '@kunomax/shared/gateway-types'
-import { sessionScopedModelArg, TUI_SESSION_MODEL_FLAG } from '@kunomax/shared/slash-input'
+} from '@max/shared/gateway-types'
+import { sessionScopedModelArg, TUI_SESSION_MODEL_FLAG } from '@max/shared/slash-input'
 
 import { usageBarsText } from '../../../components/overlayPrimitives.js'
 import { introMsg, toTranscriptMessages } from '../../../domain/messages.js'

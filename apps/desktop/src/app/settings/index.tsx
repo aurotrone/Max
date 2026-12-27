@@ -12,7 +12,7 @@ import { type Translations, useI18n } from '@/i18n'
 import { DOCS_URL } from '@/lib/docs'
 import { openExternalLink } from '@/lib/external-link'
 import { triggerHaptic } from '@/lib/haptics'
-import { servedByKunomaxCloud } from '@/lib/kunomax-cloud-host'
+import { servedByMaxCloud } from '@/lib/max-cloud-host'
 import {
   Activity,
   Archive,
@@ -677,12 +677,12 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
             label: t.settings.nav.sessions,
             onSelect: () => setActiveView('sessions')
           },
-          // On a Webapp Kunomax Cloud serves, the page is backup only: that tab IS a cloud agent.
+          // On a Webapp Max Cloud serves, the page is backup only: that tab IS a cloud agent.
           {
             active: activeView === 'backup',
-            icon: servedByKunomaxCloud() ? Archive : CloudUpload,
+            icon: servedByMaxCloud() ? Archive : CloudUpload,
             id: 'backup',
-            label: servedByKunomaxCloud() ? t.settings.nav.backupOnly : t.settings.nav.backup,
+            label: servedByMaxCloud() ? t.settings.nav.backupOnly : t.settings.nav.backup,
             onSelect: () => setActiveView('backup')
           },
           {

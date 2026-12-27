@@ -13,7 +13,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxConnection } from '@/global'
+import type { MaxConnection } from '@/global'
 import { I18nProvider } from '@/i18n'
 import { en } from '@/i18n/en'
 import { clearProfileBackend, setProfileBackend } from '@/sdk/profile-backend'
@@ -167,13 +167,13 @@ async function typeAndEnter(editor: HTMLElement, text: string) {
 const placeholder = (editor: HTMLElement) => editor.getAttribute('data-placeholder')
 
 beforeEach(() => {
-  window.localStorage.removeItem('kunomax.desktop.composerQueue.v1')
+  window.localStorage.removeItem('max.desktop.composerQueue.v1')
   resetFrozenQueuedTransportsForTests()
   setSessionsLoading(false)
   setGatewayState('open')
   // This computer's backend owns its chats' queues (the gateway FIFO): nothing may be put there
   // while the profile leaves that backend.
-  $connection.set({ mode: 'local', wsUrl: 'ws://localhost/api/ws?native_dial=unminted' } as KunomaxConnection)
+  $connection.set({ mode: 'local', wsUrl: 'ws://localhost/api/ws?native_dial=unminted' } as MaxConnection)
 })
 
 afterEach(() => {
@@ -181,7 +181,7 @@ afterEach(() => {
   endReplyPause('stored-paused')
   resetBackendTransitionsForTests()
   $activeGatewayProfile.set('default')
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   $queuedPromptsBySession.set({})
   resetFrozenQueuedTransportsForTests()
   mainComposerScope.clear()
@@ -563,7 +563,7 @@ describe('a message during the plugin switch, end to end', () => {
       ...overrides
     }
 
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = bridge
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = bridge
 
     return bridge
   }

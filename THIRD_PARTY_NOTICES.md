@@ -4,8 +4,8 @@ Max is built from code lifted with permission from these MIT-licensed projects
 (their rebranded copies live in this account). Their MIT copyright lines are
 reproduced here as their license requires.
 
-- kunomax (agent core, tools, gateways) - MIT, Copyright (c) Nous Research, Inc.
-  Source: github.com/aurotrone/kunomax (rebrand of hermes-agent)
+- max (agent core, tools, gateways) - MIT, Copyright (c) Nous Research, Inc.
+  Source: github.com/aurotrone/max (rebrand of hermes-agent)
 - use_me (browser engine) - MIT, Copyright (c) Gregor Zunic
   Source: github.com/aurotrone/use-me (rebrand of browser-use)
 - kun-zero (plugins, webui, api, knowledge) - MIT, Copyright (c) Agent Zero s.r.o.

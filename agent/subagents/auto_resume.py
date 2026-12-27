@@ -120,8 +120,8 @@ def _scheduler_runs() -> bool:
     """Whether this process is the gateway serving the bound profile, so its watcher will run the resume (a
     background child's completion route is this process's). A classic CLI parent has no scheduler: no promise."""
     from gateway.runtime_ownership import process_ownership
-    from kunomax_constants import get_kunomax_home
-    return process_ownership.owns(get_kunomax_home())
+    from max_constants import get_max_home
+    return process_ownership.owns(get_max_home())
 
 
 def waiting_text(auto: dict[str, Any]) -> str:

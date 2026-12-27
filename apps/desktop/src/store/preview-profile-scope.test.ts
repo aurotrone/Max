@@ -26,9 +26,9 @@ describe('preview per-profile cookie scoping (#150283)', () => {
   // a remote profile wipes the local profile's imported sign-ins.
   it('clears the local cookie jar for a local delete but not a remote one', () => {
     const drop = vi.fn(() => Promise.resolve({ ok: true }))
-    const desktopWindow = window as unknown as { kunomaxDesktop?: { dropPreviewSigninsForProfile?: typeof drop } }
-    const previous = desktopWindow.kunomaxDesktop
-    desktopWindow.kunomaxDesktop = { dropPreviewSigninsForProfile: drop }
+    const desktopWindow = window as unknown as { maxDesktop?: { dropPreviewSigninsForProfile?: typeof drop } }
+    const previous = desktopWindow.maxDesktop
+    desktopWindow.maxDesktop = { dropPreviewSigninsForProfile: drop }
 
     try {
       dropPreviewTabsForProfile('shared-name', false) // remote delete
@@ -38,7 +38,7 @@ describe('preview per-profile cookie scoping (#150283)', () => {
       expect(drop).toHaveBeenCalledWith({ profile: 'shared-name' })
       expect(drop).toHaveBeenCalledTimes(1)
     } finally {
-      desktopWindow.kunomaxDesktop = previous
+      desktopWindow.maxDesktop = previous
     }
   })
 

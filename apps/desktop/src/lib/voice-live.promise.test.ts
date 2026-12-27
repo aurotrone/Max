@@ -36,7 +36,7 @@ async function connected() {
     configurable: true,
     value: { getUserMedia: async () => ({ getAudioTracks: () => [], getTracks: () => [] }) }
   })
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: {
       api: vi.fn(async () => ({ ok: true, session: { id: 's1' }, transport: { sdp: 'answer', type: 'answer' } }))
@@ -76,12 +76,12 @@ async function connected() {
 
 afterEach(() => {
   vi.useRealTimers()
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
+  Reflect.deleteProperty(window, 'maxDesktop')
   Reflect.deleteProperty(globalThis, 'RTCPeerConnection')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
 })
 
-/** a914m's opening: a question the voice answers itself, then a request that needs Kunomax. */
+/** a914m's opening: a question the voice answers itself, then a request that needs Max. */
 async function smallTalkThenRequest(call: Awaited<ReturnType<typeof connected>>) {
   call.userSays("Hey, quick question: what's the tallest mountain in Japan?")
   await vi.advanceTimersByTimeAsync(1_200)
@@ -92,7 +92,7 @@ async function smallTalkThenRequest(call: Awaited<ReturnType<typeof connected>>)
 }
 
 describe('GPT-Live: a promised hand-off it never opens', () => {
-  it('hands the request to Kunomax once, and its result is spoken as the session’s own', async () => {
+  it('hands the request to Max once, and its result is spoken as the session’s own', async () => {
     vi.useFakeTimers()
     const call = await connected()
 
@@ -159,7 +159,7 @@ describe('GPT-Live: a promised hand-off it never opens', () => {
     expect(call.delegations[0].prompt).toContain('right now?')
   })
 
-  it('user words before the late hand-off still make one Kunomax turn', async () => {
+  it('user words before the late hand-off still make one Max turn', async () => {
     vi.useFakeTimers()
     const call = await connected()
 
@@ -176,7 +176,7 @@ describe('GPT-Live: a promised hand-off it never opens', () => {
     ])
   })
 
-  it('a new request after the recovery is its own Kunomax turn', async () => {
+  it('a new request after the recovery is its own Max turn', async () => {
     vi.useFakeTimers()
     const call = await connected()
 
@@ -211,7 +211,7 @@ describe('GPT-Live: a promised hand-off it never opens', () => {
     expect(said).toMatchObject({ delegation_id: 'item_later' })
   })
 
-  it('a call hung up before the recovery is due hands nothing to Kunomax', async () => {
+  it('a call hung up before the recovery is due hands nothing to Max', async () => {
     vi.useFakeTimers()
     const call = await connected()
 
@@ -224,7 +224,7 @@ describe('GPT-Live: a promised hand-off it never opens', () => {
     expect(call.delegations).toEqual([])
   })
 
-  it('a question the voice answers itself is never handed to Kunomax', async () => {
+  it('a question the voice answers itself is never handed to Max', async () => {
     vi.useFakeTimers()
     const call = await connected()
 
@@ -334,7 +334,7 @@ const ANSWERS = [
 ]
 
 // The independent review's probe of #168957 (most read as promises before): questions back,
-// promises the voice kept itself, and work the voice does without Kunomax.
+// promises the voice kept itself, and work the voice does without Max.
 const REVIEW_ANSWERS = [
   'Hold on, are you asking about today or tomorrow?',
   'One second, did you mean Portland, Oregon?',
@@ -362,7 +362,7 @@ const REVIEW_ANSWERS = [
 const UNRECOGNISED = ['Claro, lo reviso ahora.', 'Je vais vérifier ça.', 'Okay, ich schaue nach.']
 
 describe('promisesWork', () => {
-  it.each([...REVIEW_ANSWERS, ...UNRECOGNISED])('reads %j as not waiting on Kunomax', reply => {
+  it.each([...REVIEW_ANSWERS, ...UNRECOGNISED])('reads %j as not waiting on Max', reply => {
     expect(promisesWork(reply)).toBe(false)
   })
 

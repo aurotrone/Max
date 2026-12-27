@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 import { atom } from 'nanostores'
 
 import { readJson, writeJson } from '@/lib/storage'
@@ -41,7 +41,7 @@ export function providerDisplayName(name: string): string {
   return name.trim() === 'custom' ? 'Custom' : name
 }
 
-const RECENT_STORAGE_KEY = 'kunomax.desktop.modelPicker.recents.v1'
+const RECENT_STORAGE_KEY = 'max.desktop.modelPicker.recents.v1'
 const RECENT_LIMIT = 24
 
 export interface RecentModelUse {

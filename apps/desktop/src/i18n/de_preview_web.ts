@@ -1,4 +1,4 @@
-import type { TranslationOverride } from '@kunomax/shared/i18n'
+import type { TranslationOverride } from '@max/shared/i18n'
 
 import type { Translations } from './types'
 
@@ -12,11 +12,11 @@ export const dePreviewWeb: TranslationOverride<Translations['preview']['web']> =
     'Diese Adresse verweist auf den Rechner, auf dem Ihr Agent läuft – nicht auf diesen. Das Browserfenster lädt Seiten lokal, daher braucht ein entfernter Entwicklungsserver eine Portweiterleitung oder einen erreichbaren Hostnamen.',
   failedToLoad: 'Vorschau konnte nicht geladen werden',
   tryAgain: 'Nochmal versuchen',
-  restarting: 'Kunomax wird neu gestartet …',
-  askRestart: 'Kunomax bitten, den Server neu zu starten',
-  lookingRestart: taskId => `Kunomax sucht nach einem Vorschau-Server zum Neustarten (${taskId})`,
+  restarting: 'Max wird neu gestartet …',
+  askRestart: 'Max bitten, den Server neu zu starten',
+  lookingRestart: taskId => `Max sucht nach einem Vorschau-Server zum Neustarten (${taskId})`,
   restartingTitle: 'Vorschau-Server wird neu gestartet',
-  restartingMessage: 'Kunomax arbeitet im Hintergrund. Beobachte im Fortschritt die Vorschau-Konsole.',
+  restartingMessage: 'Max arbeitet im Hintergrund. Beobachte im Fortschritt die Vorschau-Konsole.',
   startRestartFailed: message => `Server-Neustart konnte nicht gestartet werden: ${message}`,
   restartFailed: 'Server-Neustart fehlgeschlagen',
   hideConsole: 'Vorschau-Konsole ausblenden',
@@ -28,16 +28,16 @@ export const dePreviewWeb: TranslationOverride<Translations['preview']['web']> =
   reload: 'Seite neu laden',
   address: 'Adresse',
   addressPlaceholder: 'Adresse eingeben',
-  blankPageBody: 'Geben Sie oben eine Adresse ein, um zu browsen, oder bitten Sie Kunomax, eine Seite zu öffnen.',
-  finishedRestarting: message => `Kunomax hat den Vorschau-Server neu gestartet${message ? `: ${message}` : ''}`,
+  blankPageBody: 'Geben Sie oben eine Adresse ein, um zu browsen, oder bitten Sie Max, eine Seite zu öffnen.',
+  finishedRestarting: message => `Max hat den Vorschau-Server neu gestartet${message ? `: ${message}` : ''}`,
   failedRestarting: message => `Server-Neustart fehlgeschlagen: ${message}`,
   unknownError: 'unbekannter Fehler',
   restartedTitle: 'Vorschau-Server neu gestartet',
   reloadingNow: 'Die Vorschau wird jetzt neu geladen.',
   restartFailedTitle: 'Vorschau-Neustart fehlgeschlagen',
-  restartFailedMessage: 'Kunomax konnte den Server nicht neu starten.',
+  restartFailedMessage: 'Max konnte den Server nicht neu starten.',
   stillWorking:
-    'Kunomax arbeitet noch, aber es ist noch kein Ergebnis des Neustarts eingetroffen. Der Server-Befehl läuft möglicherweise im Vordergrund.',
+    'Max arbeitet noch, aber es ist noch kein Ergebnis des Neustarts eingetroffen. Der Server-Befehl läuft möglicherweise im Vordergrund.',
   workspaceReloading: 'Arbeitsbereich geändert, Vorschau wird neu geladen',
   fileChanged: url => `Datei geändert, Vorschau wird neu geladen: ${url}`,
   filesChanged: (count, url) => `${count} Dateiänderungen, Vorschau wird neu geladen: ${url}`,

@@ -38,12 +38,12 @@ describe('previewGuestInputAction', () => {
 
 describe('hasClosePreviewFlag', () => {
   it('detects the flag in both forms', () => {
-    expect(hasClosePreviewFlag(['Kunomax', '--close-preview'])).toBe(true)
-    expect(hasClosePreviewFlag(['Kunomax', '--close-preview=1'])).toBe(true)
+    expect(hasClosePreviewFlag(['Max', '--close-preview'])).toBe(true)
+    expect(hasClosePreviewFlag(['Max', '--close-preview=1'])).toBe(true)
   })
 
   it('ignores other argv and empty argv', () => {
-    expect(hasClosePreviewFlag(['Kunomax'])).toBe(false)
+    expect(hasClosePreviewFlag(['Max'])).toBe(false)
     expect(hasClosePreviewFlag(['--close'])).toBe(false)
     expect(hasClosePreviewFlag([])).toBe(false)
   })

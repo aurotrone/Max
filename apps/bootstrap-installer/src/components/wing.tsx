@@ -77,7 +77,7 @@ export function Wing({ className, ...props }: React.ComponentProps<'div'>) {
 
   return (
     <div
-      aria-label="Kunomax Agent"
+      aria-label="Max Agent"
       className={cn('brand-wing', className)}
       ref={ref}
       role="img"

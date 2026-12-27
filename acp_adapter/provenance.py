@@ -1,12 +1,12 @@
 """Derive ACP session-provenance metadata from the existing compression chain.
 
-Additive Kunomax extension under ACP ``_meta.kunomax`` (unknown to other clients,
+Additive Max extension under ACP ``_meta.max`` (unknown to other clients,
 so ignored). No new persisted state: everything is derived from the ``sessions``
 table (``parent_session_id`` / ``end_reason``), which already models
 compression-continuation chains.
 
 The ACP/editor ``session_id`` stays the stable public handle; when compression
-rotates the internal Kunomax head, ``build_session_provenance`` exposes the
+rotates the internal Max head, ``build_session_provenance`` exposes the
 current internal id and lineage root without parsing status text.
 """
 
@@ -30,13 +30,13 @@ def _is_compression_end(row: Any) -> bool:
 
 
 def build_session_provenance(
-    persistence: Any, acp_session_id: str, current_kunomax_session_id: str,
+    persistence: Any, acp_session_id: str, current_max_session_id: str,
 ) -> Optional[dict[str, Any]]:
-    """Build ``_meta.kunomax.sessionProvenance`` for an ACP session.
+    """Build ``_meta.max.sessionProvenance`` for an ACP session.
 
-    ``persistence`` is a storage interface handle. ``current_kunomax_session_id`` is the live
+    ``persistence`` is a storage interface handle. ``current_max_session_id`` is the live
     internal id. Returns ``None`` if the session can't be read."""
-    row = _get_row(persistence, current_kunomax_session_id)
+    row = _get_row(persistence, current_max_session_id)
     if row is None:
         return None
     parent_id = row.parent_session_id
@@ -44,8 +44,8 @@ def build_session_provenance(
     # Walk parents to the lineage root. Only compression-split parents
     # (parent.end_reason == 'compression') count toward depth — delegate/branch
     # children share the parent_session_id column but are not compaction boundaries.
-    root_id, compression_depth, cursor_parent = current_kunomax_session_id, 0, parent_id
-    seen = {current_kunomax_session_id}
+    root_id, compression_depth, cursor_parent = current_max_session_id, 0, parent_id
+    seen = {current_max_session_id}
     for _ in range(_MAX_WALK):
         if not cursor_parent or cursor_parent in seen:
             break
@@ -61,15 +61,15 @@ def build_session_provenance(
     is_continuation = bool(parent_id) and _is_compression_end(_get_row(persistence, parent_id))
 
     return {
-        "acpSessionId": acp_session_id, "currentKunomaxSessionId": current_kunomax_session_id,
-        "rootKunomaxSessionId": root_id, "parentKunomaxSessionId": parent_id,
+        "acpSessionId": acp_session_id, "currentMaxSessionId": current_max_session_id,
+        "rootMaxSessionId": root_id, "parentMaxSessionId": parent_id,
         "sessionKind": "continuation" if is_continuation else "root", "compressionDepth": compression_depth,
     }
 
 
 def session_provenance_meta(
-    persistence: Any, acp_session_id: str, current_kunomax_session_id: str,
+    persistence: Any, acp_session_id: str, current_max_session_id: str,
 ) -> Optional[dict[str, Any]]:
-    """Return a ready ``_meta`` payload: ``{"kunomax": {"sessionProvenance": ...}}``."""
-    prov = build_session_provenance(persistence, acp_session_id, current_kunomax_session_id)
-    return None if prov is None else {"kunomax": {"sessionProvenance": prov}}
+    """Return a ready ``_meta`` payload: ``{"max": {"sessionProvenance": ...}}``."""
+    prov = build_session_provenance(persistence, acp_session_id, current_max_session_id)
+    return None if prov is None else {"max": {"sessionProvenance": prov}}

@@ -1,4 +1,4 @@
-import type { AsyncDelegationRecord } from '@kunomax/shared/gateway-types'
+import type { AsyncDelegationRecord } from '@max/shared/gateway-types'
 
 import { t } from '../i18n/runtime.js'
 import type { SubagentProgress } from '../types.js'

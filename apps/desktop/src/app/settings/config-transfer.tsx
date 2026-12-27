@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/react'
 import type { RefObject } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { getKunomaxConfigDefaults, getKunomaxConfigRecord, saveKunomaxConfig } from '@/kunomax'
+import { getMaxConfigDefaults, getMaxConfigRecord, saveMaxConfig } from '@/max'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { confirmInScope } from '@/store/confirm'
@@ -25,12 +25,12 @@ export function useConfigTransfer(importInputRef: RefObject<HTMLInputElement | n
 
   const exportConfig = async () => {
     try {
-      const cfg = await getKunomaxConfigRecord(scope)
+      const cfg = await getMaxConfigRecord(scope)
       const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = 'kunomax-config.json'
+      a.download = 'max-config.json'
       a.click()
       URL.revokeObjectURL(url)
       triggerHaptic('success')
@@ -59,7 +59,7 @@ export function useConfigTransfer(importInputRef: RefObject<HTMLInputElement | n
     }
 
     try {
-      await saveKunomaxConfig(await getKunomaxConfigDefaults(scope), scope)
+      await saveMaxConfig(await getMaxConfigDefaults(scope), scope)
       triggerHaptic('success')
       onConfigSaved?.()
     } catch (err) {

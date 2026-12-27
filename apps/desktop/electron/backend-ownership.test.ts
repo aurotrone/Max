@@ -33,7 +33,7 @@ function identity(overrides: Partial<BackendIdentity> = {}): BackendIdentity {
 }
 
 function ownershipEntry(overrides: Partial<BackendIdentity> = {}) {
-  return { command: 'kunomax serve --port 0', ...identity(overrides) }
+  return { command: 'max serve --port 0', ...identity(overrides) }
 }
 
 function stored(entries: object[]): string {
@@ -301,11 +301,11 @@ test('release removes only the exact identity rather than every record for its P
 })
 
 test('backend identity check matches only serve and dashboard invocation shapes', () => {
-  assert.equal(backendCommandMatches('/venv/bin/kunomax serve --port 0'), true)
-  assert.equal(backendCommandMatches('python -m kunomax_cli.main dashboard --no-open'), true)
-  assert.equal(backendCommandMatches('/venv/bin/kunomax --profile work serve --port 0'), true)
-  assert.equal(backendCommandMatches('"C:\\Kunomax Runtime\\kunomax.exe" dashboard --no-open'), true)
-  assert.equal(backendCommandMatches('kunomax chat --query serve'), false)
+  assert.equal(backendCommandMatches('/venv/bin/max serve --port 0'), true)
+  assert.equal(backendCommandMatches('python -m max_cli.main dashboard --no-open'), true)
+  assert.equal(backendCommandMatches('/venv/bin/max --profile work serve --port 0'), true)
+  assert.equal(backendCommandMatches('"C:\\Max Runtime\\max.exe" dashboard --no-open'), true)
+  assert.equal(backendCommandMatches('max chat --query serve'), false)
   assert.equal(backendCommandMatches('unrelated dashboard'), false)
 })
 

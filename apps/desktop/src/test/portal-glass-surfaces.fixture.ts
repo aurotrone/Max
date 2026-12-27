@@ -33,18 +33,18 @@ document.getElementById('root')!.innerHTML = `
 
 /** What store/translucency.ts sets on <html> for Glass at its default 29% tint. */
 const setGlass = (scope: GlassScope | null) => {
-  root.toggleAttribute('data-kunomax-glass-on', scope !== null)
-  root.toggleAttribute('data-kunomax-glass', scope !== null)
+  root.toggleAttribute('data-max-glass-on', scope !== null)
+  root.toggleAttribute('data-max-glass', scope !== null)
 
   if (scope === null) {
-    root.removeAttribute('data-kunomax-glass-scope')
+    root.removeAttribute('data-max-glass-scope')
     root.style.removeProperty('--translucency-glass-keep')
     root.style.removeProperty('--glass-rail-edge')
 
     return
   }
 
-  root.setAttribute('data-kunomax-glass-scope', scope)
+  root.setAttribute('data-max-glass-scope', scope)
   root.style.setProperty('--translucency-glass-keep', '71%')
   root.style.setProperty(
     '--glass-rail-edge',

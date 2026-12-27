@@ -2,7 +2,7 @@
  * Cold saved SSH machines in the Webapp, end to end over a real OpenSSH ControlMaster tunnel.
  *
  * A sandboxed serving Webapp gateway dials a user-space loopback sshd whose authorized_keys
- * wrapper isolates HOME/KUNOMAX_HOME to a second sandbox with two profiles (`default` and
+ * wrapper isolates HOME/MAX_HOME to a second sandbox with two profiles (`default` and
  * `research`) backed by a separate scripted provider. Proof:
  *  - adding a cold saved SSH machine lists both of its profiles in the browser machine list;
  *  - opening its `research` agent routes through `/api/relay/<id>/api/ws?profile=research`,
@@ -34,7 +34,7 @@ import {
 import { type ScriptedProvider, startScriptedProvider } from './provider'
 
 interface BrowserBridgeWindow {
-  kunomaxDesktop?: {
+  maxDesktop?: {
     connections?: {
       remove: (id: string) => Promise<unknown>
       save: (payload: Record<string, unknown>) => Promise<{ connection: { id: string } }>
@@ -46,7 +46,7 @@ interface BrowserBridgeWindow {
   }
 }
 
-const PYTHON = process.env.KUNOMAX_E2E_PYTHON || 'python3'
+const PYTHON = process.env.MAX_E2E_PYTHON || 'python3'
 const SSHD = ['/usr/sbin/sshd', '/sbin/sshd'].find(candidate => fs.existsSync(candidate)) || ''
 const SSH_BIN = ['/usr/bin/ssh', '/bin/ssh'].find(candidate => fs.existsSync(candidate)) || ''
 const SSH_KEYGEN = ['/usr/bin/ssh-keygen', '/bin/ssh-keygen'].find(candidate => fs.existsSync(candidate)) || ''
@@ -107,7 +107,7 @@ async function waitForPort(port: number, proc: ChildProcess, stderr: () => strin
 
 interface LoopbackSshHost {
   close: () => void
-  kunomaxPath: string
+  maxPath: string
   port: number
   userKeyPath: string
 }
@@ -123,16 +123,16 @@ async function startLoopbackSshHost(remote: CoreSandbox): Promise<LoopbackSshHos
     expect(res.status, res.stderr).toBe(0)
   }
 
-  const kunomaxPath = path.join(remote.bin, 'kunomax')
+  const maxPath = path.join(remote.bin, 'max')
   fs.writeFileSync(
-    kunomaxPath,
+    maxPath,
     [
       '#!/bin/sh',
       `export HOME=${shQuote(remote.home)}`,
-      `export KUNOMAX_HOME=${shQuote(remote.kunomaxHome)}`,
-      'export KUNOMAX_DISABLE_LAZY_INSTALLS=1',
+      `export MAX_HOME=${shQuote(remote.maxHome)}`,
+      'export MAX_DISABLE_LAZY_INSTALLS=1',
       `export PYTHONPATH=${shQuote(REPO_ROOT)}`,
-      `exec ${shQuote(PYTHON)} -m kunomax_cli.main "$@"`
+      `exec ${shQuote(PYTHON)} -m max_cli.main "$@"`
     ].join('\n') + '\n',
     { mode: 0o755 }
   )
@@ -143,8 +143,8 @@ async function startLoopbackSshHost(remote: CoreSandbox): Promise<LoopbackSshHos
     [
       '#!/bin/sh',
       `export HOME=${shQuote(remote.home)}`,
-      `export KUNOMAX_HOME=${shQuote(remote.kunomaxHome)}`,
-      'export KUNOMAX_DISABLE_LAZY_INSTALLS=1',
+      `export MAX_HOME=${shQuote(remote.maxHome)}`,
+      'export MAX_DISABLE_LAZY_INSTALLS=1',
       'if [ -n "${SSH_ORIGINAL_COMMAND:-}" ]; then',
       '  exec /bin/sh -c "$SSH_ORIGINAL_COMMAND"',
       'fi',
@@ -202,7 +202,7 @@ async function startLoopbackSshHost(remote: CoreSandbox): Promise<LoopbackSshHos
 
   return {
     close,
-    kunomaxPath,
+    maxPath,
     port,
     userKeyPath: userKey
   }
@@ -222,8 +222,8 @@ async function withRemoteSshHost(
   try {
     remoteModel = await startScriptedProvider()
     remoteSandbox = createCoreSandbox('ssh-remote')
-    writeProviderHome(remoteSandbox.kunomaxHome, remoteModel.url)
-    writeProviderHome(path.join(remoteSandbox.kunomaxHome, 'profiles', 'research'), remoteModel.url)
+    writeProviderHome(remoteSandbox.maxHome, remoteModel.url)
+    writeProviderHome(path.join(remoteSandbox.maxHome, 'profiles', 'research'), remoteModel.url)
     sshHost = await startLoopbackSshHost(remoteSandbox)
     await body({ remoteModel, remoteSandbox, sshHost })
   } finally {
@@ -282,14 +282,14 @@ test('a cold saved SSH machine lists and opens profiles end to end in the Webapp
       await page.getByRole('button', { exact: true, name: 'SSH' }).click()
       await page.getByPlaceholder('Homelab', { exact: true }).fill('SSH Box')
       await page.getByPlaceholder('user@host:22', { exact: true }).fill(`127.0.0.1:${sshHost.port}`)
-      await page.getByPlaceholder('auto-detect', { exact: true }).fill(sshHost.kunomaxPath)
+      await page.getByPlaceholder('auto-detect', { exact: true }).fill(sshHost.maxPath)
       await page.getByRole('button', { name: 'Save connection' }).click()
       await expect(page.getByText(`127.0.0.1:${sshHost.port}`).first()).toBeVisible({
         timeout: 30_000
       })
 
       const saved = JSON.parse(
-        fs.readFileSync(path.join(hubSandbox.kunomaxHome, 'gateway-connections.json'), 'utf8')
+        fs.readFileSync(path.join(hubSandbox.maxHome, 'gateway-connections.json'), 'utf8')
       ).connections.find(
         (entry: { kind?: string; label?: string }) => entry.kind === 'ssh' && entry.label === 'SSH Box'
       )
@@ -340,7 +340,7 @@ test('a cold saved SSH machine lists and opens profiles end to end in the Webapp
       const relayed = ws.sockets.filter(socket => socket.url.includes(`/api/relay/${id}/`) && !socket.closed)
       expect(relayed.length).toBeGreaterThan(0)
       await page.evaluate(
-        connId => (window as unknown as BrowserBridgeWindow).kunomaxDesktop?.connections?.remove(connId),
+        connId => (window as unknown as BrowserBridgeWindow).maxDesktop?.connections?.remove(connId),
         id
       )
       await expect.poll(() => relayed.every(socket => socket.closed), { timeout: 30_000 }).toBe(true)
@@ -362,7 +362,7 @@ test('a Windows serving host unsupported-platform refusal surfaces cleanly in th
     await expect(composer(page)).toBeVisible({ timeout: 120_000 })
 
     const saved = await page.evaluate(async () => {
-      const result = await (window as unknown as BrowserBridgeWindow).kunomaxDesktop!.connections!.save({
+      const result = await (window as unknown as BrowserBridgeWindow).maxDesktop!.connections!.save({
         host: 'win-refused.example',
         kind: 'ssh',
         label: 'WinSSH',
@@ -381,7 +381,7 @@ test('a Windows serving host unsupported-platform refusal surfaces cleanly in th
     )
 
     const source = await page.evaluate(async id => {
-      const roster = await (window as unknown as BrowserBridgeWindow).kunomaxDesktop!.getAgentRoster!()
+      const roster = await (window as unknown as BrowserBridgeWindow).maxDesktop!.getAgentRoster!()
 
       return {
         agents: roster.agents.filter(agent => agent.connectionId === id),

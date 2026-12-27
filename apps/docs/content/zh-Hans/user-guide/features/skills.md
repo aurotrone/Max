@@ -8,9 +8,9 @@ description: "按需加载的知识文档——渐进式披露、agent 管理的
 
 Skills 是 agent 在需要时可以加载的按需知识文档。它们遵循**渐进式披露**（progressive disclosure）模式以最小化 token 用量，并兼容 [agentskills.io](https://agentskills.io/specification) 开放标准。
 
-所有 skills 存放在 **`~/.kunomax/skills/`** 中——这是主目录和唯一可信来源。全新安装时，捆绑的 skills 会从仓库复制过来。通过 Hub 安装和 agent 创建的 skills 也存放在此处。agent 可以修改或删除任何 skill。
+所有 skills 存放在 **`~/.max/skills/`** 中——这是主目录和唯一可信来源。全新安装时，捆绑的 skills 会从仓库复制过来。通过 Hub 安装和 agent 创建的 skills 也存放在此处。agent 可以修改或删除任何 skill。
 
-你也可以让 Kunomax 指向**外部 skill 目录**——与本地目录一起扫描的额外文件夹。参见下方的[外部 Skill 目录](#external-skill-directories)。
+你也可以让 Max 指向**外部 skill 目录**——与本地目录一起扫描的额外文件夹。参见下方的[外部 Skill 目录](#external-skill-directories)。
 
 另请参阅：
 
@@ -35,13 +35,13 @@ Skills 是 agent 在需要时可以加载的按需知识文档。它们遵循**�
 /architecture-diagram
 ```
 
-（计划模式的工作方式相同，但现在是内置命令：`/plan [request]` 告知 Kunomax 在需要时检查上下文、编写 markdown 实现计划而非直接执行任务，并将结果保存在相对于当前工作区/后端工作目录的 `.kunomax/plans/` 下。）
+（计划模式的工作方式相同，但现在是内置命令：`/plan [request]` 告知 Max 在需要时检查上下文、编写 markdown 实现计划而非直接执行任务，并将结果保存在相对于当前工作区/后端工作目录的 `.max/plans/` 下。）
 
 你也可以通过自然对话与 skills 交互：
 
 ```bash
-kunomax chat --toolsets skills -q "What skills do you have?"
-kunomax chat --toolsets skills -q "Show me the axolotl skill"
+max chat --toolsets skills -q "What skills do you have?"
+max chat --toolsets skills -q "Show me the axolotl skill"
 ```
 
 ## 渐进式披露
@@ -65,7 +65,7 @@ description: Brief description of what this skill does
 version: 1.0.0
 platforms: [macos, linux]     # Optional — restrict to specific OS platforms
 metadata:
-  kunomax:
+  max:
     tags: [python, automation]
     category: devops
     fallback_for_toolsets: [web]    # Optional — conditional activation (see below)
@@ -125,7 +125,7 @@ platforms: [macos, linux]     # macOS and Linux
 ```
 Here is your rendered chart:
 
-/home/user/.kunomax/cache/chart-q4-2025.png
+/home/user/.max/cache/chart-q4-2025.png
 
 [[as_document]]
 ```
@@ -145,7 +145,7 @@ Skills 可以根据当前会话中可用的工具自动显示或隐藏自身。�
 
 ```yaml
 metadata:
-  kunomax:
+  max:
     fallback_for_toolsets: [web]      # Show ONLY when these toolsets are unavailable
     requires_toolsets: [terminal]     # Show ONLY when these toolsets are available
     fallback_for_tools: [web_search]  # Show ONLY when these specific tools are unavailable
@@ -175,7 +175,7 @@ required_environment_variables:
     required_for: full functionality
 ```
 
-当遇到缺失的值时，Kunomax 仅在本地 CLI 中实际加载 skill 时才会安全地请求输入。你可以跳过设置并继续使用该 skill。消息平台不会在聊天中请求密钥——它们会告诉你改用本地的 `kunomax setup` 或 `~/.kunomax/.env`。
+当遇到缺失的值时，Max 仅在本地 CLI 中实际加载 skill 时才会安全地请求输入。你可以跳过设置并继续使用该 skill。消息平台不会在聊天中请求密钥——它们会告诉你改用本地的 `max setup` 或 `~/.max/.env`。
 
 一旦设置，声明的环境变量会**自动传递**到 `execute_code` 和 `terminal` 沙箱——skill 的脚本可以直接使用 `$TENOR_API_KEY`。对于非 skill 的环境变量，使用 `terminal.env_passthrough` 配置选项。详情参见[环境变量传递](../security.md#environment-variable-passthrough)。
 
@@ -185,7 +185,7 @@ Skills 还可以声明存储在 `config.yaml` 中的非密钥配置设置（路�
 
 ```yaml
 metadata:
-  kunomax:
+  max:
     config:
       - key: myplugin.path
         description: Path to the plugin data directory
@@ -193,14 +193,14 @@ metadata:
         prompt: Plugin data directory path
 ```
 
-设置存储在 config.yaml 的 `skills.config` 下。`kunomax config migrate` 会提示配置未设置的项，`kunomax config show` 会显示它们。当 skill 加载时，其解析后的配置值会注入到上下文中，agent 会自动知晓已配置的值。
+设置存储在 config.yaml 的 `skills.config` 下。`max config migrate` 会提示配置未设置的项，`max config show` 会显示它们。当 skill 加载时，其解析后的配置值会注入到上下文中，agent 会自动知晓已配置的值。
 
 详情参见 [Skill 设置](../configuration.mdx#skill-settings) 和[创建 Skills——配置设置](../../developer-guide/creating-skills.md#config-settings-configyaml)。
 
 ## Skill 目录结构
 
 ```text
-~/.kunomax/skills/                  # Single source of truth
+~/.max/skills/                  # Single source of truth
 ├── mlops/                         # Category directory
 │   ├── axolotl/
 │   │   ├── SKILL.md               # Main instructions (required)
@@ -222,13 +222,13 @@ metadata:
 └── .bundled_manifest              # Tracks seeded bundled skills
 ```
 
-通过第三方 URL 或 GitHub 安装时，Kunomax 会安装 `SKILL.md`，以及其中明确引用且位于 `references/`、`templates/`、`scripts/`、`assets/` 和 `examples/` 下的文件。未引用的仓库文件不会被复制。Kunomax 会扫描完整的隔离捆绑包，并在 `skills/.hub/lock.json` 中记录来源 URL、精确内容哈希、扫描器版本、发现项、时间戳，以及本次结果是新扫描还是缓存复用。
+通过第三方 URL 或 GitHub 安装时，Max 会安装 `SKILL.md`，以及其中明确引用且位于 `references/`、`templates/`、`scripts/`、`assets/` 和 `examples/` 下的文件。未引用的仓库文件不会被复制。Max 会扫描完整的隔离捆绑包，并在 `skills/.hub/lock.json` 中记录来源 URL、精确内容哈希、扫描器版本、发现项、时间戳，以及本次结果是新扫描还是缓存复用。
 
 ## 外部 Skill 目录
 
-如果你在 Kunomax 之外维护 skills——例如，供多个 AI 工具使用的共享 `~/.agents/skills/` 目录——你可以告诉 Kunomax 也扫描这些目录。
+如果你在 Max 之外维护 skills——例如，供多个 AI 工具使用的共享 `~/.agents/skills/` 目录——你可以告诉 Max 也扫描这些目录。
 
-在 `~/.kunomax/config.yaml` 的 `skills` 部分下添加 `external_dirs`：
+在 `~/.max/config.yaml` 的 `skills` 部分下添加 `external_dirs`：
 
 ```yaml
 skills:
@@ -242,16 +242,16 @@ skills:
 
 ### 工作原理
 
-- **本地创建，就地更新**：新的 agent 创建的 skills 写入 `~/.kunomax/skills/`。现有 skills 在找到的位置被修改，包括 `external_dirs` 下的 skills，当 agent 使用 `skill_manage` 操作（如 `patch`、`edit`、`write_file`、`remove_file` 或 `delete`）时。
-- **外部目录不是写保护边界**：如果外部 skill 目录对 Kunomax 进程可写，agent 管理的 skill 更新可以修改该目录中的文件。如果共享的外部 skills 必须保持只读，请使用文件系统权限或单独的智能体/toolset 设置。
+- **本地创建，就地更新**：新的 agent 创建的 skills 写入 `~/.max/skills/`。现有 skills 在找到的位置被修改，包括 `external_dirs` 下的 skills，当 agent 使用 `skill_manage` 操作（如 `patch`、`edit`、`write_file`、`remove_file` 或 `delete`）时。
+- **外部目录不是写保护边界**：如果外部 skill 目录对 Max 进程可写，agent 管理的 skill 更新可以修改该目录中的文件。如果共享的外部 skills 必须保持只读，请使用文件系统权限或单独的智能体/toolset 设置。
 - **本地优先**：如果同一 skill 名称同时存在于本地目录和外部目录中，本地版本优先。
 - **完整集成**：外部 skills 出现在系统提示词索引、`skills_list`、`skill_view` 以及 `/skill-name` 斜杠命令中——与本地 skills 无异。
-- **不存在的路径会被静默跳过**：如果配置的目录不存在，Kunomax 会忽略它而不报错。适用于可能不在每台机器上都存在的可选共享目录。
+- **不存在的路径会被静默跳过**：如果配置的目录不存在，Max 会忽略它而不报错。适用于可能不在每台机器上都存在的可选共享目录。
 
 ### 示例
 
 ```text
-~/.kunomax/skills/               # Local (primary, read-write)
+~/.max/skills/               # Local (primary, read-write)
 ├── devops/deploy-k8s/
 │   └── SKILL.md
 └── mlops/axolotl/
@@ -274,7 +274,7 @@ Skill 捆绑包是将多个 skills 归组在单个斜杠命令下的小型 YAML 
 
 ```bash
 # 为后端功能开发创建一个捆绑包
-kunomax bundles create backend-dev \
+max bundles create backend-dev \
   --skill github \
   --skill test-driven-development \
   --skill requesting-code-review \
@@ -291,7 +291,7 @@ agent 接收到所有三个 skills 加载到一条用户消息中，斜杠命令
 
 ### YAML 模式
 
-捆绑包存放在 **`~/.kunomax/skill-bundles/<slug>.yaml`** 中，格式如下：
+捆绑包存放在 **`~/.max/skill-bundles/<slug>.yaml`** 中，格式如下：
 
 ```yaml
 name: backend-dev
@@ -307,7 +307,7 @@ instruction: |
 
 字段说明：
 - `name`（可选——默认为文件名主干）——捆绑包的显示名称。规范化为连字符 slug 用于斜杠命令（`Backend Dev` → `/backend-dev`）。
-- `description`（可选）——在 `/bundles` 和 `kunomax bundles list` 中显示的简短文本。
+- `description`（可选）——在 `/bundles` 和 `max bundles list` 中显示的简短文本。
 - `skills`（必填，非空列表）——skill 名称或相对于你的 skills 目录的路径。使用与 `/<skill-name>` 相同的标识符。
 - `instruction`（可选）——附加在加载的 skill 内容前的额外指导。适用于固化"我们总是这样一起使用这些 skills"的方式。
 
@@ -315,22 +315,22 @@ instruction: |
 
 ```bash
 # 列出所有已安装的捆绑包
-kunomax bundles list
+max bundles list
 
 # 查看某个捆绑包
-kunomax bundles show backend-dev
+max bundles show backend-dev
 
 # 交互式创建捆绑包（省略 --skill 标志以逐行输入）
-kunomax bundles create research
+max bundles create research
 
 # 覆盖现有捆绑包
-kunomax bundles create backend-dev --skill ... --force
+max bundles create backend-dev --skill ... --force
 
 # 删除捆绑包
-kunomax bundles delete backend-dev
+max bundles delete backend-dev
 
-# 重新扫描 ~/.kunomax/skill-bundles/ 并报告变更
-kunomax bundles reload
+# 重新扫描 ~/.max/skill-bundles/ 并报告变更
+max bundles reload
 ```
 
 在聊天会话中，`/bundles` 会列出每个已安装的捆绑包及其 skills。
@@ -347,9 +347,9 @@ kunomax bundles reload
 在以下情况下使用捆绑包：
 - 你总是为某个重复任务配对相同的 skills（`/backend-dev`、`/release-prep`、`/incident-response`）。
 - 你想要比依次输入多个 `/skill` 调用更简洁的心智模型。
-- 你想通过将捆绑包 YAML 提交到共享 dotfiles 仓库并符号链接到 `~/.kunomax/skill-bundles/` 来发布团队范围的"任务配置文件"。
+- 你想通过将捆绑包 YAML 提交到共享 dotfiles 仓库并符号链接到 `~/.max/skill-bundles/` 来发布团队范围的"任务配置文件"。
 
-捆绑包只是一个 YAML 别名——它不会为你安装 skills。Skills 本身必须已经存在（在 `~/.kunomax/skills/` 或外部 skill 目录中）。否则捆绑包调用只会跳过缺失的 skills。
+捆绑包只是一个 YAML 别名——它不会为你安装 skills。Skills 本身必须已经存在（在 `~/.max/skills/` 或外部 skill 目录中）。否则捆绑包调用只会跳过缺失的 skills。
 
 ## Agent 管理的 Skills（skill_manage 工具）
 
@@ -384,38 +384,38 @@ agent 可以通过 `skill_manage` 工具创建、更新和删除自己的 skills
 ### 常用命令
 
 ```bash
-kunomax skills browse                              # Browse all hub skills (official first)
-kunomax skills browse --source official            # Browse only official optional skills
-kunomax skills search kubernetes                   # Search all sources
-kunomax skills search react --source skills-sh     # Search the skills.sh directory
-kunomax skills search https://mintlify.com/docs --source well-known
-kunomax skills inspect openai/skills/k8s           # Preview before installing
-kunomax skills install openai/skills/k8s           # Install with security scan
-kunomax skills install official/security/1password
-kunomax skills install skills-sh/vercel-labs/json-render/json-render-react --force
-kunomax skills install well-known:https://mintlify.com/docs/.well-known/skills/mintlify
-kunomax skills install https://sharethis.chat/SKILL.md              # 直接 URL（含引用的支持文件）
-kunomax skills install https://example.com/SKILL.md --name my-skill # Override name when frontmatter has none
-kunomax skills list --source hub                   # List hub-installed skills
-kunomax skills check                               # Check installed hub skills for upstream updates
-kunomax skills update                              # Reinstall hub skills with upstream changes when needed
-kunomax skills audit                               # Re-scan all hub skills for security
-kunomax skills uninstall k8s                       # Remove a hub skill
-kunomax skills diff himalaya               # 显示你的捆绑 skill 副本与原版的差异
-kunomax skills reset himalaya              # Un-stick a bundled skill from "user-modified" (see below)
-kunomax skills reset himalaya --restore    # Also restore the bundled version, deleting your local edits
-kunomax skills repair-official 1password    # 修复官方可选 skill 的 hub 元数据（见下文）
-kunomax skills publish skills/my-skill --to github --repo owner/repo
-kunomax skills snapshot export setup.json          # Export skill config
-kunomax skills tap add myorg/skills-repo           # Add a custom GitHub source
+max skills browse                              # Browse all hub skills (official first)
+max skills browse --source official            # Browse only official optional skills
+max skills search kubernetes                   # Search all sources
+max skills search react --source skills-sh     # Search the skills.sh directory
+max skills search https://mintlify.com/docs --source well-known
+max skills inspect openai/skills/k8s           # Preview before installing
+max skills install openai/skills/k8s           # Install with security scan
+max skills install official/security/1password
+max skills install skills-sh/vercel-labs/json-render/json-render-react --force
+max skills install well-known:https://mintlify.com/docs/.well-known/skills/mintlify
+max skills install https://sharethis.chat/SKILL.md              # 直接 URL（含引用的支持文件）
+max skills install https://example.com/SKILL.md --name my-skill # Override name when frontmatter has none
+max skills list --source hub                   # List hub-installed skills
+max skills check                               # Check installed hub skills for upstream updates
+max skills update                              # Reinstall hub skills with upstream changes when needed
+max skills audit                               # Re-scan all hub skills for security
+max skills uninstall k8s                       # Remove a hub skill
+max skills diff himalaya               # 显示你的捆绑 skill 副本与原版的差异
+max skills reset himalaya              # Un-stick a bundled skill from "user-modified" (see below)
+max skills reset himalaya --restore    # Also restore the bundled version, deleting your local edits
+max skills repair-official 1password    # 修复官方可选 skill 的 hub 元数据（见下文）
+max skills publish skills/my-skill --to github --repo owner/repo
+max skills snapshot export setup.json          # Export skill config
+max skills tap add myorg/skills-repo           # Add a custom GitHub source
 ```
 
 ### 支持的 hub 来源
 
 | 来源 | 示例 | 说明 |
 |--------|---------|-------|
-| `official` | `official/security/1password` | Kunomax 随附的可选 skills。 |
-| `skills-sh` | `skills-sh/vercel-labs/agent-skills/vercel-react-best-practices` | 可通过 `kunomax skills search <query> --source skills-sh` 搜索。当 skills.sh slug 与仓库文件夹不同时，Kunomax 会解析别名式 skills。 |
+| `official` | `official/security/1password` | Max 随附的可选 skills。 |
+| `skills-sh` | `skills-sh/vercel-labs/agent-skills/vercel-react-best-practices` | 可通过 `max skills search <query> --source skills-sh` 搜索。当 skills.sh slug 与仓库文件夹不同时，Max 会解析别名式 skills。 |
 | `well-known` | `well-known:https://mintlify.com/docs/.well-known/skills/mintlify` | 直接从网站的 `/.well-known/skills/index.json` 提供的 skills。使用站点或文档 URL 搜索。 |
 | `url` | `https://sharethis.chat/SKILL.md` | 指向 `SKILL.md` 及其明确引用的支持文件的直接 HTTP(S) URL。名称解析顺序：frontmatter → URL slug → 交互式提示 → `--name` 标志。 |
 | `github` | `openai/skills/k8s` | 直接从 GitHub 仓库/路径安装以及基于 GitHub 的自定义 tap。 |
@@ -423,24 +423,24 @@ kunomax skills tap add myorg/skills-repo           # Add a custom GitHub source
 
 ### 集成的 hub 和注册表
 
-Kunomax 目前与以下 skills 生态系统和发现来源集成：
+Max 目前与以下 skills 生态系统和发现来源集成：
 
 #### 1. 官方可选 skills（`official`）
 
-这些 skills 在 Kunomax 仓库中维护，以内置信任级别安装。
+这些 skills 在 Max 仓库中维护，以内置信任级别安装。
 
 - 目录：[官方可选 Skills 目录](../../reference/optional-skills-catalog)
 - 仓库中的来源：`optional-skills/`
 - 示例：
 
 ```bash
-kunomax skills browse --source official
-kunomax skills install official/security/1password
+max skills browse --source official
+max skills install official/security/1password
 ```
 
 #### 2. skills.sh（`skills-sh`）
 
-这是 Vercel 的公共 skills 目录。Kunomax 可以直接搜索它、查看 skill 详情页、解析别名式 slug，并从底层源仓库安装。
+这是 Vercel 的公共 skills 目录。Max 可以直接搜索它、查看 skill 详情页、解析别名式 slug，并从底层源仓库安装。
 
 - 目录：[skills.sh](https://skills.sh/)
 - CLI/工具仓库：[vercel-labs/skills](https://github.com/vercel-labs/skills)
@@ -448,9 +448,9 @@ kunomax skills install official/security/1password
 - 示例：
 
 ```bash
-kunomax skills search react --source skills-sh
-kunomax skills inspect skills-sh/vercel-labs/json-render/json-render-react
-kunomax skills install skills-sh/vercel-labs/json-render/json-render-react --force
+max skills search react --source skills-sh
+max skills inspect skills-sh/vercel-labs/json-render/json-render-react
+max skills install skills-sh/vercel-labs/json-render/json-render-react --force
 ```
 
 #### 3. Well-known skill 端点（`well-known`）
@@ -462,14 +462,14 @@ kunomax skills install skills-sh/vercel-labs/json-render/json-render-react --for
 - 示例：
 
 ```bash
-kunomax skills search https://mintlify.com/docs --source well-known
-kunomax skills inspect well-known:https://mintlify.com/docs/.well-known/skills/mintlify
-kunomax skills install well-known:https://mintlify.com/docs/.well-known/skills/mintlify
+max skills search https://mintlify.com/docs --source well-known
+max skills inspect well-known:https://mintlify.com/docs/.well-known/skills/mintlify
+max skills install well-known:https://mintlify.com/docs/.well-known/skills/mintlify
 ```
 
 #### 4. 直接 GitHub skills（`github`）
 
-Kunomax 可以直接从 GitHub 仓库和基于 GitHub 的 tap 安装。当你已知仓库/路径或想添加自己的自定义源仓库时非常有用。
+Max 可以直接从 GitHub 仓库和基于 GitHub 的 tap 安装。当你已知仓库/路径或想添加自己的自定义源仓库时非常有用。
 
 默认 tap（无需任何设置即可浏览）：
 - [openai/skills](https://github.com/openai/skills)
@@ -482,8 +482,8 @@ Kunomax 可以直接从 GitHub 仓库和基于 GitHub 的 tap 安装。当你已
 - 示例：
 
 ```bash
-kunomax skills install openai/skills/k8s
-kunomax skills tap add myorg/skills-repo
+max skills install openai/skills/k8s
+max skills tap add myorg/skills-repo
 ```
 
 #### 5. ClawHub（`clawhub`）
@@ -491,45 +491,45 @@ kunomax skills tap add myorg/skills-repo
 作为社区来源集成的第三方 skills 市场。
 
 - 站点：[clawhub.ai](https://clawhub.ai/)
-- Kunomax 来源 id：`clawhub`
+- Max 来源 id：`clawhub`
 
 #### 6. LobeHub（`lobehub`）
 
-Kunomax 可以从 LobeHub 的公共目录中搜索并将 agent 条目转换为可安装的 Kunomax skills。
+Max 可以从 LobeHub 的公共目录中搜索并将 agent 条目转换为可安装的 Max skills。
 
 - 站点：[LobeHub](https://lobehub.com/)
 - 公共 agents 索引：[chat-agents.lobehub.com](https://chat-agents.lobehub.com/)
 - 后端仓库：[lobehub/lobe-chat-agents](https://github.com/lobehub/lobe-chat-agents)
-- Kunomax 来源 id：`lobehub`
+- Max 来源 id：`lobehub`
 
 #### 7. browse.sh（`browse-sh`）
 
-Kunomax 与 [browse.sh](https://browse.sh) 集成，这是 Browserbase 的目录，包含 200+ 个针对特定站点的浏览器自动化 SKILL.md 文件（Airbnb、Amazon、arXiv、12306.cn、Etsy、Xero 等）。每个 skill 描述如何端到端驱动一个网站，适合与 Kunomax 的浏览器工具以及你已安装的任何浏览器自动化 skills 配合使用。
+Max 与 [browse.sh](https://browse.sh) 集成，这是 Browserbase 的目录，包含 200+ 个针对特定站点的浏览器自动化 SKILL.md 文件（Airbnb、Amazon、arXiv、12306.cn、Etsy、Xero 等）。每个 skill 描述如何端到端驱动一个网站，适合与 Max 的浏览器工具以及你已安装的任何浏览器自动化 skills 配合使用。
 
 - 站点：[browse.sh](https://browse.sh/)
 - 目录 API：`https://browse.sh/api/skills`
-- Kunomax 来源 id：`browse-sh`
+- Max 来源 id：`browse-sh`
 - 信任级别：`community`
 
 ```bash
-kunomax skills search airbnb --source browse-sh
-kunomax skills inspect browse-sh/airbnb.com/search-listings-ddgioa
-kunomax skills install browse-sh/airbnb.com/search-listings-ddgioa
+max skills search airbnb --source browse-sh
+max skills inspect browse-sh/airbnb.com/search-listings-ddgioa
+max skills install browse-sh/airbnb.com/search-listings-ddgioa
 ```
 
 标识符使用 `browse-sh/<hostname>/<task-id>` 的形式，与 browse.sh 目录公开的 slug 匹配。内容通过每个 skill 的详情端点（`/api/skills/<slug>` → `skillMdUrl`）解析，而不是通过目录的 GitHub `sourceUrl`。
 
 #### 8. 直接 URL（`url`）
 
-直接从任何 HTTP(S) URL 安装 `SKILL.md`——当作者在自己的站点上托管 skill 时非常有用（无 hub 列表，无需输入 GitHub 路径）。Kunomax 还会获取其中明确引用且位于 `references/`、`templates/`、`scripts/`、`assets/` 和 `examples/` 下的文件，然后扫描并安装完整捆绑包。
+直接从任何 HTTP(S) URL 安装 `SKILL.md`——当作者在自己的站点上托管 skill 时非常有用（无 hub 列表，无需输入 GitHub 路径）。Max 还会获取其中明确引用且位于 `references/`、`templates/`、`scripts/`、`assets/` 和 `examples/` 下的文件，然后扫描并安装完整捆绑包。
 
-- Kunomax 来源 id：`url`
+- Max 来源 id：`url`
 - 标识符：URL 本身（无需前缀）
-- 范围：`SKILL.md` 加上允许目录中明确引用的支持文件。Kunomax 不会枚举或复制托管站点上的其他文件。
+- 范围：`SKILL.md` 加上允许目录中明确引用的支持文件。Max 不会枚举或复制托管站点上的其他文件。
 
 ```bash
-kunomax skills install https://sharethis.chat/SKILL.md
-kunomax skills install https://example.com/my-skill/SKILL.md --category productivity
+max skills install https://sharethis.chat/SKILL.md
+max skills install https://example.com/my-skill/SKILL.md --category productivity
 ```
 
 名称解析顺序：
@@ -540,19 +540,19 @@ kunomax skills install https://example.com/my-skill/SKILL.md --category producti
 
 ```bash
 # Frontmatter 没有名称且 URL slug 无意义——手动提供：
-kunomax skills install https://example.com/SKILL.md --name sharethis-chat
+max skills install https://example.com/SKILL.md --name sharethis-chat
 
 # 或在聊天会话中：
 /skills install https://example.com/SKILL.md --name sharethis-chat
 ```
 
-信任级别始终为 `community`——与所有其他来源一样运行相同的安全扫描。URL 作为安装标识符存储，因此当你想刷新时，`kunomax skills update` 会自动从同一 URL 重新获取。
+信任级别始终为 `community`——与所有其他来源一样运行相同的安全扫描。URL 作为安装标识符存储，因此当你想刷新时，`max skills update` 会自动从同一 URL 重新获取。
 
 ### 安全扫描与 `--force`
 
 所有通过 hub 安装的 skills 都经过**安全扫描器**检查，检测数据泄露、prompt 注入、破坏性命令、供应链信号及其他威胁。
 
-`kunomax skills inspect ...` 现在还会在可用时显示上游元数据：
+`max skills inspect ...` 现在还会在可用时显示上游元数据：
 - 仓库 URL
 - skills.sh 详情页 URL
 - 安装命令
@@ -563,7 +563,7 @@ kunomax skills install https://example.com/SKILL.md --name sharethis-chat
 当你已审查第三方 skill 并希望覆盖非危险性策略阻止时，使用 `--force`：
 
 ```bash
-kunomax skills install skills-sh/anthropics/skills/pdf --force
+max skills install skills-sh/anthropics/skills/pdf --force
 ```
 
 重要行为：
@@ -575,7 +575,7 @@ kunomax skills install skills-sh/anthropics/skills/pdf --force
 
 | 级别 | 来源 | 策略 |
 |-------|--------|--------|
-| `builtin` | 随 Kunomax 附带 | 始终受信任 |
+| `builtin` | 随 Max 附带 | 始终受信任 |
 | `official` | 仓库中的 `optional-skills/` | 内置信任，无第三方警告 |
 | `trusted` | 受信任的注册表/仓库，如 `openai/skills`、`anthropics/skills`、`huggingface/skills`、`NVIDIA/skills` | 比社区来源更宽松的策略 |
 | `community` | 其他所有来源（`skills.sh`、well-known 端点、自定义 GitHub 仓库、大多数市场） | 非危险性发现可用 `--force` 覆盖；`dangerous` 结论保持阻止 |
@@ -585,9 +585,9 @@ kunomax skills install skills-sh/anthropics/skills/pdf --force
 hub 现在跟踪足够的来源信息以重新检查已安装 skills 的上游副本：
 
 ```bash
-kunomax skills check          # Report which installed hub skills changed upstream
-kunomax skills update         # Reinstall only the skills with updates available
-kunomax skills update react   # Update one specific installed hub skill
+max skills check          # Report which installed hub skills changed upstream
+max skills update         # Reinstall only the skills with updates available
+max skills update react   # Update one specific installed hub skill
 ```
 
 这使用存储的来源标识符加上当前上游捆绑包内容哈希来检测漂移。
@@ -598,7 +598,7 @@ Skills hub 操作使用 GitHub API，未认证用户的速率限制为每小时 
 
 ### 发布自定义 skill tap
 
-如果你想分享一组精选的 skills——为你的团队、组织或公开分享——你可以将它们发布为 **tap**：其他 Kunomax 用户通过 `kunomax skills tap add <owner/repo>` 添加的 GitHub 仓库。无需服务器，无需注册表注册，无需发布流水线。只需一个包含 `SKILL.md` 文件的目录。
+如果你想分享一组精选的 skills——为你的团队、组织或公开分享——你可以将它们发布为 **tap**：其他 Max 用户通过 `max skills tap add <owner/repo>` 添加的 GitHub 仓库。无需服务器，无需注册表注册，无需发布流水线。只需一个包含 `SKILL.md` 文件的目录。
 
 #### 仓库布局
 
@@ -622,16 +622,16 @@ owner/repo
 规则：
 - 每个 skill 存放在 tap 根路径（默认 `skills/`）下的独立目录中。
 - 目录名成为 skill 的安装 slug。
-- 每个 skill 目录必须包含一个带有标准 [SKILL.md frontmatter](#skillmd-format) 的 `SKILL.md`（`name`、`description`，以及可选的 `metadata.kunomax.tags`、`version`、`author`、`platforms`、`metadata.kunomax.config`）。
+- 每个 skill 目录必须包含一个带有标准 [SKILL.md frontmatter](#skillmd-format) 的 `SKILL.md`（`name`、`description`，以及可选的 `metadata.max.tags`、`version`、`author`、`platforms`、`metadata.max.config`）。
 - `references/`、`templates/`、`scripts/`、`assets/` 等子目录在安装时与 `SKILL.md` 一起下载。
 - 目录名以 `.` 或 `_` 开头的 skills 会被忽略。
 
-Kunomax 通过列出 tap 路径的每个子目录并探测每个目录中的 `SKILL.md` 来发现 skills。
+Max 通过列出 tap 路径的每个子目录并探测每个目录中的 `SKILL.md` 来发现 skills。
 
 #### 最小 tap 示例
 
 ```
-my-org/kunomax-skills
+my-org/max-skills
 └── skills/
     └── deploy-runbook/
         └── SKILL.md
@@ -646,7 +646,7 @@ description: Our deployment runbook — services, rollback, Slack channels
 version: 1.0.0
 author: My Org Platform Team
 metadata:
-  kunomax:
+  max:
     tags: [deployment, runbook, internal]
 ---
 
@@ -655,17 +655,17 @@ metadata:
 Step 1: ...
 ```
 
-将其推送到 GitHub 后，任何 Kunomax 用户都可以订阅并安装：
+将其推送到 GitHub 后，任何 Max 用户都可以订阅并安装：
 
 ```bash
-kunomax skills tap add my-org/kunomax-skills
-kunomax skills search deploy
-kunomax skills install my-org/kunomax-skills/deploy-runbook
+max skills tap add my-org/max-skills
+max skills search deploy
+max skills install my-org/max-skills/deploy-runbook
 ```
 
 #### 非默认路径
 
-如果你的 skills 不在 `skills/` 下（当你向现有项目添加 `skills/` 子树时很常见），请编辑 `~/.kunomax/.hub/taps.json` 中的 tap 条目：
+如果你的 skills 不在 `skills/` 下（当你向现有项目添加 `skills/` 子树时很常见），请编辑 `~/.max/.hub/taps.json` 中的 tap 条目：
 
 ```json
 {
@@ -675,28 +675,28 @@ kunomax skills install my-org/kunomax-skills/deploy-runbook
 }
 ```
 
-`kunomax skills tap add` CLI 默认将新 tap 的 `path` 设为 `"skills/"`；如果需要不同路径，请直接编辑该文件。`kunomax skills tap list` 显示每个 tap 的有效路径。
+`max skills tap add` CLI 默认将新 tap 的 `path` 设为 `"skills/"`；如果需要不同路径，请直接编辑该文件。`max skills tap list` 显示每个 tap 的有效路径。
 
 #### 直接安装单个 skills（无需添加 tap）
 
 用户也可以从任何公开 GitHub 仓库安装单个 skill，而无需将整个仓库添加为 tap：
 
 ```bash
-kunomax skills install owner/repo/skills/my-workflow
+max skills install owner/repo/skills/my-workflow
 ```
 
 当你想分享一个 skill 而不要求用户订阅你的整个注册表时非常有用。
 
 #### tap 的信任级别
 
-新 tap 默认分配 `community` 信任级别。从中安装的 skills 经过标准安全扫描，首次安装时显示第三方警告面板。如果你的组织或广泛受信任的来源应获得更高信任，请将其仓库添加到 `tools/skills_hub.py` 中的 `TRUSTED_REPOS`（需要 Kunomax 核心 PR）。
+新 tap 默认分配 `community` 信任级别。从中安装的 skills 经过标准安全扫描，首次安装时显示第三方警告面板。如果你的组织或广泛受信任的来源应获得更高信任，请将其仓库添加到 `tools/skills_hub.py` 中的 `TRUSTED_REPOS`（需要 Max 核心 PR）。
 
 #### Tap 管理
 
 ```bash
-kunomax skills tap list                                # show all configured taps
-kunomax skills tap add myorg/skills-repo               # add (default path: skills/)
-kunomax skills tap remove myorg/skills-repo            # remove
+max skills tap list                                # show all configured taps
+max skills tap add myorg/skills-repo               # add (default path: skills/)
+max skills tap remove myorg/skills-repo            # remove
 ```
 
 在运行中的会话内：
@@ -707,34 +707,34 @@ kunomax skills tap remove myorg/skills-repo            # remove
 /skills tap remove myorg/skills-repo
 ```
 
-Tap 存储在 `~/.kunomax/.hub/taps.json` 中（按需创建）。
+Tap 存储在 `~/.max/.hub/taps.json` 中（按需创建）。
 
-## 捆绑 skill 更新（`kunomax skills reset`）
+## 捆绑 skill 更新（`max skills reset`）
 
-Kunomax 在仓库的 `skills/` 中附带一组捆绑 skills。在安装时以及每次 `kunomax update` 时，同步过程会将这些 skills 复制到 `~/.kunomax/skills/` 中，并在 `~/.kunomax/skills/.bundled_manifest` 记录一个清单，将每个 skill 名称映射到同步时的内容哈希（**origin hash**）。
+Max 在仓库的 `skills/` 中附带一组捆绑 skills。在安装时以及每次 `max update` 时，同步过程会将这些 skills 复制到 `~/.max/skills/` 中，并在 `~/.max/skills/.bundled_manifest` 记录一个清单，将每个 skill 名称映射到同步时的内容哈希（**origin hash**）。
 
-每次同步时，Kunomax 重新计算本地副本的哈希并与 origin hash 比较：
+每次同步时，Max 重新计算本地副本的哈希并与 origin hash 比较：
 
 - **未更改** → 可以安全拉取上游变更，复制新的捆绑版本，记录新的 origin hash。
 - **已更改** → 视为**用户修改**并永久跳过，因此你的编辑不会被覆盖。
 
-这种保护机制很好，但有一个棘手的边缘情况。如果你编辑了一个捆绑 skill，后来想通过从 `~/.kunomax/kunomax-agent/skills/` 复制粘贴来放弃更改并回到捆绑版本，清单仍然保存着上次成功同步时的*旧* origin hash。你新复制粘贴的内容（当前捆绑哈希）与那个过时的 origin hash 不匹配，因此同步继续将其标记为用户修改。
+这种保护机制很好，但有一个棘手的边缘情况。如果你编辑了一个捆绑 skill，后来想通过从 `~/.max/max-agent/skills/` 复制粘贴来放弃更改并回到捆绑版本，清单仍然保存着上次成功同步时的*旧* origin hash。你新复制粘贴的内容（当前捆绑哈希）与那个过时的 origin hash 不匹配，因此同步继续将其标记为用户修改。
 
-重置之前，`kunomax skills diff <name>` 会打印你的副本与当前捆绑版本之间的统一 diff，让你清楚看到将会丢失哪些内容。
+重置之前，`max skills diff <name>` 会打印你的副本与当前捆绑版本之间的统一 diff，让你清楚看到将会丢失哪些内容。
 
-`kunomax skills reset` 是解决此问题的方法：
+`max skills reset` 是解决此问题的方法：
 
 ```bash
 # 安全：清除此 skill 的清单条目。你当前的副本被保留，
 # 但下次同步会重新以其为基准，使未来的更新正常工作。
-kunomax skills reset himalaya
+max skills reset himalaya
 
 # 完全恢复：同时删除你的本地副本并重新复制当前捆绑版本。
 # 当你想要恢复原始上游 skill 时使用此选项。
-kunomax skills reset himalaya --restore
+max skills reset himalaya --restore
 
 # 非交互式（例如在脚本或 TUI 模式中）——跳过 --restore 确认。
-kunomax skills reset himalaya --restore --yes
+max skills reset himalaya --restore --yes
 ```
 
 同样的命令也可以作为斜杠命令在聊天中使用：
@@ -745,22 +745,22 @@ kunomax skills reset himalaya --restore --yes
 ```
 
 :::note[智能体]
-每个智能体 在其自己的 `KUNOMAX_HOME` 下有自己的 `.bundled_manifest`，因此 `kunomax -p coder skills reset <name>` 只影响该智能体。
+每个智能体 在其自己的 `MAX_HOME` 下有自己的 `.bundled_manifest`，因此 `max -p coder skills reset <name>` 只影响该智能体。
 :::
 
 ### 修复官方可选 skill
 
-官方可选 skill（通过 `kunomax skills install official/...` 安装的 skill）可能会丢失 hub 元数据，例如手动复制之后或来自旧版本的安装，导致 Kunomax 不再将其记录为从官方来源安装。`kunomax skills repair-official` 可以修复这一问题：
+官方可选 skill（通过 `max skills install official/...` 安装的 skill）可能会丢失 hub 元数据，例如手动复制之后或来自旧版本的安装，导致 Max 不再将其记录为从官方来源安装。`max skills repair-official` 可以修复这一问题：
 
 ```bash
 # 仅修复元数据：为与官方源完全一致的活动副本记录 hub 来源。
 # 不会更改任何 skill 文件。
-kunomax skills repair-official 1password
-kunomax skills repair-official all
+max skills repair-official 1password
+max skills repair-official all
 
 # 用官方源替换缺失或已更改的副本。现有副本会先移到
-# ~/.kunomax/skills/.restore-backups/。除非传入 --yes，否则会要求确认。
-kunomax skills repair-official 1password --restore
+# ~/.max/skills/.restore-backups/。除非传入 --yes，否则会要求确认。
+max skills repair-official 1password --restore
 ```
 
 不带 `--restore` 时，该命令只修复元数据。带 `--restore` 时，它会替换 skill 文件，并先备份被替换的副本。

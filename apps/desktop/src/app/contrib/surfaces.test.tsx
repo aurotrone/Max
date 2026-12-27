@@ -3,7 +3,7 @@ import { atom } from 'nanostores'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { KunomaxGateway } from '@/kunomax'
+import type { MaxGateway } from '@/max'
 import { $gateway } from '@/store/gateway'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $shellChoice } from '@/store/shell-variant'
@@ -67,8 +67,8 @@ afterEach(() => {
 
 describe('ChatRoutesSurface', () => {
   it('passes the live gateway after an open-to-open profile switch', () => {
-    const gatewayA = { id: 'a' } as unknown as KunomaxGateway
-    const gatewayB = { id: 'b' } as unknown as KunomaxGateway
+    const gatewayA = { id: 'a' } as unknown as MaxGateway
+    const gatewayB = { id: 'b' } as unknown as MaxGateway
 
     $gateway.set(gatewayA)
     const actions = { getGateway: () => $gateway.get() } as unknown as WiringActions

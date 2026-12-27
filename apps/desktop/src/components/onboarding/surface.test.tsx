@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { OverlayView } from '@/app/overlays/overlay-view'
-import type * as KunomaxApi from '@/kunomax'
+import type * as MaxApi from '@/max'
 import { en } from '@/i18n/en'
 import { $desktopOnboarding, type DesktopOnboardingState, type OnboardingContext } from '@/store/onboarding'
 import { markOnboardingDecided } from '@/store/onboarding-presence'
@@ -13,8 +13,8 @@ import { makeOAuthProvider } from '@/test/oauth-provider'
 
 import { DesktopOnboardingOverlay } from '.'
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   getGlobalModelOptions: async () => ({ providers: [] })
 }))
 
@@ -30,7 +30,7 @@ const idle: DesktopOnboardingState = {
   configured: true,
   flow: { status: 'idle' },
   mode: 'oauth',
-  providers: [makeOAuthProvider('nous', 'Kunomax Portal')],
+  providers: [makeOAuthProvider('nous', 'Max Portal')],
   reason: null,
   requested: false,
   firstRunSkipped: false,

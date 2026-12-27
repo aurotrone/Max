@@ -48,7 +48,7 @@ vi.mock('@/store/gateway', async original => ({
 
 const FOREGROUND_CREATE_DIAL = [undefined, undefined, { spawnPriority: 'foreground' }] as const
 
-const host = window as Window & { __KUNOMAX_BASE_PATH__?: string; __KUNOMAX_DASHBOARD_PROFILE__?: string }
+const host = window as Window & { __MAX_BASE_PATH__?: string; __MAX_DASHBOARD_PROFILE__?: string }
 
 const created = (id: string) => ({ info: {}, session_id: `${id}-runtime`, stored_session_id: `${id}-stored` })
 
@@ -89,8 +89,8 @@ function mountActions() {
 // Settings saves through the bridge for whichever profile the tab is on.
 async function saveFolderOn(profile: string, dir: string) {
   const booted = $connection.get()
-  setConnection(await window.kunomaxDesktop.getConnection(profile))
-  await window.kunomaxDesktop.settings.setDefaultProjectDir(dir)
+  setConnection(await window.maxDesktop.getConnection(profile))
+  await window.maxDesktop.settings.setDefaultProjectDir(dir)
   setConnection(booted)
 }
 
@@ -98,24 +98,24 @@ beforeEach(async () => {
   // A gateway launched as `alpha`, opened at its plain address: the tab boots
   // on the gateway's own profile with no `?profile=`, as adoptPrimaryProfile
   // leaves it, and the boot sync fills the window's folder cache.
-  host.__KUNOMAX_BASE_PATH__ = '/kunomax'
-  host.__KUNOMAX_DASHBOARD_PROFILE__ = 'alpha'
+  host.__MAX_BASE_PATH__ = '/max'
+  host.__MAX_DASHBOARD_PROFILE__ = 'alpha'
   seedWebappSession('served-token')
-  window.history.replaceState(null, '', '/kunomax#/')
+  window.history.replaceState(null, '', '/max#/')
   expect(installBrowserDesktopBridge()).toBe(true)
-  setConnection(await window.kunomaxDesktop.getConnection())
+  setConnection(await window.maxDesktop.getConnection())
   $activeGatewayProfile.set('alpha')
-  await window.kunomaxDesktop.settings.setDefaultProjectDir('/srv/alpha')
+  await window.maxDesktop.settings.setDefaultProjectDir('/srv/alpha')
   await syncConfiguredDefaultProjectDir()
 })
 
 afterEach(() => {
   cleanup()
-  Reflect.deleteProperty(window, 'kunomaxDesktop')
-  delete host.__KUNOMAX_BASE_PATH__
-  delete host.__KUNOMAX_DASHBOARD_PROFILE__
+  Reflect.deleteProperty(window, 'maxDesktop')
+  delete host.__MAX_BASE_PATH__
+  delete host.__MAX_DASHBOARD_PROFILE__
   clearWebappSession()
-  document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  document.documentElement.removeAttribute('data-max-desktop-host')
   window.localStorage.clear()
   window.history.replaceState(null, '', '/')
   applyConfiguredDefaultProjectDir(null)

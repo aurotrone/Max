@@ -1,7 +1,7 @@
-import { randomUuid } from '@kunomax/shared'
+import { randomUuid } from '@max/shared'
 
 import type { WorkspaceMode } from '@/contrib/types'
-import type { SessionCreateResponse } from '@/kunomax'
+import type { SessionCreateResponse } from '@/max'
 import { agentSidebarKey, type AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
 import { activeGatewayConnectionId } from '@/store/gateway'
 import {

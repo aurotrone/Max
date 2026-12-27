@@ -7,7 +7,7 @@
  * can record into it without a cycle.
  */
 
-import { atom } from '@kunomax/plugin-sdk'
+import { atom } from '@max/plugin-sdk'
 
 import { $groupChats, groupSpeakerLabel } from './group-chat'
 import { groupReasonText } from './group-reason-text'

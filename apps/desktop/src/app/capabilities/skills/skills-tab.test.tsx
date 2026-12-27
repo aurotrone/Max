@@ -6,12 +6,12 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CodeEditorApi } from '@/components/chat/code-editor'
-import type * as KunomaxApi from '@/kunomax'
+import type * as MaxApi from '@/max'
 import { TRANSLATIONS } from '@/i18n'
 import { queryClient } from '@/lib/query-client'
 import type * as HubActions from '@/store/hub-actions'
 import { $paneHeightOverride, setPaneHeightOverride } from '@/store/panes'
-import type { SkillInfo } from '@/types/kunomax'
+import type { SkillInfo } from '@/types/max'
 
 import { $catalogCardView } from '../catalog/store'
 
@@ -24,12 +24,12 @@ const setSkillLocked = vi.fn()
 const setSkillEnabled = vi.fn()
 const getLearningNode = vi.fn()
 const editLearningNode = vi.fn()
-const getKunomaxConfigRecord = vi.fn()
+const getMaxConfigRecord = vi.fn()
 
-vi.mock('@/kunomax', async importOriginal => ({
-  ...(await importOriginal<typeof KunomaxApi>()),
+vi.mock('@/max', async importOriginal => ({
+  ...(await importOriginal<typeof MaxApi>()),
   editLearningNode: (id: string, content: string, profile?: unknown) => editLearningNode(id, content, profile),
-  getKunomaxConfigRecord: (profile?: unknown) => getKunomaxConfigRecord(profile),
+  getMaxConfigRecord: (profile?: unknown) => getMaxConfigRecord(profile),
   getLearningNode: (id: string, profile?: unknown) => getLearningNode(id, profile),
   getOfficialSkills: (profile?: unknown) => getOfficialSkills(profile),
   getProfiles: () => getProfiles(),
@@ -158,7 +158,7 @@ beforeEach(() => {
   getToolsets.mockResolvedValue([])
   getProfiles.mockResolvedValue({ profiles: [{ is_default: true, name: 'default' }] })
   getOfficialSkills.mockResolvedValue({ skills: [] })
-  getKunomaxConfigRecord.mockResolvedValue({})
+  getMaxConfigRecord.mockResolvedValue({})
   getSkillContent.mockImplementation(async (name: string) => ({
     content: name === 'path-simulation' ? LONG_SKILL_MD : `---\nname: ${name}\n---\n\n# ${name}\n`,
     name,
@@ -186,8 +186,8 @@ afterEach(() => {
   queryClient.clear()
 })
 
-describe('HADESK-420: Kunomax Market skill detail lock toggle and Edit visibility', { timeout: 60_000 }, () => {
-  it('offers a real lock/unlock toggle in Kunomax Market without an inert header lock glyph', async () => {
+describe('HADESK-420: Max Market skill detail lock toggle and Edit visibility', { timeout: 60_000 }, () => {
+  it('offers a real lock/unlock toggle in Max Market without an inert header lock glyph', async () => {
     await renderMarketSkills()
 
     const card = (await screen.findByRole('button', { name: 'path-simulation' })).closest('article')!
@@ -224,7 +224,7 @@ describe('HADESK-420: Kunomax Market skill detail lock toggle and Edit visibilit
     await waitFor(() => expect(card.querySelector('[data-slot="skill-locked-indicator"]')).toBeNull())
   })
 
-  it('offers the working lock toggle for bundled skills on Kunomax Market too', async () => {
+  it('offers the working lock toggle for bundled skills on Max Market too', async () => {
     await renderMarketSkills()
 
     fireEvent.click(await screen.findByRole('button', { name: 'arxiv' }))
@@ -417,7 +417,7 @@ describe('HADESK-420: Kunomax Market skill detail lock toggle and Edit visibilit
     expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'SKILL.md editor' }).value).toBe(unsaved)
   })
 
-  it('leaves a collapsed Classic DetailPane height intact when editing inline inside Kunomax Market', async () => {
+  it('leaves a collapsed Classic DetailPane height intact when editing inline inside Max Market', async () => {
     setPaneHeightOverride('skill-editor', 0)
     await renderMarketSkills()
 

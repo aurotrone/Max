@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { SkillHubUpdatesResponse } from '@/api/skills'
-import type { SkillInfo } from '@/types/kunomax'
+import type { SkillInfo } from '@/types/max'
 import type { CatalogSource } from '@/types/skill-catalog'
 
 import official from './provider-fixtures/official-ready.json'

@@ -1,4 +1,4 @@
-import { reconnectBackoffDelayMs } from '@kunomax/shared'
+import { reconnectBackoffDelayMs } from '@max/shared'
 
 export type PtyConnectionState = 'connecting' | 'open' | 'reconnecting' | 'closed' | 'ended'
 

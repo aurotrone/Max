@@ -6,7 +6,7 @@ import errno
 import os
 import sys
 
-from kunomax_platform.host import machine_name
+from max_platform.host import machine_name
 
 _IS_WINDOWS = os.name == "nt"
 _HARDLINK_UNSUPPORTED_ERRNOS = frozenset({

@@ -1,4 +1,4 @@
-import { randomUuid } from '@kunomax/shared'
+import { randomUuid } from '@max/shared'
 import { createContext, useContext, useMemo } from 'react'
 
 import { useGatewayRequest } from '@/app/gateway/hooks/use-gateway-request'

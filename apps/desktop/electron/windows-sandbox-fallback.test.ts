@@ -185,7 +185,7 @@ test('shouldAttemptAclRepair only fires on evidence of trouble', () => {
 })
 
 test('sandbox marker round-trips through the userData file', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-sandbox-marker-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-sandbox-marker-'))
 
   try {
     assert.equal(sandboxMarkerPath(dir), path.join(dir, WINDOWS_SANDBOX_MARKER_FILENAME))
@@ -213,8 +213,8 @@ test('sandbox marker round-trips through the userData file', () => {
 })
 
 test('buildIcaclsGrantArgs targets ALL APPLICATION PACKAGES with inherited RX', () => {
-  assert.deepEqual(buildIcaclsGrantArgs('C:\\Kunomax\\win-unpacked'), [
-    'C:\\Kunomax\\win-unpacked',
+  assert.deepEqual(buildIcaclsGrantArgs('C:\\Max\\win-unpacked'), [
+    'C:\\Max\\win-unpacked',
     '/grant',
     `*${ALL_APPLICATION_PACKAGES_SID}:(OI)(CI)(RX)`,
     '/T',
@@ -228,7 +228,7 @@ test('grantAllApplicationPackagesAcl is a no-op off Windows and reports exec fai
 
   const calls: Array<{ file: string; args: readonly string[] }> = []
 
-  const ok = grantAllApplicationPackagesAcl('C:\\Kunomax', {
+  const ok = grantAllApplicationPackagesAcl('C:\\Max', {
     platform: 'win32',
     execFileSync(file, args) {
       calls.push({ file, args })
@@ -240,9 +240,9 @@ test('grantAllApplicationPackagesAcl is a no-op off Windows and reports exec fai
   assert.deepEqual(ok, { ok: true })
   assert.equal(calls.length, 1)
   assert.equal(calls[0]?.file, 'icacls')
-  assert.deepEqual(calls[0]?.args, buildIcaclsGrantArgs('C:\\Kunomax'))
+  assert.deepEqual(calls[0]?.args, buildIcaclsGrantArgs('C:\\Max'))
 
-  const failed = grantAllApplicationPackagesAcl('C:\\Kunomax', {
+  const failed = grantAllApplicationPackagesAcl('C:\\Max', {
     platform: 'win32',
     execFileSync() {
       throw new Error('access denied')
@@ -356,9 +356,9 @@ test('renderer crash-loop relaunch requires the sandbox breakpoint signature', (
 })
 
 test('buildNoSandboxRelaunchArgs appends a single --no-sandbox flag', () => {
-  assert.deepEqual(buildNoSandboxRelaunchArgs(['--foo', '--no-sandbox', 'kunomax://x']), [
+  assert.deepEqual(buildNoSandboxRelaunchArgs(['--foo', '--no-sandbox', 'max://x']), [
     '--foo',
-    'kunomax://x',
+    'max://x',
     '--no-sandbox'
   ])
 })

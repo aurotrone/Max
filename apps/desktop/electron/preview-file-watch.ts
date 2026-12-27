@@ -3,11 +3,11 @@
  *
  * Each watch is owned by the WebContents that registered it. Change events
  * must go back to THAT renderer — secondary windows filter
- * `kunomax:preview-file-changed` by their own watch id, so delivering only to
+ * `max:preview-file-changed` by their own watch id, so delivering only to
  * the main window drops the event.
  */
 
-export const PREVIEW_FILE_CHANGED_CHANNEL = 'kunomax:preview-file-changed'
+export const PREVIEW_FILE_CHANGED_CHANNEL = 'max:preview-file-changed'
 
 /** The events a watch needs from the WebContents that registered it. */
 export type PreviewWatchOwner = Pick<Electron.WebContents, 'isDestroyed' | 'send'> & {

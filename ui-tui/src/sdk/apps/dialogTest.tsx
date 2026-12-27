@@ -1,4 +1,4 @@
-import { Text } from '@kunomax/ink'
+import { Text } from '@max/ink'
 
 import { Dialog, Overlay, type OverlayZone } from '../../components/overlay.js'
 import { defineWidgetApp } from '../registry.js'

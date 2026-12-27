@@ -20,12 +20,12 @@ export function sshAttachMessage(message: string): string {
   )
 }
 
-type BootStepKey = 'startingDesktopConnection' | 'startingKunomaxDesktop'
+type BootStepKey = 'startingDesktopConnection' | 'startingMaxDesktop'
 
 /** The Webapp step that replaces each native step (see `boot.webapp.steps`). */
 const WEBAPP_STEP: Record<BootStepKey, string> = {
   startingDesktopConnection: 'boot.webapp.steps.startingConnection',
-  startingKunomaxDesktop: 'boot.webapp.steps.startingKunomax'
+  startingMaxDesktop: 'boot.webapp.steps.startingMax'
 }
 
 export function bootStepCopy(key: BootStepKey): string {

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { getMemoryProviderOAuthStatus, startMemoryProviderOAuth } from '@/kunomax'
+import { getMemoryProviderOAuthStatus, startMemoryProviderOAuth } from '@/max'
 import { Check, ExternalLink, Loader2 } from '@/lib/icons'
 import { refreshMemoryStatus } from '@/store/memory-status'
 import { notifyError } from '@/store/notifications'
-import type { MemoryProviderOAuthStatus } from '@/types/kunomax'
+import type { MemoryProviderOAuthStatus } from '@/types/max'
 
 import { useSettingsRequestScope } from '../profile-scope'
 

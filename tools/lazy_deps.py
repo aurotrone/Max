@@ -2,13 +2,13 @@
 
 from typing import NoReturn
 
-from kunomax_cli._old_updater import stop_historical_updater
+from max_cli._old_updater import stop_historical_updater
 
 
 def ensure(feature: str, *, prompt: bool = True) -> NoReturn:
     # Shim to suppress old updater work until relaunch. Do not claim readiness.
     # Preserve the dependency-unavailable failure without claiming a completed install.
-    raise ImportError("Dependencies are unknown to this old updater. Please relaunch Kunomax.")
+    raise ImportError("Dependencies are unknown to this old updater. Please relaunch Max.")
 
 
 def install_specs(specs: list[str] | tuple[str, ...], *, timeout: int = 300,

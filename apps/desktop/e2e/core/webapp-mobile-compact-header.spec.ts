@@ -23,9 +23,9 @@ test('compact Engineer header puts Menu on the left and /kanban exposes navigati
   test.setTimeout(180_000)
 
   await withWebapp('webapp-mobile-compact-header', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.kunomaxHome, {
-      'kunomax.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'kunomax.desktop.interfaceMode.v1': 'advanced'
+    seedUiPreferences(sandbox.maxHome, {
+      'max.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'max.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({
@@ -36,8 +36,8 @@ test('compact Engineer header puts Menu on the left and /kanban exposes navigati
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('kunomax.desktop.pluginDecisions.v2', JSON.stringify({ kanban: true }))
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max.desktop.pluginDecisions.v2', JSON.stringify({ kanban: true }))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()

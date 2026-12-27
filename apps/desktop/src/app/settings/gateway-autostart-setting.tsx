@@ -33,7 +33,7 @@ export function gatewayAutostartUnavailable(status: GatewayServiceStatus, copy: 
 export function useGatewayAutostartShown(): boolean {
   const local = isLocalGatewayTarget(useStore($connection))
 
-  return Boolean(window.kunomaxDesktop?.gatewayService) && local
+  return Boolean(window.maxDesktop?.gatewayService) && local
 }
 
 /** Concise supervisor label for the quiet Settings status line; nothing while off (the switch says so). */
@@ -67,7 +67,7 @@ function gatewayAutostartStatusText(
 export function GatewayAutostartSetting() {
   const { t } = useI18n()
   const copy = t.gatewayAutostart
-  const bridge = window.kunomaxDesktop?.gatewayService
+  const bridge = window.maxDesktop?.gatewayService
   const local = useGatewayAutostartShown()
   const [status, setStatus] = useState<GatewayServiceStatus | null>(null)
   const [saving, setSaving] = useState(false)

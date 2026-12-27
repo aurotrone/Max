@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
  *  preload's bridge is present and no browser-host marker is set. */
 async function bootNative() {
   vi.resetModules()
-  ;(window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop = {}
+  ;(window as unknown as { maxDesktop?: unknown }).maxDesktop = {}
   const tree = await import('./store')
   const layout = await import('@/store/layout')
   const terminal = await import('@/app/right-sidebar/store')
@@ -43,7 +43,7 @@ async function bootNative() {
 }
 
 afterEach(() => {
-  delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+  delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
   window.localStorage.clear()
 })
 

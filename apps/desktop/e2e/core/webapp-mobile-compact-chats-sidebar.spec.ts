@@ -22,7 +22,7 @@ test('short touch columns keep a pinned row clear of the resize target', async (
   const page = await browser.newPage({ hasTouch: true })
   const header = '<div class="portal-section-header"><button class="portal-section-title">Title</button></div>'
   await page.setContent(`
-    <html data-shell="portal" data-kunomax-desktop-host="browser">
+    <html data-shell="portal" data-max-desktop-host="browser">
     <style>* { box-sizing: border-box; padding: 0; border: 0 }</style>
     <div class="portal-sidebar"><div class="portal-sidebar-sections" style="height:220px">
       <section class="portal-section" data-slot="pinned-section" data-open="true">
@@ -56,16 +56,16 @@ function seedMobileSidebarData(sandbox: Parameters<typeof coreAppEnv>[0], repoDi
   const script = `
 import os, sqlite3
 from pathlib import Path
-from kunomax_constants import reset_kunomax_home_override, set_kunomax_home_override
-from kunomax_cli import projects_db as pdb
+from max_constants import reset_max_home_override, set_max_home_override
+from max_cli import projects_db as pdb
 from persistence.conversation.messages import NewMessage
 from persistence.conversation.sessions import NewSession
 from persistence.core.identity import SessionId
 from persistence_assembly import open_persistence, profile_scope
 
-home = Path(os.environ["KUNOMAX_HOME"])
+home = Path(os.environ["MAX_HOME"])
 repo = os.environ["SEED_REPO"]
-token = set_kunomax_home_override(home)
+token = set_max_home_override(home)
 try:
     with pdb.connect_closing() as conn:
         proj = pdb.create_project(conn, name="Alpha Workspace", folders=[repo])
@@ -95,9 +95,9 @@ try:
     finally:
         conn.close()
 finally:
-    reset_kunomax_home_override(token)
+    reset_max_home_override(token)
 `
-  execFileSync(process.env.KUNOMAX_E2E_PYTHON || 'python3', ['-c', script], {
+  execFileSync(process.env.MAX_E2E_PYTHON || 'python3', ['-c', script], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env: { ...coreAppEnv(sandbox), SEED_REPO: repoDir },
@@ -125,11 +125,11 @@ async function openChatsSheet(page: Page): Promise<void> {
 async function setUiScale(page: Page, percent: number): Promise<void> {
   const expected = percent / 100
   const applied = await page.evaluate(async value => {
-    const zoom = (window as unknown as { kunomaxDesktop?: { zoom?: { setPercent?: (p: number) => void } } })
-      .kunomaxDesktop?.zoom
+    const zoom = (window as unknown as { maxDesktop?: { zoom?: { setPercent?: (p: number) => void } } })
+      .maxDesktop?.zoom
 
     if (typeof zoom?.setPercent !== 'function') {
-      throw new Error('window.kunomaxDesktop.zoom.setPercent is unavailable')
+      throw new Error('window.maxDesktop.zoom.setPercent is unavailable')
     }
 
     zoom.setPercent(value)
@@ -152,8 +152,8 @@ test('compact & touch Portal Chats sheet fits under UI scale, avoids collisions,
 
   await withWebapp('webapp-mobile-compact-chats-sidebar', async (sandbox, _provider, browser) => {
     seedMobileSidebarData(sandbox, path.join(sandbox.root, 'alpha-workspace'))
-    seedUiPreferences(sandbox.kunomaxHome, {
-      'kunomax.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN)
+    seedUiPreferences(sandbox.maxHome, {
+      'max.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN)
     })
 
     const context = await browser.newContext({
@@ -165,8 +165,8 @@ test('compact & touch Portal Chats sheet fits under UI scale, avoids collisions,
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
-      localStorage.setItem('kunomax.desktop.unreadFinishedSessions', JSON.stringify({ default: ['mobile-chat-002'] }))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max.desktop.unreadFinishedSessions', JSON.stringify({ default: ['mobile-chat-002'] }))
     })
 
     const page = await context.newPage()
@@ -377,7 +377,7 @@ test('compact & touch Portal Chats sheet fits under UI scale, avoids collisions,
     })
 
     await desktopContext.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const desktopPage = await desktopContext.newPage()

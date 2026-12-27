@@ -1,9 +1,9 @@
 import { useStore } from '@nanostores/react'
 import { useEffect, useState } from 'react'
 
-import { capabilityScoped, getApiRequestConnection, kunomaxApi } from '@/api/client'
-import type { SessionInfo, SessionSearchResponse } from '@/kunomax'
-import { CANONICAL_CHAT_TITLE } from '@/plugins/kunomax-bots/canonical-chat'
+import { capabilityScoped, getApiRequestConnection, maxApi } from '@/api/client'
+import type { SessionInfo, SessionSearchResponse } from '@/max'
+import { CANONICAL_CHAT_TITLE } from '@/plugins/max-bots/canonical-chat'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $profiles } from '@/store/profile'
 
@@ -102,7 +102,7 @@ export function useSimplifiedSessionSearch(query: string) {
     const timer = window.setTimeout(async () => {
       const results = await Promise.allSettled(
         targets.map(async scope => {
-          const response = await kunomaxApi<SessionSearchResponse>({
+          const response = await maxApi<SessionSearchResponse>({
             ...capabilityScoped(scope),
             path: `/api/sessions/search?q=${encodeURIComponent(query)}&profile=${encodeURIComponent(scope.profile)}`
           })

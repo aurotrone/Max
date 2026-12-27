@@ -1,6 +1,6 @@
 import { mainChatOccupied } from '@/app/open-session'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { supportsBrowserDraftUrl } from '@/lib/browser-session-url'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
 import { clearPendingPortalProjectNewChat } from '@/store/portal-projects'

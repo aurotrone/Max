@@ -107,9 +107,9 @@ describe("reloadForChunkLoadError", () => {
 describe("entryFromIndexHtml", () => {
   it("resolves the built module entry, base path included", () => {
     const html =
-      '<script>window.__KUNOMAX_SESSION_TOKEN__="t";</script>' +
-      '<script type="module" crossorigin src="/kunomax/assets/index-Bx1.js"></script>';
-    expect(entryFromIndexHtml(html, "https://host/kunomax/sessions")).toBe("https://host/kunomax/assets/index-Bx1.js");
+      '<script>window.__MAX_SESSION_TOKEN__="t";</script>' +
+      '<script type="module" crossorigin src="/max/assets/index-Bx1.js"></script>';
+    expect(entryFromIndexHtml(html, "https://host/max/sessions")).toBe("https://host/max/assets/index-Bx1.js");
     expect(entryFromIndexHtml("<p>gateway error</p>", "https://host/")).toBeNull();
   });
 });

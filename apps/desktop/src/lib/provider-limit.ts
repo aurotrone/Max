@@ -1,4 +1,4 @@
-import type { ModelOptionProvider, ProviderLimit, ProviderUsageAccount, ProviderUsageWindow } from '@kunomax/shared'
+import type { ModelOptionProvider, ProviderLimit, ProviderUsageAccount, ProviderUsageWindow } from '@max/shared'
 
 import { DAY, fmtClock, fmtDayTime, startOfLocalDay } from '@/lib/time'
 

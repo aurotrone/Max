@@ -118,7 +118,7 @@ describe('closeWorkspaceTab', () => {
     nextSessionTileForWorkspace.mockReturnValue('stored-mini')
     const navigate = vi.fn()
     vi.unstubAllGlobals()
-    window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    window.document.documentElement.dataset.maxDesktopHost = 'browser'
     window.history.replaceState(null, '', '/?profile=work#/stored-a')
 
     try {
@@ -127,7 +127,7 @@ describe('closeWorkspaceTab', () => {
       expect(navigate).toHaveBeenCalledWith('/stored-mini?connection=mini&profile=research')
       expect(window.location.search).toBe('')
     } finally {
-      delete window.document.documentElement.dataset.kunomaxDesktopHost
+      delete window.document.documentElement.dataset.maxDesktopHost
       window.history.replaceState(null, '', '/#/')
     }
   })

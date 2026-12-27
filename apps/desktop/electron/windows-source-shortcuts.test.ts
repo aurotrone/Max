@@ -11,21 +11,21 @@ import {
   type SourceShortcutRepairDeps
 } from './windows-source-shortcuts'
 
-const ROOT = 'C:\\Users\\u\\AppData\\Local\\kunomax\\kunomax-agent'
+const ROOT = 'C:\\Users\\u\\AppData\\Local\\max\\max-agent'
 const UNPACKED = `${ROOT}\\apps\\desktop\\release\\win-unpacked`
-const EXE = `${UNPACKED}\\Kunomax.exe`
+const EXE = `${UNPACKED}\\Max.exe`
 const DESKTOP = 'C:\\Users\\u\\Desktop'
 const PROGRAMS = 'C:\\Users\\u\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs'
 const ENV = { USERPROFILE: 'C:\\Users\\u', SystemRoot: 'C:\\Windows' }
-const FAMILY = 'KunomaxAgent.KunomaxBundled_e60prshbsznhj'
-const ACTIVATION_ARGS = `shell:AppsFolder\\${FAMILY}!KunomaxBundled`
+const FAMILY = 'MaxAgent.MaxBundled_e60prshbsznhj'
+const ACTIVATION_ARGS = `shell:AppsFolder\\${FAMILY}!MaxBundled`
 
 vi.mock('./updater/channel-native', () => ({
-  runChannelPowerShell: vi.fn(async () => ({ stdout: JSON.stringify({ familyName: FAMILY, appId: 'KunomaxBundled' }) }))
+  runChannelPowerShell: vi.fn(async () => ({ stdout: JSON.stringify({ familyName: FAMILY, appId: 'MaxBundled' }) }))
 }))
 
 // Exact shapes measured on the switched-over VM (Desktop uses %USERPROFILE%, Start Menu the exe dir).
-const desktopShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: ENV.USERPROFILE, description: 'Kunomax Agent' })
+const desktopShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: ENV.USERPROFILE, description: 'Max Agent' })
 const programsShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: UNPACKED, icon: `${UNPACKED}\\resources\\icon.ico` })
 
 function harness(
@@ -42,7 +42,7 @@ function harness(
   const writes: string[] = []
   const resolve = vi.fn(async () => ({
     familyName: FAMILY,
-    appId: 'KunomaxBundled',
+    appId: 'MaxBundled',
     desktopFolders: [DESKTOP],
     startMenuFolders: [PROGRAMS]
   }))
@@ -53,7 +53,7 @@ function harness(
     sourceRoot: ROOT,
     desktopFolders: [DESKTOP],
     startMenuFolders: [PROGRAMS],
-    prepareIcon: () => 'C:\\Users\\u\\AppData\\Roaming\\Kunomax\\Kunomax.ico',
+    prepareIcon: () => 'C:\\Users\\u\\AppData\\Roaming\\Max\\Max.ico',
     exists: candidate => candidate in files,
     readShortcutLink: candidate => {
       if (!(candidate in files)) {
@@ -94,23 +94,23 @@ describe('isInstallerSourceShortcut', () => {
       target: EXE,
       args: '',
       cwd: UNPACKED,
-      description: 'Kunomax',
+      description: 'Max',
       icon: '',
       iconIndex: 0,
-      appUserModelId: 'com.kunomaxagent.kunomax'
+      appUserModelId: 'com.maxagent.max'
     }
 
     expect(isInstallerSourceShortcut(stamped, ROOT, ENV)).toBe(true)
     expect(isInstallerSourceShortcut({ ...stamped, appUserModelId: 'com.example.custom' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...stamped, description: 'My Kunomax' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...stamped, description: 'My Max' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...stamped, args: '--profile work' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...stamped, target: 'D:\\dev\\kunomax-agent\\apps\\desktop\\release\\win-unpacked\\Kunomax.exe' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...stamped, target: 'D:\\dev\\max-agent\\apps\\desktop\\release\\win-unpacked\\Max.exe' }, ROOT, ENV)).toBe(false)
   })
 
   it('rejects custom arguments, other checkouts, foreign descriptions and AUMIDs', () => {
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), args: '--profile work' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: 'D:\\dev\\kunomax-agent\\apps\\desktop\\release\\win-unpacked\\Kunomax.exe' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...desktopShortcut(), description: 'My Kunomax' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: 'D:\\dev\\max-agent\\apps\\desktop\\release\\win-unpacked\\Max.exe' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...desktopShortcut(), description: 'My Max' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), appUserModelId: 'x!y' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), cwd: 'C:\\work' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), icon: 'C:\\icons\\custom.ico' }, ROOT, ENV)).toBe(false)
@@ -119,7 +119,7 @@ describe('isInstallerSourceShortcut', () => {
   it('accepts the ia32 and ARM64 unpacked folders install.ps1 can target, and nothing else', () => {
     for (const dir of ['win-ia32-unpacked', 'win-arm64-unpacked']) {
       const unpacked = `${ROOT}\\apps\\desktop\\release\\${dir}`
-      const exe = `${unpacked}\\Kunomax.exe`
+      const exe = `${unpacked}\\Max.exe`
 
       expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: exe }, ROOT, ENV)).toBe(true)
       expect(isInstallerSourceShortcut({ target: exe, args: '', cwd: unpacked, icon: `${unpacked}\\resources\\icon.ico` }, ROOT, ENV)).toBe(true)
@@ -128,15 +128,15 @@ describe('isInstallerSourceShortcut', () => {
     }
 
     for (const dir of ['win-x64-unpacked', 'win-arm64', 'win-arm64-unpacked-old', 'mac-arm64', 'win']) {
-      const exe = `${ROOT}\\apps\\desktop\\release\\${dir}\\Kunomax.exe`
+      const exe = `${ROOT}\\apps\\desktop\\release\\${dir}\\Max.exe`
 
       expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: exe }, ROOT, ENV)).toBe(false)
     }
   })
 })
 
-const DESKTOP_LNK = `${DESKTOP}\\Kunomax.lnk`
-const PROGRAMS_LNK = `${PROGRAMS}\\Kunomax.lnk`
+const DESKTOP_LNK = `${DESKTOP}\\Max.lnk`
+const PROGRAMS_LNK = `${PROGRAMS}\\Max.lnk`
 
 describe('repairSourceDesktopShortcuts', () => {
   it('removes the owned Start Menu shortcut and retargets the owned Desktop one (no versioned path)', async () => {
@@ -154,11 +154,11 @@ describe('repairSourceDesktopShortcuts', () => {
       target: 'C:\\Windows\\explorer.exe',
       args: ACTIVATION_ARGS,
       cwd: ENV.USERPROFILE,
-      description: 'Kunomax Agent',
-      icon: 'C:\\Users\\u\\AppData\\Roaming\\Kunomax\\Kunomax.ico',
+      description: 'Max Agent',
+      icon: 'C:\\Users\\u\\AppData\\Roaming\\Max\\Max.ico',
       iconIndex: 0
     })
-    expect(JSON.stringify(h.files[DESKTOP_LNK])).not.toMatch(/WindowsApps|kunomax-agent/i)
+    expect(JSON.stringify(h.files[DESKTOP_LNK])).not.toMatch(/WindowsApps|max-agent/i)
     expect(h.logs.join('\n')).toMatch(/removed source Start Menu shortcut .*package provides its own Start Menu entry/)
   })
 
@@ -183,7 +183,7 @@ describe('repairSourceDesktopShortcuts', () => {
   it('fails the Desktop retarget if the written shortcut reads back with an AppUserModelID', async () => {
     const h = harness({ [DESKTOP_LNK]: desktopShortcut() })
     h.deps.writeShortcutLink = (candidate, _op, options) => {
-      h.files[candidate] = { ...options, appUserModelId: `${FAMILY}!KunomaxBundled` }
+      h.files[candidate] = { ...options, appUserModelId: `${FAMILY}!MaxBundled` }
 
       return true
     }
@@ -200,10 +200,10 @@ describe('repairSourceDesktopShortcuts', () => {
       target: EXE,
       args: '',
       cwd: UNPACKED,
-      description: 'Kunomax',
+      description: 'Max',
       icon: '',
       iconIndex: 0,
-      appUserModelId: 'com.kunomaxagent.kunomax'
+      appUserModelId: 'com.maxagent.max'
     }
 
     const h = harness({ [PROGRAMS_LNK]: stamped })
@@ -266,7 +266,7 @@ describe('repairSourceDesktopShortcuts', () => {
   })
 
   it('does nothing without a current migrated source root', async () => {
-    for (const sourceRoot of [null, '', 'relative\\kunomax-agent', '/home/u/kunomax-agent']) {
+    for (const sourceRoot of [null, '', 'relative\\max-agent', '/home/u/max-agent']) {
       const h = harness({ [DESKTOP_LNK]: desktopShortcut(), [PROGRAMS_LNK]: programsShortcut() }, { sourceRoot })
       const result = await repairSourceDesktopShortcuts(h.deps)
 
@@ -279,8 +279,8 @@ describe('repairSourceDesktopShortcuts', () => {
   it('hands off ARM64 installer shortcuts', async () => {
     const unpacked = `${ROOT}\\apps\\desktop\\release\\win-arm64-unpacked`
     const h = harness({
-      [DESKTOP_LNK]: { ...desktopShortcut(), target: `${unpacked}\\Kunomax.exe` },
-      [PROGRAMS_LNK]: { target: `${unpacked}\\Kunomax.exe`, args: '', cwd: unpacked, icon: `${unpacked}\\resources\\icon.ico` }
+      [DESKTOP_LNK]: { ...desktopShortcut(), target: `${unpacked}\\Max.exe` },
+      [PROGRAMS_LNK]: { target: `${unpacked}\\Max.exe`, args: '', cwd: unpacked, icon: `${unpacked}\\resources\\icon.ico` }
     })
     const result = await repairSourceDesktopShortcuts(h.deps)
 
@@ -309,7 +309,7 @@ describe('repairSourceDesktopShortcuts', () => {
   })
 
   it('keeps an unowned Desktop shortcut (never rewritten) while removing the owned Start Menu one', async () => {
-    const other = { ...desktopShortcut(), target: 'D:\\dev\\kunomax-agent\\apps\\desktop\\release\\win-unpacked\\Kunomax.exe' }
+    const other = { ...desktopShortcut(), target: 'D:\\dev\\max-agent\\apps\\desktop\\release\\win-unpacked\\Max.exe' }
     const h = harness({ [DESKTOP_LNK]: other, [PROGRAMS_LNK]: programsShortcut() })
     const result = await repairSourceDesktopShortcuts(h.deps)
 
@@ -319,7 +319,7 @@ describe('repairSourceDesktopShortcuts', () => {
   })
 
   it('leaves both unowned shortcuts untouched', async () => {
-    const desktopCustom = { ...desktopShortcut(), description: 'My Kunomax' }
+    const desktopCustom = { ...desktopShortcut(), description: 'My Max' }
     const programsCustom = { ...programsShortcut(), appUserModelId: 'com.example.custom' }
     const removeShortcut = vi.fn()
     const h = harness({ [DESKTOP_LNK]: desktopCustom, [PROGRAMS_LNK]: programsCustom }, { removeShortcut })
@@ -354,7 +354,7 @@ describe('repairSourceDesktopShortcuts', () => {
   it('rejects a malformed activation identity instead of guessing', async () => {
     const h = harness(
       { [DESKTOP_LNK]: desktopShortcut(), [PROGRAMS_LNK]: programsShortcut() },
-      { resolveActivation: async () => ({ familyName: 'KunomaxAgent.KunomaxBundled_2026.1.0.0_x64__e60prshbsznhj', appId: 'KunomaxBundled' }) }
+      { resolveActivation: async () => ({ familyName: 'MaxAgent.MaxBundled_2026.1.0.0_x64__e60prshbsznhj', appId: 'MaxBundled' }) }
     )
 
     expect((await repairSourceDesktopShortcuts(h.deps)).status).toBe('unsupported')
@@ -365,12 +365,12 @@ describe('repairSourceDesktopShortcuts', () => {
   it('hands off shell-reported UNC shortcuts without probing malformed folders', async () => {
     const desktop = String.raw`\\server\Desktop$`
     const programs = String.raw`\\server\profiles\u\Start Menu\Programs`
-    const link = `${desktop}\\Kunomax.lnk`
-    const menu = `${programs}\\Kunomax.lnk`
+    const link = `${desktop}\\Max.lnk`
+    const menu = `${programs}\\Max.lnk`
     const h = harness({ [link]: desktopShortcut(), [menu]: programsShortcut() }, { desktopFolders: [], startMenuFolders: [] })
     h.resolve.mockResolvedValue({
       familyName: FAMILY,
-      appId: 'KunomaxBundled',
+      appId: 'MaxBundled',
       desktopFolders: [desktop, '\\\\', '\\\\server', '\\\\server\\', '\\\\server\\\\Desktop'],
       startMenuFolders: [programs, '\\\\.\\C:\\Programs', '\\\\server\\..\\Programs']
     })
@@ -392,13 +392,13 @@ describe('repairSourceDesktopShortcuts', () => {
     const h = harness(
       {
         [PROGRAMS_LNK]: programsShortcut(),
-        [`${redirectedDesktop}\\Kunomax.lnk`]: desktopShortcut(),
-        [`${redirectedProgramsDrive}\\Kunomax.lnk`]: programsShortcut()
+        [`${redirectedDesktop}\\Max.lnk`]: desktopShortcut(),
+        [`${redirectedProgramsDrive}\\Max.lnk`]: programsShortcut()
       },
       {
         resolveActivation: async () => ({
           familyName: FAMILY,
-          appId: 'KunomaxBundled',
+          appId: 'MaxBundled',
           desktopFolders: [redirectedDesktop],
           startMenuFolders: [redirectedProgramsDrive, redirectedPrograms]
         })
@@ -406,9 +406,9 @@ describe('repairSourceDesktopShortcuts', () => {
     )
     const result = await repairSourceDesktopShortcuts(h.deps)
 
-    expect(result.retargeted).toEqual([`${redirectedDesktop}\\Kunomax.lnk`])
-    expect(result.removed.sort()).toEqual([PROGRAMS_LNK, `${redirectedProgramsDrive}\\Kunomax.lnk`].sort())
-    expect(h.writes).toEqual([`${redirectedDesktop}\\Kunomax.lnk`])
+    expect(result.retargeted).toEqual([`${redirectedDesktop}\\Max.lnk`])
+    expect(result.removed.sort()).toEqual([PROGRAMS_LNK, `${redirectedProgramsDrive}\\Max.lnk`].sort())
+    expect(h.writes).toEqual([`${redirectedDesktop}\\Max.lnk`])
   })
 
   it('treats a folder listed as both Desktop and Start Menu as Start Menu (never stamps a wrapper there)', async () => {
@@ -443,13 +443,13 @@ describe('repairSourceDesktopShortcuts', () => {
     const redirectedPrograms = 'E:\\P'
     const h = harness(
       {
-        [`${oneDriveDesktop}\\Kunomax.lnk`]: desktopShortcut(),
-        [`${redirectedPrograms}\\Kunomax.lnk`]: programsShortcut()
+        [`${oneDriveDesktop}\\Max.lnk`]: desktopShortcut(),
+        [`${redirectedPrograms}\\Max.lnk`]: programsShortcut()
       },
       {
         resolveActivation: vi.fn(async () => ({
           familyName: FAMILY,
-          appId: 'KunomaxBundled',
+          appId: 'MaxBundled',
           desktopFolders: [oneDriveDesktop],
           startMenuFolders: [redirectedPrograms]
         }))
@@ -460,12 +460,12 @@ describe('repairSourceDesktopShortcuts', () => {
     expect(h.deps.resolveActivation).toHaveBeenCalledTimes(1)
     expect(result).toMatchObject({
       status: 'repaired',
-      retargeted: [`${oneDriveDesktop}\\Kunomax.lnk`],
-      removed: [`${redirectedPrograms}\\Kunomax.lnk`],
+      retargeted: [`${oneDriveDesktop}\\Max.lnk`],
+      removed: [`${redirectedPrograms}\\Max.lnk`],
       failed: []
     })
-    expect(`${redirectedPrograms}\\Kunomax.lnk` in h.files).toBe(false)
-    expect(h.files[`${oneDriveDesktop}\\Kunomax.lnk`]).toMatchObject({ args: ACTIVATION_ARGS })
+    expect(`${redirectedPrograms}\\Max.lnk` in h.files).toBe(false)
+    expect(h.files[`${oneDriveDesktop}\\Max.lnk`]).toMatchObject({ args: ACTIVATION_ARGS })
   })
 
   it('reports none (not unsupported) when nothing is owned locally and the shell folders cannot be resolved', async () => {
@@ -528,8 +528,8 @@ describe('scheduleSourceShortcutRepair (launch gate)', () => {
     vi.stubEnv('SystemRoot', ENV.SystemRoot)
     vi.stubEnv('USERPROFILE', ENV.USERPROFILE)
     const links: Record<string, ShortcutDetails> = {
-      [`${DESKTOP}\\Kunomax.lnk`]: desktopShortcut(),
-      [`${PROGRAMS}\\Kunomax.lnk`]: programsShortcut()
+      [`${DESKTOP}\\Max.lnk`]: desktopShortcut(),
+      [`${PROGRAMS}\\Max.lnk`]: programsShortcut()
     }
     const realExists = fs.existsSync
     vi.spyOn(fs, 'existsSync').mockImplementation(candidate => String(candidate) in links || realExists(candidate))
@@ -549,7 +549,7 @@ describe('scheduleSourceShortcutRepair (launch gate)', () => {
       log: () => undefined
     } as unknown as BundleLaunchGuardsDeps
 
-    await scheduleSourceShortcutRepair(deps, result, 'C:\\Users\\u\\AppData\\Roaming\\Kunomax')
+    await scheduleSourceShortcutRepair(deps, result, 'C:\\Users\\u\\AppData\\Roaming\\Max')
 
     return {
       writes: writeShortcutLink.mock.calls.map(call => call[0]),

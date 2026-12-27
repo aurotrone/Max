@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
-import { host, queryClient } from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
+import { host, queryClient } from '@max/plugin-sdk'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { $botMeta, $lastRoster } from './data'
@@ -8,8 +8,8 @@ import type * as ProfileOps from './profile-ops'
 import { startRosterPublisher } from './roster-publisher'
 import { $botSections, moveBotsToSection } from './user-sections'
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   return {
     ...sdk,
@@ -41,8 +41,8 @@ function sharedGateway() {
   let union: Meta | null = null
   const row = (meta: Meta) => ({
     name: 'ada',
-    ui_meta: { 'kunomax-bots': structuredClone(meta) },
-    ui_meta_revisions: { 'kunomax-bots': gateway.revision }
+    ui_meta: { 'max-bots': structuredClone(meta) },
+    ui_meta_revisions: { 'max-bots': gateway.revision }
   })
 
   vi.mocked(host.request).mockImplementation(async () => ({ profiles: [{ name: 'default' }] }) as never)
@@ -61,7 +61,7 @@ function sharedGateway() {
             connectionId: 'lab',
             connectionKind: 'remote',
             profile: 'stray',
-            profileMetadata: { ui_meta: { 'kunomax-bots': { sectionId: 'missing' } } }
+            profileMetadata: { ui_meta: { 'max-bots': { sectionId: 'missing' } } }
           }
         ],
         sources: [{ connectionId: 'lab', reachable: true }]
@@ -73,7 +73,7 @@ function sharedGateway() {
     }
 
     if (method === 'profiles.configure') {
-      const next = (params as { ui_meta: Record<string, Meta> }).ui_meta['kunomax-bots']!
+      const next = (params as { ui_meta: Record<string, Meta> }).ui_meta['max-bots']!
       gateway.writes.push(`${gateway.desktop} ${next.sectionId}/${next.sectionName}`)
       gateway.meta = structuredClone(next)
       gateway.revision++

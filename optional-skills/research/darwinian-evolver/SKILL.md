@@ -2,11 +2,11 @@
 name: darwinian-evolver
 description: Evolve prompts/regex/SQL/code with Imbue's evolution loop.
 version: 0.1.0
-author: Bihruze (Asahi0x), Kunomax Agent
+author: Bihruze (Asahi0x), Max Agent
 license: MIT
 platforms: [linux, macos]
 metadata:
-  kunomax:
+  max:
     tags: [evolution, optimization, prompt-engineering, research]
     related_skills: [arxiv, jupyter-notebook]
 ---
@@ -23,7 +23,7 @@ and drives the loop via the upstream CLI or a small custom Python driver.
 
 **License:** the upstream tool is **AGPL-3.0**. The skill ONLY ever invokes it
 via the upstream CLI or a `subprocess`/`uv run` call (mere aggregation). Do NOT
-import upstream classes into Kunomax itself.
+import upstream classes into Max itself.
 
 ## When to Use
 
@@ -55,7 +55,7 @@ hardcodes Anthropic and needs `ANTHROPIC_API_KEY`.
 Run via the `terminal` tool:
 
 ```bash
-mkdir -p ~/.kunomax/cache/darwinian-evolver && cd ~/.kunomax/cache/darwinian-evolver
+mkdir -p ~/.max/cache/darwinian-evolver && cd ~/.max/cache/darwinian-evolver
 [ -d darwinian_evolver ] || git clone --depth 1 https://github.com/imbue-ai/darwinian_evolver.git
 cd darwinian_evolver && uv sync
 ```
@@ -63,7 +63,7 @@ cd darwinian_evolver && uv sync
 Verify:
 
 ```bash
-cd ~/.kunomax/cache/darwinian-evolver/darwinian_evolver \
+cd ~/.max/cache/darwinian-evolver/darwinian_evolver \
   && uv run darwinian_evolver --help | head -5
 ```
 
@@ -72,19 +72,19 @@ cd ~/.kunomax/cache/darwinian-evolver/darwinian_evolver \
 Tiny smoke test (requires `ANTHROPIC_API_KEY`):
 
 ```bash
-cd ~/.kunomax/cache/darwinian-evolver/darwinian_evolver
+cd ~/.max/cache/darwinian-evolver/darwinian_evolver
 uv run darwinian_evolver parrot \
   --num_iterations 2 \
   --num_parents_per_iteration 2 \
   --mutator_concurrency 2 --evaluator_concurrency 2 \
-  --output_dir ~/.kunomax/cache/scratch/parrot_demo
+  --output_dir ~/.max/cache/scratch/parrot_demo
 ```
 
 Outputs:
-- `~/.kunomax/cache/scratch/parrot_demo/snapshots/iteration_N.pkl` — pickled population per iteration
-- `~/.kunomax/cache/scratch/parrot_demo/<jsonl>` — per-iteration JSON log (path printed at end)
+- `~/.max/cache/scratch/parrot_demo/snapshots/iteration_N.pkl` — pickled population per iteration
+- `~/.max/cache/scratch/parrot_demo/<jsonl>` — per-iteration JSON log (path printed at end)
 
-Open `~/.kunomax/cache/darwinian-evolver/darwinian_evolver/darwinian_evolver/lineage_visualizer.html`
+Open `~/.max/cache/darwinian-evolver/darwinian_evolver/darwinian_evolver/lineage_visualizer.html`
 in a browser and load the JSON log to see the evolutionary tree.
 
 ## Quick Start — OpenRouter Driver (No Anthropic Key)
@@ -94,21 +94,21 @@ LLM call goes through OpenRouter so any provider works.
 
 ```bash
 # From wherever the skill is installed:
-SKILL_DIR=~/.kunomax/skills/research/darwinian-evolver
-DE_DIR=~/.kunomax/cache/darwinian-evolver/darwinian_evolver
+SKILL_DIR=~/.max/skills/research/darwinian-evolver
+DE_DIR=~/.max/cache/darwinian-evolver/darwinian_evolver
 
 cd "$DE_DIR" && \
   EVOLVER_MODEL='openai/gpt-4o-mini' \
   uv run --with openai python "$SKILL_DIR/scripts/parrot_openrouter.py" \
     --num_iterations 3 --num_parents_per_iteration 2 \
-    --output_dir ~/.kunomax/cache/scratch/parrot_or
+    --output_dir ~/.max/cache/scratch/parrot_or
 ```
 
 Inspect the result with `scripts/show_snapshot.py`:
 
 ```bash
 uv run --with openai python "$SKILL_DIR/scripts/show_snapshot.py" \
-  ~/.kunomax/cache/scratch/parrot_or/snapshots/iteration_3.pkl
+  ~/.max/cache/scratch/parrot_or/snapshots/iteration_3.pkl
 ```
 
 Expected output: 7 evolved prompt templates ranked by score, with the best
@@ -174,8 +174,8 @@ shipped `scripts/parrot_openrouter.py` is the reference.
 6. **CLI is hardcoded to Anthropic.** `uv run darwinian_evolver <problem>`
    reaches for `ANTHROPIC_API_KEY` and uses Claude Sonnet. To use any other
    provider, write a driver like `parrot_openrouter.py`.
-7. **AGPL.** Never `from darwinian_evolver import ...` inside Kunomax core.
-   Custom driver scripts under `~/.kunomax/skills/...` are user-side and fine.
+7. **AGPL.** Never `from darwinian_evolver import ...` inside Max core.
+   Custom driver scripts under `~/.max/skills/...` are user-side and fine.
 8. **No PyPI package.** `pip install darwinian-evolver` will pull the wrong
    thing. Always install from the GitHub repo.
 
@@ -184,7 +184,7 @@ shipped `scripts/parrot_openrouter.py` is the reference.
 After install + a parrot run, exit code 0 from this is sufficient:
 
 ```bash
-DE_DIR=~/.kunomax/cache/darwinian-evolver/darwinian_evolver
+DE_DIR=~/.max/cache/darwinian-evolver/darwinian_evolver
 ls "$DE_DIR/darwinian_evolver/lineage_visualizer.html" >/dev/null && \
 cd "$DE_DIR" && uv run darwinian_evolver --help >/dev/null && \
 echo "darwinian-evolver: OK"

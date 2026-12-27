@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { sessionMatchesSearch } from './session-search'
 
 function makeSession(overrides: Partial<SessionInfo> = {}): SessionInfo {
   return {
     archived: false,
-    cwd: '/home/user/projects/kunomax-agent',
+    cwd: '/home/user/projects/max-agent',
     ended_at: null,
     id: '20260603_090200_abcd12',
     input_tokens: 0,
@@ -49,7 +49,7 @@ describe('sessionMatchesSearch', () => {
 
     expect(sessionMatchesSearch(session, 'desktop search')).toBe(true)
     expect(sessionMatchesSearch(session, 'session search')).toBe(true)
-    expect(sessionMatchesSearch(session, 'kunomax-agent')).toBe(true)
+    expect(sessionMatchesSearch(session, 'max-agent')).toBe(true)
   })
 
   it('matches sessions by git branch', () => {

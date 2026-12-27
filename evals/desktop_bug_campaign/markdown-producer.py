@@ -13,9 +13,9 @@ output = Path(sys.argv[1])
 with tempfile.TemporaryDirectory(prefix="markdown-producer-") as temporary:
     home = Path(temporary)
     for key in list(os.environ):
-        if key.startswith("KUNOMAX_") or key.endswith(("_API_KEY", "_TOKEN")):
+        if key.startswith("MAX_") or key.endswith(("_API_KEY", "_TOKEN")):
             os.environ.pop(key, None)
-    os.environ.update(HOME=str(home), KUNOMAX_HOME=str(home / ".kunomax"))
+    os.environ.update(HOME=str(home), MAX_HOME=str(home / ".max"))
     from cron.jobs import create_job, save_job_output
     from gateway.config import PlatformConfig
     from gateway.platforms.api_server import APIServerAdapter

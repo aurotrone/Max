@@ -16,7 +16,7 @@ function logSsh(log: string) {
 }
 
 test('scrapeReadyPort explains a missing remote profile', async () => {
-  const ssh = logSsh("Error: Profile 'operator' does not exist. Create it with: kunomax profile create operator\n")
+  const ssh = logSsh("Error: Profile 'operator' does not exist. Create it with: max profile create operator\n")
 
   await assert.rejects(
     () =>
@@ -27,8 +27,8 @@ test('scrapeReadyPort explains a missing remote profile', async () => {
     (err: any) => {
       assert.equal(err.kind, 'remote-profile-missing')
       assert.equal(err.profile, 'operator')
-      assert.match(err.message, /remote Kunomax profile 'operator' does not exist/)
-      assert.match(err.message, /kunomax profile create operator/)
+      assert.match(err.message, /remote Max profile 'operator' does not exist/)
+      assert.match(err.message, /max profile create operator/)
 
       return true
     }

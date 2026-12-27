@@ -9,7 +9,7 @@ describe('useTerminalFontController', () => {
   afterEach(() => {
     setTerminalFontFamilyFromConfig('')
     window.document.documentElement.style.removeProperty('--browser-ui-scale')
-    delete (window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop
+    delete (window as unknown as { maxDesktop?: unknown }).maxDesktop
     vi.restoreAllMocks()
   })
 
@@ -45,7 +45,7 @@ describe('useTerminalFontController', () => {
 
   it('scales fontSize and refits when Webapp UI scale changes, while staying a no-op when scale is 1', async () => {
     let onZoomChanged: (() => void) | null = null
-    ;(window as unknown as { kunomaxDesktop: unknown }).kunomaxDesktop = {
+    ;(window as unknown as { maxDesktop: unknown }).maxDesktop = {
       zoom: {
         onChanged: vi.fn((callback: () => void) => {
           onZoomChanged = callback

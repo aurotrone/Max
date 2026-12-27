@@ -4,7 +4,7 @@
  * Pure, electron-free helpers for the desktop's multi-connection registry —
  * the v2 successor to the single global `mode` + `remote` block in
  * connection.json. The registry is a named list of agent SOURCES (local
- * runtime, remote gateways, Kunomax Cloud instances, SSH hosts) that are all
+ * runtime, remote gateways, Max Cloud instances, SSH hosts) that are all
  * registered at once; routing/pooling changes that consume the registry land
  * separately, so this module is deliberately storage-shaped, not
  * transport-shaped.
@@ -27,8 +27,8 @@
  * these into the IPC layer and owns file I/O + secret encryption.
  */
 
-// Relative, not `@kunomax/shared`: esbuild bundles electron/ without tsconfig paths.
-import { KUNOMAX_CLOUD_MANAGED, isKunomaxCloudUrl } from '../../shared/src/kunomax-cloud'
+// Relative, not `@max/shared`: esbuild bundles electron/ without tsconfig paths.
+import { MAX_CLOUD_MANAGED, isMaxCloudUrl } from '../../shared/src/max-cloud'
 
 import {
   cloudMachineLink,
@@ -83,7 +83,7 @@ export interface RegistryConnection {
   user?: string
   port?: number
   keyPath?: string
-  remoteKunomaxPath?: string
+  remoteMaxPath?: string
   remoteProfile?: string
   agentExec?: boolean
   /** ssh: adopted served-token envelopes keyed by SSH ownership id. Each
@@ -91,7 +91,7 @@ export interface RegistryConnection {
    * fingerprint, so one shared `token` made every reconnect reap the other
    * profile's live serve (#142454). `token` stays the legacy fallback. */
   ownerTokens?: Record<string, unknown>
-  /** Kunomax Cloud machine sync (the gateway's, kunomax_cli/gateway_connections.py): the account
+  /** Max Cloud machine sync (the gateway's, max_cli/gateway_connections.py): the account
    *  (`${sub}:${org}`) and portal machine id this row stands for. Routing hints only; a
    *  bearer's audience still comes from that account's listing (cloud-gateway-machines.ts). */
   cloudAccountId?: string
@@ -263,7 +263,7 @@ export function agentHandle(profile: string, connectionLabel: string, duplicated
  * profile names).
  *
  * NOTE: the renderer's socket registry uses the twin implementation in
- * apps/shared/src/backend-scope.ts (`@kunomax/shared`) — tsconfig project
+ * apps/shared/src/backend-scope.ts (`@max/shared`) — tsconfig project
  * boundaries prevent a single physical module here. The two are pinned
  * byte-identical by the cross-copy contract test in
  * connection-registry.test.ts; change BOTH or that test fails.
@@ -317,7 +317,7 @@ export interface ResolvedConnectionSshDescriptor {
   host?: string
   keyPath?: string
   port?: number
-  remoteKunomaxPath?: string
+  remoteMaxPath?: string
   remoteProfile?: string
   user?: string
 }
@@ -516,7 +516,7 @@ export async function reuseMatchingPrimarySshBackend({
     !sourceFingerprint ||
     !activeSsh ||
     sourceFingerprint !== String(activeSsh.effectiveConfigFingerprint || '').trim() ||
-    String(source.remoteKunomaxPath || '').trim() !== String(activeSsh.remoteKunomaxPath || '').trim() ||
+    String(source.remoteMaxPath || '').trim() !== String(activeSsh.remoteMaxPath || '').trim() ||
     rootProfile(source.remoteProfile) !== rootProfile(activeSsh.remoteProfile)
   ) {
     return null
@@ -613,7 +613,7 @@ function normalizedSshTarget(route: { host?: unknown; port?: unknown; user?: unk
  * route's REMOTE descriptor — so the forced-local child pools under the
  * `conn:local::<profile>` form instead (colons are invalid in profile names,
  * so it cannot collide). A concrete named profile that does not exist on
- * this machine is refused instead of spawned. `default` is `$KUNOMAX_HOME`
+ * this machine is refused instead of spawned. `default` is `$MAX_HOME`
  * itself, so it always exists here and is never refused. A per-profile
  * remote override still delegates to the legacy profile route.
  */
@@ -630,7 +630,7 @@ export function resolveRegistryLocalRoute(
   const profileKey = raw || 'default'
   const concrete = raw.length > 0
 
-  // The Kunomax auth host (the local gateway that mints Kunomax Cloud passes) is THIS machine's default
+  // The Max auth host (the local gateway that mints Max Cloud passes) is THIS machine's default
   // profile, always: a remote override saved for it, or a remote primary, must not route it there.
   // Delegating would follow the primary's route, which for a Cloud primary is the very boot waiting
   // on this pass.
@@ -654,7 +654,7 @@ export function resolveRegistryLocalRoute(
     // A concrete named profile that does not exist on this machine is
     // remote-only. Spawning it locally is the #90477 loop, so refuse. An
     // unprofiled call is enumeration, not a dial. `default` lives at
-    // $KUNOMAX_HOME, not profiles/default, so This device -> default always
+    // $MAX_HOME, not profiles/default, so This device -> default always
     // force-locals. A profile that exists locally still force-locals so
     // "This device" does not dial the remote.
     if (concrete && profileKey !== 'default' && opts.localProfileExists === false) {
@@ -751,7 +751,7 @@ export interface RosterAgent {
  * device is clickable; never-seen remote sources stay empty (no seed) since
  * an unreachable URL is not evidence a backend exists there.
  */
-/** The kind the roster treats a source as: a row with the machine link is a Kunomax Cloud machine
+/** The kind the roster treats a source as: a row with the machine link is a Max Cloud machine
  *  (deferred while asleep, seeded as connect-on-demand), whatever kind it was saved with. */
 export function rosterSourceKind(
   connection: Pick<RegistryConnection, 'cloudAccountId' | 'cloudMachineId' | 'kind'>
@@ -776,13 +776,13 @@ export function rememberSshEnumeration(
     return { profiles: cached, error: enumeration.error }
   }
 
-  // An undialed ssh box, or a sleeping Kunomax Cloud machine never enumerated yet.
+  // An undialed ssh box, or a sleeping Max Cloud machine never enumerated yet.
   if ((kind === 'ssh' || kind === 'cloud') && enumeration.error === 'connect-on-demand') {
     return { profiles: ['default'], error: 'connect-on-demand' }
   }
 
-  // A Kunomax Cloud machine is the account's, listed by the portal: it never leaves the roster. One
-  // that could not be enumerated yet (its pass refused to this Kunomax login, a failed read) keeps its
+  // A Max Cloud machine is the account's, listed by the portal: it never leaves the roster. One
+  // that could not be enumerated yet (its pass refused to this Max login, a failed read) keeps its
   // default agent with the reason, so the user's click is what retries and meets the sign-in prompt.
   if (kind === 'cloud') {
     return { profiles: ['default'], error: enumeration.error }
@@ -813,7 +813,7 @@ export function shouldRetrySshInventory(
 
 const PROFILE_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/
 
-/** Turn `ls ~/.kunomax/profiles` output into roster names. Always includes
+/** Turn `ls ~/.max/profiles` output into roster names. Always includes
  *  `default`. Drops rollback snapshots and junk lines. */
 export function parseRemoteProfileListing(text: string): string[] {
   const names = new Set<string>(['default'])
@@ -986,18 +986,18 @@ function pickCanonicalConnection<T extends { connection: RegistryConnection; ord
 export interface UpdateEligibility {
   eligible: boolean
   /** Present when not eligible: 'cloud-managed' (platform updates it). */
-  reason?: typeof KUNOMAX_CLOUD_MANAGED
+  reason?: typeof MAX_CLOUD_MANAGED
 }
 
 /**
- * Whether "Update all instances" may drive this connection. Kunomax Cloud
- * instances are platform-managed — we never run `kunomax update` against them,
+ * Whether "Update all instances" may drive this connection. Max Cloud
+ * instances are platform-managed — we never run `max update` against them,
  * including one saved as a plain URL remote. Local, remote, and ssh sources
  * are all eligible (reachability and busy checks happen at dispatch time).
  */
 export function updateEligibility(connection: RegistryConnection): UpdateEligibility {
-  if (connection.kind === 'cloud' || cloudMachineLink(connection) !== null || isKunomaxCloudUrl(connection.url)) {
-    return { eligible: false, reason: KUNOMAX_CLOUD_MANAGED }
+  if (connection.kind === 'cloud' || cloudMachineLink(connection) !== null || isMaxCloudUrl(connection.url)) {
+    return { eligible: false, reason: MAX_CLOUD_MANAGED }
   }
 
   return { eligible: true }
@@ -1066,7 +1066,7 @@ export interface ConnectionInput {
   user?: string
   port?: number | string
   keyPath?: string
-  remoteKunomaxPath?: string
+  remoteMaxPath?: string
   remoteProfile?: string
   agentExec?: boolean
 }
@@ -1078,7 +1078,7 @@ export interface ConnectionInput {
  * edit and that entry is excluded from the label-collision check.
  */
 /**
- * Auth mode a stored remote-shaped entry actually uses. A Kunomax Cloud gateway
+ * Auth mode a stored remote-shaped entry actually uses. A Max Cloud gateway
  * signs in through its OAuth session and never keeps a pasted token (the save
  * path drops one), so a cloud entry on token auth with no token has no
  * credential at all and Test can only fail (#89529). Read it as oauth; a cloud
@@ -1136,7 +1136,7 @@ export function normalizeConnectionInput(input: ConnectionInput, registry: Conne
       user: input.user,
       port: input.port,
       keyPath: input.keyPath,
-      remoteKunomaxPath: input.remoteKunomaxPath,
+      remoteMaxPath: input.remoteMaxPath,
       remoteProfile: input.remoteProfile
     })
 
@@ -1200,7 +1200,7 @@ export function normalizeConnectionInput(input: ConnectionInput, registry: Conne
     // Extra gateway headers (access-proxy credentials) apply to any
     // remote-shaped entry regardless of auth mode — Cloudflare Access sits in
     // front of both token- and OAuth-gated gateways. Normalization drops
-    // transport-/Kunomax-managed names; an empty result stores nothing.
+    // transport-/Max-managed names; an empty result stores nothing.
     if (input.headers !== undefined) {
       const headers = normalizeRemoteHeaders(input.headers)
 
@@ -1232,7 +1232,7 @@ export function normalizeConnectionInput(input: ConnectionInput, registry: Conne
  * editor doesn't carry survive a save. Renaming a migrated cloud entry must
  * not drop its `org` (downstream update-fanout uses it to skip
  * platform-managed instances), and renaming an ssh entry must not drop
- * `remoteKunomaxPath`/`remoteProfile`. Only fields the payload explicitly
+ * `remoteMaxPath`/`remoteProfile`. Only fields the payload explicitly
  * carries (non-undefined) override; `token` is deliberately NOT merged here —
  * the caller owns secret handling.
  */
@@ -1262,7 +1262,7 @@ export function mergeConnectionInput(input: ConnectionInput, existing?: null | R
 
   inherit('host')
   inherit('keyPath')
-  inherit('remoteKunomaxPath')
+  inherit('remoteMaxPath')
   inherit('remoteProfile')
   inherit('agentExec')
   // Headers inherit like other dial fields: an edit payload that omits the
@@ -1305,7 +1305,7 @@ export function connectionDialFieldsChanged(before: RegistryConnection, after: R
     'user',
     'port',
     'keyPath',
-    'remoteKunomaxPath',
+    'remoteMaxPath',
     'remoteProfile'
   ]
 
@@ -1560,7 +1560,7 @@ export function migrateV1ToRegistry(v1: unknown): ConnectionRegistry {
     }
 
     const label = uniqueLabel(
-      hostLabelFromBaseUrl(url) || (kind === 'cloud' ? 'Kunomax Cloud' : 'Remote gateway'),
+      hostLabelFromBaseUrl(url) || (kind === 'cloud' ? 'Max Cloud' : 'Remote gateway'),
       connections.map(c => c.label)
     )
 
@@ -1792,7 +1792,7 @@ export function reconcileAppliedGlobalConnection(
 
   const kind: ConnectionKind = mode === 'cloud' ? 'cloud' : 'remote'
 
-  const hostLabel = hostLabelFromBaseUrl(url) || (kind === 'cloud' ? 'Kunomax Cloud' : 'Remote gateway')
+  const hostLabel = hostLabelFromBaseUrl(url) || (kind === 'cloud' ? 'Max Cloud' : 'Remote gateway')
   const name = kind === 'cloud' ? String(block.name ?? existing?.name ?? '').trim() : ''
 
   const label =
@@ -1884,7 +1884,7 @@ export function reconcileRegistryDrift(
       //
       // Known by target is not enough, though: the router tags the live
       // window by the FULL route identity (matchingConnectionId also compares
-      // keyPath, remoteKunomaxPath and remoteProfile). A v1 route carrying a
+      // keyPath, remoteMaxPath and remoteProfile). A v1 route carrying a
       // keyPath the registered entry never had resolves to no connectionId,
       // the renderer treats the untagged window as the unscoped local backend
       // ("This device") and the roster force-spawns a phantom local child.
@@ -1897,7 +1897,7 @@ export function reconcileRegistryDrift(
       const { host: _host, user: _user, port: _port, ...identityFields } = sshFields
       const aligned: RegistryConnection = { ...registered }
       delete aligned.keyPath
-      delete aligned.remoteKunomaxPath
+      delete aligned.remoteMaxPath
       delete aligned.remoteProfile
       Object.assign(aligned, identityFields)
 

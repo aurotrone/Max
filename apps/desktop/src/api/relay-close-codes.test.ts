@@ -1,21 +1,21 @@
 // @vitest-environment node
-import { isRelayGatewayCloseCode, WS_CLOSE_GATEWAY_LOST, WS_CLOSE_GATEWAY_UNAVAILABLE } from '@kunomax/shared'
+import { isRelayGatewayCloseCode, WS_CLOSE_GATEWAY_LOST, WS_CLOSE_GATEWAY_UNAVAILABLE } from '@max/shared'
 import { describe, expect, it } from 'vitest'
 
 import { type FixtureSocket, listen, publicUrl, readyFrame, shut, transportOpened } from '../test/ws-gateway-fixture'
 
-import { KunomaxGateway } from './client'
+import { MaxGateway } from './client'
 
 type ClosableFixtureSocket = FixtureSocket & { close(code?: number, reason?: string): void }
 
-describe('KunomaxGateway SessionRelay close codes (4513 / 4514)', () => {
+describe('MaxGateway SessionRelay close codes (4513 / 4514)', () => {
   it('surfaces 4513 gateway_unavailable before protocol readiness while keeping the transport-error prefix', async () => {
     const server = await listen()
     server.on('connection', (socket: ClosableFixtureSocket) => {
       socket.close(WS_CLOSE_GATEWAY_UNAVAILABLE, 'gateway_unavailable: starting')
     })
 
-    const client = new KunomaxGateway()
+    const client = new MaxGateway()
     const opened = transportOpened(client)
 
     try {
@@ -24,7 +24,7 @@ describe('KunomaxGateway SessionRelay close codes (4513 / 4514)', () => {
       await opened
 
       await expect(connectPromise).rejects.toThrow(
-        'Kunomax gateway connection closed before protocol readiness (code 4513: gateway_unavailable: starting)'
+        'Max gateway connection closed before protocol readiness (code 4513: gateway_unavailable: starting)'
       )
       expect(client.lastSocketClose).toEqual({
         code: WS_CLOSE_GATEWAY_UNAVAILABLE,
@@ -44,14 +44,14 @@ describe('KunomaxGateway SessionRelay close codes (4513 / 4514)', () => {
       socket.send(readyFrame({ session_authority: true }))
     })
 
-    const client = new KunomaxGateway()
+    const client = new MaxGateway()
 
     try {
       await client.connect(publicUrl(server))
       const inFlight = client.request('gateway.ping')
       peer?.close(WS_CLOSE_GATEWAY_LOST, 'gateway_lost')
 
-      await expect(inFlight).rejects.toThrow('Kunomax gateway connection closed (code 4514: gateway_lost)')
+      await expect(inFlight).rejects.toThrow('Max gateway connection closed (code 4514: gateway_lost)')
       expect(client.lastSocketClose).toEqual({
         code: WS_CLOSE_GATEWAY_LOST,
         reason: 'gateway_lost'

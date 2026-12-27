@@ -1,13 +1,13 @@
 ---
 title: Home Assistant
-description: Control your smart home with Kunomax Agent via the Home Assistant plugin from the plugin catalog.
+description: Control your smart home with Max Agent via the Home Assistant plugin from the plugin catalog.
 sidebar_label: Home Assistant
 sidebar_position: 5
 ---
 
 # Home Assistant Integration
 
-Kunomax Agent integrates with [Home Assistant](https://www.home-assistant.io/) through the official **`homeassistant` plugin** from the [plugin catalog](../features/plugins.md). The plugin is maintained by Kunomax in [NousResearch/kunomax-official-plugins](https://github.com/aurotrone/kunomax-official-plugins/tree/main/homeassistant) and is not part of Kunomax core. It provides two things:
+Max Agent integrates with [Home Assistant](https://www.home-assistant.io/) through the official **`homeassistant` plugin** from the [plugin catalog](../features/plugins.md). The plugin is maintained by Max in [NousResearch/max-official-plugins](https://github.com/aurotrone/max-official-plugins/tree/main/homeassistant) and is not part of Max core. It provides two things:
 
 1. **Gateway platform** — subscribes to real-time state changes via WebSocket and responds to events
 2. **Smart home tools** — four LLM-callable tools (the `homeassistant` toolset) for querying and controlling devices via the REST API
@@ -15,19 +15,19 @@ Kunomax Agent integrates with [Home Assistant](https://www.home-assistant.io/) t
 ## Install
 
 ```bash
-kunomax plugins install homeassistant
+max plugins install homeassistant
 ```
 
 Plugins are installed per agent. To use Home Assistant in another agent, install it there too:
 
 ```bash
-kunomax -p <profile> plugins install homeassistant
+max -p <profile> plugins install homeassistant
 ```
 
-The plugin declares its own Python dependency (`aiohttp`), so there is no pip extra to install. The old `kunomax-agent[homeassistant]` extra has been removed.
+The plugin declares its own Python dependency (`aiohttp`), so there is no pip extra to install. The old `max-agent[homeassistant]` extra has been removed.
 
 :::info[Upgrading from a release that bundled Home Assistant]
-Nothing to do. Every agent that was already using Home Assistant — `HASS_TOKEN` in its `.env`, `platforms.homeassistant` enabled (or given a `token`) in `config.yaml`, or the `homeassistant` toolset listed in `platform_toolsets` — gets the plugin installed automatically from the catalog by `kunomax update` (for all agents sharing the install). If that step could not run, Kunomax installs it the first time the agent runs (CLI or gateway start; this honours `security.allow_lazy_installs`). After a failed attempt (offline, catalog unreachable) starts retry at most once an hour; `kunomax update` always retries. The outcome is reported in the terminal, the Desktop app and chat. This happens once per agent: if you later remove the plugin (`kunomax plugins remove homeassistant`), it stays removed.
+Nothing to do. Every agent that was already using Home Assistant — `HASS_TOKEN` in its `.env`, `platforms.homeassistant` enabled (or given a `token`) in `config.yaml`, or the `homeassistant` toolset listed in `platform_toolsets` — gets the plugin installed automatically from the catalog by `max update` (for all agents sharing the install). If that step could not run, Max installs it the first time the agent runs (CLI or gateway start; this honours `security.allow_lazy_installs`). After a failed attempt (offline, catalog unreachable) starts retry at most once an hour; `max update` always retries. The outcome is reported in the terminal, the Desktop app and chat. This happens once per agent: if you later remove the plugin (`max plugins remove homeassistant`), it stays removed.
 
 Your configuration carries over unchanged: the same `HASS_TOKEN` / `HASS_URL` variables, the same `homeassistant` platform name and `platforms.homeassistant` keys, the same `homeassistant` toolset and tool names, and the same cron `deliver: homeassistant:<notify target>` syntax. One difference: like every plugin tool, the `ha_*` tools sit behind [Tool Search](../features/tools.md) (`tool_search` / `tool_call`) when it is on, instead of being listed directly.
 :::
@@ -39,13 +39,13 @@ Your configuration carries over unchanged: the same `HASS_TOKEN` / `HASS_URL` va
 1. Open your Home Assistant instance
 2. Go to your **Profile** (click your name in the sidebar)
 3. Scroll to **Long-Lived Access Tokens**
-4. Click **Create Token**, give it a name like "Kunomax Agent"
+4. Click **Create Token**, give it a name like "Max Agent"
 5. Copy the token
 
 ### 2. Configure Environment Variables
 
 ```bash
-# Add to ~/.kunomax/.env
+# Add to ~/.max/.env
 
 # Required: your Long-Lived Access Token
 HASS_TOKEN=your-long-lived-access-token
@@ -64,7 +64,7 @@ With the plugin installed, the `homeassistant` toolset is enabled automatically 
 ### 3. Start the Gateway
 
 ```bash
-kunomax gateway
+max gateway
 ```
 
 Home Assistant will appear as a connected platform alongside any other messaging platforms (Telegram, Discord, etc.).
@@ -153,7 +153,7 @@ The Home Assistant gateway adapter connects via WebSocket and subscribes to `sta
 By default, **no events are forwarded**. You must configure at least one of `watch_domains`, `watch_entities`, or `watch_all` to receive events. Without filters, a warning is logged at startup and all state changes are silently dropped.
 :::
 
-Configure which events the agent sees in `~/.kunomax/config.yaml` under the Home Assistant platform's `extra` section:
+Configure which events the agent sees in `~/.max/config.yaml` under the Home Assistant platform's `extra` section:
 
 ```yaml
 platforms:
@@ -203,7 +203,7 @@ State changes are formatted as human-readable messages based on domain:
 
 ### Agent Responses
 
-Outbound messages from the agent are delivered as **Home Assistant persistent notifications** (via `persistent_notification.create`). These appear in the HA notification panel with the title "Kunomax Agent".
+Outbound messages from the agent are delivered as **Home Assistant persistent notifications** (via `persistent_notification.create`). These appear in the HA notification panel with the title "Max Agent".
 
 The platform uses the `minimal` display defaults (no tool-progress or streaming chatter in notifications). Override them under `display.platforms.homeassistant` in `config.yaml` if you want more.
 
@@ -293,14 +293,14 @@ Agent automatically:
 
 **Platform or tools missing.**
 Check that the plugin is installed and enabled in the active agent with
-`kunomax plugins list`. If it is missing, run `kunomax plugins install homeassistant`
-(or `kunomax -p <profile> plugins install homeassistant`) and restart the gateway.
+`max plugins list`. If it is missing, run `max plugins install homeassistant`
+(or `max -p <profile> plugins install homeassistant`) and restart the gateway.
 With `security.allow_lazy_installs` turned off, the automatic first-start install
 is skipped and you must install the plugin yourself.
 
 **Environment variables not picked up.**
-The adapter reads credentials from `~/.kunomax/.env` (auto-merged at startup) or
-from `config.yaml`. Double-check the file lives under the active Kunomax agent
+The adapter reads credentials from `~/.max/.env` (auto-merged at startup) or
+from `config.yaml`. Double-check the file lives under the active Max agent
 home and that there's no stray quoting around the URL/token. Restart the gateway
 after editing — env changes are only applied on process start.
 
@@ -309,5 +309,5 @@ The token must be a *Long-Lived Access Token* created from your HA user profile
 page (**Profile → Security → Long-lived access tokens**). Short-lived UI
 session tokens won't work. Also verify the base URL includes the scheme and
 port (e.g. `http://homeassistant.local:8123`) and is reachable from the host
-running Kunomax — `curl -H "Authorization: Bearer <token>" <url>/api/` should
+running Max — `curl -H "Authorization: Bearer <token>" <url>/api/` should
 return `{"message": "API running."}`.

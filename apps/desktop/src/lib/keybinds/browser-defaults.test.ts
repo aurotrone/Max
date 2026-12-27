@@ -90,7 +90,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete window.document.documentElement.dataset.kunomaxDesktopHost
+  delete window.document.documentElement.dataset.maxDesktopHost
   setPlatform('')
   vi.unstubAllGlobals()
   localStorage.clear()
@@ -105,7 +105,7 @@ describe('browser-hosted shortcut defaults', () => {
 
     it('ships no default the browser takes first, and leaves native defaults alone', async () => {
       setPlatform(platform)
-      window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+      window.document.documentElement.dataset.maxDesktopHost = 'browser'
       const browser = await import('./actions')
       const { canonicalizeCombo } = await import('./combo')
       const reserved = new Set(BROWSER_RESERVED[mac ? 'mac' : 'other'])
@@ -117,7 +117,7 @@ describe('browser-hosted shortcut defaults', () => {
 
       expect(offenders).toEqual([])
 
-      delete window.document.documentElement.dataset.kunomaxDesktopHost
+      delete window.document.documentElement.dataset.maxDesktopHost
       vi.resetModules()
       const native = await import('./actions')
 
@@ -154,11 +154,11 @@ describe('browser-hosted shortcut defaults', () => {
         setPlatform(platform)
 
         if (host === 'bridge') {
-          window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+          window.document.documentElement.dataset.maxDesktopHost = 'browser'
         } else {
-          vi.stubGlobal('kunomaxDesktop', undefined)
+          vi.stubGlobal('maxDesktop', undefined)
           vi.stubGlobal(
-            host === 'webapp' ? '__KUNOMAX_UI_SURFACE__' : '__KUNOMAX_AUTH_REQUIRED__',
+            host === 'webapp' ? '__MAX_UI_SURFACE__' : '__MAX_AUTH_REQUIRED__',
             host === 'webapp' ? 'webapp' : true
           )
         }
@@ -202,9 +202,9 @@ describe('browser-hosted shortcut defaults', () => {
 
   it('preserves saved remaps and explicit unbinding across a browser reload', async () => {
     setPlatform('Win32')
-    window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+    window.document.documentElement.dataset.maxDesktopHost = 'browser'
     localStorage.setItem(
-      'kunomax.desktop.keybinds',
+      'max.desktop.keybinds',
       JSON.stringify({
         'session.new': ['mod+shift+f6'],
         'session.newTab': [],
@@ -218,6 +218,6 @@ describe('browser-hosted shortcut defaults', () => {
     expect(bindingsFor('view.closeTab')).toEqual(['mod+w'])
     resetAllBindings()
     expect(bindingsFor('session.new')).toEqual(['alt+n'])
-    expect(JSON.parse(localStorage.getItem('kunomax.desktop.keybinds')!)).toEqual({})
+    expect(JSON.parse(localStorage.getItem('max.desktop.keybinds')!)).toEqual({})
   })
 })

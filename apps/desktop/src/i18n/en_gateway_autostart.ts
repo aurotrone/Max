@@ -2,11 +2,11 @@ import type { GatewayAutostartCopy } from './types_gateway_autostart'
 
 export const enGatewayAutostart: GatewayAutostartCopy = {
   sectionTitle: 'Startup',
-  title: 'Run Kunomax in the background at login',
+  title: 'Run Max in the background at login',
   tooltip:
-    'Routines and phone connections work without opening the app. If this is off, open Kunomax after you log in to use them.',
+    'Routines and phone connections work without opening the app. If this is off, open Max after you log in to use them.',
   changeLater: 'You can change this anytime in Settings → Gateway.',
-  infoLabel: 'About running Kunomax in the background',
+  infoLabel: 'About running Max in the background',
   status: {
     updating: 'Updating…',
     activeLaunchd: 'Active · macOS LaunchAgent',
@@ -18,10 +18,10 @@ export const enGatewayAutostart: GatewayAutostartCopy = {
   loadFailed: "Couldn't read the background setting",
   saveFailed: "Couldn't change the background setting",
   unavailable: {
-    managed: 'Your system configuration manages this, so Kunomax cannot change it here.',
+    managed: 'Your system configuration manages this, so Max cannot change it here.',
     aliasUnavailable:
-      'Turn on the Kunomax app execution alias in Windows Settings > Apps > Advanced app settings > App execution aliases, then try again.',
-    container: 'Not available when Kunomax runs in a container.',
-    unsupported: "This computer can't run Kunomax in the background at login."
+      'Turn on the Max app execution alias in Windows Settings > Apps > Advanced app settings > App execution aliases, then try again.',
+    container: 'Not available when Max runs in a container.',
+    unsupported: "This computer can't run Max in the background at login."
   }
 }

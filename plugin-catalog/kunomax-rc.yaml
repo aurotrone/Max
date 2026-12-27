@@ -1,7 +1,7 @@
-name: kunomax-rc
-repo: https://github.com/dork40/kunomax-rc
+name: max-rc
+repo: https://github.com/dork40/max-rc
 sha: b6dbbdb558b4ad09aa4f01ac92d7f995d2fd5354
-subdir: plugin/kunomax-rc
+subdir: plugin/max-rc
 description: >-
   /rc remote control, like Claude's: type /rc and scan the QR code with the open-source
   Tether Android app to continue the session live from your phone. You get streamed replies,
@@ -12,15 +12,15 @@ description: >-
   an explicit /rc lan on), with TLS (self-signed cert pinned by the phone, pairing token
   required; each QR holds a one-time pairing code that expires after 10 minutes and is swapped
   for a long-lived device token), plus 127.0.0.1:8788. It attaches to the local gateway as a normal client
-  through kunomax_cli.gateway_client, so a paired phone can drive sessions like a local
+  through max_cli.gateway_client, so a paired phone can drive sessions like a local
   viewer. The pairing QR/token is only shown when /rc runs on the local CLI, TUI or
   Desktop; on messaging platforms /rc replies "run /rc on the PC to pair". Phone uploads
   are written to ~/Downloads/Tether. A paired phone can only download files shared with it
-  (its uploads, and media under the user's home or Kunomax upload/cache folders that were sent
-  to it), never anything else under the Kunomax home, ~/.config/kunomax-rc, the system temp directory or a dot-folder,
+  (its uploads, and media under the user's home or Max upload/cache folders that were sent
+  to it), never anything else under the Max home, ~/.config/max-rc, the system temp directory or a dot-folder,
   up to 400 MB. A pairing link opened from outside the Tether app asks before replacing an
   existing pairing. The pairing token and
-  TLS key are stored in ~/.config/kunomax-rc (created 0600). Python deps (qrcode, websockets) are declared in
+  TLS key are stored in ~/.config/max-rc (created 0600). Python deps (qrcode, websockets) are declared in
   plugin.yaml; nothing is pip-installed at runtime. First use shows a link to the
   Tether APK on the project's GitHub releases. Shell commands: qrencode, tailscale ip,
   systemctl --user, sudo -n ufw status (read-only, to print the rule if the firewall blocks
@@ -29,8 +29,8 @@ description: >-
 maintainer: dork40
 tier: community
 category: tools
-requires_kunomax: ">=0.23.4"
-docs_url: https://github.com/dork40/kunomax-rc#readme
+requires_max: ">=0.23.4"
+docs_url: https://github.com/dork40/max-rc#readme
 version: "0.3.4"
 platforms: [linux]
 capabilities:

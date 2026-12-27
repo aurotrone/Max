@@ -8,8 +8,8 @@ from pathlib import Path
 
 def _kanban_root() -> Path:
     """Kanban is root-shared across profiles by design (``kanban_db.kanban_home``)."""
-    from gateway.platforms import base  # late: tests repoint the facade's _KUNOMAX_ROOT
-    return Path(os.environ.get("KUNOMAX_KANBAN_HOME", "").strip() or base._KUNOMAX_ROOT).expanduser()
+    from gateway.platforms import base  # late: tests repoint the facade's _MAX_ROOT
+    return Path(os.environ.get("MAX_KANBAN_HOME", "").strip() or base._MAX_ROOT).expanduser()
 
 
 def _kanban_board_dirs() -> list[Path]:
@@ -22,7 +22,7 @@ def _kanban_board_dirs() -> list[Path]:
 
 def _kanban_attachment_roots() -> list[Path]:
     """Return durable Kanban attachment roots without importing kanban_db."""
-    override = os.environ.get("KUNOMAX_KANBAN_ATTACHMENTS_ROOT", "").strip()
+    override = os.environ.get("MAX_KANBAN_ATTACHMENTS_ROOT", "").strip()
     if override:
         return [Path(override).expanduser()]
     roots = [_kanban_root() / "kanban" / "attachments"]

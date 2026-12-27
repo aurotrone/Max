@@ -33,7 +33,7 @@ test('parseWorktrees: main checkout + linked worktree', () => {
     '',
     'worktree /repo/.worktrees/feat',
     'HEAD def456',
-    'branch refs/heads/kunomax/feat',
+    'branch refs/heads/max/feat',
     ''
   ].join('\n')
 
@@ -43,7 +43,7 @@ test('parseWorktrees: main checkout + linked worktree', () => {
   assert.equal(trees[0].path, '/repo')
   assert.equal(trees[0].branch, 'main')
   assert.equal(trees[1].path, '/repo/.worktrees/feat')
-  assert.equal(trees[1].branch, 'kunomax/feat')
+  assert.equal(trees[1].branch, 'max/feat')
 })
 
 test('parseWorktrees: detached + locked flags', () => {
@@ -61,7 +61,7 @@ test('parseWorktrees: empty input', () => {
 })
 
 test('ensureGitRepo: inits a plain dir with a root commit so worktrees branch', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-wt-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-wt-'))
   const git = (...args) => execFileSync('git', args, { cwd: dir }).toString().trim()
 
   try {
@@ -81,7 +81,7 @@ test('ensureGitRepo: inits a plain dir with a root commit so worktrees branch', 
 })
 
 test('switchBranch: switches a normal checkout branch', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-switch-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-switch-'))
   const git = (...args) => execFileSync('git', args, { cwd: dir }).toString().trim()
 
   try {
@@ -97,7 +97,7 @@ test('switchBranch: switches a normal checkout branch', async () => {
 })
 
 test('listBranches: lists locals and flags the checked-out branch', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-branches-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-branches-'))
 
   try {
     await ensureGitRepo('git', dir)
@@ -121,7 +121,7 @@ test('listBranches: lists locals and flags the checked-out branch', async () => 
 })
 
 test('listBranches: flags a free default branch as default, not checked out', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-branches-default-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-branches-default-'))
   const git = (...args) => execFileSync('git', args, { cwd: dir }).toString().trim()
 
   try {
@@ -141,7 +141,7 @@ test('listBranches: flags a free default branch as default, not checked out', as
 })
 
 test('listBranches: a branch claimed by a worktree is flagged checked out', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-branches-wt-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-branches-wt-'))
 
   try {
     await ensureGitRepo('git', dir)
@@ -161,7 +161,7 @@ test('listBranches: a branch claimed by a worktree is flagged checked out', asyn
 })
 
 test('listBranches: empty on a non-repo path', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-nonrepo-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-nonrepo-'))
 
   try {
     assert.deepEqual(await listBranches(dir, 'git'), [])
@@ -171,7 +171,7 @@ test('listBranches: empty on a non-repo path', async () => {
 })
 
 test('addWorktree: existingBranch checks the branch out without a new branch', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-convert-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-convert-'))
   const git = (...args) => execFileSync('git', args, { cwd: dir }).toString().trim()
 
   try {
@@ -196,7 +196,7 @@ test('addWorktree: existingBranch checks the branch out without a new branch', a
 })
 
 test('addWorktree: existing default branch switches the main checkout, not .worktrees/main', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-convert-default-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-convert-default-'))
   const git = (...args) => execFileSync('git', args, { cwd: dir }).toString().trim()
 
   try {
@@ -216,7 +216,7 @@ test('addWorktree: existing default branch switches the main checkout, not .work
 })
 
 test('listBaseBranches: lists local branches and flags the default', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-base-branches-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-base-branches-'))
   const git = (...args) => execFileSync('git', args, { cwd: dir }).toString().trim()
 
   try {
@@ -242,7 +242,7 @@ test('listBaseBranches: lists local branches and flags the default', async () =>
 })
 
 test('listBaseBranches: empty on a non-repo path', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-base-nonrepo-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-base-nonrepo-'))
 
   try {
     assert.deepEqual(await listBaseBranches(dir, 'git'), [])
@@ -252,7 +252,7 @@ test('listBaseBranches: empty on a non-repo path', async () => {
 })
 
 test('addWorktree: base param branches off a specified local branch', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-base-add-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-base-add-'))
   const git = (...args) => execFileSync('git', args, { cwd: dir }).toString().trim()
 
   try {
@@ -275,8 +275,8 @@ test('addWorktree: base param branches off a specified local branch', async () =
 test('addWorktree: base origin/main does not set up upstream tracking', async () => {
   // Two repos: a bare "remote" and a clone, so origin/main resolves as a
   // remote-tracking ref — the condition that triggers auto-tracking.
-  const remoteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-remote-'))
-  const cloneDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-clone-'))
+  const remoteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-remote-'))
+  const cloneDir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-clone-'))
   const git = (...args) => execFileSync('git', args, { cwd: cloneDir }).toString().trim()
 
   try {
@@ -287,9 +287,9 @@ test('addWorktree: base origin/main does not set up upstream tracking', async ()
       '-C',
       remoteDir,
       '-c',
-      'user.email=kunomax@localhost',
+      'user.email=max@localhost',
       '-c',
-      'user.name=Kunomax',
+      'user.name=Max',
       'commit',
       '--allow-empty',
       '-m',
@@ -328,11 +328,11 @@ test('addWorktree: base origin/main does not set up upstream tracking', async ()
 // installers made: remote.origin.fetch maps only the tag, so no branch has a
 // tracking ref. The remote has `main` and `feature` one commit past the tag.
 // Returns both paths and the tip. The caller must remove them.
-const IDENT = ['-c', 'user.email=kunomax@localhost', '-c', 'user.name=Kunomax']
+const IDENT = ['-c', 'user.email=max@localhost', '-c', 'user.name=Max']
 
 function seedNarrowClone(label) {
-  const remoteDir = fs.mkdtempSync(path.join(os.tmpdir(), `kunomax-${label}-remote-`))
-  const cloneDir = fs.mkdtempSync(path.join(os.tmpdir(), `kunomax-${label}-clone-`))
+  const remoteDir = fs.mkdtempSync(path.join(os.tmpdir(), `max-${label}-remote-`))
+  const cloneDir = fs.mkdtempSync(path.join(os.tmpdir(), `max-${label}-clone-`))
   execFileSync('git', ['init', '-q', '-b', 'main', remoteDir])
   execFileSync('git', ['-C', remoteDir, ...IDENT, 'commit', '-q', '--allow-empty', '-m', 'root'])
   execFileSync('git', ['-C', remoteDir, 'tag', 'v0'])
@@ -487,8 +487,8 @@ test('addWorktree: a glob base is not turned into a fetch of every branch', asyn
 // `branches`, plus a clone of it. Returns both paths. The caller must remove
 // them.
 function seedRemoteAndClone(label, branches) {
-  const remoteDir = fs.mkdtempSync(path.join(os.tmpdir(), `kunomax-${label}-remote-`))
-  const cloneDir = fs.mkdtempSync(path.join(os.tmpdir(), `kunomax-${label}-clone-`))
+  const remoteDir = fs.mkdtempSync(path.join(os.tmpdir(), `max-${label}-remote-`))
+  const cloneDir = fs.mkdtempSync(path.join(os.tmpdir(), `max-${label}-clone-`))
 
   const remoteGit = (...args) =>
     execFileSync('git', ['-C', remoteDir, ...args])
@@ -496,7 +496,7 @@ function seedRemoteAndClone(label, branches) {
       .trim()
 
   execFileSync('git', ['init', '-b', 'main', remoteDir])
-  remoteGit('-c', 'user.email=kunomax@localhost', '-c', 'user.name=Kunomax', 'commit', '--allow-empty', '-m', 'root')
+  remoteGit('-c', 'user.email=max@localhost', '-c', 'user.name=Max', 'commit', '--allow-empty', '-m', 'root')
 
   for (const branch of branches) {
     remoteGit('branch', branch)
@@ -598,7 +598,7 @@ test('addWorktree: a remote default branch gets its own worktree, not a home swi
 })
 
 test('switchBranch: non-repo dir short-circuits instead of throwing', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-sw-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-sw-'))
 
   try {
     // A plain folder pinned as a project (no .git): its lane label is the
@@ -613,7 +613,7 @@ test('switchBranch: non-repo dir short-circuits instead of throwing', async () =
 })
 
 test('switchBranch: repo dir still validates the branch name and switches', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-sw-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-sw-'))
 
   try {
     execFileSync('git', ['init', '-b', 'main'], { cwd: dir })
@@ -633,7 +633,7 @@ test('switchBranch: repo dir still validates the branch name and switches', asyn
 })
 
 test('gitBin=null degrades worktree reads and refuses mutations without spawning git', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-wt-null-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-wt-null-'))
 
   try {
     execFileSync('git', ['init', '-b', 'main'], { cwd: dir })

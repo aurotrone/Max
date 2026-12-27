@@ -2,11 +2,11 @@ import { useStore } from '@nanostores/react'
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { getMemoryStatus } from '@/kunomax'
+import { getMemoryStatus } from '@/max'
 import { useI18n } from '@/i18n'
 import type { MemoryLayersTranslations } from '@/i18n/types_memory_layers'
 import { $memoryStatusRevision } from '@/store/memory-status'
-import type { MemoryProviderStatus, MemoryStatusResponse } from '@/types/kunomax'
+import type { MemoryProviderStatus, MemoryStatusResponse } from '@/types/max'
 
 import { isExternalMemoryProvider } from '../helpers'
 import { ListRow, Pill } from '../primitives'

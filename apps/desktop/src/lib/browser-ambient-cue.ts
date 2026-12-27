@@ -1,4 +1,4 @@
-import { randomUuid } from '@kunomax/shared'
+import { randomUuid } from '@max/shared'
 
 import { SPEECH_CLAIM_TTL_MS } from '../../electron/event-dedupe'
 

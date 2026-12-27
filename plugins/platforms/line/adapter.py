@@ -806,12 +806,12 @@ class LineAdapter(BasePlatformAdapter):
 
     async def _handle_media(self, request) -> Any:
         """Serve a registered local file for LINE's media URLs. Defence-in-depth: the resolved
-        path is rechecked against allowed roots (tempdir, ``/tmp``→``/private/tmp`` on macOS, KUNOMAX_HOME).
+        path is rechecked against allowed roots (tempdir, ``/tmp``→``/private/tmp`` on macOS, MAX_HOME).
 
         Defence-in-depth: even though ``_register_media`` is only called from trusted internal code, we
         recheck the resolved path against an allowed-roots set before serving. Sources allowed:
         ``tempfile.gettempdir()``, ``/tmp`` (which resolves to ``/private/tmp`` on macOS), and
-        ``KUNOMAX_HOME``. PR #8398.
+        ``MAX_HOME``. PR #8398.
         """
         from aiohttp import web
         token = request.match_info["token"]
@@ -825,12 +825,12 @@ class LineAdapter(BasePlatformAdapter):
         if not path.is_file():
             return web.Response(status=404, text="not found")
         try:
-            from kunomax_constants import get_kunomax_home
-            kunomax_home = Path(get_kunomax_home()).resolve()
+            from max_constants import get_max_home
+            max_home = Path(get_max_home()).resolve()
         except Exception:
-            kunomax_home = Path.home().joinpath(".kunomax").resolve()
+            max_home = Path.home().joinpath(".max").resolve()
         resolved = path.resolve()
-        if not any(resolved.is_relative_to(r) for r in (Path(tempfile.gettempdir()).resolve(), Path("/tmp").resolve(), kunomax_home)):  # no-tmp: ok — macOS /private/tmp alias in the allowed-roots check, not a write target
+        if not any(resolved.is_relative_to(r) for r in (Path(tempfile.gettempdir()).resolve(), Path("/tmp").resolve(), max_home)):  # no-tmp: ok — macOS /private/tmp alias in the allowed-roots check, not a write target
             logger.warning("LINE: refusing to serve outside allowed roots: %s", resolved)
             return web.Response(status=403, text="forbidden")
         content_type = mimetypes.guess_type(str(path))[0] or "application/octet-stream"
@@ -938,12 +938,12 @@ def validate_config(config) -> bool:
 
 
 def is_connected(config) -> bool:
-    """Surface in ``kunomax status`` even before the adapter is instantiated."""
+    """Surface in ``max status`` even before the adapter is instantiated."""
     return validate_config(config)
 
 
 def _env_enablement() -> Optional[dict[str, Any]]:
-    """``env_enablement_fn``: seed ``PlatformConfig.extra`` from env-only setups so ``kunomax status`` sees them."""
+    """``env_enablement_fn``: seed ``PlatformConfig.extra`` from env-only setups so ``max status`` sees them."""
     if not _env_credentials_present():
         return None
     return _seed_extra_from_env(_ENV_SEED_KEYS, home_env="LINE_HOME_CHANNEL")
@@ -979,10 +979,10 @@ _SETUP_PROMPTS = (  # (env var, prompt, masked)
 
 
 def interactive_setup() -> None:
-    """``kunomax setup line`` wizard (writes ``~/.kunomax/.env``); CLI helpers are lazy-imported."""
-    from kunomax_cli.config import get_env_value, save_env_value
-    from kunomax_cli.cli_output import print_header, print_info, prompt
-    from kunomax_cli.setup_platforms import declines_reconfigure
+    """``max setup line`` wizard (writes ``~/.max/.env``); CLI helpers are lazy-imported."""
+    from max_cli.config import get_env_value, save_env_value
+    from max_cli.cli_output import print_header, print_info, prompt
+    from max_cli.setup_platforms import declines_reconfigure
     print_header("LINE Messaging API")
     if declines_reconfigure("LINE", "Reconfigure LINE?", "LINE_CHANNEL_ACCESS_TOKEN"):
         return
@@ -998,8 +998,8 @@ def interactive_setup() -> None:
 def register(ctx) -> None:
     ctx.register_platform(
         name="line", label="LINE", adapter_factory=lambda cfg: LineAdapter(cfg), check_fn=check_requirements,
-        dashboard_description="Use Kunomax from LINE via the LINE Messaging API webhook.",
-        docs_url="https://kunomax.cc.cd/docs/user-guide/messaging/line",
+        dashboard_description="Use Max from LINE via the LINE Messaging API webhook.",
+        docs_url="https://max.cc.cd/docs/user-guide/messaging/line",
         validate_config=validate_config, is_connected=is_connected,
         required_env=["LINE_CHANNEL_ACCESS_TOKEN", "LINE_CHANNEL_SECRET"], install_hint="pip install aiohttp",
         setup_fn=interactive_setup, env_enablement_fn=_env_enablement, cron_deliver_env_var="LINE_HOME_CHANNEL",

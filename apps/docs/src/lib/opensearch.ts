@@ -1,7 +1,7 @@
 import { SITE_URL, canonicalUrl, localizedHref, publicHref, type Locale } from './urls.ts';
 
-const SHORT_NAME = 'Kunomax Agent';
-const DESCRIPTION = 'Search Kunomax Agent';
+const SHORT_NAME = 'Max Agent';
+const DESCRIPTION = 'Search Max Agent';
 
 function escapeXml(value: string) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');

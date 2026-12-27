@@ -1,4 +1,4 @@
-import { randomUuid } from '@kunomax/shared'
+import { randomUuid } from '@max/shared'
 import { useEffect, useRef } from 'react'
 
 import { observeCanonicalAdmissions } from '@/api/canonical-protocol'
@@ -206,7 +206,7 @@ export function useLiveVoiceAdmissions(
 ) {
   const turnStartsRef = useRef<TurnStart[]>([])
 
-  // eslint-disable-next-line kunomax-desktop/no-atom-mirrored-ref -- a log of turn starts the listener fills, not an atom mirror
+  // eslint-disable-next-line max-desktop/no-atom-mirrored-ref -- a log of turn starts the listener fills, not an atom mirror
   useEffect(() => {
     const starts: TurnStart[] = []
     turnStartsRef.current = starts

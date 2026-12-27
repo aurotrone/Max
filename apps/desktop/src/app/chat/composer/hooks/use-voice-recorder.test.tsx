@@ -28,7 +28,7 @@ vi.mock('../scope', () => ({
   useComposerScope: () => ({ connectionId: null, profile: null, target: 'main' })
 }))
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   resolveOwnerNow: () => ({ connectionId: null, profile: 'default' })
 }))
 

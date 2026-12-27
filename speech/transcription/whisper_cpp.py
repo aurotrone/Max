@@ -6,7 +6,7 @@ import logging
 import shlex
 from pathlib import Path
 
-from kunomax_constants import get_kunomax_home
+from max_constants import get_max_home
 
 logger = logging.getLogger("speech.transcription.transcriber")
 
@@ -27,7 +27,7 @@ _MODEL_FILES = (
 
 
 def _model_dir() -> Path:
-    return get_kunomax_home() / "cache" / "whisper.cpp"
+    return get_max_home() / "cache" / "whisper.cpp"
 
 
 def _file_signature(path: Path, digest: str) -> tuple | None:

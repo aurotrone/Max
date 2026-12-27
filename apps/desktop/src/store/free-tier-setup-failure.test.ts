@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { $freeTierStatus, type FreeTierRequester, freeTierSetupFailure, provisionFreeTier } from '@/store/free-tier'
-import type { FreeTierStatus } from '@/types/kunomax'
+import type { FreeTierStatus } from '@/types/max'
 
 const NO_IDENTITY: FreeTierStatus = {
   available: false,
   enabled: true,
   has_guest: false,
-  label: 'Kunomax · free tier',
+  label: 'Max · free tier',
   model: 'nous/welcome',
   notice_pending: false
 }

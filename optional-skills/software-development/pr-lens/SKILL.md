@@ -2,11 +2,11 @@
 name: pr-lens
 description: "Draw code changes as animated architecture/data-flow SVGs."
 version: 1.0.0
-author: Coldtea AI (adapted by Kunomax)
+author: Coldtea AI (adapted by Max)
 license: MIT
 platforms: [linux, macos]
 metadata:
-  kunomax:
+  max:
     tags: [diagrams, pull-requests, code-review, svg]
     category: software-development
     related_skills: []
@@ -131,7 +131,7 @@ Validator failure codes:
 Smoke test (live-verified 2026-09-12 with `@coldtea/pr-lens-cli` via npx, node on Linux):
 
 ```bash
-cp references/example.graph.json ~/.kunomax/cache/scratch/prlens-smoke/ && cd ~/.kunomax/cache/scratch/prlens-smoke
+cp references/example.graph.json ~/.max/cache/scratch/prlens-smoke/ && cd ~/.max/cache/scratch/prlens-smoke
 npx -y @coldtea/pr-lens-cli@latest validate example.graph.json
 # ✓ example.graph.json — graph document · 3 lanes, 10 nodes, 13 edges, 1 flow · 6 walkthrough steps
 npx -y @coldtea/pr-lens-cli@latest render example.graph.json --theme light

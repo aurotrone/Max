@@ -1,7 +1,7 @@
 ---
 sidebar_position: 12
 title: "Web Search Provider Plugins"
-description: "How to build a web-search/extract/crawl backend plugin for Kunomax Agent"
+description: "How to build a web-search/extract/crawl backend plugin for Max Agent"
 ---
 
 # Building a Web Search Provider Plugin
@@ -14,16 +14,16 @@ Existing plugins keep loading, and this page documents their API.
 Web-search provider plugins register a backend that services `web_search`, `web_extract`, and (optionally) deep-crawl tool calls. Built-in providers — Firecrawl, SearXNG, Tavily, Perplexity, Exa, Parallel, Keenable, Brave Search (free tier), xAI, and DDGS — all ship as plugins under `plugins/web/<name>/`. You can add a new one, or override a bundled one, by dropping a directory next to them.
 
 :::tip
-Web search is one of several **backend plugins** Kunomax supports. The others (with their own ABCs) are [Image Generation Provider Plugins](./image-gen-provider-plugin.md), [Video Generation Provider Plugins](./video-gen-provider-plugin.md), [Memory Provider Plugins](./memory-provider-plugin.md), [Context Engine Plugins](./context-engine-plugin.md), and [Model Provider Plugins](./model-provider-plugin.md). General tool/hook/CLI plugins live in [Build a Kunomax Plugin](./plugins/index.md).
+Web search is one of several **backend plugins** Max supports. The others (with their own ABCs) are [Image Generation Provider Plugins](./image-gen-provider-plugin.md), [Video Generation Provider Plugins](./video-gen-provider-plugin.md), [Memory Provider Plugins](./memory-provider-plugin.md), [Context Engine Plugins](./context-engine-plugin.md), and [Model Provider Plugins](./model-provider-plugin.md). General tool/hook/CLI plugins live in [Build a Max Plugin](./plugins/index.md).
 :::
 
 ## How discovery works
 
-Kunomax scans for web-search backends in three places:
+Max scans for web-search backends in three places:
 
 1. **Bundled** — `<repo>/plugins/web/<name>/` (auto-loaded with `kind: backend`, always available)
-2. **User** — `~/.kunomax/plugins/web/<name>/` (opt-in via `plugins.enabled` or `kunomax plugins enable <name>`)
-3. **Pip** — packages declaring a `kunomax_agent.plugins` entry point
+2. **User** — `~/.max/plugins/web/<name>/` (opt-in via `plugins.enabled` or `max plugins enable <name>`)
+3. **Pip** — packages declaring a `max_agent.plugins` entry point
 
 Each plugin's `register(ctx)` function calls `ctx.register_web_search_provider(...)` — that puts the instance into the registry in `agent/web_search_registry.py`. The active provider for each capability is picked by config:
 
@@ -33,7 +33,7 @@ Each plugin's `register(ctx)` function calls `ctx.register_web_search_provider(.
 | `web_extract` | `web.extract_backend` | `web.backend` |
 | Deep crawl modes inside `web_extract` | `web.extract_backend` | `web.backend` |
 
-When neither key is set, Kunomax auto-detects the backend from whichever API key/URL is present in the environment. `kunomax tools` walks users through selection.
+When neither key is set, Max auto-detects the backend from whichever API key/URL is present in the environment. `max tools` walks users through selection.
 
 ## Directory structure
 
@@ -71,12 +71,12 @@ class MyBackendWebSearchProvider(WebSearchProvider):
 
     @property
     def display_name(self) -> str:
-        # Human label shown in `kunomax tools`. Defaults to `name`.
+        # Human label shown in `max tools`. Defaults to `name`.
         return "My Backend"
 
     def is_available(self) -> bool:
         # Cheap check — env var present, optional dep importable, etc.
-        # MUST NOT make network calls (runs on every `kunomax tools` paint).
+        # MUST NOT make network calls (runs on every `max tools` paint).
         return bool(os.getenv("MY_BACKEND_API_KEY", "").strip())
 
     def supports_search(self) -> bool:
@@ -145,8 +145,8 @@ requires_env:
 | Key | Purpose |
 |---|---|
 | `kind: backend` | Routes the plugin through the backend-loading path |
-| `provides_web_providers` | List of provider `name`s this plugin registers — used by the loader to advertise the plugin in `kunomax tools` even before `register()` runs |
-| `requires_env` | Interactive credential prompt during `kunomax plugins install` (see [Build a Kunomax Plugin](./plugins/index.md#gate-on-environment-variables) for the rich format) |
+| `provides_web_providers` | List of provider `name`s this plugin registers — used by the loader to advertise the plugin in `max tools` even before `register()` runs |
+| `requires_env` | Interactive credential prompt during `max plugins install` (see [Build a Max Plugin](./plugins/index.md#gate-on-environment-variables) for the rich format) |
 
 ## ABC reference
 
@@ -155,7 +155,7 @@ Full contract in `agent/web_search_provider.py`. Methods you may override:
 | Member | Required | Default | Purpose |
 |---|---|---|---|
 | `name` | ✅ | — | Stable id used in `web.*_backend` config |
-| `display_name` | — | `name` | Label shown in `kunomax tools` |
+| `display_name` | — | `name` | Label shown in `max tools` |
 | `is_available()` | ✅ | — | Cheap availability gate — env vars, optional deps |
 | `supports_search()` | — | `True` | Capability flag for `web_search` routing |
 | `supports_extract()` | — | `False` | Capability flag for `web_extract` routing |
@@ -211,20 +211,20 @@ Both `search()` and `extract()` may be `async def` — the dispatcher detects co
 
 ## Capability flags
 
-Kunomax routes calls to the right provider based on the `supports_*` flags. A common multi-provider setup:
+Max routes calls to the right provider based on the `supports_*` flags. A common multi-provider setup:
 
 ```yaml
-# ~/.kunomax/config.yaml
+# ~/.max/config.yaml
 web:
   search_backend: "brave-free"     # search-only, fast, free 2k/mo
   extract_backend: "firecrawl"     # extract + crawl, paid quota
 ```
 
-When `web.search_backend` or `web.extract_backend` aren't set, both fall through to `web.backend`. When that's also unset, Kunomax picks the first available provider that supports the requested capability based on env-var presence.
+When `web.search_backend` or `web.extract_backend` aren't set, both fall through to `web.backend`. When that's also unset, Max picks the first available provider that supports the requested capability based on env-var presence.
 
 If your provider only supports one capability, leave the other flags at their default (`False`) and the registry will skip it for that tool — users won't see misleading "provider X failed" errors when they're using X only for search and asking the agent to extract.
 
-## How Kunomax wires it into the tools
+## How Max wires it into the tools
 
 The `web_search` and `web_extract` tools live in `tools/web_tools.py`. At call time they:
 
@@ -234,18 +234,18 @@ The `web_search` and `web_extract` tools live in `tools/web_tools.py`. At call t
 4. Dispatch to `search()` / `extract()` (deep crawl runs as a mode inside `extract()`), awaiting if the method is a coroutine
 5. JSON-serialize the response envelope and hand it back to the LLM
 
-Errors surface as the tool result; the LLM decides how to explain them. If no provider is registered (or every available one fails the capability gate), the tool returns a helpful error pointing at `kunomax tools`.
+Errors surface as the tool result; the LLM decides how to explain them. If no provider is registered (or every available one fails the capability gate), the tool returns a helpful error pointing at `max tools`.
 
 ## Lazy-installing optional dependencies
 
-Keep availability checks read-only. For an SDK covered by a Kunomax extra,
+Keep availability checks read-only. For an SDK covered by a Max extra,
 use `pm.available("extra-name")` in `is_available()`. Request
 `pm.ensure_import("extra-name")` from the operation that needs it. Report
 `InstallError`, including a required restart, to the caller.
 
 Declare a third-party plugin's own dependencies in its manifest or
-`pyproject.toml` rather than inventing a Kunomax extra. See
-[Build a Kunomax Plugin → Lazy-install](./plugins/index.md#lazy-install-optional-python-dependencies).
+`pyproject.toml` rather than inventing a Max extra. See
+[Build a Max Plugin → Lazy-install](./plugins/index.md#lazy-install-optional-python-dependencies).
 
 ## Reference implementations
 
@@ -253,13 +253,13 @@ Declare a third-party plugin's own dependencies in its manifest or
 - **`plugins/web/ddgs/`** — no-key provider that lazy-installs its SDK. Useful pattern for backends that wrap a Python package.
 - **`plugins/web/firecrawl/`** — full multi-capability provider (search + extract + crawl) with multiple format modes.
 - **`plugins/web/searxng/`** — self-hosted, URL-configured backend with no auth.
-- **`plugins/web/xai/`** — LLM-backed search via Grok's server-side `web_search` tool. Shows how to reuse an existing OAuth/env-var credential surface (`kunomax_cli/auth_xai.py`) without adding new env vars, and how to write a cheap `is_available()` that honors the no-network contract.
+- **`plugins/web/xai/`** — LLM-backed search via Grok's server-side `web_search` tool. Shows how to reuse an existing OAuth/env-var credential surface (`max_cli/auth_xai.py`) without adding new env vars, and how to write a cheap `is_available()` that honors the no-network contract.
 
 ## Distribute via pip
 
 ```toml
 # pyproject.toml
-[project.entry-points."kunomax_agent.plugins"]
+[project.entry-points."max_agent.plugins"]
 my-backend-web = "my_backend_web_package"
 ```
 
@@ -269,4 +269,4 @@ my-backend-web = "my_backend_web_package"
 
 - [Web Search](../user-guide/features/web-search.md) — user-facing feature documentation and per-backend configuration
 - [Plugins overview](../user-guide/features/plugins.md) — all plugin types at a glance
-- [Build a Kunomax Plugin](./plugins/index.md) — general tools/hooks/slash commands guide
+- [Build a Max Plugin](./plugins/index.md) — general tools/hooks/slash commands guide

@@ -35,7 +35,7 @@ vi.mock('./api', () => ({
   })
 }))
 
-const originalDesktop = window.kunomaxDesktop
+const originalDesktop = window.maxDesktop
 
 function LocationHarness() {
   const { search } = useLocation()
@@ -73,10 +73,10 @@ beforeEach(() => {
   const fixture = billingDevFixtures['free-personal']
   apiMocks.fetchBillingState.mockResolvedValue(fixture.billing)
   apiMocks.fetchSubscriptionState.mockResolvedValue(fixture.subscription)
-  window.kunomaxDesktop = {
+  window.maxDesktop = {
     ...originalDesktop,
     api: vi.fn(async () => ({ ok: false, status: 503, error: 'offline' }))
-  } as typeof window.kunomaxDesktop
+  } as typeof window.maxDesktop
 })
 
 afterEach(() => {
@@ -84,7 +84,7 @@ afterEach(() => {
   $shellChoice.set(null)
   $profiles.set([])
   vi.clearAllMocks()
-  window.kunomaxDesktop = originalDesktop
+  window.maxDesktop = originalDesktop
 })
 
 describe('Settings Plans back arrow navigation (HADESK-424)', () => {

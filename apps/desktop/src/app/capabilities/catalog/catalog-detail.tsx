@@ -89,7 +89,7 @@ export function CatalogDetail({
 
   const metadata = [
     [c.platforms, entry.platforms.join(', ')],
-    [c.requires, entry.requiresKunomax ? `Kunomax ${entry.requiresKunomax}` : ''],
+    [c.requires, entry.requiresMax ? `Max ${entry.requiresMax}` : ''],
     [c.pinned, entry.sha ? <code>{entry.sha.slice(0, 8)}</code> : '']
   ] as [string, ReactNode][]
 

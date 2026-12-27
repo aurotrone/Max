@@ -1,6 +1,6 @@
 /**
  * Cold bot switch acknowledges the clicked row before the backend answers
- * (kunomax-agent#120277).
+ * (max-agent#120277).
  *
  * The mark is published only after the fronted-tab check misses, and before
  * prepareBotSource. It is not chat ownership: highlight, routing, drafts, and
@@ -27,7 +27,7 @@ vi.mock('./canonical-chat', async () => ({
   PROFILE_SESSION_LIST_LIMIT: 200
 }))
 
-const { host } = await import('@kunomax/plugin-sdk')
+const { host } = await import('@max/plugin-sdk')
 const { $openBotChat, $pendingBotOpen } = await import('./bot-state')
 const { $groupChats, $groupChatWorkspace } = await import('./group-chat')
 const { openGroupChat } = await import('./group-chat-view')

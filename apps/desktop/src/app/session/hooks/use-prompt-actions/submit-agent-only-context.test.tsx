@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError } from '@kunomax/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 import { cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -13,7 +13,7 @@ import { actRender, Harness, type HarnessHandle, RUNTIME_SESSION_ID } from './in
 import { runRewindSubmit } from './rewind'
 import { clearSingleFlightSessionResumeState } from './single-flight-resume'
 
-vi.mock('@/kunomax', () => ({
+vi.mock('@/max', () => ({
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: 'session' })),
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   getSession: vi.fn(),
@@ -126,7 +126,7 @@ describe('agent-only context from a composer middleware', () => {
 
         if ('api_text' in params) {
           throw new JsonRpcGatewayError(
-            'invalid params for prompt.submit: api_text: Extra inputs are not permitted — the client and the Kunomax backend are out of sync (different versions); run `kunomax update` and restart both',
+            'invalid params for prompt.submit: api_text: Extra inputs are not permitted — the client and the Max backend are out of sync (different versions); run `max update` and restart both',
             { code: 4000 }
           )
         }

@@ -51,8 +51,8 @@ interface RailGeometry {
   pluginsScrollWidth: number
 }
 
-function writeSyntheticRailPlugin(kunomaxHome: string, count: number): void {
-  const dir = path.join(kunomaxHome, 'desktop-plugins', PLUGIN_ID)
+function writeSyntheticRailPlugin(maxHome: string, count: number): void {
+  const dir = path.join(maxHome, 'desktop-plugins', PLUGIN_ID)
   fs.mkdirSync(dir, { recursive: true })
   const items = Array.from({ length: count }, (_, idx) => {
     const n = idx + 1
@@ -63,7 +63,7 @@ function writeSyntheticRailPlugin(kunomaxHome: string, count: number): void {
 
   fs.writeFileSync(
     path.join(dir, 'plugin.js'),
-    `import { ROUTES_AREA, SIDEBAR_NAV_AREA } from '@kunomax/plugin-sdk'
+    `import { ROUTES_AREA, SIDEBAR_NAV_AREA } from '@max/plugin-sdk'
 import { jsx } from 'react/jsx-runtime'
 export default {
   id: '${PLUGIN_ID}',
@@ -437,13 +437,13 @@ test('rail plugin icons stay on the core axis across scrollbar modes, overflow, 
   test.setTimeout(180_000)
 
   await withWebapp('rail-plugin-alignment', async (sandbox, _provider, browser) => {
-    writeSyntheticRailPlugin(sandbox.kunomaxHome, 10)
+    writeSyntheticRailPlugin(sandbox.maxHome, 10)
     seedUiPreferences(
-      sandbox.kunomaxHome,
+      sandbox.maxHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'kunomax-desktop-mode-v1': 'light',
-        'kunomax-desktop-tips-enabled-v1': 'false'
+        'max-desktop-mode-v1': 'light',
+        'max-desktop-tips-enabled-v1': 'false'
       },
       { overwrite: true }
     )

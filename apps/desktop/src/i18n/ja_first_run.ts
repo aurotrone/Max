@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const jaFirstRun: FirstRunCopy = {
   guide: {
-    title: 'Kunomax を設定',
+    title: 'Max を設定',
     resume: 'セットアップを再開',
     upgradeRequired:
-      'セッションなしのセットアップには、このマシン上の Kunomax の更新が必要です。そのマシンで kunomax update を実行し、Kunomax を再起動してから再試行してください。チャットは変更されません。',
+      'セッションなしのセットアップには、このマシン上の Max の更新が必要です。そのマシンで max update を実行し、Max を再起動してから再試行してください。チャットは変更されません。',
     intro: '任意の設定をいくつか選ぶと、いつものチャットを使えます。セットアップで会話が作成されることはありません。',
     appearance: '外観',
     model: 'モデルを選択',
@@ -58,7 +58,7 @@ export const jaFirstRun: FirstRunCopy = {
     notNow: '今はしない'
   },
   intro: {
-    greeting: 'こんにちは、Kunomax です。',
+    greeting: 'こんにちは、Max です。',
     plan: 'まずはあなたに合わせて設定しましょう。そのあと、何かすごいものを作りましょう。'
   },
   rerun: {

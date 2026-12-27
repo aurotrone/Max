@@ -17,12 +17,12 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
-from kunomax_cli.home_data_layout import (
-    CREDENTIAL_STORE_DIRS, KUNOMAX_PROTECTED_SUBPATHS, HOME_ENV_FILES, PROXY_TOKEN_FILE, SECRET_CACHE_STORES)
-from kunomax_platform.host.facts import os_family
+from max_cli.home_data_layout import (
+    CREDENTIAL_STORE_DIRS, MAX_PROTECTED_SUBPATHS, HOME_ENV_FILES, PROXY_TOKEN_FILE, SECRET_CACHE_STORES)
+from max_platform.host.facts import os_family
 
 
-# The google-workspace skill's OAuth stores at the KUNOMAX_HOME root: the live refresh token,
+# The google-workspace skill's OAuth stores at the MAX_HOME root: the live refresh token,
 # the OAuth client secret and the in-flight PKCE exchange state. Only the skill's own scripts touch
 # them (direct file I/O, never through these guards); terminal_backends.credential_files still mounts the two
 # the skill declares in required_credential_files.
@@ -30,46 +30,46 @@ GOOGLE_WORKSPACE_CREDENTIAL_FILES = ("google_token.json", "google_client_secret.
 
 
 def _constants_path(getter_name: str) -> Path:
-    """Call ``kunomax_constants.<getter_name>()`` (local import avoids cycles); ``~/.kunomax`` on any failure."""
+    """Call ``max_constants.<getter_name>()`` (local import avoids cycles); ``~/.max`` on any failure."""
     try:
-        import kunomax_constants
+        import max_constants
 
-        return getattr(kunomax_constants, getter_name)()
+        return getattr(max_constants, getter_name)()
     except Exception:
-        return Path(os.path.expanduser("~/.kunomax"))
+        return Path(os.path.expanduser("~/.max"))
 
 
-def _kunomax_home_path() -> Path:
-    """Active KUNOMAX_HOME (profile-aware). Tests monkeypatch this name."""
-    return _constants_path("get_kunomax_home")
+def _max_home_path() -> Path:
+    """Active MAX_HOME (profile-aware). Tests monkeypatch this name."""
+    return _constants_path("get_max_home")
 
 
-def _kunomax_root_path() -> Path:
-    """Kunomax root dir (parent of any profile, never per-profile)."""
-    return _constants_path("get_default_kunomax_root")
+def _max_root_path() -> Path:
+    """Max root dir (parent of any profile, never per-profile)."""
+    return _constants_path("get_default_max_root")
 
 
-def _kunomax_dirs() -> list[Path]:
-    """Resolved active KUNOMAX_HOME and global root, deduplicated.
+def _max_dirs() -> list[Path]:
+    """Resolved active MAX_HOME and global root, deduplicated.
 
     Both are checked so credential stores at <root>/... stay guarded when
-    running under a profile (KUNOMAX_HOME = <root>/profiles/<name>).
+    running under a profile (MAX_HOME = <root>/profiles/<name>).
     """
-    return list(dict.fromkeys(_resolve_each((_kunomax_home_path(), _kunomax_root_path()))))
+    return list(dict.fromkeys(_resolve_each((_max_home_path(), _max_root_path()))))
 
 
 def _profile_homes() -> list[Path]:
     """Resolved ``<root>/profiles/<name>`` homes, active or not."""
     with suppress(OSError):
-        return _resolve_each(p for p in (_kunomax_root_path() / "profiles").iterdir() if p.is_dir())
+        return _resolve_each(p for p in (_max_root_path() / "profiles").iterdir() if p.is_dir())
     return []
 
 
 def _credential_store_dirs() -> list[Path]:
-    """``_kunomax_dirs()`` plus every named profile home. A sibling profile's auth.json,
+    """``_max_dirs()`` plus every named profile home. A sibling profile's auth.json,
     .env or mcp-tokens/ is as much a credential store as the active one's, but the agent
     has no business reading or rewriting it from this profile (#37617, #46411)."""
-    return list(dict.fromkeys([*_kunomax_dirs(), *_profile_homes()]))
+    return list(dict.fromkeys([*_max_dirs(), *_profile_homes()]))
 
 
 def _resolve_each(paths) -> list[Path]:
@@ -142,7 +142,7 @@ def _resolve_target(path: str) -> Optional[Path]:
 def _guard_homes(path: str = "") -> set[str]:
     """Every home the write guards must cover. Process ``~`` alone is wrong whenever the
     process HOME is not the OS user's real home — ``TERMINAL_HOME_MODE=profile``,
-    containers, and spawned workers pin ``HOME`` to ``{KUNOMAX_HOME}/home``, which leaves
+    containers, and spawned workers pin ``HOME`` to ``{MAX_HOME}/home``, which leaves
     the real home's credential paths unguarded against absolute-path writes while file
     tools happily write there (and ``_expand_tilde`` may route ``~`` to yet another
     home). Deny/approval lists are built over the union: process home, real home,
@@ -150,7 +150,7 @@ def _guard_homes(path: str = "") -> set[str]:
     account's home, which joins the set so ``~root/.ssh/authorized_keys`` stays denied."""
     homes = {os.path.expanduser("~")}
     with suppress(Exception):
-        from kunomax_constants import get_real_home, get_subprocess_home, _profile_home_path
+        from max_constants import get_real_home, get_subprocess_home, _profile_home_path
 
         for candidate in (get_real_home(), get_subprocess_home(), _profile_home_path()):
             if candidate:
@@ -204,7 +204,7 @@ def _homes_and_resolved(path: str) -> tuple[set[str], str]:
 #   * ``\\\\?\\GLOBALROOT...`` — re-entry into the NT namespace.
 #
 # Plain drive-letter extended-length paths (``\\\\?\\C:\\...``) stay ALLOWED:
-# they are a routine local form (see kunomax_cli/windows_ssh_runtime.py) and
+# they are a routine local form (see max_cli/windows_ssh_runtime.py) and
 # carry no remote-auth trigger. Plain UNC shares (``\\\\server\\share``) are
 # also unchanged here — blocking ordinary UNC reads is a policy question,
 # not part of this namespace-bypass guard.
@@ -295,7 +295,7 @@ def build_write_denied_paths(home: str) -> set[str]:
         (".ssh", "authorized_keys"), (".ssh", "id_rsa"), (".ssh", "id_ed25519"),
         *((name,) for name in HOME_CREDENTIAL_FILES),
     )
-    # Secret material under KUNOMAX_HOME, on the active profile, every sibling profile
+    # Secret material under MAX_HOME, on the active profile, every sibling profile
     # and the global root: overwriting the root .env leaks credentials across every profile that
     # inherits it, and the root Anthropic PKCE store is still read by default /
     # non-profile sessions when a profile is active. google_oauth.json is an OAuth
@@ -305,24 +305,24 @@ def build_write_denied_paths(home: str) -> set[str]:
     # deliberately NOT here: #45947 freed those control files on purpose
     # ("true containment belongs in Docker/remote backends and OS permissions,
     # not an expanding hardcoded denylist"). They stay read-denied, not write-denied.
-    kunomax_files = (
+    max_files = (
         *HOME_ENV_FILES, ".anthropic_oauth.json",
         os.path.join("auth", "google_oauth.json"), *GOOGLE_WORKSPACE_CREDENTIAL_FILES,
         *SECRET_CACHE_STORES, PROXY_TOKEN_FILE,
     )
     paths = [
         *(os.path.join(home, *f) for f in home_files),
-        *(str(base / f) for base in _credential_store_dirs() for f in kunomax_files),
+        *(str(base / f) for base in _credential_store_dirs() for f in max_files),
         "/etc/sudoers", "/etc/passwd", "/etc/shadow",
     ]
     return {os.path.realpath(p) for p in paths}
 
 
-# Home-root single-file credential stores. Also hidden by the dashboard Files API (kunomax_cli.web_routers.files);
+# Home-root single-file credential stores. Also hidden by the dashboard Files API (max_cli.web_routers.files);
 # agent/redact.py treats a read of one as secret-bearing output. ``_netrc`` is the name curl and git use on Windows.
 HOME_CREDENTIAL_FILES = (".netrc", "_netrc", ".pgpass", ".npmrc", ".pypirc", ".git-credentials")
 
-# Home-relative credential directories (POSIX paths). Also dropped from profile exports (kunomax_cli.profiles)
+# Home-relative credential directories (POSIX paths). Also dropped from profile exports (max_cli.profiles)
 # and hidden by the dashboard Files API.
 HOME_CREDENTIAL_DIRS = (".ssh", ".aws", ".gnupg", ".kube", ".docker", ".azure", ".codex", ".config/gh", ".config/gcloud")
 
@@ -342,8 +342,8 @@ def is_credential_name(name: str) -> bool:
 
 
 def credential_locations() -> tuple[frozenset[str], tuple[str, ...]]:
-    """``(files, dirs)`` as ``deny_key`` text: every resolved home credential store plus the Kunomax credential
-    files and directories of every Kunomax home, for callers that vet many paths against one snapshot."""
+    """``(files, dirs)`` as ``deny_key`` text: every resolved home credential store plus the Max credential
+    files and directories of every Max home, for callers that vet many paths against one snapshot."""
     files, dirs = resolved_home_credential_stores()
     for home in _credential_store_dirs():
         files.update(os.path.realpath(home / name) for name in _CREDENTIAL_FILE_NAMES)
@@ -356,9 +356,9 @@ def is_broad_root(resolved: str) -> bool:
     return os.path.dirname(resolved) == resolved or resolved in _guard_homes()
 
 
-def kunomax_credential_homes() -> list[Path]:
-    """Every resolved Kunomax home the credential guards cover (the active home, the root, each profile home),
-    for a caller that anchors a Kunomax-only store name to them instead of matching it anywhere."""
+def max_credential_homes() -> list[Path]:
+    """Every resolved Max home the credential guards cover (the active home, the root, each profile home),
+    for a caller that anchors a Max-only store name to them instead of matching it anywhere."""
     return _credential_store_dirs()
 
 
@@ -384,9 +384,9 @@ def build_write_denied_prefixes(home: str) -> list[str]:
 
 
 def get_safe_write_roots() -> set[str]:
-    """Resolved KUNOMAX_WRITE_SAFE_ROOT paths (``os.pathsep``-separated list)."""
+    """Resolved MAX_WRITE_SAFE_ROOT paths (``os.pathsep``-separated list)."""
     roots: set[str] = set()
-    for path in filter(None, os.getenv("KUNOMAX_WRITE_SAFE_ROOT", "").split(os.pathsep)):
+    for path in filter(None, os.getenv("MAX_WRITE_SAFE_ROOT", "").split(os.pathsep)):
         with suppress(OSError, ValueError):
             roots.add(os.path.realpath(os.path.expanduser(path)))
     return roots
@@ -450,7 +450,7 @@ def _classify_resolved_write_denial(homes: set[str], resolved: str) -> Optional[
     # Only ``~/.ssh/config`` skips the credential deny (so the ``.ssh/`` prefix doesn't swallow it)
     # and reaches the approval prompt. Shell rc files need no exemption, and granting one would let
     # ``~/.bashrc`` -> ``~/.ssh/authorized_keys`` turn the credential deny into a shell_rc_write
-    # prompt. The protected-subpath and KUNOMAX_WRITE_SAFE_ROOT checks below still apply.
+    # prompt. The protected-subpath and MAX_WRITE_SAFE_ROOT checks below still apply.
     key = deny_key(resolved)
     ssh_configs = {deny_key(os.path.realpath(os.path.join(home, ".ssh", "config"))) for home in homes}
     if key not in ssh_configs and any(
@@ -461,7 +461,7 @@ def _classify_resolved_write_denial(homes: set[str], resolved: str) -> Optional[
         return "credential"
 
     for base in _credential_store_dirs():
-        for sub in KUNOMAX_PROTECTED_SUBPATHS:
+        for sub in MAX_PROTECTED_SUBPATHS:
             with suppress(Exception):
                 if deny_path_under(resolved, os.path.realpath(os.path.join(str(base), *sub.split("/")))):
                     return "credential"
@@ -485,7 +485,7 @@ def get_write_denied_error(path: str, *, verb: str = "Write", entry: bool = Fals
     if denial == "safe_root":
         roots_display = os.pathsep.join(sorted(get_safe_write_roots()))
         return (
-            f"{verb} denied: '{path}' is outside KUNOMAX_WRITE_SAFE_ROOT "
+            f"{verb} denied: '{path}' is outside MAX_WRITE_SAFE_ROOT "
             f"({roots_display}). Unset the variable or add this path's directory prefix."
         )
     if denial == "nt_namespace":
@@ -524,7 +524,7 @@ _DID_SUFFIX = (
     " (Defense-in-depth — not a security boundary; the terminal tool can still bypass.)"
 )
 
-# Exact-file credential stores under KUNOMAX_HOME / <root>. The agent never
+# Exact-file credential stores under MAX_HOME / <root>. The agent never
 # needs these directly — provider tools consume them through internal channels.
 _CREDENTIAL_FILE_NAMES = (
     "auth.json", "auth.json.corrupt", "auth.lock", ".anthropic_oauth.json", *HOME_ENV_FILES,
@@ -533,30 +533,30 @@ _CREDENTIAL_FILE_NAMES = (
     *GOOGLE_WORKSPACE_CREDENTIAL_FILES,
 )
 
-# Directory-prefix read denies under KUNOMAX_HOME / <root>: (subdir, message for
+# Directory-prefix read denies under MAX_HOME / <root>: (subdir, message for
 # the directory itself, message for a file inside). browser-profile/ is a copy
 # of the user's Cookies / Login Data — the same credential class as auth.json.
 _READ_DENIED_DIRS = (
     ("mcp-tokens",
-     "is the Kunomax MCP token directory and cannot be read directly.",
-     "is a Kunomax MCP token file and cannot be read directly."),
+     "is the Max MCP token directory and cannot be read directly.",
+     "is a Max MCP token file and cannot be read directly."),
     ("browser-profile",
-     "is the Kunomax real-profile browser snapshot directory (copied cookies/logins) and cannot be read directly.",
-     "is inside the Kunomax real-profile browser snapshot (copied cookies/logins) and cannot be read directly."),
+     "is the Max real-profile browser snapshot directory (copied cookies/logins) and cannot be read directly.",
+     "is inside the Max real-profile browser snapshot (copied cookies/logins) and cannot be read directly."),
     # vault.key + vault.json.enc sit side by side; key + ciphertext = plaintext, so the whole dir is one credential.
     ("vault",
-     "is the Kunomax credential vault directory and cannot be read directly (secrets are filled server-side by browser_vault).",
-     "is inside the Kunomax credential vault (encrypted secrets + local key) and cannot be read directly (browser_vault resolves them server-side)."),
+     "is the Max credential vault directory and cannot be read directly (secrets are filled server-side by browser_vault).",
+     "is inside the Max credential vault (encrypted secrets + local key) and cannot be read directly (browser_vault resolves them server-side)."),
     # session-token is the Webapp's browser credential (a bare token no redaction pattern masks); the
     # rest are its grants to native apps and its Web Access registration.
     ("webapp",
-     "is the Kunomax Webapp sign-in directory and cannot be read directly.",
-     "is a Kunomax Webapp sign-in file (the browser credential or its sign-in records) and cannot be read directly."),
+     "is the Max Webapp sign-in directory and cannot be read directly.",
+     "is a Max Webapp sign-in file (the browser credential or its sign-in records) and cannot be read directly."),
 )
 # The other credential trees (pairing, messaging-platform sessions) get a generic message.
 _READ_DENIED_DIRS += tuple(
-    (store, "is a Kunomax credential store directory and cannot be read directly.",
-     "is inside a Kunomax credential store and cannot be read directly.")
+    (store, "is a Max credential store directory and cannot be read directly.",
+     "is inside a Max credential store and cannot be read directly.")
     for store in CREDENTIAL_STORE_DIRS if store not in {entry[0] for entry in _READ_DENIED_DIRS})
 
 
@@ -599,11 +599,11 @@ def is_project_env_basename(name: str) -> bool:
 
 
 def get_read_block_error(path: str) -> Optional[str]:
-    """Return an error message when a read targets a denied Kunomax path.
+    """Return an error message when a read targets a denied Max path.
 
     Blocked: device/fd/proc files that hang reads or leak process state (``/dev/zero``,
     ``/proc/<pid>/environ``; the literal path and the one it resolves to), internal skill-hub
-    caches (prompt-injection carriers), credential stores under KUNOMAX_HOME, every profile home and
+    caches (prompt-injection carriers), credential stores under MAX_HOME, every profile home and
     the global root (exact files, plus anything under ``mcp-tokens/``, ``browser-profile/``,
     ``vault/`` and ``webapp/``), and project-local ``.env`` files anywhere on disk (``.env.example`` is the documented-shape substitute).
 
@@ -623,27 +623,27 @@ def get_read_block_error(path: str) -> Optional[str]:
     local = local_drive_spelling(path)
     lexical = sandbox_lexical_path(local)
     resolved = Path(lexical) if lexical is not None else Path(local).expanduser().resolve()
-    kunomax_dirs = _credential_store_dirs()
+    max_dirs = _credential_store_dirs()
     reason = None
     if is_blocked_device_path(os.path.expanduser(local)) or is_blocked_device_path(str(resolved)):
         reason = (
             "is a device or process file: reading it can hang or leak process state "
             "(environment, command line, memory layout)." + _DID_SUFFIX
         )
-    elif any(deny_path_under(resolved, hd / "skills" / ".hub") for hd in kunomax_dirs):
+    elif any(deny_path_under(resolved, hd / "skills" / ".hub") for hd in max_dirs):
         reason = (
-            "is an internal Kunomax cache file and cannot be read directly to prevent "
+            "is an internal Max cache file and cannot be read directly to prevent "
             "prompt injection. Use the skills_list or skill_view tools instead."
         )
-    elif any(deny_key(resolved) in map(deny_key, _resolve_each(hd / name for hd in kunomax_dirs))
+    elif any(deny_key(resolved) in map(deny_key, _resolve_each(hd / name for hd in max_dirs))
              for name in _CREDENTIAL_FILE_NAMES):
         reason = (
-            "is a Kunomax credential store and cannot be read directly. Provider tools "
+            "is a Max credential store and cannot be read directly. Provider tools "
             "consume these credentials through internal channels." + _DID_SUFFIX
         )
     else:
         for subdir, dir_msg, file_msg in _READ_DENIED_DIRS:
-            for blocked_dir in _resolve_each(hd / subdir for hd in kunomax_dirs):
+            for blocked_dir in _resolve_each(hd / subdir for hd in max_dirs):
                 if deny_path_under(resolved, blocked_dir):
                     reason = (dir_msg if deny_key(resolved) == deny_key(blocked_dir) else file_msg) + _DID_SUFFIX
                     break
@@ -658,7 +658,7 @@ def get_read_block_error(path: str) -> Optional[str]:
 
 
 def raise_if_read_blocked(path: str) -> None:
-    """Raise ``ValueError`` if ``path`` is a denied Kunomax read (see ``get_read_block_error``).
+    """Raise ``ValueError`` if ``path`` is a denied Max read (see ``get_read_block_error``).
 
     Shared chokepoint for provider input-loading sites (e.g. image-gen local
     paths). Best-effort: unexpected internal errors no-op rather than break
@@ -673,10 +673,10 @@ def raise_if_read_blocked(path: str) -> None:
 
 
 def _resolve_active_profile_name() -> str:
-    """Active profile name from KUNOMAX_HOME: ``~/.kunomax`` -> ``"default"``,
-    ``~/.kunomax/profiles/X`` -> ``"X"``; ``"default"`` on any resolution failure."""
+    """Active profile name from MAX_HOME: ``~/.max`` -> ``"default"``,
+    ``~/.max/profiles/X`` -> ``"X"``; ``"default"`` on any resolution failure."""
     try:
-        parts = _kunomax_home_path().resolve().relative_to(_kunomax_root_path().resolve() / "profiles").parts
+        parts = _max_home_path().resolve().relative_to(_max_root_path().resolve() / "profiles").parts
     except (OSError, RuntimeError, ValueError):
         return "default"
     return parts[0] if parts else "default"
@@ -684,7 +684,7 @@ def _resolve_active_profile_name() -> str:
 
 # --- Sandbox-mirror write guard ---
 # Non-local terminal backends bind a sandbox-local dir to the container's $HOME:
-#   <KUNOMAX_HOME>/profiles/<name>/sandboxes/<backend>/<task>/home/.kunomax/...
+#   <MAX_HOME>/profiles/<name>/sandboxes/<backend>/<task>/home/.max/...
 # A host-side write there lands on a mirror the host never reads: silent success,
 # divergent copies. Path-shape-only detection, independent of the active profile;
 # the inner-container case (bind mount strips the prefix) is classify_container_mirror_target.
@@ -704,15 +704,15 @@ def _mirror_info(target: Path, mirror_root: Path, inner_path: str) -> dict:
 
 
 def classify_sandbox_mirror_target(path: str) -> Optional[dict]:
-    """Classify a write target as a sandbox-mirror of authoritative Kunomax state: ``None``
+    """Classify a write target as a sandbox-mirror of authoritative Max state: ``None``
     for non-mirror paths, else ``target_path`` (resolved), ``mirror_root`` (the
-    ``…/home/.kunomax`` prefix) and ``inner_path`` (what the agent meant on the host)."""
+    ``…/home/.max`` prefix) and ``inner_path`` (what the agent meant on the host)."""
     target = _resolve_target(path)
     parts = target.parts if target is not None else ()
-    # Need at least: sandboxes / <backend> / <task> / home / .kunomax / <thing>; inner_idx = the .kunomax part.
+    # Need at least: sandboxes / <backend> / <task> / home / .max / <thing>; inner_idx = the .max part.
     inner_idx = next(
         (i + 4 for i, part in enumerate(parts)
-         if part == "sandboxes" and i + 5 < len(parts) and parts[i + 3] == "home" and parts[i + 4] == ".kunomax"),
+         if part == "sandboxes" and i + 5 < len(parts) and parts[i + 3] == "home" and parts[i + 4] == ".max"),
         None,
     )
     if inner_idx is None:
@@ -734,15 +734,15 @@ def get_sandbox_mirror_warning(path: str) -> Optional[str]:
     return _mirror_warning(
         classify_sandbox_mirror_target(path),
         "a per-task mirror created by a non-local terminal backend (docker/daytona/etc.). "
-        "Writes here land on a copy that the host Kunomax process never reads — the "
-        "authoritative file is likely {inner_path!r} under the real KUNOMAX_HOME.",
+        "Writes here land on a copy that the host Max process never reads — the "
+        "authoritative file is likely {inner_path!r} under the real MAX_HOME.",
         "this guard after explicit user direction, retry the call",
     )
 
 
 def classify_container_mirror_target(path: str, mirror_prefix: str | None = None) -> Optional[dict]:
     """Classify a write target as a container-side sandbox mirror. Inside the container
-    the bind mount strips the ``sandboxes/`` prefix (the agent sees plain ``/root/.kunomax/…``),
+    the bind mount strips the ``sandboxes/`` prefix (the agent sees plain ``/root/.max/…``),
     so the caller supplies ``mirror_prefix`` once it knows file tools run in a docker sandbox.
     ``None`` without a prefix or outside it, else ``target_path``/``mirror_root``/``inner_path``."""
     target, mirror = _resolve_target(path), _resolve_target(mirror_prefix) if mirror_prefix else None
@@ -755,8 +755,8 @@ def get_container_mirror_warning(path: str, mirror_prefix: str | None = None) ->
     """Model-facing soft-guard warning when ``path`` lands in the container's mirror, else ``None``."""
     return _mirror_warning(
         classify_container_mirror_target(path, mirror_prefix),
-        "the container's bind-mounted home — a per-task mirror that the host Kunomax "
+        "the container's bind-mounted home — a per-task mirror that the host Max "
         "process never reads. The authoritative file is {inner_path!r} under "
-        "the real KUNOMAX_HOME.",
+        "the real MAX_HOME.",
         "after explicit user direction, retry",
     )

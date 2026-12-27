@@ -9,16 +9,16 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { waitForDashboardPortAnnouncement } from '../../apps/desktop/electron/backend-ready.ts'
 
 const repo = fileURLToPath(new URL('../../', import.meta.url))
-const home = mkdtempSync(join(tmpdir(), 'kunomax-native-ready-'))
+const home = mkdtempSync(join(tmpdir(), 'max-native-ready-'))
 const token = randomUUID()
 const env = {
-  PATH: process.env.PATH, HOME: home, KUNOMAX_HOME: home,
-  LANG: 'C.UTF-8', PYTHONUNBUFFERED: '1', KUNOMAX_NONINTERACTIVE: '1',
-  KUNOMAX_DASHBOARD_SESSION_TOKEN: token, KUNOMAX_SERVE_HEADLESS: '1',
-  KUNOMAX_PARENT_PID: String(process.pid),
+  PATH: process.env.PATH, HOME: home, MAX_HOME: home,
+  LANG: 'C.UTF-8', PYTHONUNBUFFERED: '1', MAX_NONINTERACTIVE: '1',
+  MAX_DASHBOARD_SESSION_TOKEN: token, MAX_SERVE_HEADLESS: '1',
+  MAX_PARENT_PID: String(process.pid),
 }
 const child = spawn(process.argv[2] || join(repo, '.venv/bin/python'),
-  ['-m', 'kunomax_cli.main', 'serve', '--host', '127.0.0.1', '--port', '0', '--isolated'],
+  ['-m', 'max_cli.main', 'serve', '--host', '127.0.0.1', '--port', '0', '--isolated'],
   { cwd: repo, env, stdio: ['ignore', 'pipe', 'pipe'] })
 let tail = ''
 for (const stream of [child.stdout, child.stderr]) {
@@ -37,7 +37,7 @@ try {
   })
   for (let i = 0; i < 20; i++) {
     for (const path of ['/api/status', '/api/profiles']) {
-      const response = await fetch(`http://127.0.0.1:${port}${path}`, { headers: { 'X-Kunomax-Session-Token': token } })
+      const response = await fetch(`http://127.0.0.1:${port}${path}`, { headers: { 'X-Max-Session-Token': token } })
       if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`)
       await response.json()
     }

@@ -367,7 +367,7 @@ describe('deriveBillingView', () => {
     expect(view.status).toBe('logged_out')
     expect(view.summary.map(item => item.value)).toEqual(['—', '—', '—'])
     expect(view.notice).toMatchObject({
-      title: 'Connect your Kunomax account'
+      title: 'Connect your Max account'
     })
     expect(view.paymentRow).toBeUndefined()
     expect(view.topupRow).toBeUndefined()
@@ -377,7 +377,7 @@ describe('deriveBillingView', () => {
 
   it('signs in from the logged-out notice through the shared sign-in dialog, not a portal link', () => {
     // A plain portal link never writes a credential, so the page would stay logged out forever
-    // (#87792). The action must open the one Kunomax sign-in dialog (device-code + poll).
+    // (#87792). The action must open the one Max sign-in dialog (device-code + poll).
     $freeTierSignIn.set({ status: 'closed' })
     const view = deriveBillingView(okBilling(loggedOutBillingState), okSubscription(loggedOutSubscriptionState))
 
@@ -396,14 +396,14 @@ describe('deriveBillingView', () => {
     )
 
     expect(view.status).toBe('free_tier')
-    expect(view.notice).toMatchObject({ title: "You're on the Kunomax free tier", tone: 'info' })
+    expect(view.notice).toMatchObject({ title: "You're on the Max free tier", tone: 'info' })
     expect(view.notice?.action?.label).toBe('Sign in')
     expect(view.summary).toEqual([
       { id: 'plan', label: 'Plan', value: 'Free tier' },
       { id: 'model', label: 'Model', value: 'nous/welcome' },
       { id: 'connectors', label: 'Connectors', tone: 'primary', value: 'Included' }
     ])
-    expect(view.plan).toMatchObject({ tierName: 'Kunomax · free tier' })
+    expect(view.plan).toMatchObject({ tierName: 'Max · free tier' })
     expect(view.plan?.action).toBeUndefined()
     expect(view.planFootnote).toContain('no balance and nothing to pay')
     expect(view.paymentRow).toBeUndefined()

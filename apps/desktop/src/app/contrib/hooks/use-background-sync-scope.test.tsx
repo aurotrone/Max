@@ -10,7 +10,7 @@ import {
 } from '@/app/chat/sidebar/portal/use-sync-portal-backend-projects'
 import { handleLifecycleEvent } from '@/app/session/hooks/use-message-stream/gateway-event/lifecycle'
 import type { GatewayEventContext } from '@/app/session/hooks/use-message-stream/gateway-event/types'
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 import { nextDeltaFenceTick, recordDeltaRefreshCommit } from '@/store/delta-refresh-watermarks'
 import {
   $changeEventsAvailable,
@@ -36,7 +36,7 @@ const mockState = vi.hoisted(() => ({
   sharedPrimaryRoute: vi.fn()
 }))
 
-vi.mock('@/kunomax', async importOriginal => {
+vi.mock('@/max', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>()
 
   return {
@@ -153,7 +153,7 @@ describe('HADESK-357 scoped change-notice routing in Desktop', () => {
         refreshActiveTranscript,
         refreshCronJobs: noop,
         refreshCurrentModel: noop,
-        refreshKunomaxConfig: noop,
+        refreshMaxConfig: noop,
         refreshMessagingSessions,
         refreshSessions,
         requestGateway,
@@ -311,7 +311,7 @@ describe('HADESK-357 scoped change-notice routing in Desktop', () => {
         refreshActiveTranscript,
         refreshCronJobs: noop,
         refreshCurrentModel: noop,
-        refreshKunomaxConfig: noop,
+        refreshMaxConfig: noop,
         refreshMessagingSessions,
         refreshSessions,
         requestGateway,
@@ -410,7 +410,7 @@ describe('HADESK-357 scoped change-notice routing in Desktop', () => {
         refreshActiveTranscript,
         refreshCronJobs: noop,
         refreshCurrentModel: noop,
-        refreshKunomaxConfig: noop,
+        refreshMaxConfig: noop,
         refreshMessagingSessions,
         refreshSessions,
         requestGateway,
@@ -485,7 +485,7 @@ describe('HADESK-357 scoped change-notice routing in Desktop', () => {
         refreshActiveTranscript: noop,
         refreshCronJobs: noop,
         refreshCurrentModel: noop,
-        refreshKunomaxConfig: noop,
+        refreshMaxConfig: noop,
         refreshMessagingSessions: noop,
         refreshSessions: noop,
         requestGateway,
@@ -638,7 +638,7 @@ describe('HADESK-357 scoped change-notice routing in Desktop', () => {
         refreshActiveTranscript: noop,
         refreshCronJobs: noop,
         refreshCurrentModel: noop,
-        refreshKunomaxConfig: noop,
+        refreshMaxConfig: noop,
         refreshMessagingSessions: noop,
         refreshSessions: noop,
         requestGateway: vi.fn().mockResolvedValue({ sessions: [] }),
@@ -721,7 +721,7 @@ describe('HADESK-357 scoped change-notice routing in Desktop', () => {
           refreshActiveTranscript: noop,
           refreshCronJobs: noop,
           refreshCurrentModel: noop,
-          refreshKunomaxConfig: noop,
+          refreshMaxConfig: noop,
           refreshMessagingSessions: noop,
           refreshSessions: noop,
           requestGateway: vi.fn().mockResolvedValue({ sessions: [] }),
@@ -816,7 +816,7 @@ describe('HADESK-357 scoped change-notice routing in Desktop', () => {
         refreshActiveTranscript: noop,
         refreshCronJobs: noop,
         refreshCurrentModel: noop,
-        refreshKunomaxConfig: noop,
+        refreshMaxConfig: noop,
         refreshMessagingSessions: noop,
         refreshSessions,
         requestGateway: vi.fn().mockResolvedValue({ sessions: [] }),
@@ -899,7 +899,7 @@ describe('HADESK-357 scoped change-notice routing in Desktop', () => {
         refreshActiveTranscript: noop,
         refreshCronJobs: noop,
         refreshCurrentModel: noop,
-        refreshKunomaxConfig: noop,
+        refreshMaxConfig: noop,
         refreshMessagingSessions: noop,
         refreshSessions: noop,
         requestGateway: vi.fn().mockResolvedValue({ sessions: [] }),
@@ -984,7 +984,7 @@ describe('HADESK-357 scoped change-notice routing in Desktop', () => {
         refreshActiveTranscript: noop,
         refreshCronJobs: noop,
         refreshCurrentModel: noop,
-        refreshKunomaxConfig: noop,
+        refreshMaxConfig: noop,
         refreshMessagingSessions: noop,
         refreshSessions,
         requestGateway: vi.fn().mockResolvedValue({ sessions: [] }),
@@ -1075,7 +1075,7 @@ describe('HADESK-357 scoped change-notice routing in Desktop', () => {
         refreshActiveTranscript: noop,
         refreshCronJobs: noop,
         refreshCurrentModel: noop,
-        refreshKunomaxConfig: noop,
+        refreshMaxConfig: noop,
         refreshMessagingSessions: noop,
         refreshSessions,
         requestGateway: vi.fn().mockResolvedValue({ sessions: [] }),
@@ -1176,7 +1176,7 @@ describe('HADESK-357 scoped change-notice routing in Desktop', () => {
         refreshActiveTranscript: noop,
         refreshCronJobs: noop,
         refreshCurrentModel: noop,
-        refreshKunomaxConfig: noop,
+        refreshMaxConfig: noop,
         refreshMessagingSessions: noop,
         refreshSessions,
         requestGateway: vi.fn().mockResolvedValue({ sessions: [] }),

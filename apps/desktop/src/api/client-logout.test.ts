@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest'
 
-import { KunomaxGateway } from './client'
+import { MaxGateway } from './client'
 
 it('closes every chat for the signed-out login and rejects a late dial until a fresh login', async () => {
   const sockets: Socket[] = []
@@ -24,14 +24,14 @@ it('closes every chat for the signed-out login and rejects a late dial until a f
     }
   }
   const listeners = new Set<(login: string) => void>()
-  const original = window.kunomaxDesktop
+  const original = window.maxDesktop
   const onRemoteLogout = (callback: (login: string) => void) => {
     listeners.add(callback)
     return () => listeners.delete(callback)
   }
   vi.stubGlobal('WebSocket', Socket)
-  Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: { onRemoteLogout } })
-  const clients = [new KunomaxGateway(), new KunomaxGateway(), new KunomaxGateway()]
+  Object.defineProperty(window, 'maxDesktop', { configurable: true, value: { onRemoteLogout } })
+  const clients = [new MaxGateway(), new MaxGateway(), new MaxGateway()]
   const url = 'wss://example.test/api/ws?ticket=test&desktop_login='
   try {
     await Promise.all(clients.map((client, i) => client.connect(url + (i === 2 ? 'other' : 'first'))))
@@ -42,12 +42,12 @@ it('closes every chat for the signed-out login and rejects a late dial until a f
     await expect(clients[0].connect(url + 'first')).rejects.toMatchObject({ needsOauthLogin: true })
     expect(sockets).toHaveLength(3)
     expect(clients.map(client => client.signedOut)).toEqual([true, true, false])
-    await expect(new KunomaxGateway().connect(url + 'first')).rejects.toMatchObject({ needsOauthLogin: true })
+    await expect(new MaxGateway().connect(url + 'first')).rejects.toMatchObject({ needsOauthLogin: true })
     await clients[0].connect(url + 'next')
     expect(sockets).toHaveLength(4)
   } finally {
     clients.forEach(client => client.close())
     vi.unstubAllGlobals()
-    Object.defineProperty(window, 'kunomaxDesktop', { configurable: true, value: original, writable: true })
+    Object.defineProperty(window, 'maxDesktop', { configurable: true, value: original, writable: true })
   }
 })

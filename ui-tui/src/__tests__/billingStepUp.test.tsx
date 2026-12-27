@@ -1,19 +1,19 @@
 import { PassThrough } from 'stream'
 
-import type * as KunomaxInk from '@kunomax/ink'
-import { renderSync } from '@kunomax/ink'
-import { stripAnsi } from '@kunomax/shared/ansi'
+import type * as MaxInk from '@max/ink'
+import { renderSync } from '@max/ink'
+import { stripAnsi } from '@max/shared/ansi'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 // Stub useInput so the overlay doesn't enter raw mode under renderSync.
-vi.mock('@kunomax/ink', async importOriginal => {
-  const mod = await importOriginal<typeof KunomaxInk>()
+vi.mock('@max/ink', async importOriginal => {
+  const mod = await importOriginal<typeof MaxInk>()
 
   return { ...mod, useInput: () => {} }
 })
 
-import type { BillingStateResponse } from '@kunomax/shared/gateway-types'
+import type { BillingStateResponse } from '@max/shared/gateway-types'
 
 import type { BillingOverlayState } from '../app/interfaces.js'
 import { BillingOverlay } from '../components/billingOverlay.js'

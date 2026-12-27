@@ -99,7 +99,7 @@ function Harness({
 
 function HarnessBody({
   compactControls,
-  cwd = '/home/user/kunomax-desktop',
+  cwd = '/home/user/max-desktop',
   model = sampleModel(),
   onChangeCwd = vi.fn(async () => {}),
   profile = 'default'
@@ -159,7 +159,7 @@ const SEEDED_REPO_STATUS = {
 }
 
 function seedRepoStatus() {
-  $repoStatusByCwd.set({ '/home/user/kunomax-desktop': SEEDED_REPO_STATUS })
+  $repoStatusByCwd.set({ '/home/user/max-desktop': SEEDED_REPO_STATUS })
 }
 
 describe('ComposerCompactControlsSheet (HADESK-369)', () => {
@@ -167,14 +167,14 @@ describe('ComposerCompactControlsSheet (HADESK-369)', () => {
     setApprovalModeForOwner.mockClear()
     setActiveProject.mockClear()
     $widthClass.set('compact')
-    $currentCwd.set('/home/user/kunomax-desktop')
+    $currentCwd.set('/home/user/max-desktop')
     $gatewayState.set('open')
     $approvalModes.set({ 'local::default': 'smart' })
     $projectTree.set([
       {
         id: 'proj-1',
-        label: 'Kunomax Desktop',
-        path: '/home/user/kunomax-desktop',
+        label: 'Max Desktop',
+        path: '/home/user/max-desktop',
         repos: [],
         sessionCount: 2
       },
@@ -222,7 +222,7 @@ describe('ComposerCompactControlsSheet (HADESK-369)', () => {
     const trigger = screen.getByTestId('composer-compact-controls-trigger')
     expect(trigger.hasAttribute('data-non-default-approval')).toBe(true)
     expect(screen.getByTestId('composer-compact-approval-badge').textContent).toContain('Off')
-    expect(trigger.textContent).toContain('Kunomax Desktop')
+    expect(trigger.textContent).toContain('Max Desktop')
 
     // Keyboard-open 1-tap settings icon also carries a visible non-default approval dot.
     expect(screen.getByTestId('composer-approval-alert-dot')).toBeTruthy()
@@ -234,11 +234,11 @@ describe('ComposerCompactControlsSheet (HADESK-369)', () => {
     render(<Harness compactControls />)
 
     const trigger = screen.getByTestId('composer-compact-controls-trigger')
-    expect(trigger.textContent).toContain('kunomax-desktop')
-    expect(trigger.textContent).not.toContain('Kunomax Desktop')
+    expect(trigger.textContent).toContain('max-desktop')
+    expect(trigger.textContent).not.toContain('Max Desktop')
 
     act(() => $projectTree.set(projects))
-    expect(trigger.textContent).toContain('Kunomax Desktop')
+    expect(trigger.textContent).toContain('Max Desktop')
   })
 
   it('opens the bottom sheet and lets nested dropdown menus change settings without closing the sheet', async () => {
@@ -420,7 +420,7 @@ describe('ComposerCompactControlsSheet (HADESK-369)', () => {
     fireEvent.pointerDown(within(sheet).getByRole('button', { name: 'New branch' }), { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole('menuitem', { name: 'New branch from bb/hitbox' }))
 
-    expect($worktreeDialog.get()).toMatchObject({ base: 'bb/hitbox', repoPath: '/home/user/kunomax-desktop' })
+    expect($worktreeDialog.get()).toMatchObject({ base: 'bb/hitbox', repoPath: '/home/user/max-desktop' })
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Session controls' })).toBeNull())
   })
 })

@@ -1,7 +1,7 @@
-import type { CompletionResponse } from '@kunomax/shared/gateway-types'
-import { looksLikeSlashCommand } from '@kunomax/shared/slash'
-import { inlineSlashTrigger } from '@kunomax/shared/slash-input'
-import { rankSlashItems } from '@kunomax/shared/slash-score'
+import type { CompletionResponse } from '@max/shared/gateway-types'
+import { looksLikeSlashCommand } from '@max/shared/slash'
+import { inlineSlashTrigger } from '@max/shared/slash-input'
+import { rankSlashItems } from '@max/shared/slash-score'
 import { useEffect, useRef, useState } from 'react'
 
 import type { CompletionItem } from '../app/interfaces.js'

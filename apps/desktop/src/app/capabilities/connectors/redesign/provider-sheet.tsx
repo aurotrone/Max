@@ -6,11 +6,11 @@ import { useNavigate } from 'react-router'
 import { capabilityScoped } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
-import type { ProfileScope } from '@/kunomax'
+import type { ProfileScope } from '@/max'
 import { useRootAttribute } from '@/lib/root-attribute'
 import { cn } from '@/lib/utils'
 import { $activeGatewayProfile } from '@/store/profile'
-import type { OAuthProvider } from '@/types/kunomax'
+import type { OAuthProvider } from '@/types/max'
 
 import { agentSettingsHref } from '../../../agent-settings/settings-routes'
 import {

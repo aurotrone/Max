@@ -5,7 +5,7 @@ description: "Segment Docker networks so the agent sandbox can only reach allowl
 
 # Network Egress Isolation for Docker Deployments
 
-When running Kunomax inside Docker, the default `network_mode: host` gives the
+When running Max inside Docker, the default `network_mode: host` gives the
 agent process unrestricted outbound network access. This guide shows how to
 segment traffic so the agent core can only reach the services it needs, while
 blocking arbitrary outbound connections.
@@ -16,7 +16,7 @@ commands.
 
 ## Threat Model
 
-The Kunomax [SECURITY.md](https://github.com/aurotrone/kunomax/blob/main/SECURITY.md) §2 defines the trust model. The
+The Max [SECURITY.md](https://github.com/aurotrone/max/blob/main/SECURITY.md) §2 defines the trust model. The
 terminal backend is the primary execution boundary. However, when running with
 `network_mode: host`, any command the agent executes can reach any endpoint on
 the network, including external ones.
@@ -32,12 +32,12 @@ explicitly allowlisted set.
 │  Docker Network: internal (no internet)     │
 │                                             │
 │   ┌──────────────┐   ┌──────────────────┐   │
-│   │ kunomax-agent │   │ kunomax-dashboard │   │
+│   │ max-agent │   │ max-dashboard │   │
 │   └──────┬───────┘   └────────┬─────────┘   │
 │          │                    │              │
 │          ▼                    │              │
 │   ┌──────────────┐            │              │
-│   │ kunomax-gtw   │◄───────────┘              │
+│   │ max-gtw   │◄───────────┘              │
 │   └──────┬───────┘                           │
 │          │                                   │
 └──────────┼───────────────────────────────────┘
@@ -74,7 +74,7 @@ Override the default `docker-compose.yml` with a
 # Network egress isolation for production deployments.
 #
 # Usage:
-#   KUNOMAX_UID=$(id -u) KUNOMAX_GID=$(id -g) docker compose up -d
+#   MAX_UID=$(id -u) MAX_GID=$(id -g) docker compose up -d
 #
 # This overrides network_mode: host with isolated Docker networks.
 
@@ -124,7 +124,7 @@ services:
     environment:
       - HTTP_PROXY=http://egress-proxy:3128
       - HTTPS_PROXY=http://egress-proxy:3128
-      - NO_PROXY=kunomax,kunomax-dashboard,localhost
+      - NO_PROXY=max,max-dashboard,localhost
 
   dashboard:
     network_mode: ""
@@ -169,7 +169,7 @@ docker compose exec gateway \
 
 # From the agent container: this should SUCCEED (internal network)
 docker compose exec gateway \
-  curl -sf --max-time 5 http://kunomax-dashboard:9119/health && echo "OK: internal reachable" || echo "FAIL"
+  curl -sf --max-time 5 http://max-dashboard:9119/health && echo "OK: internal reachable" || echo "FAIL"
 
 # If using egress proxy: this should SUCCEED (allowlisted)
 docker compose exec gateway \
@@ -195,7 +195,7 @@ docker compose exec gateway \
 
 ## Related
 
-- [SECURITY.md](https://github.com/aurotrone/kunomax/blob/main/SECURITY.md) — Kunomax trust model and vulnerability reporting
-- [Docker](../docker.md) — running Kunomax in a container
+- [SECURITY.md](https://github.com/aurotrone/max/blob/main/SECURITY.md) — Max trust model and vulnerability reporting
+- [Docker](../docker.md) — running Max in a container
 - [Egress proxy](iron-proxy.md) — credential-injection firewall for the sandbox
-- [docker-compose.yml](https://github.com/aurotrone/kunomax/blob/main/docker-compose.yml) — default compose configuration
+- [docker-compose.yml](https://github.com/aurotrone/max/blob/main/docker-compose.yml) — default compose configuration

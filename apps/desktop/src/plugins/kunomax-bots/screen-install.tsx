@@ -1,6 +1,6 @@
 /**
  * Bot Screen install card — installs the TigerVNC + Xfce packages on the bot's
- * gateway host from inside Kunomax Desktop.
+ * gateway host from inside Max Desktop.
  *
  * `display.install` starts the distro package command on the host; sudo, when
  * needed, arrives as the same masked password card the terminal tool uses
@@ -9,8 +9,8 @@
  * a fresh status the caller uses to flip the pane to "Start screen".
  */
 
-import { Button, Codicon, EmptyState, GlyphSpinner, host } from '@kunomax/plugin-sdk'
-import type { RpcEvent } from '@kunomax/plugin-sdk'
+import { Button, Codicon, EmptyState, GlyphSpinner, host } from '@max/plugin-sdk'
+import type { RpcEvent } from '@max/plugin-sdk'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useBots } from './i18n'
@@ -32,7 +32,7 @@ interface ScreenInstallCardProps {
 }
 
 /**
- * The pane for a host without the screen packages. Kunomax Cloud ships Screen in the image of
+ * The pane for a host without the screen packages. Max Cloud ships Screen in the image of
  * its larger sizes; a smaller bot's image leaves it out, and packages installed by hand would
  * not survive the next update, so only a self-managed host is offered the install.
  */

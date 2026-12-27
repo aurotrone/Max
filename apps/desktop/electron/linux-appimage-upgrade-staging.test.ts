@@ -9,7 +9,7 @@ import { guardLinuxAppImageLaunch, type LinuxAppImageGuardDeps } from './linux-a
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-linux-guard-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-linux-guard-'))
   tempDirs.push(dir)
 
   return dir
@@ -43,8 +43,8 @@ function makeStableStamp(tag = 'v0.25.0'): InstallStamp {
 
 function makeDeps(overrides: Partial<LinuxAppImageGuardDeps> = {}) {
   const homeDir = makeTempDir()
-  const appImagePath = path.join(homeDir, 'Downloads', 'KunomaxBundled-0.25.0-linux-x86_64.AppImage')
-  const appDir = '/tmp/.mount_KunomaxNew'
+  const appImagePath = path.join(homeDir, 'Downloads', 'MaxBundled-0.25.0-linux-x86_64.AppImage')
+  const appDir = '/tmp/.mount_MaxNew'
   const logs: string[] = []
   const dialog = {
     showMessageBox: vi.fn(async () => ({ response: 0, checkboxChecked: false }))
@@ -52,14 +52,14 @@ function makeDeps(overrides: Partial<LinuxAppImageGuardDeps> = {}) {
 
   const deps: LinuxAppImageGuardDeps = {
     dialog,
-    appName: 'Kunomax Agent',
+    appName: 'Max Agent',
     isPackaged: true,
     installStamp: makeStableStamp('v0.25.0'),
-    execPath: `${appDir}/kunomax-desktop`,
+    execPath: `${appDir}/max-desktop`,
     homeDir,
     platform: 'linux',
     env: { APPDIR: appDir, APPIMAGE: appImagePath },
-    argv: ['kunomax-desktop'],
+    argv: ['max-desktop'],
     runningBuildKey: '0.25.0-newbuild',
     log: line => logs.push(line),
     ...overrides
@@ -71,15 +71,15 @@ function makeDeps(overrides: Partial<LinuxAppImageGuardDeps> = {}) {
 describe('guardLinuxAppImageLaunch staged upgrades', () => {
   it('retries an unfinished Stable AppImage upgrade when stopping the older app failed after staging the new payload', async () => {
     const homeDir = makeTempDir()
-    const installedAppImage = path.join(homeDir, 'Apps', 'Kunomax.AppImage')
-    const downloadedAppImage = path.join(homeDir, 'Downloads', 'Kunomax-0.25.0.AppImage')
+    const installedAppImage = path.join(homeDir, 'Apps', 'Max.AppImage')
+    const downloadedAppImage = path.join(homeDir, 'Downloads', 'Max-0.25.0.AppImage')
     fs.mkdirSync(path.dirname(installedAppImage), { recursive: true })
     fs.mkdirSync(path.dirname(downloadedAppImage), { recursive: true })
     fs.writeFileSync(installedAppImage, 'old-0.24.0-binary')
     fs.writeFileSync(downloadedAppImage, 'new-0.25.0-binary')
 
-    // Installed 0.24.0 build WITHOUT a ~/.local/bin/kunomax CLI link.
-    const bundlesRoot = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles')
+    // Installed 0.24.0 build WITHOUT a ~/.local/bin/max CLI link.
+    const bundlesRoot = path.join(homeDir, '.local', 'share', 'max', 'bundles')
     const oldDir = path.join(bundlesRoot, '0.24.0-installed')
     const newDir = path.join(bundlesRoot, '0.25.0-new')
     fs.mkdirSync(path.join(oldDir, 'agent-payload'), { recursive: true })
@@ -119,14 +119,14 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
 
     const attempt1 = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: showMessageBox1 },
-      appName: 'Kunomax',
+      appName: 'Max',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
-      execPath: '/tmp/.mount_Kunomax25/kunomax-desktop',
+      execPath: '/tmp/.mount_Max25/max-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_Kunomax25', APPIMAGE: downloadedAppImage },
-      argv: ['kunomax-desktop'],
+      env: { APPDIR: '/tmp/.mount_Max25', APPIMAGE: downloadedAppImage },
+      argv: ['max-desktop'],
       runningBuildKey: '0.25.0-new',
       isSecondaryHandoff: true,
       prepareNewPayload,
@@ -145,14 +145,14 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     const relaunched: string[] = []
     const attempt2 = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: showMessageBox2 },
-      appName: 'Kunomax',
+      appName: 'Max',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
-      execPath: '/tmp/.mount_Kunomax25/kunomax-desktop',
+      execPath: '/tmp/.mount_Max25/max-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_Kunomax25', APPIMAGE: downloadedAppImage },
-      argv: ['kunomax-desktop'],
+      env: { APPDIR: '/tmp/.mount_Max25', APPIMAGE: downloadedAppImage },
+      argv: ['max-desktop'],
       runningBuildKey: '0.25.0-new',
       isSecondaryHandoff: true,
       prepareNewPayload,
@@ -168,14 +168,14 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     const showMessageBox3 = vi.fn()
     const attempt3 = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: showMessageBox3 },
-      appName: 'Kunomax',
+      appName: 'Max',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
-      execPath: '/tmp/.mount_Kunomax25/kunomax-desktop',
+      execPath: '/tmp/.mount_Max25/max-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_Kunomax25', APPIMAGE: installedAppImage },
-      argv: ['kunomax-desktop'],
+      env: { APPDIR: '/tmp/.mount_Max25', APPIMAGE: installedAppImage },
+      argv: ['max-desktop'],
       runningBuildKey: '0.25.0-new',
       log: () => undefined
     })
@@ -185,13 +185,13 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
 
   it('aborts before stopping on staging marker failure and before links/prune on activation marker failure', async () => {
     const { deps, homeDir, appImagePath } = makeDeps()
-    const installedAppImage = path.join(homeDir, 'Apps', 'Kunomax.AppImage')
+    const installedAppImage = path.join(homeDir, 'Apps', 'Max.AppImage')
     fs.mkdirSync(path.dirname(installedAppImage), { recursive: true })
     fs.mkdirSync(path.dirname(appImagePath), { recursive: true })
     fs.writeFileSync(installedAppImage, 'old-0.24.0')
     fs.writeFileSync(appImagePath, 'new-0.25.0')
 
-    const newBuildDir = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles', '0.25.0-new')
+    const newBuildDir = path.join(homeDir, '.local', 'share', 'max', 'bundles', '0.25.0-new')
     const newPayloadRoot = path.join(newBuildDir, 'agent-payload')
     fs.mkdirSync(newPayloadRoot, { recursive: true })
     fs.writeFileSync(path.join(newBuildDir, 'complete.json'), JSON.stringify({ key: '0.25.0-new' }))
@@ -245,8 +245,8 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
   it('keeps staged flag across primary upgrade-stop-failed boot reuse so next launch retries upgrade', async () => {
     const { preparePayloadCopy } = await import('./appimage-payload')
     const homeDir = makeTempDir()
-    const installedAppImage = path.join(homeDir, 'Apps', 'Kunomax.AppImage')
-    const downloadedAppImage = path.join(homeDir, 'Downloads', 'Kunomax-0.25.0.AppImage')
+    const installedAppImage = path.join(homeDir, 'Apps', 'Max.AppImage')
+    const downloadedAppImage = path.join(homeDir, 'Downloads', 'Max-0.25.0.AppImage')
     fs.mkdirSync(path.dirname(installedAppImage), { recursive: true })
     fs.mkdirSync(path.dirname(downloadedAppImage), { recursive: true })
     fs.writeFileSync(installedAppImage, 'old-0.24.0-binary')
@@ -260,7 +260,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
       JSON.stringify(makeStableStamp('v0.25.0'))
     )
 
-    const bundlesRoot = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles')
+    const bundlesRoot = path.join(homeDir, '.local', 'share', 'max', 'bundles')
     const oldDir = path.join(bundlesRoot, '0.24.0-installed')
     fs.mkdirSync(path.join(oldDir, 'agent-payload'), { recursive: true })
     fs.writeFileSync(
@@ -299,14 +299,14 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     // 1. Primary launch (NOT secondary handoff): stop fails -> returns continue/upgrade-stop-failed.
     const primaryAttempt = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn().mockResolvedValue({ response: 0 }) },
-      appName: 'Kunomax',
+      appName: 'Max',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
-      execPath: '/tmp/.mount_Kunomax25/kunomax-desktop',
+      execPath: '/tmp/.mount_Max25/max-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_Kunomax25', APPIMAGE: downloadedAppImage },
-      argv: ['kunomax-desktop'],
+      env: { APPDIR: '/tmp/.mount_Max25', APPIMAGE: downloadedAppImage },
+      argv: ['max-desktop'],
       runningBuildKey: '0.25.0-new',
       prepareNewPayload,
       stopInstalledApp: async () => ({ stopped: false, busy: true }),
@@ -326,14 +326,14 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     const relaunched: string[] = []
     const retryAttempt = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn().mockResolvedValue({ response: 0 }) },
-      appName: 'Kunomax',
+      appName: 'Max',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
-      execPath: '/tmp/.mount_Kunomax25/kunomax-desktop',
+      execPath: '/tmp/.mount_Max25/max-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_Kunomax25', APPIMAGE: downloadedAppImage },
-      argv: ['kunomax-desktop'],
+      env: { APPDIR: '/tmp/.mount_Max25', APPIMAGE: downloadedAppImage },
+      argv: ['max-desktop'],
       runningBuildKey: '0.25.0-new',
       prepareNewPayload,
       stopInstalledApp: async () => ({ stopped: true }),
@@ -345,7 +345,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     expect(fs.readFileSync(installedAppImage, 'utf8')).toBe('new-0.25.0-binary')
 
     // 4. A9: Adopting a moved staged sole install updates appImagePath and clears staged atomically.
-    const movedPath = path.join(homeDir, 'Apps', 'Kunomax-Moved.AppImage')
+    const movedPath = path.join(homeDir, 'Apps', 'Max-Moved.AppImage')
     fs.writeFileSync(movedPath, 'new-0.25.0-binary')
     fs.rmSync(oldDir, { recursive: true, force: true })
     fs.writeFileSync(
@@ -355,14 +355,14 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     const logs: string[] = []
     const adoptFail = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn() },
-      appName: 'Kunomax',
+      appName: 'Max',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
-      execPath: '/tmp/.mount_Kunomax25/kunomax-desktop',
+      execPath: '/tmp/.mount_Max25/max-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_Kunomax25', APPIMAGE: movedPath },
-      argv: ['kunomax-desktop'],
+      env: { APPDIR: '/tmp/.mount_Max25', APPIMAGE: movedPath },
+      argv: ['max-desktop'],
       runningBuildKey: '0.25.0-new',
       updateCompletedAppImagePath: async () => false,
       log: line => logs.push(line)
@@ -377,14 +377,14 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
 
     const adoptOk = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn() },
-      appName: 'Kunomax',
+      appName: 'Max',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
-      execPath: '/tmp/.mount_Kunomax25/kunomax-desktop',
+      execPath: '/tmp/.mount_Max25/max-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_Kunomax25', APPIMAGE: movedPath },
-      argv: ['kunomax-desktop'],
+      env: { APPDIR: '/tmp/.mount_Max25', APPIMAGE: movedPath },
+      argv: ['max-desktop'],
       runningBuildKey: '0.25.0-new',
       log: () => undefined
     })
@@ -400,14 +400,14 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
   it('keeps stagedUpgrade durable across post-swap pre-refresh failure using real refreshLinuxBundledGatewayService until retry succeeds', async () => {
     const { refreshLinuxBundledGatewayService } = await import('./bundle-process-handoff')
     const homeDir = makeTempDir()
-    const oldVersioned = path.join(homeDir, 'Downloads', 'KunomaxBundled-0.24.0-linux-x86_64.AppImage')
-    const newVersioned = path.join(homeDir, 'Downloads', 'KunomaxBundled-0.25.0-linux-x86_64.AppImage')
+    const oldVersioned = path.join(homeDir, 'Downloads', 'MaxBundled-0.24.0-linux-x86_64.AppImage')
+    const newVersioned = path.join(homeDir, 'Downloads', 'MaxBundled-0.25.0-linux-x86_64.AppImage')
     fs.mkdirSync(path.dirname(oldVersioned), { recursive: true })
     fs.writeFileSync(oldVersioned, 'old-0.24.0-binary')
     fs.writeFileSync(newVersioned, 'new-0.25.0-binary')
 
-    // Installed 0.24.0 versioned build WITHOUT a ~/.local/bin/kunomax CLI link, plus a stopped named-profile systemd unit.
-    const bundlesRoot = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles')
+    // Installed 0.24.0 versioned build WITHOUT a ~/.local/bin/max CLI link, plus a stopped named-profile systemd unit.
+    const bundlesRoot = path.join(homeDir, '.local', 'share', 'max', 'bundles')
     const oldDir = path.join(bundlesRoot, '0.24.0-installed')
     const oldPayloadDir = path.join(oldDir, 'agent-payload')
     fs.mkdirSync(oldPayloadDir, { recursive: true })
@@ -419,10 +419,10 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
 
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const namedUnit = path.join(unitDir, 'kunomax-gateway-work.service')
+    const namedUnit = path.join(unitDir, 'max-gateway-work.service')
     fs.writeFileSync(
       namedUnit,
-      `[Service]\nExecStart=${oldPayloadDir}/tools/python/bin/python3 -m kunomax_cli.main gateway run\n`,
+      `[Service]\nExecStart=${oldPayloadDir}/tools/python/bin/python3 -m max_cli.main gateway run\n`,
       'utf8'
     )
 
@@ -474,14 +474,14 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
       const prune1 = vi.fn()
       const attempt1 = await guardLinuxAppImageLaunch({
         dialog: { showMessageBox: vi.fn().mockResolvedValue({ response: 0 }) },
-        appName: 'Kunomax',
+        appName: 'Max',
         isPackaged: true,
         installStamp: makeStableStamp('v0.25.0'),
-        execPath: '/tmp/.mount_Kunomax25/kunomax-desktop',
+        execPath: '/tmp/.mount_Max25/max-desktop',
         homeDir,
         platform: 'linux',
-        env: { APPDIR: '/tmp/.mount_Kunomax25', APPIMAGE: newVersioned },
-        argv: ['kunomax-desktop'],
+        env: { APPDIR: '/tmp/.mount_Max25', APPIMAGE: newVersioned },
+        argv: ['max-desktop'],
         runningBuildKey: '0.25.0-new',
         prepareNewPayload,
         stopInstalledApp: async () => ({ stopped: true }),
@@ -509,14 +509,14 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
       const prune2 = vi.fn()
       const attempt2 = await guardLinuxAppImageLaunch({
         dialog: { showMessageBox: vi.fn() },
-        appName: 'Kunomax',
+        appName: 'Max',
         isPackaged: true,
         installStamp: makeStableStamp('v0.25.0'),
-        execPath: '/tmp/.mount_Kunomax25/kunomax-desktop',
+        execPath: '/tmp/.mount_Max25/max-desktop',
         homeDir,
         platform: 'linux',
-        env: { APPDIR: '/tmp/.mount_Kunomax25', APPIMAGE: newVersioned },
-        argv: ['kunomax-desktop'],
+        env: { APPDIR: '/tmp/.mount_Max25', APPIMAGE: newVersioned },
+        argv: ['max-desktop'],
         runningBuildKey: '0.25.0-new',
         refreshCliLinks: vi.fn(),
         refreshGatewayService: realRefreshGateway,
@@ -541,14 +541,14 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
       const prune3 = vi.fn()
       const attempt3 = await guardLinuxAppImageLaunch({
         dialog: { showMessageBox: vi.fn() },
-        appName: 'Kunomax',
+        appName: 'Max',
         isPackaged: true,
         installStamp: makeStableStamp('v0.25.0'),
-        execPath: '/tmp/.mount_Kunomax25/kunomax-desktop',
+        execPath: '/tmp/.mount_Max25/max-desktop',
         homeDir,
         platform: 'linux',
-        env: { APPDIR: '/tmp/.mount_Kunomax25', APPIMAGE: newVersioned },
-        argv: ['kunomax-desktop'],
+        env: { APPDIR: '/tmp/.mount_Max25', APPIMAGE: newVersioned },
+        argv: ['max-desktop'],
         runningBuildKey: '0.25.0-new',
         refreshCliLinks: refreshCli3,
         refreshGatewayService: realRefreshGateway,

@@ -1,6 +1,6 @@
 import { atom } from 'nanostores'
 
-import type { SessionInfo } from '@/kunomax'
+import type { SessionInfo } from '@/max'
 
 /**
  * The recents page size each saved connection's chats were last read at, by connection id. Load

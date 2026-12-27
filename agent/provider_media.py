@@ -1,4 +1,4 @@
-"""``$KUNOMAX_HOME/cache/<kind>/`` materialisation helpers for the image/video
+"""``$MAX_HOME/cache/<kind>/`` materialisation helpers for the image/video
 generation provider ABCs.
 
 Several backends return *ephemeral* delivery URLs that expire before a downstream
@@ -29,9 +29,9 @@ _MAX_SAVE_URL_REDIRECTS = 5
 
 
 def cache_dir(kind: str) -> Path:
-    """Return ``$KUNOMAX_HOME/cache/<kind>/``, creating parents as needed."""
-    from kunomax_constants import get_kunomax_home
-    path = get_kunomax_home() / "cache" / kind
+    """Return ``$MAX_HOME/cache/<kind>/``, creating parents as needed."""
+    from max_constants import get_max_home
+    path = get_max_home() / "cache" / kind
     path.mkdir(parents=True, exist_ok=True)
     return path
 

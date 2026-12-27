@@ -3,7 +3,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 
 const getConfigIssues = vi.fn()
 
-vi.mock('@/kunomax', async original => ({
+vi.mock('@/max', async original => ({
   ...(await original<object>()),
   getConfigIssues: (...args: unknown[]) => getConfigIssues(...args)
 }))

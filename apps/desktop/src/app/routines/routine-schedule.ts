@@ -1,4 +1,4 @@
-import type { CronJobSchedule } from '@/kunomax'
+import type { CronJobSchedule } from '@/max'
 import { formatClock as formatClockOf, formatDate, formatDayTime, formatDayTimeWithYear } from '@/lib/time'
 
 import type { RoutinesCopy } from './routines-copy'

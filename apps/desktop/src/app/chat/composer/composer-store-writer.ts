@@ -1,4 +1,4 @@
-import { SLASH_COMMAND_RE } from '@kunomax/shared'
+import { SLASH_COMMAND_RE } from '@max/shared'
 
 /**
  * Every fact the app derives from the assistant-ui composer text through

@@ -13,21 +13,21 @@ test('falls back to the first prose paragraph after frontmatter, imports, headin
     'export const version = 2',
     '',
     '<head>',
-    '  <title>Install Kunomax Agent: Official Guide | Kunomax</title>',
-    '  <meta property="og:title" content="Install Kunomax Agent: Official Guide | Kunomax" />',
+    '  <title>Install Max Agent: Official Guide | Max</title>',
+    '  <meta property="og:title" content="Install Max Agent: Official Guide | Max" />',
     '</head>',
     '',
     '# Setup',
     '',
     '```bash',
-    'kunomax setup --quick',
+    'max setup --quick',
     '```',
     '',
-    'Install Kunomax with **one command** and a [config file](./config.md) in `~/.kunomax`.',
+    'Install Max with **one command** and a [config file](./config.md) in `~/.max`.',
     '',
     'This second paragraph must not become the description.',
   ].join('\n');
-  assert.equal(documentDescription(doc), 'Install Kunomax with one command and a config file in ~/.kunomax.');
+  assert.equal(documentDescription(doc), 'Install Max with one command and a config file in ~/.max.');
 });
 
 test('tables and struck text are parsed as Markdown, not description markup', () => {
@@ -67,8 +67,8 @@ test('admonitions are not lead prose, CJK soft breaks stay seamless, and prose-f
     ':::',
     '',
     '使用一行安装命令，',
-    '两分钟内即可启动并运行 Kunomax Agent。',
+    '两分钟内即可启动并运行 Max Agent。',
   ].join('\n');
-  assert.equal(documentDescription(zh), '使用一行安装命令，两分钟内即可启动并运行 Kunomax Agent。');
+  assert.equal(documentDescription(zh), '使用一行安装命令，两分钟内即可启动并运行 Max Agent。');
   assert.equal(documentDescription('---\ntitle: Empty\n---\n\n# Empty\n\n```js\nonly code\n```\n'), undefined);
 });

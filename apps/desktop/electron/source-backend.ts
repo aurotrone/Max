@@ -29,7 +29,7 @@ interface SourceOptions {
    *
    *  - 'reject' (default) — an unproven runtime is not runnable. Keeps
    *    `isSourceRuntimeUsable()` strict so `chooseUpdaterArgs()` picks `--repair`
-   *    for unproven pairs (`windows-kunomax-path.ts`: only a runnable pair may
+   *    for unproven pairs (`windows-max-path.ts`: only a runnable pair may
    *    use `--update`).
    *  - 'accept' — the boot rung, where the only alternative is the first-run setup
    *    card. Presence beats a probe that never ran, so a stalled machine must not be
@@ -44,21 +44,21 @@ interface SourceOptions {
 export async function resolveSourceInstallationBackend(
   root: string,
   args: string[],
-  options: SourceOptions & { kunomaxHome?: string } = {}
+  options: SourceOptions & { maxHome?: string } = {}
 ): Promise<SourceBackend | null> {
-  if (!existsSync(path.join(root, 'kunomax_cli', 'main.py'))) {
+  if (!existsSync(path.join(root, 'max_cli', 'main.py'))) {
     return null
   }
 
   const isWindows: boolean = options.isWindows ?? process.platform === 'win32'
-  const identity: InstallationLauncherIdentity = resolveInstallationLauncherIdentity(root, isWindows, options.kunomaxHome)
+  const identity: InstallationLauncherIdentity = resolveInstallationLauncherIdentity(root, isWindows, options.maxHome)
   const launcher: string | null = identity.launcher
 
   if (!launcher) {
     // The same timeout policy as --version below: a launcher that never answered the
     // identity probe is unknown, so the boot rung refuses instead of reading "not installed".
     if (identity.timedOut && options.onProbeTimeout === 'accept') {
-      throw new Error(`Kunomax at ${identity.timedOut} did not answer in time. Retry the gateway connection.`)
+      throw new Error(`Max at ${identity.timedOut} did not answer in time. Retry the gateway connection.`)
     }
 
     return null
@@ -70,7 +70,7 @@ export async function resolveSourceInstallationBackend(
 
   const backend: SourceBackend = {
     kind: 'command',
-    label: `Kunomax at ${root}`,
+    label: `Max at ${root}`,
     command,
     args: [...args],
     env,
@@ -132,9 +132,9 @@ export function createSourcePythonBackend(
 
   return {
     kind: 'python',
-    label: `Kunomax source at ${root}`,
+    label: `Max source at ${root}`,
     command,
-    args: ['-m', 'kunomax_cli.main', ...args],
+    args: ['-m', 'max_cli.main', ...args],
     // The backend runs in the user's workspace cwd, and the selected
     // interpreter need not have this checkout installed: name it explicitly.
     // (The scrubbed inherited value could point at another checkout.)

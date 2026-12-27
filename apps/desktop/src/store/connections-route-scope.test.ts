@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { DesktopConnectionsRegistry, KunomaxConnection } from '@/global'
-import type * as Kunomax from '@/kunomax'
+import type { DesktopConnectionsRegistry, MaxConnection } from '@/global'
+import type * as Max from '@/max'
 
 vi.mock('@/app/contrib/hooks/use-background-sync', () => ({ resetLiveRuntimeTracking: vi.fn() }))
-vi.mock('@/kunomax', async importOriginal => {
-  const actual = await importOriginal<typeof Kunomax>()
+vi.mock('@/max', async importOriginal => {
+  const actual = await importOriginal<typeof Max>()
 
   return {
     ...actual,
     getProfiles: vi.fn(async () => ({ profiles: [{ name: 'default' }] })),
     getStarmapGraph: vi.fn(async () => ({ nodes: [], edges: [] })),
-    kunomaxApi: vi.fn(async () => ({ current: 'default', profiles: [{ name: 'default' }] })),
-    KunomaxGateway: class {
+    maxApi: vi.fn(async () => ({ current: 'default', profiles: [{ name: 'default' }] })),
+    MaxGateway: class {
       connectionState = 'closed'
       wsUrl = ''
       connect = async (url: string) => {
@@ -63,7 +63,7 @@ const registry: DesktopConnectionsRegistry = {
   ]
 }
 
-function descriptor(connectionId: string, profile = 'default'): KunomaxConnection {
+function descriptor(connectionId: string, profile = 'default'): MaxConnection {
   return {
     connectionId,
     profile,
@@ -88,7 +88,7 @@ beforeEach(async () => {
   _resetConnectionsForTests()
   getConnectionFor.mockReset()
   getConnectionFor.mockImplementation(async ({ connectionId, profile }) => descriptor(connectionId, profile))
-  Object.defineProperty(window, 'kunomaxDesktop', {
+  Object.defineProperty(window, 'maxDesktop', {
     configurable: true,
     value: {
       getConnectionFor,

@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 
 import { $apiRequestScope } from '@/api/client'
-import type { CronJob } from '@/kunomax'
+import type { CronJob } from '@/max'
 import { agentSidebarKey } from '@/store/agent-sidebar-preferences'
 import {
   $cronJobs,

@@ -104,7 +104,7 @@ test('resolveLoginStrategy returns embedded for all-password even without native
 
 test('resolveLoginStrategy returns native for native_pkce gateway with non-password provider', () => {
   const statusBody = { auth_required: true, auth_flows: ['cookie', 'native_pkce'] }
-  const providers = [{ name: 'nous', displayName: 'Kunomax', supportsPassword: false }]
+  const providers = [{ name: 'nous', displayName: 'Max', supportsPassword: false }]
 
   assert.equal(resolveLoginStrategy(statusBody, { providers }), 'native')
 })
@@ -160,7 +160,7 @@ test('buildNativeAuthorizeUrl encodes params and honours a path prefix', () => {
 })
 
 test('buildNativeAuthorizeUrl omits provider when not given and preserves prefix', () => {
-  const url = buildNativeAuthorizeUrl('https://gw.example.com/kunomax', {
+  const url = buildNativeAuthorizeUrl('https://gw.example.com/max', {
     challenge: 'C',
     redirectUri: 'http://127.0.0.1:1/cb',
     state: 'S'
@@ -168,13 +168,13 @@ test('buildNativeAuthorizeUrl omits provider when not given and preserves prefix
 
   const parsed = new URL(url)
 
-  assert.equal(parsed.pathname, '/kunomax/auth/native/authorize')
+  assert.equal(parsed.pathname, '/max/auth/native/authorize')
   assert.equal(parsed.searchParams.get('provider'), null)
 })
 
 test('nativeTokenUrl / nativeRefreshUrl build the right endpoints', () => {
   assert.equal(nativeTokenUrl('https://gw.example.com'), 'https://gw.example.com/auth/native/token')
-  assert.equal(nativeRefreshUrl('https://gw.example.com/kunomax'), 'https://gw.example.com/kunomax/auth/native/refresh')
+  assert.equal(nativeRefreshUrl('https://gw.example.com/max'), 'https://gw.example.com/max/auth/native/refresh')
 })
 
 // --- loopback callback parsing ---
@@ -235,10 +235,10 @@ test('parseTokenResponse maps a well-formed body', () => {
 })
 
 test('parseTokenResponse never lets a gateway claim a desktop-reserved provider marker', () => {
-  // A remote gateway is untrusted: `kunomax-cloud-agent` would route its token
-  // set into the Kunomax Cloud re-exchange, `kunomax-desktop` is the portal
+  // A remote gateway is untrusted: `max-cloud-agent` would route its token
+  // set into the Max Cloud re-exchange, `max-desktop` is the portal
   // session's marker. Neither may be minted by a gateway response.
-  for (const provider of ['kunomax-cloud-agent', 'kunomax-desktop']) {
+  for (const provider of ['max-cloud-agent', 'max-desktop']) {
     const t = parseTokenResponse({ access_token: 'AT', provider, user_id: 'victim-agent' })
 
     assert.equal(t.provider, '')

@@ -1,12 +1,12 @@
 name: watchline
-repo: https://github.com/qordinate-ai/watchline-kunomax-plugin
+repo: https://github.com/qordinate-ai/watchline-max-plugin
 sha: d3d2424336af16cae94e4bbcb47e6edd07a88062
-description: Watchline delivery adapter for Kunomax Agent. Polls a Watchline pull channel and forwards
-  matched events into the Kunomax gateway as inbound messages.
+description: Watchline delivery adapter for Max Agent. Polls a Watchline pull channel and forwards
+  matched events into the Max gateway as inbound messages.
 maintainer: qordinate-ai
 tier: community
 category: platform
-docs_url: https://github.com/qordinate-ai/watchline-kunomax-plugin#readme
+docs_url: https://github.com/qordinate-ai/watchline-max-plugin#readme
 capabilities:
   provides_tools: []
   provides_hooks: []

@@ -1,5 +1,5 @@
-import { Box, Text } from '@kunomax/ink'
-import { mix } from '@kunomax/shared/color'
+import { Box, Text } from '@max/ink'
+import { mix } from '@max/shared/color'
 import { useEffect, useState } from 'react'
 
 /**

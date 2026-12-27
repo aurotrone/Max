@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { SidebarListRow } from '@/lib/session-date-groups'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import {
   mergeVisibleReorder,

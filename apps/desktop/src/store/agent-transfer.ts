@@ -1,4 +1,4 @@
-import { randomUuid } from '@kunomax/shared'
+import { randomUuid } from '@max/shared'
 import { computed, map } from 'nanostores'
 
 import { ambientOwnerConnectionId } from '@/api/client'
@@ -19,7 +19,7 @@ import {
   transferAgents,
   undoAgentsTransfer
 } from '@/lib/agent-transfer-profiles'
-import { connectCloudAgent, transferRequest } from '@/lib/kunomax-cloud-agents'
+import { connectCloudAgent, transferRequest } from '@/lib/max-cloud-agents'
 
 import { transferDestination as reservationUrl, sshTransferSource } from '../../electron/transfer-destination'
 
@@ -193,19 +193,19 @@ function sourceDial(row?: DesktopRegistryConnection): SourceDial {
 }
 
 async function savedSource(id: string) {
-  const registry = await window.kunomaxDesktop?.connections?.list()
+  const registry = await window.maxDesktop?.connections?.list()
   return sourceDial(registry?.connections.find(row => row.id === id))
 }
 
 function transferRouteChanged(error: unknown) {
   return (
     error instanceof TransferTargetChanged ||
-    (error && typeof error === 'object' && 'kunomaxIpc' in error && error.kunomaxIpc === 'transfer-target-changed')
+    (error && typeof error === 'object' && 'maxIpc' in error && error.maxIpc === 'transfer-target-changed')
   )
 }
 
 async function validateDestination(target: TransferEndpoint, expected: string) {
-  const registry = await window.kunomaxDesktop?.connections?.list()
+  const registry = await window.maxDesktop?.connections?.list()
   const row = registry?.connections.find(connection => connection.id === target.connectionId)
   const supported = row?.kind === 'cloud' || (row?.kind === 'remote' && row.authMode === 'oauth')
   if (!expected || !supported || reservationUrl(row.url) !== expected) {
@@ -215,7 +215,7 @@ async function validateDestination(target: TransferEndpoint, expected: string) {
 
 // With no saved connection, main resolves the profile's route itself, and checks it again at dispatch.
 async function routedSource(profile?: null | string): Promise<SourceDial | undefined> {
-  const identity = await window.kunomaxDesktop?.transferSource?.(profile ?? null)
+  const identity = await window.maxDesktop?.transferSource?.(profile ?? null)
   return identity === undefined ? undefined : { identity }
 }
 

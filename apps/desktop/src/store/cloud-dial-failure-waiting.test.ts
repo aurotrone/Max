@@ -37,8 +37,8 @@ it('asleep, waking, refused and unserved answers never record a failure; a sleep
     new UnservedProfileError('default'),
     new CloudSignInRequiredError('night-owl', 'cloud_scope_required'),
     new Error('Passive read: Cloud machine "night-owl" is not confirmed awake'),
-    new Error('Timed out connecting to Kunomax backend after 8000ms'),
-    new Error('Kunomax gateway is not connected')
+    new Error('Timed out connecting to Max backend after 8000ms'),
+    new Error('Max gateway is not connected')
   ]) {
     expect(noteCloudRowDialOutcome('night-owl', waiting)).toBe(false)
     expect($cloudDialFailures.get()['night-owl']).toBeUndefined()
@@ -52,12 +52,12 @@ it('asleep, waking, refused and unserved answers never record a failure; a sleep
     noteCloudRowDialOutcome(
       'night-owl',
       new Error(
-        "Error invoking remote method 'kunomax:connection:for': Error: This Kunomax Cloud machine is stopped. Start it in Kunomax Cloud, then try again."
+        "Error invoking remote method 'max:connection:for': Error: This Max Cloud machine is stopped. Start it in Max Cloud, then try again."
       )
     )
   ).toBe(true)
   expect($cloudDialFailures.get()['night-owl']).toBe(
-    'This Kunomax Cloud machine is stopped. Start it in Kunomax Cloud, then try again.'
+    'This Max Cloud machine is stopped. Start it in Max Cloud, then try again.'
   )
 })
 
@@ -67,7 +67,7 @@ it('a background dial of a machine with a recorded real failure is refused with 
   cloudRows()
   setRoster({ sources: [{ connectionId: 'night-owl', kind: 'cloud', label: 'Night owl', reachable: true }] })
   $cloudDialFailures.set({
-    'night-owl': 'This Kunomax Cloud machine is stopped. Start it in Kunomax Cloud, then try again.'
+    'night-owl': 'This Max Cloud machine is stopped. Start it in Max Cloud, then try again.'
   })
 
   expect(() => assertCloudMachineAwake('night-owl', false)).toThrow(/is stopped/)

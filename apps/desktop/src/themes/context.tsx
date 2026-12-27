@@ -9,7 +9,7 @@
  * The two are persisted independently. Shift+X toggles light/dark.
  */
 
-import { ensureContrast, mix, parseColor } from '@kunomax/shared/color'
+import { ensureContrast, mix, parseColor } from '@max/shared/color'
 import { useStore } from '@nanostores/react'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
@@ -50,15 +50,15 @@ import { $userThemes, listAllThemes, resolveTheme } from './user-themes'
 // Legacy global skin (pre per-profile themes). Still the inheritance fallback
 // for any profile without its own assignment, so single-profile users and old
 // installs are unaffected.
-const SKIN_KEY = 'kunomax-desktop-theme-v2'
-const MODE_KEY = 'kunomax-desktop-mode-v1'
+const SKIN_KEY = 'max-desktop-theme-v2'
+const MODE_KEY = 'max-desktop-mode-v1'
 // Per-profile skin + light/dark mode assignments: { [profileKey]: value }. A
 // profile inherits the global default until it's given its own appearance.
-const PROFILE_SKINS_KEY = 'kunomax-desktop-profile-themes-v1'
-const PROFILE_MODES_KEY = 'kunomax-desktop-profile-modes-v1'
+const PROFILE_SKINS_KEY = 'max-desktop-profile-themes-v1'
+const PROFILE_MODES_KEY = 'max-desktop-profile-modes-v1'
 // Last active profile, recorded so the boot-time paint can pick that profile's
 // theme before the gateway reports which profile actually launched.
-const LAST_PROFILE_KEY = 'kunomax-desktop-active-profile-v1'
+const LAST_PROFILE_KEY = 'max-desktop-active-profile-v1'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
@@ -166,7 +166,7 @@ const APPEARANCE_KEYS = new Set([SKIN_KEY, PROFILE_SKINS_KEY, MODE_KEY, PROFILE_
 const rememberActiveProfileKey = (profile: string) => persistString(LAST_PROFILE_KEY, profile)
 
 // ─── Color math (for synthesised light variants of dark-only skins) ────────
-// mix / ensureContrast live in @kunomax/shared/color (shared with the TUI);
+// mix / ensureContrast live in @max/shared/color (shared with the TUI);
 // readableInk in ./color pins the desktop's near-black ink.
 
 function synthLightColors(seed: DesktopTheme): DesktopThemeColors {
@@ -349,7 +349,7 @@ function applyTypographyKnobs(root: HTMLElement, typo: Partial<DesktopThemeTypog
  *  returns, chrome buttons) would spend its transition passing through the new background, so its
  *  label reads blank for a frame. Transitions stand down until the new mode has painted. */
 function holdTransitionsThroughModeSwitch(root: HTMLElement, rendered: 'dark' | 'light') {
-  if (!root.dataset.kunomaxMode || root.dataset.kunomaxMode === rendered) {
+  if (!root.dataset.maxMode || root.dataset.maxMode === rendered) {
     return
   }
 
@@ -378,8 +378,8 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
 
   holdTransitionsThroughModeSwitch(root, rendered)
   root.style.setProperty('color-scheme', rendered)
-  root.dataset.kunomaxTheme = skinName
-  root.dataset.kunomaxMode = rendered
+  root.dataset.maxTheme = skinName
+  root.dataset.maxMode = rendered
 
   if (customSkin) {
     root.dataset.customSkin = ''
@@ -454,7 +454,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
 
   const chromeBg = chromeBackground(c.background, isDark)
 
-  window.kunomaxDesktop?.setTitleBarTheme?.({
+  window.maxDesktop?.setTitleBarTheme?.({
     background: chromeBg,
     foreground: c.foreground
   })
@@ -463,8 +463,8 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
   // they let a brand-new window paint the themed background on its very first
   // frame, before this module has even loaded.
   try {
-    window.localStorage.setItem('kunomax-boot-background', chromeBg)
-    window.localStorage.setItem('kunomax-boot-color-scheme', rendered)
+    window.localStorage.setItem('max-boot-background', chromeBg)
+    window.localStorage.setItem('max-boot-color-scheme', rendered)
   } catch {
     // Storage may be unavailable (private mode / quota); the inline script
     // falls back to prefers-color-scheme.
@@ -481,7 +481,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
     const link = document.createElement('link')
     link.rel = 'stylesheet'
     link.href = typo.fontUrl
-    link.dataset.kunomaxThemeFont = 'true'
+    link.dataset.maxThemeFont = 'true'
     document.head.appendChild(link)
     INJECTED_FONT_URLS.add(typo.fontUrl)
   }
@@ -489,7 +489,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
   // Inject / clear customCSS from the skin (mirrors web/src/themes/context.tsx).
   // A theme carries the optional customCSS field; we inject/remove a single
   // <style> tag to keep the DOM clean and avoid stale rules on switch.
-  const cssId = 'kunomax-desktop-custom-css'
+  const cssId = 'max-desktop-custom-css'
   let cssEl = document.getElementById(cssId) as HTMLStyleElement | null
   const customCSS = theme.customCSS?.trim()
 
@@ -501,7 +501,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
     if (!cssEl) {
       cssEl = document.createElement('style')
       cssEl.id = cssId
-      cssEl.dataset.kunomaxSkinCSS = 'true'
+      cssEl.dataset.maxSkinCSS = 'true'
       document.head.appendChild(cssEl)
     }
 
@@ -514,7 +514,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
 // theme instead of the OS appearance. An explicit light/dark pick is forced;
 // 'system' stays 'system' so prefers-color-scheme keeps tracking the OS.
 const syncNativeTheme = (pref: ThemeMode, rendered: 'light' | 'dark') =>
-  window.kunomaxDesktop?.setNativeTheme?.(pref === 'system' ? 'system' : rendered)
+  window.maxDesktop?.setNativeTheme?.(pref === 'system' ? 'system' : rendered)
 
 // Boot-time paint to avoid a flash before <ThemeProvider> mounts. Use the last
 // active profile's appearance so a non-default profile relaunch paints its own
@@ -733,7 +733,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const clearThemePreview = useCallback(() => setPreview(null), [])
 
-  // Drain a backend-driven skin switch (Kunomax authoring/activating a skin from a
+  // Drain a backend-driven skin switch (Max authoring/activating a skin from a
   // prompt, or `/skin` on another surface). setTheme persists it per profile, so
   // the choice sticks like any manual pick.
   const pendingSkin = useStore($pendingSkinApply)

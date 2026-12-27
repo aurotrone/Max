@@ -1,9 +1,9 @@
-import type { GatewayEventName } from '@kunomax/shared'
+import type { GatewayEventName } from '@max/shared'
 import { act, cleanup } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 
 import { type ChatMessage, chatMessageText, toChatMessages } from '@/lib/chat-messages'
-import type { SessionMessage } from '@/types/kunomax'
+import type { SessionMessage } from '@/types/max'
 
 import { renderMessageStream } from './test-harness'
 

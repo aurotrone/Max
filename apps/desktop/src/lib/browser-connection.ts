@@ -1,11 +1,11 @@
-import { LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { LOCAL_CONNECTION_ID } from '@max/shared'
 
 import type {
   DesktopConnectionKind,
   DesktopOauthLoginOptions,
   DesktopRosterAgent,
-  KunomaxApiRequest,
-  KunomaxConnection
+  MaxApiRequest,
+  MaxConnection
 } from '@/global'
 import { confirmCloudMachineAwake, reachCloudMachine } from '@/lib/browser-cloud-open'
 import { WEBAPP_LAUNCH_REQUIRED, webappSignInRequired } from '@/lib/browser-launch-session'
@@ -50,7 +50,7 @@ function connectionFor(
   bootstrap: BrowserBootstrap,
   profile: null | string | undefined,
   servedHere: boolean
-): KunomaxConnection {
+): MaxConnection {
   if (!bootstrap.authRequired && !bootstrap.token) {
     throw webappSignInRequired()
   }
@@ -93,14 +93,14 @@ function browserConnectionConfig(bootstrap: BrowserBootstrap, profile?: null | s
     sshHost: '',
     sshKeyPath: '',
     sshPort: null,
-    sshRemoteKunomaxPath: '',
+    sshRemoteMaxPath: '',
     sshRemoteProfile: '',
     sshUser: ''
   }
 }
 
 interface BrowserConnectionOptions {
-  api: <T>(request: KunomaxApiRequest) => Promise<T>
+  api: <T>(request: MaxApiRequest) => Promise<T>
   bootstrap: BrowserBootstrap
   /** This machine's saved gateway connections, reached through the serving gateway
    *  (`browser-saved-connections.ts`). Absent: only the serving gateway. */
@@ -126,7 +126,7 @@ export function createBrowserConnectionBridge({
   bootstrap,
   relays
 }: BrowserConnectionOptions): Pick<
-  Window['kunomaxDesktop'],
+  Window['maxDesktop'],
   | 'getAgentRoster'
   | 'getAudioWsUrl'
   | 'getConnection'
@@ -243,7 +243,7 @@ export function createBrowserConnectionBridge({
 
           return { agents, row }
         } catch (error) {
-          // A sleeping Kunomax Cloud machine the relay did not ask (a background read never wakes
+          // A sleeping Max Cloud machine the relay did not ask (a background read never wakes
           // it): listed as available with the agents it last answered with (its default agent if it
           // never did), as native Desktop's roster lists it; opening it wakes it.
           if (isMachineAsleep(error)) {
@@ -316,8 +316,8 @@ export function createBrowserConnectionBridge({
             connectionId: LOCAL_CONNECTION_ID,
             connectionKind: 'local' as const,
             connectionLabel,
-            // A real 'kunomax' profile keeps @kunomax; the default answers to @default then.
-            handle: profile === 'default' && !profiles.includes('kunomax') ? 'kunomax' : profile,
+            // A real 'max' profile keeps @max; the default answers to @default then.
+            handle: profile === 'default' && !profiles.includes('max') ? 'max' : profile,
             profile,
             targetProfile: profile,
             // Installed here, so listed, but served elsewhere or nowhere.
@@ -366,7 +366,7 @@ export function createBrowserConnectionBridge({
 
         // The user's own open (`wake`, the store's foreground dial; the store gives bring-up the
         // source-switch budget): a Cloud machine is reached first by that request, which wakes a
-        // sleeping one within its cold start, and a refused Kunomax login comes back as itself instead
+        // sleeping one within its cold start, and a refused Max login comes back as itself instead
         // of a socket closed before its handshake. No other caller sends anything here, so a
         // reconnect, probe or boot read never wakes a machine (INTENT rule 3).
         if (payload.wake === true) {

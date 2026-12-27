@@ -1,1 +1,1 @@
-Kunomax
+Max

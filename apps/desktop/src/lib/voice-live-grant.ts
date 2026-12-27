@@ -1,5 +1,5 @@
 import { type OwnerScope, ownerScoped } from '@/api/client'
-import { kunomaxApi } from '@/kunomax'
+import { maxApi } from '@/max'
 
 import type { LiveEngineMode, LiveHistoryMessage } from './voice-live'
 
@@ -62,7 +62,7 @@ export async function mintLiveGrant<T extends Record<string, unknown>>(
   owner: null | OwnerScope,
   body: Record<string, unknown>
 ): Promise<T> {
-  const response = await kunomaxApi<{ detail?: string; ok?: boolean } & T>({
+  const response = await maxApi<{ detail?: string; ok?: boolean } & T>({
     ...ownerScoped(owner ?? undefined),
     body: { ...body, engine },
     method: 'POST',

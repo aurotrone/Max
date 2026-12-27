@@ -2,10 +2,10 @@
  * Renderer-bundle skew detection.
  *
  * The desktop UI (including bundled plugins like Bot Mode) is compiled into
- * the app binary at build time, while `kunomax update` only moves the source
+ * the app binary at build time, while `max update` only moves the source
  * tree. A user who updates from the terminal — or whose in-app update failed
  * on the bundle-swap leg — ends up running a NEW runtime under an OLD
- * renderer: About proudly reports the new Kunomax version while the sidebar
+ * renderer: About proudly reports the new Max version while the sidebar
  * is missing the features that version shipped (the "no Bots tab after the
  * Bot Mode update" reports).
  *
@@ -20,7 +20,7 @@
  *
  * The count is evidence and the endpoint content is the verdict: a change and its revert
  * inside one update range leave the runtime byte-identical, which is exactly when
- * `kunomax update` reuses the packaged app (kunomax_cli/desktop_build_reuse.py).
+ * `max update` reuses the packaged app (max_cli/desktop_build_reuse.py).
  *
  * Ancestry has to come first, because `A..HEAD` only means "how far HEAD is
  * ahead of A" when A is an ancestor of HEAD. When it is not, the range
@@ -74,7 +74,7 @@ export type RunGit = (
  * The paths that actually reach the user: renderer sources, main-process
  * sources, the HTML entry, the public/ assets Vite copies into the bundle, app
  * icons, and the packaging config -- plus apps/shared, which both bundles
- * compile in (the renderer through the `@kunomax/shared` alias, the main process
+ * compile in (the renderer through the `@max/shared` alias, the main process
  * by relative import). Docs, e2e specs, scratch scripts, and dev tooling never
  * reach the shipped app, so a delta confined to them is not a torn install in
  * any way the user can see.
@@ -116,7 +116,7 @@ async function runtimeContentMatches(runGit: RunGit, stampCommit: string, option
  * artifact resources, light builds (`payload: 'light'`) carry no local runtime,
  * and builds steered by another updater (`updateMechanism` other than `'self'`)
  * are replaced as packaged artifacts rather than rebuilt from a coexisting
- * `~/.kunomax/kunomax-agent` checkout (#166398). Legacy or minimal stamps that
+ * `~/.max/max-agent` checkout (#166398). Legacy or minimal stamps that
  * omit both fields keep checkout skew detection active.
  */
 function isCheckoutManagedStamp(stamp: BundleSkewStamp | null): boolean {
@@ -259,7 +259,7 @@ export async function detectBundleSkew(
     }
 
     // Commits are evidence, content is the verdict: a change and its revert in one update range
-    // count 2 but leave the runtime byte-identical, and `kunomax update` then rightly reuses the
+    // count 2 but leave the runtime byte-identical, and `max update` then rightly reuses the
     // packaged app instead of rebuilding it. Warning there would never clear.
     return { desktopCommitsBehind: count, outOfSync: !(await runtimeContentMatches(runGit, stamp.commit, options)) }
   } catch {

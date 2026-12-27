@@ -1,5 +1,5 @@
 import { blobToDataUrl } from '@/app/session/hooks/use-prompt-actions/utils'
-import { type ResolvedOwner, transcribeAudio } from '@/kunomax'
+import { type ResolvedOwner, transcribeAudio } from '@/max'
 import { assertOwnerSttEnabled } from '@/lib/stt-gate'
 import { transcribeAudioClientDirect } from '@/lib/voice-client-direct'
 

@@ -4,7 +4,7 @@ A Microsoft Store (MSIX) update replaces the versioned ``WindowsApps`` package f
 gateway keeps running from the old, deleted one. Its recorded interpreter is gone, so spawning the
 restart watcher fails and the gateway stops with nothing left to bring it back. Both the
 preflight (before any teardown starts) and the watcher spawn ask this module for a plan that
-points at a copy of Kunomax that still exists on disk.
+points at a copy of Max that still exists on disk.
 """
 
 from __future__ import annotations
@@ -18,10 +18,10 @@ import sys
 logger = logging.getLogger("gateway.run")
 
 # Windows has no bash/setsid chain: a tiny detached Python watcher waits for the gateway PID to
-# exit (bounded), then spawns ``kunomax gateway restart``.
+# exit (bounded), then spawns ``max gateway restart``.
 _WINDOWS_RESTART_WATCHER = """
 import os, subprocess, sys, time
-from kunomax_cli._subprocess_compat import windows_detach_flags_without_breakaway
+from max_cli._subprocess_compat import windows_detach_flags_without_breakaway
 pid = int(sys.argv[1])
 restart_after_s = float(sys.argv[2])
 cmd = sys.argv[3:]
@@ -81,23 +81,23 @@ class DetachedRestart:
     project_root: str | None = None
 
 
-def windows_restart_plan(kunomax_cmd, *, python: str | None = None,
+def windows_restart_plan(max_cmd, *, python: str | None = None,
                          project_root: str | None = None, environ=None) -> DetachedRestart | None:
-    """A runnable Windows restart plan, or ``None`` when no live copy of Kunomax is reachable.
+    """A runnable Windows restart plan, or ``None`` when no live copy of Max is reachable.
 
     The respawn argv is rebuilt from the live checkout (never from the deleted package), and it
     always points at an interpreter that exists. A bare launcher command (an installer's
-    ``kunomax.exe``) is kept only when that file is still there.
+    ``max.exe``) is kept only when that file is still there.
     """
-    from kunomax_cli._launchers import live_restart_runtime, runtime_command
-    from kunomax_cli._startup_fast import project_root_str
+    from max_cli._launchers import live_restart_runtime, runtime_command
+    from max_cli._startup_fast import project_root_str
 
-    if not kunomax_cmd:
+    if not max_cmd:
         return None
     root = project_root if project_root is not None else project_root_str()
-    module_command = list(kunomax_cmd[1:]) == ["-m", "kunomax_cli.main"]
+    module_command = list(max_cmd[1:]) == ["-m", "max_cli.main"]
     runtime = live_restart_runtime(
-        kunomax_cmd[0] if module_command else (python or sys.executable),
+        max_cmd[0] if module_command else (python or sys.executable),
         root, environ=environ,
     )
     if runtime is None:
@@ -105,62 +105,62 @@ def windows_restart_plan(kunomax_cmd, *, python: str | None = None,
     watcher_python, live_root = runtime
     if module_command:
         command = tuple(runtime_command(live_root, python=watcher_python))
-    elif os.path.lexists(kunomax_cmd[0]):
-        command = (kunomax_cmd[0],)
+    elif os.path.lexists(max_cmd[0]):
+        command = (max_cmd[0],)
     else:
         return None
     return DetachedRestart(command=command, watcher_python=str(watcher_python),
                            project_root=str(live_root))
 
 
-def plan_detached_restart(kunomax_cmd, *, windows: bool, environ=None) -> DetachedRestart | None:
+def plan_detached_restart(max_cmd, *, windows: bool, environ=None) -> DetachedRestart | None:
     """The plan for this host; ``None`` means ``/restart`` cannot relaunch the gateway.
 
     ``windows`` is the host decision as data so the check is testable off Windows.
     """
-    if not kunomax_cmd:
+    if not max_cmd:
         return None
     if windows:
-        return windows_restart_plan(kunomax_cmd, environ=environ)
-    from kunomax_platform.resolver import locate_command
+        return windows_restart_plan(max_cmd, environ=environ)
+    from max_platform.resolver import locate_command
 
-    if not os.path.lexists(kunomax_cmd[0]) or not locate_command("bash").found:
+    if not os.path.lexists(max_cmd[0]) or not locate_command("bash").found:
         return None
-    return DetachedRestart(command=tuple(kunomax_cmd))
+    return DetachedRestart(command=tuple(max_cmd))
 
 
-def spawn_windows_restart_watcher(kunomax_cmd, current_pid: int, restart_after_s: float, watcher_env: dict) -> bool:
+def spawn_windows_restart_watcher(max_cmd, current_pid: int, restart_after_s: float, watcher_env: dict) -> bool:
     """Spawn the detached Windows watcher (``python -c``), retrying once without job breakaway.
 
     Returns ``False`` when there is no live interpreter/checkout to run (a Store update
     deleted the package this process was started from) or when both spawns failed.
     """
     import subprocess
-    from kunomax_cli._subprocess_compat import (
+    from max_cli._subprocess_compat import (
         windows_detach_flags_without_breakaway, windows_detach_popen_kwargs
     )
 
-    plan = windows_restart_plan(kunomax_cmd)
+    plan = windows_restart_plan(max_cmd)
     if plan is None or plan.project_root is None:
         # A Store (MSIX) update replaces the versioned ``WindowsApps`` folder while this
         # gateway keeps running; its interpreter is gone. Stopping here would stop the
         # gateway permanently, so report the failed plan instead of spawning a dead argv.
         logger.warning(
-            "Detached restart watcher not started: no live Kunomax interpreter and checkout "
+            "Detached restart watcher not started: no live Max interpreter and checkout "
             "are reachable (the install was likely updated or moved while the gateway was "
             "running); this gateway will not be respawned by this restart attempt.")
         return False
     # host_gateway_child_env does not copy the parent dotenv. The watcher still has to run
-    # inside the venv this process is using, or the respawn cannot import kunomax.
+    # inside the venv this process is using, or the respawn cannot import max.
     if not watcher_env.get("VIRTUAL_ENV"):
         inherited = os.environ.get("VIRTUAL_ENV")
         if inherited:
             watcher_env["VIRTUAL_ENV"] = inherited
-    from kunomax_cli._launchers import runtime_command
+    from max_cli._launchers import runtime_command
 
     watcher_python = plan.watcher_python
     # Console python (NOT pythonw.exe) under CREATE_NO_WINDOW: the watcher owns one hidden console its
-    # `kunomax gateway restart` child inherits; a console-less watcher makes every descendant allocate a
+    # `max gateway restart` child inherits; a console-less watcher makes every descendant allocate a
     # visible conhost (#54220/#56747).
     watcher_argv = runtime_command(Path(plan.project_root),
         [str(current_pid), str(restart_after_s), *plan.command, "gateway", "restart"],
@@ -191,11 +191,11 @@ def spawn_windows_restart_watcher(kunomax_cmd, current_pid: int, restart_after_s
             return False
 
 
-def restart_abort_message(command_name: str = "kunomax") -> str:
+def restart_abort_message(command_name: str = "max") -> str:
     """Public reason a detached ``/restart`` was refused, with the manual remedy."""
     return (
-        "⚠️ /restart was not started: this install can no longer find a working copy of Kunomax "
+        "⚠️ /restart was not started: this install can no longer find a working copy of Max "
         "to relaunch itself with — the app was probably updated or moved while the gateway kept "
-        "running. The gateway is still up and serving. Reopen Kunomax Desktop, or run "
+        "running. The gateway is still up and serving. Reopen Max Desktop, or run "
         f"`{command_name} gateway restart` from a terminal."
     )

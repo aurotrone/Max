@@ -42,7 +42,7 @@ test('a stale-owner restart client that times out but obeys SIGTERM is logged an
   const logs: string[] = []
 
   const restartOwner = async (owner: string) => {
-    const result = await runGatewayEnsure({ command: 'owned-client', args: [], env: {}, shell: false }, '.', owner, {}, { timeoutMs: 10, label: 'kunomax gateway restart' })
+    const result = await runGatewayEnsure({ command: 'owned-client', args: [], env: {}, shell: false }, '.', owner, {}, { timeoutMs: 10, label: 'max gateway restart' })
     const reason = `${result.stdout}\n${result.stderr}`.trim().split(/\r?\n/).filter(Boolean).pop()
     logs.push(`gateway restart exited ${result.code}${reason ? `: ${reason}` : ''}`)
   }
@@ -61,12 +61,12 @@ test('a stale-owner restart client that times out but obeys SIGTERM is logged an
   await expect(attached).resolves.toMatchObject({ gatewayEndpoint: { instance_id: 'new' } })
   expect(child.kill.mock.calls).toEqual([[]])
   expect(ensures).toBe(2)
-  expect(logs).toEqual(['gateway restart exited 7: kunomax gateway restart timed out'])
+  expect(logs).toEqual(['gateway restart exited 7: max gateway restart timed out'])
 })
 
-// `kunomax gateway ensure` owns a 60 s startup deadline (kunomax_cli/gateway_runtime.py
+// `max gateway ensure` owns a 60 s startup deadline (max_cli/gateway_runtime.py
 // DEFAULT_ENSURE_TIMEOUT) and always answers with a protocol verdict by then. Killing the client
-// earlier turned a slow-but-valid cold start into "produced no result … Update Kunomax".
+// earlier turned a slow-but-valid cold start into "produced no result … Update Max".
 test('the default ensure client outlives the protocol deadline and reads a late verdict', async () => {
   vi.useFakeTimers()
 

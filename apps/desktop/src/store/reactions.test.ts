@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { MessageReaction } from '@/types/kunomax'
+import type { MessageReaction } from '@/types/max'
 
 const reactionTestState = vi.hoisted(() => {
   const store = <T>(initial: T) => {

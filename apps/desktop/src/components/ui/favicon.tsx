@@ -37,7 +37,7 @@ export function Favicon({
   const [pending, setPending] = useState(false)
 
   useEffect(() => {
-    const resolveFavicon = window.kunomaxDesktop?.resolveFavicon
+    const resolveFavicon = window.maxDesktop?.resolveFavicon
 
     if (!url || !resolveFavicon) {
       setIcon('')

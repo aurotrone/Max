@@ -60,14 +60,14 @@ beforeEach(() => {
       async () => new Response('[]', { headers: { 'content-type': 'application/json' } })
     )
   )
-  window.document.documentElement.dataset.kunomaxDesktopHost = 'browser'
+  window.document.documentElement.dataset.maxDesktopHost = 'browser'
 })
 
 afterEach(() => {
   cleanup()
   mainComposerScope.clear()
   setReactionsEnabled(false)
-  window.document.documentElement.removeAttribute('data-kunomax-desktop-host')
+  window.document.documentElement.removeAttribute('data-max-desktop-host')
   vi.unstubAllGlobals()
 })
 

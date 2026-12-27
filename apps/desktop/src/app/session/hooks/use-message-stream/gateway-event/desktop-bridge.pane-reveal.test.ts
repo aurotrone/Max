@@ -26,7 +26,7 @@ const reveal = (sessionId: string, isActiveEvent: boolean) =>
 
 describe('focus_pane review from a split tile', () => {
   beforeEach(() => {
-    ;(window as unknown as { kunomaxDesktop?: unknown }).kunomaxDesktop = {
+    ;(window as unknown as { maxDesktop?: unknown }).maxDesktop = {
       git: { review: { list: vi.fn(async () => ({ files: [] })), shipInfo: vi.fn(async () => ({ ghReady: false })) } }
     }
     $selectedStoredSessionId.set('chat-a')

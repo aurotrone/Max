@@ -10,8 +10,8 @@ test('redesigned web app stays usable on touch screens and restores the classic 
   const provider = await startScriptedProvider()
   provider.script('U1-agent', [{ text: ['The agent chat is ready.'] }])
   const sandbox = createCoreSandbox('redesign-responsive')
-  writeProviderHome(sandbox.kunomaxHome, provider.url)
-  appendFileSync(sandbox.kunomaxHome + '/config.yaml', `\nwebapp:\n  enabled: true\n  port: ${await freePort()}\n`)
+  writeProviderHome(sandbox.maxHome, provider.url)
+  appendFileSync(sandbox.maxHome + '/config.yaml', `\nwebapp:\n  enabled: true\n  port: ${await freePort()}\n`)
   const browser = await launchCoreChromium()
 
   try {
@@ -19,8 +19,8 @@ test('redesigned web app stays usable on touch screens and restores the classic 
     // An unrelated release notification must not cover the touch-sized rail; opt into background
     // artwork explicitly since fresh installs default to no artwork (artwork.ts).
     await context.addInitScript(() => {
-      localStorage.setItem('kunomax:update-toast-snooze-until', String(Date.now() + 86_400_000))
-      localStorage.setItem('kunomax.desktop.portalArtwork.v1', 'wing')
+      localStorage.setItem('max:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('max.desktop.portalArtwork.v1', 'wing')
     })
     const page = await context.newPage()
     page.setDefaultTimeout(12_000)
@@ -50,10 +50,10 @@ test('redesigned web app stays usable on touch screens and restores the classic 
       }
 
       await expect(nav).toBeVisible()
-      await nav.getByRole('button', { name: 'Kunomax Market', exact: true }).tap()
+      await nav.getByRole('button', { name: 'Max Market', exact: true }).tap()
       await expect(page).toHaveURL(/#\/capabilities/)
       const market = page.locator('[data-capabilities-v2]')
-      await expect(market.getByRole('heading', { name: 'Kunomax Market', exact: true })).toBeVisible()
+      await expect(market.getByRole('heading', { name: 'Max Market', exact: true })).toBeVisible()
 
       if (compact) {
         // Picking Market closes the compact sheet; the settled Market page's compact nav reopens it.
@@ -115,7 +115,7 @@ test('redesigned web app stays usable on touch screens and restores the classic 
       const consent = page.locator('[data-slot="usage-stats-offer"]')
       await expect(consent).toBeVisible()
 
-      for (const name of ['Share with Kunomax', 'No thanks', 'Details']) {
+      for (const name of ['Share with Max', 'No thanks', 'Details']) {
         const choice = consent.getByRole('button', { name, exact: true })
         await expect(choice).toBeVisible()
         // Measure both rects atomically while polling so the sheet's slide-in animation cannot
@@ -389,7 +389,7 @@ async function exerciseAgentOverview(page: Page) {
   const rail = page.locator('[data-slot="global-nav"]')
   await rail.getByRole('button', { name: 'Agents', exact: true }).tap()
   await page
-    .getByRole('button', { name: /^(kunomax|default) · /i })
+    .getByRole('button', { name: /^(max|default) · /i })
     .first()
     .tap()
   const askBeforeActing = page.getByRole('button', { name: /^Ask before acting\b/ })

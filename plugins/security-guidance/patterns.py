@@ -21,8 +21,8 @@ Forked from Anthropic's claude-plugins-official repository
   limitations under the License.
 
 NousResearch modifications: pattern data unchanged from upstream; the upstream RuleId
-telemetry table (Claude Code PostToolUse metrics) is dropped — Kunomax has no consumer.
-Kunomax-side wiring lives in __init__.py.
+telemetry table (Claude Code PostToolUse metrics) is dropped — Max has no consumer.
+Max-side wiring lives in __init__.py.
 """
 _JS_EXTS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".vue", ".svelte")
 _PY_EXTS = (".py", ".pyi", ".ipynb")

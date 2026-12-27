@@ -1,4 +1,4 @@
-import type { ScrollBoxHandle } from '@kunomax/ink'
+import type { ScrollBoxHandle } from '@max/ink'
 import { useStore } from '@nanostores/react'
 import { type RefObject, useEffect, useRef } from 'react'
 

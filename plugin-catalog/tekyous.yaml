@@ -8,7 +8,7 @@ maintainer: Tekyous
 tier: community
 category: tools
 docs_url: https://tekyous.dev/agents
-requires_kunomax: ">=0.21.6"
+requires_max: ">=0.21.6"
 readme: true
 platforms: []
 capabilities:

@@ -1,12 +1,12 @@
 /**
  * Harness for the Desktop install/update suite: a REAL local install (made by
- * scripts/install.sh + `kunomax desktop --build-only` in the upgrade suite's
+ * scripts/install.sh + `max desktop --build-only` in the upgrade suite's
  * sandbox, see seed.py), a local bare origin standing in for GitHub, the
  * packaged app that install built, and the core suite's scripted provider.
  *
  * The one fake per external edge: the git server (a local bare repo behind a
  * url.insteadOf rewrite) and the LLM provider (e2e/core/provider.ts). Nothing
- * inside Kunomax is mocked.
+ * inside Max is mocked.
  *
  * Synchronisation rule (same as e2e/core): wait on an observable fact — a log
  * line, a pid, a file, a DOM state — with a deadline, never a fixed sleep.
@@ -32,21 +32,21 @@ export const REPO_ROOT = path.resolve(DESKTOP_ROOT, '..', '..')
 const SEED = path.join(import.meta.dirname, 'seed.py')
 
 /** Where the seeded install lives. Short on purpose: the install bakes it into AF_UNIX socket paths. */
-export const UPDATE_ROOT = process.env.KUNOMAX_E2E_UPDATE_ROOT || path.join(os.tmpdir(), 'hdu-e2e')
+export const UPDATE_ROOT = process.env.MAX_E2E_UPDATE_ROOT || path.join(os.tmpdir(), 'hdu-e2e')
 
 export interface InstallFacts {
   sandboxRoot: string
   home: string
-  kunomaxHome: string
+  maxHome: string
   checkout: string
-  kunomax: string
+  max: string
   origin: string
   env: Record<string, string>
   headSha: string
 }
 
 function python(): string {
-  return process.env.KUNOMAX_E2E_PYTHON || 'python3'
+  return process.env.MAX_E2E_PYTHON || 'python3'
 }
 
 function seed(args: string[], timeoutMs = 60_000): string {
@@ -125,7 +125,7 @@ export async function startInstallSession(options?: { seedDiscoverySplashes?: bo
   configureProvider(facts, provider.url)
 
   if (options?.seedDiscoverySplashes !== false) {
-    seedUiPreferences(facts.kunomaxHome, DISCOVERY_SPLASHES_SEEN, { overwrite: false })
+    seedUiPreferences(facts.maxHome, DISCOVERY_SPLASHES_SEEN, { overwrite: false })
   }
 
   const edge = await startGithubEdge(facts.sandboxRoot, facts.origin, facts.env.SSL_CERT_FILE)
@@ -151,13 +151,13 @@ export function releaseDir(facts: InstallFacts): string {
   return path.join(facts.checkout, 'apps', 'desktop', 'release', 'linux-unpacked')
 }
 
-/** The packaged executable `kunomax desktop` built into the install (electron-builder names it after productName). */
+/** The packaged executable `max desktop` built into the install (electron-builder names it after productName). */
 export function packagedExe(facts: InstallFacts): string {
   const dir = releaseDir(facts)
-  const name = fs.readdirSync(dir).find(entry => /^kunomax$/i.test(entry))
+  const name = fs.readdirSync(dir).find(entry => /^max$/i.test(entry))
 
   if (!name) {
-    throw new Error(`no packaged Kunomax executable in ${dir}: ${fs.readdirSync(dir).join(', ')}`)
+    throw new Error(`no packaged Max executable in ${dir}: ${fs.readdirSync(dir).join(', ')}`)
   }
 
   return path.join(dir, name)
@@ -191,8 +191,8 @@ function displayEnv(): Record<string, string> {
 
 /**
  * The environment a user's desktop session hands the app: the install's HOME /
- * KUNOMAX_HOME / PATH (with the git URL rewrite that points "GitHub" at the
- * local origin) plus the display. No KUNOMAX_DESKTOP_KUNOMAX_ROOT: the app must
+ * MAX_HOME / PATH (with the git URL rewrite that points "GitHub" at the
+ * local origin) plus the display. No MAX_DESKTOP_MAX_ROOT: the app must
  * find the install the way it does for a real user.
  */
 export function appEnv(facts: InstallFacts, extra: Record<string, string> = {}): Record<string, string> {
@@ -206,23 +206,23 @@ export function appEnv(facts: InstallFacts, extra: Record<string, string> = {}):
   return {
     ...facts.env,
     ...displayEnv(),
-    KUNOMAX_DESKTOP_USER_DATA_DIR: userDataDir(facts),
-    KUNOMAX_DESKTOP_SKIP_QUIT_CONFIRM: '1',
-    // Never repoint the user's OS kunomax:// handler (HKCU on Windows) at a test checkout.
-    KUNOMAX_DESKTOP_SKIP_PROTOCOL_REGISTRATION: '1',
-    KUNOMAX_DESKTOP_CDP_PORT: 'off',
+    MAX_DESKTOP_USER_DATA_DIR: userDataDir(facts),
+    MAX_DESKTOP_SKIP_QUIT_CONFIRM: '1',
+    // Never repoint the user's OS max:// handler (HKCU on Windows) at a test checkout.
+    MAX_DESKTOP_SKIP_PROTOCOL_REGISTRATION: '1',
+    MAX_DESKTOP_CDP_PORT: 'off',
     ...extra
   }
 }
 
 /** A user who configured a custom OpenAI-compatible endpoint (the scripted provider). */
 export function configureProvider(facts: InstallFacts, providerUrl: string): void {
-  const config = path.join(facts.kunomaxHome, 'config.yaml')
+  const config = path.join(facts.maxHome, 'config.yaml')
   // Keep the seed's top-level `update:` block (the install's `--set-channel main` record): the
   // specs publish commits on main, never a release, so the stable default would offer nothing.
   const update = /^update:\n(?:[ \t].*\n?)*/m.exec(readText(config))?.[0] ?? ''
   fs.writeFileSync(config, providerConfigYaml(providerUrl, update.endsWith('\n') || !update ? update : `${update}\n`))
-  fs.writeFileSync(path.join(facts.kunomaxHome, '.env'), 'MOCK_API_KEY=update-e2e-key\n')
+  fs.writeFileSync(path.join(facts.maxHome, '.env'), 'MOCK_API_KEY=update-e2e-key\n')
 }
 
 export interface LaunchedApp {
@@ -263,11 +263,11 @@ export async function launchInstalledApp(facts: InstallFacts, env: Record<string
 // ─── Observation ───────────────────────────────────────────────────────
 
 /**
- * Processes carrying this install's KUNOMAX_HOME, plus every process of its packaged app:
+ * Processes carrying this install's MAX_HOME, plus every process of its packaged app:
  * Electron 44 zeroes the app's /proc environ, so only the executable path names those.
  */
 export function installProcesses(facts: InstallFacts): ProcInfo[] {
-  const census = sandboxProcesses({ kunomaxHome: facts.kunomaxHome } as CoreSandbox)
+  const census = sandboxProcesses({ maxHome: facts.maxHome } as CoreSandbox)
   const known = new Set(census.map(proc => proc.pid))
 
   return [...census, ...processesRunningFrom(releaseDir(facts)).filter(proc => !known.has(proc.pid))]
@@ -300,10 +300,10 @@ export function desktopMainProcesses(facts: InstallFacts): ProcInfo[] {
   return candidates.filter(proc => !pids.has(proc.ppid))
 }
 
-/** The `kunomax serve` backend(s) of this install (children of the backend excluded). */
+/** The `max serve` backend(s) of this install (children of the backend excluded). */
 export function backendServeProcesses(facts: InstallFacts): ProcInfo[] {
-  // The local backend is the gateway `kunomax gateway ensure` attached to or started
-  // (`kunomax_cli.main [--profile X] gateway run --quiet`); `serve` covers a pool backend.
+  // The local backend is the gateway `max gateway ensure` attached to or started
+  // (`max_cli.main [--profile X] gateway run --quiet`); `serve` covers a pool backend.
   const serve = installProcesses(facts).filter(
     proc =>
       (/ serve( |$)/.test(proc.cmdline) || / gateway run( |$)/.test(proc.cmdline)) &&
@@ -323,9 +323,9 @@ export function nonGatewayProcesses(facts: InstallFacts): ProcInfo[] {
   return installProcesses(facts).filter(proc => !gateways.has(proc.pid) && !gateways.has(proc.ppid))
 }
 
-/** `kunomax gateway stop` with the install's own CLI: attach-mode Desktop never owns the gateway. */
+/** `max gateway stop` with the install's own CLI: attach-mode Desktop never owns the gateway. */
 export function stopInstallGateway(facts: InstallFacts): { code: number | null; output: string } {
-  const result = spawnSync(facts.kunomax, ['gateway', 'stop'], { env: facts.env, encoding: 'utf8', timeout: 90_000 })
+  const result = spawnSync(facts.max, ['gateway', 'stop'], { env: facts.env, encoding: 'utf8', timeout: 90_000 })
 
   return { code: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
 }
@@ -339,11 +339,11 @@ export function readText(file: string): string {
 }
 
 export function desktopLog(facts: InstallFacts): string {
-  return readText(path.join(facts.kunomaxHome, 'logs', 'desktop.log'))
+  return readText(path.join(facts.maxHome, 'logs', 'desktop.log'))
 }
 
 export function handoffLog(facts: InstallFacts): string {
-  return readText(path.join(facts.kunomaxHome, 'logs', 'desktop-update-handoff.log'))
+  return readText(path.join(facts.maxHome, 'logs', 'desktop-update-handoff.log'))
 }
 
 function tail(text: string, n: number): string {
@@ -352,7 +352,7 @@ function tail(text: string, n: number): string {
 
 /** Everything a red cell needs to explain itself. */
 export function diagnostics(facts: InstallFacts, extra = ''): string {
-  const logsDir = path.join(facts.kunomaxHome, 'logs')
+  const logsDir = path.join(facts.maxHome, 'logs')
   const parts: string[] = [extra]
 
   try {
@@ -368,7 +368,7 @@ export function diagnostics(facts: InstallFacts, extra = ''): string {
     }
   }
 
-  const receipts = path.join(facts.kunomaxHome, 'update-receipts')
+  const receipts = path.join(facts.maxHome, 'update-receipts')
 
   if (fs.existsSync(receipts)) {
     for (const name of fs.readdirSync(receipts).slice(-3)) {
@@ -385,7 +385,7 @@ export function diagnostics(facts: InstallFacts, extra = ''): string {
   return parts.filter(Boolean).join('\n')
 }
 
-/** SIGKILL every process that carries this install's KUNOMAX_HOME (end of every spec). */
+/** SIGKILL every process that carries this install's MAX_HOME (end of every spec). */
 export function killInstallProcesses(facts: InstallFacts | null): void {
   if (!facts) {
     return
@@ -426,11 +426,11 @@ export async function waitFor<T>(
 
 /** Copy of the first-run chooser / bootstrap installer overlay (the screens a healthy install must never show). */
 export const FIRST_RUN_SCREENS = [
-  'Set up Kunomax Desktop',
-  'Kunomax needs a one-time install',
-  'Setting up Kunomax Agent',
-  'Install Kunomax locally',
-  'Use Kunomax on this computer'
+  'Set up Max Desktop',
+  'Max needs a one-time install',
+  'Setting up Max Agent',
+  'Install Max locally',
+  'Use Max on this computer'
 ]
 
 /**
@@ -550,8 +550,8 @@ export interface UpdateStatus {
 export async function checkForUpdates(page: Page): Promise<null | UpdateStatus> {
   return page.evaluate(() => {
     const bridge = (
-      window as unknown as { kunomaxDesktop: { updates: { check(o: { force: boolean }): Promise<unknown> } } }
-    ).kunomaxDesktop
+      window as unknown as { maxDesktop: { updates: { check(o: { force: boolean }): Promise<unknown> } } }
+    ).maxDesktop
 
     return bridge.updates.check({ force: true }) as Promise<null | UpdateStatus>
   })

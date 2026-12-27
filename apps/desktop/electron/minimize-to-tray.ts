@@ -33,7 +33,7 @@ export function createMinimizeToTray(options: Options) {
   const status = (): MinimizeToTrayStatus => ({ enabled, available: !!tray && !tray.isDestroyed() })
 
   const broadcast = () => {
-    sendToEveryWindow(BrowserWindow.getAllWindows(), 'kunomax:minimize-to-tray:changed', status())
+    sendToEveryWindow(BrowserWindow.getAllWindows(), 'max:minimize-to-tray:changed', status())
   }
 
   const showDock = () => {
@@ -181,13 +181,13 @@ export function createMinimizeToTray(options: Options) {
             height: process.platform === 'darwin' ? 18 : 24
           })
         )
-        tray.setToolTip('Kunomax')
+        tray.setToolTip('Max')
         tray.setContextMenu(
           Menu.buildFromTemplate([
-            { label: 'Show Kunomax', click: restore },
+            { label: 'Show Max', click: restore },
             { type: 'separator' },
             // Do not bypass the ordinary active-work confirmation or teardown.
-            { label: 'Quit Kunomax', click: () => app.quit() }
+            { label: 'Quit Max', click: () => app.quit() }
           ])
         )
 
@@ -332,8 +332,8 @@ export function createMinimizeToTray(options: Options) {
     return operation
   }
 
-  ipcMain.handle('kunomax:minimize-to-tray:get', status)
-  ipcMain.handle('kunomax:minimize-to-tray:set', (_event, on) => setEnabled(on === true))
+  ipcMain.handle('max:minimize-to-tray:get', status)
+  ipcMain.handle('max:minimize-to-tray:set', (_event, on) => setEnabled(on === true))
   app.on('will-quit', () => {
     quitting = true
     destroyTray()

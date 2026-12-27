@@ -15,14 +15,14 @@ import { writeSecretFileAtomic } from './hardening'
 import { appliedPrimaryWindowRoute } from './window-connection-route'
 
 function fixture(kind: 'cloud' | 'remote' | 'ssh', primary = 'saved-ssh') {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-connection-removal-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'max-connection-removal-'))
   onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }))
   const configPath = path.join(root, 'connection.json')
   const registryPath = path.join(root, 'connections.json')
 
   const remote =
     kind === 'ssh'
-      ? { mode: 'ssh', host: 'old.example.invalid', user: 'kunomax', keyPath: '/offline/old-key' }
+      ? { mode: 'ssh', host: 'old.example.invalid', user: 'max', keyPath: '/offline/old-key' }
       : { url: 'http://127.0.0.1:9119', authMode: 'oauth' }
 
   const config = {
@@ -42,7 +42,7 @@ function fixture(kind: 'cloud' | 'remote' | 'ssh', primary = 'saved-ssh') {
     connections: [
       { id: 'local', kind: 'local', label: 'This device' },
       { id: 'old-gateway', kind, label: 'Old gateway', ...remote },
-      { id: 'saved-ssh', kind: 'ssh', label: 'Saved SSH', host: 'saved.example.invalid', user: 'kunomax' }
+      { id: 'saved-ssh', kind: 'ssh', label: 'Saved SSH', host: 'saved.example.invalid', user: 'max' }
     ]
   })
 
@@ -179,7 +179,7 @@ it('applying another remote profile on a saved SSH host adds it and leaves the s
         kind: 'ssh',
         label: 'Box (coder)',
         host: 'box.example.invalid',
-        user: 'kunomax',
+        user: 'max',
         remoteProfile: 'coder'
       }
     ]
@@ -187,7 +187,7 @@ it('applying another remote profile on a saved SSH host adds it and leaves the s
 
   const next = registerGlobalRoute(registry, {
     mode: 'ssh',
-    remote: { host: 'box.example.invalid', user: 'kunomax', remoteProfile: 'writer' }
+    remote: { host: 'box.example.invalid', user: 'max', remoteProfile: 'writer' }
   })
 
   const ssh = next.connections.filter(c => c.kind === 'ssh')
@@ -196,7 +196,7 @@ it('applying another remote profile on a saved SSH host adds it and leaves the s
   expect(next.connections.find(c => c.id === next.primary)?.remoteProfile).toBe('writer')
 })
 
-it('saving a corrected key or Kunomax path updates the matching SSH entry in place, set or cleared', () => {
+it('saving a corrected key or Max path updates the matching SSH entry in place, set or cleared', () => {
   const registry = normalizeRegistry({
     version: 2,
     primary: 'coder',
@@ -209,34 +209,34 @@ it('saving a corrected key or Kunomax path updates the matching SSH entry in pla
         kind: 'ssh',
         label: 'Box (coder)',
         host: 'box.example.invalid',
-        user: 'kunomax',
+        user: 'max',
         remoteProfile: 'coder',
         keyPath: '/old/key',
-        remoteKunomaxPath: '/old/kunomax'
+        remoteMaxPath: '/old/max'
       }
     ]
   })
 
-  const route = { host: 'box.example.invalid', user: 'kunomax', remoteProfile: 'coder' }
+  const route = { host: 'box.example.invalid', user: 'max', remoteProfile: 'coder' }
 
   const fixed = registerGlobalRoute(registry, {
     mode: 'ssh',
-    remote: { ...route, keyPath: '/new/key', remoteKunomaxPath: '/new/kunomax' }
+    remote: { ...route, keyPath: '/new/key', remoteMaxPath: '/new/max' }
   })
 
   const entry = fixed.connections.find(c => c.id === 'coder')
   expect(fixed.connections.filter(c => c.kind === 'ssh')).toHaveLength(1)
-  expect([entry?.label, entry?.keyPath, entry?.remoteKunomaxPath]).toEqual(['Box (coder)', '/new/key', '/new/kunomax'])
+  expect([entry?.label, entry?.keyPath, entry?.remoteMaxPath]).toEqual(['Box (coder)', '/new/key', '/new/max'])
 
   const cleared = registerGlobalRoute(fixed, { mode: 'ssh', remote: route }).connections.find(c => c.id === 'coder')
-  expect([cleared?.keyPath, cleared?.remoteKunomaxPath]).toEqual([undefined, undefined])
+  expect([cleared?.keyPath, cleared?.remoteMaxPath]).toEqual([undefined, undefined])
 })
 
 it('Apply routes the window to each applied SSH profile, back to one already saved; Save never re-picks', () => {
   let registry = normalizeRegistry({ connections: [{ id: 'local', kind: 'local', label: 'This device' }] })
   const route = (remoteProfile: string) => ({
     mode: 'ssh',
-    remote: { host: 'box.example.invalid', user: 'kunomax', remoteProfile }
+    remote: { host: 'box.example.invalid', user: 'max', remoteProfile }
   })
 
   const routedProfile = (r: ConnectionRegistry) => {

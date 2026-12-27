@@ -3,21 +3,21 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { AutomationBlueprint, CronJob } from '@/kunomax'
+import type { AutomationBlueprint, CronJob } from '@/max'
 import { $shellChoice } from '@/store/shell-variant'
 
-const kunomax = vi.hoisted(() => ({
+const max = vi.hoisted(() => ({
   getAutomationBlueprints: vi.fn(),
   getCronJobs: vi.fn(),
   instantiateAutomationBlueprint: vi.fn()
 }))
 
-vi.mock('@/kunomax', async importOriginal => ({
+vi.mock('@/max', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  getAutomationBlueprints: kunomax.getAutomationBlueprints,
+  getAutomationBlueprints: max.getAutomationBlueprints,
   getCronDeliveryTargets: vi.fn(async () => ({ targets: [] })),
-  getCronJobs: kunomax.getCronJobs,
-  instantiateAutomationBlueprint: kunomax.instantiateAutomationBlueprint
+  getCronJobs: max.getCronJobs,
+  instantiateAutomationBlueprint: max.instantiateAutomationBlueprint
 }))
 
 // The view writes jobs into a named profile; pin the scope instead of booting the gateway store.
@@ -29,7 +29,7 @@ vi.mock('@/store/profile', async importOriginal => ({
 const { CronView } = await import('./index')
 
 const pluginBlueprint: AutomationBlueprint = {
-  appUrl: 'kunomax://blueprint/teamtools%3Astandup',
+  appUrl: 'max://blueprint/teamtools%3Astandup',
   category: 'work',
   command: '/blueprint teamtools:standup',
   description: 'Weekday summary of what changed in a repo.',
@@ -54,7 +54,7 @@ const pluginBlueprint: AutomationBlueprint = {
 
 const builtinBlueprint: AutomationBlueprint = {
   ...pluginBlueprint,
-  appUrl: 'kunomax://blueprint/morning-brief',
+  appUrl: 'max://blueprint/morning-brief',
   command: '/blueprint morning-brief',
   key: 'morning-brief',
   plugin: null,
@@ -76,9 +76,9 @@ beforeEach(() => {
   // Classic's Scheduled jobs page lists the blueprints; the redesign offers them in New routine
   // (src/app/routines/routines.test.tsx).
   $shellChoice.set(false)
-  kunomax.getCronJobs.mockResolvedValue([])
-  kunomax.getAutomationBlueprints.mockResolvedValue({ blueprints: [builtinBlueprint, pluginBlueprint] })
-  kunomax.instantiateAutomationBlueprint.mockResolvedValue({
+  max.getCronJobs.mockResolvedValue([])
+  max.getAutomationBlueprints.mockResolvedValue({ blueprints: [builtinBlueprint, pluginBlueprint] })
+  max.instantiateAutomationBlueprint.mockResolvedValue({
     id: 'job-1',
     name: 'Team standup digest',
     prompt: 'Summarize yesterday',
@@ -100,7 +100,7 @@ describe('plugin-registered automation blueprints', () => {
     // Each blueprint is a list row that names its plugin.
     expect(screen.getByText('teamtools')).toBeTruthy()
     // The catalog is per profile (plugins load per profile): fetched for the job's target profile.
-    expect(kunomax.getAutomationBlueprints).toHaveBeenCalledWith('work')
+    expect(max.getAutomationBlueprints).toHaveBeenCalledWith('work')
 
     fireEvent.click(title)
     // The dialog's "Start from" select names the plugin next to the title.
@@ -109,7 +109,7 @@ describe('plugin-registered automation blueprints', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Schedule it' }))
 
     await waitFor(() =>
-      expect(kunomax.instantiateAutomationBlueprint).toHaveBeenCalledWith(
+      expect(max.instantiateAutomationBlueprint).toHaveBeenCalledWith(
         { blueprint: 'teamtools:standup', values: { time: '09:15' } },
         'work'
       )

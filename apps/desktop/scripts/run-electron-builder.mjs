@@ -181,8 +181,8 @@ export function runElectronBuilder(args, { spawn = spawnSync, preparedToolsDir, 
     preloads.push('--require', path.join(import.meta.dirname, 'dmgbuild-diagnostics.cjs'))
   }
   /** @type {NodeJS.ProcessEnv} */
-  const env = { ...process.env, NODE_OPTIONS: builderNodeOptions(), KUNOMAX_PREPARED_PACKAGING: manifest,
-    KUNOMAX_PREPARED_NATIVE_DEPS: nativeDeps, KUNOMAX_PREPARED_TARGET: inputs.target }
+  const env = { ...process.env, NODE_OPTIONS: builderNodeOptions(), MAX_PREPARED_PACKAGING: manifest,
+    MAX_PREPARED_NATIVE_DEPS: nativeDeps, MAX_PREPARED_TARGET: inputs.target }
   if (inputs.dmgbuild) env.CUSTOM_DMGBUILD_PATH = inputs.dmgbuild
   if (inputs.windows?.dotnetRoot) env.DOTNET_ROOT = inputs.windows.dotnetRoot
   const result = spawn(process.execPath, [...preloads, path.join(builder, bin), ...args,

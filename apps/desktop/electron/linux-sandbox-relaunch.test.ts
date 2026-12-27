@@ -23,7 +23,7 @@ vi.mock('node:child_process', async importOriginal => {
   return { ...actual, spawn: vi.fn(actual.spawn) }
 })
 
-const argv = ['/opt/Kunomax/kunomax', '--ozone-platform=x11', 'kunomax://session/abc']
+const argv = ['/opt/Max/max', '--ozone-platform=x11', 'max://session/abc']
 
 function restoreEnv(saved: NodeJS.ProcessEnv) {
   for (const key of Object.keys(process.env)) {
@@ -46,7 +46,7 @@ describe('Linux runtime --no-sandbox relaunch', () => {
     })
 
     expect(relaunch).toEqual({
-      args: ['--ozone-platform=x11', 'kunomax://session/abc', '--no-sandbox'],
+      args: ['--ozone-platform=x11', 'max://session/abc', '--no-sandbox'],
       target: process.execPath
     })
 
@@ -55,7 +55,7 @@ describe('Linux runtime --no-sandbox relaunch', () => {
       linuxNoSandboxRelaunch({
         platform: 'linux',
         runtimeNoSandbox: true,
-        argv: ['/opt/Kunomax/kunomax', ...relaunch!.args],
+        argv: ['/opt/Max/max', ...relaunch!.args],
         env: {},
         launchedWithoutSandbox: true
       })
@@ -92,7 +92,7 @@ describe('Linux runtime --no-sandbox relaunch', () => {
   // must not read that deliberate exit as a GPU abort mid-boot.
   it.skipIf(process.platform !== 'linux')('restarts without leaving the next launch a GPU-abort witness', async () => {
     const saved = { ...process.env }
-    const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-sandbox-relaunch-gpu-'))
+    const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'max-sandbox-relaunch-gpu-'))
 
     const launch = () =>
       createNvidiaEglRecovery({
@@ -140,11 +140,11 @@ describe('Linux runtime --no-sandbox relaunch', () => {
     'restarts without leaving the generic GPU ladder a boot-abort witness',
     async () => {
       const saved = { ...process.env }
-      const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-sandbox-relaunch-linux-gpu-'))
+      const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'max-sandbox-relaunch-linux-gpu-'))
 
       const launch = () => {
         const decision = decideLinuxGpuLaunch({
-          argv: ['/opt/Kunomax/kunomax'],
+          argv: ['/opt/Max/max'],
           env: {},
           marker: readLinuxGpuMarker(userData),
           appVersion: '2.0.0',
@@ -197,29 +197,29 @@ describe('Linux runtime --no-sandbox relaunch', () => {
     'starts a mounted AppImage again as a detached child once this process is gone',
     async () => {
       const saved = { ...process.env }
-      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-appimage-relaunch-'))
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-appimage-relaunch-'))
       const report = path.join(dir, 'report')
-      const image = path.join(dir, 'Kunomax.AppImage')
-      const shortDir = '/run/user/1000/kunomax-desktop'
+      const image = path.join(dir, 'Max.AppImage')
+      const shortDir = '/run/user/1000/max-desktop'
       const events: string[] = []
 
       fs.writeFileSync(
         image,
-        `#!/bin/sh\nprintf '%s\\n' "$*" "$(cut -d' ' -f6 /proc/$$/stat) $$" "$TMPDIR" "\${KUNOMAX_DESKTOP_READY_FD:-unset}" > "${report}.part"\nmv "${report}.part" "${report}"\n`,
+        `#!/bin/sh\nprintf '%s\\n' "$*" "$(cut -d' ' -f6 /proc/$$/stat) $$" "$TMPDIR" "\${MAX_DESKTOP_READY_FD:-unset}" > "${report}.part"\nmv "${report}.part" "${report}"\n`,
         { mode: 0o755 }
       )
 
       try {
         process.env.TMPDIR = shortDir
-        process.env.KUNOMAX_DESKTOP_TMPDIR = dir
-        process.env.KUNOMAX_DESKTOP_READY_FD = '3'
+        process.env.MAX_DESKTOP_TMPDIR = dir
+        process.env.MAX_DESKTOP_READY_FD = '3'
         delete process.env.ELECTRON_DISABLE_SANDBOX
         vi.resetModules()
         const { relaunchIfNoSandboxCameTooLate } = await import('./linux-sandbox-relaunch')
         const { createAppRelauncher } = await import('./app-relaunch')
 
         process.env.TMPDIR = dir
-        delete process.env.KUNOMAX_DESKTOP_TMPDIR
+        delete process.env.MAX_DESKTOP_TMPDIR
         process.env.APPIMAGE = image
         process.env.APPDIR = path.dirname(process.execPath)
 
@@ -269,27 +269,27 @@ describe('Linux runtime --no-sandbox relaunch', () => {
       linuxNoSandboxRelaunch({
         platform: 'linux',
         runtimeNoSandbox: true,
-        argv: [`${appDir}/kunomax`],
-        execPath: `${appDir}/kunomax`,
-        env: { APPIMAGE: '/home/u/Apps/Kunomax.AppImage', APPDIR: appDir },
+        argv: [`${appDir}/max`],
+        execPath: `${appDir}/max`,
+        env: { APPIMAGE: '/home/u/Apps/Max.AppImage', APPDIR: appDir },
         launchedWithoutSandbox: false
       })
-    ).toEqual({ args: ['--no-sandbox'], target: `${appDir}/kunomax` })
+    ).toEqual({ args: ['--no-sandbox'], target: `${appDir}/max` })
   })
 
   it('relaunches the AppImage itself rather than its vanishing mount', () => {
     const relaunch = linuxNoSandboxRelaunch({
       platform: 'linux',
       runtimeNoSandbox: true,
-      argv: ['/tmp/.mount_KunomaxX/kunomax'],
-      execPath: '/tmp/.mount_KunomaxX/kunomax',
-      env: { APPIMAGE: '/home/u/Apps/Kunomax.AppImage', APPDIR: '/tmp/.mount_KunomaxX' },
+      argv: ['/tmp/.mount_MaxX/max'],
+      execPath: '/tmp/.mount_MaxX/max',
+      env: { APPIMAGE: '/home/u/Apps/Max.AppImage', APPDIR: '/tmp/.mount_MaxX' },
       launchedWithoutSandbox: false
     })
 
     expect(relaunch).toEqual({
       args: ['--no-sandbox'],
-      target: '/home/u/Apps/Kunomax.AppImage'
+      target: '/home/u/Apps/Max.AppImage'
     })
   })
 
@@ -299,20 +299,20 @@ describe('Linux runtime --no-sandbox relaunch', () => {
     const relaunch = linuxNoSandboxRelaunch({
       platform: 'linux',
       runtimeNoSandbox: true,
-      argv: ['/run/user/1000/.mount_KunomaxQ7x2Lp/kunomax'],
-      execPath: '/run/user/1000/.mount_KunomaxQ7x2Lp/kunomax',
-      env: { APPIMAGE: '/home/u/Apps/Kunomax.AppImage' },
+      argv: ['/run/user/1000/.mount_MaxQ7x2Lp/max'],
+      execPath: '/run/user/1000/.mount_MaxQ7x2Lp/max',
+      env: { APPIMAGE: '/home/u/Apps/Max.AppImage' },
       launchedWithoutSandbox: false
     })
 
     expect(relaunch).toEqual({
       args: ['--no-sandbox'],
-      target: '/home/u/Apps/Kunomax.AppImage'
+      target: '/home/u/Apps/Max.AppImage'
     })
   })
 
   // AppImage apps (terminals, IDEs) export APPIMAGE/APPDIR to everything they
-  // start; Kunomax launched from one must relaunch itself, not that app.
+  // start; Max launched from one must relaunch itself, not that app.
   it('relaunches this executable when APPIMAGE was inherited from another AppImage', () => {
     for (const env of [
       { APPIMAGE: '/home/u/Apps/Terminal.AppImage' },
@@ -324,13 +324,13 @@ describe('Linux runtime --no-sandbox relaunch', () => {
           platform: 'linux',
           runtimeNoSandbox: true,
           argv,
-          execPath: '/opt/Kunomax/kunomax',
+          execPath: '/opt/Max/max',
           env,
           launchedWithoutSandbox: false
         })
       ).toEqual({
-        args: ['--ozone-platform=x11', 'kunomax://session/abc', '--no-sandbox'],
-        target: '/opt/Kunomax/kunomax'
+        args: ['--ozone-platform=x11', 'max://session/abc', '--no-sandbox'],
+        target: '/opt/Max/max'
       })
     }
   })

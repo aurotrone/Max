@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@kunomax/shared'
+import type { ModelOptionProvider } from '@max/shared'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { modelPickerCopy } from '../copy'

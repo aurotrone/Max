@@ -18,14 +18,14 @@ export const GATEWAY_STOP_TIMEOUT_MS = 20_000
 
 /** Best-effort all-profile drain for uninstall. The deletion lock gate follows. */
 export function stopGatewayBeforeUpdate(
-  kunomaxCliPath: string,
-  kunomaxHome: string,
+  maxCliPath: string,
+  maxHome: string,
   deps: StopGatewayBeforeUpdateDeps = {}
 ): boolean {
-  return runGatewayLifecycleCommand(kunomaxCliPath, ['gateway', 'stop', '--all'], deps)
+  return runGatewayLifecycleCommand(maxCliPath, ['gateway', 'stop', '--all'], deps)
 }
 
-function runGatewayLifecycleCommand(kunomaxCliPath: string, args: string[], deps: StopGatewayBeforeUpdateDeps): boolean {
+function runGatewayLifecycleCommand(maxCliPath: string, args: string[], deps: StopGatewayBeforeUpdateDeps): boolean {
   const isWindows = deps.isWindows ?? process.platform === 'win32'
 
   if (!isWindows) {
@@ -36,15 +36,15 @@ function runGatewayLifecycleCommand(kunomaxCliPath: string, args: string[], deps
   const exec = deps.execFileSync ?? execFileSync
 
   if (deps.spy) {
-    deps.spy(kunomaxCliPath, args)
+    deps.spy(maxCliPath, args)
   }
 
-  if (!existsSync(kunomaxCliPath)) {
+  if (!existsSync(maxCliPath)) {
     return false
   }
 
   try {
-    exec(kunomaxCliPath, args, {
+    exec(maxCliPath, args, {
       timeout: GATEWAY_STOP_TIMEOUT_MS,
       windowsHide: true,
       stdio: 'ignore',

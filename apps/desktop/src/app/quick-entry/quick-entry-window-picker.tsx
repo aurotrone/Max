@@ -66,7 +66,7 @@ export function QuickEntryWindowPicker({
   useEffect(() => {
     let live = true
     searchRef.current?.focus()
-    void window.kunomaxDesktop?.quickEntry
+    void window.maxDesktop?.quickEntry
       ?.listWindows()
       .then(result => {
         if (live) {
@@ -92,7 +92,7 @@ export function QuickEntryWindowPicker({
 
     let result
     try {
-      result = await window.kunomaxDesktop?.quickEntry?.captureWindow(choice.id)
+      result = await window.maxDesktop?.quickEntry?.captureWindow(choice.id)
     } catch {
       // IPC can reject after main has already consumed the list.
     } finally {
@@ -101,7 +101,7 @@ export function QuickEntryWindowPicker({
 
     if (cancelled.current || !searchRef.current) {
       if (result?.ok) {
-        void window.kunomaxDesktop?.quickEntry?.releaseWindow(result.attachmentId)
+        void window.maxDesktop?.quickEntry?.releaseWindow(result.attachmentId)
       }
 
       return

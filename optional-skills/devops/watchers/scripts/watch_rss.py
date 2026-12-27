@@ -3,9 +3,9 @@
 
 Usage (via cron with --no-agent):
 
-    kunomax cron create my-feed \\
+    max cron create my-feed \\
       --schedule "*/15 * * * *" --no-agent \\
-      --script "$KUNOMAX_HOME/skills/devops/watchers/scripts/watch_rss.py" \\
+      --script "$MAX_HOME/skills/devops/watchers/scripts/watch_rss.py" \\
       --script-args "--name hn --url https://news.ycombinator.com/rss"
 
 First run records a baseline (emits nothing).  Subsequent runs emit only
@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-try:  # hardened parser wherever defusedxml is installed (every Kunomax environment)
+try:  # hardened parser wherever defusedxml is installed (every Max environment)
     from defusedxml.ElementTree import fromstring as _xml_fromstring
 except ImportError:  # a bare Python: stdlib, which never fetches external entities
     from xml.etree.ElementTree import fromstring as _xml_fromstring
@@ -93,7 +93,7 @@ def main() -> int:
     args = p.parse_args()
 
     try:
-        req = urllib.request.Request(args.url, headers={"User-Agent": "Kunomax-Watcher/1.0"})
+        req = urllib.request.Request(args.url, headers={"User-Agent": "Max-Watcher/1.0"})
         with urllib.request.urlopen(req, timeout=args.timeout) as resp:
             xml_bytes = resp.read()
     except urllib.error.HTTPError as e:

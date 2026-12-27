@@ -23,7 +23,7 @@ import type { InstallStamp } from './install-stamp'
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kunomax-handoff-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'max-handoff-'))
   tempDirs.push(dir)
 
   return dir
@@ -62,15 +62,15 @@ describe('shouldAttemptSecondaryBundleHandoff', () => {
       isPackaged: true,
       installStamp: makeStableStamp(),
       platform: 'darwin' as const,
-      execPath: '/Volumes/Kunomax Agent/Kunomax Agent.app/Contents/MacOS/Kunomax Agent',
-      userDataDir: '/Users/u/Library/Application Support/Kunomax Agent',
+      execPath: '/Volumes/Max Agent/Max Agent.app/Contents/MacOS/Max Agent',
+      userDataDir: '/Users/u/Library/Application Support/Max Agent',
       appVersion: '0.25.0',
       env: {},
-      argv: ['Kunomax Agent'],
+      argv: ['Max Agent'],
       access: () => {
         throw Object.assign(new Error('read-only file system'), { code: 'EROFS' })
       },
-      exists: (target: string) => target === '/Applications/Kunomax Agent.app'
+      exists: (target: string) => target === '/Applications/Max Agent.app'
     }
 
     // Newer DMG (0.25.0 > 0.24.0) -> handoff!
@@ -112,25 +112,25 @@ describe('shouldAttemptSecondaryBundleHandoff', () => {
       isPackaged: true,
       installStamp: makeStableStamp(),
       platform: 'linux' as const,
-      execPath: '/tmp/.mount_KunomaxNew/kunomax-desktop',
-      userDataDir: '/home/u/.config/kunomax-desktop',
+      execPath: '/tmp/.mount_MaxNew/max-desktop',
+      userDataDir: '/home/u/.config/max-desktop',
       appVersion: '0.25.0',
-      env: { APPDIR: '/tmp/.mount_KunomaxNew', APPIMAGE: '/home/u/Downloads/Kunomax-0.25.0.AppImage' },
-      argv: ['kunomax-desktop'],
+      env: { APPDIR: '/tmp/.mount_MaxNew', APPIMAGE: '/home/u/Downloads/Max-0.25.0.AppImage' },
+      argv: ['max-desktop'],
       readLockPid: () => 4242
     }
 
     expect(
       shouldAttemptSecondaryBundleHandoff({
         ...base,
-        readProcessAppImage: () => '/home/u/Apps/Kunomax.AppImage'
+        readProcessAppImage: () => '/home/u/Apps/Max.AppImage'
       })
     ).toBe(true)
 
     expect(
       shouldAttemptSecondaryBundleHandoff({
         ...base,
-        readProcessAppImage: () => '/home/u/Downloads/Kunomax-0.25.0.AppImage'
+        readProcessAppImage: () => '/home/u/Downloads/Max-0.25.0.AppImage'
       })
     ).toBe(false)
   })
@@ -142,14 +142,14 @@ describe('refreshLinuxBundledGatewayService', () => {
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
 
-    const gatewayUnit = path.join(unitDir, 'kunomax-gateway.service')
+    const gatewayUnit = path.join(unitDir, 'max-gateway.service')
     const otherUnit = path.join(unitDir, 'other-app.service')
-    const oldRoot = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles', '0.24.0-old', 'agent-payload')
-    const newRoot = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles', '0.25.0-new', 'agent-payload')
+    const oldRoot = path.join(homeDir, '.local', 'share', 'max', 'bundles', '0.24.0-old', 'agent-payload')
+    const newRoot = path.join(homeDir, '.local', 'share', 'max', 'bundles', '0.25.0-new', 'agent-payload')
 
     fs.writeFileSync(
       gatewayUnit,
-      `[Service]\nExecStart=${oldRoot}/bin/kunomax gateway run\nEnvironment=KUNOMAX_RUNTIME_DIR=${oldRoot}/tools\n`,
+      `[Service]\nExecStart=${oldRoot}/bin/max gateway run\nEnvironment=MAX_RUNTIME_DIR=${oldRoot}/tools\n`,
       'utf8'
     )
     fs.writeFileSync(otherUnit, `[Service]\nExecStart=${oldRoot}/bin/something\n`, 'utf8')
@@ -164,10 +164,10 @@ describe('refreshLinuxBundledGatewayService', () => {
     })
 
     const updated = fs.readFileSync(gatewayUnit, 'utf8')
-    expect(updated).toContain(`ExecStart=${newRoot}/bin/kunomax gateway run`)
-    expect(updated).toContain(`KUNOMAX_RUNTIME_DIR=${newRoot}/tools`)
+    expect(updated).toContain(`ExecStart=${newRoot}/bin/max gateway run`)
+    expect(updated).toContain(`MAX_RUNTIME_DIR=${newRoot}/tools`)
     expect(fs.readFileSync(otherUnit, 'utf8')).toContain(oldRoot)
-    expect(logs.some(line => line.includes('updated systemd unit kunomax-gateway.service'))).toBe(true)
+    expect(logs.some(line => line.includes('updated systemd unit max-gateway.service'))).toBe(true)
   })
 
   it('never rewrites a Canary gateway unit when upgrading Stable', async () => {
@@ -175,12 +175,12 @@ describe('refreshLinuxBundledGatewayService', () => {
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
 
-    const oldStable = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles', '0.24.0-stable', 'agent-payload')
-    const canaryRoot = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles', '0.25.0-canary', 'agent-payload')
-    const newStable = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles', '0.25.0-stable', 'agent-payload')
+    const oldStable = path.join(homeDir, '.local', 'share', 'max', 'bundles', '0.24.0-stable', 'agent-payload')
+    const canaryRoot = path.join(homeDir, '.local', 'share', 'max', 'bundles', '0.25.0-canary', 'agent-payload')
+    const newStable = path.join(homeDir, '.local', 'share', 'max', 'bundles', '0.25.0-stable', 'agent-payload')
 
-    const canaryUnit = path.join(unitDir, 'kunomax-gateway-canary.service')
-    fs.writeFileSync(canaryUnit, `[Service]\nExecStart=${canaryRoot}/bin/kunomax gateway run\n`, 'utf8')
+    const canaryUnit = path.join(unitDir, 'max-gateway-canary.service')
+    fs.writeFileSync(canaryUnit, `[Service]\nExecStart=${canaryRoot}/bin/max gateway run\n`, 'utf8')
 
     await refreshLinuxBundledGatewayService(newStable, {
       homeDir,
@@ -194,13 +194,13 @@ describe('refreshLinuxBundledGatewayService', () => {
   })
 
   it('rewrites systemd bundle payload paths containing spaces without truncating the path prefix', () => {
-    const oldRoot = '/mnt/User Data/kunomax/bundles/0.24.0-old/agent-payload'
-    const newRoot = '/mnt/User Data/kunomax/bundles/0.25.0-new/agent-payload'
+    const oldRoot = '/mnt/User Data/max/bundles/0.24.0-old/agent-payload'
+    const newRoot = '/mnt/User Data/max/bundles/0.25.0-new/agent-payload'
     const unit = [
       '[Service]',
-      `ExecStart="${oldRoot}/bin/kunomax" gateway run`,
+      `ExecStart="${oldRoot}/bin/max" gateway run`,
       `WorkingDirectory=${oldRoot}`,
-      `Environment="KUNOMAX_RUNTIME_DIR=${oldRoot}/tools"`,
+      `Environment="MAX_RUNTIME_DIR=${oldRoot}/tools"`,
       'Environment=OTHER_VAR=keep-me'
     ].join('\n')
 
@@ -208,9 +208,9 @@ describe('refreshLinuxBundledGatewayService', () => {
     expect(rewritten).toBe(
       [
         '[Service]',
-        `ExecStart="${newRoot}/bin/kunomax" gateway run`,
+        `ExecStart="${newRoot}/bin/max" gateway run`,
         `WorkingDirectory=${newRoot}`,
-        `Environment="KUNOMAX_RUNTIME_DIR=${newRoot}/tools"`,
+        `Environment="MAX_RUNTIME_DIR=${newRoot}/tools"`,
         'Environment=OTHER_VAR=keep-me'
       ].join('\n')
     )
@@ -222,45 +222,45 @@ describe('refreshLinuxBundledGatewayService', () => {
 describe('filterMacBundlePidsFromPsComm', () => {
   it('matches only processes executing inside the target .app bundle and ignores argv mentions', () => {
     const psOutput = [
-      '  101 /Applications/Kunomax Agent.app/Contents/MacOS/Kunomax Agent',
-      '  102 /Applications/Kunomax Agent.app/Contents/Frameworks/Kunomax Agent Helper.app/Contents/MacOS/Kunomax Agent Helper',
+      '  101 /Applications/Max Agent.app/Contents/MacOS/Max Agent',
+      '  102 /Applications/Max Agent.app/Contents/Frameworks/Max Agent Helper.app/Contents/MacOS/Max Agent Helper',
       '  202 /usr/bin/vim',
       '  303 /bin/zsh',
-      '  404 /Applications/Kunomax Agent.app/Contents/MacOS/Kunomax Agent'
+      '  404 /Applications/Max Agent.app/Contents/MacOS/Max Agent'
     ].join('\n')
 
-    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/Kunomax Agent.app', 404)).toEqual([101, 102])
+    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/Max Agent.app', 404)).toEqual([101, 102])
   })
 
   it('ignores detached runtimes executing from the bundle payload, such as the gateway Python', () => {
     const psOutput = [
-      '  101 /Applications/Kunomax Agent.app/Contents/MacOS/Kunomax Agent',
-      '  102 /Applications/Kunomax Agent.app/Contents/Frameworks/Kunomax Agent Helper (Renderer).app/Contents/MacOS/Kunomax Agent Helper (Renderer)',
-      '  103 /Applications/Kunomax Agent.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler',
-      ' 1357 /Applications/Kunomax Agent.app/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3',
-      ' 1358 /Applications/Kunomax Agent.app/Contents/Resources/agent-payload/tools/uv-0.13.5-darwin-arm64/uv',
-      ' 7125 /Volumes/Kunomax Agent Installer/Kunomax Agent.app/Contents/MacOS/Kunomax Agent',
-      ' 7200 /Applications/Kunomax Agent.app.old/Contents/MacOS/Kunomax Agent'
+      '  101 /Applications/Max Agent.app/Contents/MacOS/Max Agent',
+      '  102 /Applications/Max Agent.app/Contents/Frameworks/Max Agent Helper (Renderer).app/Contents/MacOS/Max Agent Helper (Renderer)',
+      '  103 /Applications/Max Agent.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler',
+      ' 1357 /Applications/Max Agent.app/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3',
+      ' 1358 /Applications/Max Agent.app/Contents/Resources/agent-payload/tools/uv-0.13.5-darwin-arm64/uv',
+      ' 7125 /Volumes/Max Agent Installer/Max Agent.app/Contents/MacOS/Max Agent',
+      ' 7200 /Applications/Max Agent.app.old/Contents/MacOS/Max Agent'
     ].join('\n')
 
-    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/Kunomax Agent.app', 7125)).toEqual([101, 102, 103])
+    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/Max Agent.app', 7125)).toEqual([101, 102, 103])
   })
 })
 
 describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
   it('rejects a FUSE-mount fallback path when an AppImage payload copy plan applies', () => {
     const plan = {
-      appimage: '/home/u/Apps/Kunomax.AppImage',
-      source: '/tmp/.mount_Kunomax/resources/agent-payload',
-      root: '/home/u/.local/share/kunomax/bundles',
+      appimage: '/home/u/Apps/Max.AppImage',
+      source: '/tmp/.mount_Max/resources/agent-payload',
+      root: '/home/u/.local/share/max/bundles',
       key: '0.25.0-abc'
     }
 
-    expect(isDurablePayloadForPlan('/tmp/.mount_Kunomax/resources/agent-payload', plan, 'linux')).toBe(false)
+    expect(isDurablePayloadForPlan('/tmp/.mount_Max/resources/agent-payload', plan, 'linux')).toBe(false)
     expect(
-      isDurablePayloadForPlan('/home/u/.local/share/kunomax/bundles/0.25.0-abc/agent-payload', plan, 'linux')
+      isDurablePayloadForPlan('/home/u/.local/share/max/bundles/0.25.0-abc/agent-payload', plan, 'linux')
     ).toBe(true)
-    expect(isDurablePayloadForPlan('/Applications/Kunomax.app/Contents/Resources/agent-payload', null, 'darwin')).toBe(
+    expect(isDurablePayloadForPlan('/Applications/Max.app/Contents/Resources/agent-payload', null, 'darwin')).toBe(
       true
     )
 
@@ -269,7 +269,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
     expect(isDurablePayloadForPlan('/tmp/appimage_extracted_abcdef/resources/agent-payload', null, 'linux', '/tmp')).toBe(
       false
     )
-    expect(isDurablePayloadForPlan('/opt/kunomax/resources/agent-payload', null, 'linux', '/tmp')).toBe(true)
+    expect(isDurablePayloadForPlan('/opt/max/resources/agent-payload', null, 'linux', '/tmp')).toBe(true)
   })
 
   it('removeSupersededPayloadCopy removes only the superseded build and respects serviceUnitDirs', async () => {
@@ -284,12 +284,12 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
 
     const sysUnitDir = path.join(homeDir, 'system-units')
     fs.mkdirSync(sysUnitDir, { recursive: true })
-    const unitFile = path.join(sysUnitDir, 'kunomax-gateway.service')
-    fs.writeFileSync(unitFile, `[Service]\nExecStart=${oldStableDir}/agent-payload/bin/kunomax\n`, 'utf8')
+    const unitFile = path.join(sysUnitDir, 'max-gateway.service')
+    fs.writeFileSync(unitFile, `[Service]\nExecStart=${oldStableDir}/agent-payload/bin/max\n`, 'utf8')
 
     const plan = {
-      appimage: '/home/u/Apps/Kunomax.AppImage',
-      source: '/tmp/.mount_Kunomax/resources/agent-payload',
+      appimage: '/home/u/Apps/Max.AppImage',
+      source: '/tmp/.mount_Max/resources/agent-payload',
       root: bundlesRoot,
       key: '0.25.0-stable'
     }
@@ -330,7 +330,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
   it('inspects without passing migration flags', () => {
     expect(
       buildBundleMigrationCliArgs('inspect', {
-        runningAppPath: '/Apps/Kunomax.AppImage',
+        runningAppPath: '/Apps/Max.AppImage',
         bundleVersion: '0.25.0',
         bundleCommit: 'deadbeef',
         bundleCommitDate: 1700000000
@@ -339,7 +339,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
       'inspect',
       '--json',
       '--running-app-path',
-      '/Apps/Kunomax.AppImage',
+      '/Apps/Max.AppImage',
       '--bundle-version',
       '0.25.0',
       '--bundle-commit',
@@ -350,7 +350,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
   })
 
   it('keeps the source folder both on the first switch and after confirming a force-stop', () => {
-    const sourceRoot = '/home/u/.kunomax/kunomax-agent'
+    const sourceRoot = '/home/u/.max/max-agent'
     const args = buildBundleMigrationCliArgs('migrate', { sourceRoot, forceStop: false })
     const keep = ['migrate', '--yes', '--json', '--source-root', sourceRoot, '--keep-checkout']
     expect(args).toEqual([...keep, '--require-compatible'])
@@ -364,8 +364,8 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
   it('builds a limited launcher repair invocation without a source root or force-stop', () => {
     expect(
       buildBundleMigrationCliArgs('migrate', {
-        sourceRoot: '/home/u/.kunomax/kunomax-agent',
-        runningAppPath: 'C:\\Program Files\\Kunomax\\Kunomax.exe',
+        sourceRoot: '/home/u/.max/max-agent',
+        runningAppPath: 'C:\\Program Files\\Max\\Max.exe',
         forceStop: true,
         repairDanglingShims: true
       })
@@ -374,7 +374,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
       '--yes',
       '--json',
       '--running-app-path',
-      'C:\\Program Files\\Kunomax\\Kunomax.exe',
+      'C:\\Program Files\\Max\\Max.exe',
       '--keep-checkout',
       '--repair-dangling-shims'
     ])
@@ -383,17 +383,17 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
 })
 
 
-// Shape `kunomax gateway install` writes on a Linux bundled payload: the private launcher it publishes
-// inside that payload's checkout (`<payload>/kunomax-agent/.kunomax/bin/kunomax`), never shipped in an AppImage.
+// Shape `max gateway install` writes on a Linux bundled payload: the private launcher it publishes
+// inside that payload's checkout (`<payload>/max-agent/.max/bin/max`), never shipped in an AppImage.
 function privateLauncherUnit(root: string, args = '"gateway" "run"'): string {
-  const exe = `${root}/kunomax-agent/.kunomax/bin/kunomax`
+  const exe = `${root}/max-agent/.max/bin/max`
 
   return [
     '[Service]',
     'Type=simple',
     `ExecStart="${exe}" ${args}`,
-    'WorkingDirectory=/home/u/.kunomax',
-    'Environment="KUNOMAX_HOME=/home/u/.kunomax"',
+    'WorkingDirectory=/home/u/.max',
+    'Environment="MAX_HOME=/home/u/.max"',
     'ExecReload=/bin/kill -USR1 $MAINPID',
     `ExecStop=-"${exe}" "--run-module" "gateway.systemd_stop_mark"`,
     `ExecStopPost=-"${exe}" "--run-module" "gateway.cgroup_cleanup"`,
@@ -403,7 +403,7 @@ function privateLauncherUnit(root: string, args = '"gateway" "run"'): string {
 }
 
 function shippedLauncher(root: string, { runModule = true }: { runModule?: boolean } = {}): string {
-  const launcher = path.join(root, 'bin', 'kunomax')
+  const launcher = path.join(root, 'bin', 'max')
   fs.mkdirSync(path.dirname(launcher), { recursive: true })
   // Mirrors scripts/build/launchers.py posix_launcher's --run-module switch.
   const body = runModule
@@ -420,7 +420,7 @@ function stableStampAt(root: string): void {
 }
 
 describe('refreshLinuxBundledGatewayService private launcher (install-time generated)', () => {
-  function setup(bundlesBase = path.join('.local', 'share', 'kunomax', 'bundles')) {
+  function setup(bundlesBase = path.join('.local', 'share', 'max', 'bundles')) {
     const homeDir = makeTempDir()
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
@@ -430,13 +430,13 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
     stableStampAt(oldRoot)
     stableStampAt(newRoot)
     // The old payload still holds the private launcher its `gateway install` generated.
-    fs.mkdirSync(path.join(oldRoot, 'kunomax-agent', '.kunomax', 'bin'), { recursive: true })
-    fs.writeFileSync(path.join(oldRoot, 'kunomax-agent', '.kunomax', 'bin', 'kunomax'), '#!/bin/sh\n', { mode: 0o755 })
+    fs.mkdirSync(path.join(oldRoot, 'max-agent', '.max', 'bin'), { recursive: true })
+    fs.writeFileSync(path.join(oldRoot, 'max-agent', '.max', 'bin', 'max'), '#!/bin/sh\n', { mode: 0o755 })
 
-    return { homeDir, unitDir, oldRoot, newRoot, unit: path.join(unitDir, 'kunomax-gateway.service') }
+    return { homeDir, unitDir, oldRoot, newRoot, unit: path.join(unitDir, 'max-gateway.service') }
   }
 
-  it('points every Exec line at the shipped bin/kunomax when the new payload has no private launcher', async () => {
+  it('points every Exec line at the shipped bin/max when the new payload has no private launcher', async () => {
     const { homeDir, oldRoot, newRoot, unit } = setup()
     shippedLauncher(newRoot)
     fs.writeFileSync(unit, privateLauncherUnit(oldRoot), 'utf8')
@@ -454,15 +454,15 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
 
     expect(ok).toBe(true)
     expect(reloads).toBe(1)
-    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/kunomax-agent/.kunomax/bin/kunomax`, `${newRoot}/bin/kunomax`))
+    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/max-agent/.max/bin/max`, `${newRoot}/bin/max`))
   })
 
   it('keeps profile arguments and handles XDG_CONFIG_HOME and bundle paths with spaces', async () => {
-    const { homeDir, oldRoot, newRoot } = setup(path.join('My Data', 'kunomax', 'bundles'))
+    const { homeDir, oldRoot, newRoot } = setup(path.join('My Data', 'max', 'bundles'))
     const xdg = path.join(homeDir, 'xdg config')
     const unitDir = path.join(xdg, 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const unit = path.join(unitDir, 'kunomax-gateway-work.service')
+    const unit = path.join(unitDir, 'max-gateway-work.service')
     shippedLauncher(newRoot)
     fs.writeFileSync(unit, privateLauncherUnit(oldRoot, '"--profile" "work" "gateway" "run"'), 'utf8')
 
@@ -476,18 +476,18 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
 
     const text = fs.readFileSync(unit, 'utf8')
     expect(ok).toBe(true)
-    expect(text).toContain(`ExecStart="${newRoot}/bin/kunomax" "--profile" "work" "gateway" "run"`)
-    expect(text).toContain(`ExecStop=-"${newRoot}/bin/kunomax" "--run-module" "gateway.systemd_stop_mark"`)
-    expect(text).toContain(`ExecStopPost=-"${newRoot}/bin/kunomax" "--run-module" "gateway.cgroup_cleanup"`)
-    expect(text).not.toContain('.kunomax/bin/kunomax')
+    expect(text).toContain(`ExecStart="${newRoot}/bin/max" "--profile" "work" "gateway" "run"`)
+    expect(text).toContain(`ExecStop=-"${newRoot}/bin/max" "--run-module" "gateway.systemd_stop_mark"`)
+    expect(text).toContain(`ExecStopPost=-"${newRoot}/bin/max" "--run-module" "gateway.cgroup_cleanup"`)
+    expect(text).not.toContain('.max/bin/max')
     expect(text).not.toContain('1.0.2-')
   })
 
   it('keeps a private launcher the new payload really has', async () => {
     const { homeDir, oldRoot, newRoot, unit } = setup()
     shippedLauncher(newRoot)
-    fs.mkdirSync(path.join(newRoot, 'kunomax-agent', '.kunomax', 'bin'), { recursive: true })
-    fs.writeFileSync(path.join(newRoot, 'kunomax-agent', '.kunomax', 'bin', 'kunomax'), '#!/bin/sh\n', { mode: 0o755 })
+    fs.mkdirSync(path.join(newRoot, 'max-agent', '.max', 'bin'), { recursive: true })
+    fs.writeFileSync(path.join(newRoot, 'max-agent', '.max', 'bin', 'max'), '#!/bin/sh\n', { mode: 0o755 })
     fs.writeFileSync(unit, privateLauncherUnit(oldRoot), 'utf8')
 
     const ok = await refreshLinuxBundledGatewayService(newRoot, {
@@ -502,7 +502,7 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
     expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot))
   })
 
-  it('reports failure and leaves the working unit alone when the new payload ships no bin/kunomax', async () => {
+  it('reports failure and leaves the working unit alone when the new payload ships no bin/max', async () => {
     const { homeDir, oldRoot, newRoot, unit } = setup()
     fs.writeFileSync(unit, privateLauncherUnit(oldRoot), 'utf8')
     let reloads = 0
@@ -523,9 +523,9 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
   })
 
   it('accepts the generated POSIX launcher with bare or quoted --run-module', async () => {
-    const generated = execFileSync(process.env.KUNOMAX_TEST_PYTHON || 'python3', [
+    const generated = execFileSync(process.env.MAX_TEST_PYTHON || 'python3', [
       '-B', '-c',
-      "from launchers import posix_launcher; print(posix_launcher('kunomax', 'kunomax_cli.main:main', python='python', repo='repo', site='site', target='linux'))"
+      "from launchers import posix_launcher; print(posix_launcher('max', 'max_cli.main:main', python='python', repo='repo', site='site', target='linux'))"
     ], { cwd: path.resolve(__dirname, '../../../scripts/build'), encoding: 'utf8' })
 
     for (const token of ['--run-module', '"--run-module"', "'--run-module'"]) {
@@ -567,13 +567,13 @@ describe('repairLinuxBundledGatewayService (already-broken upgraded install)', (
     const homeDir = makeTempDir()
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const newRoot = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles', '1.0.3-new', 'agent-payload')
-    const otherRoot = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles', '1.0.2-old', 'agent-payload')
+    const newRoot = path.join(homeDir, '.local', 'share', 'max', 'bundles', '1.0.3-new', 'agent-payload')
+    const otherRoot = path.join(homeDir, '.local', 'share', 'max', 'bundles', '1.0.2-old', 'agent-payload')
     stableStampAt(newRoot)
     stableStampAt(otherRoot)
     shippedLauncher(newRoot)
-    const unit = path.join(unitDir, 'kunomax-gateway.service')
-    const unrelated = path.join(unitDir, 'kunomax-gateway-other.service')
+    const unit = path.join(unitDir, 'max-gateway.service')
+    const unrelated = path.join(unitDir, 'max-gateway-other.service')
     fs.writeFileSync(unit, privateLauncherUnit(newRoot), 'utf8')
     fs.writeFileSync(unrelated, privateLauncherUnit(otherRoot), 'utf8')
     let reloads = 0
@@ -589,7 +589,7 @@ describe('repairLinuxBundledGatewayService (already-broken upgraded install)', (
 
     expect(ok).toBe(true)
     expect(reloads).toBe(1)
-    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/kunomax-agent/.kunomax/bin/kunomax`, `${newRoot}/bin/kunomax`))
+    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/max-agent/.max/bin/max`, `${newRoot}/bin/max`))
     // Repair never moves another payload's unit (no broad path migration on a normal launch).
     expect(fs.readFileSync(unrelated, 'utf8')).toBe(privateLauncherUnit(otherRoot))
   })
@@ -598,11 +598,11 @@ describe('repairLinuxBundledGatewayService (already-broken upgraded install)', (
     const homeDir = makeTempDir()
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const root = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles', '1.0.3-new', 'agent-payload')
+    const root = path.join(homeDir, '.local', 'share', 'max', 'bundles', '1.0.3-new', 'agent-payload')
     stableStampAt(root)
     shippedLauncher(root)
-    const unit = path.join(unitDir, 'kunomax-gateway.service')
-    const healthy = `[Service]\nExecStart="${root}/bin/kunomax" "gateway" "run"\n`
+    const unit = path.join(unitDir, 'max-gateway.service')
+    const healthy = `[Service]\nExecStart="${root}/bin/max" "gateway" "run"\n`
     fs.writeFileSync(unit, healthy, 'utf8')
     let reloads = 0
 
@@ -626,17 +626,17 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     const homeDir = makeTempDir()
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const bundles = path.join(homeDir, '.local', 'share', 'kunomax', 'bundles')
+    const bundles = path.join(homeDir, '.local', 'share', 'max', 'bundles')
     const oldRoot = path.join(bundles, '1.0.2-old', 'agent-payload')
     const newRoot = path.join(bundles, '1.0.3-new', 'agent-payload')
     stableStampAt(oldRoot)
     stableStampAt(newRoot)
     shippedLauncher(newRoot)
-    const units = ['kunomax-gateway.service', 'kunomax-gateway-work.service'].map(name => path.join(unitDir, name))
+    const units = ['max-gateway.service', 'max-gateway-work.service'].map(name => path.join(unitDir, name))
     const before = [privateLauncherUnit(oldRoot), privateLauncherUnit(oldRoot, '"--profile" "work" "gateway" "run"')]
     units.forEach((unit, i) => fs.writeFileSync(unit, before[i], 'utf8'))
     const fixed = (text: string) =>
-      text.replaceAll(oldRoot, newRoot).replaceAll(`${newRoot}/kunomax-agent/.kunomax/bin/kunomax`, `${newRoot}/bin/kunomax`)
+      text.replaceAll(oldRoot, newRoot).replaceAll(`${newRoot}/max-agent/.max/bin/max`, `${newRoot}/bin/max`)
 
     return { homeDir, unitDir, oldRoot, newRoot, units, before, fixed }
   }
@@ -709,7 +709,7 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     expect(await run()).toBe(true)
     expect(reloads).toBe(1)
     expect(fs.readFileSync(units[0], 'utf8')).toBe(
-      broken.replaceAll(`${newRoot}/kunomax-agent/.kunomax/bin/kunomax`, `${newRoot}/bin/kunomax`)
+      broken.replaceAll(`${newRoot}/max-agent/.max/bin/max`, `${newRoot}/bin/max`)
     )
   })
 
@@ -718,7 +718,7 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     async edit => {
       const { homeDir, oldRoot, newRoot, units, before, fixed } = setup()
       const userEdit = edit === 'replacement'
-        ? '[Service]\nExecStart=/usr/local/bin/kunomax gateway run\n'
+        ? '[Service]\nExecStart=/usr/local/bin/max gateway run\n'
         : fixed(before[1]).replace('TimeoutStopSec=70\n', '')
 
       const ok = await refreshLinuxBundledGatewayService(newRoot, {
@@ -772,7 +772,7 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     expect(fs.readFileSync(units[0], 'utf8')).toBe(before[0])
     expect(fs.readFileSync(units[1], 'utf8')).toBe(fixed(before[1]))
     expect(observed).toEqual([fixed(before[1])])
-    expect(log).toHaveBeenCalledWith(expect.stringMatching(/could not restore systemd unit kunomax-gateway-work.service: .*ENOSPC/))
+    expect(log).toHaveBeenCalledWith(expect.stringMatching(/could not restore systemd unit max-gateway-work.service: .*ENOSPC/))
     expect(fs.readdirSync(unitDir).sort()).toEqual(units.map(unit => path.basename(unit)).sort())
   })
 
@@ -811,11 +811,11 @@ describe('private launcher retarget touches only the executable field', () => {
     const homeDir = makeTempDir()
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const root = path.join(homeDir, 'My Data', 'kunomax', 'bundles', '1.0.3-new', 'agent-payload')
+    const root = path.join(homeDir, 'My Data', 'max', 'bundles', '1.0.3-new', 'agent-payload')
     stableStampAt(root)
     shippedLauncher(root)
 
-    return { homeDir, unitDir, root, priv: `${root}/kunomax-agent/.kunomax/bin/kunomax`, pub: `${root}/bin/kunomax` }
+    return { homeDir, unitDir, root, priv: `${root}/max-agent/.max/bin/max`, pub: `${root}/bin/max` }
   }
 
   async function repair(homeDir: string, root: string) {
@@ -834,10 +834,10 @@ describe('private launcher retarget touches only the executable field', () => {
 
   it('never rewrites the private path as an argument of another executable, and skips the reload', async () => {
     const { homeDir, unitDir, root, priv } = setup()
-    const unit = path.join(unitDir, 'kunomax-gateway.service')
+    const unit = path.join(unitDir, 'max-gateway.service')
     const text = [
       '[Service]',
-      'ExecStart=/usr/local/bin/kunomax gateway run',
+      'ExecStart=/usr/local/bin/max gateway run',
       `ExecStartPre=/usr/bin/test ! -e "${priv}"`,
       `ExecStartPost=-/usr/bin/echo ${priv} "${priv}"`,
       ''
@@ -850,7 +850,7 @@ describe('private launcher retarget touches only the executable field', () => {
 
   it('retargets only the executable and keeps the same private path repeated as an argument', async () => {
     const { homeDir, unitDir, root, priv, pub } = setup()
-    const unit = path.join(unitDir, 'kunomax-gateway-work.service')
+    const unit = path.join(unitDir, 'max-gateway-work.service')
     const other = path.join(unitDir, 'unrelated.service')
     const otherText = `[Service]\nExecStart="${priv}" "gateway" "run"\n`
     fs.writeFileSync(other, otherText, 'utf8')

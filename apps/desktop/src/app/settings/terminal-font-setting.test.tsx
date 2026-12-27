@@ -15,8 +15,8 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn()
 }))
 
-vi.mock('@/kunomax', () => ({
-  saveKunomaxConfig: (config: Record<string, unknown>) => mocks.save(config)
+vi.mock('@/max', () => ({
+  saveMaxConfig: (config: Record<string, unknown>) => mocks.save(config)
 }))
 
 vi.mock('@/i18n', () => ({
@@ -41,8 +41,8 @@ vi.mock('@/store/notifications', () => ({
 }))
 
 vi.mock('../hooks/use-config-record', () => ({
-  setKunomaxConfigCache: (config: Record<string, unknown>) => mocks.cache(config),
-  useKunomaxConfigRecord: () => ({ data: mocks.loadedConfig, dataUpdatedAt: mocks.configUpdatedAt })
+  setMaxConfigCache: (config: Record<string, unknown>) => mocks.cache(config),
+  useMaxConfigRecord: () => ({ data: mocks.loadedConfig, dataUpdatedAt: mocks.configUpdatedAt })
 }))
 
 vi.mock('../hooks/use-on-profile-switch', () => ({
@@ -64,7 +64,7 @@ describe('TerminalFontSetting', () => {
     vi.useFakeTimers()
     mocks.configUpdatedAt = 1
     mocks.loadedConfig = {
-      display: { skin: 'kunomax' },
+      display: { skin: 'max' },
       terminal: { backend: 'local', cwd: '/workspace', font_family: '' }
     }
     mocks.save.mockResolvedValue({ ok: true })
@@ -93,7 +93,7 @@ describe('TerminalFontSetting', () => {
     // gets the merged record so sibling terminal keys survive.
     expect(mocks.save).toHaveBeenCalledWith({ terminal: { font_family: 'MesloLGS NF' } })
     expect(mocks.cache).toHaveBeenCalledWith({
-      display: { skin: 'kunomax' },
+      display: { skin: 'max' },
       terminal: { backend: 'local', cwd: '/workspace', font_family: 'MesloLGS NF' }
     })
   })

@@ -1,6 +1,6 @@
 import { PassThrough } from 'stream'
 
-import { Box, renderSync, ScrollBox, type ScrollBoxHandle, Text } from '@kunomax/ink'
+import { Box, renderSync, ScrollBox, type ScrollBoxHandle, Text } from '@max/ink'
 import React, { act, useLayoutEffect, useRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

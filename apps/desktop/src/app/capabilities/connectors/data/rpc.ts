@@ -5,10 +5,10 @@ import type {
   ConnectorErrorReason,
   RpcMethods,
   ToolsChange
-} from '@kunomax/shared'
-import { JsonRpcGatewayError } from '@kunomax/shared'
+} from '@max/shared'
+import { JsonRpcGatewayError } from '@max/shared'
 
-import { getApiRequestConnection, type ProfileScope } from '@/kunomax'
+import { getApiRequestConnection, type ProfileScope } from '@/max'
 import { requestGatewayForAgent } from '@/store/gateway'
 
 export type { ConnectorErrorReason }

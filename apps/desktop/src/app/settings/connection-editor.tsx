@@ -26,7 +26,7 @@ interface ConnectionEditorFieldsProps {
   onSave: () => void
   /** Offer only the editor's own kind (the Webapp's Remote and SSH cards add one kind in place). */
   kindLocked?: boolean
-  /** The Kunomax Cloud listing; present, the Cloud tab says how machines are saved instead of
+  /** The Max Cloud listing; present, the Cloud tab says how machines are saved instead of
    *  showing a URL form, and an auto-saved machine's row edits only its name. */
   cloud?: {
     autoSaved: boolean
@@ -51,7 +51,7 @@ export function ConnectionEditorFields({
 }: ConnectionEditorFieldsProps) {
   const { t } = useI18n()
   const s = t.settings.connections
-  // Kunomax Cloud machines are discovered and saved by the gateway: a new Cloud entry explains that,
+  // Max Cloud machines are discovered and saved by the gateway: a new Cloud entry explains that,
   // and an auto-saved one keeps only its name editable (its address is the portal's).
   const cloudSignIn = Boolean(cloud) && editor.kind === 'cloud' && !editor.id
   const cloudAuto = Boolean(cloud?.autoSaved) && editor.kind === 'cloud'
@@ -180,13 +180,13 @@ function ConnectionEditorForm({
           <ListRow
             action={
               <Input
-                onChange={e => onEditorChange({ ...editor, remoteKunomaxPath: e.target.value })}
-                placeholder={t.settings.gateway.sshKunomaxPathPlaceholder}
-                value={editor.remoteKunomaxPath}
+                onChange={e => onEditorChange({ ...editor, remoteMaxPath: e.target.value })}
+                placeholder={t.settings.gateway.sshMaxPathPlaceholder}
+                value={editor.remoteMaxPath}
               />
             }
-            description={t.settings.gateway.sshKunomaxPathDesc}
-            title={t.settings.gateway.sshKunomaxPathTitle}
+            description={t.settings.gateway.sshMaxPathDesc}
+            title={t.settings.gateway.sshMaxPathTitle}
           />
           <ListRow
             action={
@@ -216,7 +216,7 @@ function ConnectionEditorForm({
   )
 }
 
-/** The Cloud tab of the add editor: machines of this Kunomax's Kunomax sign-in are saved by the
+/** The Cloud tab of the add editor: machines of this Max's Max sign-in are saved by the
  *  gateway itself, so there is nothing to enter; it says where they are, or how to sign in. */
 function CloudEditorNotice({ load, onCancel }: { load: CloudMachinesLoad; onCancel: () => void }) {
   const { t } = useI18n()
@@ -284,7 +284,7 @@ function ConnectionHeadersField({ headers, onChange }: ConnectionHeadersFieldPro
   )
 }
 
-/** Kunomax Cloud drafts sign in through the browser before they are saved. */
+/** Max Cloud drafts sign in through the browser before they are saved. */
 function CloudSignInRow({ remote, saving }: { remote: ReturnType<typeof useRemoteSetup>; saving: boolean }) {
   const { t } = useI18n()
 

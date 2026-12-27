@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 
-import { renderSync, Text } from '@kunomax/ink'
+import { renderSync, Text } from '@max/ink'
 import React from 'react'
 import { expect, it, vi } from 'vitest'
 
@@ -24,7 +24,7 @@ const info = (sid: string) => ({ model: 'test', skills: {}, tools: {}, stored_se
 
 function mount(gw: any) {
   const home = mkdtempSync(join(tmpdir(), 'ink-bg-prompts-'))
-  vi.stubEnv('KUNOMAX_HOME', home)
+  vi.stubEnv('MAX_HOME', home)
   let lifecycle!: ReturnType<typeof useSessionLifecycle>
 
   function Harness() {

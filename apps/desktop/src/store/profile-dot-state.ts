@@ -36,11 +36,11 @@
  *    independently scoped).
  */
 
-import { backendScopeKey, LOCAL_CONNECTION_ID } from '@kunomax/shared'
+import { backendScopeKey, LOCAL_CONNECTION_ID } from '@max/shared'
 import { computed } from 'nanostores'
 
 import { stableRecord } from '@/lib/stable-array'
-import type { SessionInfo } from '@/types/kunomax'
+import type { SessionInfo } from '@/types/max'
 
 import { $activeConnectionId } from './connections'
 import { $fleetRoster } from './fleet-roster'

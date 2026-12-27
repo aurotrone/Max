@@ -1,8 +1,8 @@
-import { fuzzyRank } from '@kunomax/shared/fuzzy'
-import type { ModelOptionProvider, ModelOptionsResult } from '@kunomax/shared/gateway-events'
-import type { AnyGatewayEvent } from '@kunomax/shared/gateway-types'
-import { modelSearchText } from '@kunomax/shared/model-search-text'
-import { providerDisplayNames } from '@kunomax/shared/provider-names'
+import { fuzzyRank } from '@max/shared/fuzzy'
+import type { ModelOptionProvider, ModelOptionsResult } from '@max/shared/gateway-events'
+import type { AnyGatewayEvent } from '@max/shared/gateway-types'
+import { modelSearchText } from '@max/shared/model-search-text'
+import { providerDisplayNames } from '@max/shared/provider-names'
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import type { GatewayClient } from '../gatewayClient.js'

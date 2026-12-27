@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { searchSessions, type SessionSearchResult } from '@/kunomax'
+import { searchSessions, type SessionSearchResult } from '@/max'
 import { ALL_PROFILES, normalizeProfileKey } from '@/store/profile'
 
 const SEARCH_DEBOUNCE_MS = 200

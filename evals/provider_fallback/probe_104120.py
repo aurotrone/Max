@@ -2,17 +2,17 @@ import os, sys, tempfile, pathlib, json, threading, time, socket
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 ROOT = sys.argv[1]
-home = tempfile.mkdtemp(prefix="kunomax-104120-")
+home = tempfile.mkdtemp(prefix="max-104120-")
 os.environ.clear()
 os.environ.update(
     HOME=home,
-    KUNOMAX_HOME=home + "/.kunomax",
+    MAX_HOME=home + "/.max",
     PATH="/usr/bin:/bin",
     PYTHONDONTWRITEBYTECODE="1",
     TOKENIZERS_PARALLELISM="false",
 )
-pathlib.Path(home + "/.kunomax").mkdir()
-pathlib.Path(home + "/.kunomax/config.yaml").write_text(
+pathlib.Path(home + "/.max").mkdir()
+pathlib.Path(home + "/.max/config.yaml").write_text(
     "model:\n  context_length: 131072\nagent:\n  api_max_retries: 0\ncompression:\n  enabled: false\n",
     encoding="utf-8",
 )

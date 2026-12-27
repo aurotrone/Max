@@ -26,29 +26,29 @@ const desktop = (over: Partial<PluginRecord>): PluginRecord => ({
 describe('mergePluginPackages', () => {
   it('shows a unified package as ONE row with both halves, never two rows', () => {
     const rows = mergePluginPackages(
-      [desktop({ id: 'media', name: 'Media Studio', packageName: 'kunomax-media-studio' })],
-      [agent({ name: 'kunomax-media-studio', has_desktop_half: true, description: 'Generate media.' })]
+      [desktop({ id: 'media', name: 'Media Studio', packageName: 'max-media-studio' })],
+      [agent({ name: 'max-media-studio', has_desktop_half: true, description: 'Generate media.' })]
     )
 
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ kind: 'both', agentMissingInProfile: false, desktopMissing: false })
     expect(rows[0].desktop?.id).toBe('media')
-    expect(rows[0].agent?.name).toBe('kunomax-media-studio')
+    expect(rows[0].agent?.name).toBe('max-media-studio')
   })
 
   it('pairs a desktop half with an agent row whose folder differs from its manifest name', () => {
     // Electron names the half after the package FOLDER (plugins/<folder>/desktop);
-    // the agent row is named from its manifest. `kunomax plugins install` lands a
+    // the agent row is named from its manifest. `max plugins install` lands a
     // package at plugins/<manifest name>, but a self-cloned one (the README's
-    // `git clone … ~/.kunomax/plugins/kunomax-subscription-meter`) keeps the repo
+    // `git clone … ~/.max/plugins/max-subscription-meter`) keeps the repo
     // name. The join key has to be the folder or it splits into two rows.
     const rows = mergePluginPackages(
-      [desktop({ id: 'meter-ui', name: 'Meter', packageName: 'kunomax-subscription-meter' })],
+      [desktop({ id: 'meter-ui', name: 'Meter', packageName: 'max-subscription-meter' })],
       [
         agent({
           name: 'subscription-meter',
           has_desktop_half: true,
-          install_dir: '/home/u/.kunomax/plugins/kunomax-subscription-meter'
+          install_dir: '/home/u/.max/plugins/max-subscription-meter'
         })
       ]
     )
@@ -59,7 +59,7 @@ describe('mergePluginPackages', () => {
   })
 
   it('a desktop half whose agent half is absent from THIS profile offers the install-here affordance', () => {
-    const rows = mergePluginPackages([desktop({ id: 'media', packageName: 'kunomax-media-studio' })], [])
+    const rows = mergePluginPackages([desktop({ id: 'media', packageName: 'max-media-studio' })], [])
 
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ kind: 'both', agent: null, agentMissingInProfile: true })
@@ -75,23 +75,23 @@ describe('mergePluginPackages', () => {
     const rows = mergePluginPackages(
       [
         desktop({
-          id: 'kunomax-talk',
-          name: 'Kunomax Talk',
-          file: '/Users/me/.kunomax/desktop-plugins/kunomax-talk/plugin.js'
+          id: 'max-talk',
+          name: 'Max Talk',
+          file: '/Users/me/.max/desktop-plugins/max-talk/plugin.js'
         })
       ],
-      [agent({ name: 'kunomax-talk', has_desktop_half: true })]
+      [agent({ name: 'max-talk', has_desktop_half: true })]
     )
 
     expect(rows.map(row => [row.key, row.kind])).toEqual([
-      ['kunomax-talk', 'both'],
-      ['desktop:kunomax-talk', 'desktop']
+      ['max-talk', 'both'],
+      ['desktop:max-talk', 'desktop']
     ])
   })
 
   it('leaves a same-named standalone desktop plugin alone when the agent package has no desktop half', () => {
     const rows = mergePluginPackages(
-      [desktop({ id: 'clock', name: 'Clock', file: '/Users/me/.kunomax/desktop-plugins/clock/plugin.js' })],
+      [desktop({ id: 'clock', name: 'Clock', file: '/Users/me/.max/desktop-plugins/clock/plugin.js' })],
       [agent({ name: 'clock' })]
     )
 

@@ -21,7 +21,7 @@ function makeDeps(over: Partial<AppInstallerStrategyDeps> = {}): StrategyFixture
     run: async () => ({ code: 0, stdout: '{"available": true}' }),
     channel: 'stable',
     light: false,
-    feedBaseUrl: 'https://updates.example/kunomax-desktop',
+    feedBaseUrl: 'https://updates.example/max-desktop',
     installer: {
       prepare: async () => {
         calls.push('prepare')
@@ -70,7 +70,7 @@ describe('AppInstallerStrategy.apply', () => {
     const result = await new AppInstallerStrategy(deps).apply()
     expect(result.ok).toBe(true)
     expect(calls).toContain('quit')
-    expect(progress.some(message => message.includes('Reopen Kunomax'))).toBe(true)
+    expect(progress.some(message => message.includes('Reopen Max'))).toBe(true)
   })
 
   it('uses the package registered source when no feed override is configured', async () => {
@@ -164,12 +164,12 @@ describe('AppInstallerStrategy.apply', () => {
       stagePackage: async (file, url, onProgress) => {
         expect(backendRunning).toBe(true)
         expect(file).toBe('update.appinstaller')
-        expect(url).toBe('https://updates.example/kunomax-desktop/win32/stable/stable.appinstaller')
+        expect(url).toBe('https://updates.example/max-desktop/win32/stable/stable.appinstaller')
         calls.push('stage')
         onProgress({ stage: 'fetch', message: 'Staging package', percent: 50 })
 
         return {
-          stagedFullName: 'KunomaxAgent.KunomaxBundled_26.1201.2.4413_x64__e60prshbsznhj',
+          stagedFullName: 'MaxAgent.MaxBundled_26.1201.2.4413_x64__e60prshbsznhj',
           version: '26.1201.2.4413'
         }
       },
@@ -200,7 +200,7 @@ describe('AppInstallerStrategy.apply', () => {
     expect(calls).not.toContain('open')
     expect(handoffs).toEqual([
       {
-        stagedPackageFullName: 'KunomaxAgent.KunomaxBundled_26.1201.2.4413_x64__e60prshbsznhj',
+        stagedPackageFullName: 'MaxAgent.MaxBundled_26.1201.2.4413_x64__e60prshbsznhj',
         fallbackInstallerFile: 'update.appinstaller'
       }
     ])
@@ -245,7 +245,7 @@ describe('AppInstallerStrategy.apply', () => {
         calls.push('stage')
 
         return {
-          stagedFullName: 'KunomaxAgent.KunomaxBundled_26.1201.2.4413_x64__e60prshbsznhj',
+          stagedFullName: 'MaxAgent.MaxBundled_26.1201.2.4413_x64__e60prshbsznhj',
           version: '26.1201.2.4413'
         }
       },
@@ -315,7 +315,7 @@ it.each([
       light,
       installer: {
         prepare: async (url: string): Promise<string> => {
-          expect(url).toBe(`https://updates.example/kunomax-desktop/${suffix}`)
+          expect(url).toBe(`https://updates.example/max-desktop/${suffix}`)
 
           return 'update.appinstaller'
         },
@@ -338,7 +338,7 @@ it('pinned channel feeds skip pre-stop staging and preserve verified App Install
   const { deps } = makeDeps({
     appVersion: '26.1130.23.2922',
     feed: {
-      url: 'https://updates.example/kunomax-desktop/win32/channel/channel.appinstaller',
+      url: 'https://updates.example/max-desktop/win32/channel/channel.appinstaller',
       version: '26.1201.2.4413',
       verifyPrepared: async (): Promise<void> => {
         events.push('verify-prepared')
@@ -347,7 +347,7 @@ it('pinned channel feeds skip pre-stop staging and preserve verified App Install
     stagePackage: async () => {
       events.push('stage-package')
 
-      return { stagedFullName: 'KunomaxAgent.KunomaxBundledCanary_26.1201.2.4413_x64__e60prshbsznhj' }
+      return { stagedFullName: 'MaxAgent.MaxBundledCanary_26.1201.2.4413_x64__e60prshbsznhj' }
     },
     installer: {
       prepare: async (): Promise<string> => {
@@ -375,7 +375,7 @@ it('pinned channel feeds skip pre-stop staging and preserve verified App Install
   expect(events).toEqual(['prepare', 'verify-prepared', 'teardown', 'open', 'quit'])
 })
 
-it('pre-stages MSIX in the background while Kunomax runs so apply skips staging and restarts immediately', async (): Promise<void> => {
+it('pre-stages MSIX in the background while Max runs so apply skips staging and restarts immediately', async (): Promise<void> => {
   const events: string[] = []
   let registeredHandoff: unknown
 
@@ -398,7 +398,7 @@ it('pre-stages MSIX in the background while Kunomax runs so apply skips staging 
       events.push('stage-msix')
 
       return {
-        stagedFullName: 'KunomaxAgent.KunomaxBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
+        stagedFullName: 'MaxAgent.MaxBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
         version: '26.1201.2.4413'
       }
     },
@@ -432,7 +432,7 @@ it('pre-stages MSIX in the background while Kunomax runs so apply skips staging 
   expect(result.handedOff).toBe(true)
   expect(events).toEqual(['register-relaunch', 'teardown', 'quit'])
   expect(registeredHandoff).toEqual({
-    stagedPackageFullName: 'KunomaxAgent.KunomaxBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
+    stagedPackageFullName: 'MaxAgent.MaxBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
     fallbackInstallerFile: 'C:\\temp\\canary.appinstaller'
   })
 })
@@ -454,7 +454,7 @@ it('invalidates a pre-staged MSIX and stages the newer release when the feed adv
       stagedVersions.push(feedVersion)
 
       return {
-        stagedFullName: `KunomaxAgent.KunomaxBundledCanary_${feedVersion}_x64__e60prshbsznhj`,
+        stagedFullName: `MaxAgent.MaxBundledCanary_${feedVersion}_x64__e60prshbsznhj`,
         version: feedVersion
       }
     },
@@ -490,7 +490,7 @@ it('invalidates a pre-staged MSIX and stages the newer release when the feed adv
   expect(result.handedOff).toBe(true)
   expect(stagedVersions).toEqual(['26.1201.2.4413', '26.1201.2.4413', '26.1202.9.1000'])
   expect(registeredHandoff).toEqual({
-    stagedPackageFullName: 'KunomaxAgent.KunomaxBundledCanary_26.1202.9.1000_x64__e60prshbsznhj',
+    stagedPackageFullName: 'MaxAgent.MaxBundledCanary_26.1202.9.1000_x64__e60prshbsznhj',
     fallbackInstallerFile: 'C:\\temp\\canary-26.1202.9.1000.appinstaller'
   })
 })
@@ -522,7 +522,7 @@ it('falls back to the already-staged MSIX when offline during apply and serializ
     },
     readDescriptorVersion: async () => feedVersion,
     stagePackage: async () => ({
-      stagedFullName: `KunomaxAgent.KunomaxBundledCanary_${feedVersion}_x64__e60prshbsznhj`,
+      stagedFullName: `MaxAgent.MaxBundledCanary_${feedVersion}_x64__e60prshbsznhj`,
       version: feedVersion
     }),
     registerPendingRelaunch: async (_from, handoff) => {
@@ -542,7 +542,7 @@ it('falls back to the already-staged MSIX when offline during apply and serializ
   const result = await strategy.apply()
   expect(result.handedOff).toBe(true)
   expect(registeredHandoff).toEqual({
-    stagedPackageFullName: 'KunomaxAgent.KunomaxBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
+    stagedPackageFullName: 'MaxAgent.MaxBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
     fallbackInstallerFile: 'C:\\temp\\canary-26.1201.2.4413.appinstaller'
   })
 })

@@ -38,7 +38,7 @@ describe('phrases the armed ear cannot hear', () => {
 
   it('keeps the list from a start refused because no phrase can be heard', () => {
     applyWakeStartResult({ reason: 'unheard', started: false, unheard: jose })
-    applyWakeStatus({ available: true, enabled: true, listening: false, phrase: 'hey kunomax' })
+    applyWakeStatus({ available: true, enabled: true, listening: false, phrase: 'hey max' })
 
     expect($wakeWord.get()).toMatchObject({ listening: false, notice: 'no wake phrase can be heard' })
     expect(wakeWordUnheard($wakeWord.get())).toEqual(jose)
@@ -54,12 +54,12 @@ describe('phrases the armed ear cannot hear', () => {
 
 describe('toggleWakeWord', () => {
   it('starts via wake.start with surface gui when off, and flips to listening', async () => {
-    applyWakeStatus({ available: true, listening: false, phrase: 'hey kunomax' })
+    applyWakeStatus({ available: true, listening: false, phrase: 'hey max' })
 
     const request = requester(method => {
       expect(method).toBe('wake.start')
 
-      return { owner_surface: 'gui', phrase: 'hey kunomax', provider: 'porcupine', started: true }
+      return { owner_surface: 'gui', phrase: 'hey max', provider: 'porcupine', started: true }
     })
 
     await toggleWakeWord(request)
@@ -69,7 +69,7 @@ describe('toggleWakeWord', () => {
   })
 
   it('stops via wake.stop when listening', async () => {
-    applyWakeStatus({ available: true, listening: true, phrase: 'hey kunomax' })
+    applyWakeStatus({ available: true, listening: true, phrase: 'hey max' })
 
     const request = requester(method => {
       expect(method).toBe('wake.stop')
@@ -84,7 +84,7 @@ describe('toggleWakeWord', () => {
   })
 
   it('does NOT flip state on {started:false, reason} and surfaces the reason', async () => {
-    applyWakeStatus({ available: true, listening: false, phrase: 'hey kunomax' })
+    applyWakeStatus({ available: true, listening: false, phrase: 'hey max' })
 
     await toggleWakeWord(requester(() => ({ owner_surface: 'tui', reason: 'owned', started: false })))
 
@@ -95,7 +95,7 @@ describe('toggleWakeWord', () => {
   })
 
   it('marks the feature unavailable when start refuses with reason unavailable', async () => {
-    applyWakeStatus({ available: true, listening: false, phrase: 'hey kunomax' })
+    applyWakeStatus({ available: true, listening: false, phrase: 'hey max' })
 
     await toggleWakeWord(requester(() => ({ hint: 'Set PORCUPINE_ACCESS_KEY', reason: 'unavailable', started: false })))
 
@@ -106,23 +106,23 @@ describe('toggleWakeWord', () => {
   })
 
   it('stays off and keeps the error as the notice when the RPC throws', async () => {
-    applyWakeStatus({ available: true, listening: false, phrase: 'hey kunomax' })
+    applyWakeStatus({ available: true, listening: false, phrase: 'hey max' })
 
     await toggleWakeWord(
       requester(() => {
-        throw new Error('Kunomax gateway unavailable')
+        throw new Error('Max gateway unavailable')
       })
     )
 
     expect($wakeWord.get()).toMatchObject({
       listening: false,
-      notice: 'Kunomax gateway unavailable',
+      notice: 'Max gateway unavailable',
       pending: false
     })
   })
 
   it('ignores clicks while a toggle is already in flight', async () => {
-    applyWakeStatus({ available: true, listening: false, phrase: 'hey kunomax' })
+    applyWakeStatus({ available: true, listening: false, phrase: 'hey max' })
 
     let resolveStart: (value: unknown) => void = () => undefined
 
@@ -138,7 +138,7 @@ describe('toggleWakeWord', () => {
 
     expect(request).toHaveBeenCalledTimes(1)
 
-    resolveStart({ phrase: 'hey kunomax', started: true })
+    resolveStart({ phrase: 'hey max', started: true })
     await first
 
     expect($wakeWord.get().listening).toBe(true)
@@ -153,16 +153,16 @@ describe('armWakeWord (gateway-ready auto-arm)', () => {
       calls.push(method)
 
       if (method === 'wake.status') {
-        return { available: true, listening: false, phrase: 'hey kunomax', provider: 'porcupine' }
+        return { available: true, listening: false, phrase: 'hey max', provider: 'porcupine' }
       }
 
-      return { phrase: 'hey kunomax', started: true }
+      return { phrase: 'hey max', started: true }
     })
 
     await armWakeWord(request)
 
     expect(calls).toEqual(['wake.status', 'wake.start'])
-    expect($wakeWord.get()).toMatchObject({ available: true, listening: true, phrase: 'hey kunomax' })
+    expect($wakeWord.get()).toMatchObject({ available: true, listening: true, phrase: 'hey max' })
   })
 
   it('does not attempt to arm when the wake word is unavailable', async () => {
@@ -171,7 +171,7 @@ describe('armWakeWord (gateway-ready auto-arm)', () => {
     const request = requester(method => {
       calls.push(method)
 
-      return { available: false, hint: 'no mic', listening: false, phrase: 'hey kunomax' }
+      return { available: false, hint: 'no mic', listening: false, phrase: 'hey max' }
     })
 
     await armWakeWord(request)
@@ -186,7 +186,7 @@ describe('armWakeWord (gateway-ready auto-arm)', () => {
     const request = requester(method => {
       calls.push(method)
 
-      return { available: true, listening: true, owned_by_caller: true, phrase: 'hey kunomax' }
+      return { available: true, listening: true, owned_by_caller: true, phrase: 'hey max' }
     })
 
     await armWakeWord(request)
@@ -208,7 +208,7 @@ describe('armWakeWord (gateway-ready auto-arm)', () => {
   it('keeps the toggle off when auto-arm is refused (e.g. TUI owns the mic)', async () => {
     const request = requester(method =>
       method === 'wake.status'
-        ? { available: true, listening: false, owner_surface: 'tui', phrase: 'hey kunomax' }
+        ? { available: true, listening: false, owner_surface: 'tui', phrase: 'hey max' }
         : { owner_surface: 'tui', reason: 'owned', started: false }
     )
 
@@ -223,7 +223,7 @@ describe('armWakeWord (gateway-ready auto-arm)', () => {
 
 describe('applyWakeStopResult', () => {
   it('lands on off even when the backend says not_owner', () => {
-    applyWakeStatus({ available: true, listening: true, phrase: 'hey kunomax' })
+    applyWakeStatus({ available: true, listening: true, phrase: 'hey max' })
 
     applyWakeStopResult({ reason: 'not_owner', stopped: false })
 
@@ -237,7 +237,7 @@ describe('resumeWakeAfterVoice (post-voice reconcile)', () => {
   it('keeps an on-for-this-session ear whose enable could not be saved, and retries the save', async () => {
     // The click armed it but config.yaml stayed off (read-only). After the voice turn the
     // listener is down and status reads config "off": that is not the user's choice.
-    applyWakeStartResult({ phrase: 'hey kunomax', started: true, persist_error: 'read-only file system', persist_if: 'null' })
+    applyWakeStartResult({ phrase: 'hey max', started: true, persist_error: 'read-only file system', persist_if: 'null' })
     const starts: Record<string, unknown>[] = []
 
     const request = requester((method, params) => {
@@ -246,12 +246,12 @@ describe('resumeWakeAfterVoice (post-voice reconcile)', () => {
       }
 
       if (method === 'wake.status') {
-        return { available: true, enabled: false, listening: false, phrase: 'hey kunomax' }
+        return { available: true, enabled: false, listening: false, phrase: 'hey max' }
       }
 
       starts.push(params ?? {})
 
-      return { enabled_persisted: true, phrase: 'hey kunomax', started: true }
+      return { enabled_persisted: true, phrase: 'hey max', started: true }
     })
 
     await resumeWakeAfterVoice(request)
@@ -261,7 +261,7 @@ describe('resumeWakeAfterVoice (post-voice reconcile)', () => {
   })
 
   it('drops the session-only "on" when the retry finds wake turned off elsewhere', async () => {
-    applyWakeStartResult({ phrase: 'hey kunomax', started: true, persist_error: 'read-only file system', persist_if: 'null' })
+    applyWakeStartResult({ phrase: 'hey max', started: true, persist_error: 'read-only file system', persist_if: 'null' })
     const methods: string[] = []
 
     const request = requester(method => {
@@ -272,7 +272,7 @@ describe('resumeWakeAfterVoice (post-voice reconcile)', () => {
       }
 
       if (method === 'wake.status') {
-        return { available: true, enabled: false, listening: false, phrase: 'hey kunomax' }
+        return { available: true, enabled: false, listening: false, phrase: 'hey max' }
       }
 
       return { reason: 'disabled_elsewhere', started: false }
@@ -297,10 +297,10 @@ describe('resumeWakeAfterVoice (post-voice reconcile)', () => {
       }
 
       if (method === 'wake.status') {
-        return { available: true, enabled: true, listening: false, phrase: 'hey kunomax' }
+        return { available: true, enabled: true, listening: false, phrase: 'hey max' }
       }
 
-      return { phrase: 'hey kunomax', started: true }
+      return { phrase: 'hey max', started: true }
     })
 
     await resumeWakeAfterVoice(request)

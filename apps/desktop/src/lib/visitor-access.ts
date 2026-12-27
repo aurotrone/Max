@@ -2,12 +2,12 @@
  * Who may run anything here: the one question behind "nothing runs until they sign up" (web app
  * build plan, Basics). Pure: the store (`store/visitor-access.ts`) feeds it the page's facts once.
  *
- * What is real today: every page that renders this app is served by a Kunomax backend the visitor is
+ * What is real today: every page that renders this app is served by a Max backend the visitor is
  * already allowed to use (native Desktop on its own machine, or a Webapp a machine serves behind its
  * own sign-in or launch link), so the answer is always `open`. A page served to someone with no
  * account does not exist yet; the hosting that will serve it says so by injecting
- * `__KUNOMAX_SIGN_UP_URL__` (where sign up starts) the way a Kunomax server injects its other
- * `__KUNOMAX_*` globals. The native app never reads it: Kunomax on your own computer never asks you to
+ * `__MAX_SIGN_UP_URL__` (where sign up starts) the way a Max server injects its other
+ * `__MAX_*` globals. The native app never reads it: Max on your own computer never asks you to
  * sign up to chat.
  */
 
@@ -19,7 +19,7 @@ export const OPEN_ACCESS: VisitorAccess = { kind: 'open' }
 export interface VisitorAccessEvidence {
   /** The renderer is the native app, not a page a server sent to a browser. */
   nativeApp: boolean
-  /** The serving page's `__KUNOMAX_SIGN_UP_URL__`, as injected (untyped until checked here). */
+  /** The serving page's `__MAX_SIGN_UP_URL__`, as injected (untyped until checked here). */
   signUpUrl: unknown
   /** This page's own URL: a relative sign-up URL resolves against it. */
   pageUrl: string
@@ -50,7 +50,7 @@ export function visitorAccessFrom({ nativeApp, pageUrl, signUpUrl }: VisitorAcce
  * it was started from, carrying this parameter. Agreed with the portal's hand-off, which does not
  * send it yet.
  */
-export const SIGN_IN_OUTCOME_PARAM = 'kunomax_sign_in'
+export const SIGN_IN_OUTCOME_PARAM = 'max_sign_in'
 
 /** The URL that starts sign up and brings the visitor back to `returnTo` afterwards. */
 export function signUpHref(signUpUrl: string, returnTo: string): string {

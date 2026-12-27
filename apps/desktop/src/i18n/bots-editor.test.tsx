@@ -1,4 +1,4 @@
-import type * as KunomaxSdk from '@kunomax/plugin-sdk'
+import type * as MaxSdk from '@max/plugin-sdk'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
@@ -6,19 +6,19 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { I18nProvider, useI18n } from '@/i18n'
 import type { I18nContextValue } from '@/i18n'
 import { registerPluginLocales } from '@/i18n/plugin-i18n'
-import { $imagenAvailable } from '@/plugins/kunomax-bots/avatar-image'
-import { CreateAgentDialog } from '@/plugins/kunomax-bots/create-dialog'
-import { EditProfileDialog } from '@/plugins/kunomax-bots/edit-profile-dialog'
-import { BOTS_LOCALES } from '@/plugins/kunomax-bots/i18n'
-import { translateBotsIn } from '@/plugins/kunomax-bots/i18n-test-helper'
+import { $imagenAvailable } from '@/plugins/max-bots/avatar-image'
+import { CreateAgentDialog } from '@/plugins/max-bots/create-dialog'
+import { EditProfileDialog } from '@/plugins/max-bots/edit-profile-dialog'
+import { BOTS_LOCALES } from '@/plugins/max-bots/i18n'
+import { translateBotsIn } from '@/plugins/max-bots/i18n-test-helper'
 
 const mocks = vi.hoisted(() => ({
   request: vi.fn(async (_method: string) => ({ skills: [], toolsets: [], mcp_servers: [] })),
   connections: vi.fn(async () => [])
 }))
 
-vi.mock('@kunomax/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof KunomaxSdk>()
+vi.mock('@max/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof MaxSdk>()
 
   return { ...sdk, host: { ...sdk.host, request: mocks.request, connections: mocks.connections } }
 })
@@ -32,7 +32,7 @@ function Controls() {
 }
 
 function mount(children: React.ReactNode) {
-  dispose = registerPluginLocales('kunomax-bots', BOTS_LOCALES)
+  dispose = registerPluginLocales('max-bots', BOTS_LOCALES)
 
   return render(
     <I18nProvider configClient={null} initialLocale="zh">

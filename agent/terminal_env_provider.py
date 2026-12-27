@@ -6,7 +6,7 @@ runners). Providers register via :meth:`PluginContext.register_terminal_environm
 / ``terminal.backend`` value that is not a built-in (built-ins stay in ``terminal_backends/``;
 third-party sandbox vendors do NOT have to live in core). :meth:`create_environment` returns
 a ``TerminalEnvironment``; the factory stamps
-``_kunomax_backend_name`` on the result so file-path resolution can identify plugin backends.
+``_max_backend_name`` on the result so file-path resolution can identify plugin backends.
 """
 
 import abc
@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from typing import IO, Literal, Protocol
 
 from agent.provider_base import ProviderBase
-from kunomax_sdk.commands import CliUI  # at runtime: the plugin host rebuilds the argument from this annotation
+from max_sdk.commands import CliUI  # at runtime: the plugin host rebuilds the argument from this annotation
 
 
 class ProcessHandle(Protocol):
@@ -104,7 +104,7 @@ class HostSandbox(ShellPolicy, abc.ABC):
 
     def open(self, *, cwd: str, timeout: int, scratch: str, persistent: bool = True) -> TerminalEnvironment:
         """Use an existing scratch directory visible at the same path inside and outside the sandbox.
-        Under ``plugins.isolation: host`` Kunomax runs the shell and calls this sandbox in the plugin host."""
+        Under ``plugins.isolation: host`` Max runs the shell and calls this sandbox in the plugin host."""
         from terminal_backends.plugin import open_sandbox
 
         return open_sandbox(self, cwd, timeout, scratch, persistent)
@@ -151,8 +151,8 @@ class TerminalEnvironmentProvider(ProviderBase):
       passed through, host-looking cwds sanitized, file tools use container path resolution.
     * ``skip_container_guards`` — sandbox disposable enough to skip dangerous-command approval
       prompts. Defaults to ``is_container``; backends that can mount host paths override to False.
-    * ``cache_path_base`` — where auto-synced ``~/.kunomax/cache`` files land inside the backend
-      (``"~/.kunomax"``, ``"/root/.kunomax"``), or ``None`` when host paths remain correct.
+    * ``cache_path_base`` — where auto-synced ``~/.max/cache`` files land inside the backend
+      (``"~/.max"``, ``"/root/.max"``), or ``None`` when host paths remain correct.
     * ``strip_env_keys`` — vendor credential env vars, stripped from every subprocess the agent
       spawns so a model-authored command can never read them.
     * ``session_isolated_when_nonpersistent`` — non-persistent mode gives each session its own
@@ -174,11 +174,11 @@ class TerminalEnvironmentProvider(ProviderBase):
 
     ``default_cwd`` home resolution and ``exec_prefix`` need the environment object itself, so they
     work for in-process plugins only. Under ``plugins.isolation: host`` only an environment from
-    :meth:`HostSandbox.open` reaches Kunomax, which runs its shell here; any other is cleaned up in the
+    :meth:`HostSandbox.open` reaches Max, which runs its shell here; any other is cleaned up in the
     host and refused, and Bot Desktop placement refuses a ``supports_streams`` backend.
 
     **Hosted scopes** (``terminal_backends/hosted_scope.py``). With a hosted
-    :class:`kunomax_scope.Scope` bound, the sandbox is the agent's: its identity is
+    :class:`max_scope.Scope` bound, the sandbox is the agent's: its identity is
     ``SandboxIdentity(scope.tenant, scope.agent)`` and nothing else, so one agent has one sandbox
     whatever task or session a tool call carries. :meth:`create_environment` then also receives
     ``scope=`` (the bound scope) and ``sandbox=`` (the identity), and ``task_id`` is the identity's
@@ -251,17 +251,17 @@ class TerminalEnvironmentProvider(ProviderBase):
         return ("ready", "") if self.is_available() else ("needs_setup", f"{self.display_name} is not configured.")
 
     def setup_instructions(self) -> list[str]:
-        """Lines printed by ``kunomax setup`` after selection (the wizard persists ``terminal.backend`` itself)."""
+        """Lines printed by ``max setup`` after selection (the wizard persists ``terminal.backend`` itself)."""
         return []
 
     def post_setup(self) -> None:
-        """Optional interactive hook run by ``kunomax setup`` after selection (prompt for tokens, install SDKs).
+        """Optional interactive hook run by ``max setup`` after selection (prompt for tokens, install SDKs).
 
-        An override that declares a ``ui`` parameter receives this terminal's pickers, a ``kunomax_sdk.CliUI``."""
+        An override that declares a ``ui`` parameter receives this terminal's pickers, a ``max_sdk.CliUI``."""
 
     def post_setup_with_ui(self, ui: CliUI) -> None:
-        """What ``kunomax setup`` calls. Runs :meth:`post_setup`, with *ui* when the override declares it."""
-        from kunomax_sdk.tools import declaration
+        """What ``max setup`` calls. Runs :meth:`post_setup`, with *ui* when the override declares it."""
+        from max_sdk.tools import declaration
 
         hook: Callable[..., None] = self.post_setup
         if "ui" in declaration(hook).parameters:
@@ -270,7 +270,7 @@ class TerminalEnvironmentProvider(ProviderBase):
             hook()
 
     def doctor_checks(self) -> list[tuple[bool, str, str]]:
-        """``kunomax doctor`` rows ``(ok, label, detail)``; default reflects :meth:`is_available`."""
+        """``max doctor`` rows ``(ok, label, detail)``; default reflects :meth:`is_available`."""
         try:
             ok = bool(self.is_available())
         except Exception:

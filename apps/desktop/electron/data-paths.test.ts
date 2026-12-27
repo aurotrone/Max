@@ -4,7 +4,7 @@ import path from 'node:path'
 
 import { afterEach, test, vi } from 'vitest'
 
-import { platformDefaultKunomaxHome, resolveDesktopKunomaxHome, resolveDesktopUserData } from './data-paths'
+import { platformDefaultMaxHome, resolveDesktopMaxHome, resolveDesktopUserData } from './data-paths'
 import { controlSocketPath } from './ssh-connection'
 
 afterEach((): void => {
@@ -12,10 +12,10 @@ afterEach((): void => {
 })
 
 test.skipIf(process.platform === 'win32')('local SSH sockets use the suffixed default root', (): void => {
-  vi.stubEnv('KUNOMAX_DATA_DIR_SUFFIX', 'magic-test')
+  vi.stubEnv('MAX_DATA_DIR_SUFFIX', 'magic-test')
   const socket: string = controlSocketPath('user', 'host', 22)
 
-  assert.equal(path.dirname(socket), path.join(platformDefaultKunomaxHome(os.homedir()), 'desktop-ssh'))
+  assert.equal(path.dirname(socket), path.join(platformDefaultMaxHome(os.homedir()), 'desktop-ssh'))
 })
 
 test('default data roots append the suffix literally on each platform', (): void => {
@@ -23,16 +23,16 @@ test('default data roots append the suffix literally on each platform', (): void
     const paths: typeof path = platform === 'win32' ? path.win32 : path.posix
     const home: string = platform === 'win32' ? 'C:\\Users\\test' : '/home/test'
     const local: string = paths.join(home, 'AppData', 'Local')
-    const userData: string = paths.join(home, 'app-data', 'Kunomax')
-    const base: string = platform === 'win32' ? paths.join(local, 'kunomax') : paths.join(home, '.kunomax')
+    const userData: string = paths.join(home, 'app-data', 'Max')
+    const base: string = platform === 'win32' ? paths.join(local, 'max') : paths.join(home, '.max')
 
     for (const suffix of ['', '-asdfasdf', 'magic-test', ' spaced ']) {
-      const env: NodeJS.ProcessEnv = { LOCALAPPDATA: local, KUNOMAX_DATA_DIR_SUFFIX: suffix }
+      const env: NodeJS.ProcessEnv = { LOCALAPPDATA: local, MAX_DATA_DIR_SUFFIX: suffix }
 
-      assert.equal(platformDefaultKunomaxHome(home, env, platform), base + suffix)
+      assert.equal(platformDefaultMaxHome(home, env, platform), base + suffix)
       assert.equal(resolveDesktopUserData(userData, env), userData + suffix)
       assert.equal(
-        resolveDesktopKunomaxHome({ home, env, platform, directoryExists: (): boolean => false }),
+        resolveDesktopMaxHome({ home, env, platform, directoryExists: (): boolean => false }),
         base + suffix
       )
     }
@@ -43,22 +43,22 @@ test('explicit homes and userData retain precedence, and suffixed Windows homes 
   const home: string = '/home/test'
 
   const env: NodeJS.ProcessEnv = {
-    KUNOMAX_DATA_DIR_SUFFIX: 'magic-test',
-    KUNOMAX_HOME: '/explicit/home',
-    KUNOMAX_DESKTOP_USER_DATA_DIR: '/explicit/electron'
+    MAX_DATA_DIR_SUFFIX: 'magic-test',
+    MAX_HOME: '/explicit/home',
+    MAX_DESKTOP_USER_DATA_DIR: '/explicit/electron'
   }
 
-  assert.equal(resolveDesktopUserData('/default/electron', env), path.resolve(env.KUNOMAX_DESKTOP_USER_DATA_DIR!))
-  assert.equal(resolveDesktopKunomaxHome({ home, env, platform: 'linux' }), env.KUNOMAX_HOME)
-  delete env.KUNOMAX_HOME
-  assert.equal(resolveDesktopKunomaxHome({ home, env, platform: 'linux' }), '/explicit/electron/kunomax-home')
+  assert.equal(resolveDesktopUserData('/default/electron', env), path.resolve(env.MAX_DESKTOP_USER_DATA_DIR!))
+  assert.equal(resolveDesktopMaxHome({ home, env, platform: 'linux' }), env.MAX_HOME)
+  delete env.MAX_HOME
+  assert.equal(resolveDesktopMaxHome({ home, env, platform: 'linux' }), '/explicit/electron/max-home')
 
   const windowsHome: string = 'C:\\Users\\test'
-  const windowsEnv: NodeJS.ProcessEnv = { KUNOMAX_DATA_DIR_SUFFIX: 'magic-test' }
-  const expected: string = path.win32.join(windowsHome, 'AppData', 'Local', 'kunomaxmagic-test')
+  const windowsEnv: NodeJS.ProcessEnv = { MAX_DATA_DIR_SUFFIX: 'magic-test' }
+  const expected: string = path.win32.join(windowsHome, 'AppData', 'Local', 'maxmagic-test')
 
   assert.equal(
-    resolveDesktopKunomaxHome({
+    resolveDesktopMaxHome({
       home: windowsHome,
       env: windowsEnv,
       platform: 'win32',
@@ -67,7 +67,7 @@ test('explicit homes and userData retain precedence, and suffixed Windows homes 
     expected
   )
   assert.equal(
-    resolveDesktopKunomaxHome({
+    resolveDesktopMaxHome({
       home: windowsHome,
       env: windowsEnv,
       platform: 'win32',

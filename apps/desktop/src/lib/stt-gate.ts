@@ -1,5 +1,5 @@
-import { kunomaxApi, kunomaxApiAs } from '@/api/client'
-import type { ResolvedOwner } from '@/kunomax'
+import { maxApi, maxApiAs } from '@/api/client'
+import type { ResolvedOwner } from '@/max'
 import { runtimeTranslations } from '@/i18n/runtime'
 
 /** How long a take waits to learn whether its agent has speech-to-text on. The answer
@@ -54,7 +54,7 @@ export async function readSttGate(
 export function readOwnerSttGate(owner?: ResolvedOwner): Promise<SttGate> {
   const request = { path: '/api/config', timeoutMs: STT_GATE_TIMEOUT_MS }
 
-  return readSttGate(() => (owner ? kunomaxApiAs<unknown>(owner, request) : kunomaxApi<unknown>(request)))
+  return readSttGate(() => (owner ? maxApiAs<unknown>(owner, request) : maxApi<unknown>(request)))
 }
 
 /** Every transcription runs through here first: client-direct, relay and live streaming alike.
