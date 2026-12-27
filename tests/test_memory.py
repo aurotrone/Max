@@ -26,12 +26,12 @@ class ToolTests(unittest.TestCase):
         self._tmp = tempfile.mkdtemp()
         self._old_base = memory.BASE
         memory.BASE = pathlib.Path(self._tmp)
+        tools.register("echo", lambda *a: " ".join(str(x) for x in a), "echoes back")
 
     def tearDown(self):
         memory.BASE = self._old_base
 
     def test_register_run_catalog(self):
-        tools.register("echo", lambda *a: " ".join(str(x) for x in a), "echoes back")
         self.assertEqual(tools.run("echo", "hi"), "hi")
         self.assertTrue(any("echo" in line for line in tools.catalog()))
 
